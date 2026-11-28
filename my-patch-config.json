@@ -5,6 +5,7 @@
     "- Gboard is a multi-source exception; adobo and Morning-Entree keep explicit selections to avoid conflicts.",
     "- Yuucho is an app-specific exception and keeps Hide ADB status explicitly enabled.",
     "- Prime Video (Android TV) is released in two builds from the same upstream: the default ajstrick81 build and the ajstrick81-clone build, which force-enables Clone Prime Video so it installs side-by-side with the non-removable system app (issue #1555).",
+    "- Prime Video (mobile, hoo-dles) force-enables the universal Change package name patch so it also installs side-by-side with a preinstalled copy (issue #1555). It is not split into two builds: the hoo-dles upstream is currently unreachable, so a second hoo-dles-clone source could not resolve or be cached and would never build.",
     "- All other apps follow the current upstream bundle defaults; GitHub explicitly enables its supported AMOLED dark theme patch.",
     "- disable remains available for explicit conflict/workaround cases."
   ],
@@ -345,7 +346,13 @@
     {
       "app_name": "prime-video",
       "source": "hoo-dles",
-      "disable": []
+      "disable": [],
+      "force_enable": [
+        "Change package name"
+      ],
+      "required": [
+        "Change package name"
+      ]
     },
     {
       "app_name": "duolingo",

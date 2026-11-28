@@ -34,7 +34,8 @@ SOURCE_POLICIES = {"provider-chain", "google-play-first", "google-play-only"}
 # intentionally enables the non-default Hide ADB patch, Tasker enables the
 # non-default Remove screenshot restriction patch from Heval, and the Prime
 # Video (Android TV) clone build enables Clone Prime Video so it can install
-# side-by-side with the non-removable system app.
+# side-by-side with the non-removable system app, and Prime Video (mobile)
+# enables the universal Change package name patch for the same reason.
 EXPLICIT_PATCH_SELECTION_EXCEPTIONS = {
     ("youtube", "morphe"),
     ("youtube", "revanced-anddea"),
@@ -49,6 +50,7 @@ EXPLICIT_PATCH_SELECTION_EXCEPTIONS = {
     ("tasker", "heval"),
     ("slack", "slick"),
     ("prime-video-android-tv", "ajstrick81-clone"),
+    ("prime-video", "hoo-dles"),
 }
 PACKAGE_RE = re.compile(r"^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$")
 WORKFLOW_SCRIPT_RE = re.compile(
