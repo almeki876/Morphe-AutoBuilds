@@ -30,6 +30,7 @@ SOURCE_LABELS = {
     "durgesh0505": "durgesh0505",
     "icysymmetra": "icysymmetra",
     "ajstrick81": "ajstrick81",
+    "ajstrick81-clone": "ajstrick81 (Clone)",
     "andrewliang25": "andrewliang25",
     "hoo-dles": "hoo-dles",
     "fluffy": "rabilrbl",

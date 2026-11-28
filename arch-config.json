@@ -35,6 +35,13 @@
     ]
   },
   {
+    "app_name": "prime-video-android-tv",
+    "source": "ajstrick81-clone",
+    "arches": [
+      "armeabi-v7a"
+    ]
+  },
+  {
     "app_name": "poweramp",
     "source": "mwbra130",
     "arches": [

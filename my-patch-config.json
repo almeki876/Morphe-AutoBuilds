@@ -4,6 +4,7 @@
     "- YouTube / YouTube Music may keep explicit options/force_enable overrides.",
     "- Gboard is a multi-source exception; adobo and Morning-Entree keep explicit selections to avoid conflicts.",
     "- Yuucho is an app-specific exception and keeps Hide ADB status explicitly enabled.",
+    "- Prime Video (Android TV) is released in two builds from the same upstream: the default ajstrick81 build and the ajstrick81-clone build, which force-enables Clone Prime Video so it installs side-by-side with the non-removable system app (issue #1555).",
     "- All other apps follow the current upstream bundle defaults; GitHub explicitly enables its supported AMOLED dark theme patch.",
     "- disable remains available for explicit conflict/workaround cases."
   ],
@@ -625,6 +626,17 @@
       "app_name": "prime-video-android-tv",
       "source": "ajstrick81",
       "disable": []
+    },
+    {
+      "app_name": "prime-video-android-tv",
+      "source": "ajstrick81-clone",
+      "disable": [],
+      "force_enable": [
+        "Clone Prime Video"
+      ],
+      "required": [
+        "Clone Prime Video"
+      ]
     },
     {
       "app_name": "poweramp",
