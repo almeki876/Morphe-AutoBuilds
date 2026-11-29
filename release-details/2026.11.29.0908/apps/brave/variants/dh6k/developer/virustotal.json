@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "brave-dh6k-universal.apkm",
+      "sha256": "f918ae89645e7b0b19a13cfe492888f66a8aee6796cef31b154aa9adbd8bcfb6",
+      "size": 137898261,
+      "analysis_id": "NmRiZGMyMTkyYmQ4MTc0MDE1N2EwOGY5MWZmNjdmNGU6MTc5NTcyNzU4NQ==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 62,
+      "timeout": 3,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/f918ae89645e7b0b19a13cfe492888f66a8aee6796cef31b154aa9adbd8bcfb6/detection",
+      "last_analysis_date": 1795727585,
+      "reanalyzed": false
+    }
+  ]
+}

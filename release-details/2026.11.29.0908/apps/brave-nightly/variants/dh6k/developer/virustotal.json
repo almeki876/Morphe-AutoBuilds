@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "brave-nightly-dh6k-universal.apkm",
+      "sha256": "71797f87f97acddde25c5951a9f1cdb5d6b6af522332d34e2c9f4bb391604bc7",
+      "size": 150274443,
+      "analysis_id": "NGRjMTViNDRmM2UyMTc2MWJhYjZhOTk4Mzc3M2Y0MTE6MTc5NTcyNzU4Mw==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 60,
+      "timeout": 4,
+      "failure": 0,
+      "unsupported": 10,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/71797f87f97acddde25c5951a9f1cdb5d6b6af522332d34e2c9f4bb391604bc7/detection",
+      "last_analysis_date": 1795727583,
+      "reanalyzed": false
+    }
+  ]
+}
