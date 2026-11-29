@@ -1,0 +1,374 @@
+"""Generate the Obtainium / ObtainX install-link catalog.
+
+The catalog (``Morphe-AutoBuilds-Obtainium.md``) holds one registration
+button per configured app/source target from ``my-patch-config.json``.
+It used to be maintained by hand, which let it drift: buttons for new
+targets were missing and some filters still pointed at renamed sources.
+
+This generator reconciles the catalog with the configuration:
+
+- Entries whose target still exists keep their section, position,
+  display name and id, so the diff stays reviewable.
+- Every entry's APK filter is regenerated from its target with the
+  canonical rule in :func:`apk_filter`, which repairs stale filters.
+- Targets without a button gain one (derived name, deterministic id);
+  buttons whose target disappeared are removed.
+
+A source ending in ``-clone`` shares the section of its base source
+(same upstream repository) and its button name gains a ``(Clone)``
+suffix.  Gboard is the one combined entry: the ``adobo`` and
+``morning-entree`` targets are covered by the ``jason`` button, whose
+APK assets carry the ``jason`` source name.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import json
+import re
+import sys
+import urllib.parse
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from scripts.generate_direct_download_md import (
+    SOURCE_LABELS,
+    app_label,
+    configured_target_order,
+    source_metadata,
+)
+
+CATALOG_FILE = Path("Morphe-AutoBuilds-Obtainium.md")
+REPOSITORY_URL = "https://github.com/almeki876/Morphe-AutoBuilds"
+BADGE_URL = (
+    "https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/"
+    "graphics/badge_obtainium.png"
+)
+
+DEFAULT_HEADER = """# Obtainium / ObtainX Install Links
+
+English | [日本語ガイド](Morphe-AutoBuilds-Obtainium.ja.md)
+
+Open the button for the app and patch source you want on your Android device, then import it into Obtainium or ObtainX. Each button tracks only APKs for that app/source combination. Different patch sources for the same app are listed separately.
+
+Check the [latest release](https://github.com/almeki876/Morphe-AutoBuilds/releases/latest) for the APK source, version, SHA-256 hash, and scan results for the original, unpatched APK.
+"""
+
+# Section heading labels that differ from SOURCE_LABELS.
+HEADING_LABELS = {
+    "hoomans": "Hoomans",
+    "lain": "Lain-Patches",
+    "venus": "VenusIsJaded",
+    "proteus": "ineednotitle (Proteus-Patches)",
+    "slick": "slick-morphe",
+    "rico": "Rico957",
+    "mightymichs": "MightyMichs-Patches",
+}
+
+# Display names that cannot be derived from the app slug.
+NAME_OVERRIDES = {
+    ("yuucho-ninsho", "rushiranpise"): "ゆうちょ認証",
+    ("yuucho-ninsho", "rushiranpise-universal"): "ゆうちょ認証",
+    ("yuucho-tsucho", "rushiranpise"): "ゆうちょ通帳",
+    ("yuucho-tsucho", "rushiranpise-universal"): "ゆうちょ通帳",
+    ("prime-video-android-tv", "ajstrick81"): "Prime Video (Android TV)",
+    ("prime-video-android-tv", "ajstrick81-clone"): "Prime Video (Android TV) (Clone)",
+    ("gboard", "jason"): "Gboard (Jason + Adobo + Morning-Entree)",
+}
+
+# Targets covered by another target's single combined button.
+COMBINED_TARGETS = {
+    ("gboard", "jason"): [("gboard", "adobo"), ("gboard", "morning-entree")],
+}
+
+_ENTRY_RE = re.compile(r"### (?P<name>.+)\n\n<a href=\"(?P<href>[^\"]+)\"")
+_SECTION_RE = re.compile(r"## \[(?P<label>[^\]]+)\]\((?P<url>[^)]+)\)\n")
+
+
+def _escape(segment: str) -> str:
+    return segment.replace("-", r"\-")
+
+
+def apk_filter(app: str, source: str, apps_for_source: list[str]) -> str:
+    """Return the canonical Obtainium APK filter for one target.
+
+    When a longer app slug starts with ``app-`` (YouTube vs.
+    YouTube Music, Brave vs. Brave Beta), the shorter app's filter
+    excludes the longer ones with a negative lookahead so each button
+    tracks only its own APKs.
+    """
+    longer = [other for other in apps_for_source if other.startswith(app + "-")]
+    lookahead = ""
+    if longer:
+        segments = sorted({other[len(app) + 1 :].split("-")[0] for other in longer})
+        lookahead = "(?!" + "|".join(segment + "-" for segment in segments) + ")"
+    return f"^{_escape(app)}-{lookahead}.*-{_escape(source)}-.*\\.apk$"
+
+
+def _decode_href(href: str) -> dict:
+    query = urllib.parse.parse_qs(urllib.parse.urlparse(href).query)
+    raw = query["r"][0]
+    prefix = "obtainium://app/"
+    if not raw.startswith(prefix):
+        raise ValueError("unexpected Obtainium redirect payload")
+    return json.loads(raw[len(prefix) :])
+
+
+def _encode_href(payload: dict) -> str:
+    inner = json.dumps(payload, separators=(",", ":"))
+    return (
+        "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/"
+        + urllib.parse.quote(inner, safe="")
+    )
+
+
+def _entry_filter(payload: dict) -> str:
+    return json.loads(payload["additionalSettings"])["apkFilterRegEx"]
+
+
+def _with_filter(payload: dict, apk_filter_value: str) -> dict:
+    """Replace only the apkFilterRegEx value inside the settings string.
+
+    The rest of the nested JSON string keeps its original formatting, so
+    regenerating a button does not reformat unrelated settings.
+    """
+    updated = copy.deepcopy(payload)
+    settings_text = updated["additionalSettings"]
+    match = re.search(r'"apkFilterRegEx"\s*:\s*', settings_text)
+    if match is None:
+        raise ValueError("additionalSettings has no apkFilterRegEx")
+    _old, consumed = json.JSONDecoder().raw_decode(settings_text[match.end() :])
+    updated["additionalSettings"] = (
+        settings_text[: match.end()]
+        + json.dumps(apk_filter_value)
+        + settings_text[match.end() + consumed :]
+    )
+    return updated
+
+
+def _normalized_filter(value: str) -> str:
+    return value.replace("\\", "")
+
+
+def _semantic_filter(value: str) -> str:
+    """Collapse regex escapes that do not change what a filter matches.
+
+    ``\\-`` and ``-`` (likewise ``\\.`` and ``.`` outside a character
+    class) match the same filenames, so a button whose filter differs
+    only by those escapes is kept byte-for-byte.  A doubled backslash
+    (``\\\\.``) is a different, broken pattern and is not collapsed.
+    """
+    placeholder = "\x00"
+    return (
+        value.replace("\\\\", placeholder)
+        .replace("\\-", "-")
+        .replace("\\.", ".")
+        .replace(placeholder, "\\\\")
+    )
+
+
+def _filter_target(filt: str, targets: list[tuple[str, str]]) -> tuple[str, str] | None:
+    """Identify which configured target an existing filter belongs to."""
+    normalized = _normalized_filter(filt)
+    candidates = sorted(targets, key=lambda t: len(t[0]) + len(t[1]), reverse=True)
+    for app, source in candidates:
+        if not normalized.startswith("^" + app + "-"):
+            continue
+        source_forms = [source]
+        if source.endswith("-universal"):
+            source_forms.append(source[: -len("-universal")])
+        if any(f"-{form}-" in normalized for form in source_forms):
+            return (app, source)
+    return None
+
+
+def parse_catalog(text: str) -> tuple[str, list[dict]]:
+    """Split catalog text into its header and ordered sections/entries."""
+    first_section = _SECTION_RE.search(text)
+    if first_section is None:
+        return text, []
+    header = text[: first_section.start()]
+    sections: list[dict] = []
+    matches = list(_SECTION_RE.finditer(text))
+    for index, match in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        body = text[match.end() : end]
+        entries = []
+        for entry_match in _ENTRY_RE.finditer(body):
+            href = entry_match.group("href")
+            entries.append(
+                {
+                    "name": entry_match.group("name"),
+                    "href": href,
+                    "payload": _decode_href(href),
+                }
+            )
+        sections.append(
+            {"label": match.group("label"), "url": match.group("url"), "entries": entries}
+        )
+    return header, sections
+
+
+def derive_name(
+    app: str, source: str, targets: list[tuple[str, str]]
+) -> str:
+    if (app, source) in NAME_OVERRIDES:
+        return NAME_OVERRIDES[(app, source)]
+    name = app_label(app)
+    sources_for_app = {src for name_app, src in targets if name_app == app}
+    if source.endswith("-clone"):
+        name += " (Clone)"
+    elif len(sources_for_app) > 1:
+        name += f" ({SOURCE_LABELS.get(source, source)})"
+    return name
+
+
+def _new_payload(template: dict, app: str, source: str, name: str, filt: str) -> dict:
+    payload = _with_filter(template, filt)
+    payload["id"] = "temp." + hashlib.sha256(f"{app}/{source}".encode()).hexdigest()[:24]
+    payload["name"] = name
+    return payload
+
+
+def render(
+    existing_text: str | None,
+    *,
+    config_path: Path = Path("my-patch-config.json"),
+    source_root: Path = Path("sources"),
+) -> str:
+    targets = configured_target_order(config_path)
+    target_set = set(targets)
+    covered_by: dict[tuple[str, str], tuple[str, str]] = {}
+    for main_target, extras in COMBINED_TARGETS.items():
+        for extra in extras:
+            covered_by[extra] = main_target
+
+    apps_for_source: dict[str, list[str]] = {}
+    for app, source in targets:
+        apps_for_source.setdefault(source, []).append(app)
+
+    metadata = source_metadata(source_root)
+
+    if existing_text:
+        header, sections = parse_catalog(existing_text)
+    else:
+        header, sections = DEFAULT_HEADER, []
+    if not header.endswith("\n"):
+        header += "\n"
+
+    template_payload: dict | None = None
+    for section in sections:
+        for entry in section["entries"]:
+            template_payload = entry["payload"]
+            break
+        if template_payload is not None:
+            break
+
+    # Reconcile existing entries with the configuration.
+    present: set[tuple[str, str]] = set()
+    for section in sections:
+        kept = []
+        for entry in section["entries"]:
+            target = _filter_target(_entry_filter(entry["payload"]), targets)
+            if target is None or target in present:
+                continue
+            present.add(target)
+            for extra, main_target in covered_by.items():
+                if main_target == target:
+                    present.add(extra)
+            canonical = apk_filter(target[0], target[1], apps_for_source[target[1]])
+            if _semantic_filter(_entry_filter(entry["payload"])) != _semantic_filter(
+                canonical
+            ):
+                entry["payload"] = _with_filter(entry["payload"], canonical)
+                entry["href"] = _encode_href(entry["payload"])
+            entry["target"] = target
+            kept.append(entry)
+        section["entries"] = kept
+    sections = [section for section in sections if section["entries"] or True]
+
+    # Add buttons for targets that do not have one yet.
+    for app, source in targets:
+        if (app, source) in present:
+            continue
+        if template_payload is None:
+            raise ValueError("cannot derive a button without an existing template entry")
+        filt = apk_filter(app, source, apps_for_source[source])
+        name = derive_name(app, source, targets)
+        entry = {
+            "name": name,
+            "href": "",
+            "payload": _new_payload(template_payload, app, source, name, filt),
+            "target": (app, source),
+        }
+        entry["href"] = _encode_href(entry["payload"])
+
+        _label, source_url = metadata.get(source, (SOURCE_LABELS.get(source, source), None))
+        base_source = source[: -len("-clone")] if source.endswith("-clone") else source
+        _base_label, base_url = metadata.get(
+            base_source, (SOURCE_LABELS.get(base_source, base_source), None)
+        )
+        section = next(
+            (s for s in sections if source_url and s["url"] == source_url),
+            None,
+        )
+        if section is None and base_url:
+            section = next((s for s in sections if s["url"] == base_url), None)
+        if section is None:
+            section = {
+                "label": HEADING_LABELS.get(source, SOURCE_LABELS.get(source, source)),
+                "url": source_url or base_url or "",
+                "entries": [],
+            }
+            sections.append(section)
+        # A clone button goes right after the base source's button for the app.
+        insert_at = len(section["entries"])
+        if source.endswith("-clone"):
+            for index, existing in enumerate(section["entries"]):
+                if existing.get("target") == (app, base_source):
+                    insert_at = index + 1
+                    break
+        section["entries"].insert(insert_at, entry)
+        present.add((app, source))
+
+    lines = [header.rstrip("\n")]
+    for section in sections:
+        if not section["entries"]:
+            continue
+        heading = (
+            f"## [{section['label'] }]({section['url']})"
+            if section["url"]
+            else f"## {section['label']}"
+        )
+        lines.append(heading)
+        lines.append("")
+        for entry in section["entries"]:
+            lines.append(f"### {entry['name']}")
+            lines.append("")
+            lines.append(
+                f'<a href="{entry["href"]}"><img src="{BADGE_URL}" '
+                'alt="Get it on Obtainium" width="180"></a>'
+            )
+            lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", default=str(CATALOG_FILE))
+    parser.add_argument("--config", default="my-patch-config.json")
+    parser.add_argument("--sources", default="sources")
+    args = parser.parse_args()
+    output = Path(args.output)
+    existing = output.read_text(encoding="utf-8") if output.is_file() else None
+    output.write_text(
+        render(existing, config_path=Path(args.config), source_root=Path(args.sources)),
+        encoding="utf-8",
+    )
+
+
+if __name__ == "__main__":
+    main()

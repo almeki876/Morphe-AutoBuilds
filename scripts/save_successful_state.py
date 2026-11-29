@@ -24,6 +24,7 @@ if str(REPOSITORY_ROOT) not in sys.path:
 STATE_FILE = Path("last-tags.json")
 DIRECT_DOWNLOAD_FILE = Path("Morphe-AutoBuilds-Direct-Download.md")
 DIRECT_DOWNLOAD_JA_FILE = Path("Morphe-AutoBuilds-Direct-Download.ja.md")
+OBTAINIUM_FILE = Path("Morphe-AutoBuilds-Obtainium.md")
 BUILD_RESULTS_DIR = Path("build-results")
 def _github_headers() -> dict[str, str]:
     return {
@@ -81,6 +82,20 @@ def _refresh_direct_download_catalog(
     newest = next((item for item in releases if not item.get("draft")), None)
     newest_tag = str((newest or {}).get("tag_name") or "unknown")
     print(f"Refreshed English and Japanese direct-download catalogs (newest={newest_tag}).")
+
+
+def _refresh_obtainium_catalog(path: Path = OBTAINIUM_FILE) -> None:
+    """Regenerate the Obtainium catalog from the patch configuration.
+
+    Existing buttons keep their name, id and position; buttons are added
+    or removed so the catalog always covers exactly the configured
+    app/source targets.
+    """
+    from scripts.generate_obtainium_md import render
+
+    existing = path.read_text(encoding="utf-8") if path.is_file() else None
+    path.write_text(render(existing), encoding="utf-8")
+    print("Refreshed Obtainium / ObtainX catalog.")
 
 
 def _read_state(path: Path = STATE_FILE) -> dict:
@@ -333,12 +348,14 @@ def _publish_success_outputs_to_main(
         merged = _merge_concurrent_state(baseline, desired, fresh)
         _write_state(merged)
         _refresh_direct_download_catalog()
+        _refresh_obtainium_catalog()
         _git(
             "add",
             "--",
             str(STATE_FILE),
             str(DIRECT_DOWNLOAD_FILE),
             str(DIRECT_DOWNLOAD_JA_FILE),
+            str(OBTAINIUM_FILE),
         )
 
         staged = _git(
@@ -349,6 +366,7 @@ def _publish_success_outputs_to_main(
             str(STATE_FILE),
             str(DIRECT_DOWNLOAD_FILE),
             str(DIRECT_DOWNLOAD_JA_FILE),
+            str(OBTAINIUM_FILE),
             check=False,
         )
         if staged.returncode == 0:
