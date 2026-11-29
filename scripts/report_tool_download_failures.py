@@ -1,4 +1,13 @@
-"""Create or update GitHub issues when build tools fail to download for a source."""
+"""Create or update GitHub issues when build tools fail to download for a source.
+
+Update policy for an already-tracked source: if the issue (its body or one
+of its comments) already carries the exact same report text, the run adds
+nothing — a long-blocked source must not collect one identical comment per
+build.  The issue is left open while the source is unavailable and is
+closed only when the source genuinely succeeds again (here, or by
+``close_resolved_build_issues.py`` after a successful build) or when the
+source is removed from the repository.
+"""
 
 from __future__ import annotations
 
@@ -89,6 +98,40 @@ def _get_issues(state: str = "open") -> list[dict]:
         return []
 
 
+def _normalize_text(text: str) -> str:
+    return text.replace("\r\n", "\n").strip()
+
+
+def _get_issue_texts(number: str) -> list[str]:
+    """Return the issue body and comment bodies for an existing issue."""
+    try:
+        result = subprocess.run(
+            ["gh", "issue", "view", number, "--json", "body,comments"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        data = json.loads(result.stdout)
+    except Exception as e:
+        logging.warning("Could not read issue #%s texts: %s", number, e)
+        return []
+    if not isinstance(data, dict):
+        return []
+    texts = []
+    if isinstance(data.get("body"), str):
+        texts.append(data["body"])
+    for comment in data.get("comments") or []:
+        if isinstance(comment, dict) and isinstance(comment.get("body"), str):
+            texts.append(comment["body"])
+    return texts
+
+
+def _already_reported(number: str, body_text: str) -> bool:
+    """True when the issue already carries this exact report text."""
+    target = _normalize_text(body_text)
+    return any(_normalize_text(text) == target for text in _get_issue_texts(number))
+
+
 def main() -> int:
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if not token:
@@ -130,8 +173,9 @@ def main() -> int:
             "- Once access is restored or a working patch bundle cache is present, this issue will close automatically.",
         ])
 
+        body_text = "\n".join(body_lines)
         body_path = Path(f"issue-source-{source_name}.md")
-        body_path.write_text("\n".join(body_lines), encoding="utf-8")
+        body_path.write_text(body_text, encoding="utf-8")
 
         existing_issue = None
         for issue in all_issues:
@@ -145,15 +189,22 @@ def main() -> int:
                 is_closed = str(existing_issue.get("state") or "").upper() == "CLOSED"
                 if is_closed:
                     subprocess.run(
-                        ["gh", "issue", "reopen", num, "--comment", "Reopening: source remains unavailable during workflow execution."],
+                        ["gh", "issue", "reopen", num],
                         check=True,
                     )
                     logging.info("Reopened issue #%s: %s", num, title)
-                subprocess.run(
-                    ["gh", "issue", "comment", num, "--body-file", str(body_path)],
-                    check=True,
-                )
-                logging.info("Updated existing issue #%s: %s", num, title)
+                if _already_reported(num, body_text):
+                    logging.info(
+                        "Issue #%s already carries this exact report; skipping duplicate comment: %s",
+                        num,
+                        title,
+                    )
+                else:
+                    subprocess.run(
+                        ["gh", "issue", "comment", num, "--body-file", str(body_path)],
+                        check=True,
+                    )
+                    logging.info("Updated existing issue #%s: %s", num, title)
             else:
                 subprocess.run(
                     ["gh", "issue", "create", "--title", title, "--body-file", str(body_path), "--label", "bug"],

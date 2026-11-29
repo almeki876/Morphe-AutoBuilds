@@ -223,5 +223,107 @@ class ReportToolDownloadFailuresTests(unittest.TestCase):
             self.assertIn("123", cmd)
 
 
+    def _run_with_existing_issue(self, root: Path, view_payload) -> list:
+        """Run main() against one failing source with an existing open issue.
+
+        ``view_payload`` is a callable receiving the generated report body
+        and returning the JSON payload for ``gh issue view``.
+        """
+        metadata_dir = root / "build-metadata"
+        metadata_dir.mkdir()
+        failures_file = metadata_dir / "tool-download-failures.json"
+        failures_file.write_text(
+            json.dumps({
+                "broken-source": {
+                    "source": "broken-source",
+                    "reasons": ["403 Forbidden: Repository access blocked"],
+                }
+            }),
+            encoding="utf-8",
+        )
+        status_file = metadata_dir / "tool-download-status.json"
+        status_file.write_text(
+            json.dumps({"succeeded": {}, "failed": {"broken-source": {}}}),
+            encoding="utf-8",
+        )
+        patch_config = root / "my-patch-config.json"
+        patch_config.write_text(
+            json.dumps({
+                "patch_list": [
+                    {"app_name": "example-app", "source": "broken-source", "enabled": True}
+                ]
+            }),
+            encoding="utf-8",
+        )
+        sources_dir = root / "sources"
+        sources_dir.mkdir()
+        (sources_dir / "broken-source.json").write_text(
+            json.dumps([{"name": "broken-source"}]), encoding="utf-8"
+        )
+        existing_issues = json.dumps([
+            {
+                "number": 1545,
+                "title": "[Source Unavailable] Build tools failed to download for broken-source",
+                "state": "OPEN",
+            }
+        ])
+
+        calls: list = []
+
+        def fake_run(cmd, **_kwargs):
+            calls.append(cmd)
+            result = mock.Mock()
+            if cmd[:3] == ["gh", "issue", "list"]:
+                result.stdout = existing_issues
+            elif cmd[:3] == ["gh", "issue", "view"]:
+                body_file = Path("issue-source-broken-source.md")
+                body = body_file.read_text(encoding="utf-8") if body_file.is_file() else ""
+                result.stdout = json.dumps(view_payload(body))
+            else:
+                result.stdout = ""
+            return result
+
+        with (
+            mock.patch.object(report_tool_download_failures, "FAILURES_FILE", failures_file),
+            mock.patch.object(report_tool_download_failures, "STATUS_FILE", status_file),
+            mock.patch.object(report_tool_download_failures, "PATCH_CONFIG_FILE", patch_config),
+            mock.patch.object(report_tool_download_failures, "SOURCES_DIR", sources_dir),
+            mock.patch.dict(os.environ, {"GITHUB_TOKEN": "mock-token"}),
+            mock.patch("subprocess.run", side_effect=fake_run),
+        ):
+            result = report_tool_download_failures.main()
+        self.assertEqual(result, 0)
+        return calls
+
+    def test_skips_comment_when_issue_already_has_same_report(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            calls = self._run_with_existing_issue(
+                Path(temp_dir),
+                lambda body: {"body": "original body", "comments": [{"body": body}]},
+            )
+            comment_calls = [c for c in calls if "comment" in c]
+            self.assertEqual(comment_calls, [])
+            close_calls = [c for c in calls if "close" in c]
+            self.assertEqual(close_calls, [])
+
+    def test_skips_comment_when_issue_body_is_the_same_report(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            calls = self._run_with_existing_issue(
+                Path(temp_dir),
+                lambda body: {"body": body, "comments": []},
+            )
+            comment_calls = [c for c in calls if "comment" in c]
+            self.assertEqual(comment_calls, [])
+
+    def test_posts_comment_when_report_text_changed(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            calls = self._run_with_existing_issue(
+                Path(temp_dir),
+                lambda _body: {"body": "original body", "comments": [{"body": "an older, different report"}]},
+            )
+            comment_calls = [c for c in calls if "comment" in c]
+            self.assertEqual(len(comment_calls), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
