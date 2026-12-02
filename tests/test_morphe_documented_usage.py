@@ -132,6 +132,18 @@ class PatchCommandTests(unittest.TestCase):
         self.assertNotIn("--result-file", command)
         self.assertNotIn("--temporary-files-path", command)
 
+    def test_bytecode_mode_is_omitted_when_the_cli_removed_it(self) -> None:
+        # morphe-cli v2.5.0 removed --bytecode-mode; passing it aborts the
+        # patch run with "Unknown option" (exit status 2).
+        command = self._command(supports=set())
+        self.assertFalse(
+            any(arg.startswith("--bytecode-mode") for arg in command)
+        )
+
+    def test_bytecode_mode_is_passed_when_the_cli_offers_it(self) -> None:
+        command = self._command(supports={"--bytecode-mode"})
+        self.assertIn("--bytecode-mode=STRIP_FAST", command)
+
     def test_force_is_opt_in_per_version(self) -> None:
         self.assertIn("--force", self._command(supports=set(), force=True))
         self.assertNotIn("--force", self._command(supports=set(), force=False))

@@ -726,6 +726,15 @@ def _patch_morphe(
         if cli_compat.supports_flag(cli, "patch", "--unsigned")
         else []
     )
+    # morphe-cli v2.5.0 removed the bytecode mode setting entirely, so the
+    # previously unconditional --bytecode-mode=STRIP_FAST now aborts every
+    # patch run with "Unknown option" (exit status 2). Probe it like the
+    # other optional flags: pass it only when the CLI still advertises it.
+    bytecode_flag = (
+        ["--bytecode-mode=STRIP_FAST"]
+        if cli_compat.supports_flag(cli, "patch", "--bytecode-mode")
+        else []
+    )
 
     # --exclusive is only meaningful when patches are explicitly enabled.
     exclusive = ["--exclusive"] if enables else []
@@ -749,8 +758,9 @@ def _patch_morphe(
     input_path = str(input_apk.resolve())
     output_path = str(output_apk.resolve())
 
-    # --bytecode-mode=STRIP_SAFE mirrors Enhancify's G1GC/ParallelGC setting
-    # (Enhancify uses STRIP_FAST for SerialGC, STRIP_SAFE for G1GC/ParallelGC).
+    # When the CLI still offers it, --bytecode-mode=STRIP_FAST mirrors
+    # Enhancify's SerialGC setting (STRIP_SAFE is its G1GC/ParallelGC one);
+    # see bytecode_flag above for why it is probed instead of unconditional.
 
     if is_v19_plus:
         # v1.9.0-dev.2+: use --options-file (JSON) for options.
@@ -811,7 +821,7 @@ def _patch_morphe(
             *temp_flags,
             "-p", bundle_path,
             f"--out={output_path}",
-            "--bytecode-mode=STRIP_FAST",
+            *bytecode_flag,
             *exclusive,
             *options_file_args,
             *enables,
@@ -867,7 +877,7 @@ def _patch_morphe(
             *temp_flags,
             f"--patches={bundle_path}",
             f"--out={output_path}",
-            "--bytecode-mode=STRIP_FAST",
+            *bytecode_flag,
             *exclusive,
             *disables,
             *interleaved_enables,
