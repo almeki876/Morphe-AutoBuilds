@@ -10,6 +10,7 @@ from pathlib import Path
 SOURCE_LABELS = {
     "morphe": "Morphe",
     "revanced-anddea": "Anddea",
+    "lavinhoque33": "lavinhoque33",
     "rushiranpise": "rushiranpise",
     "rushiranpise-universal": "rushiranpise universal",
     "hoomans": "arandomhooman",

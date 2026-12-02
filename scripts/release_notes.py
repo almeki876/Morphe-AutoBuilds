@@ -31,6 +31,7 @@ MAX_RELEASE_NOTES_LENGTH = 120_000
 SOURCE_LABELS = {
     "morphe": "Morphe",
     "revanced-anddea": "Anddea",
+    "lavinhoque33": "lavinhoque33",
     "rushiranpise": "rushiranpise",
     "rushiranpise-universal": "rushiranpise universal",
     "hoomans": "arandomhooman",
