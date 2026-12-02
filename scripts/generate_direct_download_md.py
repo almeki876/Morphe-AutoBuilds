@@ -22,6 +22,7 @@ JST = timezone(timedelta(hours=9), name="JST")
 SOURCE_LABELS = {
     "morphe": "Morphe",
     "revanced-anddea": "Anddea",
+    "lavinhoque33": "lavinhoque33",
     "rushiranpise": "rushiranpise",
     "rushiranpise-universal": "rushiranpise universal",
     "hoomans": "arandomhooman",

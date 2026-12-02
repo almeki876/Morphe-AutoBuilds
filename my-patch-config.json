@@ -215,6 +215,12 @@
       ]
     },
     {
+      "app_name": "youtube",
+      "source": "lavinhoque33",
+      "options": [],
+      "disable": []
+    },
+    {
       "app_name": "youtube-music",
       "source": "morphe",
       "options": [],
@@ -336,6 +342,12 @@
       "required": [
         "Custom branding for YouTube Music"
       ]
+    },
+    {
+      "app_name": "youtube-music",
+      "source": "lavinhoque33",
+      "options": [],
+      "disable": []
     },
     {
       "app_name": "adguard",

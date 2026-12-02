@@ -4,6 +4,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
 source_labels = {
     'morphe': 'Morphe',
     'revanced-anddea': 'Anddea',
+    'lavinhoque33': 'lavinhoque33',
     'rushiranpise': 'rushiranpise',
     'rushiranpise-universal': 'rushiranpise universal',
     'hoomans': 'arandomhooman',

@@ -14,6 +14,13 @@
     ]
   },
   {
+    "app_name": "youtube",
+    "source": "lavinhoque33",
+    "arches": [
+      "arm64-v8a"
+    ]
+  },
+  {
     "app_name": "youtube-music",
     "source": "morphe",
     "arches": [
@@ -23,6 +30,13 @@
   {
     "app_name": "youtube-music",
     "source": "revanced-anddea",
+    "arches": [
+      "arm64-v8a"
+    ]
+  },
+  {
+    "app_name": "youtube-music",
+    "source": "lavinhoque33",
     "arches": [
       "arm64-v8a"
     ]
