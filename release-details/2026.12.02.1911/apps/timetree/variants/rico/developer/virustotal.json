@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "timetree-rico-universal.apks",
+      "sha256": "60a60dd71ab6ce701808fd16adefcc9e5441e5e6e9ea238ded640fe6de78b245",
+      "size": 49734284,
+      "analysis_id": "NDZhYWQ2YzQ1NDk3OWYzOWUyZGUwYzhlZTVmMmQ2Zjg6MTc5NjA4NzcyNQ==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 56,
+      "timeout": 7,
+      "failure": 1,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/60a60dd71ab6ce701808fd16adefcc9e5441e5e6e9ea238ded640fe6de78b245/detection",
+      "last_analysis_date": 1796087725,
+      "reanalyzed": false
+    }
+  ]
+}

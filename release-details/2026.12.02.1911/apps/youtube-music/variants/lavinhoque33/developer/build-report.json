@@ -1,0 +1,137 @@
+{
+  "app_name": "youtube-music",
+  "source": "lavinhoque33",
+  "patch_source": "lavinhoque33",
+  "source_name": "lavinhoque33",
+  "version": "9.15.51",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 64,
+  "applied_patches": [
+    "Add to queue in tap order",
+    "Android Auto",
+    "App refresh rate",
+    "A–B repeat",
+    "Bitrate default value",
+    "Bypass image region restrictions",
+    "Certificate spoof",
+    "Change share sheet",
+    "Change start page",
+    "Disable Cairo splash animation",
+    "Disable QUIC protocol",
+    "Disable audio ducking",
+    "Disable dislike redirection",
+    "Disable forced auto captions",
+    "Enable audio/video switch",
+    "Enable debug logging",
+    "Enable exclusive audio playback",
+    "Enable landscape mode",
+    "Fade in and fade out",
+    "Flyout menu components",
+    "Force original audio",
+    "Force portrait orientation",
+    "Glass menus",
+    "Glass player and navigation bar",
+    "GmsCore support",
+    "Hide account components",
+    "Hide action bar components",
+    "Hide ads",
+    "Hide layout components",
+    "Hide overlay filter",
+    "Hide player overlay filter",
+    "Jam queue sharing",
+    "Media notification controls",
+    "Navigation bar components",
+    "Patches update notice",
+    "Play albums songs",
+    "Player components",
+    "Playlist track tap action",
+    "PoToken provider",
+    "Remove background playback restrictions",
+    "Remove viewer discretion dialog",
+    "Restore old style library shelf",
+    "Return YouTube Dislike",
+    "Return YouTube Username",
+    "Sanitize sharing links",
+    "Scrobbling",
+    "Settings menu filter",
+    "Settings shortcut",
+    "Skip silence",
+    "Smart Shuffle",
+    "SponsorBlock",
+    "Spoof app version",
+    "Spoof app version for lyrics",
+    "Spoof video streams",
+    "Third-party lyrics",
+    "Track crossfade",
+    "Video playback",
+    "Visual preferences icons for YouTube Music",
+    "Watch history",
+    "Translations for YouTube Music",
+    "Theme",
+    "Downloads",
+    "Custom branding for YouTube Music",
+    "Settings for YouTube Music"
+  ],
+  "excluded_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Spoof Wi-Fi connection",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable edge-to-edge display",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Change installer package name",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Override certificate pinning",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Spoof signature",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Change version code",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable music video in album",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Network proxy",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Enable compact dialog",
+      "reason": "[unsupported] not supported in this APK version. Use YouTube Music 8.30.54 or earlier."
+    },
+    {
+      "name": "Enable smooth transition animation",
+      "reason": "[unsupported] not supported in this APK version. Use YouTube Music 8.30.54 or earlier."
+    },
+    {
+      "name": "Restore old comments popup panels",
+      "reason": "[unsupported] not supported in this APK version. Use YouTube Music 8.30.54 or earlier."
+    },
+    {
+      "name": "Spoof app version",
+      "reason": "[unsupported] not supported in this APK version. Use YouTube Music versions up to 8.03."
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null
+}
