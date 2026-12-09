@@ -11,6 +11,66 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
+from typing import Any, Mapping
+
+
+# Engine sets behind the verdict rule.  They live here, not in
+# ``scripts/virustotal.py``, because the merge step and the release gate
+# are standard-library-only and must apply the *same* rule without
+# importing the scan client (which pulls in ``curl_cffi``).  The client
+# imports these names back, so there is exactly one definition.
+LOW_CONFIDENCE_ENGINES = {"MaxSecure", "Gridinsoft"}
+MAJOR_ENGINES = {
+    "Google",
+    "Microsoft",
+    "Kaspersky",
+    "ESET-NOD32",
+    "BitDefender",
+    "Sophos",
+}
+
+
+def derive_verdict(
+    *,
+    malicious: int,
+    suspicious: int,
+    harmless: int,
+    undetected: int,
+    engines: Mapping[str, Any] | None,
+) -> str:
+    """Recompute a verdict from raw counts and engine results.
+
+    This is the single verdict rule for the whole pipeline (the scan
+    client uses it for live results; the cache loader, the report merge
+    and the release gate use it so a stored ``verdict`` string is never
+    trusted on its own).  Returns ``"unknown"`` when no engine completed
+    a verdict at all, ``"clean"`` when nothing but at most one
+    low-confidence detection fired, and ``"unsafe"`` otherwise.
+    """
+    if malicious + suspicious + harmless + undetected == 0:
+        return "unknown"
+    detected = {
+        engine
+        for engine, details in (engines or {}).items()
+        if isinstance(details, dict)
+        and details.get("category") in {"malicious", "suspicious"}
+    }
+    only_low_confidence_malicious = (
+        malicious == 1
+        and suspicious == 0
+        and len(detected) == 1
+        and next(iter(detected)) in LOW_CONFIDENCE_ENGINES
+    )
+    major_detection = any(
+        engine in MAJOR_ENGINES
+        and (engines or {}).get(engine, {}).get("category") == "malicious"
+        for engine in detected
+    )
+    if major_detection:
+        return "unsafe"
+    if suspicious == 0 and (malicious == 0 or only_low_confidence_malicious):
+        return "clean"
+    return "unsafe"
 
 
 @dataclass(frozen=True)

@@ -10,7 +10,7 @@
 
 - `my-patch-config.json` — ビルドするアプリとパッチソース
 - `arch-config.json` — 出力アーキテクチャ
-- `app-metadata/` — provider非依存のpackage ID・取得ポリシー
+- `app-metadata/` — provider非依存のpackage ID・取得ポリシー。ファイルがあるのは非デフォルトのルールが必要なアプリだけで、無い場合はデフォルト（`provider-chain`、除外なし）が適用されます
 - `apps/<provider>/` — APK取得元ごとの設定
 - `sources/` — パッチCLI／bundleの取得設定
 - `src/` — provider、Google Play、version解決、patch/buildなどの共通実装
@@ -33,21 +33,25 @@ Actions画面では、通常ビルド、全アプリの手動ビルド、CI、�
 | `Repository Validation` (`configuration-check.yml`) | main系ブランチへのpushとPull Requestで、設定とテストを自動検証します。 |
 | `Repository Operations` (`operations.yml`) | 定期メンテナンス、または選択した保守作業を実行します。 |
 
-全アプリをビルドするときは `Build All Apps` を実行してください。保守作業の選択メニューには統合していません。なお、`main` へのコミットのメッセージに `BuildAllApps` というキーワードが含まれている場合も、全アプリビルドが自動で起動します。
+全アプリをビルドするときは `Build All Apps` を実行してください。保守作業の選択メニューには統合していません。なお、`main` へのコミットのメッセージにキーワード `BuildAllApps` が含まれている場合も、全アプリビルドが自動で起動します。
 
 手動で保守作業を行う場合は **Repository Operations → Run workflow** を開き、`task` から選びます。
 
 | Task | 内容 |
 | --- | --- |
-| `check-upstream` | パッチとAPKの更新を確認し、更新があればビルドを開始します。毎日2回自動実行されます。 |
-| `provider-health` | APK取得元とビルドツールを検査します。毎日自動実行されます。 |
-| `refresh-download-links` | APK直リンク一覧の英語版・日本語版を再生成します。毎日自動実行され、ビルド成功時にも更新されます。 |
+| `check-upstream` | パッチとAPKの更新を確認し、更新があればビルドを開始します。2日に1回（03:17 UTC）自動実行されます。 |
+| `provider-health` | APK取得元とビルドツールを検査します。手動実行のみです。 |
+| `refresh-download-links` | APK直リンク一覧の英語版・日本語版を再生成します。手動実行のみで、ビルド成功時にも更新されます。 |
 | `diagnose-google-play` | 指定したpackageと任意のversion codeでGoogle Play取得を診断します。 |
 | `verify-japan-egress` | Tailscale接続を確認し、外向きIPが日本であることを検証します。 |
-| `rebuild-release-details` | ビルドrunの成果物を使って公開済みReleaseの詳細を再生成します。`release_tag` と `run_id` が必要です。 |
+| `rebuild-release-details` | 公開済みReleaseに保存された転送用アセットを使って詳細を再生成します。`release_tag` と `run_id` が必要です。 |
 | `register-google-play` | gplaydl用Googleアカウントを登録します。`expected_email` が必要です。 |
 
-全アプリビルドは `Build All Apps` から実行し、保守・診断用の `Repository Operations` とは分けています。定期確認は自動実行に任せ、診断やアカウント登録は必要な場合だけ実行してください。
+全アプリビルドは `Build All Apps` から実行し、保守・診断用の `Repository Operations` とは分けています。自動実行されるのは `check-upstream` だけで、診断やアカウント登録は必要な場合だけ実行してください。
+
+## ドラフトReleaseによるアセット転送
+
+ジョブ間のファイル受け渡しに GitHub Actions のアーティファクトは使いません（保存容量の上限に達しているため）。フルビルドでは実行ごとにタグ専用のドラフトReleaseを作り、転送ハブとして使います。ビルドジョブは完成APKとアプリごとの状態データを `ci-transfer-*` という名前のアセットとしてアップロードし、後段のジョブが従来のアーティファクトと同じ配置へ復元します。最後に転送用アセットを削除してドラフトを公開します。失敗・キャンセルされた実行のドラフトは残りますが、24時間以上経過した残置ドラフトは後のフルビルドが自動で削除します（24時間未満のものは残ります）。キャッシュ用ドラフト（`Automated patch bundle cache`、`Automated base APK cache`）は別物で、削除対象にはなりません。download-probe 実行ではドラフトを作りません。
 
 ## Workflowを変更するときの原則
 
@@ -199,7 +203,7 @@ python3 scripts/probe_apk_sources.py \
 
 ## 自動更新と状態保存
 
-`Repository Operations` の `check-upstream` が毎日2回（日本時間03:00と21:00）patch sourceとAPK更新を確認し、変更対象だけ `build.yml` をdispatchします。GitHub ActionsのscheduleはUTC指定のため、それぞれ`18:00 UTC`（前日）と`12:00 UTC`に設定しています。
+`Repository Operations` の `check-upstream` が2日に1回、patch sourceとAPK更新を確認し、変更対象だけ `build.yml` をdispatchします。スケジュールは `03:17 UTC`（日本時間12:17）の単一cronで、それ以外の保守タスクは手動実行のみです。
 
 成功したビルド状態は `last-tags.json` に保存します。mainへ別workflowが同時pushしてもnon-fast-forwardで失敗しにくいよう、state保存処理は最新mainへこのrunの変更だけを再適用してpushします。force pushは使用しません。
 
@@ -211,7 +215,7 @@ Releaseは次を満たした場合だけ作成します。
 - VirusTotal base APK scanが成功
 - package/version identity検証を通過
 
-一部アプリが失敗した場合は、正常に完成したAPKだけが部分Releaseになることがあります。失敗情報はper-app status artifactとIssue reporterへ渡されます。そのアプリやパッチソースが後のビルドで成功すると、開いている失敗issueは復旧のコメント付きで自動的に閉じられます。
+一部アプリが失敗した場合は、正常に完成したAPKだけが部分Releaseになることがあります。失敗情報は実行ごとのドラフトRelease経由で受け渡され、Issue reporterへ渡されます。そのアプリやパッチソースが後のビルドで成功すると、開いている失敗issueは復旧のコメント付きで自動的に閉じられます。
 
 ## メンテナンス作業
 

@@ -16,6 +16,12 @@ This script therefore:
   3. enables it, then proves the internet is still reachable through it,
   4. restores the default route on any failure.
 
+LAN access is on by default: without ``--exit-node-allow-lan-access`` the
+exit node blackholes traffic to localhost services, and the local gplaydl
+dispenser's Postgres (127.0.0.1:5466) becomes unreachable, so the Google
+Play rescue dies with an infrastructure error. Pass
+``--no-allow-lan-access`` only when no local service must stay reachable.
+
 Exit code 0 means the exit node is active and working. Any non-zero exit code
 guarantees the default route has been restored.
 """
@@ -136,7 +142,10 @@ def internet_reachable() -> bool:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("exit_node", nargs="?", default="", help="hostname or Tailscale IP")
-    parser.add_argument("--allow-lan-access", action="store_true")
+    # LAN access defaults to on (see module docstring); --allow-lan-access
+    # remains accepted for existing callers.
+    parser.add_argument("--allow-lan-access", dest="allow_lan_access", action="store_true", default=True)
+    parser.add_argument("--no-allow-lan-access", dest="allow_lan_access", action="store_false")
     args = parser.parse_args(argv)
 
     try:

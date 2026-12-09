@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import os
 import sys
@@ -20,9 +21,24 @@ def _read_last_tags() -> dict[str, str]:
         return {}
     try:
         data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-        return {k: str(v) for k, v in data.items() if isinstance(v, str)}
-    except Exception:
-        return {}
+    except (OSError, json.JSONDecodeError) as e:
+        # Fail closed (RC-E E-CORE-1): a corrupt state file read as {}
+        # silently re-resolves every source from scratch and can feed
+        # a persist that loses the recorded tags.
+        raise RuntimeError(
+            f"last-tags.json is corrupt ({e}); refusing to treat "
+            "recorded state as empty."
+        ) from e
+    if not isinstance(data, dict):
+        raise RuntimeError("last-tags.json is not a JSON object")
+    return {k: str(v) for k, v in data.items() if isinstance(v, str)}
+
+
+# Values that name a moving target rather than a release.  Accepting
+# one as a "resolved" tag would poison everything derived from it:
+# the tools cache key would claim a pinned input set that is not
+# pinned, and the recorded source_tags would describe nothing.
+MOVING_SELECTORS = {"latest", "main", "master", "head", "develop", "trunk"}
 
 
 def resolve_all(environ: dict[str, str]) -> dict[str, str]:
@@ -30,11 +46,25 @@ def resolve_all(environ: dict[str, str]) -> dict[str, str]:
     supplied = json.loads(raw) if raw else {}
     if not isinstance(supplied, dict):
         raise ValueError("SOURCE_TAGS_JSON must be a JSON object")
+    sources = list(iter_sources())
+    known_names = {str(source["name"]) for source in sources}
+    unknown = sorted(set(supplied) - known_names)
+    if unknown:
+        raise ValueError(
+            "SOURCE_TAGS_JSON names source(s) that are not configured: "
+            + ", ".join(unknown)
+        )
+    for name, value in supplied.items():
+        if str(value).strip().lower() in MOVING_SELECTORS:
+            raise ValueError(
+                f"SOURCE_TAGS_JSON for source '{name}' is the moving "
+                f"selector {value!r}, not a resolved release tag"
+            )
     last_tags = _read_last_tags()
     cached_bundle_tags: dict[str, str] | None = None
     resolved = {}
     unresolved_sources = {}
-    for source in iter_sources():
+    for source in sources:
         name = str(source["name"])
         try:
             tag = str(supplied.get(name) or resolve_source_tag(source)).strip()
@@ -93,25 +123,77 @@ def resolve_all(environ: dict[str, str]) -> dict[str, str]:
     return resolved
 
 
-def cache_key(config_hash: str, resolved: dict[str, str]) -> str:
+def _load_tool_manifest():
+    """Load ``src/tool_manifest.py`` by file path, never via the package.
+
+    ``from src import tool_manifest`` executes ``src/__init__.py``,
+    which imports ``curl_cffi`` and ``PyGithub`` at package level.
+    This script runs in the download-tools job *before* the
+    dependencies step installs them, so the package import raised
+    ``ModuleNotFoundError: No module named 'curl_cffi'`` and killed
+    run #21 at the resolve step (batch N).  ``tool_manifest.py``
+    itself imports only the standard library, so loading the file
+    directly is safe and keeps this early step dependency-free.
+    The module is registered under a standalone name so repeated
+    calls reuse the same loaded copy.
+    """
+    module_name = "_tool_manifest_standalone"
+    loaded = sys.modules.get(module_name)
+    if loaded is not None:
+        return loaded
+    manifest_file = Path(__file__).resolve().parent.parent / "src" / "tool_manifest.py"
+    spec = importlib.util.spec_from_file_location(module_name, manifest_file)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot load tool manifest module from {manifest_file}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def tool_pins() -> dict[str, str]:
+    """The repo-pinned tool versions from tools-manifest.json.
+
+    These are build inputs exactly like the patch tags: a CLI or
+    APKEditor change must bust the tools cache, and the resolved tool
+    set must be part of the run's record (audit M-14/M-16/M-23).  A
+    broken manifest raises here so the run stops before anything is
+    built with unverified tools.
+    """
+    tool_manifest = _load_tool_manifest()
+
+    return tool_manifest.pinned_versions()
+
+
+def cache_key(config_hash: str, resolved: dict) -> str:
     encoded = json.dumps(resolved, sort_keys=True, separators=(",", ":")).encode()
     digest = hashlib.sha256(encoded).hexdigest()[:20]
     return f"build-tools-{config_hash}-{digest}"
 
 
+def key_material(resolved: dict[str, str], pins: dict[str, str]) -> dict:
+    """Everything the tools cache key commits to: patch tags + tool pins."""
+    return {**resolved, "__tools__": pins}
+
+
 def main() -> int:
     resolved = resolve_all(dict(os.environ))
-    key = cache_key(os.getenv("CONFIG_HASH", ""), resolved)
+    pins = tool_pins()
+    key = cache_key(os.getenv("CONFIG_HASH", ""), key_material(resolved, pins))
     output = os.getenv("GITHUB_OUTPUT")
     if not output:
         raise RuntimeError("GITHUB_OUTPUT is required")
     with Path(output).open("a", encoding="utf-8") as handle:
         handle.write(f"resolved_tags={json.dumps(resolved, separators=(',', ':'))}\n")
+        handle.write(f"tool_versions={json.dumps(pins, separators=(',', ':'))}\n")
         handle.write(f"cache-key={key}\n")
 
     print("Resolved tags:")
     for name, tag in sorted(resolved.items()):
         print(f"  {name}: {tag}")
+    print("Pinned tools:")
+    for name, version in pins.items():
+        print(f"  {name}: {version}")
     print(f"Cache key: {key}")
     return 0
 

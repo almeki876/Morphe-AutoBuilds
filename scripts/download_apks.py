@@ -8,11 +8,12 @@ import os
 import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src import apk_cache, apk_identity, apk_validation, aurora_play, browser_fallback, downloader, google_play_metadata, providers, utils, versioning
+from src import apk_cache, apk_identity, apk_validation, aurora_play, browser_fallback, downloader, google_play_metadata, play_version_resolver, providers, utils, versioning
 from src.versioning import VersionCandidate, pinned_candidate
 
 
@@ -43,7 +44,7 @@ def _expected_candidate(
     platform: str,
     version: str,
     candidates: list[VersionCandidate],
-) -> VersionCandidate:
+) -> VersionCandidate | None:
     candidate = next(
         (candidate for candidate in candidates if candidate.canonical == version),
         None,
@@ -51,18 +52,50 @@ def _expected_candidate(
     if candidate is not None:
         if candidate.code:
             return candidate
+        # An exact versionCode makes validation compare the code as well
+        # as the name: sibling builds that share a versionName (e.g.
+        # phone vs TV) must not pass on the name alone. The code is
+        # resolved from live provider metadata at runtime, never from a
+        # hardcoded config pin.
         package = providers.configured_package(app_name)
         discovered_code = (
             versioning.discovered_version_code(package, version) if package else None
         )
+        if not discovered_code and package:
+            try:
+                discovered_code = play_version_resolver.resolve_version_code(
+                    package,
+                    version,
+                    context=f"identity validation of {app_name} via {platform}",
+                )
+            except play_version_resolver.VersionCodeResolutionError as error:
+                logging.warning(
+                    "Could not dynamically resolve a versionCode for %s; "
+                    "validating %s on the versionName alone: %s",
+                    app_name,
+                    version,
+                    error,
+                )
         if discovered_code:
-            return VersionCandidate(name=candidate.name, code=discovered_code, raw=candidate.raw)
+            # The code was confirmed by live provider metadata during this
+            # run, so it is an exact manifest identity: drop the patch CLI
+            # ``raw`` relaxation and let validation compare versionCode.
+            return VersionCandidate(name=candidate.name, code=discovered_code)
         return candidate
 
     config = providers.load_config(app_name, platform) or {}
     pinned = pinned_candidate(config)
     if pinned and pinned.canonical == version:
         return pinned
+
+    if candidates:
+        # The patch bundle declares compatible versions, and this download
+        # matches none of them (nor the configured pin). Per
+        # providers.resolve_patch_candidates, a provider result that does
+        # not match a patch candidate is discarded rather than substituted,
+        # so do not fabricate an expected identity from the downloaded
+        # version itself; the caller rejects this provider result.
+        return None
 
     package = providers.configured_package(app_name)
     discovered_code = versioning.discovered_version_code(package, version) if package else None
@@ -133,6 +166,17 @@ def _request_japan_first_handoff(app_name: str) -> None:
     """Skip known-useless non-JP network work for apps that require Japanese egress."""
     if _egress_policy(app_name) != "japan-first":
         return
+    if not _japan_handoff_enabled(app_name):
+        # Outside the Actions matrix job (i.e. the final provider rescue,
+        # which unsets GITHUB_ACTIONS) the workflow Tailscale stage does not
+        # exist, so this app is fetched over the DEFAULT route despite its
+        # japan-first policy. Record that explicitly instead of letting the
+        # rescue success masquerade as a Japan-egress success.
+        logging.warning(
+            "⚠️ %s: japan-first app fetched via the default route "
+            "(provider rescue bypasses the Japan handoff by design)",
+            app_name,
+        )
     if not _japan_handoff_enabled(app_name) or _tailscale_fallback_active():
         return
     raise RuntimeError(
@@ -153,7 +197,15 @@ def _final_tailscale_provider_retry_enabled(app_name: str) -> bool:
 
 
 def _enable_unique_japan_exit_node() -> None:
-    """Re-enable the one advertised Tailscale exit node and verify JP egress."""
+    """Re-enable the configured Tailscale exit node and verify JP egress.
+
+    The workflow's provider-rescue step passes the repository variable
+    TS_EXIT_NODE through the environment. It must be forwarded to the
+    resolver: with an empty request the resolver can only auto-select
+    when exactly one peer advertises exit-node capability, so the final
+    retry died with "no exit node was configured" whenever zero or
+    multiple peers advertised (and the configured node was never used).
+    """
     from scripts.resolve_tailscale_exit_node import resolve_exit_node_ip
 
     executable = shutil.which("tailscale")
@@ -167,9 +219,20 @@ def _enable_unique_japan_exit_node() -> None:
         timeout=10,
     )
     status = json.loads(status_result.stdout)
-    exit_node_ip = resolve_exit_node_ip(status, "")
+    exit_node_ip = resolve_exit_node_ip(status, os.getenv("TS_EXIT_NODE", ""))
+    # Without LAN access the exit node blackholes traffic to localhost
+    # services (notably the local gplaydl dispenser's Postgres on
+    # 127.0.0.1:5466), so the Play rescue dies with an infrastructure
+    # error instead of a download failure. Same flag as
+    # scripts/enable_tailscale_exit_node.py.
     subprocess.run(
-        ["sudo", executable, "set", f"--exit-node={exit_node_ip}"],
+        [
+            "sudo",
+            executable,
+            "set",
+            f"--exit-node={exit_node_ip}",
+            "--exit-node-allow-lan-access=true",
+        ],
         check=True,
         timeout=15,
     )
@@ -194,6 +257,7 @@ def _validate_downloaded_identity(
     candidate: VersionCandidate | None,
     *,
     require_japanese: bool = True,
+    arch: str | None = None,
 ) -> apk_identity.ApkIdentity:
     identity = apk_identity.validate_identity(
         input_apk,
@@ -204,6 +268,14 @@ def _validate_downloaded_identity(
     apk_validation.validate_required_entries(
         input_apk, providers.required_apk_entries(app_name)
     )
+    # Reject inputs whose native libraries cannot satisfy the configured
+    # architecture here, while the caller can still fall back to the next
+    # provider, instead of letting the patch step fail on the merged APK.
+    # Archive integrity itself is enforced by the apk_cache gates every
+    # download path passes before this validation, so only readable
+    # archives are inspected for ABI coverage.
+    if zipfile.is_zipfile(input_apk):
+        apk_validation.validate_required_abi(input_apk, arch)
     logging.info(
         "🪪 Verified APK identity: package=%s versionName=%s versionCode=%s",
         identity.package_name,
@@ -243,16 +315,19 @@ def _restore_cached_candidate(
         version = candidate.canonical
         if not version:
             continue
+        # AO2-SRC-02: pass the per-app arch so arch-unknown legacy
+        # assets cannot restore as hits on this path (E3/C-A9).
         cached = apk_cache.restore(
             package,
             version,
             app_name,
             require_japanese=providers.google_play_only(app_name),
+            arch=arch,
         )
         if cached is None:
             continue
         try:
-            _validate_downloaded_identity(app_name, cached, package, candidate)
+            _validate_downloaded_identity(app_name, cached, package, candidate, arch=arch)
         except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
             logging.warning(
                 "APK cache returned an identity mismatch for %s %s: %s",
@@ -329,6 +404,76 @@ def _record_play_download(
     )
 
 
+def _download_browser_candidate(
+    app_name: str,
+    package: str,
+    candidate: VersionCandidate,
+    output_dir: Path,
+) -> tuple[Path, str]:
+    """Download through the browser routes that app metadata still allows.
+
+    ``excluded_providers`` is route-specific here: excluding Uptodown must
+    not suppress the independent APKMirror browser route (viber has no
+    Uptodown listing, but APKMirror carries it). The returned source is the
+    resolver's own ``BrowserDownload.source`` so cache staging and
+    provenance name the mirror that actually served the file.
+    """
+    excluded = providers.excluded_providers(app_name)
+    available = {}
+    if "uptodown" not in excluded:
+        available["uptodown"] = (
+            "browser-uptodown",
+            browser_fallback.resolve_uptodown_download,
+        )
+    if "apkmirror" not in excluded:
+        available["apkmirror"] = (
+            "browser-apkmirror",
+            browser_fallback.resolve_apkmirror_download,
+        )
+    # Browser routes are ordered by the app's download_priority (which
+    # already applies primary promotion): an app whose primary provider
+    # is APKMirror must not burn its browser attempts on Uptodown first
+    # just because this stage used to hardcode that order. Selection
+    # stays with the exclusion check above; routes the priority does not
+    # mention keep their legacy order at the end.
+    priority = providers.download_priority(app_name)
+    ordered_names = [name for name in priority if name in available]
+    ordered_names += [
+        name
+        for name in ("uptodown", "apkmirror")
+        if name in available and name not in ordered_names
+    ]
+    routes = [available[name] for name in ordered_names]
+    if not routes:
+        raise browser_fallback.BrowserFallbackError(
+            f"all browser fallback routes are excluded by app metadata for {app_name}"
+        )
+
+    errors: list[str] = []
+    for expected_source, resolve in routes:
+        try:
+            spec = resolve(app_name, package, candidate)
+        except browser_fallback.BrowserFallbackError as error:
+            errors.append(f"{expected_source}: {error}")
+            continue
+        path = downloader.download_resource(
+            spec.url,
+            headers=spec.headers,
+            validate_apk=False,
+        )
+        path = browser_fallback._normalize_apk_bundle(path)
+        if path.parent.resolve() != output_dir.resolve():
+            output_dir.mkdir(parents=True, exist_ok=True)
+            target = output_dir / path.name
+            if target.resolve() != path.resolve():
+                shutil.move(str(path), str(target))
+                path = target
+        return path, spec.source or expected_source
+    raise browser_fallback.BrowserFallbackError(
+        "browser discovery failed: " + "; ".join(errors)
+    )
+
+
 def _download(
     app_name: str,
     source: str,
@@ -358,30 +503,53 @@ def _download(
             return restored
 
     identity_errors: list[str] = []
+    platform_errors: list[str] = []
+
+    def _error_suffix() -> str:
+        parts: list[str] = []
+        if platform_errors:
+            parts.append(f"Provider errors: {'; '.join(platform_errors)}")
+        if identity_errors:
+            parts.append(f"Identity errors: {'; '.join(identity_errors)}")
+        return (" " + ". ".join(parts)) if parts else ""
 
     def try_providers() -> tuple[Path, str] | None:
         for platform in providers.download_priority(app_name):
             cache_before = _cache_snapshot()
-            input_apk, version = downloader.download_platform(
+            result = downloader.download_platform(
                 app_name,
                 platform,
                 str(cli),
                 str(bundle),
                 arch,
                 version_candidates=candidates,
-                require_japanese=play_only,
+                require_japanese=require_japanese,
             )
+            input_apk, version = result
             if not input_apk:
+                # A bare (None, None) used to erase why this platform
+                # produced nothing; carry the reason into the final error.
+                reason = getattr(result, "reason", None)
+                if reason:
+                    entry = f"{platform}: {reason}"
+                    if entry not in platform_errors:
+                        platform_errors.append(entry)
                 continue
             version = str(version)
-            candidate = _expected_candidate(app_name, platform, version, candidates)
             try:
+                candidate = _expected_candidate(app_name, platform, version, candidates)
+                if candidate is None:
+                    raise apk_identity.ApkIdentityError(
+                        f"downloaded version {version} is not a patch-compatible "
+                        "candidate or the configured pin"
+                    )
                 _validate_downloaded_identity(
                     app_name,
                     input_apk,
                     package,
                     candidate,
-                    require_japanese=play_only,
+                    require_japanese=require_japanese,
+                    arch=arch,
                 )
             except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
                 identity_errors.append(f"{platform}: {error}")
@@ -395,6 +563,10 @@ def _download(
         return None
 
     play_only = providers.google_play_only(app_name)
+    # Batch O: validate fresh downloads with the same Japanese policy the
+    # build gate enforces (providers.require_japanese), not play_only —
+    # otherwise a non-Japanese download passes here and dies at the gate.
+    require_japanese = providers.require_japanese(app_name)
     play_first = providers.google_play_first(app_name)
     play_enabled = aurora_play.google_play_enabled(package)
     if play_only and not play_enabled:
@@ -438,14 +610,17 @@ def _download(
         for play_candidate in play_candidates_to_try:
             play_input: Path | None = None
             try:
+                # AO2-X-05: thread the per-app arch through so v7a/TV
+                # Google-Play-only apps do not fetch the arm64 build.
                 play_input = aurora_play.download_candidate(
                     package,
                     play_candidate,
                     Path("."),
-                    require_japanese=play_only,
+                    require_japanese=require_japanese,
+                    arch=arch,
                 )
                 if not apk_cache.is_valid_apk_archive(
-                    play_input, require_japanese=play_only
+                    play_input, require_japanese=require_japanese
                 ):
                     play_input.unlink(missing_ok=True)
                     raise RuntimeError("Google Play returned a corrupt APK archive")
@@ -454,7 +629,8 @@ def _download(
                     play_input,
                     package,
                     play_candidate,
-                    require_japanese=play_only,
+                    require_japanese=require_japanese,
+                    arch=arch,
                 )
                 version = identity.version_name or identity.version_code or "unknown"
                 _record_play_download(
@@ -463,7 +639,7 @@ def _download(
                     arch,
                     play_input,
                     version,
-                    require_japanese=play_only,
+                    require_japanese=require_japanese,
                 )
                 logging.info("✅ Google Play selected as APK origin for %s v%s", app_name, version)
                 return play_input, version
@@ -489,6 +665,10 @@ def _download(
                     raise RuntimeError(
                         f"Google Play-only source failed for {app_name}: {type(error).__name__}: {error}"
                     ) from error
+                # The aggregated Play failure used to survive only as a
+                # warning line; record it so the final exception shows that
+                # the Play rescue route was tried and why it failed.
+                identity_errors.append(f"aurora-google-play: {error}")
                 logging.warning(
                     "⚠️  Google Play rescue download failed for %s (%s): %s: %s; "
                     "trying next candidate or fallback downloaders",
@@ -520,15 +700,16 @@ def _download(
             return provider_result
 
     if not play_enabled:
-        suffix = f" Identity errors: {'; '.join(identity_errors)}" if identity_errors else ""
         raise RuntimeError(
-            f"Configured GitHub-only provider failed for {app_name}; refusing mirror fallback.{suffix}"
+            f"Configured GitHub-only provider failed for {app_name}; "
+            f"refusing mirror fallback.{_error_suffix()}"
         )
 
     version = next((candidate.canonical for candidate in candidates), None)
     if not version:
-        suffix = f" Identity errors: {'; '.join(identity_errors)}" if identity_errors else ""
-        raise RuntimeError(f"Could not resolve a fallback version for {app_name}.{suffix}")
+        raise RuntimeError(
+            f"Could not resolve a fallback version for {app_name}.{_error_suffix()}"
+        )
 
     fallback_candidate = next(
         (candidate for candidate in candidates if candidate.canonical == version),
@@ -536,21 +717,28 @@ def _download(
     )
     discovered_code = versioning.discovered_version_code(package, version)
     if not fallback_candidate.code and discovered_code:
+        # Live-confirmed versionCode: exact identity, no ``raw`` relaxation
+        # (see _expected_candidate).
         fallback_candidate = VersionCandidate(
             name=fallback_candidate.name,
             code=discovered_code,
-            raw=fallback_candidate.raw,
         )
     fallback_errors: list[str] = []
     for fallback_name, fallback_downloader in (
-        ("justapk", downloader.download_with_justapk),
+        (
+            "justapk",
+            lambda pkg, ver, out: downloader.download_with_justapk(
+                pkg, ver, out, arch=arch
+            ),
+        ),
         ("apkeep", downloader.download_with_apkeep),
+        ("fdroid-archive", downloader.download_from_fdroid_archive),
     ):
         input_apk: Path | None = None
         try:
             input_apk = fallback_downloader(package, version, Path("."))
             if not apk_cache.is_valid_apk_archive(
-                input_apk, require_japanese=play_only
+                input_apk, require_japanese=require_japanese
             ):
                 input_apk.unlink(missing_ok=True)
                 raise RuntimeError("returned HTML or a corrupt APK archive")
@@ -559,7 +747,8 @@ def _download(
                 input_apk,
                 package,
                 fallback_candidate,
-                require_japanese=play_only,
+                require_japanese=require_japanese,
+                arch=arch,
             )
         except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
             if input_apk is not None:
@@ -580,7 +769,7 @@ def _download(
             package,
             version,
             fallback_name,
-            require_japanese=play_only,
+            require_japanese=require_japanese,
         )
         from src import provenance
         provenance.record(
@@ -593,17 +782,21 @@ def _download(
         )
         return input_apk, version
 
-    browser_name = "browser-uptodown"
+    # The browser helper applies excluded_providers per route, so an
+    # Uptodown exclusion no longer suppresses the APKMirror route. Until a
+    # route resolves, errors are attributed to the generic browser stage;
+    # afterwards browser_name is the serving route's own source.
+    browser_name = "browser"
     browser_input: Path | None = None
     try:
-        browser_input = browser_fallback.download_candidate(
+        browser_input, browser_name = _download_browser_candidate(
             app_name,
             package,
             fallback_candidate,
             Path("."),
         )
         if not apk_cache.is_valid_apk_archive(
-            browser_input, require_japanese=play_only
+            browser_input, require_japanese=require_japanese
         ):
             browser_input.unlink(missing_ok=True)
             raise RuntimeError("returned HTML or a corrupt APK archive")
@@ -612,14 +805,15 @@ def _download(
             browser_input,
             package,
             fallback_candidate,
-            require_japanese=play_only,
+            require_japanese=require_japanese,
+            arch=arch,
         )
         apk_cache.stage(
             browser_input,
             package,
             version,
             browser_name,
-            require_japanese=play_only,
+            require_japanese=require_japanese,
         )
         from src import provenance
         provenance.record(
@@ -651,7 +845,18 @@ def _download(
             utils.safe_text_for_log(error),
         )
 
-    detail = "; ".join(fallback_errors)
+    detail_parts: list[str] = []
+    if platform_errors:
+        detail_parts.append(
+            f"provider errors: {'; '.join(platform_errors)}"
+        )
+    if identity_errors:
+        detail_parts.append(
+            f"identity errors: {'; '.join(identity_errors)}"
+        )
+    if fallback_errors:
+        detail_parts.append("; ".join(fallback_errors))
+    detail = "; ".join(detail_parts)
     if _final_tailscale_provider_retry_enabled(app_name):
         logging.warning(
             "🛟 All normal provider/CDN paths failed for %s; trying them once more through Tailscale JP",
@@ -683,7 +888,12 @@ def _configured_arch(app_name: str, source: str) -> str:
                 return arches
             if isinstance(arches, list) and arches:
                 return str(arches[0])
-    return "universal"
+    # Default matches src/__main__.py's primary build target (arm64-v8a,
+    # with its universal retry as the fallback). Returning "universal" here
+    # would leave the ABI gate in _validate_downloaded_identity a no-op for
+    # every unregistered app. Apps that genuinely need another architecture
+    # are registered in arch-config.json, as the armeabi-v7a entries are.
+    return "arm64-v8a"
 
 
 def main() -> None:

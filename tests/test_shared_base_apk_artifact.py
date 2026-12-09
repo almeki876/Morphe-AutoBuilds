@@ -11,7 +11,7 @@ class SharedBaseApkArtifactTests(unittest.TestCase):
             "  report-build-failures:\n", 1
         )[0]
 
-        self.assertIn("name: base-input-${{ matrix.app_name }}-${{ matrix.source }}", build_section)
+        self.assertIn("draft_release upload --kind base-input", build_section)
         self.assertNotIn("base-scan-", build_section)
         self.assertNotIn("base-apk-cache-out/*", build_section)
 
@@ -26,8 +26,8 @@ class SharedBaseApkArtifactTests(unittest.TestCase):
 
         self.assertIn("python3 -m scripts.scan_virustotal", build_section)
         self.assertIn("--directory base-apk-input", build_section)
-        self.assertIn("name: vt-report-${{ matrix.app_name }}-${{ matrix.source }}", build_section)
-        self.assertIn("pattern: 'vt-report-*'", release_section)
+        self.assertIn("draft_release upload --kind vt-report", build_section)
+        self.assertIn("draft_release collect", release_section)
         self.assertIn("python3 scripts/merge_virustotal_reports.py", release_section)
 
     def test_cache_promotion_reuses_shared_inputs_after_successful_builds(self) -> None:
@@ -36,12 +36,11 @@ class SharedBaseApkArtifactTests(unittest.TestCase):
             "  create-release:\n", 1
         )[0]
 
-        self.assertIn("needs: [build-apps]", cache_section)
-        self.assertIn("pattern: base-input-*", cache_section)
-        self.assertIn("pattern: build-status-*", cache_section)
+        self.assertIn("needs: [prepare-release-tag, build-apps]", cache_section)
+        self.assertIn("draft_release collect --root . --only base-inputs,build-results", cache_section)
+        self.assertNotIn("actions/download-artifact", cache_section)
         self.assertIn("python3 -m scripts.stage_shared_base_apk_cache", cache_section)
         self.assertIn("BASE_APK_CACHE_DIR: base-apk-cache-in", cache_section)
-        self.assertNotIn("pattern: base-apk-*", cache_section)
 
 
 if __name__ == "__main__":

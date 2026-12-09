@@ -3,7 +3,69 @@
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
+
+ERROR_LINE_MARKERS = ("❌", "error", "exception", "traceback", "failed", "fatal")
+_VERSION_RE = re.compile(r"compatible version\s+([^\s]+)")
+_FINAL_ERROR_RE = re.compile(r"^(?:ERROR|FATAL|SEVERE)[:\s]+(.+)$")
+
+
+def error_lines(path: Path, limit: int = 60) -> list[str]:
+    """Collect error-bearing lines, keeping both ends of the log.
+
+    The log order is fixed (primary -> Japan -> final rescue), so a
+    head-only scan systematically drops the decisive rescue attempt's
+    errors. When the matches exceed the limit, keep the first and last
+    halves with an explicit omission marker between them.
+    """
+    if not path.is_file():
+        return []
+    found: list[str] = []
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        lowered = line.casefold()
+        if any(marker in lowered for marker in ERROR_LINE_MARKERS):
+            found.append(line[:500])
+    if len(found) <= limit:
+        return found
+    head = limit // 2
+    tail = limit - head
+    omitted = len(found) - head - tail
+    return [
+        *found[:head],
+        f"… [{omitted} error line(s) omitted from the middle of the log] …",
+        *found[-tail:],
+    ]
+
+
+def failure_fields(path: Path) -> dict[str, str]:
+    """Extract structured failure facts (version, final error) from the log.
+
+    Download failures previously produced only free-form text, forcing the
+    issue reporter to regex the log tail and fall back to "unspecified
+    error" / "vunknown". Recording the attempted version and the final
+    error line as fields keeps the failure diagnosable end to end.
+    """
+    if not path.is_file():
+        return {}
+    version: str | None = None
+    error_summary: str | None = None
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        match = _VERSION_RE.search(line)
+        if match and version is None:
+            version = match.group(1).strip("()")
+        stripped = line.strip()
+        final = _FINAL_ERROR_RE.match(stripped)
+        if final:
+            error_summary = final.group(1).lstrip("❌ ").strip()
+        elif "❌" in stripped:
+            error_summary = stripped.lstrip("❌ ").strip()
+    fields: dict[str, str] = {}
+    if version:
+        fields["version"] = version
+    if error_summary:
+        fields["error_summary"] = error_summary[:300]
+    return fields
 
 
 def tail_text(path: Path, lines: int) -> str:
@@ -23,21 +85,28 @@ def main() -> int:
     directory = Path("download-status")
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{app}-{source}-download.txt"
-    body = "\n".join(
-        [
-            f"app={app}",
-            f"source={source}",
-            f"source_name={source_name}",
-            "phase=Download",
-            f"status={status}",
-            f"run={run_url}",
-            "",
-            "traceback_or_error_tail<<EOF",
-            tail_text(Path("download.log"), 120),
-            "EOF",
-            "",
-        ]
-    )
+    fields = [
+        f"app={app}",
+        f"source={source}",
+        f"source_name={source_name}",
+        "phase=Download",
+        f"status={status}",
+        f"run={run_url}",
+    ]
+    if status == "failure":
+        for key, value in failure_fields(Path("download.log")).items():
+            fields.append(f"{key}={value}")
+    fields.extend([
+        "",
+        "traceback_or_error_tail<<EOF",
+        tail_text(Path("download.log"), 120),
+        "EOF",
+    ])
+    errors = error_lines(Path("download.log"))
+    if errors:
+        fields.extend(["", "error_lines<<EOF", *errors, "EOF"])
+    fields.append("")
+    body = "\n".join(fields)
     path.write_text(body, encoding="utf-8")
 
     summary = os.getenv("GITHUB_STEP_SUMMARY")

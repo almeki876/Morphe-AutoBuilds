@@ -24,15 +24,33 @@ Robustness design
 * Failures are logged at WARNING with exception *type names only* (no messages,
   which may carry credentials).  They used to be logged at INFO and were
   invisible in CI.
+* ``current_release_identity_detailed`` adds a labelled fallback chain on top
+  of the authenticated route: when Google Play cannot be used (dispenser or
+  auth infrastructure down, or a partially configured credential set), the
+  public Play Store web page is parsed as a last resort.  The web page reliably exposes
+  versionName (JSON-LD ``softwareVersion``) but *not* versionCode, so web
+  results carry ``confidence="estimated"`` and a name-only identity, while
+  authenticated FDFE details results are ``confidence="verified"``.  Callers
+  that only need the historical contract keep using
+  ``current_release_identity``.
+* Successful identities are cached per package for
+  ``GPLAYDL_METADATA_CACHE_TTL`` seconds (default 600) so repeated probes in
+  one job do not re-run the dispenser/auth/details chain.  Per-package
+  failure reasons are kept for diagnostics via ``last_lookup_failure``.
 """
 
 from __future__ import annotations
 
+import json
 import logging
 import os
+import re
 import threading
+import time
 from collections.abc import Callable, Iterable
+from dataclasses import dataclass
 from typing import Any, TypeVar
+from urllib.parse import quote
 
 from src import local_gplaydl_dispenser
 from src.gplaydl_profile_retry import ordered_priority_profiles
@@ -58,6 +76,44 @@ class PlayUnavailableError(GooglePlayError):
 
 class PlayNotConfiguredError(PlayUnavailableError):
     """No Google Play credentials are configured at all."""
+
+
+# --------------------------------------------------------------------------- #
+# Labelled lookup results
+# --------------------------------------------------------------------------- #
+CONFIDENCE_VERIFIED = "verified"
+CONFIDENCE_ESTIMATED = "estimated"
+CONFIDENCE_NONE = "none"
+
+SOURCE_DETAILS = "gplaydl-details"
+SOURCE_PROFILE = "gplaydl-profile"
+SOURCE_WEB = "play-web"
+SOURCE_NONE = "none"
+
+
+@dataclass(frozen=True)
+class PlayIdentityResult:
+    """Outcome of a current-release lookup, with confidence and provenance.
+
+    ``confidence`` is ``"verified"`` when the identity (versionName *and*
+    versionCode) came from an authenticated Google Play details response,
+    ``"estimated"`` when it came from the public web page (versionName only;
+    ``identity.code`` is ``None``), and ``"none"`` when no identity could be
+    obtained.  ``failure`` carries a credential-free, human-readable reason
+    whenever ``identity`` is ``None`` (or when a fallback had to be used).
+    ``failure_kind`` is one of ``not_configured``, ``unavailable``,
+    ``lookup``, ``timeout``, ``no_identity``, ``unexpected``, ``invalid``.
+    """
+
+    identity: VersionCandidate | None
+    confidence: str
+    source: str
+    failure: str | None = None
+    failure_kind: str | None = None
+
+    @property
+    def verified(self) -> bool:
+        return self.confidence == CONFIDENCE_VERIFIED and self.identity is not None
 
 
 # --------------------------------------------------------------------------- #
@@ -106,18 +162,23 @@ _health_lock = threading.Lock()
 def play_health() -> dict[str, Any]:
     """Snapshot of Google Play health, for reports and diagnostics."""
     with _health_lock:
-        return {
+        snapshot = {
             "available": _health.unavailable_reason is None,
             "consecutive_failures": _health.failures,
             "unavailable_reason": _health.unavailable_reason,
             "last_error": _health.last_error,
         }
+    with _state_lock:
+        snapshot["cached_identities"] = len(_identity_cache)
+    snapshot["web_fallback_enabled"] = _web_fallback_enabled()
+    return snapshot
 
 
 def reset_health() -> None:
     """Forget recorded failures (mainly for tests)."""
     with _health_lock:
         _health.reset()
+    _clear_lookup_state()
 
 
 def _record_success() -> None:
@@ -167,6 +228,72 @@ def _raise_if_unavailable() -> None:
         reason = _health.unavailable_reason
     if reason:
         raise PlayUnavailableError(f"disabled earlier in this run: {reason}")
+
+
+# --------------------------------------------------------------------------- #
+# Lookup state: identity cache, route provenance, per-package failure reasons
+# --------------------------------------------------------------------------- #
+_state_lock = threading.Lock()
+_identity_cache: dict[str, tuple[float, PlayIdentityResult]] = {}
+_route_sources: dict[str, str] = {}
+_last_failures: dict[str, str] = {}
+
+
+def _clear_lookup_state() -> None:
+    with _state_lock:
+        _identity_cache.clear()
+        _route_sources.clear()
+        _last_failures.clear()
+
+
+def _cache_ttl() -> int:
+    return _env_int("GPLAYDL_METADATA_CACHE_TTL", 600)
+
+
+def _cache_get(package: str) -> PlayIdentityResult | None:
+    ttl = _cache_ttl()
+    if ttl <= 0:
+        return None
+    with _state_lock:
+        entry = _identity_cache.get(package)
+        if entry is None:
+            return None
+        stored_at, result = entry
+        if time.monotonic() - stored_at > ttl:
+            _identity_cache.pop(package, None)
+            return None
+        return result
+
+
+def _cache_put(package: str, result: PlayIdentityResult) -> None:
+    if result.identity is None or _cache_ttl() <= 0:
+        return
+    with _state_lock:
+        _identity_cache[package] = (time.monotonic(), result)
+
+
+def _record_route_source(package: str, source: str) -> None:
+    with _state_lock:
+        _route_sources[package] = source
+
+
+def _take_route_source(package: str) -> str:
+    with _state_lock:
+        return _route_sources.pop(package, SOURCE_DETAILS)
+
+
+def _record_failure_reason(package: str, failure: str | None) -> None:
+    with _state_lock:
+        if failure:
+            _last_failures[package] = failure
+        else:
+            _last_failures.pop(package, None)
+
+
+def last_lookup_failure(package: str) -> str | None:
+    """Most recent credential-free failure reason for ``package``, if any."""
+    with _state_lock:
+        return _last_failures.get(package)
 
 
 # --------------------------------------------------------------------------- #
@@ -293,7 +420,10 @@ def _profile_details(
 
 
 def _identity(details: Any, package: str) -> VersionCandidate | None:
-    returned_package = str(getattr(details, "package", "") or package).strip()
+    # RC-C C-A11: the requested package used to be the getattr default, so
+    # a response object lacking the field (attribute drift) silently passed
+    # the package check. Require the field to be present and equal.
+    returned_package = str(getattr(details, "package", "") or "").strip()
     name = str(getattr(details, "version_string", "") or "").strip()
     code = str(getattr(details, "version_code", "") or "").strip()
     if returned_package != package or not name or not code.isdigit():
@@ -376,6 +506,7 @@ def _lookup_identity(package: str) -> VersionCandidate | None:
             ) from None
     current = _identity(first, package) if first is not None else None
     if current is not None:
+        _record_route_source(package, SOURCE_DETAILS)
         _remember(package, current)
         return current
 
@@ -384,6 +515,7 @@ def _lookup_identity(package: str) -> VersionCandidate | None:
         current = _identity(details, package)
         if current is not None:
             _record_success()
+            _record_route_source(package, SOURCE_PROFILE)
             _remember(package, current)
             return current
 
@@ -394,6 +526,268 @@ def _lookup_identity(package: str) -> VersionCandidate | None:
     return None
 
 
+# --------------------------------------------------------------------------- #
+# Public web page fallback (estimated identity: versionName only)
+# --------------------------------------------------------------------------- #
+_WEB_DETAILS_URL = (
+    "https://play.google.com/store/apps/details?id={package}&hl=en_US&gl=US"
+)
+_LD_JSON_RE = re.compile(
+    r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>',
+    re.DOTALL | re.IGNORECASE,
+)
+# Post-2022 store pages embed the version in an array literal such as
+# [[["1.2.3"]]] inside the AF_initDataCallback payloads.
+_WEB_VERSION_RE = re.compile(r'\[\[\["([0-9][0-9A-Za-z.\-]*)"\]\]')
+
+# Failure kinds for which the authenticated route never really ran, so the
+# public web page is worth trying as a last resort.  ``no_identity`` is
+# excluded: Play answered, so a web page (different region/rollout cohort)
+# is not a trustworthy substitute.  ``not_configured`` only qualifies when
+# some Play-related setting is present (a partially configured deployment);
+# with nothing configured at all, Play metadata is simply not in use and
+# substituting web data would change long-standing behaviour.
+_WEB_FALLBACK_KINDS = frozenset({"unavailable", "lookup", "timeout", "unexpected"})
+_PARTIAL_CONFIG_VARS = (
+    "GPLAYDL_EMAIL",
+    "GPLAY_EMAIL",
+    "GPLAY_AAS_TOKEN",
+    "GPLAYDL_DISPENSER_URL",
+)
+
+
+def _play_partially_configured() -> bool:
+    return any(os.getenv(name, "").strip() for name in _PARTIAL_CONFIG_VARS)
+
+
+def _web_fallback_applies(failure_kind: str | None) -> bool:
+    if failure_kind in _WEB_FALLBACK_KINDS:
+        return True
+    return failure_kind == "not_configured" and _play_partially_configured()
+
+
+def _web_fallback_enabled() -> bool:
+    return os.getenv("GPLAYDL_WEB_FALLBACK", "1").strip().lower() not in {
+        "0",
+        "false",
+        "no",
+        "off",
+    }
+
+
+def _parse_web_identity(html: str, package: str) -> VersionCandidate | None:
+    """Extract a name-only identity from a public Play Store details page.
+
+    The page's JSON-LD ``SoftwareApplication`` block carries
+    ``softwareVersion``; versionCode is not reliably exposed publicly, so
+    the returned candidate always has ``code=None``.  Anything that does not
+    look like a real version (e.g. "Varies with device") is rejected.
+    """
+    names: list[str] = []
+    for block in _LD_JSON_RE.findall(html):
+        try:
+            data = json.loads(block)
+        except ValueError:
+            continue
+        entries = data if isinstance(data, list) else [data]
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            url = str(entry.get("url") or "")
+            if url and f"id={package}" not in url:
+                continue
+            version = entry.get("softwareVersion")
+            if isinstance(version, str) and version.strip():
+                names.append(version.strip())
+    if not names:
+        match = _WEB_VERSION_RE.search(html)
+        if match:
+            names.append(match.group(1))
+    for name in names:
+        if not any(char.isdigit() for char in name) or len(name) > 40:
+            continue
+        try:
+            return VersionCandidate(name=name, code=None)
+        except ValueError:
+            continue
+    return None
+
+
+def _web_release_identity(package: str) -> tuple[VersionCandidate | None, str | None]:
+    """Fetch the public details page; return ``(identity, failure_reason)``."""
+    from src import utils
+
+    url = _WEB_DETAILS_URL.format(package=quote(package, safe=""))
+    try:
+        response = utils.cf_aware_get(url, retries=1, timeout=15)
+    except Exception as error:
+        return None, f"play-web request failed: {type(error).__name__}"
+    try:
+        status = getattr(response, "status_code", None)
+        if status != 200:
+            return None, f"play-web returned HTTP {status}"
+        html = response.text or ""
+    except Exception as error:
+        return None, f"play-web response unreadable: {type(error).__name__}"
+    finally:
+        close = getattr(response, "close", None)
+        if callable(close):
+            try:
+                close()
+            except Exception:
+                pass
+    identity = _parse_web_identity(html, package)
+    if identity is None:
+        return None, "play-web page did not expose a usable version"
+    return identity, None
+
+
+def _lookup_identity_detailed(package: str) -> PlayIdentityResult:
+    """Run the authenticated lookup and label the outcome."""
+    try:
+        candidate = _call_with_timeout(
+            lambda: _lookup_identity(package),
+            _lookup_timeout(),
+            "Google Play lookup",
+        )
+    except PlayNotConfiguredError as error:
+        return PlayIdentityResult(
+            None, CONFIDENCE_NONE, SOURCE_NONE, str(error), "not_configured"
+        )
+    except PlayUnavailableError as error:
+        return PlayIdentityResult(
+            None, CONFIDENCE_NONE, SOURCE_NONE, str(error), "unavailable"
+        )
+    except PlayLookupError as error:
+        return PlayIdentityResult(
+            None, CONFIDENCE_NONE, SOURCE_NONE, str(error), "lookup"
+        )
+    except TimeoutError:
+        failure = _record_failure(f"lookup timed out after {_lookup_timeout()}s")
+        kind = (
+            "unavailable"
+            if isinstance(failure, PlayUnavailableError)
+            else "timeout"
+        )
+        return PlayIdentityResult(None, CONFIDENCE_NONE, SOURCE_NONE, str(failure), kind)
+    except Exception as error:
+        return PlayIdentityResult(
+            None,
+            CONFIDENCE_NONE,
+            SOURCE_NONE,
+            f"unexpected {type(error).__name__}",
+            "unexpected",
+        )
+    if candidate is not None:
+        return PlayIdentityResult(
+            candidate, CONFIDENCE_VERIFIED, _take_route_source(package)
+        )
+    return PlayIdentityResult(
+        None,
+        CONFIDENCE_NONE,
+        SOURCE_DETAILS,
+        "Google Play answered without a usable identity",
+        "no_identity",
+    )
+
+
+def current_release_identity_detailed(
+    package: str, *, strict: bool = False, web_fallback: bool = True
+) -> PlayIdentityResult:
+    """Look up the current Play identity with confidence/source labelling.
+
+    Fallback chain: per-package cache -> authenticated gplaydl details
+    (primary profile, then device profiles) -> public web page (only when
+    the authenticated route could not run at all; disable with
+    ``web_fallback=False`` or ``GPLAYDL_WEB_FALLBACK=0``).
+
+    ``strict=True`` mirrors ``current_release_identity``: raises
+    ``PlayUnavailableError`` / ``PlayLookupError`` for Google Play failures,
+    but still returns a result (with ``identity=None``) when Play answered
+    and the package identity was simply absent. With ``strict=True`` an
+    estimated (web-sourced) identity is likewise never returned: only a
+    verified identity counts as a successful strict lookup, so an
+    estimate-only outcome raises instead (AO2-X-04).
+    """
+    if not package:
+        return PlayIdentityResult(
+            None, CONFIDENCE_NONE, SOURCE_NONE, "empty package name", "invalid"
+        )
+    cached = _cache_get(package)
+    if cached is not None:
+        if strict and cached.confidence == CONFIDENCE_ESTIMATED:
+            # AO2-X-04: a cached estimate is still an estimate; strict
+            # callers must not receive it as a successful lookup.
+            if cached.failure_kind in {"not_configured", "unavailable"}:
+                raise PlayUnavailableError(
+                    cached.failure or "Google Play unavailable"
+                )
+            raise PlayLookupError(
+                cached.failure
+                or "only an estimated identity is available"
+            )
+        return cached
+
+    result = _lookup_identity_detailed(package)
+    if result.identity is not None:
+        _cache_put(package, result)
+        _record_failure_reason(package, None)
+        return result
+
+    reasons = [result.failure] if result.failure else []
+    if web_fallback and _web_fallback_enabled() and _web_fallback_applies(result.failure_kind):
+        web_identity, web_reason = _web_release_identity(package)
+        if web_identity is not None:
+            if strict:
+                # AO2-X-04: a name-only, web-sourced identity is an
+                # estimate, not a verified identity. Strict callers
+                # asked for failure signalling, so do not return it;
+                # fall through to the strict raise below instead.
+                reasons.append(
+                    "only an estimated (name-only, web-sourced) identity "
+                    f"is available for {package}"
+                )
+            else:
+                estimated = PlayIdentityResult(
+                    web_identity,
+                    CONFIDENCE_ESTIMATED,
+                    SOURCE_WEB,
+                    failure=result.failure,
+                    failure_kind=result.failure_kind,
+                )
+                _cache_put(package, estimated)
+                _record_failure_reason(package, result.failure)
+                logging.info(
+                    "Google Play current identity for %s from public web page "
+                    "(estimated, name only): %s",
+                    package,
+                    web_identity.name,
+                )
+                return estimated
+        if web_reason:
+            reasons.append(web_reason)
+
+    failure_text = "; ".join(reason for reason in reasons if reason) or None
+    _record_failure_reason(package, failure_text)
+    logging.info(
+        "Google Play current identity lookup failed for %s: %s",
+        package,
+        failure_text,
+    )
+    if strict:
+        if result.failure_kind in {"not_configured", "unavailable"}:
+            raise PlayUnavailableError(failure_text or "Google Play unavailable")
+        if result.failure_kind in {"lookup", "timeout", "unexpected"}:
+            raise PlayLookupError(failure_text or "Google Play lookup failed")
+    return PlayIdentityResult(
+        None,
+        CONFIDENCE_NONE,
+        result.source,
+        failure_text,
+        result.failure_kind,
+    )
+
+
 def current_release_identity(
     package: str, *, strict: bool = False
 ) -> VersionCandidate | None:
@@ -401,7 +795,10 @@ def current_release_identity(
 
     The primary account/profile is preferred. Device-profile variants are
     checked only if the primary details response is unavailable or incomplete.
-    No APK bytes are downloaded.
+    No APK bytes are downloaded.  When the authenticated route cannot run at
+    all, a name-only identity parsed from the public Play Store page may be
+    returned instead (see ``current_release_identity_detailed`` for the
+    labelled variant that exposes this distinction).
 
     ``strict=False`` (default) never raises and returns ``None`` on any failure.
     ``strict=True`` raises:
@@ -409,38 +806,24 @@ def current_release_identity(
       * ``PlayLookupError``      - this lookup failed; others may still work.
     and still returns ``None`` when Play answered but the package identity was
     absent or incomplete (not a failure of Google Play itself).
+
+    AO2-X-04: an estimated (name-only, web-sourced) identity is NEVER
+    returned by this function, in either mode -- it is not authoritative
+    enough to persist as the current version or to drive a build. Use
+    ``current_release_identity_detailed`` and check ``.confidence``
+    explicitly when the estimate itself is what you want.
     """
     if not package:
         return None
-    try:
-        return _call_with_timeout(
-            lambda: _lookup_identity(package),
-            _lookup_timeout(),
-            "Google Play lookup",
-        )
-    except GooglePlayError as error:
-        logging.info(
-            "Google Play current identity lookup failed for %s: %s",
+    result = current_release_identity_detailed(package, strict=strict)
+    if result.identity is not None and result.confidence == CONFIDENCE_ESTIMATED:
+        logging.warning(
+            "Google Play current identity for %s is only an estimated "
+            "(name-only, web-sourced) identity; refusing it",
             package,
-            error,
         )
-        if strict:
-            raise
-    except TimeoutError:
-        failure = _record_failure(f"lookup timed out after {_lookup_timeout()}s")
-        if strict:
-            raise failure from None
-    except Exception as error:
-        logging.info(
-            "Google Play current identity lookup failed for %s: %s",
-            package,
-            type(error).__name__,
-        )
-        if strict:
-            raise PlayLookupError(
-                f"unexpected {type(error).__name__}"
-            ) from None
-    return None
+        return None
+    return result.identity
 
 
 def resolve_candidate_identities(

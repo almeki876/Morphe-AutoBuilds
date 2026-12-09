@@ -16,6 +16,12 @@ source_labels = {
     'ajstrick81-clone': 'ajstrick81 (Clone)',
     'andrewliang25': 'andrewliang25',
     'hoo-dles': 'hoo-dles',
+    'semicoloncolonel': 'semicoloncolonel',
+    'amfakh': 'amfakh',
+    'gindoki19': 'ginDoki19',
+    'docbt': 'docbt',
+    'v4n1x': 'V4n1X',
+    'rimixyz': 'rimixyz',
     'fluffy': 'rabilrbl',
     'quantro': 'Quantro100',
     'lain': 'kiraio-moe',
@@ -116,10 +122,16 @@ if resolved_env:
         elif isinstance(parsed, list):
             available_sources = set(parsed)
         else:
-            available_sources = None
+            raise ValueError(
+                f"resolved sources must be a JSON object or array, "
+                f"got {type(parsed).__name__}"
+            )
     except Exception as e:
-        print(f"WARNING: Could not parse resolved sources: {e}", file=sys.stderr)
-        available_sources = None
+        # Fail closed (RC-C V-A8): a parse failure used to mean
+        # include-ALL, re-adding failed sources to the matrix on
+        # stale cached tools.  A corrupt value is a pipeline error.
+        print(f"::error::Could not parse resolved sources: {e}", file=sys.stderr)
+        sys.exit(1)
 else:
     available_sources = None
 

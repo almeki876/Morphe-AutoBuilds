@@ -1,4 +1,1 @@
-{
-  "package": "com.discord",
-  "source_policy": "provider-chain"
-}
+{"excluded_providers":["aptoide","uptodown"],"package":"com.discord","source_policy":"provider-chain"}

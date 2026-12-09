@@ -190,5 +190,22 @@ class SuccessfulStateDirectDownloadTests(unittest.TestCase):
             )
 
 
+class RefreshObtainiumCatalogTests(unittest.TestCase):
+    def test_refresh_writes_bulk_import_json_from_the_same_payloads(self) -> None:
+        repo = Path(__file__).resolve().parents[1]
+        catalog = repo / "Morphe-AutoBuilds-Obtainium.md"
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "Morphe-AutoBuilds-Obtainium.md"
+            target.write_text(catalog.read_text(encoding="utf-8"), encoding="utf-8")
+            save_successful_state._refresh_obtainium_catalog(target)
+            imported = json.loads(
+                (Path(tmp) / "obtainium-apps.json").read_text(encoding="utf-8")
+            )
+            # 90 = 92 configured targets minus ibs_paint and icon-packer,
+            # removed on 2026-12-09 (fix K; no viable patch source).
+            self.assertEqual(len(imported["apps"]), 90)
+            self.assertTrue((Path(tmp) / "obtainium").is_dir())
+
+
 if __name__ == "__main__":
     unittest.main()

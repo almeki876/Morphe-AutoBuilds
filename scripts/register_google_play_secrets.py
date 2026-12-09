@@ -243,6 +243,54 @@ def _summary(text: str) -> None:
         handle.write(text.rstrip() + "\n")
 
 
+def _open_registration_issue(
+    repository: str, admin_token: str, public_url: str, expected_email: str
+) -> int | None:
+    """Post the temporary URL to a repository issue so the operator can read
+    it while this step is still waiting. The job summary cannot serve this
+    purpose: summaries render only after the step ends, and values passed
+    through ::add-mask:: are masked there as well. Best-effort: a failure
+    returns None and registration continues with the summary fallback."""
+    try:
+        issue = _github_request(
+            "POST",
+            f"/repos/{repository}/issues",
+            admin_token,
+            {
+                "title": "Google Play registration: temporary Authenticator server",
+                "body": (
+                    "Temporary dispenser URL for the running registration job:\n\n"
+                    f"`{public_url}`\n\n"
+                    f"Expected Google account: `{expected_email}`\n\n"
+                    "Authenticator -> Settings -> Advanced server settings -> "
+                    "Dispenser URL -> paste the URL -> Change server -> add the "
+                    "account. This issue is closed automatically when the job "
+                    "ends; the URL stops working at the same moment."
+                ),
+            },
+        )
+    except Exception:
+        return None
+    number = issue.get("number")
+    return int(number) if isinstance(number, int) else None
+
+
+def _close_registration_issue(
+    repository: str, admin_token: str, number: int | None
+) -> None:
+    if number is None:
+        return
+    try:
+        _github_request(
+            "PATCH",
+            f"/repos/{repository}/issues/{number}",
+            admin_token,
+            {"state": "closed"},
+        )
+    except Exception:
+        pass
+
+
 def main() -> int:
     expected_email = _normalize_email(os.getenv("EXPECTED_GPLAY_EMAIL", ""))
     admin_token = os.getenv("GPLAY_SECRET_ADMIN_TOKEN", "").strip()
@@ -268,6 +316,7 @@ def main() -> int:
 
     postgres_name = f"gplaydl-register-db-{os.getpid()}"
     dispenser_process: subprocess.Popen[str] | None = None
+    issue_number: int | None = None
     tunnel_process: subprocess.Popen[str] | None = None
     tunnel_handle = None
     dispenser_handle = None
@@ -357,7 +406,9 @@ def main() -> int:
             # The tunnel URL is a bearer-style capability for the short
             # registration window: mask it before it is printed anywhere so
             # the workflow log and annotations never show it in clear text.
-            # The operator copies it from the job summary instead.
+            # The operator copies it from the temporary issue posted below
+            # (the job summary renders only after this step ends, and masked
+            # values stay masked there).
             print(f"::add-mask::{public_url}", flush=True)
 
             server_env = os.environ.copy()
@@ -426,6 +477,15 @@ The temporary server accepts registration only for this workflow lifetime. The A
 """
             )
 
+            issue_number = _open_registration_issue(
+                repository, admin_token, public_url, expected_email
+            )
+            if issue_number is not None:
+                print(
+                    f"Temporary registration URL posted to issue #{issue_number}.",
+                    flush=True,
+                )
+
             deadline = time.monotonic() + wait_minutes * 60
             row: tuple[str, str] | None = None
             while time.monotonic() < deadline:
@@ -475,6 +535,7 @@ The temporary server accepts registration only for this workflow lifetime. The A
             )
             return 0
         finally:
+            _close_registration_issue(repository, admin_token, issue_number)
             _stop_process(tunnel_process)
             _stop_process(dispenser_process)
             if tunnel_handle is not None:

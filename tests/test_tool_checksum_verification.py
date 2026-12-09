@@ -240,6 +240,8 @@ class MainChecksumGateTests(unittest.TestCase):
             }
 
         fake_src = types.ModuleType("src")
+        fake_src.tool_manifest = types.ModuleType("src.tool_manifest")
+        fake_src.tool_manifest.tool_for_repo = lambda user, repo: None
         fake_src.utils = types.ModuleType("src.utils")
         fake_src.utils.detect_github_release = fake_detect
 
@@ -248,7 +250,7 @@ class MainChecksumGateTests(unittest.TestCase):
             os.chdir(root)
             with (
                 mock.patch.dict(
-                    sys.modules, {"src": fake_src, "src.utils": fake_src.utils}
+                    sys.modules, {"src": fake_src, "src.utils": fake_src.utils, "src.tool_manifest": fake_src.tool_manifest}
                 ),
                 mock.patch.dict(
                     os.environ,
@@ -355,6 +357,8 @@ class MainChecksumGateTests(unittest.TestCase):
                 }
 
             fake_src = types.ModuleType("src")
+            fake_src.tool_manifest = types.ModuleType("src.tool_manifest")
+            fake_src.tool_manifest.tool_for_repo = lambda user, repo: None
             fake_src.utils = types.ModuleType("src.utils")
             fake_src.utils.detect_github_release = fake_detect
 
@@ -363,7 +367,7 @@ class MainChecksumGateTests(unittest.TestCase):
                 os.chdir(root)
                 with (
                     mock.patch.dict(
-                        sys.modules, {"src": fake_src, "src.utils": fake_src.utils}
+                        sys.modules, {"src": fake_src, "src.utils": fake_src.utils, "src.tool_manifest": fake_src.tool_manifest}
                     ),
                     mock.patch.dict(
                         os.environ,

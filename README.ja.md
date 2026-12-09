@@ -17,8 +17,9 @@ Morphe AutoBuilds は、Android アプリへコミュニティ製パッチを適
 - **[最新リリース](https://github.com/almeki876/Morphe-AutoBuilds/releases/latest)** — その回に作成された APK をまとめて確認
 - **[APK直リンク一覧](./Morphe-AutoBuilds-Direct-Download.ja.md)** ([English](./Morphe-AutoBuilds-Direct-Download.md)) — アプリ・パッチソース・アーキテクチャごとの最新版へ直接アクセス
 - **[Obtainium / ObtainX 用リンク一覧](./Morphe-AutoBuilds-Obtainium.md)** ([日本語ガイド](./Morphe-AutoBuilds-Obtainium.ja.md)) — 対応アプリを更新管理アプリへ登録
+- **[Obtainium 一括インポート](./obtainium-apps.json)** — 全組み合わせを Obtainium / ObtainX へ一度に登録するファイル。ソース別ファイルは [obtainium/](./obtainium/) にあります
 
-直リンク一覧が、現在配布できるアプリとパッチソースの組み合わせを確認する一番簡単な方法です。
+直リンク一覧には、古いリリースのものも含め、アプリごとに判明している最新版を載せています。登録済みの全組み合わせは Obtainium 用リンク一覧で確認できます。
 
 ## どのAPKを選べばいい？
 
@@ -47,7 +48,11 @@ Morphe AutoBuilds は、Android アプリへコミュニティ製パッチを適
 
 ## 更新について
 
-パッチソースや対象アプリの更新を定期的に確認し、必要な組み合わせだけを自動で再ビルドします。
+パッチソースや対象アプリの更新は、2日に1回（日本時間12:17ごろ）確認し、必要な組み合わせだけを自動で再ビルドします。
+
+新しいバージョンの通知を受け取るには、上記のリンクから Obtainium / ObtainX へアプリを登録してください。これが推奨の更新方法です。GitHub では **Watch → Custom → Releases** を選ぶか、[リリースフィード](https://github.com/almeki876/Morphe-AutoBuilds/releases.atom) を購読しても通知を受け取れます。
+
+リリースはビルド実行ごとの単位で、全アプリが最新リリースに含まれるとは限りません。特定のアプリについては直リンク一覧の該当項目を確認してください。
 
 一部のアプリだけ失敗した場合でも、正常に完成し安全確認を通過した APK は公開されることがあります。個別の失敗は GitHub Issues / Actions で確認できます。
 

@@ -4,12 +4,15 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
+from src import apk_identity
 from src.apk_identity import (
     ApkIdentity,
     ApkIdentityError,
     parse_badging,
     read_identity,
+    read_signing_certs,
     validate_identity,
+    verify_signing_cert,
 )
 from src.apk_language import (
     JapaneseResourceInspection,
@@ -27,14 +30,21 @@ class ApkIdentityTests(unittest.TestCase):
         ),
     )
     @mock.patch("src.apk_identity.read_identity")
-    def test_accepts_matching_identity_when_japanese_check_is_unavailable(
+    def test_unverified_japanese_check_fails_closed_when_required(
         self, read_identity_mock: mock.Mock, _ja: mock.Mock
     ) -> None:
+        # RC-C C-A6: UNVERIFIED used to continue the build on a warning.
+        # When Japanese support is required (the default) it now raises;
+        # only an explicit require_japanese=False keeps the old tolerance.
         read_identity_mock.return_value = ApkIdentity(
             "com.example.app", "1.2.3", "123"
         )
+        with self.assertRaisesRegex(ApkIdentityError, "could not be verified"):
+            validate_identity(Path("app.apk"), "com.example.app")
         with self.assertLogs(level="WARNING") as logs:
-            result = validate_identity(Path("app.apk"), "com.example.app")
+            result = validate_identity(
+                Path("app.apk"), "com.example.app", require_japanese=False
+            )
         self.assertEqual(result.version_name, "1.2.3")
         self.assertIn("Japanese resources: unverified", "\n".join(logs.output))
 
@@ -60,14 +70,24 @@ class ApkIdentityTests(unittest.TestCase):
         self.assertEqual(read_plain.call_count, 2)
         find_aapt.assert_called_once_with()
 
-    @mock.patch("src.apk_identity.contains_japanese", return_value=True)
+    @mock.patch(
+        "src.apk_identity.inspect_japanese_resources",
+        return_value=JapaneseResourceInspection(
+            JapaneseResourceStatus.PRESENT, "values-ja present"
+        ),
+    )
     @mock.patch("src.apk_identity.read_identity")
     def test_accepts_matching_package_and_version(self, read_identity_mock: mock.Mock, _ja: mock.Mock) -> None:
         read_identity_mock.return_value = ApkIdentity("com.example.app", "1.2.3", "123")
         result = validate_identity(Path("app.apk"), "com.example.app", VersionCandidate(name="1.2.3", code="123"))
         self.assertEqual(result.version_name, "1.2.3")
 
-    @mock.patch("src.apk_identity.contains_japanese", return_value=True)
+    @mock.patch(
+        "src.apk_identity.inspect_japanese_resources",
+        return_value=JapaneseResourceInspection(
+            JapaneseResourceStatus.PRESENT, "values-ja present"
+        ),
+    )
     @mock.patch("src.apk_identity.read_identity")
     def test_accepts_numeric_patch_cli_value_as_version_name(self, read_identity_mock: mock.Mock, _ja: mock.Mock) -> None:
         read_identity_mock.return_value = ApkIdentity("com.urbandroid.sleep", "20260616", "231112")
@@ -76,7 +96,12 @@ class ApkIdentityTests(unittest.TestCase):
         result = validate_identity(Path("app.apk"), "com.urbandroid.sleep", candidate)
         self.assertEqual(result.version_name, "20260616")
 
-    @mock.patch("src.apk_identity.contains_japanese", return_value=True)
+    @mock.patch(
+        "src.apk_identity.inspect_japanese_resources",
+        return_value=JapaneseResourceInspection(
+            JapaneseResourceStatus.PRESENT, "values-ja present"
+        ),
+    )
     @mock.patch("src.apk_identity.read_identity")
     def test_accepts_patch_cli_display_code_when_exact_version_name_matches(self, read_identity_mock: mock.Mock, _ja: mock.Mock) -> None:
         read_identity_mock.return_value = ApkIdentity("com.google.android.apps.magazines", "5.161.0.931240252", "2022244226")
@@ -85,7 +110,12 @@ class ApkIdentityTests(unittest.TestCase):
         result = validate_identity(Path("app.apk"), "com.google.android.apps.magazines", candidate)
         self.assertEqual(result.version_code, "2022244226")
 
-    @mock.patch("src.apk_identity.contains_japanese", return_value=True)
+    @mock.patch(
+        "src.apk_identity.inspect_japanese_resources",
+        return_value=JapaneseResourceInspection(
+            JapaneseResourceStatus.PRESENT, "values-ja present"
+        ),
+    )
     @mock.patch("src.apk_identity.read_identity")
     def test_accepts_second_observed_patch_cli_code_mismatch(self, read_identity_mock: mock.Mock, _ja: mock.Mock) -> None:
         read_identity_mock.return_value = ApkIdentity("com.intsig.camscanner", "7.22.5.2607250000", "72252")
@@ -134,6 +164,222 @@ class ApkIdentityTests(unittest.TestCase):
         )
         self.assertEqual(result.version_name, "1.2.3")
         self.assertEqual(result.japanese_resources, "absent")
+
+
+class JapaneseAbsentPolicyTests(unittest.TestCase):
+    """AO-X-05: the ABSENT branch of validate_identity, all paths."""
+
+    def _validate(self, path: Path, **kwargs):
+        with mock.patch(
+            "src.apk_identity.inspect_japanese_resources",
+            return_value=JapaneseResourceInspection(
+                JapaneseResourceStatus.ABSENT,
+                "no Japanese resource configuration was found",
+            ),
+        ), mock.patch("src.apk_identity.read_identity") as read_identity_mock:
+            read_identity_mock.return_value = ApkIdentity(
+                "com.example.app", "1.2.3", "123"
+            )
+            return validate_identity(path, "com.example.app", **kwargs)
+
+    def test_absent_japanese_rejected_by_default_for_plain_apk(self) -> None:
+        with self.assertRaisesRegex(ApkIdentityError, "no Japanese resources"):
+            self._validate(Path("app.apk"))
+
+    def test_absent_japanese_rejected_for_split_container(self) -> None:
+        # RC-C C-A7: the blanket split-container exemption is removed —
+        # the container inspection examines every nested module, so ABSENT
+        # means no module carries Japanese resources.
+        with self.assertRaisesRegex(ApkIdentityError, "no Japanese resources"):
+            self._validate(Path("bundle.apks"))
+
+    def test_present_japanese_accepted_by_default(self) -> None:
+        with mock.patch(
+            "src.apk_identity.inspect_japanese_resources",
+            return_value=JapaneseResourceInspection(
+                JapaneseResourceStatus.PRESENT, "values-ja present"
+            ),
+        ), mock.patch("src.apk_identity.read_identity") as read_identity_mock:
+            read_identity_mock.return_value = ApkIdentity(
+                "com.example.app", "1.2.3", "123"
+            )
+            result = validate_identity(Path("app.apk"), "com.example.app")
+        self.assertEqual(result.japanese_resources, "present")
+
+
+class SigningCertTests(unittest.TestCase):
+    CERT = "ab" * 32
+    OTHER = "cd" * 32
+
+    def test_matching_cert_passes(self) -> None:
+        with mock.patch(
+            "src.apk_identity.read_signing_certs",
+            return_value=[{self.CERT}],
+        ):
+            verify_signing_cert(Path("app.apk"), self.CERT)
+
+    def test_colon_separated_pin_is_normalized(self) -> None:
+        pin = ":".join(self.CERT[i : i + 2] for i in range(0, 64, 2))
+        with mock.patch(
+            "src.apk_identity.read_signing_certs",
+            return_value=[{self.CERT}],
+        ):
+            verify_signing_cert(Path("app.apk"), pin)
+
+    def test_mismatched_cert_fails_closed(self) -> None:
+        with mock.patch(
+            "src.apk_identity.read_signing_certs",
+            return_value=[{self.OTHER}],
+        ):
+            with self.assertRaises(ApkIdentityError):
+                verify_signing_cert(Path("app.apk"), self.CERT)
+
+    def test_every_module_must_carry_the_cert(self) -> None:
+        # Split container: one module signed by someone else rejects
+        # the whole download.
+        with mock.patch(
+            "src.apk_identity.read_signing_certs",
+            return_value=[{self.CERT}, {self.OTHER}],
+        ):
+            with self.assertRaises(ApkIdentityError):
+                verify_signing_cert(Path("bundle.apks"), self.CERT)
+
+    def test_malformed_pin_fails_closed(self) -> None:
+        with self.assertRaises(ApkIdentityError):
+            verify_signing_cert(Path("app.apk"), "not-a-digest")
+
+    def test_unsigned_module_fails_closed(self) -> None:
+        with mock.patch(
+            "src.apk_identity.read_signing_certs", return_value=[set()]
+        ):
+            with self.assertRaises(ApkIdentityError):
+                verify_signing_cert(Path("app.apk"), self.CERT)
+
+    @mock.patch(
+        "src.apk_identity.inspect_japanese_resources",
+        return_value=JapaneseResourceInspection(
+            JapaneseResourceStatus.PRESENT, "values-ja present"
+        ),
+    )
+    @mock.patch("src.apk_identity.read_identity")
+    def test_validate_identity_enforces_cert_pin(
+        self, read_identity_mock: mock.Mock, _ja: mock.Mock
+    ) -> None:
+        read_identity_mock.return_value = ApkIdentity(
+            "com.example.app", "1.2.3", "123"
+        )
+        with mock.patch(
+            "src.apk_identity.read_signing_certs",
+            return_value=[{self.OTHER}],
+        ):
+            with self.assertRaises(ApkIdentityError):
+                validate_identity(
+                    Path("app.apk"),
+                    "com.example.app",
+                    expected_signing_cert_sha256=self.CERT,
+                )
+
+
+class ApkSignerPrintCertsParsingTests(unittest.TestCase):
+    """RC-D E5: recorded `apksigner verify --print-certs` output fed
+    through the REAL parsing path (read_signing_certs ->
+    _certs_from_apksigner -> _CERT_DIGEST_RE).
+
+    The pre-existing SigningCertTests mock read_signing_certs itself,
+    so the parser was only exercised on files that do not exist.
+    Here only the subprocess invocation and the apksigner location
+    are mocked; the file is real and the output below is recorded in
+    the genuine apksigner format (Signer #N blocks, SHA-256/SHA-1/MD5
+    digest lines, colon-separated UPPERCASE hex).
+    tests/test_apksigner_integration.py covers the complementary
+    fake-executable seam.
+    """
+
+    SHA256_A = "aa" * 32
+    SHA256_B = "bb" * 32
+    SHA1_A = "11" * 20
+    SHA1_B = "22" * 20
+
+    @staticmethod
+    def _colon(hex_digest: str) -> str:
+        return ":".join(
+            hex_digest[i : i + 2] for i in range(0, len(hex_digest), 2)
+        ).upper()
+
+    @property
+    def recorded_output(self) -> str:
+        return "\n".join(
+            [
+                "Signer #1 certificate DN: CN=Example Publisher, O=Example Inc",
+                f"Signer #1 certificate SHA-256 digest: {self._colon(self.SHA256_A)}",
+                f"Signer #1 certificate SHA-1 digest: {self._colon(self.SHA1_A)}",
+                "Signer #1 certificate MD5 digest: 00:11:22:33:44:55:66:77",
+                "Signer #2 certificate DN: CN=Example Publisher, O=Example Inc",
+                f"Signer #2 certificate SHA-256 digest: {self._colon(self.SHA256_B)}",
+                f"Signer #2 certificate SHA-1 digest: {self._colon(self.SHA1_B)}",
+                "Signer #2 certificate MD5 digest: 88:99:AA:BB:CC:DD:EE:FF",
+                "",
+            ]
+        )
+
+    def _read_with_fake_apksigner(self, result, path: Path):
+        calls = []
+
+        def fake_run(cmd, **kwargs):
+            calls.append(list(cmd))
+            return result
+
+        with mock.patch.object(
+            apk_identity, "find_apksigner", return_value="/sdk/build-tools/apksigner"
+        ), mock.patch.object(apk_identity.subprocess, "run", fake_run):
+            return read_signing_certs(path), calls
+
+    def test_multi_signer_sha256_digests_are_captured_normalized(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            apk = Path(directory) / "app.apk"
+            apk.write_bytes(b"real file, parsed for real")
+            result = mock.Mock(
+                returncode=0, stdout=self.recorded_output, stderr=""
+            )
+            cert_sets, calls = self._read_with_fake_apksigner(result, apk)
+
+        # One APK -> one set; BOTH signers' SHA-256 digests present,
+        # normalized to lowercase hex without colons.
+        self.assertEqual(cert_sets, [{self.SHA256_A, self.SHA256_B}])
+        # SHA-1 (and MD5) digests must NOT be captured as cert pins.
+        captured = cert_sets[0]
+        self.assertNotIn(self.SHA1_A, captured)
+        self.assertNotIn(self.SHA1_B, captured)
+        self.assertTrue(all(len(digest) == 64 for digest in captured))
+        # The real invocation shape.
+        self.assertEqual(
+            calls,
+            [["/sdk/build-tools/apksigner", "verify", "--print-certs", str(apk)]],
+        )
+
+    def test_nonzero_apksigner_exit_is_an_identity_error(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            apk = Path(directory) / "app.apk"
+            apk.write_bytes(b"unsigned")
+            result = mock.Mock(
+                returncode=1,
+                stdout="",
+                stderr="DOES NOT VERIFY\nERROR: Missing META-INF/MANIFEST.MF",
+            )
+            with mock.patch.object(
+                apk_identity,
+                "find_apksigner",
+                return_value="/sdk/build-tools/apksigner",
+            ), mock.patch.object(
+                apk_identity.subprocess,
+                "run",
+                return_value=result,
+            ):
+                with self.assertRaisesRegex(
+                    ApkIdentityError,
+                    "apksigner could not verify.*DOES NOT VERIFY",
+                ):
+                    read_signing_certs(apk)
 
 
 if __name__ == "__main__":

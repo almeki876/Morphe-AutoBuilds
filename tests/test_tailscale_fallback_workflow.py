@@ -1,6 +1,8 @@
 import unittest
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8")
 
@@ -65,6 +67,36 @@ class TailscaleFallbackWorkflowTests(unittest.TestCase):
             self.result,
         )
 
+    def test_select_exit_node_step_is_in_the_text_chain(self) -> None:
+        select = _step("select-tailscale-exit-node")
+        self.assertIn(
+            "if: ${{ steps.download-apk-primary.outcome == 'failure' && steps.tailscale-fallback.outcome == 'success' }}",
+            select,
+        )
+        self.assertIn("continue-on-error: true", select)
+        self.assertLess(
+            WORKFLOW.index("id: tailscale-fallback"),
+            WORKFLOW.index("id: select-tailscale-exit-node"),
+        )
+        self.assertLess(
+            WORKFLOW.index("id: select-tailscale-exit-node"),
+            WORKFLOW.index("id: verify-japan-egress"),
+        )
+
+    def test_verify_japan_egress_gates_on_select_not_on_connect(self) -> None:
+        verify = _step("verify-japan-egress")
+        self.assertIn(
+            "if: ${{ steps.select-tailscale-exit-node.outcome == 'success' }}",
+            verify,
+        )
+        self.assertNotIn("steps.tailscale-fallback.outcome", verify)
+
+    def test_final_result_consumes_all_three_outcomes(self) -> None:
+        self.assertIn(
+            "PROVIDER_RESCUE_OUTCOME: ${{ steps.download-apk-provider-rescue.outcome }}",
+            self.result,
+        )
+
     def test_shared_base_input_reaches_successful_cache_promotion_gate(self) -> None:
         base_input = _named_step("Upload Shared Base APK Input")
         cache_stage = _named_step("Stage Verified Cache Candidates from Shared Inputs")
@@ -72,9 +104,86 @@ class TailscaleFallbackWorkflowTests(unittest.TestCase):
         self.assertIn("if: success()", base_input)
         self.assertIn("base-apk-input/*", base_input)
         self.assertNotIn("base-apk-cache-out/*", base_input)
-        self.assertIn("steps.shared-inputs.outcome == 'success'", cache_stage)
-        self.assertIn("steps.build-results.outcome == 'success'", cache_stage)
+        self.assertIn("steps.collect-transfer.outcome == 'success'", cache_stage)
         self.assertIn("scripts.stage_shared_base_apk_cache", cache_stage)
+
+
+class TailscaleFallbackParsedChainTests(unittest.TestCase):
+    """A2: the full production chain, asserted on parsed YAML.
+
+    Production order/gating (build-apps):
+    primary -> tailscale-fallback (connect) -> select-tailscale-exit-node
+    -> verify-japan-egress -> download-apk-japan
+    -> download-apk-provider-rescue -> download-apk (resolver, which
+    consumes PRIMARY / JAPAN / PROVIDER_RESCUE outcomes).
+    """
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        doc = yaml.safe_load(WORKFLOW)
+        steps = doc["jobs"]["build-apps"]["steps"]
+        cls.order = [step.get("id") for step in steps]
+        cls.by_id = {step.get("id"): step for step in steps if step.get("id")}
+
+    def test_full_chain_order(self) -> None:
+        chain = [
+            "download-apk-primary",
+            "tailscale-fallback",
+            "select-tailscale-exit-node",
+            "verify-japan-egress",
+            "download-apk-japan",
+            "download-apk-provider-rescue",
+            "download-apk",
+        ]
+        positions = [self.order.index(step_id) for step_id in chain]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_select_step_gating_and_env(self) -> None:
+        select = self.by_id["select-tailscale-exit-node"]
+        self.assertEqual(
+            select["if"],
+            "${{ steps.download-apk-primary.outcome == 'failure' && steps.tailscale-fallback.outcome == 'success' }}",
+        )
+        self.assertEqual(select["continue-on-error"], True)
+        self.assertEqual(
+            select["env"]["TS_EXIT_NODE"], "${{ vars.TS_EXIT_NODE }}"
+        )
+        self.assertIn("scripts.enable_tailscale_exit_node", select["run"])
+
+    def test_verify_gates_on_select_step(self) -> None:
+        verify = self.by_id["verify-japan-egress"]
+        self.assertEqual(
+            verify["if"],
+            "${{ steps.select-tailscale-exit-node.outcome == 'success' }}",
+        )
+        self.assertEqual(verify["continue-on-error"], True)
+
+    def test_japan_retry_gates_on_verify(self) -> None:
+        japan = self.by_id["download-apk-japan"]
+        self.assertEqual(
+            japan["if"],
+            "${{ steps.verify-japan-egress.outcome == 'success' }}",
+        )
+
+    def test_provider_rescue_gating(self) -> None:
+        rescue = self.by_id["download-apk-provider-rescue"]
+        self.assertIn("always()", rescue["if"])
+        self.assertIn("steps.download-apk-primary.outcome == 'failure'", rescue["if"])
+        self.assertIn("steps.download-apk-japan.outcome != 'success'", rescue["if"])
+        self.assertEqual(rescue["continue-on-error"], True)
+
+    def test_resolver_consumes_all_three_outcome_env_vars(self) -> None:
+        env = self.by_id["download-apk"]["env"]
+        self.assertEqual(
+            env["PRIMARY_OUTCOME"], "${{ steps.download-apk-primary.outcome }}"
+        )
+        self.assertEqual(
+            env["JAPAN_OUTCOME"], "${{ steps.download-apk-japan.outcome }}"
+        )
+        self.assertEqual(
+            env["PROVIDER_RESCUE_OUTCOME"],
+            "${{ steps.download-apk-provider-rescue.outcome }}",
+        )
 
 
 if __name__ == "__main__":

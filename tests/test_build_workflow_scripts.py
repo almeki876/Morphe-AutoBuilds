@@ -1,11 +1,21 @@
 from __future__ import annotations
 
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
 import tempfile
+import time
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
-from scripts import create_release, install_google_play_clients, resolve_build_tools, resolve_download_result
+import yaml
+
+from scripts import create_release, draft_release, install_google_play_clients, resolve_build_tools, resolve_download_result
 
 
 class ResolveBuildToolsTests(unittest.TestCase):
@@ -76,42 +86,474 @@ class ResolveDownloadResultTests(unittest.TestCase):
 
 
 class CreateReleaseTests(unittest.TestCase):
-    def test_create_release_uploads_apks_and_portable_vt_cache(self) -> None:
+    def _finalize(self, root: Path, remote_assets: list[dict]):
+        release_dir = root / "release-apks"
+        release_dir.mkdir()
+        apk = release_dir / "app.apk"
+        apk.write_bytes(b"apk")
+        all_apks = root / "all-apks" / "apk-app-src"
+        all_apks.mkdir(parents=True)
+        (all_apks / "app.apk").write_bytes(b"apk")
+        report = root / "report.json"
+        report.write_text("{}", encoding="utf-8")
+        cache = root / "cache.json"
+        notes = root / "release_notes.md"
+        notes.write_text("notes", encoding="utf-8")
+
+        with mock.patch.object(create_release, "RELEASE_DIR", release_dir), mock.patch.object(
+            create_release, "ARTIFACT_ROOT", root / "all-apks"
+        ), mock.patch.object(create_release, "VT_REPORT", report), mock.patch.object(
+            create_release, "VT_CACHE", cache
+        ), mock.patch.object(create_release, "RELEASE_NOTES", notes), mock.patch.object(
+            create_release, "SHA256SUMS", root / "SHA256SUMS.txt"
+        ), mock.patch.object(create_release, "EXCLUSIONS_PATH", root / "exclusions.json"), mock.patch.object(
+            create_release.draft_release, "release_info",
+            return_value={"isDraft": True, "assets": remote_assets},
+        ), mock.patch.object(
+            create_release.virustotal_gate, "enforce_release_gate",
+            # Production's gate always writes the exclusions file;
+            # create_release now refuses to publish without it
+            # (RC-C R-A2), so the fake must write it too.
+            side_effect=lambda **kwargs: create_release.virustotal_gate.write_exclusions(
+                kwargs["exclusions_path"], [], release_tag="2026-test"
+            ),
+        ), mock.patch.object(
+            create_release, "export_cache",
+            side_effect=lambda _report, output: output.write_text("{}\n", encoding="utf-8") or 1,
+        ), mock.patch.object(create_release.draft_release, "upload_asset") as upload, mock.patch.object(
+            create_release.draft_release, "delete_asset"
+        ) as delete, mock.patch.object(
+            create_release.draft_release, "remove_transfer_assets", return_value=[]
+        ) as cleanup, mock.patch.object(
+            create_release.draft_release, "publish_draft"
+        ) as publish, mock.patch.object(create_release, "run") as run:
+            create_release.create_release("2026-test", "owner/repo")
+        return upload, delete, cleanup, publish, run
+
+    def test_finalize_publishes_existing_draft_without_recreating(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            upload, delete, cleanup, publish, run = self._finalize(
+                Path(directory), [{"name": "app.apk", "id": 1}]
+            )
+            # The APK is already on the draft (uploaded by the build
+            # job): it IS re-uploaded with --clobber (AO-SCR-08) so the
+            # published bytes are the local ones SHA256SUMS describes;
+            # nothing is deleted; the VT cache and SHA256SUMS are
+            # attached, transfer assets are cleaned and the draft is
+            # published with the generated notes.
+            uploaded = {call.args[2].name for call in upload.call_args_list}
+            # exclusions.json is uploaded too: the gate always writes
+            # it and the rebuild job restores the decision from it.
+            self.assertEqual(
+                uploaded,
+                {"cache.json", "SHA256SUMS.txt", "app.apk", "exclusions.json"},
+            )
+            delete.assert_not_called()
+            cleanup.assert_called_once_with("2026-test", "owner/repo")
+            publish.assert_called_once()
+            self.assertEqual(publish.call_args.args[:2], ("2026-test", "owner/repo"))
+            commands = [call.args[0] for call in run.call_args_list]
+            self.assertFalse(any("create" in cmd for cmd in commands))
+
+    def test_finalize_refuses_published_release(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with mock.patch.object(
+                create_release.draft_release, "release_info",
+                return_value={"isDraft": False, "assets": []},
+            ):
+                with self.assertRaisesRegex(RuntimeError, "already exists and is published"):
+                    create_release.create_release("2026-test", "owner/repo")
+
+    def test_finalize_fails_loudly_when_vt_report_missing(self) -> None:
+        # Run #9 died here with a bare FileNotFoundError from export_cache
+        # after the collect step restored the APKs but no vt-report
+        # transfer assets.  The failure must name the missing report and
+        # the likely fault instead.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             release_dir = root / "release-apks"
             release_dir.mkdir()
-            apk = release_dir / "app.apk"
-            apk.write_bytes(b"apk")
-            report = root / "report.json"
-            report.write_text("{}", encoding="utf-8")
-            cache = root / "cache.json"
-
+            (release_dir / "app.apk").write_bytes(b"apk")
+            all_apks = root / "all-apks" / "apk-app-src"
+            all_apks.mkdir(parents=True)
+            (all_apks / "app.apk").write_bytes(b"apk")
+            notes = root / "release_notes.md"
+            notes.write_text("notes", encoding="utf-8")
             with mock.patch.object(create_release, "RELEASE_DIR", release_dir), mock.patch.object(
-                create_release, "VT_REPORT", report
-            ), mock.patch.object(create_release, "VT_CACHE", cache), mock.patch.object(
-                create_release,
-                "export_cache",
-                side_effect=lambda _report, output: output.write_text("{}\n", encoding="utf-8") or 1,
-            ) as export_cache, mock.patch.object(create_release, "run") as run:
-                create_release.create_release("2026-test", "owner/repo")
+                create_release, "ARTIFACT_ROOT", root / "all-apks"
+            ), mock.patch.object(
+                create_release, "VT_REPORT", root / "virustotal_base_results.json"
+            ), mock.patch.object(
+                create_release, "VT_CACHE", root / "cache.json"
+            ), mock.patch.object(create_release, "RELEASE_NOTES", notes), mock.patch.object(
+                create_release.draft_release, "release_info",
+                return_value={"isDraft": True, "assets": [{"name": "app.apk", "id": 1}]},
+            ), mock.patch.object(
+                create_release.virustotal_gate, "enforce_release_gate", return_value=[]
+            ), mock.patch.object(
+                create_release.draft_release, "remove_transfer_assets", return_value=[]
+            ), mock.patch.object(create_release.draft_release, "publish_draft"):
+                with self.assertRaisesRegex(
+                    RuntimeError, "virustotal_base_results.json is missing"
+                ):
+                    create_release.create_release("2026-test", "owner/repo")
 
-            export_cache.assert_called_once_with(report, cache)
-            commands = [call.args[0] for call in run.call_args_list]
-            self.assertIn(["gh", "release", "upload", "2026-test", str(apk)], commands)
-            self.assertIn(
-                [
-                    "gh",
-                    "release",
-                    "upload",
-                    "2026-test",
-                    str(cache),
-                    "--repo",
-                    "owner/repo",
-                    "--clobber",
-                ],
-                commands,
+
+class DraftReleaseTests(unittest.TestCase):
+    def test_transfer_asset_name_round_trip(self) -> None:
+        name = draft_release.transfer_asset_name(
+            draft_release.KIND_BASE_INPUT, "youtube-music", "revanced-anddea", "manifest.json"
+        )
+        self.assertEqual(
+            name,
+            "ci-transfer-base-input--youtube-music--revanced-anddea--manifest.json",
+        )
+        self.assertEqual(
+            draft_release.parse_transfer_asset_name(name),
+            ("base-input", "youtube-music", "revanced-anddea", "manifest.json"),
+        )
+        self.assertTrue(draft_release.is_transfer_asset(name))
+        self.assertIsNone(draft_release.parse_transfer_asset_name("app.apk"))
+        self.assertFalse(draft_release.is_transfer_asset("virustotal_base_results.json"))
+
+    def test_ensure_draft_reuses_existing_draft(self) -> None:
+        with mock.patch.object(
+            draft_release, "release_info", return_value={"isDraft": True, "assets": []}
+        ), mock.patch.object(draft_release, "run") as run:
+            info = draft_release.ensure_draft("2026-test", "owner/repo", title="t")
+        self.assertTrue(info["isDraft"])
+        run.assert_not_called()
+
+    def test_ensure_draft_creates_when_missing(self) -> None:
+        created = mock.Mock(returncode=0, stdout="", stderr="")
+        with mock.patch.object(
+            draft_release, "release_info",
+            side_effect=[None, {"isDraft": True, "assets": []}],
+        ), mock.patch.object(draft_release, "run", return_value=created) as run:
+            info = draft_release.ensure_draft("2026-test", "owner/repo", title="t")
+        self.assertTrue(info["isDraft"])
+        command = run.call_args.args[0]
+        self.assertIn("--draft", command)
+        self.assertIn("2026-test", command)
+
+    def test_ensure_draft_refuses_published_release(self) -> None:
+        with mock.patch.object(
+            draft_release, "release_info", return_value={"isDraft": False, "assets": []}
+        ):
+            with self.assertRaisesRegex(RuntimeError, "already exists and is published"):
+                draft_release.ensure_draft("2026-test", "owner/repo", title="t")
+
+    def test_upload_asset_retries_with_clobber_and_rename(self) -> None:
+        # `gh release upload <tag> <file>#<name>` does NOT rename the
+        # asset: the `#...` part becomes the asset's LABEL while the NAME
+        # stays the local file's basename (run #9: every ci-transfer-*
+        # upload landed under its plain basename, so collect silently
+        # skipped them all).  A renamed upload must therefore stage a copy
+        # under exactly the asset name and upload the copy, with no `#`.
+        failure = mock.Mock(returncode=1, stdout="", stderr="boom")
+        success = mock.Mock(returncode=0, stdout="", stderr="")
+        staged_contents: list[str] = []
+
+        def fake_run(command, **_kwargs):
+            # The staged copy lives in a TemporaryDirectory that vanishes
+            # when upload_asset returns, so read it while it exists.
+            staged_contents.append(Path(command[4]).read_text(encoding="utf-8"))
+            return failure if len(staged_contents) == 1 else success
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.json"
+            path.write_text("{}", encoding="utf-8")
+            with mock.patch.object(
+                draft_release, "run", side_effect=fake_run
+            ) as run, mock.patch.object(draft_release.time, "sleep"):
+                draft_release.upload_asset(
+                    "2026-test", "owner/repo", path,
+                    asset_name="ci-transfer-base-input--app--src--manifest.json",
+                )
+        self.assertEqual(run.call_count, 2)
+        command = run.call_args.args[0]
+        self.assertIn("--clobber", command)
+        self.assertFalse(any("#" in part for part in command))
+        uploaded = Path(command[4])
+        self.assertEqual(
+            uploaded.name,
+            "ci-transfer-base-input--app--src--manifest.json",
+        )
+        self.assertEqual(staged_contents, ["{}", "{}"])
+
+    def test_upload_asset_without_rename_uploads_path_directly(self) -> None:
+        success = mock.Mock(returncode=0, stdout="", stderr="")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "app.apk"
+            path.write_bytes(b"apk")
+            with mock.patch.object(
+                draft_release, "run", return_value=success
+            ) as run:
+                draft_release.upload_asset("2026-test", "owner/repo", path)
+        command = run.call_args.args[0]
+        self.assertIn(str(path), command)
+        self.assertFalse(any("#" in part for part in command))
+
+    def test_upload_file_retries_five_times_with_exponential_backoff(self) -> None:
+        # HQ-2: ~94 matrix jobs uploading transfer assets to a single
+        # draft release can hit transient (secondary) rate limits that
+        # clear in tens of seconds; the retry window is now 5 attempts
+        # with backoff min(60, 5 * 2**attempt) + jitter (sleep mocked).
+        failure = mock.Mock(returncode=1, stdout="", stderr="boom")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "app.apk"
+            path.write_bytes(b"apk")
+            with mock.patch.object(
+                draft_release, "run", return_value=failure
+            ) as run, mock.patch.object(
+                draft_release.time, "sleep"
+            ) as sleep, mock.patch.object(
+                draft_release.random, "uniform", return_value=0.0
+            ):
+                with self.assertRaisesRegex(
+                    RuntimeError, "Failed to upload release asset"
+                ):
+                    draft_release._upload_file("2026-test", "owner/repo", path)
+        self.assertEqual(draft_release.UPLOAD_ATTEMPTS, 5)
+        self.assertEqual(run.call_count, 5)
+        delays = [call.args[0] for call in sleep.call_args_list]
+        self.assertEqual(delays, [10, 20, 40, 60])
+
+    def test_upload_file_backoff_adds_jitter(self) -> None:
+        failure = mock.Mock(returncode=1, stdout="", stderr="boom")
+        success = mock.Mock(returncode=0, stdout="", stderr="")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "app.apk"
+            path.write_bytes(b"apk")
+            with mock.patch.object(
+                draft_release, "run", side_effect=[failure, success]
+            ), mock.patch.object(
+                draft_release.time, "sleep"
+            ) as sleep, mock.patch.object(
+                draft_release.random, "uniform", return_value=2.5
+            ) as uniform:
+                draft_release._upload_file("2026-test", "owner/repo", path)
+        uniform.assert_called_once_with(0, 5)
+        self.assertEqual(
+            [call.args[0] for call in sleep.call_args_list], [12.5]
+        )
+
+    def test_delete_asset_deletes_by_name_not_graphql_id(self) -> None:
+        # Run #10's exact failure: `gh release view --json assets` is
+        # GraphQL-backed, so asset["id"] is a node id (RA_kwDO...), while
+        # `gh api DELETE .../releases/assets/<id>` expects the numeric
+        # REST id.  The old code passed the node id and the DELETE exited
+        # 1, so pre-publish cleanup failed and the release stayed a
+        # draft.  Deletion must go through `gh release delete-asset`
+        # by name and never touch the GraphQL id at all.
+        with mock.patch.object(draft_release, "run") as run:
+            draft_release.delete_asset(
+                "2026-test", "owner/repo",
+                "ci-transfer-vt-report--app--src--report.json",
             )
+        command = run.call_args.args[0]
+        self.assertEqual(
+            command,
+            [
+                "gh", "release", "delete-asset", "2026-test",
+                "ci-transfer-vt-report--app--src--report.json",
+                "--repo", "owner/repo",
+                "--yes",
+            ],
+        )
+        self.assertNotIn("api", command)
+        self.assertFalse(any("RA_kwDO" in part for part in command))
+
+    def test_delete_asset_retries_once_then_fails_naming_asset(self) -> None:
+        # A transient delete failure is retried once; a persistent one
+        # raises naming the asset, so the run stops before publishing
+        # with transfer assets still attached instead of dying on a
+        # bare CalledProcessError carrying only an id.
+        name = "ci-transfer-vt-report--app--src--report.json"
+        error = subprocess.CalledProcessError(
+            1, ["gh", "release", "delete-asset"], stderr="boom"
+        )
+        with mock.patch.object(
+            draft_release, "run", side_effect=error
+        ) as run, mock.patch.object(draft_release.time, "sleep"):
+            with self.assertRaisesRegex(RuntimeError, name):
+                draft_release.delete_asset("2026-test", "owner/repo", name)
+        self.assertEqual(run.call_count, 2)
+
+    def test_download_asset_raises_when_no_file_appears(self) -> None:
+        # A zero exit with no file on disk must not slip through: that is
+        # the silent-empty failure run #9 died from downstream.
+        success = mock.Mock(returncode=0, stdout="", stderr="")
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "vt-chunks" / "app-src" / "report.json"
+            with mock.patch.object(
+                draft_release, "run", return_value=success
+            ):
+                with self.assertRaisesRegex(RuntimeError, "no file appeared"):
+                    draft_release.download_asset(
+                        "2026-test", "owner/repo",
+                        "ci-transfer-vt-report--app--src--report.json",
+                        destination,
+                    )
+
+    def test_collect_assets_raises_on_apks_without_apk_sources(self) -> None:
+        # Run #9's exact state: the draft held the APK under its plain
+        # name but no ci-transfer-apk-sources asset, because `gh release
+        # upload file#name` sets a label, not the name.  Collect must fail
+        # loudly here instead of restoring an unattributed APK and failing
+        # far downstream with a misleading error.
+        names = ["discord-arm64-v8a-venus-v351.11.-.Stable.apk"]
+        with tempfile.TemporaryDirectory() as directory:
+            with mock.patch.object(
+                draft_release, "list_asset_names", return_value=names
+            ):
+                with self.assertRaisesRegex(
+                    RuntimeError, "no ci-transfer-apk-sources asset"
+                ):
+                    draft_release.collect_assets(
+                        "2026-test", "owner/repo", Path(directory)
+                    )
+
+    def test_collect_assets_raises_when_transfer_asset_not_restored(self) -> None:
+        # A listed transfer asset that never lands on disk must fail the
+        # step loudly instead of letting later steps report "0 results".
+        names = [
+            "ci-transfer-build-status--myapp--mysrc--myapp-mysrc-build.txt",
+        ]
+
+        def no_download(_tag, _repo, _name, _destination):
+            return None
+
+        with tempfile.TemporaryDirectory() as directory:
+            with mock.patch.object(
+                draft_release, "list_asset_names", return_value=names
+            ), mock.patch.object(
+                draft_release, "download_asset", side_effect=no_download
+            ):
+                with self.assertRaisesRegex(
+                    RuntimeError, "did not restore 1 transfer asset"
+                ):
+                    draft_release.collect_assets(
+                        "2026-test", "owner/repo", Path(directory)
+                    )
+
+    def test_collect_assets_raises_on_unparsable_transfer_name(self) -> None:
+        names = ["ci-transfer-broken-name"]
+
+        def fake_download(_tag, _repo, name, destination):
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(b"x")
+
+        with tempfile.TemporaryDirectory() as directory:
+            with mock.patch.object(
+                draft_release, "list_asset_names", return_value=names
+            ), mock.patch.object(
+                draft_release, "download_asset", side_effect=fake_download
+            ):
+                with self.assertRaisesRegex(RuntimeError, "do not parse"):
+                    draft_release.collect_assets(
+                        "2026-test", "owner/repo", Path(directory)
+                    )
+
+    def test_collect_assets_restores_legacy_layout(self) -> None:
+        contents = {
+            "ci-transfer-apk-sources--myapp--mysrc--apk-sources.json":
+                b'[{"app_name": "myapp", "patch_source": "mysrc", '
+                b'"filename": "myapp-arm64-v8a-mysrc-v1.apk"}]',
+            "myapp-arm64-v8a-mysrc-v1.apk": b"apk",
+            "ci-transfer-build-status--myapp--mysrc--myapp-mysrc-build.txt": b"status=success",
+            "ci-transfer-download-status--myapp--mysrc--myapp-mysrc-download.txt": b"status=success",
+            "ci-transfer-vt-report--myapp--mysrc--virustotal_base_results.json": b"{}",
+            "ci-transfer-base-input--myapp--mysrc--manifest.json": b"{}",
+        }
+
+        def fake_download(_tag, _repo, name, destination):
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(contents[name])
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with mock.patch.object(
+                draft_release, "list_asset_names", return_value=list(contents)
+            ), mock.patch.object(draft_release, "download_asset", side_effect=fake_download):
+                draft_release.collect_assets("2026-test", "owner/repo", root)
+            self.assertTrue(
+                (root / "all-apks" / "apk-myapp-mysrc" / "myapp-arm64-v8a-mysrc-v1.apk").is_file()
+            )
+            self.assertTrue(
+                (root / "all-apks" / "apk-myapp-mysrc" / "apk-sources.json").is_file()
+            )
+            self.assertTrue((root / "build-results" / "myapp-mysrc-build.txt").is_file())
+            self.assertTrue((root / "failure-results" / "myapp-mysrc-build.txt").is_file())
+            self.assertTrue(
+                (root / "vt-chunks" / "myapp-mysrc" / "virustotal_base_results.json").is_file()
+            )
+            self.assertTrue(
+                (root / "base-input-artifacts" / "base-input-myapp-mysrc" / "manifest.json").is_file()
+            )
+            self.assertTrue(
+                (root / "base-apk-inputs" / "base-input-myapp-mysrc" / "manifest.json").is_file()
+            )
+
+    def test_collect_attributes_apk_via_build_status_record(self) -> None:
+        # Production shape (run #11): apk-sources.json names the BASE
+        # apk the build consumed, which never equals the signed output's
+        # name.  Attribution must come from the build-status record's
+        # apk= line, or the APK lands in unattributed/ and the release
+        # summary reports the successful build as "Failed: UNKNOWN".
+        contents = {
+            "ci-transfer-apk-sources--myapp--mysrc--apk-sources.json":
+                b'[{"app_name": "myapp", "patch_source": "mysrc", '
+                b'"filename": "com.example.base-1.0.apk"}]',
+            "myapp-arm64-v8a-mysrc-v1.apk": b"apk",
+            "ci-transfer-build-status--myapp--mysrc--myapp-mysrc-build.txt":
+                b"app=myapp\nsource=mysrc\nstatus=success\n"
+                b"apk=myapp-arm64-v8a-mysrc-v1.apk\n",
+            "ci-transfer-build-status--myapp--mysrc--myapp-mysrc.json":
+                b'{"app_name": "myapp", "source": "mysrc", '
+                b'"output_apks": ["myapp-arm64-v8a-mysrc-v1.apk"]}',
+        }
+
+        def fake_download(_tag, _repo, name, destination):
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(contents[name])
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with mock.patch.object(
+                draft_release, "list_asset_names", return_value=list(contents)
+            ), mock.patch.object(draft_release, "download_asset", side_effect=fake_download):
+                draft_release.collect_assets("2026-test", "owner/repo", root)
+            self.assertTrue(
+                (root / "all-apks" / "apk-myapp-mysrc" / "myapp-arm64-v8a-mysrc-v1.apk").is_file()
+            )
+            self.assertFalse((root / "all-apks" / "unattributed").exists())
+
+    def test_collect_assets_only_fetches_requested_groups(self) -> None:
+        names = [
+            "myapp-arm64-v8a-mysrc-v1.apk",
+            "ci-transfer-build-status--myapp--mysrc--myapp-mysrc-build.txt",
+        ]
+        downloaded: list[str] = []
+
+        def fake_download(_tag, _repo, name, destination):
+            downloaded.append(name)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(b"x")
+
+        with tempfile.TemporaryDirectory() as directory:
+            with mock.patch.object(
+                draft_release, "list_asset_names", return_value=names
+            ), mock.patch.object(draft_release, "download_asset", side_effect=fake_download):
+                draft_release.collect_assets(
+                    "2026-test", "owner/repo", Path(directory),
+                    only={"build-results"},
+                )
+        self.assertEqual(
+            downloaded,
+            ["ci-transfer-build-status--myapp--mysrc--myapp-mysrc-build.txt"],
+        )
 
 
 class WorkflowDelegationTests(unittest.TestCase):
@@ -121,8 +563,9 @@ class WorkflowDelegationTests(unittest.TestCase):
         self.assertEqual(workflow.count("python3 scripts/install_google_play_clients.py"), 1)
         self.assertIn("python3 scripts/resolve_download_result.py", workflow)
         self.assertIn("python3 -m scripts.create_release", workflow)
-        self.assertIn("pattern: base-input-*", workflow)
-        self.assertIn("path: ./base-apk-inputs", workflow)
+        self.assertIn("ensure-draft-release:", workflow)
+        self.assertIn("python3 -m scripts.draft_release ensure", workflow)
+        self.assertIn("python3 -m scripts.draft_release collect", workflow)
         self.assertIn("prepare-release-tag:", workflow)
         self.assertIn(
             "RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}",
@@ -130,6 +573,1151 @@ class WorkflowDelegationTests(unittest.TestCase):
         )
         self.assertNotIn("resolve_tag() {", workflow)
         self.assertNotIn("xargs -0 -r -P 8", workflow)
+
+    def test_verify_mode_input_defaults_to_full(self) -> None:
+        # download-probe is an opt-in cheap check; anything that does not
+        # explicitly request it (including the daily check-upstream
+        # dispatch, which never passes verify_mode) must get the full
+        # build behaviour via the declared default.
+        workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
+        inputs = workflow.split("  workflow_dispatch:", 1)[1].split("\njobs:", 1)[0]
+        self.assertIn("verify_mode:", inputs)
+        verify_mode = inputs.split("verify_mode:", 1)[1]
+        self.assertIn("type: choice", verify_mode)
+        self.assertIn("- full", verify_mode)
+        self.assertIn("- download-probe", verify_mode)
+        self.assertIn("default: 'full'", verify_mode)
+
+    def test_download_probe_skips_tool_failure_reporting(self) -> None:
+        # The download-tools job's failure reporter creates/updates
+        # [Source Unavailable] issues; a download-probe run must leave no
+        # such side effects, like every other reporting step in probe
+        # mode.
+        workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
+        probe = "github.event.inputs.verify_mode != 'download-probe'"
+        block = workflow.split("- name: Report Tool Download Failures", 1)[1].split(
+            "- name:", 1
+        )[0]
+        self.assertIn(probe, block)
+
+    def test_download_probe_skips_post_download_steps_and_jobs(self) -> None:
+        # In download-probe mode the build-apps job must stop after the
+        # download result is recorded (no VirusTotal scan, no patch build,
+        # no build artifacts) and every downstream job must be skipped,
+        # while the download steps themselves stay ungated.
+        workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
+        probe = "github.event.inputs.verify_mode != 'download-probe'"
+
+        build_apps = workflow.split("  build-apps:", 1)[1].split(
+            "\n  report-build-failures:", 1
+        )[0]
+        for step in (
+            "Start Concurrent VirusTotal Base APK Scan",
+            "Build APK",
+            "Upload APK to Draft Release",
+        ):
+            block = build_apps.split(f"- name: {step}", 1)[1].split("- name:", 1)[0]
+            self.assertIn(probe, block, step)
+        # The download rounds themselves must not be gated on verify_mode:
+        # probing downloadability is the whole point of the mode.
+        for step in (
+            "Download Base APK (Primary)",
+            "Retry Base APK download through Japan",
+            "Final provider fallback if Japan path did not succeed",
+            "Resolve Download Result",
+            "Record Download Result",
+        ):
+            block = build_apps.split(f"- name: {step}", 1)[1].split("- name:", 1)[0]
+            self.assertNotIn("verify_mode", block, step)
+
+        import re
+
+        sections = {}
+        matches = list(re.finditer(r"^  ([a-z][a-z0-9-]*):$", workflow, re.M))
+        for index, match in enumerate(matches):
+            end = matches[index + 1].start() if index + 1 < len(matches) else len(workflow)
+            sections[match.group(1)] = workflow[match.start():end]
+        for job in (
+            "report-build-failures",
+            "report-partial-patch-failures",
+            "update-base-apk-cache",
+            "create-release",
+            "persist-successful-state",
+            "handle-build-failure",
+        ):
+            header = sections[job].split("    steps:", 1)[0]
+            self.assertIn(probe, header, job)
+
+    def test_asset_transfer_uses_draft_release_not_artifacts(self) -> None:
+        # The artifact storage quota is full; build.yml must not upload
+        # or download a single artifact.  Transfer goes through the
+        # per-run draft release, and the ensure step (the only step that
+        # creates anything) is gated out of download-probe mode.
+        workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
+        self.assertNotIn("actions/upload-artifact", workflow)
+        self.assertNotIn("actions/download-artifact", workflow)
+        ensure = workflow.split("- name: Ensure Draft Release", 1)[1].split("- name:", 1)[0]
+        self.assertIn("verify_mode != 'download-probe'", ensure)
+        upload_result = workflow.split("- name: Upload Download Result", 1)[1].split("- name:", 1)[0]
+        self.assertIn("verify_mode != 'download-probe'", upload_result)
+
+        operations = Path(".github/workflows/operations.yml").read_text(encoding="utf-8")
+        rebuild = operations.split("rebuild-release-details:", 1)[1]
+        self.assertNotIn("actions/download-artifact", rebuild)
+        self.assertIn("scripts.draft_release collect --root . --layout details", rebuild)
+
+    def _job_section(self, workflow: str, job: str) -> str:
+        import re
+
+        matches = list(re.finditer(r"^  ([a-z][a-z0-9-]*):$", workflow, re.M))
+        for index, match in enumerate(matches):
+            if match.group(1) == job:
+                end = (
+                    matches[index + 1].start()
+                    if index + 1 < len(matches)
+                    else len(workflow)
+                )
+                return workflow[match.start():end]
+        self.fail(f"job {job} not found")
+
+    def test_report_build_failures_job_is_serialized(self) -> None:
+        # D6: overlapping manual runs must not race issue creation.
+        workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
+        section = self._job_section(workflow, "report-build-failures")
+        self.assertIn("concurrency:", section)
+        self.assertIn("group: report-build-failures", section)
+        self.assertIn("cancel-in-progress: false", section)
+
+    def test_close_resolved_issues_is_not_gated_on_create_release(self) -> None:
+        # D3, as amended by AO-WF-08: the closer is its own job and a
+        # failed/absent release must not keep resolved issues open, so
+        # its condition never gates on the create-release result. But
+        # since AO-WF-08 it does NEED create-release for ordering, so
+        # the persist-inputs snapshot exists before it consumes build
+        # results (collecting the draft raced with finalization's
+        # ci-transfer-* deletion). persist-successful-state still does
+        # not carry the closer step.
+        workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
+        section = self._job_section(workflow, "close-resolved-issues")
+        header = section.split("    steps:", 1)[0]
+        self.assertIn("build-apps", header)
+        needs_line = next(
+            line for line in header.splitlines() if line.strip().startswith("needs:")
+        )
+        self.assertIn("create-release", needs_line)
+        self.assertNotIn("needs.create-release.result", header)
+        self.assertNotIn("persist-successful-state", header)
+        self.assertNotIn(
+            "verify_mode != 'download-probe'", header
+        )  # the job itself runs for probes too
+        persist = self._job_section(workflow, "persist-successful-state")
+        self.assertNotIn("close_resolved_build_issues", persist)
+        # Full builds close from build reports; probes close from job
+        # conclusions via the script's --probe-run mode.
+        self.assertIn("close_resolved_build_issues.py --directory", section)
+        self.assertIn("close_resolved_build_issues.py --probe-run", section)
+        self.assertIn("verify_mode == 'download-probe'", section)
+
+    def test_provider_rescue_step_receives_tailscale_exit_node(self) -> None:
+        # The final provider rescue re-runs download_apks.py, whose
+        # Tailscale retry resolves TS_EXIT_NODE from the environment;
+        # the step must pass the repository variable through.
+        workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
+        rescue = workflow.split("id: download-apk-provider-rescue", 1)[1].split(
+            "- name:", 1
+        )[0]
+        self.assertIn("TS_EXIT_NODE: ${{ vars.TS_EXIT_NODE }}", rescue)
+        self.assertIn("python3 -m scripts.run_provider_rescue", rescue)
+
+
+class CleanupStaleDraftsTests(unittest.TestCase):
+    NOW = datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc)
+    OLD = "2026-12-08T11:00:00Z"  # 49h before NOW
+
+    RELEASES = [
+        # Stale leftover from a failed run: delete.
+        {"tagName": "2026.12.09.0956", "isDraft": True, "name": "Discord (Venus)",
+         "createdAt": OLD},
+        # This run's own draft: keep.
+        {"tagName": "2026.12.09.1102", "isDraft": True, "name": "Discord (Venus)",
+         "createdAt": OLD},
+        # Published release with a run-shaped tag: keep.
+        {"tagName": "2026.12.08.1337", "isDraft": False, "name": "Morphe AutoBuilds",
+         "createdAt": OLD},
+        # Functional cache drafts: keep (untagged-* never matches).
+        {"tagName": "untagged-1e0fad86fee58cd7cbbd", "isDraft": True,
+         "name": "Automated patch bundle cache", "createdAt": OLD},
+        {"tagName": "untagged-223fe049a579ce0809a0", "isDraft": True,
+         "name": "Automated base APK cache", "createdAt": OLD},
+        # A draft whose title claims a cache name: keep regardless.
+        {"tagName": "2026.12.07.1530", "isDraft": True,
+         "name": "Automated base APK cache", "createdAt": OLD},
+    ]
+
+    def test_sweep_deletes_only_stale_run_drafts(self) -> None:
+        deleted: list[str] = []
+        with mock.patch.object(
+            draft_release, "list_releases", return_value=list(self.RELEASES)
+        ), mock.patch.object(
+            draft_release, "delete_release",
+            side_effect=lambda tag, _repo: deleted.append(tag),
+        ):
+            summary = draft_release.cleanup_stale_drafts(
+                "2026.12.09.1102", "owner/repo", now=self.NOW
+            )
+        self.assertEqual(deleted, ["2026.12.09.0956"])
+        self.assertEqual(summary["deleted"], ["2026.12.09.0956"])
+        self.assertEqual(summary["failed"], [])
+
+    def test_age_threshold_protects_in_flight_drafts(self) -> None:
+        # Minute-granular tags + a shared draft namespace: a draft an
+        # hour old may belong to a run still in flight and must be
+        # kept; only drafts at least 24h old are swept.
+        releases = [
+            {"tagName": "2026.12.10.1100", "isDraft": True, "name": "Young",
+             "createdAt": "2026-12-10T11:00:00Z"},  # 1h before NOW
+            {"tagName": "2026.12.09.1100", "isDraft": True, "name": "Old",
+             "createdAt": "2026-12-09T11:00:00Z"},  # 25h before NOW
+            {"tagName": "2026.12.09.1000", "isDraft": True, "name": "Unknown age"},
+        ]
+        deleted: list[str] = []
+        with mock.patch.object(
+            draft_release, "list_releases", return_value=releases
+        ), mock.patch.object(
+            draft_release, "delete_release",
+            side_effect=lambda tag, _repo: deleted.append(tag),
+        ):
+            draft_release.cleanup_stale_drafts(
+                "2026.12.10.1159", "owner/repo", now=self.NOW
+            )
+        self.assertEqual(deleted, ["2026.12.09.1100"])
+        self.assertGreaterEqual(
+            draft_release.MIN_STALE_DRAFT_AGE.total_seconds(), 24 * 3600
+        )
+
+    def test_sweep_handles_mixed_timestamp_formats(self) -> None:
+        # B5: the deleting sweep must normalize every timestamp form
+        # before comparing ages.  The +09:00 entry is ~1h old in real
+        # (UTC) terms — 20:00 JST == 11:00 UTC — so it is an in-flight
+        # draft and must be kept; mis-normalizing its wall clock would
+        # misjudge its age.  Naive timestamps are treated as UTC by
+        # _release_created_at, so a naive entry >24h old IS stale.
+        releases = [
+            {"tagName": "2026.12.08.0956", "isDraft": True, "name": "Zulu old",
+             "createdAt": "2026-12-08T11:00:00Z"},  # 49h before NOW: delete
+            {"tagName": "2026.12.10.2000", "isDraft": True, "name": "JST young",
+             "createdAt": "2026-12-10T20:00:00+09:00"},  # 1h before NOW: keep
+            {"tagName": "2026.12.08.1000", "isDraft": True, "name": "Naive old",
+             "createdAt": "2026-12-08T11:00:00"},  # naive->UTC, 49h old: delete
+            {"tagName": "2026.12.10.1130", "isDraft": True, "name": "Zulu fresh",
+             "createdAt": "2026-12-10T11:30:00Z"},  # 30m before NOW: keep
+        ]
+        deleted: list[str] = []
+        with mock.patch.object(
+            draft_release, "list_releases", return_value=releases
+        ), mock.patch.object(
+            draft_release, "delete_release",
+            side_effect=lambda tag, _repo: deleted.append(tag),
+        ):
+            summary = draft_release.cleanup_stale_drafts(
+                "2026.12.10.1159", "owner/repo", now=self.NOW
+            )
+        self.assertEqual(deleted, ["2026.12.08.0956", "2026.12.08.1000"])
+        self.assertEqual(
+            summary["deleted"], ["2026.12.08.0956", "2026.12.08.1000"]
+        )
+        self.assertEqual(summary["failed"], [])
+
+    def test_delete_failure_is_non_fatal_and_others_continue(self) -> None:
+        releases = [
+            {"tagName": "2026.12.09.0956", "isDraft": True, "name": "A",
+             "createdAt": self.OLD},
+            {"tagName": "2026.12.09.1039", "isDraft": True, "name": "B",
+             "createdAt": self.OLD},
+        ]
+
+        def flaky_delete(tag, _repo):
+            if tag.endswith("0956"):
+                raise RuntimeError("api down")
+
+        with mock.patch.object(
+            draft_release, "list_releases", return_value=releases
+        ), mock.patch.object(
+            draft_release, "delete_release", side_effect=flaky_delete
+        ):
+            summary = draft_release.cleanup_stale_drafts(
+                "2026.12.09.1102", "owner/repo", now=self.NOW
+            )
+        self.assertEqual(summary["failed"], ["2026.12.09.0956"])
+        self.assertEqual(summary["deleted"], ["2026.12.09.1039"])
+
+    def test_cleanup_stale_cli_never_fails(self) -> None:
+        with mock.patch.object(
+            draft_release, "list_releases",
+            side_effect=RuntimeError("gh missing"),
+        ), mock.patch.dict(
+            "os.environ",
+            {"RELEASE_TAG": "2026.12.09.1102", "GITHUB_REPOSITORY": "o/r"},
+        ):
+            self.assertEqual(draft_release.main(["cleanup-stale"]), 0)
+
+    def test_delete_release_keeps_git_tag(self) -> None:
+        with mock.patch.object(draft_release, "run") as run_mock:
+            run_mock.return_value.stdout = ""
+            draft_release.delete_release("2026.12.09.0956", "owner/repo")
+        command = run_mock.call_args.args[0]
+        self.assertEqual(command[:3], ["gh", "release", "delete"])
+        self.assertIn("2026.12.09.0956", command)
+        self.assertNotIn("--cleanup-tag", command)
+
+
+class RequireBuildResultsScriptTests(unittest.TestCase):
+    SCRIPT = Path(".github/scripts/require-build-results.sh")
+
+    def test_script_exists_and_is_syntactically_valid(self) -> None:
+        self.assertTrue(self.SCRIPT.is_file())
+        result = subprocess.run(
+            ["bash", "-n", str(self.SCRIPT)],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_gate_refuses_when_results_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run(
+                ["bash", str(self.SCRIPT.resolve())],
+                cwd=directory, capture_output=True, text=True,
+            )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Per-app build results are missing", result.stdout)
+
+    def test_gate_passes_with_results(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            results_dir = Path(directory) / "build-results"
+            results_dir.mkdir()
+            (results_dir / "myapp-mysrc-build.txt").write_text(
+                "app=myapp\nstatus=success\n", encoding="utf-8"
+            )
+            result = subprocess.run(
+                ["bash", str(self.SCRIPT.resolve())],
+                cwd=directory, capture_output=True, text=True,
+            )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+class PersistInputsWiringTests(unittest.TestCase):
+    def test_persist_inputs_flow_through_cache_not_draft(self) -> None:
+        # Run #11: persist ran after create-release had deleted every
+        # ci-transfer-* asset, so collecting from the draft restored
+        # nothing and the gate refused.  The plumbing is now: create-
+        # release snapshots -> Actions cache -> persist restores.
+        workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
+
+        create_release = workflow.split("  create-release:", 1)[1].split(
+            "\n  persist-successful-state:", 1
+        )[0]
+        self.assertIn("base-inputs", create_release)
+        self.assertIn("persist-inputs", create_release)
+        # Third-party actions are SHA-pinned (06-C1/C2); the trailing
+        # "# v6" comment records the pinned major version.
+        self.assertIn(
+            "actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6",
+            create_release,
+        )
+        # AO-X-08: no run_attempt in the key — "Re-run failed jobs"
+        # increments the attempt while create-release is not re-run,
+        # which would guarantee a restore miss downstream.
+        self.assertIn(
+            "persist-inputs-${{ github.run_id }}",
+            create_release,
+        )
+        self.assertNotIn("github.run_attempt }}", create_release)
+        # AO-X-02 activation: the VT exclusions file must ride along
+        # so persist can refuse to advance withheld pairs.
+        self.assertIn("virustotal_exclusions.json", create_release)
+
+        persist = workflow.split("  persist-successful-state:", 1)[1].split(
+            "\n  close-resolved-issues:", 1
+        )[0]
+        self.assertIn(
+            "actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6",
+            persist,
+        )
+        self.assertNotIn("draft_release collect", persist)
+        self.assertNotIn("github.run_attempt }}", persist)
+        self.assertIn("bash .github/scripts/require-build-results.sh", persist)
+        # AO-X-02: persist unpacks the exclusions file to the working
+        # directory where save_successful_state.py can consume it.
+        self.assertIn("persist-inputs/virustotal_exclusions.json", persist)
+
+    def test_stale_draft_cleanup_step_is_wired_and_non_fatal(self) -> None:
+        workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
+        ensure = workflow.split("  ensure-draft-release:", 1)[1].split(
+            "\n  build-apps:", 1
+        )[0]
+        block = ensure.split("- name: Clean Up Stale Run Drafts", 1)[1]
+        self.assertIn("continue-on-error: true", block)
+        self.assertIn("python3 -m scripts.draft_release cleanup-stale", block)
+        self.assertIn("verify_mode != 'download-probe'", block)
+
+
+BUILD_JOB_ORDER = [
+    "download-tools",
+    "prepare-matrix",
+    "prepare-release-tag",
+    "ensure-draft-release",
+    "build-apps",
+    "report-build-failures",
+    "report-partial-patch-failures",
+    "update-base-apk-cache",
+    "scan-final-apks",
+    "create-release",
+    "persist-successful-state",
+    "close-resolved-issues",
+    "handle-build-failure",
+]
+
+
+def _build_job_block(workflow: str, job: str) -> str:
+    index = BUILD_JOB_ORDER.index(job)
+    block = workflow.split(f"\n  {job}:", 1)[1]
+    if index + 1 < len(BUILD_JOB_ORDER):
+        block = block.split(f"\n  {BUILD_JOB_ORDER[index + 1]}:", 1)[0]
+    return block
+
+
+class WorkflowHardeningTests(unittest.TestCase):
+    """Batch I3 (100-point program): workflow-level hardening of build.yml."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
+        cls.parsed = yaml.safe_load(cls.workflow)
+        cls.operations = Path(".github/workflows/operations.yml").read_text(
+            encoding="utf-8"
+        )
+        cls.build_all = Path(".github/workflows/build-all-apps.yml").read_text(
+            encoding="utf-8"
+        )
+
+    def test_job_inventory_matches_parsed_workflow(self) -> None:
+        # RC-D A4: BUILD_JOB_ORDER is hand-maintained; without this check
+        # a job added to build.yml is invisible to every test that
+        # iterates the list (timeout, permissions, block extraction).
+        self.assertEqual(set(self.parsed["jobs"]), set(BUILD_JOB_ORDER))
+
+    def test_build_runs_are_serialized_without_cancelling(self) -> None:
+        # R-01/RC-01: minute-granular tags + a shared transfer draft
+        # require serialization; cancel-in-progress must stay false so
+        # a running build is never killed by the next dispatch.
+        header = self.workflow.split("\non:", 1)[0]
+        self.assertIn(
+            "concurrency:\n  group: build-and-release\n  cancel-in-progress: false",
+            header,
+        )
+
+    def test_top_level_permissions_default_to_read(self) -> None:
+        header = self.workflow.split("\non:", 1)[0]
+        self.assertIn("permissions:\n  contents: read", header)
+
+    def test_every_build_job_has_a_timeout(self) -> None:
+        for job in BUILD_JOB_ORDER:
+            self.assertIn(
+                "timeout-minutes:", _build_job_block(self.workflow, job), job
+            )
+
+    def test_create_release_timeout_is_evidence_based(self) -> None:
+        # AO-WF-07: the 60-minute cap had no full-run duration
+        # evidence; 300 is restored until the phase-duration telemetry
+        # in the job summary justifies a reduction.
+        block = _build_job_block(self.workflow, "create-release")
+        self.assertIn("timeout-minutes: 300", block)
+        self.assertNotIn("timeout-minutes: 60", block)
+
+    def test_prepare_jobs_are_read_only(self) -> None:
+        for job in ("prepare-matrix", "prepare-release-tag"):
+            block = _build_job_block(self.workflow, job)
+            self.assertIn("permissions:\n      contents: read", block, job)
+
+    def test_persist_job_drops_unused_issues_write(self) -> None:
+        block = _build_job_block(self.workflow, "persist-successful-state")
+        permissions = block.split("permissions:", 1)[1].split("\n\n", 1)[0]
+        self.assertIn("contents: write", permissions)
+        self.assertNotIn("issues: write", permissions)
+
+    def test_issue_writers_share_one_serialization_group(self) -> None:
+        for job in (
+            "report-build-failures",
+            "report-partial-patch-failures",
+            "close-resolved-issues",
+            "handle-build-failure",
+        ):
+            block = _build_job_block(self.workflow, job)
+            self.assertIn("group: report-build-failures", block, job)
+            self.assertIn("cancel-in-progress: false", block, job)
+
+    def test_base_apk_cache_job_is_serialized(self) -> None:
+        block = _build_job_block(self.workflow, "update-base-apk-cache")
+        self.assertIn("group: base-apk-cache", block)
+
+    def test_failure_reporter_covers_post_release_jobs(self) -> None:
+        block = _build_job_block(self.workflow, "handle-build-failure")
+        for job in (
+            "update-base-apk-cache",
+            "persist-successful-state",
+            "close-resolved-issues",
+        ):
+            self.assertIn(f"- {job}", block, job)
+            self.assertIn(f"needs.{job}.result == 'failure'", block, job)
+        self.assertIn("Persist Successful State", block)
+        self.assertIn("Failed Job Log Excerpt", block)
+        permissions = block.split("permissions:", 1)[1].split("\n\n", 1)[0]
+        self.assertIn("actions: read", permissions)
+
+    def test_cache_update_skip_is_visible(self) -> None:
+        block = _build_job_block(self.workflow, "update-base-apk-cache")
+        self.assertIn("Warn When Cache Update Was Skipped", block)
+        self.assertIn("steps.collect-transfer.outcome != 'success'", block)
+        self.assertIn("::warning::Base APK cache update skipped", block)
+
+    def test_vt_in_job_wait_is_capped(self) -> None:
+        block = _build_job_block(self.workflow, "build-apps")
+        wait = block.split("- name: Wait for Concurrent VirusTotal Scan", 1)[1]
+        self.assertIn("VT_IN_JOB_WAIT_SECONDS: '120'", wait)
+        self.assertIn("still running after", wait)
+        self.assertNotIn(
+            'while kill -0 "$VT_PID" 2>/dev/null; do', self.workflow
+        )
+
+    def test_tools_cache_miss_rebuilds_instead_of_failing(self) -> None:
+        self.assertNotIn("fail-on-cache-miss: true", self.workflow)
+        block = _build_job_block(self.workflow, "build-apps")
+        self.assertIn("id: tools-cache", block)
+        self.assertIn("- name: Download Tools on Cache Miss", block)
+        self.assertIn("steps.tools-cache.outputs.cache-hit != 'true'", block)
+
+    def test_matrix_values_reach_upload_steps_via_env(self) -> None:
+        self.assertNotIn('--app "${{ matrix.app_name }}"', self.workflow)
+        self.assertNotIn('--source "${{ matrix.source }}"', self.workflow)
+
+    def test_checkouts_drop_persisted_credentials_except_pushers(self) -> None:
+        # RC-D A4: this was a raw count proxy (count == 10), which a new
+        # job or an extra checkout could defeat while staying green.
+        # Semantic rule over the parsed job graph instead: EVERY
+        # checkout step drops persisted credentials except in the two
+        # jobs that push to main and therefore need them.
+        pushers = {"create-release", "persist-successful-state"}
+        seen: dict[str, int] = {}
+        for job_name, job in self.parsed["jobs"].items():
+            for step in job.get("steps", []):
+                if not str(step.get("uses", "")).startswith("actions/checkout"):
+                    continue
+                seen[job_name] = seen.get(job_name, 0) + 1
+                persist = (step.get("with") or {}).get("persist-credentials")
+                if job_name in pushers:
+                    self.assertIsNot(persist, False, job_name)
+                else:
+                    self.assertIs(persist, False, job_name)
+        # Guard against a vacuous pass: both pushers really were seen.
+        self.assertTrue(pushers <= set(seen), seen)
+
+    # --- operations.yml ---
+
+    def test_check_upstream_can_file_issues(self) -> None:
+        block = self.operations.split("\n  check-upstream:", 1)[1].split(
+            "\n  provider-health:", 1
+        )[0]
+        permissions = block.split("permissions:", 1)[1].split("\n\n", 1)[0]
+        self.assertIn("issues: write", permissions)
+        self.assertIn("Open or Update Upstream Check Failure Issue", block)
+        self.assertIn("if: failure()", block)
+
+    def test_check_upstream_heavy_chain_is_gated_and_cached(self) -> None:
+        block = self.operations.split("\n  check-upstream:", 1)[1].split(
+            "\n  provider-health:", 1
+        )[0]
+        self.assertIn("- name: Decide Check Depth", block)
+        for step in (
+            "Install Dependencies and Download Tools",
+            "Detect Version-Pinned Apps",
+            "Connect Version Discovery to Tailscale",
+            "Check APK Versions",
+        ):
+            step_block = block.split(f"- name: {step}", 1)[1].split("- name:", 1)[0]
+            self.assertIn("steps.depth.outputs.heavy == 'true'", step_block, step)
+        self.assertIn("- name: Restore Cached Tools", block)
+        self.assertIn("- name: Save Tools to Cache", block)
+        self.assertIn("steps.tool-cache-key.outputs.cache-key", block)
+
+    def test_check_upstream_dispatch_is_deduplicated(self) -> None:
+        block = self.operations.split("- name: Start Build for Detected Updates", 1)[
+            1
+        ].split("- name:", 1)[0]
+        # AO-WF-05: coverage-based guard, not existence-only.
+        self.assertIn("dispatch_coverage.py", block)
+        self.assertIn("dispatched=false", block)
+        self.assertIn("dispatched=true", block)
+        self.assertLess(block.index("gh run list"), block.index("gh workflow run"))
+        # The skipped path renders an explicit summary (AO-WF-05).
+        self.assertIn("Summarize Skipped Build Dispatch", self.operations)
+        self.assertIn("steps.dispatch.outputs.dispatched == 'false'", self.operations)
+
+    def test_check_upstream_stage_gate_covers_all_stages(self) -> None:
+        self.assertNotIn("Fail if APK Version Check Was Unhealthy", self.operations)
+        block = self.operations.split("- name: Fail if Any Check Stage Failed", 1)[
+            1
+        ].split("- name:", 1)[0]
+        # All seven stage outcomes (AO-WF-06), including the Tailscale
+        # chain whose later steps are "skipped" after a failure.
+        for marker in (
+            "DL_OUTCOME",
+            "PINNED_OUTCOME",
+            "APKVER_OUTCOME",
+            "APKVER_HEALTH",
+            "TS_OUTCOME",
+            "TS_EXIT_OUTCOME",
+            "EGRESS_OUTCOME",
+        ):
+            self.assertIn(marker, block, marker)
+        # Skipped-after-failure counts as failure for the egress chain.
+        self.assertIn('TS_EXIT_OUTCOME" != "success"', block)
+        self.assertIn('EGRESS_OUTCOME" != "success"', block)
+
+    def test_check_upstream_stage_gate_runs_before_dispatch(self) -> None:
+        # AO-WF-06: a failed stage must be able to prevent the build
+        # it was supposed to validate.
+        gate = self.operations.index("- name: Fail if Any Check Stage Failed")
+        dispatch = self.operations.index("- name: Start Build for Detected Updates")
+        self.assertLess(gate, dispatch)
+
+    def test_operations_no_longer_uploads_artifacts(self) -> None:
+        self.assertNotIn("upload-artifact", self.operations)
+        self.assertIn("docs: update bilingual direct APK links [skip ci]", self.operations)
+
+    # --- build-all-apps.yml ---
+
+    def test_build_all_trigger_matches_documented_contains(self) -> None:
+        # AO-WF-04: SETUP.md / SETUP.ja.md document that a commit
+        # message *containing* BuildAllApps starts a full build; the
+        # anchored startsWith token broke that contract.
+        self.assertIn(
+            "contains(github.event.head_commit.message, 'BuildAllApps')",
+            self.build_all,
+        )
+        self.assertNotIn(
+            "startsWith(github.event.head_commit.message, '[BuildAllApps]')",
+            self.build_all,
+        )
+        permissions = self.build_all.split("permissions:", 1)[1].split("\njobs:", 1)[0]
+        self.assertNotIn("contents: read", permissions)
+
+    def test_build_all_never_silently_drops_a_request(self) -> None:
+        # AO-WF-05: no existence-only early exit, and the summary is
+        # rendered only when a dispatch actually happened.
+        self.assertNotIn("skipping duplicate full-build dispatch", self.build_all)
+        self.assertNotIn("--status in_progress", self.build_all)
+        self.assertIn('echo "dispatched=true" >> "$GITHUB_OUTPUT"', self.build_all)
+        self.assertIn(
+            "steps.dispatch.outputs.dispatched == 'true'", self.build_all
+        )
+
+
+def _extract_folded_if(block: str) -> str:
+    """Reconstruct the expression of a job's folded `if: >-` scalar."""
+    lines = block.splitlines()
+    for index, line in enumerate(lines):
+        if line.strip() == "if: >-":
+            collected = []
+            for following in lines[index + 1:]:
+                if following.strip() and not following.startswith("      "):
+                    break
+                collected.append(following.strip())
+            return " ".join(collected)
+    raise AssertionError("no folded if: >- found in block")
+
+
+def _eval_github_condition(
+    expression: str,
+    results: dict[str, str],
+    verify_mode: str = "full",
+    inputs: dict[str, str] | None = None,
+) -> bool:
+    """Evaluate the subset of GitHub expression syntax used by the
+    handle-build-failure condition against a job-result scenario.
+
+    RC-D A6: the evaluator previously substituted only always(),
+    needs.*.result and verify_mode; a condition using failure(),
+    success(), cancelled() or another inputs.* entry crashed or
+    mis-evaluated.  Status functions are evaluated against the
+    scenario's needs results with GitHub's job-level semantics.
+    """
+    expr = expression.strip()
+    if expr.startswith("${{"):
+        expr = expr[3:]
+    if expr.endswith("}}"):
+        expr = expr[:-2]
+    expr = re.sub(r"needs\.([a-z0-9-]+)\.result", r"RESULTS['\1']", expr)
+    expr = expr.replace("always()", "True")
+    expr = expr.replace(
+        "failure()", str(any(r == "failure" for r in results.values()))
+    )
+    expr = expr.replace(
+        "cancelled()", str(any(r == "cancelled" for r in results.values()))
+    )
+    expr = expr.replace(
+        "success()", str(all(r == "success" for r in results.values()))
+    )
+    all_inputs = {"verify_mode": verify_mode, **(inputs or {})}
+    expr = expr.replace("github.event.inputs.verify_mode", "VERIFY_MODE")
+    expr = re.sub(
+        r"(?:github\.event\.)?inputs\.([a-z_]+)", r"INPUTS['\1']", expr
+    )
+    expr = expr.replace("!=", "\x00").replace("==", "\x01")
+    expr = expr.replace("&&", " and ").replace("||", " or ").replace("!", " not ")
+    expr = expr.replace("\x00", "!=").replace("\x01", "==")
+    env = {"RESULTS": results, "VERIFY_MODE": verify_mode, "INPUTS": all_inputs}
+    # Test-only eval: the input is this repository's own workflow file.
+    return bool(eval(expr, {"__builtins__": {}}, env))  # noqa: S307
+
+
+class HandleBuildFailureConditionTests(unittest.TestCase):
+    """AO-WF-01: evaluate the fallback reporter's `if` semantically."""
+
+    JOBS = (
+        "download-tools",
+        "prepare-matrix",
+        "build-apps",
+        "scan-final-apks",
+        "create-release",
+        "report-build-failures",
+        "update-base-apk-cache",
+        "persist-successful-state",
+        "close-resolved-issues",
+    )
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
+        cls.parsed = yaml.safe_load(workflow)
+        cls.expression = _extract_folded_if(
+            _build_job_block(workflow, "handle-build-failure")
+        )
+
+    def test_scenario_world_matches_production_needs(self) -> None:
+        # RC-D A6: the scenario world must be exactly the job's needs —
+        # a fixed tuple silently diverges when build.yml adds/removes a
+        # need, and ancestor results the expression references (or newly
+        # should) become unrepresentable.
+        needs = self.parsed["jobs"]["handle-build-failure"]["needs"]
+        self.assertEqual(set(self.JOBS), set(needs))
+
+    def _fires(self, **overrides: str) -> bool:
+        results = {job: "success" for job in self.JOBS}
+        results.update(overrides)
+        return _eval_github_condition(self.expression, results)
+
+    def test_ancestor_failure_with_reporter_skipped_fires(self) -> None:
+        # Skip propagation: download-tools fails, so the reporter is
+        # skipped (result 'skipped', i.e. != 'success'); the fallback
+        # must fire via the first branch.
+        self.assertTrue(
+            self._fires(
+                **{
+                    "download-tools": "failure",
+                    "report-build-failures": "skipped",
+                    "build-apps": "skipped",
+                    "create-release": "skipped",
+                }
+            )
+        )
+
+    def test_download_probe_never_fires(self) -> None:
+        results = {job: "success" for job in self.JOBS}
+        results["build-apps"] = "failure"
+        results["report-build-failures"] = "failure"
+        self.assertFalse(
+            _eval_github_condition(
+                self.expression, results, verify_mode="download-probe"
+            )
+        )
+
+    def test_persist_failure_fires_despite_reporter_success(self) -> None:
+        self.assertTrue(
+            self._fires(**{"persist-successful-state": "failure"})
+        )
+
+    def test_cache_failure_fires_despite_reporter_success(self) -> None:
+        self.assertTrue(self._fires(**{"update-base-apk-cache": "failure"}))
+
+    def test_close_failure_fires_despite_reporter_success(self) -> None:
+        self.assertTrue(self._fires(**{"close-resolved-issues": "failure"}))
+
+    def test_build_failure_with_reporter_success_does_not_fire(self) -> None:
+        # The detailed reporter already filed per-app issues; the
+        # fallback must not duplicate them.
+        self.assertFalse(self._fires(**{"build-apps": "failure"}))
+
+    def test_build_failure_with_reporter_failure_fires(self) -> None:
+        self.assertTrue(
+            self._fires(
+                **{
+                    "build-apps": "failure",
+                    "report-build-failures": "failure",
+                }
+            )
+        )
+
+    def test_final_scan_failure_with_reporter_failure_fires(self) -> None:
+        # RC-F: a failed final-APK scan blocks create-release; if the
+        # detailed reporter also failed, the fallback must still file.
+        self.assertTrue(
+            self._fires(
+                **{
+                    "scan-final-apks": "failure",
+                    "create-release": "skipped",
+                    "report-build-failures": "failure",
+                }
+            )
+        )
+
+    def test_scan_only_failure_fires_despite_reporter_success(self) -> None:
+        # AO2-WF-02: a VT outage / missing key with green builds —
+        # the detailed reporter exits 0 (it does not need the scan
+        # job), create-release is skipped, and the run is still red.
+        # The fallback must file; before the fix the first branch
+        # stayed silent (reporter == 'success') and the second had
+        # no scan clause, so no issue existed at all.
+        self.assertTrue(
+            self._fires(
+                **{
+                    "scan-final-apks": "failure",
+                    "create-release": "skipped",
+                    "report-build-failures": "success",
+                }
+            )
+        )
+
+    def test_reporter_failure_without_any_job_failure_does_not_fire(self) -> None:
+        self.assertFalse(
+            self._fires(**{"report-build-failures": "failure"})
+        )
+
+    def test_all_success_does_not_fire(self) -> None:
+        self.assertFalse(self._fires())
+
+
+class ConcurrencyQueueTests(unittest.TestCase):
+    """AO-WF-02: queued work must not be silently replaced."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
+
+    def test_workflow_group_keeps_pending_dispatches(self) -> None:
+        header = self.workflow.split("\non:", 1)[0]
+        self.assertIn(
+            "concurrency:\n  group: build-and-release\n"
+            "  cancel-in-progress: false\n  queue: max",
+            header,
+        )
+
+    def test_job_groups_keep_pending_work(self) -> None:
+        for job in (
+            "report-build-failures",
+            "report-partial-patch-failures",
+            "update-base-apk-cache",
+            "create-release",
+            "close-resolved-issues",
+            "handle-build-failure",
+        ):
+            block = _build_job_block(self.workflow, job)
+            self.assertIn("queue: max", block, job)
+            self.assertIn("cancel-in-progress: false", block, job)
+
+
+class VtFinalizeScanTests(unittest.TestCase):
+    """AO-WF-03: no partial VT cache/report may be saved or uploaded."""
+
+    SCRIPT = Path(".github/scripts/finalize-vt-scan.sh")
+
+    @staticmethod
+    def _alive(pid: int) -> bool:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        stat = Path(f"/proc/{pid}/stat")
+        if stat.exists():
+            return stat.read_text(encoding="utf-8").rsplit(") ", 1)[1][0] != "Z"
+        return True
+
+    def _run_finalize(self, directory: Path, pid: str | None) -> tuple[subprocess.CompletedProcess, Path]:
+        output = Path(directory) / "github-output.txt"
+        env = dict(os.environ)
+        env["GITHUB_OUTPUT"] = str(output)
+        if pid is None:
+            env.pop("VT_PID", None)
+        else:
+            env["VT_PID"] = pid
+        result = subprocess.run(
+            ["bash", str(self.SCRIPT)],
+            env=env, capture_output=True, text=True, timeout=60,
+        )
+        return result, output
+
+    def test_script_is_syntactically_valid(self) -> None:
+        result = subprocess.run(
+            ["bash", "-n", str(self.SCRIPT)], capture_output=True, text=True
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_slow_scanner_is_terminated_and_reported_incomplete(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            child_pid_file = root / "child.pid"
+            scanner = root / "fake-scanner.sh"
+            scanner.write_text(
+                "#!/usr/bin/env bash\n"
+                f"sleep 60 & echo $! > {child_pid_file}\n"
+                # Simulate a partially written cache file.
+                "echo '{\"partial\":' > vt-results.json\n"
+                "wait\n",
+                encoding="utf-8",
+            )
+            proc = subprocess.Popen(["bash", str(scanner)], cwd=directory)
+            try:
+                for _ in range(50):
+                    if child_pid_file.exists():
+                        break
+                    self.assertIsNone(proc.poll(), "fake scanner exited early")
+                    time.sleep(0.1)
+                child_pid = int(child_pid_file.read_text(encoding="utf-8").strip())
+                result, output = self._run_finalize(root, str(proc.pid))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(
+                    "vt_completed=false", output.read_text(encoding="utf-8")
+                )
+                proc.wait(timeout=10)
+                self.assertFalse(self._alive(child_pid), "scanner child survived")
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.wait(timeout=10)
+
+    def test_finished_scanner_reports_complete(self) -> None:
+        proc = subprocess.Popen(["bash", "-c", "exit 0"])
+        proc.wait(timeout=10)
+        with tempfile.TemporaryDirectory() as directory:
+            result, output = self._run_finalize(Path(directory), str(proc.pid))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(
+                "vt_completed=true", output.read_text(encoding="utf-8")
+            )
+
+    def test_no_scanner_reports_complete(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            result, output = self._run_finalize(Path(directory), None)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(
+                "vt_completed=true", output.read_text(encoding="utf-8")
+            )
+
+    def test_downstream_steps_wait_for_finalize(self) -> None:
+        workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
+        block = _build_job_block(workflow, "build-apps")
+        wait = block.index("- name: Wait for Concurrent VirusTotal Scan")
+        finalize = block.index("- name: Finalize VirusTotal Scan")
+        save = block.index("- name: Save VirusTotal Hash Cache")
+        upload = block.index("- name: Upload VirusTotal Report Chunk")
+        self.assertLess(wait, finalize)
+        self.assertLess(finalize, save)
+        self.assertLess(finalize, upload)
+        for step in (
+            block.split("- name: Save VirusTotal Hash Cache", 1)[1].split("- name:", 1)[0],
+            block.split("- name: Upload VirusTotal Report Chunk", 1)[1].split("- name:", 1)[0],
+        ):
+            self.assertIn("steps.vt-finalize.outputs.vt_completed == 'true'", step)
+
+
+def _load_dispatch_coverage():
+    path = Path(".github/scripts/dispatch_coverage.py")
+    spec = importlib.util.spec_from_file_location("dispatch_coverage", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class DispatchCoverageTests(unittest.TestCase):
+    """AO-WF-05 / AO-X-09: the check-upstream guard compares inputs."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.coverage = _load_dispatch_coverage()
+
+    def _requested(self, sources="", apps="", apks=()):
+        return {
+            "sources": set(filter(None, sources.split(","))),
+            "apps": set(filter(None, apps.split(","))),
+            "apks": set(apks),
+        }
+
+    def _run(self, status, title, database_id=1):
+        return {"databaseId": database_id, "status": status, "displayTitle": title}
+
+    def test_parse_run_inputs(self) -> None:
+        parsed = self.coverage.parse_run_inputs(
+            'Build and Release APKs [sources=morphe,anddea apps=discord '
+            'apks=["youtube"] all=false]'
+        )
+        self.assertEqual(parsed["sources"], {"morphe", "anddea"})
+        self.assertEqual(parsed["apps"], {"discord"})
+        self.assertEqual(parsed["apks"], {"youtube"})
+        self.assertFalse(parsed["all"])
+        self.assertIsNone(self.coverage.parse_run_inputs("Build and Release APKs"))
+
+    def test_superset_run_covers_subset_request(self) -> None:
+        runs = [
+            self._run(
+                "in_progress",
+                "Build [sources=morphe,anddea apps= apks=[] all=false]",
+            )
+        ]
+        found = self.coverage.find_covering_run(runs, self._requested(sources="morphe"))
+        self.assertIsNotNone(found)
+
+    def test_narrower_run_does_not_cover(self) -> None:
+        runs = [
+            self._run(
+                "in_progress",
+                "Build [sources=morphe apps= apks=[] all=false]",
+            )
+        ]
+        found = self.coverage.find_covering_run(
+            runs, self._requested(sources="morphe,anddea")
+        )
+        self.assertIsNone(found)
+
+    def test_full_build_covers_everything(self) -> None:
+        runs = [self._run("queued", "Build [sources= apps= apks=[] all=true]")]
+        found = self.coverage.find_covering_run(
+            runs, self._requested(sources="morphe", apps="discord", apks=("youtube",))
+        )
+        self.assertIsNotNone(found)
+
+    def test_pending_run_counts_as_live(self) -> None:
+        # AO-X-09: a run held by the concurrency group is "pending";
+        # the old in_progress/queued-only probe missed it.
+        runs = [self._run("pending", "Build [sources= apps= apks=[] all=true]")]
+        found = self.coverage.find_covering_run(runs, self._requested(sources="morphe"))
+        self.assertIsNotNone(found)
+
+    def test_completed_run_does_not_cover(self) -> None:
+        runs = [self._run("completed", "Build [sources= apps= apks=[] all=true]")]
+        found = self.coverage.find_covering_run(runs, self._requested(sources="morphe"))
+        self.assertIsNone(found)
+
+    def test_cli_exit_codes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            runs_file = Path(directory) / "runs.json"
+            runs_file.write_text(
+                json.dumps(
+                    [
+                        self._run(
+                            "queued",
+                            "Build [sources=morphe apps= apks=[] all=false]",
+                            database_id=4242,
+                        )
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            rc = self.coverage.main(
+                ["--runs", str(runs_file), "--sources", "morphe"]
+            )
+            self.assertEqual(rc, 0)
+            rc = self.coverage.main(
+                ["--runs", str(runs_file), "--sources", "anddea"]
+            )
+            self.assertEqual(rc, 1)
+            rc = self.coverage.main(
+                ["--runs", str(Path(directory) / "missing.json"), "--sources", "morphe"]
+            )
+            self.assertEqual(rc, 1)
+            # End-to-end through the interpreter, as the workflow runs
+            # it: stdout carries the covering run's databaseId.
+            script = Path(".github/scripts/dispatch_coverage.py").resolve()
+            result = subprocess.run(
+                [
+                    sys.executable, str(script),
+                    "--runs", str(runs_file), "--sources", "morphe",
+                ],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), "4242")
+
+
+class PostReleaseWiringTests(unittest.TestCase):
+    """Cross-domain workflow wiring: AO-X-01, AO-SCR-01, AO-WF-07/08."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
+
+    def test_persist_is_gated_on_skip_release(self) -> None:
+        # AO-X-01: a zero-APK run makes create-release succeed with
+        # skip_release=true and saves no snapshot; persist must not
+        # run (and fail spuriously) in that case.
+        create_release = _build_job_block(self.workflow, "create-release")
+        self.assertIn(
+            "skip_release: ${{ steps.check-apks.outputs.skip_release }}",
+            create_release,
+        )
+        persist = _build_job_block(self.workflow, "persist-successful-state")
+        condition = _extract_folded_if(persist)
+        self.assertIn(
+            "needs.create-release.outputs.skip_release == 'false'", condition
+        )
+
+    def test_create_release_step_receives_expected_matrix(self) -> None:
+        # AO-SCR-01 (workflow half): check_release_assets.py already
+        # receives EXPECTED_MATRIX; the Create Release step must too.
+        block = _build_job_block(self.workflow, "create-release")
+        step = block.split("- name: Create Release", 1)[1].split("- name:", 1)[0]
+        self.assertIn(
+            "EXPECTED_MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}", step
+        )
+
+    def test_create_release_records_phase_durations(self) -> None:
+        # AO-WF-07 telemetry.
+        block = _build_job_block(self.workflow, "create-release")
+        for marker in (
+            "Mark Finalization Start",
+            "Mark Collect Phase Done",
+            "Mark VT Consolidation Phase Done",
+            "Report Finalization Phase Durations",
+            "GITHUB_STEP_SUMMARY",
+        ):
+            self.assertIn(marker, block, marker)
+
+    def test_close_consumes_snapshot_after_create_release(self) -> None:
+        # AO-WF-08: close no longer depends solely on the draft whose
+        # transfer assets finalization deletes.
+        block = _build_job_block(self.workflow, "close-resolved-issues")
+        self.assertIn("create-release", block.split("steps:", 1)[0])
+        restore = block.index("- name: Restore Build Results Snapshot")
+        close = block.index("- name: Close Resolved Issues")
+        self.assertLess(restore, close)
+        snapshot = block.split("- name: Restore Build Results Snapshot", 1)[1].split(
+            "- name:", 1
+        )[0]
+        self.assertIn("persist-inputs-${{ github.run_id }}", snapshot)
+        self.assertNotIn("github.run_attempt", snapshot)
+        # Draft collection remains only as the snapshot-miss fallback.
+        collect = block.split("- name: Collect Build Results", 1)[1].split(
+            "- name:", 1
+        )[0]
+        self.assertIn("steps.results-snapshot.outputs.cache-hit != 'true'", collect)
 
 
 if __name__ == "__main__":

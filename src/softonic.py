@@ -46,13 +46,25 @@ def _page(app_name: str, config: dict):
     return response
 
 
+def _version_name(segment: str) -> str:
+    """Return the versionName from a Softonic download URL segment.
+
+    Softonic now publishes composite segments of the form
+    ``{versionCode}-{versionName}`` (e.g. ``90200-9.0.2``). The rest of the
+    pipeline addresses releases by versionName, so strip the numeric code
+    prefix when present; plain segments pass through unchanged.
+    """
+    match = re.match(r"^\d+-(.+)$", segment)
+    return match.group(1) if match else segment
+
+
 def _version_links(soup: BeautifulSoup) -> list[tuple[str, str]]:
     versions: list[tuple[str, str]] = []
     for anchor in soup.find_all("a", href=True):
         href = anchor["href"]
         match = re.search(r"/post-download/v/([^/?#]+)", href)
         if match:
-            versions.append((match.group(1), href))
+            versions.append((_version_name(match.group(1)), href))
     return list(dict.fromkeys(versions))
 
 

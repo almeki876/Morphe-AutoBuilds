@@ -9,14 +9,21 @@ from src import apk_cache, apk_validation
 
 
 class CacheAndBrandingContractTests(unittest.TestCase):
-    def test_cache_accepts_structurally_valid_apk_when_aapt_is_unavailable(self) -> None:
+    def test_cache_rejects_apk_when_japanese_check_is_unavailable(self) -> None:
+        # RC-E E-CACHE-4 / RC-C C-A8: the cache's ja gate was a no-op that
+        # accepted everything. UNVERIFIED (aapt unavailable) now fails
+        # closed under the default require_japanese=True; the structural
+        # check still passes when Japanese is not required.
         with tempfile.TemporaryDirectory() as temp:
             apk = Path(temp) / "base.apk"
             with zipfile.ZipFile(apk, "w") as archive:
                 archive.writestr("AndroidManifest.xml", b"manifest")
             with patch("src.apk_language._find_aapt", return_value=None):
                 with self.assertLogs(level="WARNING") as logs:
-                    self.assertTrue(apk_cache.is_valid_apk_archive(apk))
+                    self.assertFalse(apk_cache.is_valid_apk_archive(apk))
+                self.assertTrue(
+                    apk_cache.is_valid_apk_archive(apk, require_japanese=False)
+                )
             self.assertIn("Japanese resources: unverified", "\n".join(logs.output))
 
     def test_provider_does_not_control_language_acceptance(self) -> None:
@@ -34,7 +41,11 @@ class CacheAndBrandingContractTests(unittest.TestCase):
         )
         self.assertIsNone(apk_cache.parse_asset_name(legacy))
 
-    def test_cache_stage_does_not_reject_absent_japanese_resources(self) -> None:
+    def test_cache_stage_rejects_absent_japanese_resources(self) -> None:
+        # RC-E E-CACHE-4 / RC-C C-A8: stage() used to discard the gate
+        # result entirely. With Japanese required (default) an ABSENT
+        # result now blocks staging for every provider; only an explicit
+        # require_japanese=False stages it.
         with tempfile.TemporaryDirectory() as temp:
             apk = Path(temp) / "base.apk"
             with zipfile.ZipFile(apk, "w") as archive:
@@ -43,10 +54,10 @@ class CacheAndBrandingContractTests(unittest.TestCase):
 
             with patch("src.apk_cache._contains_japanese", return_value=False):
                 with patch.object(apk_cache, "CACHE_DIR", Path(temp) / "cache"):
-                    self.assertIsNotNone(
+                    self.assertIsNone(
                         apk_cache.stage(apk, "com.example.app", "1.0", "apkmirror")
                     )
-                    self.assertIsNotNone(
+                    self.assertIsNone(
                         apk_cache.stage(
                             apk, "com.example.app", "1.0", "aurora-google-play"
                         )

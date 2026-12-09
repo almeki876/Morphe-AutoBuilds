@@ -1,6 +1,6 @@
 {
   "org": "ookla",
-  "name": "speedtest-by-ookla",
+  "name": "speedtest",
   "type": "BUNDLE",
   "arch": "universal",
   "dpi": "nodpi",

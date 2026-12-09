@@ -1,8 +1,13 @@
+import base64
 import hashlib
+import hmac
+import json
 import logging
 import re
+import secrets
+import time
 from datetime import datetime, timezone
-from urllib.parse import urljoin
+from urllib.parse import urlencode, urljoin
 
 from bs4 import BeautifulSoup
 
@@ -18,6 +23,13 @@ _APIKEY_SECRET = "$(=a%·!45J&S"
 _DALVIK_UA = (
     "Dalvik/2.1.0 (Linux; U; Android 14; SM-G955F Build/AP2A.240805.005)"
 )
+# Bounds for the compatible-versions scan in
+# _api_download_link_for_candidate. These mirror the limits the exact
+# resolver (src/uptodown_exact.py) already applies to the same endpoint, so
+# a release only reachable on a later history page is not silently missed
+# when the legacy path is the one that ends up serving a download.
+_API_VERSIONS_PAGE_LIMIT = 50
+_API_VERSIONS_MAX_PAGES = 20
 
 
 def _natural_version_key(version: str) -> tuple:
@@ -74,10 +86,117 @@ def _api_headers() -> dict[str, str]:
     }
 
 
+# The current Uptodown Android client (as also used by Obtainium) no longer
+# relies on the hourly APIKEY alone: it exchanges an HMAC-signed anonymous
+# identifier for a short-lived bearer token at /eapi/auth/token and sends it
+# as an Authorization header. Keep the APIKEY scheme as the primary path and
+# fall back to the bearer flow only when the API rejects a request with
+# 401/403, so a client-auth rotation cannot silently kill every eAPI route
+# (app id, version history, download URLs) at once.
+_BEARER_HMAC_KEY = "MDGMXUMdvHJBG/vjdFgmqX6LUdy7ecfwvYNd0gyfOCs="
+_BEARER_CLIENT_VERSION = "739"
+_BEARER_UA = (
+    "Dalvik/2.1.0 (Linux; U; Android 16; Pixel 8 Pro Build/BP4A.260205.001)"
+)
+_bearer_cache: tuple[str, float] | None = None
+
+
+def _decode_jwt_expiry(token: str) -> float | None:
+    parts = token.split(".")
+    if len(parts) != 3:
+        return None
+    try:
+        payload = parts[1] + "=" * (-len(parts[1]) % 4)
+        claims = json.loads(base64.urlsafe_b64decode(payload.encode("ascii")))
+    except Exception:
+        return None
+    exp = claims.get("exp") if isinstance(claims, dict) else None
+    return float(exp) if isinstance(exp, (int, float)) else None
+
+
+def _fetch_bearer_token() -> str | None:
+    """Authenticate anonymously like the current Uptodown Android client."""
+    global _bearer_cache
+    now = time.time()
+    if _bearer_cache and _bearer_cache[1] - 60 > now:
+        return _bearer_cache[0]
+    identifier = secrets.token_hex(8)
+    timestamp = str(int(now))
+    signature = hmac.new(
+        _BEARER_HMAC_KEY.encode("utf-8"),
+        timestamp.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    body = urlencode(
+        {
+            "identifier": identifier,
+            "id_plataforma": "13",
+            "lang": "en",
+            "unixtime": timestamp,
+            "hmac": signature,
+        }
+    )
+    try:
+        from src import session as current_session
+
+        response = current_session.post(
+            f"{_API_BASE}/auth/token?identifier={identifier}",
+            data=body,
+            headers={
+                "User-Agent": _BEARER_UA,
+                "Identificador": "Uptodown_Android",
+                "Identificador-Version": _BEARER_CLIENT_VERSION,
+                "Content-Type": "application/x-www-form-urlencoded",
+            },
+            timeout=30,
+        )
+        if response.status_code != 200:
+            logging.info(
+                "Uptodown bearer auth status=%s", response.status_code
+            )
+            return None
+        payload = response.json()
+        token = payload.get("token") if isinstance(payload, dict) else None
+        if not isinstance(token, str) or not token:
+            return None
+        _bearer_cache = (token, _decode_jwt_expiry(token) or now + 600)
+        return token
+    except Exception as error:
+        logging.info(
+            "Uptodown bearer auth failed: %s", utils.safe_text_for_log(error)
+        )
+        return None
+
+
 def _api_get(path: str):
-    return utils.cf_aware_get(
+    response = utils.cf_aware_get(
         f"{_API_BASE}{path}",
         headers=_api_headers(),
+    )
+    if response.status_code not in (401, 403):
+        return response
+    token = _fetch_bearer_token()
+    if not token:
+        return response
+    logging.info(
+        "Uptodown API retrying with bearer auth after status=%s",
+        response.status_code,
+    )
+    # The token was minted by a request identifying as the current client
+    # (version _BEARER_CLIENT_VERSION, _BEARER_UA). The retry must present
+    # that same identity: mixing the bearer token with the legacy APIKEY
+    # identity (client 707, older UA) can make the server reject a token it
+    # would otherwise accept. Current reference clients (Obtainium, the
+    # official app) use one consistent identity for every eAPI request.
+    headers = {
+        "User-Agent": _BEARER_UA,
+        "Identificador": "Uptodown_Android",
+        "Identificador-Version": _BEARER_CLIENT_VERSION,
+        "Authorization": f"Bearer {token}",
+    }
+    return utils.cf_aware_get(
+        f"{_API_BASE}{path}",
+        headers=headers,
     )
 
 
@@ -171,42 +290,58 @@ def _api_download_link_for_candidate(
         logging.info("Uptodown API could not resolve app id for %s", package)
         return None
 
-    response = _api_get(
-        f"/v3/app/{app_id}/device/1/compatible/versions"
-        "?page[limit]=50&page[offset]=0"
-    )
-    logging.info(
-        "Uptodown API compatible versions status=%s package=%s",
-        response.status_code,
-        package,
-    )
-    if response.status_code != 200:
-        return None
-    payload = response.json()
-    logging.info("Uptodown API compatible versions payload=%s", _payload_shape(payload))
-    versions = payload.get("data", []) if isinstance(payload, dict) else []
-    if not isinstance(versions, list):
-        logging.info(
-            "Uptodown API compatible versions data type=%s",
-            type(versions).__name__,
+    target: dict | None = None
+    visible: list[str] = []
+    total_entries = 0
+    offset = 0
+    for _page in range(_API_VERSIONS_MAX_PAGES):
+        response = _api_get(
+            f"/v3/app/{app_id}/device/1/compatible/versions"
+            f"?page[limit]={_API_VERSIONS_PAGE_LIMIT}&page[offset]={offset}"
         )
-        return None
+        logging.info(
+            "Uptodown API compatible versions status=%s package=%s offset=%s",
+            response.status_code,
+            package,
+            offset,
+        )
+        if response.status_code != 200:
+            return None
+        payload = response.json()
+        logging.info(
+            "Uptodown API compatible versions payload=%s",
+            _payload_shape(payload),
+        )
+        versions = payload.get("data", []) if isinstance(payload, dict) else []
+        if not isinstance(versions, list):
+            logging.info(
+                "Uptodown API compatible versions data type=%s",
+                type(versions).__name__,
+            )
+            return None
 
-    logging.info("Uptodown API compatible versions entries=%d", len(versions))
-    target = next(
-        (
-            entry
-            for entry in versions
-            if isinstance(entry, dict) and _entry_matches_candidate(entry, candidate)
-        ),
-        None,
-    )
+        total_entries += len(versions)
+        if not visible:
+            visible = [
+                str(entry.get("version", ""))
+                for entry in versions[:10]
+                if isinstance(entry, dict)
+            ]
+        target = next(
+            (
+                entry
+                for entry in versions
+                if isinstance(entry, dict)
+                and _entry_matches_candidate(entry, candidate)
+            ),
+            None,
+        )
+        if target is not None or len(versions) < _API_VERSIONS_PAGE_LIMIT:
+            break
+        offset += _API_VERSIONS_PAGE_LIMIT
+
+    logging.info("Uptodown API compatible versions entries=%d", total_entries)
     if target is None:
-        visible = [
-            str(entry.get("version", ""))
-            for entry in versions[:10]
-            if isinstance(entry, dict)
-        ]
         logging.info(
             "Uptodown API candidate %s not found; first versions=%s",
             candidate.describe(),
@@ -232,6 +367,20 @@ def _api_download_link_for_candidate(
         return None
     payload = response.json()
     logging.info("Uptodown API download URL payload=%s", _payload_shape(payload))
+    # The documented downloadUrl contract is {"success": 1, "data": {...}}.
+    # If the API explicitly reports failure, do not trust a downloadURL that
+    # happens to be present in the payload. An absent success field keeps
+    # the historical behaviour for older response shapes.
+    if (
+        isinstance(payload, dict)
+        and "success" in payload
+        and payload.get("success") != 1
+    ):
+        logging.info(
+            "Uptodown API download URL reported success=%s",
+            payload.get("success"),
+        )
+        return None
     data = payload.get("data", {}) if isinstance(payload, dict) else {}
     link = data.get("downloadURL") if isinstance(data, dict) else None
     if not link:
@@ -358,6 +507,12 @@ def _historical_download_link_from_versions_page(
 
 
 def get_latest_version(app_name: str, config: dict) -> str:
+    # RC-B B-07: the registered Uptodown provider is uptodown_exact; this
+    # legacy public interface (with get_download_link /
+    # get_download_link_for_candidate below) has no production caller —
+    # only this module's private eAPI helpers are used. Fixes belong in
+    # uptodown_exact; do not wire this surface back up without removing
+    # the duplication.
     possible_names = generate_possible_uptodown_names(config)
     logging.info(f"Trying {len(possible_names)} possible Uptodown names for {app_name}")
 
@@ -572,6 +727,7 @@ def generate_possible_uptodown_names(config: dict) -> list:
         "-lite",
         "-hd",
         "-apk",
+        "-go",
     ]
     for suffix in suffixes:
         add(app_name + suffix)

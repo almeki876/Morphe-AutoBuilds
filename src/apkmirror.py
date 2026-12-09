@@ -7,11 +7,14 @@ large bursts of predictable 404 requests that trigger anti-bot protection.
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import random
 import re
+import threading
 import time
+from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urljoin, urlparse
 
 from bs4 import BeautifulSoup
@@ -33,6 +36,23 @@ _DISCOVERY_FINAL_URLS: dict[str, str] = {}
 _RELEASE_PAGES: dict[str, tuple[BeautifulSoup, str, str]] = {}
 _DISCOVERY_BLOCKED = False
 _LAST_REQUEST_AT = 0.0
+# URLs whose browser rendering hit an interactive challenge in this
+# process, mapped to the monotonic time of the failure. Bot protection
+# challenges are retried across several call sites (release probes,
+# discovery, per-candidate loops) and parallel metadata probes; without
+# this negative cache each call would spawn a fresh browser for the
+# same challenged page. Only challenge failures are cached, and only
+# for a bounded TTL: the previous permanent, all-failure cache could
+# never self-heal (a cached URL never reached the renderer again, so
+# the success path that cleared it was unreachable), and one transient
+# driver error poisoned the URL for the whole process.
+_BROWSER_FAILED_URLS: dict[str, float] = {}
+_BROWSER_FAILURE_TTL_SECONDS = 900.0
+# Serializes real-browser fallbacks: metadata probes may run on parallel
+# threads, and a burst of simultaneous browser launches is both heavy
+# and counterproductive against bot protection.
+_BROWSER_RENDER_LOCK = threading.Lock()
+_THROTTLE_LOCK = threading.Lock()
 
 
 def _throttle() -> None:
@@ -45,10 +65,17 @@ def _throttle() -> None:
         )
     except ValueError:
         interval = 3.5
-    remaining = interval - (time.monotonic() - _LAST_REQUEST_AT)
+    # Reserve the next slot atomically, then sleep outside the lock:
+    # the previous read-modify-write raced under the parallel metadata
+    # probes this module itself runs, collapsing the spacing into
+    # simultaneous bursts.
+    with _THROTTLE_LOCK:
+        now = time.monotonic()
+        slot = max(now, _LAST_REQUEST_AT + interval)
+        _LAST_REQUEST_AT = slot
+    remaining = slot - now
     if remaining > 0:
         time.sleep(remaining + random.uniform(0.0, 0.4))
-    _LAST_REQUEST_AT = time.monotonic()
 
 
 def _get(url: str, referer: str | None = None, retries: int | None = None):
@@ -66,16 +93,64 @@ def _get(url: str, referer: str | None = None, retries: int | None = None):
     return response
 
 
+def _is_bot_protection_error(error: BaseException) -> bool:
+    return isinstance(error, utils.BotProtectionError) or any(
+        status in str(error) for status in ("403", "429")
+    )
+
+
+def _fetch_page_via_browser(
+    url: str,
+) -> tuple[BeautifulSoup, str, str] | None:
+    """Render ``url`` in the project's real-browser fallback.
+
+    Returns ``(soup, final_url, raw_html)`` or ``None`` when the browser
+    route is unavailable or the page stays challenged. Kept as a thin
+    wrapper around :func:`src.browser_fallback.fetch_apkmirror_page` so
+    unit tests can patch this seam without a real browser.
+    """
+    # Check-and-render-and-record runs entirely under the render lock so
+    # parallel probes cannot race the negative cache.
+    with _BROWSER_RENDER_LOCK:
+        failed_at = _BROWSER_FAILED_URLS.get(url)
+        if failed_at is not None:
+            if time.monotonic() - failed_at < _BROWSER_FAILURE_TTL_SECONDS:
+                logging.debug(
+                    "APKMirror browser fallback recently challenged for %s; not re-rendering",
+                    url,
+                )
+                return None
+            del _BROWSER_FAILED_URLS[url]
+        try:
+            from src import browser_fallback
+
+            soup, html, final_url = browser_fallback.fetch_apkmirror_page(url)
+        except Exception as error:
+            if "challenge" in str(error).casefold():
+                _BROWSER_FAILED_URLS[url] = time.monotonic()
+            logging.warning(
+                "APKMirror browser fallback failed at %s: %s", url, error
+            )
+            return None
+        _BROWSER_FAILED_URLS.pop(url, None)
+        return soup, final_url, html
+
+
 def _discovery_page(url: str) -> tuple[BeautifulSoup, str] | None:
     """Fetch an app/search page once per process and stop after a hard block."""
     global _DISCOVERY_BLOCKED
-    if _DISCOVERY_BLOCKED:
-        return None
     if url in _DISCOVERY_PAGES:
+        # A cached page costs no request, so serve it even after a block:
+        # APKMirror's bot protection is path-dependent (app landing pages
+        # stay reachable from IPs where search/uploads/release pages are
+        # challenged), and discarding already-fetched pages would throw
+        # away the one route that still works.
         soup = _DISCOVERY_PAGES[url]
         if soup is None:
             return None
         return soup, _DISCOVERY_FINAL_URLS[url]
+    if _DISCOVERY_BLOCKED:
+        return None
 
     try:
         # One retry is enough here: there are multiple discovery routes and
@@ -86,15 +161,28 @@ def _discovery_page(url: str) -> tuple[BeautifulSoup, str] | None:
         _DISCOVERY_FINAL_URLS[url] = response.url
         return soup, response.url
     except Exception as error:
-        _DISCOVERY_PAGES[url] = None
-        if isinstance(error, utils.BotProtectionError) or any(
-            status in str(error) for status in ("403", "429")
-        ):
+        if _is_bot_protection_error(error):
+            # The HTTP path was challenged, but the same page often
+            # renders in a real browser (bot protection is path- and
+            # client-dependent). Try the browser route once before
+            # giving up on this page; only a browser failure too marks
+            # discovery blocked for the rest of the job.
+            rendered = _fetch_page_via_browser(url)
+            if rendered is not None:
+                soup, final_url, _html = rendered
+                _DISCOVERY_PAGES[url] = soup
+                _DISCOVERY_FINAL_URLS[url] = final_url
+                logging.info(
+                    "APKMirror discovery page recovered via browser: %s",
+                    final_url,
+                )
+                return soup, final_url
             _DISCOVERY_BLOCKED = True
             logging.warning(
                 "APKMirror blocked discovery requests for this job; "
                 "switching providers without further request bursts"
             )
+        _DISCOVERY_PAGES[url] = None
         logging.warning("APKMirror discovery page failed at %s: %s", url, error)
         return None
 
@@ -148,8 +236,12 @@ def _configured_uploads_url(config: dict) -> str | None:
 
 
 def _version_slug(version: str) -> str:
-    """Convert an APKMirror display version to its release-URL spelling."""
-    return re.sub(r"[^a-z0-9]+", "-", version.casefold()).strip("-")
+    """Convert an APKMirror display version to its release-URL spelling.
+
+    A ``+`` joins the surrounding text instead of separating it: Disney+
+    ``26.12.1+rc1-2026.07.15`` is listed as ``26-12-1rc1-2026-07-15``.
+    """
+    return re.sub(r"[^a-z0-9]+", "-", version.casefold().replace("+", "")).strip("-")
 
 
 def _configured_release_url(version: str, config: dict) -> str | None:
@@ -162,7 +254,10 @@ def _configured_release_url(version: str, config: dict) -> str | None:
     return f"{BASE_URL}/apk/{org}/{name}/{release_slug}/"
 
 
-def _release_version_candidates(version: str) -> list[str]:
+def _release_version_candidates(
+    version: str,
+    titled_version: str | None = None,
+) -> list[str]:
     """Return possible parent-release versions for a variant version.
 
     APKMirror sometimes groups architecture-specific builds such as
@@ -170,12 +265,24 @@ def _release_version_candidates(version: str) -> list[str]:
     exact spelling first, then progressively shorter dotted spellings.  The
     release page and selected variant are still validated against the full
     requested version, so a sibling build cannot be selected accidentally.
+
+    Some release titles instead embed the build in the version itself, as
+    in ``13.0.1 build 25028``.  Keep that original spelling as a final
+    candidate after the established clean-version candidates.
     """
     candidates = [version]
     parts = version.split(".")
     while len(parts) > 3:
         parts = parts[:-1]
         candidates.append(".".join(parts))
+    if titled_version:
+        titled_version = titled_version.strip()
+        if (
+            titled_version
+            and _clean_version(titled_version) == version
+            and titled_version not in candidates
+        ):
+            candidates.append(titled_version)
     return candidates
 
 
@@ -208,14 +315,41 @@ def _release_page(
     cached = _RELEASE_PAGES.get(url)
     if cached:
         return cached
-    response = _get(url, retries=retries)
-    value = (
-        BeautifulSoup(response.content, "html.parser"),
-        response.url,
-        response.text,
-    )
+    try:
+        response = _get(url, retries=retries)
+        value = (
+            BeautifulSoup(response.content, "html.parser"),
+            response.url,
+            response.text,
+        )
+    except Exception as error:
+        if not _is_bot_protection_error(error):
+            raise
+        # Note: deliberately NOT gated on _DISCOVERY_BLOCKED. That flag
+        # records that *discovery* (app/search pages) was blocked; bot
+        # protection is path-dependent, so a release page may still
+        # render in a browser afterwards — and for apps with a
+        # release_prefix (e.g. discord) the release URL is probed first,
+        # before any discovery page is even attempted. The per-URL
+        # negative cache in _fetch_page_via_browser bounds re-renders.
+        # Interactive bot protection on the HTTP path: render the same
+        # release page in a real browser instead of giving up. The
+        # caller validates the returned page exactly as an HTTP page
+        # (full version + package must be present), so a challenged or
+        # wrong page is still rejected. A browser failure here does NOT
+        # trip _DISCOVERY_BLOCKED: bot protection is path-dependent, and
+        # the app-page discovery route may still work even when this
+        # release page stays challenged.
+        rendered = _fetch_page_via_browser(url)
+        if rendered is None:
+            raise
+        soup, final_url, html = rendered
+        value = (soup, final_url, html)
+        logging.info(
+            "APKMirror release page recovered via browser: %s", final_url
+        )
     _RELEASE_PAGES[url] = value
-    _RELEASE_PAGES[response.url] = value
+    _RELEASE_PAGES[value[1]] = value
     return value
 
 
@@ -276,11 +410,15 @@ def _score_release_link(link: tuple[str, str], config: dict) -> int:
 
 
 def _discover_release(version: str, app_name: str, config: dict) -> str | None:
+    clean_version = _clean_version(version)
+    release_versions = _release_version_candidates(clean_version, version)
     if config.get("release_prefix"):
-        for release_version in _release_version_candidates(version):
+        for release_version in release_versions:
             configured_release = _configured_release_url(release_version, config)
             if configured_release:
-                direct = _validated_release_url(configured_release, version, config)
+                direct = _validated_release_url(
+                    configured_release, clean_version, config
+                )
                 if direct:
                     logging.info("APKMirror release resolved directly: %s", direct)
                     return direct
@@ -291,7 +429,7 @@ def _discover_release(version: str, app_name: str, config: dict) -> str | None:
         if discovered:
             soup, _ = discovered
             links = _release_links(
-                soup, version
+                soup, clean_version
             )
             if links:
                 chosen = max(links, key=lambda item: _score_release_link(item, config))
@@ -303,14 +441,16 @@ def _discover_release(version: str, app_name: str, config: dict) -> str | None:
     # release spelling before issuing broad searches. Doing this after the app
     # page avoids speculative 403s for apps whose release slug includes extra
     # title/version-code segments (for example Nova Launcher).
-    for release_version in _release_version_candidates(version):
+    for release_version in release_versions:
         configured_release = _configured_release_url(release_version, config)
         if (
             configured_release
             and not config.get("release_prefix")
             and not _DISCOVERY_BLOCKED
         ):
-            direct = _validated_release_url(configured_release, version, config)
+            direct = _validated_release_url(
+                configured_release, clean_version, config
+            )
             if direct:
                 logging.info("APKMirror release resolved directly: %s", direct)
                 return direct
@@ -319,10 +459,10 @@ def _discover_release(version: str, app_name: str, config: dict) -> str | None:
     # APKMirror for apps without a hand-written apps/apkmirror JSON file.
     queries = [
         " ".join(
-            value for value in (config.get("package"), version) if value
+            value for value in (config.get("package"), clean_version) if value
         ),
         " ".join(
-            value for value in (config.get("name"), version) if value
+            value for value in (config.get("name"), clean_version) if value
         ),
     ]
     for query in dict.fromkeys(value for value in queries if value):
@@ -330,7 +470,7 @@ def _discover_release(version: str, app_name: str, config: dict) -> str | None:
         if discovered:
             soup, _ = discovered
             links = _release_links(
-                soup, version
+                soup, clean_version
             )
             if links:
                 chosen = max(links, key=lambda item: _score_release_link(item, config))
@@ -433,36 +573,93 @@ def _select_variant(
     return url
 
 
-def _final_download_link(variant_url: str) -> DownloadSpec:
-    variant = _get(variant_url)
-    soup = BeautifulSoup(variant.content, "html.parser")
-
-    # On some layouts the variant page is already the final keyed page.
+def _direct_link_url(soup: BeautifulSoup, page_url: str) -> str | None:
+    """Final file URL when a page already is the keyed download page."""
     direct = soup.select_one("a#download-link[href]")
     if direct:
-        return DownloadSpec(
-            url=urljoin(variant.url, direct["href"]),
-            headers={"Referer": variant.url},
-        )
+        return urljoin(page_url, direct["href"])
+    return None
 
+
+def _keyed_page_url(soup: BeautifulSoup, page_url: str) -> str | None:
+    """Keyed download page URL linked from a variant page, if present."""
     button = (
         soup.select_one("a.downloadButton[href]")
         or soup.select_one("a[href*='/download/?key=']")
     )
     if not button:
-        raise ValueError("APKMirror variant page has no download button")
+        return None
+    return urljoin(page_url, button["href"])
 
-    keyed_url = urljoin(variant.url, button["href"])
-    keyed = _get(keyed_url, referer=variant.url)
-    keyed_soup = BeautifulSoup(keyed.content, "html.parser")
+
+def _final_link_url(soup: BeautifulSoup, page_url: str) -> str | None:
+    """Final file URL from a keyed download page.
+
+    The keyed page's real target is the theme's download.php endpoint
+    (traced live: /wp-content/themes/APKMirror/download.php?id=&key=);
+    it sits inside a notes paragraph without a stable id, so match the
+    endpoint itself before the generic nofollow fallback.
+    """
     direct = (
-        keyed_soup.select_one("a#download-link[href]")
-        or keyed_soup.select_one("a[rel='nofollow'][href]")
+        soup.select_one("a#download-link[href]")
+        or soup.select_one("a[href*='download.php']")
+        or soup.select_one("a[rel='nofollow'][href]")
     )
     if not direct:
+        return None
+    return urljoin(page_url, direct["href"])
+
+
+class _RenderedResponse:
+    """Response-shaped stand-in for a browser-rendered page."""
+
+    def __init__(self, html: str, url: str) -> None:
+        self.content = html.encode("utf-8", errors="replace")
+        self.url = url
+
+
+def _get_with_browser_recovery(url: str, referer: str | None = None):
+    """``_get`` plus one browser render when the page itself is challenged.
+
+    The variant and keyed download pages are as bot-protected as the
+    discovery pages, but this final leg previously used bare HTTP only:
+    a 403 there discarded every candidate even though the project's
+    browser fallback renders the same pages fine elsewhere. Only a
+    browser failure too propagates the bot-protection error.
+    """
+    try:
+        return _get(url, referer=referer)
+    except utils.BotProtectionError:
+        rendered = _fetch_page_via_browser(url)
+        if rendered is None:
+            raise
+        _soup, final_url, html = rendered
+        return _RenderedResponse(html, final_url)
+
+
+def _final_download_link(variant_url: str) -> DownloadSpec:
+    variant = _get_with_browser_recovery(variant_url)
+    soup = BeautifulSoup(variant.content, "html.parser")
+
+    # On some layouts the variant page is already the final keyed page.
+    direct_url = _direct_link_url(soup, variant.url)
+    if direct_url:
+        return DownloadSpec(
+            url=direct_url,
+            headers={"Referer": variant.url},
+        )
+
+    keyed_url = _keyed_page_url(soup, variant.url)
+    if not keyed_url:
+        raise ValueError("APKMirror variant page has no download button")
+
+    keyed = _get_with_browser_recovery(keyed_url, referer=variant.url)
+    keyed_soup = BeautifulSoup(keyed.content, "html.parser")
+    final_url = _final_link_url(keyed_soup, keyed.url)
+    if not final_url:
         raise ValueError("APKMirror keyed page has no final download link")
     return DownloadSpec(
-        url=urljoin(keyed.url, direct["href"]),
+        url=final_url,
         headers={"Referer": keyed.url},
     )
 
@@ -488,7 +685,7 @@ def get_download_link_for_candidate(
     arch: str | None = None,
 ) -> DownloadSpec | None:
     clean_version = _clean_version(candidate.name)
-    release_url = _discover_release(clean_version, app_name, config)
+    release_url = _discover_release(candidate.name, app_name, config)
     if not release_url:
         logging.warning(
             "APKMirror release not found for %s %s", app_name, clean_version
@@ -529,7 +726,115 @@ def get_download_link_for_candidate(
         return None
 
 
+def _config_for_package(package: str) -> tuple[str, dict] | None:
+    """Return the configured APKMirror app whose package ID matches, if any."""
+    config_dir = Path("apps") / "apkmirror"
+    if not config_dir.is_dir():
+        return None
+    for config_path in sorted(config_dir.glob("*.json")):
+        try:
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(config, dict) and str(config.get("package") or "") == package:
+            return config_path.stem, config
+    return None
+
+
+def _release_version_code(
+    version: str,
+    app_name: str,
+    config: dict,
+) -> str | None:
+    """Return the versionCode printed in the best-matching variant row.
+
+    This applies exactly the row filtering, scoring, and code extraction the
+    download flow uses in ``_select_variant``, so identity resolution and the
+    eventual download agree on which build a versionName refers to.
+    """
+    clean_version = _clean_version(version)
+    release_url = _discover_release(version, app_name, config)
+    if not release_url:
+        return None
+    soup, _, release_text = _release_page(release_url)
+    if not _version_matches(release_text, clean_version):
+        return None
+    package = config.get("package")
+    if package and package not in release_text:
+        return None
+    target_arch = config.get("arch", "universal")
+    rows: list[tuple[int, str]] = []
+    for row in soup.select("div.table-row"):
+        text = " ".join(row.get_text(" ", strip=True).split())
+        if not _version_matches(text, clean_version):
+            continue
+        if not any(
+            "apk-download" in anchor["href"]
+            for anchor in row.find_all("a", href=True)
+        ):
+            continue
+        rows.append((_variant_score(text, config, target_arch), text))
+    if not rows:
+        return None
+    rows.sort(key=lambda item: item[0], reverse=True)
+    version_codes = re.findall(r"\b\d{5,}\b", rows[0][1])
+    return version_codes[0] if version_codes else None
+
+
+def resolve_candidate_identities(
+    package: str,
+    candidates: list[VersionCandidate],
+) -> list[VersionCandidate]:
+    """Enrich exact patch versionNames with APKMirror Android versionCodes."""
+    if not package or not candidates:
+        return list(candidates)
+
+    found = _config_for_package(package)
+    if found is None:
+        # APKMirror search is package-addressable, so an app without a
+        # hand-written config can still be resolved from the package ID.
+        app_name, config = package, {"name": package, "package": package}
+    else:
+        app_name, config = found
+
+    resolved = list(candidates)
+    for index, requested in enumerate(candidates):
+        if requested.code:
+            continue
+        try:
+            code = _release_version_code(requested.name, app_name, config)
+        except utils.BotProtectionError:
+            # Fail fast: the circuit breaker has marked this host, and the
+            # orchestrator should move on instead of probing further.
+            raise
+        except Exception as error:
+            logging.info(
+                "APKMirror versionCode lookup failed for %s %s: %s",
+                package,
+                requested.name,
+                error,
+            )
+            continue
+        if not code:
+            continue
+        resolved[index] = VersionCandidate(
+            name=requested.name,
+            code=code,
+            raw=requested.raw,
+        )
+        remember_version_code(package, requested.name, code)
+        logging.info(
+            "✓ APKMirror resolved patch-required Android identity %s -> %s",
+            requested.describe(),
+            resolved[index].describe(),
+        )
+    return resolved
+
+
 def get_latest_version(app_name: str, config: dict) -> str | None:
+    # RC-B B-14: the registered provider is apkmirror_latest, whose
+    # same-named function shadows this base implementation in production.
+    # This copy is retained for direct callers/tests only.
     sources: list[str] = []
     uploads_url = _configured_uploads_url(config)
     if uploads_url:

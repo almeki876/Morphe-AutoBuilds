@@ -13,10 +13,22 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
-from scripts.virustotal_report import ScanResult, markdown_report
+from scripts.virustotal_report import ScanResult, derive_verdict, markdown_report
 
 CACHE_VERSION = 1
 SCAN_RESULT_FIELDS = {field.name for field in fields(ScanResult)}
+
+
+def _analysis_date(item: dict[str, Any]) -> float:
+    date = item.get("last_analysis_date")
+    return float(date) if isinstance(date, (int, float)) else float("-inf")
+
+
+def _atomic_write_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.part")
+    temporary.write_text(text, encoding="utf-8")
+    temporary.replace(path)
 
 
 def parse_args() -> argparse.Namespace:
@@ -81,7 +93,13 @@ def load_chunk_results(directory: Path) -> tuple[list[dict[str, Any]], list[str]
         for item in data.get("results") or []:
             if isinstance(item, dict) and item.get("sha256"):
                 sha = str(item["sha256"])
-                combined_results[(sha, str(item.get("file") or ""))] = item
+                key = (sha, str(item.get("file") or ""))
+                existing = combined_results.get(key)
+                # The same (sha, file) can be reported by two chunks
+                # (e.g. a retried job); keep the freshest analysis
+                # instead of whichever chunk sorts last.
+                if existing is None or _analysis_date(item) >= _analysis_date(existing):
+                    combined_results[key] = item
 
         for failure in data.get("failures") or []:
             if isinstance(failure, str) and failure.strip():
@@ -89,9 +107,21 @@ def load_chunk_results(directory: Path) -> tuple[list[dict[str, Any]], list[str]
 
         cache_data = data.get("cache")
         if isinstance(cache_data, dict):
+            if cache_data.get("version") != CACHE_VERSION:
+                print(
+                    f"::warning::Ignoring VirusTotal cache in {path}: "
+                    f"unsupported version {cache_data.get('version')!r}",
+                    flush=True,
+                )
+                continue
             cache_results = cache_data.get("results")
             if isinstance(cache_results, dict):
-                combined_cache.update(cache_results)
+                for sha, entry in cache_results.items():
+                    if not isinstance(entry, dict):
+                        continue
+                    existing = combined_cache.get(sha)
+                    if existing is None or _analysis_date(entry) >= _analysis_date(existing):
+                        combined_cache[sha] = entry
 
     # Sort results by file name, then sha256
     sorted_results = sorted(
@@ -115,7 +145,6 @@ def dict_to_scan_result(raw: dict[str, Any]) -> ScanResult | None:
             "timeout": int(raw.get("timeout", 0)),
             "failure": int(raw.get("failure", 0)),
             "unsupported": int(raw.get("unsupported", 0)),
-            "verdict": str(raw.get("verdict", "clean")),
             "method": str(raw.get("method", "sha256")),
             "engines": dict(raw.get("engines", {})),
             "permalink": str(raw.get("permalink", "")),
@@ -123,8 +152,18 @@ def dict_to_scan_result(raw: dict[str, Any]) -> ScanResult | None:
             "reanalyzed": bool(raw.get("reanalyzed", False)),
         }
         for k in SCAN_RESULT_FIELDS:
-            if k in raw:
+            if k in raw and k != "verdict":
                 kwargs[k] = raw[k]
+        # Never trust the stored verdict string (a missing one used to
+        # default to "clean" here): recompute it from the counts with
+        # the one shared rule.
+        kwargs["verdict"] = derive_verdict(
+            malicious=int(kwargs["malicious"]),
+            suspicious=int(kwargs["suspicious"]),
+            harmless=int(kwargs["harmless"]),
+            undetected=int(kwargs["undetected"]),
+            engines=kwargs["engines"] if isinstance(kwargs["engines"], dict) else {},
+        )
         return ScanResult(**kwargs)
     except (TypeError, ValueError, KeyError):
         return None
@@ -146,6 +185,10 @@ def merge_reports(
         obj = dict_to_scan_result(r)
         if obj is not None:
             scan_results.append(obj)
+            # Store the recomputed verdict in the consolidated payload
+            # so the report is self-consistent even before the gate
+            # re-derives it.
+            r["verdict"] = obj.verdict
 
     markdown = markdown_report(scan_results).replace("## VirusTotal scan results", f"## {title}", 1)
 
@@ -158,14 +201,11 @@ def merge_reports(
         },
     }
 
-    output_json.parent.mkdir(parents=True, exist_ok=True)
-    output_json.write_text(
+    _atomic_write_text(
+        output_json,
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
     )
-
-    output_markdown.parent.mkdir(parents=True, exist_ok=True)
-    output_markdown.write_text(markdown, encoding="utf-8")
+    _atomic_write_text(output_markdown, markdown)
 
     print(
         f"Successfully merged {len(results)} VirusTotal result(s) into {output_json} and {output_markdown}",

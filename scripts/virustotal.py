@@ -16,22 +16,19 @@ from urllib.parse import quote
 
 from curl_cffi import CurlMime, requests
 
-from scripts.virustotal_report import ScanResult, markdown_report  # noqa: F401  (re-exported for existing importers)
+from scripts.virustotal_report import (  # noqa: F401  (re-exported for existing importers)
+    LOW_CONFIDENCE_ENGINES,
+    MAJOR_ENGINES,
+    ScanResult,
+    derive_verdict,
+    markdown_report,
+)
 
 
 API_BASE = "https://www.virustotal.com/api/v3"
 SMALL_UPLOAD_LIMIT = 32 * 1024 * 1024
 MAX_UPLOAD_SIZE = 650 * 1024 * 1024
 RETRYABLE_STATUS_CODES = {408, 424, 429, 500, 502, 503, 504}
-LOW_CONFIDENCE_ENGINES = {"MaxSecure", "Gridinsoft"}
-MAJOR_ENGINES = {
-    "Google",
-    "Microsoft",
-    "Kaspersky",
-    "ESET-NOD32",
-    "BitDefender",
-    "Sophos",
-}
 
 
 class VirusTotalError(RuntimeError):
@@ -464,18 +461,13 @@ class VirusTotalClient:
                 f"detection ({next(iter(detected_engines))}); allowing release.",
                 flush=True,
             )
-        major_detection = any(
-            engine in MAJOR_ENGINES
-            for engine in detected_engines
-            if engines[engine].get("category") == "malicious"
+        verdict = derive_verdict(
+            malicious=malicious,
+            suspicious=suspicious,
+            harmless=stats.get("harmless", 0),
+            undetected=stats.get("undetected", 0),
+            engines=engines,
         )
-        verdict = (
-            "clean"
-            if suspicious == 0 and (malicious == 0 or only_low_confidence_malicious)
-            else "unsafe"
-        )
-        if major_detection:
-            verdict = "unsafe"
         return ScanResult(
             file=path.name,
             sha256=lookup.sha256,

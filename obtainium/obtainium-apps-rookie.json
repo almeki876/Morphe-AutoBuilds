@@ -1,0 +1,74 @@
+{
+  "apps": [
+    {
+      "id": "temp.4d47b51d91ada569e1695c9b",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Adobe Photoshop Mix",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":true,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^photoshop\\\\-mix-.*-rookie-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.d86d12e86feef7522a94f9d5",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Amazon Music",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":true,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^amazon\\\\-music-.*-rookie-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.2d8c6190f314e631b3ee2dda",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Google Photos",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":true,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^google\\\\-photos-.*-rookie-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.d7c5fd60754d0e18eab87fce",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Google Recorder",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":true,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^google\\\\-recorder-.*-rookie-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.4a4619e9f8ddee432a4b853e",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Photomath",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":true,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^photomath-.*-rookie-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.2d1a7fd1efd99a135dd3e375",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Pixiv",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":true,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^pixiv-.*-rookie-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.4d2f4bc2460bf176e141d41e",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Viber",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":true,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^viber-.*-rookie-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    }
+  ]
+}

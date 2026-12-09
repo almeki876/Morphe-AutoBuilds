@@ -205,6 +205,27 @@ def inspect_japanese_resources(path: Path) -> JapaneseResourceInspection:
         for index, (name, payload) in enumerate(nested):
             candidate = root / f"nested-{index}.apk"
             candidate.write_bytes(payload)
+            # Batch O: a resource-less config split (no resources.arsc)
+            # carries no evidence either way; aapt cannot read a resource
+            # table from it, so letting it produce UNVERIFIED poisons the
+            # container verdict even when a resource-bearing split was
+            # inspected and found ABSENT. Skip such modules unless their
+            # own entries carry Japanese evidence.
+            try:
+                with zipfile.ZipFile(candidate) as module:
+                    module_names = module.namelist()
+            except (OSError, zipfile.BadZipFile):
+                module_names = None
+            if module_names is not None:
+                module_evidence = _resource_path_evidence(module_names)
+                if module_evidence:
+                    return JapaneseResourceInspection(
+                        JapaneseResourceStatus.PRESENT,
+                        "Japanese resource path or language split was found",
+                        f"{name}: {module_evidence}",
+                    )
+                if "resources.arsc" not in module_names:
+                    continue
             result = _inspect_plain_apk(candidate, aapt)
             if result.status is JapaneseResourceStatus.PRESENT:
                 return JapaneseResourceInspection(
@@ -213,6 +234,11 @@ def inspect_japanese_resources(path: Path) -> JapaneseResourceInspection:
                     f"{name}: {result.evidence or 'aapt'}",
                 )
             results.append(result)
+    if not results:
+        return JapaneseResourceInspection(
+            JapaneseResourceStatus.UNVERIFIED,
+            "no nested APK carries a resource table",
+        )
     unavailable = next(
         (item for item in results if item.status is JapaneseResourceStatus.UNVERIFIED),
         None,

@@ -1,0 +1,24 @@
+{
+  "apps": [
+    {
+      "id": "temp.b517e5ee6152cd22c3dc4267",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "YouTube (lavinhoque33)",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":true,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^youtube-(?!music-).*-lavinhoque33-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.57422fbede311b094e4cb773",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "YouTube Music (lavinhoque33)",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":true,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^youtube\\\\-music-.*-lavinhoque33-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    }
+  ]
+}

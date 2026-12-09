@@ -15,6 +15,7 @@ so an upstream change fails closed instead of silently running stale glue.
 from __future__ import annotations
 
 import inspect
+import logging
 import os
 from collections.abc import Iterable
 from importlib import metadata
@@ -50,6 +51,16 @@ def ordered_priority_profiles(
     preferred = (preferred_key or "").strip()
     if not preferred:
         return unique
+    if all(key != preferred for key, _profile in unique):
+        # A typo'd preference previously degraded silently to the
+        # default order, indistinguishable in logs from the preference
+        # being ignored.
+        logging.warning(
+            "%s=%r matches no known device profile (%s); using the default order",
+            PREFERRED_PROFILE_ENV,
+            preferred,
+            ", ".join(key for key, _profile in unique),
+        )
     return sorted(unique, key=lambda item: 0 if item[0] == preferred else 1)
 
 

@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from pathlib import Path
 from types import ModuleType
 
 from src import apkcombo, apkmirror_latest, apkpure, aptoide, github, softonic
+from src import androidapksfree_resolver, fdroid_resolver
 from src import uptodown_exact as uptodown
 from src.versioning import VersionCandidate
 
@@ -29,8 +31,10 @@ DOWNLOAD_PRIORITY = (
 # Prefer package-addressed machine-readable metadata for patch identity
 # enrichment. More resolvers can opt in by exposing resolve_candidate_identities.
 IDENTITY_RESOLUTION_PRIORITY = (
+    "fdroid",
     "apkpure",
     "uptodown",
+    "androidapksfree",
 )
 
 PRIMARY_PROVIDER_KEY = "primary"
@@ -48,6 +52,8 @@ MODULES: dict[str, ModuleType] = {
     "softonic": softonic,
     "aptoide": aptoide,
     "apkcombo": apkcombo,
+    "fdroid": fdroid_resolver,
+    "androidapksfree": androidapksfree_resolver,
 }
 
 DETAILS = {
@@ -57,6 +63,8 @@ DETAILS = {
     "softonic": ("Softonic", "https://en.softonic.com/android"),
     "aptoide": ("Aptoide", "https://en.aptoide.com/"),
     "apkcombo": ("APKCombo", "https://apkcombo.com/"),
+    "fdroid": ("F-Droid", "https://f-droid.org/"),
+    "androidapksfree": ("AndroidAPKsFree", "https://androidapksfree.com/"),
     "github": ("GitHub", "https://github.com/"),
     "cache": ("GitHub Base APK Cache", ""),
 }
@@ -106,6 +114,30 @@ def load_app_metadata(app_name: str) -> dict:
         raise ValueError(
             f"invalid merge_split_bundles_with_apkeditor in {path}; expected a boolean"
         )
+    cert = metadata.get("signing_cert_sha256")
+    if cert is not None and (
+        not isinstance(cert, str)
+        or len(_normalize_cert_sha256(cert)) != 64
+    ):
+        raise ValueError(
+            f"invalid signing_cert_sha256 in {path}; expected a 64-digit hex SHA-256"
+        )
+    require_japanese = metadata.get("require_japanese", True)
+    if not isinstance(require_japanese, bool):
+        raise ValueError(
+            f"invalid require_japanese in {path}; expected a boolean"
+        )
+    excluded = metadata.get("excluded_providers", [])
+    if not isinstance(excluded, list) or not all(
+        isinstance(value, str) and value.strip() for value in excluded
+    ):
+        raise ValueError(f"invalid excluded_providers in {path}")
+    unknown = [value for value in excluded if value not in MODULES]
+    if unknown:
+        raise ValueError(
+            f"unknown excluded_providers in {path}: {', '.join(unknown)}; "
+            f"expected provider names from {', '.join(sorted(MODULES))}"
+        )
     return metadata
 
 
@@ -129,6 +161,63 @@ def google_play_only(app_name: str) -> bool:
 def google_play_first(app_name: str) -> bool:
     """Return whether Play must be attempted before public APK providers."""
     return source_policy(app_name) in {"google-play-first", "google-play-only"}
+
+
+def excluded_providers(app_name: str) -> tuple[str, ...]:
+    """Return providers removed from this app's download routes by metadata.
+
+    Some apps have no usable page on a provider at all (for example no
+    Uptodown listing), so every build would otherwise burn minutes walking
+    that provider's search/fallback space before failing. Excluded providers
+    are removed from both the provider chain and the last-resort fallbacks.
+    """
+    values = load_app_metadata(app_name).get("excluded_providers", [])
+    if not isinstance(values, list) or not all(
+        isinstance(value, str) and value.strip() for value in values
+    ):
+        raise ValueError(f"invalid excluded_providers for {app_name}")
+    return tuple(dict.fromkeys(value.strip() for value in values))
+
+
+def _normalize_cert_sha256(value: str) -> str:
+    """Normalize a cert digest to lowercase hex, dropping separators.
+
+    Mirrors ``apk_identity.normalize_cert_sha256`` (kept local to
+    avoid an import cycle): ``apksigner verify --print-certs`` prints
+    digests colon-separated, and that natural format must be accepted
+    wherever a pin is recorded.
+    """
+    return re.sub(r"[^0-9a-fA-F]", "", value).lower()
+
+
+def signing_cert_sha256(app_name: str) -> str | None:
+    """Return the pinned original signer certificate for an app, if any.
+
+    The value comes from ``signing_cert_sha256`` in the app metadata and
+    is the SHA-256 digest of the certificate the genuine publisher signs
+    with. It is returned normalized (lowercase hex, no colons), matching
+    ``apk_identity.normalize_cert_sha256``. Downloads are verified
+    against it fail-closed (see ``apk_identity.verify_signing_cert``);
+    apps without a pin skip the check until their certificate is
+    recorded from a verified copy.
+    """
+    cert = load_app_metadata(app_name).get("signing_cert_sha256")
+    if isinstance(cert, str) and cert.strip():
+        return _normalize_cert_sha256(cert)
+    return None
+
+
+def require_japanese(app_name: str) -> bool:
+    """Return whether downloads for this app must carry Japanese resources.
+
+    This is the single policy source for the Japanese-resources gate:
+    provider downloads and the central ``run_build`` gate both consume
+    it, so an app is judged identically on every acquisition path.
+    Defaults to ``True``; an app whose genuine releases legitimately
+    lack Japanese resources opts out with ``"require_japanese": false``
+    in its metadata.
+    """
+    return bool(load_app_metadata(app_name).get("require_japanese", True))
 
 
 def required_apk_entries(app_name: str) -> tuple[str, ...]:
@@ -208,18 +297,26 @@ def configured_package(app_name: str) -> str | None:
     return found[0][1] if found else None
 
 
-def identity_resolution_order() -> tuple[str, ...]:
+def identity_resolution_order(app_name: str | None = None) -> tuple[str, ...]:
     """Return every live identity resolver once, in deterministic order.
 
     Dedicated package-addressed metadata providers are tried first. Any future
     provider can opt in by exposing ``resolve_candidate_identities`` and will
     automatically participate without a second registry update.
+
+    Providers excluded for ``app_name`` in the app metadata are skipped:
+    an exclusion records that the provider has no usable listing for the
+    app, and identity resolution would otherwise keep walking the dead
+    route (slug lookups, paged history sweeps) on every build even though
+    the download chain already honours the exclusion.
     """
+    excluded = excluded_providers(app_name) if app_name else ()
     ordered = (*IDENTITY_RESOLUTION_PRIORITY, *MODULES)
     return tuple(
         provider
         for index, provider in enumerate(ordered)
         if provider in MODULES
+        and provider not in excluded
         and provider not in ordered[:index]
         and callable(getattr(MODULES[provider], "resolve_candidate_identities", None))
     )
@@ -245,8 +342,9 @@ def resolve_patch_candidates(
     # VersionCandidate.raw deliberately preserves the patch CLI line for audit
     # and matching semantics, so it cannot by itself identify code provenance.
     live_verified = [False] * len(resolved)
+    code_sources: list[str | None] = [None] * len(resolved)
 
-    for provider in identity_resolution_order():
+    for provider in identity_resolution_order(app_name):
         module = MODULES.get(provider)
         resolver = getattr(module, "resolve_candidate_identities", None) if module else None
         if resolver is None:
@@ -254,7 +352,7 @@ def resolve_patch_candidates(
         try:
             proposed = resolver(package, resolved)
         except Exception as error:
-            logging.info(
+            logging.warning(
                 "Patch identity lookup via %s failed for %s: %s",
                 provider,
                 app_name,
@@ -276,12 +374,43 @@ def resolve_patch_candidates(
                 continue
             if requested.matches(candidate.name, candidate.code):
                 if candidate.code and candidate is not requested:
+                    if (
+                        requested.code
+                        and code_sources[index]
+                        and candidate.code != requested.code
+                    ):
+                        # Two live sources disagree on the code for the
+                        # same release (e.g. sibling phone/TV builds). The
+                        # later source in identity order wins below, but
+                        # the disagreement must stay visible; aapt on the
+                        # downloaded APK is the final ground truth.
+                        logging.warning(
+                            "⚠️  versionCode disagreement for %s %s: %s "
+                            "reports %s, %s reports %s; using %s by "
+                            "identity resolution order",
+                            package,
+                            requested.name,
+                            code_sources[index],
+                            requested.code,
+                            provider,
+                            candidate.code,
+                            provider,
+                        )
                     live_verified[index] = True
+                    code_sources[index] = provider
                 accepted.append(
                     VersionCandidate(
                         name=candidate.name,
                         code=candidate.code,
-                        raw=requested.raw,
+                        # A versionCode confirmed by live provider metadata
+                        # is an exact manifest identity, so drop the patch
+                        # CLI ``raw`` relaxation for it: downstream identity
+                        # validation must compare versionCode as well as
+                        # versionName. Keeping ``raw`` here let a same-name
+                        # sibling build (e.g. a TV variant carrying the next
+                        # versionCode) pass on the name alone and fail only
+                        # in the patch step.
+                        raw=None if live_verified[index] else requested.raw,
                     )
                 )
             else:
@@ -307,7 +436,16 @@ def resolve_patch_candidates(
 
 
 def validate_all_configs() -> list[str]:
-    """Return human-readable configuration errors without touching the network."""
+    """Return human-readable configuration errors without touching the network.
+
+    RC-B B-04: this is the canonical implementation of the shared config
+    checks (metadata loadability, package consistency, version_code pin
+    rule). The production CI gate is ``scripts/validate_repository.py``,
+    a port that additionally carries repository-only checks (unknown keys,
+    dead sources, docs). Keep the shared checks semantically identical in
+    both places; a fix here that is not ported (or vice versa) reopens the
+    divergence this note documents.
+    """
     errors: list[str] = []
     app_packages: dict[str, set[str]] = {}
 
@@ -339,9 +477,17 @@ def validate_all_configs() -> list[str]:
             except ValueError as error:
                 errors.append(str(error))
                 continue
-            if "version_code" in config:
+            if "version_code" in config and not str(
+                config.get("version") or ""
+            ).strip():
+                # A versionCode pin is only meaningful as an exact identity
+                # for one pinned versionName (e.g. phone vs TV builds that
+                # share a versionName). A code on its own would silently go
+                # stale, so it must accompany an exact version pin; the code
+                # for every unpinned config is resolved from live metadata.
                 errors.append(
-                    f"{config_path}: version_code must be resolved from live metadata"
+                    f"{config_path}: version_code must accompany an exact "
+                    "version pin in the same config"
                 )
             package = str(config["package"])
             app_packages.setdefault(app_name, set()).add(package)
@@ -384,9 +530,15 @@ def download_priority(app_name: str) -> tuple[str, ...]:
                 exclusive.append(provider)
 
     if exclusive:
-        return tuple(dict.fromkeys(exclusive))
-    ordered = [*primary, *DOWNLOAD_PRIORITY]
-    return tuple(dict.fromkeys(ordered))
+        ordered_result = tuple(dict.fromkeys(exclusive))
+    else:
+        ordered_result = tuple(dict.fromkeys([*primary, *DOWNLOAD_PRIORITY]))
+    excluded = excluded_providers(app_name)
+    if excluded:
+        ordered_result = tuple(
+            provider for provider in ordered_result if provider not in excluded
+        )
+    return ordered_result
 
 
 def referer(provider: str, app_name: str, config: dict) -> str | None:

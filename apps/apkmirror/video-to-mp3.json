@@ -1,6 +1,7 @@
 {
-  "org": "inshot-inc",
-  "name": "video-to-mp3-video-to-audio",
+  "org": "inshot-inc-2",
+  "name": "video-to-mp3-converter-mp3-cutter-and-merger",
+  "release_prefix": "video-to-mp3-video-to-audio",
   "type": "APK",
   "arch": "universal",
   "dpi": "nodpi",

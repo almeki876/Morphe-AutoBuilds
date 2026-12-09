@@ -222,13 +222,14 @@ def _find_origin(origins: list[dict], app: str, source: str) -> dict | None:
 
 
 def _find_vt(vt: dict, app: str, source: str) -> list[dict]:
-    prefix = f"{app}-{source}-"
     results = vt.get("results") if isinstance(vt, dict) else []
     return [
         item
         for item in (results or [])
         if isinstance(item, dict)
-        and str(item.get("file") or "").startswith(prefix)
+        and virustotal_gate.file_matches_pair(
+            str(item.get("file") or ""), app, source
+        )
     ]
 
 
@@ -583,7 +584,7 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
 
     exclusions_path = getattr(args, "virustotal_exclusions", None)
     exclusions = (
-        virustotal_gate.load_exclusions(exclusions_path)
+        virustotal_gate.load_exclusions(exclusions_path, expected_tag=args.tag)
         if exclusions_path
         else []
     )
@@ -614,6 +615,11 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
 
     release_dir = args.output_root / args.tag
     apps_dir = release_dir / "apps"
+    # The output tree is fully derived from the inputs; start from a
+    # clean directory so a rebuild can never leave stale variant pages
+    # (or a stale exclusions file) behind for variants that are no
+    # longer part of the release.
+    shutil.rmtree(release_dir, ignore_errors=True)
     release_dir.mkdir(parents=True, exist_ok=True)
 
     variant_count = 0
@@ -656,8 +662,12 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
     )
     for app in sorted(by_app, key=lambda value: _label_app(value).casefold()):
         variants = by_app[app]
+        # Order-preserving dedupe: variants of one app frequently share
+        # a version, and repeating it adds noise, not information.
         versions = ", ".join(
-            f"`{_safe(report.get('version'))}`" for report in variants
+            dict.fromkeys(
+                f"`{_safe(report.get('version'))}`" for report in variants
+            )
         )
         sources = ", ".join(
             _source_display(app, str(report.get("source") or ""))
@@ -718,7 +728,9 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
     for app in sorted(by_app, key=lambda value: _label_app(value).casefold()):
         variants = by_app[app]
         versions = ", ".join(
-            f"`{_safe(report.get('version'))}`" for report in variants
+            dict.fromkeys(
+                f"`{_safe(report.get('version'))}`" for report in variants
+            )
         )
         sources = ", ".join(
             _source_display(app, str(report.get("source") or ""))

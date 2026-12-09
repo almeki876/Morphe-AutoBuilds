@@ -45,7 +45,9 @@ class GboardMultiSourceTests(unittest.TestCase):
         )
         self.assertEqual(
             gboard_multi._effective_selection("morning-entree"),
-            {"Always incognito mode", "Block tracking and analytics"},
+            # "Always incognito mode" was removed from force_enable: the
+            # patch fails on Gboard 18.8.3 (upstream Morning-Entree lag).
+            {"Block tracking and analytics"},
         )
 
     def test_restrict_bundle_disables_everything_except_requested(self):

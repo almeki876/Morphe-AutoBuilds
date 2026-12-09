@@ -54,6 +54,8 @@ English | [日本語ガイド](Morphe-AutoBuilds-Obtainium.ja.md)
 
 Open the button for the app and patch source you want on your Android device, then import it into Obtainium or ObtainX. Each button tracks only APKs for that app/source combination. Different patch sources for the same app are listed separately.
 
+To register every combination at once, import [obtainium-apps.json](obtainium-apps.json) from this repository in Obtainium or ObtainX; per-source files are under [obtainium/](obtainium/).
+
 Check the [latest release](https://github.com/almeki876/Morphe-AutoBuilds/releases/latest) for the APK source, version, SHA-256 hash, and scan results for the original, unpatched APK.
 """
 
@@ -77,6 +79,12 @@ NAME_OVERRIDES = {
     ("prime-video-android-tv", "ajstrick81"): "Prime Video (Android TV)",
     ("prime-video-android-tv", "ajstrick81-clone"): "Prime Video (Android TV) (Clone)",
     ("gboard", "jason"): "Gboard (Jason + Adobo + Morning-Entree)",
+    ("github", "amfakh"): "GitHub",
+    ("soundcloud", "v4n1x"): "SoundCloud",
+    ("wps-office", "gindoki19"): "WPS Office",
+    ("xrecorder", "rimixyz"): "XRecorder",
+    ("lightroom", "mightymichs"): "Lightroom Mobile",
+    ("smart_launcher", "heval"): "Smart Launcher",
 }
 
 # Targets covered by another target's single combined button.
@@ -92,20 +100,38 @@ def _escape(segment: str) -> str:
     return segment.replace("-", r"\-")
 
 
-def apk_filter(app: str, source: str, apps_for_source: list[str]) -> str:
+def apk_filter(
+    app: str,
+    source: str,
+    apps_for_source: list[str],
+    sources_for_app: list[str] | None = None,
+) -> str:
     """Return the canonical Obtainium APK filter for one target.
 
     When a longer app slug starts with ``app-`` (YouTube vs.
     YouTube Music, Brave vs. Brave Beta), the shorter app's filter
     excludes the longer ones with a negative lookahead so each button
-    tracks only its own APKs.
+    tracks only its own APKs.  The same guard applies on the source
+    side: when the same app also has a longer source starting with
+    ``source-`` (``ajstrick81`` vs. ``ajstrick81-clone``,
+    ``rushiranpise`` vs. ``rushiranpise-universal``), the shorter
+    source's filter must not swallow the longer source's assets —
+    ``-ajstrick81-`` is a substring of ``-ajstrick81-clone-``.
     """
     longer = [other for other in apps_for_source if other.startswith(app + "-")]
     lookahead = ""
     if longer:
         segments = sorted({other[len(app) + 1 :].split("-")[0] for other in longer})
         lookahead = "(?!" + "|".join(segment + "-" for segment in segments) + ")"
-    return f"^{_escape(app)}-{lookahead}.*-{_escape(source)}-.*\\.apk$"
+    source_guard = ""
+    if sources_for_app:
+        longer_sources = [s for s in sources_for_app if s.startswith(source + "-")]
+        if longer_sources:
+            segments = sorted(
+                {s[len(source) + 1 :].split("-")[0] for s in longer_sources}
+            )
+            source_guard = "(?!" + "|".join(segment + "-" for segment in segments) + ")"
+    return f"^{_escape(app)}-{lookahead}.*-{_escape(source)}-{source_guard}.*\\.apk$"
 
 
 def _decode_href(href: str) -> dict:
@@ -230,6 +256,11 @@ def _new_payload(template: dict, app: str, source: str, name: str, filt: str) ->
     payload = _with_filter(template, filt)
     payload["id"] = "temp." + hashlib.sha256(f"{app}/{source}".encode()).hexdigest()[:24]
     payload["name"] = name
+    # The template is an existing button, which may predate a
+    # repository move; new buttons always point at the canonical
+    # repository (REPOSITORY_URL was previously a dead constant).
+    payload["url"] = REPOSITORY_URL
+    payload["author"] = REPOSITORY_URL.rstrip("/").split("/")[-2]
     return payload
 
 
@@ -247,8 +278,10 @@ def render(
             covered_by[extra] = main_target
 
     apps_for_source: dict[str, list[str]] = {}
+    sources_for_app: dict[str, list[str]] = {}
     for app, source in targets:
         apps_for_source.setdefault(source, []).append(app)
+        sources_for_app.setdefault(app, []).append(source)
 
     metadata = source_metadata(source_root)
 
@@ -279,7 +312,9 @@ def render(
             for extra, main_target in covered_by.items():
                 if main_target == target:
                     present.add(extra)
-            canonical = apk_filter(target[0], target[1], apps_for_source[target[1]])
+            canonical = apk_filter(
+                target[0], target[1], apps_for_source[target[1]], sources_for_app[target[0]]
+            )
             if _semantic_filter(_entry_filter(entry["payload"])) != _semantic_filter(
                 canonical
             ):
@@ -290,13 +325,48 @@ def render(
         section["entries"] = kept
     sections = [section for section in sections if section["entries"] or True]
 
+    # Move kept entries that sit in another source's section (an
+    # Amazon Shopping button with a rushiranpise filter lived in the
+    # RookieEnough section).  An entry moves only when a section for
+    # its own source — or, for clones, its base source — already
+    # exists; sources without their own section keep their current
+    # home (the rushiranpise-universal buttons stay under
+    # rushiranpise, which is a deliberate grouping).
+    section_by_url = {s["url"]: s for s in sections if s["url"]}
+    for section in sections:
+        kept = []
+        for entry in section["entries"]:
+            target = entry.get("target")
+            destination = None
+            if target is not None:
+                entry_source = target[1]
+                base_source = (
+                    entry_source[: -len("-clone")]
+                    if entry_source.endswith("-clone")
+                    else entry_source
+                )
+                for candidate in (entry_source, base_source):
+                    _label, candidate_url = metadata.get(candidate, (None, None))
+                    if (
+                        candidate_url
+                        and candidate_url != section["url"]
+                        and candidate_url in section_by_url
+                    ):
+                        destination = section_by_url[candidate_url]
+                        break
+            if destination is None:
+                kept.append(entry)
+            else:
+                destination["entries"].append(entry)
+        section["entries"] = kept
+
     # Add buttons for targets that do not have one yet.
     for app, source in targets:
         if (app, source) in present:
             continue
         if template_payload is None:
             raise ValueError("cannot derive a button without an existing template entry")
-        filt = apk_filter(app, source, apps_for_source[source])
+        filt = apk_filter(app, source, apps_for_source[source], sources_for_app[app])
         name = derive_name(app, source, targets)
         entry = {
             "name": name,
@@ -356,14 +426,90 @@ def render(
     return "\n".join(lines).rstrip() + "\n"
 
 
+IMPORT_FILE = Path("obtainium-apps.json")
+IMPORT_DIR = Path("obtainium")
+
+
+def import_document(payloads: list[dict]) -> dict:
+    """Return an Obtainium/ObtainX bulk-import document.
+
+    The document is the standard export shape (``{"apps": [...]}``)
+    and every app object is the exact payload the corresponding
+    button carries, so importing the file registers the same apps —
+    same ids, same filters — as tapping each button.
+    """
+    return {"apps": payloads}
+
+
+def _dump_import(payloads: list[dict]) -> str:
+    return json.dumps(import_document(payloads), ensure_ascii=False, indent=2) + "\n"
+
+
+def render_import_files(
+    existing_text: str | None,
+    *,
+    output_name: str = str(CATALOG_FILE),
+    config_path: Path = Path("my-patch-config.json"),
+    source_root: Path = Path("sources"),
+) -> dict[str, str]:
+    """Render the catalog plus the bulk-import JSON files.
+
+    Returns a mapping of repository-relative paths to file contents:
+    the Markdown catalog, ``obtainium-apps.json`` with every button's
+    payload, and one subset per base source under ``obtainium/``.
+    """
+    text = render(existing_text, config_path=config_path, source_root=source_root)
+    targets = configured_target_order(config_path)
+    _header, sections = parse_catalog(text)
+    all_payloads: list[dict] = []
+    subsets: dict[str, list[dict]] = {}
+    for section in sections:
+        for entry in section["entries"]:
+            payload = entry["payload"]
+            all_payloads.append(payload)
+            target = _filter_target(_entry_filter(payload), targets)
+            slug = "misc"
+            if target is not None:
+                target_source = target[1]
+                slug = (
+                    target_source[: -len("-clone")]
+                    if target_source.endswith("-clone")
+                    else target_source
+                )
+            subsets.setdefault(slug, []).append(payload)
+    files = {output_name: text, str(IMPORT_FILE): _dump_import(all_payloads)}
+    for slug in sorted(subsets):
+        files[str(IMPORT_DIR / f"obtainium-apps-{slug}.json")] = _dump_import(
+            subsets[slug]
+        )
+    return files
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default=str(CATALOG_FILE))
     parser.add_argument("--config", default="my-patch-config.json")
     parser.add_argument("--sources", default="sources")
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="also write obtainium-apps.json and the per-source subsets",
+    )
     args = parser.parse_args()
     output = Path(args.output)
     existing = output.read_text(encoding="utf-8") if output.is_file() else None
+    if args.json:
+        files = render_import_files(
+            existing,
+            output_name=str(output),
+            config_path=Path(args.config),
+            source_root=Path(args.sources),
+        )
+        for relative, content in files.items():
+            path = Path(relative)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
+        return
     output.write_text(
         render(existing, config_path=Path(args.config), source_root=Path(args.sources)),
         encoding="utf-8",

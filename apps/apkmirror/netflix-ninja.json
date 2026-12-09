@@ -1,7 +1,8 @@
 {
   "org": "netflix-inc",
-  "name": "netflix-ninja",
-  "type": "APK",
+  "name": "netflix-android-tv",
+  "release_prefix": "netflix-android-tv",
+  "type": "BUNDLE",
   "arch": "armeabi-v7a",
   "dpi": "nodpi",
   "package": "com.netflix.ninja",

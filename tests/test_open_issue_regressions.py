@@ -64,6 +64,47 @@ class OpenIssueRegressionTests(unittest.TestCase):
         self.assertEqual(candidate.code, "121200004")
         self.assertTrue(candidate.matches("", "121200004"))
 
+    def test_discovered_provider_code_enrichment_is_strict(self) -> None:
+        # A code learned from live provider metadata turns a raw patch CLI
+        # candidate into an exact identity: a same-name sibling build with
+        # the next versionCode must be rejected at download time.
+        package = "com.windscribe.vpn"
+        versioning.remember_version_code(package, "4.3.2360", "2360")
+        raw_candidate = VersionCandidate(name="4.3.2360", raw="4.3.2360")
+        with (
+            mock.patch("scripts.download_apks.providers.load_config", return_value={}),
+            mock.patch("scripts.download_apks.providers.configured_package", return_value=package),
+        ):
+            candidate = download_apks._expected_candidate(
+                "windscribe-vpn", "apkpure", "4.3.2360", [raw_candidate]
+            )
+        self.assertEqual(candidate, VersionCandidate(name="4.3.2360", code="2360"))
+        self.assertIsNone(candidate.raw)
+        self.assertTrue(candidate.matches("4.3.2360", "2360"))
+        self.assertFalse(candidate.matches("4.3.2360", "2361"))
+
+    def test_configured_version_code_pin_supplies_exact_identity(self) -> None:
+        # Windscribe 4.3.2360 exists as a phone build (2360) and a TV build
+        # (2361); the bundle targets only 2360, so the provider configs pin
+        # that exact identity for code-less patch candidates.
+        with mock.patch(
+            "scripts.download_apks.providers.load_config",
+            return_value={
+                "package": "com.windscribe.vpn",
+                "version": "4.3.2360",
+                "version_code": "2360",
+            },
+        ):
+            selected = download_apks._expected_candidate(
+                "windscribe-vpn",
+                "apkpure",
+                "4.3.2360",
+                [VersionCandidate(name="4.3.2360", raw="4.3.2360")],
+            )
+        self.assertEqual(selected, VersionCandidate(name="4.3.2360", code="2360"))
+        self.assertTrue(selected.matches("4.3.2360", "2360"))
+        self.assertFalse(selected.matches("4.3.2360", "2361"))
+
     def test_patch_candidate_code_beats_stale_provider_pin(self) -> None:
         candidate = VersionCandidate(
             name="32.13.2.100",
@@ -127,6 +168,11 @@ class OpenIssueRegressionTests(unittest.TestCase):
                 "src.downloader.apk_cache.is_valid_apk_archive",
                 return_value=True,
             ),
+            # download_platform now verifies the downloaded file's
+            # identity and ABI before accepting it (I1 D2); the fake
+            # "amazon.apk" path is not a real APK, so stub the gates.
+            mock.patch("src.downloader.apk_identity.validate_identity"),
+            mock.patch("src.downloader.apk_validation.validate_required_abi"),
             mock.patch("src.downloader.provenance.record"),
         ):
             filepath, version = downloader.download_platform(

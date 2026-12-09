@@ -104,6 +104,42 @@ class EnableExitNodeTests(unittest.TestCase):
         ):
             self.assertEqual(mod.main(["galaxy-a21-1"]), 0)
 
+    def test_lan_access_is_on_by_default_and_can_be_disabled(self) -> None:
+        """Regression: without --exit-node-allow-lan-access the local
+        gplaydl dispenser's Postgres (127.0.0.1:5466) is unreachable under
+        the exit node and the Google Play rescue dies on infrastructure."""
+        import json
+
+        for argv, expect_flag in (
+            (["galaxy-a21-1"], True),
+            (["galaxy-a21-1", "--allow-lan-access"], True),
+            (["galaxy-a21-1", "--no-allow-lan-access"], False),
+        ):
+            seen = []
+
+            def fake_run(args, timeout):
+                seen.append(args)
+                if args[:3] == ["tailscale", "status", "--json"]:
+                    return _cp(0, json.dumps(STATUS))
+                return _cp(0)
+
+            with mock.patch.object(mod, "_run", fake_run), mock.patch.object(
+                mod, "internet_reachable", return_value=True
+            ):
+                self.assertEqual(mod.main(argv), 0)
+            enable_calls = [
+                args
+                for args in seen
+                if args[:3] == ["sudo", "tailscale", "set"]
+                and any(a.startswith("--exit-node=100.") for a in args)
+            ]
+            self.assertEqual(len(enable_calls), 1)
+            self.assertEqual(
+                "--exit-node-allow-lan-access=true" in enable_calls[0],
+                expect_flag,
+                argv,
+            )
+
 
 class WorkflowCancellationTests(unittest.TestCase):
     def test_build_workflow_does_not_cancel_running_builds(self) -> None:

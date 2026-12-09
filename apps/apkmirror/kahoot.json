@@ -1,0 +1,9 @@
+{
+    "org": "kahoot",
+    "name": "kahoot-play-create-quizzes",
+    "type": "APK",
+    "arch": "arm64-v8a",
+    "dpi": "nodpi",
+    "package": "no.mobitroll.kahoot.android",
+    "version": ""
+}

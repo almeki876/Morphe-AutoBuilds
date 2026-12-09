@@ -1,0 +1,10 @@
+{
+    "org": "inshot-inc-2",
+    "name": "screen-recorder-video-recorder-xrecorder",
+    "release_prefix": "screen-recorder-xrecorder",
+    "type": "APK",
+    "arch": "arm64-v8a",
+    "dpi": "nodpi",
+    "package": "videoeditor.videorecorder.screenrecorder",
+    "version": ""
+}

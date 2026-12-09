@@ -58,8 +58,25 @@ def latest_tag(owner: str, repo: str) -> str:
         f"https://api.github.com/repos/{owner}/{repo}/releases?per_page=100",
         headers=headers,
     )
-    with urlopen(request, timeout=30) as response:
-        releases = json.load(response)
+    try:
+        with urlopen(request, timeout=30) as response:
+            releases = json.load(response)
+    except HTTPError as error:
+        # GitHub's error body says why the request failed (rate limit vs.
+        # blocked/private repository); the bare status code cannot
+        # distinguish them, so keep the body's message in the log.
+        detail = ""
+        try:
+            body = json.loads(error.read().decode("utf-8", errors="replace"))
+            if isinstance(body, dict):
+                detail = str(body.get("message") or "").strip()
+        except (OSError, json.JSONDecodeError):
+            detail = ""
+        print(
+            f"ERROR: {owner}/{repo}: GitHub API returned {error.code}: "
+            f"{detail or '(no message in response body)'}"
+        )
+        raise
     releases = [
         release
         for release in releases
@@ -114,8 +131,16 @@ def resolve_source_tag(source: dict) -> str:
 def main() -> int:
     try:
         state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-    except (FileNotFoundError, json.JSONDecodeError):
+    except FileNotFoundError:
         state = {}
+    except json.JSONDecodeError as e:
+        # Fail closed (RC-E E-CORE-1): corruption read as {} marks
+        # every source "updated" and can feed a persist that loses
+        # the recorded tags permanently.
+        raise SystemExit(
+            f"last-tags.json is corrupt ({e}); refusing to treat "
+            "recorded state as empty."
+        ) from e
     if not isinstance(state, dict):
         state = {}
 

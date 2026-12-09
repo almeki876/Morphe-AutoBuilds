@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -11,6 +12,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 DRY_RUN = False
+# Title of the generic workflow-failure issue (shared with the
+# handle-build-failure fallback in build.yml, which dedups on this
+# exact title — the two paths comment on one issue, never a second).
+SCAN_FAILURE_TITLE = "Automated APK build workflow failed"
 CONFIG_SOURCE_PRIORITY = (
     "apkmirror",
     "apkpure",
@@ -146,19 +151,40 @@ def _configured_package(app_name: str) -> str | None:
     return found[0][1] if found else None
 
 
+def _head_tail(text: str, limit: int = 16000) -> str:
+    """Keep both ends of a long text; a tail-only cut drops the first failure."""
+    if len(text) <= limit:
+        return text
+    half = limit // 2
+    return (
+        text[:half].rstrip()
+        + "\n\u2026 [middle of the log omitted] \u2026\n"
+        + text[-half:].lstrip()
+    )
+
+
 def _read_status(path: Path) -> dict[str, str]:
     values: dict[str, str] = {}
     text = path.read_text(encoding="utf-8", errors="replace")
     for line in text.splitlines():
-        if "=" in line and not line.startswith("traceback_or_error_tail"):
+        if "=" in line and not line.startswith(
+            ("traceback_or_error_tail", "error_lines")
+        ):
             key, value = line.split("=", 1)
             values[key] = value
     marker = "traceback_or_error_tail<<EOF"
     if marker in text:
         captured = text.split(marker, 1)[1].split("\nEOF", 1)[0].strip()
-        values["log"] = captured or text[-16000:].strip()
+        values["log"] = captured or _head_tail(text).strip()
     else:
-        values["log"] = text[-16000:].strip()
+        values["log"] = _head_tail(text).strip()
+    error_marker = "error_lines<<EOF"
+    if error_marker in text:
+        captured_errors = (
+            text.split(error_marker, 1)[1].split("\nEOF", 1)[0].strip()
+        )
+        if captured_errors:
+            values["error_lines"] = captured_errors
     return values
 
 
@@ -187,6 +213,11 @@ def _patch_source_url(source: str) -> str:
 
 
 def _version(status: dict[str, str], report_root: Path, app: str, source: str) -> str:
+    # The download status file records the attempted version as a
+    # structured field; prefer it over regexing the log.
+    recorded = str(status.get("version") or "").strip()
+    if recorded:
+        return recorded
     value = _report(report_root, app, source).get("version")
     if value:
         return str(value)
@@ -198,49 +229,88 @@ def _version(status: dict[str, str], report_root: Path, app: str, source: str) -
 
 
 def _hypothesis(log: str, phase: str) -> str:
+    """Diagnose from the diagnostic text only (error summary, error lines,
+    final exception lines) — never from the whole log, where an unrelated
+    403/429 warning would otherwise be misread as the cause. When several
+    specific signatures match at once, do not assert a single cause."""
     lowered = log.casefold()
+    specific: list[tuple[str, str]] = []
     if "missing required entry" in lowered or "libisvideoengine.so" in lowered:
-        return (
+        specific.append((
+            "incomplete APK",
             "The downloaded APK is incomplete for this patch: a required native "
-            "library is absent. Use a merged universal APK containing the reported entry."
-        )
+            "library is absent. Use a merged universal APK containing the reported entry.",
+        ))
     if "403" in lowered or "429" in lowered or "bot protection" in lowered:
-        return "APK provider rate limiting or bot protection prevented the download."
+        specific.append((
+            "rate limiting / bot protection",
+            "APK provider rate limiting or bot protection prevented the download.",
+        ))
     if "404" in lowered or "no download link" in lowered:
-        return "The provider or upstream release may have removed or renamed the requested asset."
+        specific.append((
+            "missing asset",
+            "The provider or upstream release may have removed or renamed the requested asset.",
+        ))
     if "fingerprint mismatch" in lowered or "failed to match the fingerprint" in lowered:
-        return (
+        specific.append((
+            "fingerprint mismatch",
             "Patch fingerprint mismatch detected. Possible causes include an "
             "unsupported upstream patch, wrong APK variant or versionCode, an "
-            "incomplete split bundle, or APK preparation failure."
+            "incomplete split bundle, or APK preparation failure.",
+        ))
+    if "apksigner" in lowered or "signing" in lowered:
+        specific.append((
+            "signing",
+            "APK signing or keystore/tool compatibility failed.",
+        ))
+    if len(specific) > 1:
+        names = ", ".join(name for name, _ in specific)
+        return (
+            f"Multiple failure signatures were detected ({names}); no single "
+            "cause is asserted automatically. Inspect the error lines and the "
+            "raw log excerpt to determine which one applies."
         )
+    if specific:
+        return specific[0][1]
     if phase.casefold() in {"patch", "build"} and "patch" in lowered:
         return (
             "The patch bundle and APK may be incompatible, or the APK may be "
             "the wrong variant or incomplete split bundle; inspect preparation "
             "metadata before assigning the cause to upstream."
         )
-    if "apksigner" in lowered or "signing" in lowered:
-        return "APK signing or keystore/tool compatibility failed."
     return "The failure needs inspection of the attached raw log excerpt."
 
 
 def _open_issues() -> list[dict]:
     global _OPEN_ISSUES_CACHE
     if _OPEN_ISSUES_CACHE is None:
-        result = subprocess.run(
-            [
-                "gh", "issue", "list", "--state", "open", "--limit", "1000",
-                "--json", "number,title,body",
-            ],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-        value = json.loads(result.stdout or "[]")
-        if not isinstance(value, list):
-            raise ValueError("gh issue list returned an unexpected JSON value")
-        _OPEN_ISSUES_CACHE = [item for item in value if isinstance(item, dict)]
+        try:
+            result = subprocess.run(
+                [
+                    "gh", "issue", "list", "--state", "open", "--limit", "5000",
+                    "--json", "number,title,body",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            value = json.loads(result.stdout or "[]")
+            if not isinstance(value, list):
+                raise ValueError("gh issue list returned an unexpected JSON value")
+            _OPEN_ISSUES_CACHE = [item for item in value if isinstance(item, dict)]
+        except (subprocess.CalledProcessError, OSError, ValueError) as error:
+            # One gh failure must not take down reporting for every app:
+            # degrade to an empty snapshot (issues may be duplicated, but
+            # no failure goes unreported).
+            details = ""
+            if isinstance(error, subprocess.CalledProcessError):
+                details = (error.stderr or error.stdout or "").strip()
+            print(
+                "Warning: could not list open issues; continuing without "
+                f"the open-issue snapshot: {details or error}",
+                file=sys.stderr,
+            )
+            _OPEN_ISSUES_CACHE = []
     return _OPEN_ISSUES_CACHE
 
 
@@ -251,13 +321,48 @@ def _issue_number(title: str) -> str | None:
     return None
 
 
-def _failure_summary(log: str) -> str:
+def _find_build_failure_issue(
+    app: str, source_name: str, phase: str
+) -> str | None:
+    """Find the open build-failure issue for (app, source, phase).
+
+    Matching on the exact title breaks whenever the failure summary wording
+    shifts slightly, which used to spawn a duplicate issue per run. The key
+    is the same target identity _same_target already uses for closures.
+    """
+    for item in _open_issues():
+        title = str(item.get("title") or "")
+        if not title.startswith("[Build Failure]"):
+            continue
+        body = str(item.get("body") or "")
+        if _same_target(body, app, source_name) and (
+            f"- **Phase:** `{phase}`" in body
+        ):
+            return str(item["number"])
+    return None
+
+
+def _failure_summary(log: str, report: dict | None = None) -> str:
+    # The build report's structured error summary is authoritative: it is
+    # written by the build itself, while the status log tail is a truncated
+    # excerpt where the real error line may be missing entirely.
+    if report:
+        structured = str(report.get("error_summary") or "").strip()
+        if structured:
+            return re.sub(r"\s+", " ", structured)[:100]
     patterns = (
         r"(?:FAILED|ERROR|FATAL):\s*(.+)",
+        # Morphe CLI failures arrive as java.util.logging SEVERE lines;
+        # this must precede the generic Exception pattern so the whole
+        # SEVERE payload (not just the text after "Exception:") is kept.
+        r"SEVERE:\s*(.+)",
         r"(?:Error|Exception):\s*(.+)",
+        # The download scripts log through "%(levelname)s %(message)s",
+        # so their final failure line is "ERROR <msg>" with no colon.
+        r"^(?:ERROR|FATAL)\s+(.+)",
     )
     for pattern in patterns:
-        match = re.search(pattern, log, re.IGNORECASE)
+        match = re.search(pattern, log, re.IGNORECASE | re.MULTILINE)
         if match:
             summary = re.sub(r"\s+", " ", match.group(1)).strip()
             if summary:
@@ -272,13 +377,18 @@ def _same_target(body: str, app: str, source_name: str) -> bool:
     )
 
 
-def _publish(title: str, body: str) -> None:
+def _publish(
+    title: str,
+    body: str,
+    existing_number: str | None = None,
+    label: str | None = None,
+) -> None:
     if DRY_RUN:
         print(f"\n--- DRY RUN: {title} ---\n{body}\n--- END DRY RUN ---")
         return
     body_path = Path("build-failure-issue.md")
     body_path.write_text(body, encoding="utf-8")
-    existing = _issue_number(title)
+    existing = existing_number or _issue_number(title)
     if existing:
         subprocess.run(
             ["gh", "issue", "comment", existing, "--body-file", str(body_path)],
@@ -286,12 +396,51 @@ def _publish(title: str, body: str) -> None:
         )
         print(f"Updated existing issue #{existing}: {title}")
         return
-    result = subprocess.run(
-        ["gh", "issue", "create", "--title", title, "--body-file", str(body_path)],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    if label:
+        # The "bug" label is created nowhere else in this repo, and gh
+        # refuses to file an issue against a label that does not exist
+        # (A2-F03) — create it best-effort, and if the labeled create
+        # still fails, fall back to filing without a label: a filed
+        # unlabeled issue beats a lost report.  Mirrors the
+        # handle-build-failure shell in build.yml.
+        subprocess.run(
+            [
+                "gh", "label", "create", label, "--color", "d73a4a",
+                "--description", "Automated failure reports", "--force",
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        try:
+            result = subprocess.run(
+                [
+                    "gh", "issue", "create", "--title", title,
+                    "--body-file", str(body_path), "--label", label,
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+        except subprocess.CalledProcessError:
+            print(
+                f"Warning: creating the failure issue with label '{label}' "
+                "failed; retrying without a label.",
+                file=sys.stderr,
+            )
+            result = subprocess.run(
+                ["gh", "issue", "create", "--title", title, "--body-file", str(body_path)],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+    else:
+        result = subprocess.run(
+            ["gh", "issue", "create", "--title", title, "--body-file", str(body_path)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
     match = re.search(r"/issues/(\d+)\s*$", result.stdout.strip())
     if match:
         _open_issues().append(
@@ -313,7 +462,7 @@ def _feature_body(
     version = report.get("version") or _version(
         status, Path("."), app, str(report.get("source") or status.get("source"))
     )
-    log = status.get("log", "No raw log excerpt was captured.")[-16000:]
+    log = _head_tail(status.get("log", "No raw log excerpt was captured."))
     options = [
         f"- `{item.get('patch')}`: `{item.get('key')}={item.get('value')}`"
         for item in report.get("requested_options", [])
@@ -465,7 +614,35 @@ def _body(status: dict[str, str], report_root: Path) -> str:
     version = _version(status, report_root, app, source)
     report = _report(report_root, app, source)
     source_name = status.get("source_name") or report.get("source_name") or source
-    log = status.get("log", "No raw log excerpt was captured.")[-12000:]
+    log = _head_tail(
+        status.get("log", "No raw log excerpt was captured."), 12000
+    )
+    error_lines = status.get("error_lines", "")
+    error_section = ""
+    if error_lines:
+        error_section = f"""
+## Error lines
+
+```text
+{error_lines}
+```
+"""
+    diagnostic_parts = [
+        str(report.get("error_summary") or ""),
+        error_lines,
+        "\n".join(log.splitlines()[-20:]),
+    ]
+    # errors_by_arch is written by the build for every arch attempt; surface
+    # it here so the per-arch reasons are read by someone (previously the
+    # field was written but never consumed anywhere).
+    arch_errors = report.get("errors_by_arch")
+    if isinstance(arch_errors, dict):
+        for arch_name, entry in sorted(arch_errors.items()):
+            if isinstance(entry, dict) and entry.get("error_summary"):
+                diagnostic_parts.append(
+                    f"{arch_name}: {entry['error_summary']}"
+                )
+    diagnostic = "\n".join(part for part in diagnostic_parts if part)
     skipped = report.get("excluded_patches") or report.get("feature_failures") or []
     skipped_lines = []
     for item in skipped:
@@ -488,8 +665,8 @@ def _body(status: dict[str, str], report_root: Path) -> str:
 
 ## Hypothesis
 
-{_hypothesis(log, phase)}
-
+{_hypothesis(diagnostic, phase)}
+{error_section}
 ## Raw log excerpt
 
 ```text
@@ -500,7 +677,7 @@ def _body(status: dict[str, str], report_root: Path) -> str:
 
 {skipped_text}
 
-This issue is updated instead of duplicated when the same app, source, version, phase, and failure summary recur.
+This issue is updated instead of duplicated when the same app, source, and phase recur.
 """
 
 
@@ -509,8 +686,72 @@ def _failure_title(status: dict[str, str], report_root: Path) -> str:
     source = status.get("source", "unknown")
     phase = status.get("phase", "Build")
     version = _version(status, report_root, app, source)
-    summary = _failure_summary(status.get("log", ""))
+    report = _report(report_root, app, source)
+    # A structured error_summary recorded in the status file beats any
+    # summary regexed out of the truncated log excerpt.
+    recorded = str(status.get("error_summary") or "").strip()
+    if recorded:
+        summary = re.sub(r"\s+", " ", recorded)[:100]
+    else:
+        summary = _failure_summary(status.get("log", ""), report)
     return f"[Build Failure] {app} - {source} - {phase} - v{version} - {summary}"
+
+
+def _scan_failure_body(run_url: str) -> str:
+    """Body for the generic failure issue when only the final VT scan failed.
+
+    The per-app reporter exits 0 when every app built green, so without
+    this mode a VirusTotal outage / missing key / scanner failure leaves
+    a red run with no issue at all (AO2-WF-02).  The body says so
+    explicitly: no per-app build failure was recorded for this run.
+    """
+    return f"""# Automated APK Build Failure Report
+
+The final VirusTotal scan of the patched APKs failed, so the release was blocked even though no per-app build failure was recorded for this run.
+
+- **Final VirusTotal Scan:** `failure`
+- **Workflow Run:** {run_url or "unknown"}
+
+## What failed
+
+The `scan-final-apks` job failed (VirusTotal outage, missing `VIRUSTOTAL_API_KEY`, scanner error, or missing result files). The per-app builds themselves were green — this issue exists because the detailed per-app reporter has nothing to file when no app failed, and a red run with no issue would otherwise go unnoticed.
+
+## Follow-up
+
+Inspect the `scan-final-apks` job log for this run, then re-run the workflow once VirusTotal is reachable (or dispatch with `final_vt_scan=false` for emergency use only).
+
+This issue is updated instead of duplicated when the scan fails again.
+"""
+
+
+def _report_scan_failure(scan_result: str, run_url: str) -> int:
+    """File/update the generic failure issue for a scan-only failure.
+
+    No-op (exit 0, no `gh` call) unless the final scan actually failed:
+    `success` means the scan passed, `skipped`/`cancelled` mean it never
+    ran (disabled via `final_vt_scan=false`, download-probe mode, or no
+    final APKs to scan) — none of those is a scan failure to report.
+    Filing is best-effort like the per-app path: a `gh` failure warns
+    and exits 0, and the handle-build-failure fallback in build.yml
+    remains the backstop for the red run.
+    """
+    result = (scan_result or "").strip().lower()
+    if result != "failure":
+        print(
+            "Final VirusTotal scan result is "
+            f"'{scan_result or 'unknown'}'; no scan-failure issue to file."
+        )
+        return 0
+    try:
+        _publish(SCAN_FAILURE_TITLE, _scan_failure_body(run_url), label="bug")
+    except subprocess.CalledProcessError as error:
+        details = (error.stderr or error.stdout or str(error)).strip()
+        print(
+            "Warning: could not file the scan-failure issue; the "
+            f"handle-build-failure fallback covers this run: {details}",
+            file=sys.stderr,
+        )
+    return 0
 
 
 def main() -> int:
@@ -528,20 +769,68 @@ def main() -> int:
         action="store_true",
         help="Report successful releases with silently failed patches only.",
     )
+    parser.add_argument(
+        "--scan-result",
+        default=None,
+        help="Result of the scan-final-apks job (success/failure/skipped/"
+        "cancelled). When 'failure', files/updates the generic "
+        "'Automated APK build workflow failed' issue even though no "
+        "per-app build failed. Defaults to the FINAL_VT_RESULT "
+        "environment variable.",
+    )
+    parser.add_argument(
+        "--run-url",
+        default=None,
+        help="URL of this workflow run, included in the scan-failure "
+        "issue. Defaults to the RUN_URL environment variable.",
+    )
     args = parser.parse_args()
     DRY_RUN = args.dry_run
     if args.partial_only:
         print(f"Processed {_manage_partial_patch_failures(args.directory)} partial patch failure(s).")
         return 0
+    if args.scan_result is not None or "FINAL_VT_RESULT" in os.environ:
+        scan_result = (
+            args.scan_result
+            if args.scan_result is not None
+            else os.environ.get("FINAL_VT_RESULT", "")
+        )
+        run_url = (
+            args.run_url
+            if args.run_url is not None
+            else os.environ.get("RUN_URL", "")
+        )
+        return _report_scan_failure(scan_result, run_url)
     statuses = sorted(args.directory.rglob("*.txt"))
     failures = []
+    cancelled = 0
     for path in statuses:
         status = _read_status(path)
         if status.get("status") == "failure":
             failures.append(status)
+        elif status.get("status") == "cancelled":
+            # Cancelled phases are not failures, but they must not vanish
+            # silently either: count them in the final summary.
+            cancelled += 1
     for status in failures:
-        title = _failure_title(status, args.report_root)
-        _publish(title, _body(status, args.report_root))
+        try:
+            title = _failure_title(status, args.report_root)
+            report = _report(args.report_root, status["app"], status["source"])
+            source_name = (
+                status.get("source_name") or report.get("source_name") or status["source"]
+            )
+            existing = _find_build_failure_issue(
+                status["app"], source_name, status.get("phase", "Build")
+            )
+            _publish(title, _body(status, args.report_root), existing)
+        except subprocess.CalledProcessError as error:
+            details = (error.stderr or error.stdout or str(error)).strip()
+            print(
+                f"Warning: could not publish the failure issue for "
+                f"{status.get('app')}; continuing with the remaining "
+                f"apps: {details}",
+                file=sys.stderr,
+            )
 
     status_by_target = {
         (item.get("app"), item.get("source")): item
@@ -556,7 +845,10 @@ def main() -> int:
             continue
         key = (report.get("app_name"), report.get("source"))
         _manage_feature_lifecycle(report, status_by_target.get(key, {}))
-    print(f"Processed {len(failures)} failed app phase(s).")
+    print(
+        f"Processed {len(failures)} failed app phase(s); "
+        f"{cancelled} cancelled phase(s) were not reported."
+    )
     return 0
 
 

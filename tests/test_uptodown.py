@@ -116,6 +116,85 @@ class UptodownTests(unittest.TestCase):
             )
         )
 
+    @mock.patch("src.uptodown._api_get")
+    def test_api_paginates_until_matching_release(self, api_get: mock.Mock) -> None:
+        app_response = mock.Mock(status_code=200)
+        app_response.json.return_value = {"data": {"appID": 12345}}
+        first_page = mock.Mock(status_code=200)
+        first_page.json.return_value = {
+            "data": [
+                {
+                    "version": f"31.0.{index}.100",
+                    "versionCode": str(1000000000 + index),
+                    "fileID": index + 1,
+                }
+                for index in range(50)
+            ]
+        }
+        second_page = mock.Mock(status_code=200)
+        second_page.json.return_value = {
+            "data": [
+                {
+                    "version": "32.13.2.100",
+                    "versionCode": "1241320216",
+                    "fileID": 67890,
+                }
+            ]
+        }
+        download_response = mock.Mock(status_code=200)
+        download_response.json.return_value = {
+            "data": {"downloadURL": "https://dw.uptodown.com/dwn/page2-token"}
+        }
+        api_get.side_effect = [
+            app_response,
+            first_page,
+            second_page,
+            download_response,
+        ]
+
+        link = uptodown._api_download_link_for_candidate(
+            "com.amazon.mShop.android.shopping",
+            VersionCandidate(name="32.13.2.100"),
+        )
+
+        self.assertEqual(link, "https://dw.uptodown.com/dwn/page2-token")
+        self.assertIn("page[offset]=0", api_get.call_args_list[1].args[0])
+        self.assertIn("page[offset]=50", api_get.call_args_list[2].args[0])
+        self.assertEqual(
+            api_get.call_args_list[3].args[0],
+            "/apps/12345/file/67890/downloadUrl?update=0",
+        )
+
+    @mock.patch("src.uptodown._api_get")
+    def test_api_rejects_download_url_when_success_is_zero(
+        self, api_get: mock.Mock
+    ) -> None:
+        app_response = mock.Mock(status_code=200)
+        app_response.json.return_value = {"data": {"appID": 12345}}
+        versions_response = mock.Mock(status_code=200)
+        versions_response.json.return_value = {
+            "data": [
+                {
+                    "version": "32.13.2.100",
+                    "versionCode": "1241320216",
+                    "fileID": 67890,
+                }
+            ]
+        }
+        download_response = mock.Mock(status_code=200)
+        download_response.json.return_value = {
+            "success": 0,
+            "data": {"downloadURL": "https://dw.uptodown.com/dwn/disowned"},
+        }
+        api_get.side_effect = [app_response, versions_response, download_response]
+
+        self.assertIsNone(
+            uptodown._api_download_link_for_candidate(
+                "com.amazon.mShop.android.shopping",
+                VersionCandidate(name="32.13.2.100"),
+            )
+        )
+
     @mock.patch("src.uptodown._api_download_link_for_candidate", return_value=None)
     @mock.patch("src.uptodown._download_url_from_page")
     @mock.patch("src.uptodown._download_page_matches_candidate")
@@ -254,6 +333,76 @@ class UptodownTests(unittest.TestCase):
         download_url_from_page.assert_called_once_with(
             "https://amazon-shopping.en.uptodown.com/android/download/999"
         )
+
+
+class UptodownBearerAuthTests(unittest.TestCase):
+    def setUp(self) -> None:
+        uptodown._bearer_cache = None
+
+    def tearDown(self) -> None:
+        uptodown._bearer_cache = None
+
+    @staticmethod
+    def _jwt(exp: int) -> str:
+        import base64
+        import json as json_module
+
+        def encode(payload: dict) -> str:
+            raw = json_module.dumps(payload).encode("utf-8")
+            return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+        return f"{encode({'alg': 'HS256'})}.{encode({'exp': exp})}.signature"
+
+    @mock.patch("src.uptodown._fetch_bearer_token", return_value="aaa.bbb.ccc")
+    @mock.patch("src.utils.cf_aware_get")
+    def test_api_get_retries_with_bearer_after_403(
+        self, cf_aware_get: mock.Mock, fetch_token: mock.Mock
+    ) -> None:
+        cf_aware_get.side_effect = [
+            mock.Mock(status_code=403),
+            mock.Mock(status_code=200),
+        ]
+
+        response = uptodown._api_get("/apps/byPackagename/com.example.app")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(cf_aware_get.call_count, 2)
+        headers = cf_aware_get.call_args_list[1].kwargs["headers"]
+        self.assertEqual(headers["Authorization"], "Bearer aaa.bbb.ccc")
+        # The retry must present the identity that minted the token (the
+        # current client), not the legacy APIKEY identity.
+        self.assertEqual(headers["Identificador-Version"], "739")
+        self.assertEqual(headers["User-Agent"], uptodown._BEARER_UA)
+        self.assertNotIn("APIKEY", headers)
+
+    @mock.patch("src.uptodown._fetch_bearer_token", return_value=None)
+    @mock.patch("src.utils.cf_aware_get")
+    def test_api_get_keeps_original_response_when_auth_unavailable(
+        self, cf_aware_get: mock.Mock, fetch_token: mock.Mock
+    ) -> None:
+        cf_aware_get.return_value = mock.Mock(status_code=403)
+
+        response = uptodown._api_get("/apps/byPackagename/com.example.app")
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(cf_aware_get.call_count, 1)
+
+    @mock.patch("src.session")
+    def test_fetch_bearer_token_signs_and_caches(self, session: mock.Mock) -> None:
+        token = self._jwt(4102444800)
+        post_response = mock.Mock(status_code=200)
+        post_response.json.return_value = {"token": token}
+        session.post.return_value = post_response
+
+        self.assertEqual(uptodown._fetch_bearer_token(), token)
+        self.assertEqual(uptodown._fetch_bearer_token(), token)
+
+        self.assertEqual(session.post.call_count, 1)
+        body = session.post.call_args.kwargs["data"]
+        self.assertIn("id_plataforma=13", body)
+        self.assertIn("hmac=", body)
+        headers = session.post.call_args.kwargs["headers"]
+        self.assertEqual(headers["Identificador-Version"], "739")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,7 @@
+{
+  "package": "me.gira.widget.countdown",
+  "excluded_providers": [
+    "apkmirror",
+    "apkpure"
+  ]
+}

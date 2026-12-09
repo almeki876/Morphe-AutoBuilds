@@ -22,8 +22,13 @@ _NAME_AND_CODE_RE = re.compile(
     r"^(?P<name>\d[\w.+ -]*?)\((?P<code>\d+)\)\s*$"
 )
 _BUILD_VERSION_RE = re.compile(r"^(?:v\d+-)?build-\d+(?:[-\w.]*)$", re.IGNORECASE)
+_BUILD_CODE_SUFFIX_RE = re.compile(r"\s+build\s+(\d+)$", re.IGNORECASE)
 _COMPOSITE_NAME_CODE_RE = re.compile(r"^(?P<name>.+)\.(?P<code>\d+)$")
 _NUMERIC_DOTTED_VERSION_RE = re.compile(r"^\d+(?:\.\d+)+$")
+_RELEASE_SUFFIX_RE = re.compile(
+    r"-release(?:-(?:arm64-v8a|armeabi-v7a|armeabi|x86_64|x86))?$",
+    re.IGNORECASE,
+)
 _DISCOVERED_VERSION_CODES: dict[tuple[str, str], str] = {}
 _UNRESTRICTED_POLICIES = frozenset({"any", "null"})
 _LIST_VERSIONS_HEADINGS = frozenset({"most common compatible versions:"})
@@ -62,6 +67,25 @@ class VersionCandidate:
             raise ValueError("version name must not be empty")
         if clean_code and not clean_code.isdigit():
             raise ValueError(f"version code must be numeric: {clean_code!r}")
+        if not clean_code:
+            # Some vendors embed the Android versionCode in the versionName
+            # itself as a trailing ``build <code>`` suffix (Netflix reports
+            # ``13.0.1 build 25028`` for versionCode 25028, and its manifest
+            # versionName literally carries that spelling). Recover the code
+            # here, at the normalization layer, so every construction path
+            # (patch CLI parsing, config pins, resolver reconstruction) keeps
+            # it and exact-version requests such as ``gplaydl -v`` can use it
+            # instead of silently degrading to the current release. An
+            # explicitly supplied code is never overwritten. A leading zero
+            # marks a display build number (``build 002``), not a versionCode
+            # (whose decimal form has no leading zeros), so those names are
+            # left code-less, as are hyphenated labels such as Poweramp's
+            # ``build-1025-bundle-play``.
+            match = _BUILD_CODE_SUFFIX_RE.search(clean_name)
+            if match:
+                digits = match.group(1)
+                if len(digits) == 1 or not digits.startswith("0"):
+                    clean_code = digits
         object.__setattr__(self, "name", clean_name)
         object.__setattr__(self, "code", clean_code)
 
@@ -143,7 +167,7 @@ class VersionCandidate:
     def aliases(self, provider: str) -> tuple[str, ...]:
         """Return exact-match aliases in the order preferred by a provider."""
         name = self.name
-        without_release = re.sub(r"-release$", "", name, flags=re.IGNORECASE)
+        without_release = _RELEASE_SUFFIX_RE.sub("", name)
         names = [without_release, name] if without_release != name else [name]
 
         if provider == "apkpure" and self.code:

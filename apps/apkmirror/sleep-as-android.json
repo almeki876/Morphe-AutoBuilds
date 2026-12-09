@@ -1,6 +1,7 @@
 {
-  "org": "urbandroid",
-  "name": "sleep-as-android",
+  "org": "urbandroid-team",
+  "name": "sleep-as-android-sleep-cycle-tracker-smart-alarm",
+  "release_prefix": "sleep-as-android-smart-alarm",
   "type": "APK",
   "arch": "universal",
   "dpi": "nodpi",

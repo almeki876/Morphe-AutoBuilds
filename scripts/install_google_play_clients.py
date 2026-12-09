@@ -26,8 +26,8 @@ CLIENTS = (
     ),
     Client(
         name="apkeep",
-        url="https://github.com/EFForg/apkeep/releases/download/1.0.0/apkeep-x86_64-unknown-linux-gnu",
-        sha256="a23579a3ba366d25a6d69848189b983d65662f4ecf4b9e11e16510811659de4e",
+        url="https://github.com/EFForg/apkeep/releases/download/1.1.0/apkeep-x86_64-unknown-linux-gnu",
+        sha256="badd7ad9fa7d2f32abe01eaf33b7ff086361a95bbc000a33bf44b630d4bf2140",
         version_args=("--version",),
     ),
 )

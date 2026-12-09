@@ -1,6 +1,7 @@
 {
     "org": "adobe",
-    "name": "adobe-acrobat-reader",
+    "name": "adobe-acrobat",
+    "release_prefix": "adobe-acrobat-reader-edit-pdf",
     "type": "APK",
     "arch": "arm64-v8a",
     "dpi": "nodpi",

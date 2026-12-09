@@ -2,10 +2,13 @@ name: Repository Operations
 
 on:
   schedule:
-    - cron: '0 18 * * *'
-    - cron: '0 12 * * *'
-    - cron: '17 3 * * *'
-    - cron: '15 18 * * *'
+    # Once every two days (03:17 UTC = 12:17 JST). This account was
+    # suspended once for disproportionate automated activity, so the
+    # automated profile stays restrained — but the run still performs
+    # the full update check and builds only the apps that actually
+    # updated, so update tracking stays reliable. Everything else runs
+    # only when dispatched manually.
+    - cron: '17 3 */2 * *'
   workflow_dispatch:
     inputs:
       task:
@@ -16,6 +19,7 @@ on:
           - check-upstream
           - provider-health
           - refresh-download-links
+          - verify-download-links
           - diagnose-google-play
           - verify-japan-egress
           - rebuild-release-details
@@ -51,13 +55,21 @@ on:
 permissions:
   contents: read
 
+# Scheduled runs share one group with cancel-in-progress, so a stale
+# scheduled run is superseded instead of piling up alongside its
+# successor. Manual dispatches get a per-run group and are never
+# cancelled by this — several operations (e.g. register-google-play)
+# wait on a human and must not be killed by a scheduled run.
+concurrency:
+  group: ${{ github.event_name == 'schedule' && 'operations-scheduled' || format('operations-manual-{0}', github.run_id) }}
+  cancel-in-progress: true
+
 jobs:
   check-upstream:
     name: Check Upstream Updates
     if: >-
       ${{
-        (github.event_name == 'schedule' &&
-         (github.event.schedule == '0 18 * * *' || github.event.schedule == '0 12 * * *')) ||
+        (github.event_name == 'schedule' && github.event.schedule == '17 3 */2 * *') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream')
       }}
     runs-on: ubuntu-latest
@@ -65,10 +77,13 @@ jobs:
     permissions:
       actions: write
       contents: read
+      issues: write
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup Python
         uses: ./.github/actions/setup-python-project
@@ -84,35 +99,108 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/check_upstream_sources.py
 
+      - name: Decide Check Depth
+        id: depth
+        run: |
+          # Every run executes the full (heavy) chain: tool download,
+          # pinned-app detection, Tailscale egress, per-app version
+          # resolution — roughly half this job's 20-35 min.  When this
+          # job ran daily, scheduled runs alternated heavy/light by
+          # day-of-year parity to halve the load.  The schedule is now
+          # every two days, which provides the same spacing on its own;
+          # worse, day-of-year parity against a day-of-month */2 cron
+          # degenerates into month-long all-light stretches in which
+          # base-APK updates would go undetected.  So the heavy chain
+          # now runs on every scheduled run, at the same effective
+          # cadence (about once every two days) as before.
+          heavy=true
+          echo "heavy=$heavy" >> "$GITHUB_OUTPUT"
+          echo "Check depth: heavy=$heavy"
+
+      # Reuse the build workflow's tools cache (same key) instead of
+      # re-downloading every source tool every day; a scheduled run
+      # also warms the cache for the builds it dispatches.
+      - name: Compute Tool Cache Key
+        id: tool-cache-key
+        if: ${{ steps.depth.outputs.heavy == 'true' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_TAGS_JSON: ${{ steps.all_sources.outputs.source_tags }}
+          CONFIG_HASH: ${{ hashFiles('my-patch-config.json', 'arch-config.json', 'sources/**') }}
+        run: python3 scripts/resolve_build_tools.py
+
+      # Record the pinned tool versions folded into the cache key
+      # (RC-F), matching the download-tools job in build.yml.
+      - name: Record Resolved Tool Versions
+        if: ${{ steps.depth.outputs.heavy == 'true' }}
+        env:
+          TOOL_VERSIONS: ${{ steps.tool-cache-key.outputs.tool_versions }}
+        run: |
+          {
+            echo "## Resolved Tool Versions"
+            echo
+            echo '```json'
+            echo "$TOOL_VERSIONS"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Restore Cached Tools
+        id: ops-tools-cache
+        if: ${{ steps.depth.outputs.heavy == 'true' }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: tools/
+          key: ${{ steps.tool-cache-key.outputs.cache-key }}
+
       - name: Setup Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Install Dependencies and Download Tools
         id: dl-cli
+        if: ${{ steps.depth.outputs.heavy == 'true' }}
         continue-on-error: true
         timeout-minutes: 10
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PAT: ${{ secrets.PAT }}
-          SOURCE_TAGS_JSON: ${{ steps.all_sources.outputs.source_tags }}
+          # Consume the RESOLVED tag set from the resolve step above
+          # (RC-B B-01, same class as EXPECTED_MATRIX): resolve_all()
+          # completes missing sources, drops unresolvable ones and
+          # rejects moving selectors, but this step and the pinned
+          # step below used to receive the raw check_upstream_sources
+          # output — so the tools cache was keyed by the resolved set
+          # while its contents were fetched from the unresolved one.
+          SOURCE_TAGS_JSON: ${{ steps.tool-cache-key.outputs.resolved_tags }}
+          TOOLS_CACHE_HIT: ${{ steps.ops-tools-cache.outputs.cache-hit }}
         run: |
           python3 -m pip install -r requirements.txt --quiet
-          python3 scripts/download_all_tools.py
+          if [ "$TOOLS_CACHE_HIT" = "true" ]; then
+            echo "Build tools restored from the shared tools cache; skipping download."
+          else
+            python3 scripts/download_all_tools.py
+          fi
+
+      - name: Save Tools to Cache
+        if: ${{ steps.dl-cli.outcome == 'success' && steps.ops-tools-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: tools/
+          key: ${{ steps.tool-cache-key.outputs.cache-key }}
 
       - name: Detect Version-Pinned Apps
         id: pinned
+        if: ${{ steps.depth.outputs.heavy == 'true' }}
         continue-on-error: true
         timeout-minutes: 10
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SOURCE_TAGS_JSON: ${{ steps.all_sources.outputs.source_tags }}
+          SOURCE_TAGS_JSON: ${{ steps.tool-cache-key.outputs.resolved_tags }}
         run: python3 scripts/detect_version_pinned.py
 
       - name: Prepare Local Google Play Dispenser
-        if: ${{ steps.pinned.outputs.free_version_apps != '[]' }}
+        if: ${{ steps.depth.outputs.heavy == 'true' && steps.pinned.outputs.free_version_apps != '[]' }}
         continue-on-error: true
         timeout-minutes: 12
         env:
@@ -123,8 +211,9 @@ jobs:
 
       - name: Connect Version Discovery to Tailscale
         id: version-tailscale
+        if: ${{ steps.depth.outputs.heavy == 'true' }}
         continue-on-error: true
-        uses: tailscale/github-action@v4
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4
         with:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
@@ -158,6 +247,7 @@ jobs:
 
       - name: Check APK Versions
         id: apkver
+        if: ${{ steps.depth.outputs.heavy == 'true' }}
         continue-on-error: true
         timeout-minutes: 18
         env:
@@ -176,7 +266,51 @@ jobs:
         if: ${{ always() && hashFiles('apk-version-health.md') != '' }}
         run: cat apk-version-health.md >> "$GITHUB_STEP_SUMMARY"
 
+      # The stage checks are continue-on-error so healthy apps still
+      # advance, but a failed stage must not leave this job green and
+      # invisible — and must not let the build below be dispatched on
+      # partial detection, so this gate runs BEFORE the dispatch step
+      # (AO-WF-06).  The health flag alone is not a sufficient guard:
+      # a killed or timed-out check leaves it empty, which the old
+      # '== false' condition silently passed.
+      - name: Fail if Any Check Stage Failed
+        if: ${{ always() && steps.depth.outputs.heavy == 'true' }}
+        env:
+          DL_OUTCOME: ${{ steps.dl-cli.outcome }}
+          PINNED_OUTCOME: ${{ steps.pinned.outcome }}
+          APKVER_OUTCOME: ${{ steps.apkver.outcome }}
+          APKVER_HEALTH: ${{ steps.apkver.outputs.apk_version_health_ok }}
+          TS_OUTCOME: ${{ steps.version-tailscale.outcome }}
+          TS_EXIT_OUTCOME: ${{ steps.version-tailscale-exit.outcome }}
+          EGRESS_OUTCOME: ${{ steps.verify-egress.outcome }}
+        run: |
+          failed=""
+          [ "$DL_OUTCOME" = "failure" ] && failed="$failed tools-download"
+          [ "$PINNED_OUTCOME" = "failure" ] && failed="$failed pinned-detection"
+          [ "$APKVER_OUTCOME" = "failure" ] && failed="$failed apk-version-check"
+          if [ "$APKVER_OUTCOME" = "success" ] && [ "$APKVER_HEALTH" != "true" ]; then
+            failed="$failed apk-version-health(flag=${APKVER_HEALTH:-empty})"
+          fi
+          # Heavy mode requires Japan egress. The exit-node and
+          # verify steps are chained on the previous step's success,
+          # so a Tailscale failure leaves them "skipped" — that is a
+          # stage failure here, not a pass: APK resolution must not
+          # silently proceed over the wrong route.
+          [ "$TS_OUTCOME" = "failure" ] && failed="$failed tailscale-connect"
+          if [ "$TS_EXIT_OUTCOME" != "success" ]; then
+            failed="$failed tailscale-exit(outcome=${TS_EXIT_OUTCOME:-empty})"
+          fi
+          if [ "$EGRESS_OUTCOME" != "success" ]; then
+            failed="$failed japan-egress(outcome=${EGRESS_OUTCOME:-empty})"
+          fi
+          if [ -n "$failed" ]; then
+            echo "::error::Upstream check stage failure(s):$failed. Failing this job so the failure is visible."
+            exit 1
+          fi
+          echo "All check stages healthy."
+
       - name: Start Build for Detected Updates
+        id: dispatch
         if: ${{ steps.all_sources.outputs.any_updated == 'true' || steps.apkver.outputs.any_apk_updated == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -186,6 +320,22 @@ jobs:
           SOURCE_TAGS: ${{ steps.all_sources.outputs.source_tags }}
           REPOSITORY: ${{ github.repository }}
         run: |
+          # Duplicate-dispatch guard (AO-WF-05 / AO-X-09): skip only
+          # when a live run — in progress, queued, or pending in the
+          # build-and-release concurrency group — already covers the
+          # same sources/apps (build.yml encodes its inputs in its
+          # run name; .github/scripts/dispatch_coverage.py compares
+          # them). An unrelated or narrower run no longer suppresses
+          # this build; it is dispatched and serialized by the queue.
+          gh run list --workflow build.yml --repo "$REPOSITORY" --limit 50 \
+            --json databaseId,status,displayTitle > active-runs.json
+          if covering=$(python3 .github/scripts/dispatch_coverage.py --runs active-runs.json \
+              --sources "$UPDATED_SOURCES" --apps "$UPDATED_APPS" \
+              --apks "${APK_UPDATED_APPS:-[]}"); then
+            echo "::warning::Build run $covering already covers the detected updates; skipping duplicate dispatch."
+            echo "dispatched=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           gh workflow run build.yml \
             --repo "$REPOSITORY" \
             --ref main \
@@ -193,17 +343,187 @@ jobs:
             -f updated_sources="$UPDATED_SOURCES" \
             -f updated_apps="$UPDATED_APPS" \
             -f apk_updated_apps="${APK_UPDATED_APPS:-[]}"
+          echo "dispatched=true" >> "$GITHUB_OUTPUT"
           echo "Build workflow triggered for sources=[$UPDATED_SOURCES] apps=[$UPDATED_APPS]"
+
+      - name: Summarize Skipped Build Dispatch
+        if: ${{ steps.dispatch.outputs.dispatched == 'false' }}
+        run: |
+          {
+            echo "## Build Dispatch Skipped (Already Covered)"
+            echo
+            echo "A live \`build.yml\` run already covers the detected updates, so no duplicate build was dispatched."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Report No Updates
         if: ${{ steps.all_sources.outputs.any_updated != 'true' && steps.apkver.outputs.any_apk_updated != 'true' }}
         run: echo "No patch source or APK updates found."
 
+      - name: Open or Update Upstream Check Failure Issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Automated upstream check failed"
+          printf '# Automated Upstream Check Failure\n\nThe upstream check run failed; see the stage summary in the run log.\n\nWorkflow run: %s\n' "$RUN_URL" > upstream-failure-issue.md
+          # Same label guard as build.yml (A2-F03): the "bug" label
+          # is defined nowhere else, and a labeled create against a
+          # missing label fails — losing the failure report itself.
+          gh label create bug --color "d73a4a" --description "Automated failure reports" --force >/dev/null 2>&1 || true
+          issue=$(gh issue list --state open --search "$title in:title" --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body-file upstream-failure-issue.md
+          elif ! gh issue create --title "$title" --body-file upstream-failure-issue.md --label "bug"; then
+            echo "::warning::Creating the failure issue with label 'bug' failed; retrying without a label."
+            gh issue create --title "$title" --body-file upstream-failure-issue.md
+          fi
+
+  # Tool-pin auto-tracking (owner decision 2026-12-09): the pins in
+  # tools-manifest.json must follow upstream, but a pin may only move
+  # when the new digest verifies via two independent routes.
+  # scripts/update_tool_manifest.py (owned by the manifest batch)
+  # performs the detection and the two-route verification and rewrites
+  # tools-manifest.json in place ONLY for a verified bump.  This job
+  # is the workflow side of that contract:
+  #   - script exit 0 + manifest changed  -> commit via the robust
+  #     push path (rebase-then-push, serialized by main-branch-push)
+  #     and report the bump in the step summary;
+  #   - script exit non-zero (update found but NOT verified, or a
+  #     fatal error) -> the manifest is never committed; an issue is
+  #     opened/updated instead, so the rejection is visible;
+  #   - script absent (not landed yet) -> the job no-ops quietly.
+  update-tool-manifest:
+    name: Auto-Track Pinned Tool Versions
+    if: >-
+      ${{
+        (github.event_name == 'schedule' && github.event.schedule == '17 3 */2 * *') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream')
+      }}
+    concurrency:
+      group: main-branch-push
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: write
+
+    steps:
+      - name: Checkout Main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: ./.github/actions/setup-python-project
+        with:
+          install-dependencies: 'true'
+
+      - name: Check for Verified Tool Updates
+        id: tool-manifest-update
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f scripts/update_tool_manifest.py ]; then
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "scripts/update_tool_manifest.py is not present yet; skipping the tool-pin check."
+            exit 0
+          fi
+          echo "present=true" >> "$GITHUB_OUTPUT"
+          set +e
+          python3 scripts/update_tool_manifest.py 2>&1 | tee update-tool-manifest.log
+          code=${PIPESTATUS[0]}
+          set -e
+          # Exit-code contract (scripts/update_tool_manifest.py):
+          # 0 = every pin already current, manifest untouched;
+          # 3 = a two-route-verified bump was written to
+          # tools-manifest.json; 1 = verification failed or a route
+          # was unreachable, manifest untouched.  A verified bump is
+          # a success outcome for this step — the commit step keys
+          # on exit_code == '3'.  Any other code (including 1) fails
+          # the step so the issue step below fires; a bump or a
+          # failure must never both happen.
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -eq 0 ] || [ "$code" -eq 3 ]; then
+            exit 0
+          fi
+          exit "$code"
+
+      - name: Commit Verified Tool Manifest Bump
+        id: tool-manifest-commit
+        if: ${{ steps.tool-manifest-update.outcome == 'success' && steps.tool-manifest-update.outputs.present == 'true' && steps.tool-manifest-update.outputs.exit_code == '3' }}
+        run: |
+          if git diff --quiet -- tools-manifest.json; then
+            echo "bumped=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::update_tool_manifest.py reported a bump (exit 3) but tools-manifest.json is unchanged; nothing to commit."
+            exit 0
+          fi
+          echo "bumped=true" >> "$GITHUB_OUTPUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools-manifest.json
+          git commit -m "chore: bump pinned tool versions (digest verified via two routes) [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Report Tool Manifest Check
+        if: ${{ always() && steps.tool-manifest-update.outputs.present == 'true' }}
+        env:
+          UPDATE_OUTCOME: ${{ steps.tool-manifest-update.outcome }}
+          UPDATE_EXIT_CODE: ${{ steps.tool-manifest-update.outputs.exit_code }}
+          BUMPED: ${{ steps.tool-manifest-commit.outputs.bumped }}
+        run: |
+          {
+            echo "## Tool Manifest Auto-Tracking"
+            echo
+            echo "- Update check: ${UPDATE_OUTCOME}"
+            echo "- Update exit code: ${UPDATE_EXIT_CODE:-n/a} (0 = current, 3 = verified bump written, 1 = verification failed)"
+            echo "- Verified bump committed: ${BUMPED:-false}"
+            echo
+            echo '```'
+            tail -n 50 update-tool-manifest.log 2>/dev/null || echo "(no update log captured)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or Update Tool Manifest Verification Issue
+        if: ${{ steps.tool-manifest-update.outcome == 'failure' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Tool manifest update could not be verified"
+          {
+            echo "# Tool Manifest Update Not Applied"
+            echo
+            echo "A pinned-tool update was detected but its digest could not be verified via two independent routes (or the update check failed). The pin was NOT moved."
+            echo
+            echo "Workflow run: $RUN_URL"
+            echo
+            echo '```'
+            tail -n 80 update-tool-manifest.log 2>/dev/null || echo "(no update log captured)"
+            echo '```'
+          } > tool-manifest-issue.md
+          gh label create bug --color "d73a4a" --description "Automated failure reports" --force >/dev/null 2>&1 || true
+          issue=$(gh issue list --state open --search "$title in:title" --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body-file tool-manifest-issue.md
+          elif ! gh issue create --title "$title" --body-file tool-manifest-issue.md --label "bug"; then
+            echo "::warning::Creating the tool manifest issue with label 'bug' failed; retrying without a label."
+            gh issue create --title "$title" --body-file tool-manifest-issue.md
+          fi
+
   provider-health:
     name: Check Provider and Build Tool Health
     if: >-
       ${{
-        (github.event_name == 'schedule' && github.event.schedule == '17 3 * * *') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'provider-health')
       }}
     runs-on: ubuntu-latest
@@ -214,7 +534,9 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup Python
         uses: ./.github/actions/setup-python-project
@@ -229,7 +551,6 @@ jobs:
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PAT: ${{ secrets.PAT }}
         run: python3 scripts/download_all_tools.py 2>&1 | tee build-tool-health.log
 
       - name: Check APK Providers
@@ -255,17 +576,9 @@ jobs:
           fi
           cat provider-health.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload Diagnostic Report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: provider-health-${{ github.run_id }}
-          path: |
-            provider-health.json
-            provider-health.md
-            build-tool-health.log
-          if-no-files-found: warn
-          retention-days: 30
+      # No artifact upload here: the repository's artifact storage
+      # quota is exhausted.  The report is published in the step
+      # summary above and attached to the health issue on failure.
 
       - name: Open or Update Health Issue
         if: ${{ steps.tools.outcome == 'failure' || steps.providers.outcome == 'failure' }}
@@ -310,16 +623,23 @@ jobs:
     name: Refresh APK Download Links
     if: >-
       ${{
-        (github.event_name == 'schedule' && github.event.schedule == '15 18 * * *') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'refresh-download-links')
       }}
+    # Serialize pushes to main across workflows (E-ISS-14); see the
+    # persist-successful-state job in build.yml.
+    concurrency:
+      group: main-branch-push
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
+      issues: write
 
     steps:
       - name: Checkout Main
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main
           fetch-depth: 0
@@ -344,18 +664,147 @@ jobs:
             --language ja \
             --output Morphe-AutoBuilds-Direct-Download.ja.md
 
-      - name: Commit Catalog When Changed
+      - name: Generate Obtainium Catalog and Import Files
+        run: python3 scripts/generate_obtainium_md.py --json
+
+      - name: Commit Catalogs When Changed
+        id: commit
         run: |
-          if git diff --quiet -- Morphe-AutoBuilds-Direct-Download.md Morphe-AutoBuilds-Direct-Download.ja.md; then
+          files="Morphe-AutoBuilds-Direct-Download.md Morphe-AutoBuilds-Direct-Download.ja.md Morphe-AutoBuilds-Obtainium.md obtainium-apps.json obtainium"
+          if [ -z "$(git status --porcelain -- $files)" ]; then
             echo "Download catalogs are already current."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Morphe-AutoBuilds-Direct-Download.md Morphe-AutoBuilds-Direct-Download.ja.md
-          git commit -m "docs: update bilingual direct APK links"
+          git add -- $files
+          git commit -m "docs: update bilingual direct APK links [skip ci]"
           git pull --rebase origin main
-          git push origin HEAD:main
+          if ! git push origin HEAD:main; then
+            echo "push_failed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open Issue When Publication Fails
+        if: ${{ always() && (steps.commit.outputs.push_failed == 'true' || steps.commit.outcome == 'failure') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Download-link refresh failed to publish"
+          {
+            echo "The refresh-download-links job generated download catalogs but could not publish them to main."
+            echo
+            echo "Run: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > refresh-failure-issue.md
+          issue=$(gh issue list --state open --search "$title in:title" --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body-file refresh-failure-issue.md
+          elif ! gh issue create --title "$title" --body-file refresh-failure-issue.md --label "bug"; then
+            gh label create bug --force || true
+            gh issue create --title "$title" --body-file refresh-failure-issue.md
+          fi
+
+      - name: Fail When Publication Failed
+        if: ${{ steps.commit.outputs.push_failed == 'true' }}
+        run: |
+          echo "::error::Could not push refreshed download catalogs to main."
+          exit 1
+
+  verify-download-links:
+    name: Verify and Repair Download Links
+    if: >-
+      ${{
+        (github.event_name == 'schedule' && github.event.schedule == '17 3 */2 * *') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'verify-download-links')
+      }}
+    # Serialize pushes to main across workflows (E-ISS-14); see the
+    # persist-successful-state job in build.yml.
+    concurrency:
+      group: main-branch-push
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      issues: write
+
+    steps:
+      - name: Checkout Main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: ./.github/actions/setup-python-project
+        with:
+          install-dependencies: 'false'
+
+      - name: Fetch Release History
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh api --paginate
+          "repos/${{ github.repository }}/releases?per_page=100"
+          --slurp > release-history.json
+
+      - name: Verify and Repair Catalogs
+        id: verify
+        run: |
+          set +e
+          python3 scripts/verify_download_links.py \
+            --history release-history.json \
+            --repair \
+            --report verify-problems.md
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Commit Repairs When Changed
+        id: commit
+        run: |
+          files="Morphe-AutoBuilds-Direct-Download.md Morphe-AutoBuilds-Direct-Download.ja.md Morphe-AutoBuilds-Obtainium.md obtainium-apps.json obtainium"
+          if [ -z "$(git status --porcelain -- $files)" ]; then
+            echo "No repairs to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- $files
+          git commit -m "docs: repair download links [skip ci]"
+          git pull --rebase origin main
+          if ! git push origin HEAD:main; then
+            echo "push_failed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or Update Issue for Unrepairable Problems
+        if: ${{ steps.verify.outputs.code == '2' || steps.commit.outputs.push_failed == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Download-link verification found problems"
+          if [ ! -f verify-problems.md ]; then
+            {
+              echo "The verify-download-links job repaired the catalogs but could not publish the repairs to main."
+            } > verify-problems.md
+          fi
+          {
+            echo
+            echo "Run: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } >> verify-problems.md
+          issue=$(gh issue list --state open --search "$title in:title" --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body-file verify-problems.md
+          elif ! gh issue create --title "$title" --body-file verify-problems.md --label "bug"; then
+            gh label create bug --force || true
+            gh issue create --title "$title" --body-file verify-problems.md
+          fi
+
+      - name: Fail When Problems Remain
+        if: ${{ steps.verify.outputs.code == '2' || steps.commit.outputs.push_failed == 'true' }}
+        run: |
+          echo "::error::Download-link verification found unrepairable problems (see issue)."
+          exit 1
 
   diagnose-google-play:
     name: Diagnose Google Play Downloads
@@ -367,7 +816,9 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup Python
         uses: ./.github/actions/setup-python-project
@@ -375,9 +826,9 @@ jobs:
           quiet: 'true'
 
       - name: Setup Go for Current gplaydl Dispenser
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
-          go-version: '1.26.1'
+          go-version: '1.26.11'
           cache: false
 
       - name: Diagnose Package Versions and Device Profiles
@@ -398,7 +849,9 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup Python
         uses: ./.github/actions/setup-python-project
@@ -406,7 +859,7 @@ jobs:
           install-dependencies: 'false'
 
       - name: Connect to Tailscale
-        uses: tailscale/github-action@v4
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4
         with:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
@@ -425,6 +878,12 @@ jobs:
   rebuild-release-details:
     name: Rebuild Release Details
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.task == 'rebuild-release-details' }}
+    # Serialize pushes to main across workflows (E-ISS-14); see the
+    # persist-successful-state job in build.yml.
+    concurrency:
+      group: main-branch-push
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -433,7 +892,7 @@ jobs:
 
     steps:
       - name: Checkout Main
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main
           fetch-depth: 0
@@ -453,47 +912,26 @@ jobs:
           test -n "$RELEASE_TAG" || { echo "::error::release_tag is required"; exit 1; }
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::run_id must be numeric"; exit 1; }
           gh release view "$RELEASE_TAG" --repo "$REPOSITORY" >/dev/null
+          # E-ARCH-2 (workflow leg): the details layout is collected
+          # from the release's published assets and the job rewrites
+          # its notes, so the target must be PUBLISHED — gh release
+          # view alone also succeeds for drafts, whose asset set is
+          # still mutable and whose details archive may not exist.
+          is_draft=$(gh release view "$RELEASE_TAG" --repo "$REPOSITORY" --json isDraft --jq '.isDraft')
+          [ "$is_draft" = "false" ] || { echo "::error::release $RELEASE_TAG is still a draft; rebuild-release-details requires a published release"; exit 1; }
 
-      - name: Download Build Result Artifacts
-        uses: actions/download-artifact@v8
-        with:
-          path: details-input/build
-          pattern: build-status-*
-          merge-multiple: true
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          run-id: ${{ inputs.run_id }}
-
-      - name: Download Download Result Artifacts
-        continue-on-error: true
-        uses: actions/download-artifact@v8
-        with:
-          path: details-input/download
-          pattern: download-status-*
-          merge-multiple: true
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          run-id: ${{ inputs.run_id }}
-
-      - name: Download Base APK Provenance Artifacts
-        continue-on-error: true
-        uses: actions/download-artifact@v8
-        with:
-          path: details-input/base
-          pattern: base-input-*
-          merge-multiple: false
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          run-id: ${{ inputs.run_id }}
-
-      - name: Download VirusTotal Report
-        uses: actions/download-artifact@v8
-        with:
-          path: .
-          name: virustotal-report
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          run-id: ${{ inputs.run_id }}
+      # Transfer payloads used to be Actions artifacts of the source run;
+      # they now live on the (published) release for RELEASE_TAG, which
+      # never expires.  One collect step restores the details-input/*
+      # layout and virustotal_base_results.json.
+      - name: Download Release Transfer Assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 -m scripts.draft_release collect --root . --layout details
+          test -f virustotal_base_results.json
 
       - name: Download Source Workflow Log
         env:
@@ -563,7 +1001,9 @@ jobs:
           }
 
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup Python
         uses: ./.github/actions/setup-python-project
@@ -571,9 +1011,9 @@ jobs:
           quiet: 'true'
 
       - name: Setup Go for Current gplaydl Dispenser
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
-          go-version: '1.26.1'
+          go-version: '1.26.11'
           cache: false
 
       - name: Install Cloudflare Quick Tunnel Client

@@ -2,12 +2,18 @@ from __future__ import annotations
 
 import json
 import tempfile
+import time
 import unittest
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.scan_virustotal import _load_cache, _save_cache, _scan_all
+from scripts.scan_virustotal import (
+    _cache_max_age_seconds,
+    _load_cache,
+    _save_cache,
+    _scan_all,
+)
 from scripts.virustotal import HashLookup, ScanResult, sha256_file
 
 
@@ -28,7 +34,9 @@ def _result(path: Path, sha256: str) -> ScanResult:
         method="hash lookup",
         engines={},
         permalink=f"https://www.virustotal.com/gui/file/{sha256}",
-        last_analysis_date=1,
+        # Fresh: the cache loader drops analyses older than
+        # VT_MAX_ANALYSIS_AGE_DAYS (default 90).
+        last_analysis_date=int(time.time()),
         reanalyzed=False,
     )
 
@@ -156,6 +164,34 @@ class VirusTotalPersistentCacheTests(unittest.TestCase):
             self.assertCountEqual(client.finished, ["first.apk", "second.apk"])
             self.assertEqual(len(results), 2)
             self.assertEqual(len(_load_cache(cache_path)), 2)
+
+
+class CacheMaxAgeSecondsTests(unittest.TestCase):
+    """AO-X-19: VT_MAX_ANALYSIS_AGE_DAYS env parsing for the cache TTL."""
+
+    def _age(self, env: dict[str, str]) -> float:
+        with patch.dict("os.environ", env, clear=True):
+            return _cache_max_age_seconds()
+
+    def test_default_is_90_days(self) -> None:
+        self.assertEqual(self._age({}), 90 * 86400)
+
+    def test_explicit_days(self) -> None:
+        self.assertEqual(
+            self._age({"VT_MAX_ANALYSIS_AGE_DAYS": "30"}), 30 * 86400
+        )
+        self.assertEqual(
+            self._age({"VT_MAX_ANALYSIS_AGE_DAYS": "2.5"}), 2.5 * 86400
+        )
+
+    def test_unparsable_falls_back_to_default(self) -> None:
+        self.assertEqual(
+            self._age({"VT_MAX_ANALYSIS_AGE_DAYS": "soon"}), 90 * 86400
+        )
+
+    def test_negative_and_zero_clamp_to_zero(self) -> None:
+        self.assertEqual(self._age({"VT_MAX_ANALYSIS_AGE_DAYS": "-5"}), 0.0)
+        self.assertEqual(self._age({"VT_MAX_ANALYSIS_AGE_DAYS": "0"}), 0.0)
 
 
 if __name__ == "__main__":

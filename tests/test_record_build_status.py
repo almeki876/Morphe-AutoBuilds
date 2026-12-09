@@ -95,6 +95,27 @@ class RecordBuildStatusTests(unittest.TestCase):
             {"name": "Configured exclusion", "reason": "disabled by config"}
         ])
 
+    def test_output_apk_candidates_selects_only_signed_outputs(self) -> None:
+        import os
+        orig_cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                for name in (
+                    "myapp-arm64-v8a-mysrc-v1.apk",
+                    "myapp-arm64-v8a-patch-v1.apk",
+                    "cached-myapp-v1.apk",
+                    "base-myapp.apk",
+                    "otherapp-arm64-v8a-mysrc-v1.apk",
+                ):
+                    Path(name).write_bytes(b"dummy")
+                self.assertEqual(
+                    [p.name for p in status.output_apk_candidates("myapp")],
+                    ["myapp-arm64-v8a-mysrc-v1.apk"],
+                )
+            finally:
+                os.chdir(orig_cwd)
+
     def test_validate_anddea_output_ignores_cached_and_intermediate_apks(self) -> None:
         import os
         orig_cwd = os.getcwd()

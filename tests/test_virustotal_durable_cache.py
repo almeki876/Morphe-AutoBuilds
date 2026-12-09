@@ -3,14 +3,18 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+from dataclasses import asdict, replace as dc_replace
 
 from scripts.scan_virustotal import (
     CACHE_VERSION,
     ScanTelemetry,
     _cache_payload,
+    _load_cache,
     _parse_cache_payload,
     _restore_release_cache,
     _write_reports,
@@ -35,7 +39,9 @@ def result(name: str, sha256: str, method: str = "hash lookup") -> ScanResult:
         method=method,
         engines={},
         permalink=f"https://www.virustotal.com/gui/file/{sha256}/detection",
-        last_analysis_date=1,
+        # Fresh: the cache loader drops analyses older than
+        # VT_MAX_ANALYSIS_AGE_DAYS (default 90).
+        last_analysis_date=int(time.time()),
         reanalyzed=False,
     )
 
@@ -119,6 +125,95 @@ class VirusTotalDurableCacheTests(unittest.TestCase):
         self.assertIn(digest, payload["cache"]["results"])
         self.assertEqual(payload["telemetry"]["cache_hits"], 1)
         self.assertEqual(payload["api_metrics"]["logical_requests"], 0)
+
+
+class DurableCacheDropRuleTests(unittest.TestCase):
+    """RC-D D2: the loader was only ever fed fresh, self-consistent
+    entries, so its two drop rules had zero coverage.  Production
+    (_parse_cache_payload) drops (1) entries whose stored verdict
+    disagrees with the verdict derived from their own counts/engines,
+    and (2) entries stale or dateless past max_age (default 90 days).
+    Deleting either rule must fail these tests: rule (1) is what stops
+    a poisoned "clean" entry from bypassing scanning entirely."""
+
+    def _payload(self, entries: dict[str, dict]) -> dict:
+        return {"version": CACHE_VERSION, "results": entries}
+
+    def _entry(self, name: str, sha: str, **overrides) -> dict:
+        return asdict(dc_replace(result(name, sha), **overrides))
+
+    def test_inconsistent_verdict_is_dropped(self) -> None:
+        sha = "d" * 64
+        entry = self._entry(
+            "poisoned.apk",
+            sha,
+            malicious=1,
+            verdict="clean",  # stored string lies; counts derive unsafe
+            engines={"Kaspersky": {"category": "malicious", "result": "X"}},
+        )
+        self.assertEqual(_parse_cache_payload(self._payload({sha: entry})), {})
+
+    def test_inconsistent_in_either_direction_is_dropped(self) -> None:
+        sha = "e" * 64
+        entry = self._entry(
+            "overblocked.apk",
+            sha,
+            malicious=1,
+            verdict="unsafe",  # counts derive clean (low-confidence only)
+            engines={"MaxSecure": {"category": "malicious", "result": "Y"}},
+        )
+        self.assertEqual(_parse_cache_payload(self._payload({sha: entry})), {})
+
+    def test_stale_and_dateless_entries_are_dropped(self) -> None:
+        stale_sha, dateless_sha = "1" * 64, "2" * 64
+        stale = self._entry(
+            "stale.apk",
+            stale_sha,
+            last_analysis_date=int(time.time()) - 91 * 86400,
+        )
+        dateless = self._entry("dateless.apk", dateless_sha, last_analysis_date=None)
+        parsed = _parse_cache_payload(
+            self._payload({stale_sha: stale, dateless_sha: dateless})
+        )
+        self.assertEqual(parsed, {})
+
+    def test_exactly_max_age_is_kept_one_second_more_is_dropped(self) -> None:
+        now = 1_800_000_000
+        kept_sha, dropped_sha = "3" * 64, "4" * 64
+        kept = self._entry(
+            "boundary.apk", kept_sha, last_analysis_date=now - 90 * 86400
+        )
+        dropped = self._entry(
+            "past.apk", dropped_sha, last_analysis_date=now - 90 * 86400 - 1
+        )
+        with patch("scripts.scan_virustotal.time.time", return_value=now):
+            parsed = _parse_cache_payload(
+                self._payload({kept_sha: kept, dropped_sha: dropped})
+            )
+        self.assertEqual(set(parsed), {kept_sha})
+
+    def test_mixed_payload_keeps_only_the_valid_entry(self) -> None:
+        good_sha, bad_sha, old_sha = "5" * 64, "6" * 64, "7" * 64
+        good = self._entry("good.apk", good_sha)
+        bad = self._entry(
+            "bad.apk",
+            bad_sha,
+            malicious=2,
+            verdict="clean",
+            engines={"Google": {"category": "malicious", "result": "Z"}},
+        )
+        old = self._entry(
+            "old.apk", old_sha, last_analysis_date=int(time.time()) - 200 * 86400
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            cache_path = Path(directory) / "cache.json"
+            cache_path.write_text(
+                json.dumps(self._payload({good_sha: good, bad_sha: bad, old_sha: old})),
+                encoding="utf-8",
+            )
+            loaded = _load_cache(cache_path)
+        self.assertEqual(set(loaded), {good_sha})
+        self.assertEqual(loaded[good_sha].verdict, "clean")
 
 
 if __name__ == "__main__":

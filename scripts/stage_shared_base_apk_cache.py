@@ -103,7 +103,11 @@ def main() -> int:
         if key in seen:
             continue
         seen.add(key)
-        require_japanese = providers.google_play_only(app)
+        # Cache promotion must use the same Japanese policy as the
+        # download/build gates (providers.require_japanese), not
+        # google_play_only — otherwise a non-Japanese input could be
+        # promoted into the durable cache (HQ-4 R-1).
+        require_japanese = providers.require_japanese(app)
         try:
             apk_identity.validate_identity(
                 input_apk,

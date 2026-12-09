@@ -31,10 +31,12 @@ def export_cache(report_path: Path, output_path: Path) -> int:
     if not isinstance(payload, dict):
         raise ValueError("VirusTotal report root must be a JSON object")
     cache = portable_cache(payload)
-    output_path.write_text(
+    temporary = output_path.with_name(f".{output_path.name}.part")
+    temporary.write_text(
         json.dumps(cache, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
+    temporary.replace(output_path)
     return len(cache["results"])
 
 

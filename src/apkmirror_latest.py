@@ -16,12 +16,18 @@ from src import utils
 
 def get_latest_version(app_name: str, config: dict) -> str | None:
     sources: list[str] = []
-    uploads_url = _base._configured_uploads_url(config)
-    if uploads_url:
-        sources.append(uploads_url)
+    # Consult the canonical app page before the uploads feed. Selection here
+    # aggregates every source and takes the maximum, so order only decides
+    # what survives a partial block: APKMirror challenges the uploads feed
+    # (and search) from IPs where app landing pages remain reachable, and
+    # the old order let a blocked uploads feed poison the whole lookup
+    # before the reachable app page was ever tried.
     configured_url = _base._configured_app_url(config)
     if configured_url:
         sources.append(configured_url)
+    uploads_url = _base._configured_uploads_url(config)
+    if uploads_url:
+        sources.append(uploads_url)
     sources.extend(
         _base._search_url(query)
         for query in dict.fromkeys(

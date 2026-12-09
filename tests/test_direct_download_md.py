@@ -1,9 +1,11 @@
+import contextlib
+import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.generate_direct_download_md import parse_asset, render
+from scripts.generate_direct_download_md import parse_asset, render, report_unmatched
 
 
 class DirectDownloadMarkdownTests(unittest.TestCase):
@@ -62,6 +64,9 @@ class DirectDownloadMarkdownTests(unittest.TestCase):
             output,
         )
         self.assertIn("- Last updated: 2026-08-24 09:00 JST", output)
+        self.assertIn(
+            "If you are unsure, use `arm64-v8a` when available", output
+        )
         self.assertNotIn("参照Release", output)
         self.assertIn("# Direct APK Download Links", output)
         self.assertIn("## Morphe", output)
@@ -95,7 +100,12 @@ class DirectDownloadMarkdownTests(unittest.TestCase):
 
         self.assertIn("# APK直リンク一覧", output)
         self.assertIn("[English](Morphe-AutoBuilds-Direct-Download.md) | 日本語", output)
+        self.assertIn(
+            "- リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)",
+            output,
+        )
         self.assertIn("- 最終更新日時: 2026-08-24 09:00 JST", output)
+        self.assertIn("分からない場合は、通常は `arm64-v8a`", output)
         self.assertIn("[arm64-v8a](https://example.invalid/youtube.apk)", output)
 
     def test_render_matches_obtainium_patch_config_order(self):
@@ -264,6 +274,44 @@ class DirectDownloadMarkdownTests(unittest.TestCase):
         self.assertIn(valid_url, output)
         self.assertNotIn(bogus_url, output)
         self.assertNotIn("## adobo-v18", output)
+
+    def test_parse_asset_with_arch_suffixed_version(self):
+        """Regression: Gboard vanished from the catalog (2026-12-09).
+
+        The real asset name's version string ends in ``-arm64-v8a``;
+        a greedy source group consumed everything up to the last
+        ``-v`` and parsed the source as ``jason-v18.8.3...-arm64``.
+        """
+        asset = {
+            "name": "gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk",
+            "browser_download_url": "https://example.invalid/gboard.apk",
+        }
+        parsed = parse_asset(asset)
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed.app, "gboard")
+        self.assertEqual(parsed.source, "jason")
+        self.assertEqual(parsed.version, "18.8.3.1022711984-release-arm64-v8a")
+
+    def test_report_unmatched_surfaces_newest_release_assets(self):
+        release = {
+            "tag_name": "current",
+            "published_at": "2026-08-24T02:00:00Z",
+            "assets": [
+                {
+                    "name": "legacy-name.apk",
+                    "browser_download_url": "https://example.invalid/x.apk",
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                unmatched = report_unmatched(
+                    release, config_path=self._config(root, [("youtube", "morphe")])
+                )
+        self.assertEqual([a["name"] for a in unmatched], ["legacy-name.apk"])
+        self.assertIn("legacy-name.apk", stderr.getvalue())
 
     def test_unmatched_apk_is_omitted_from_public_catalog(self):
         current_url = "https://example.invalid/current-legacy-name.apk"

@@ -7,6 +7,7 @@ setting, so a legacy tag must never be allowed to select an incompatible cache.
 
 from __future__ import annotations
 
+import logging
 import os
 
 from src import console_output
@@ -22,10 +23,15 @@ def enforce() -> None:
         if requested:
             # Keep the diagnostic visible; silently accepting v2/v3 is exactly
             # what allowed a previously English payload to recur.
-            console_output.safe_print(
+            # RC-B B-05: mirror it into the log as well as the console — the
+            # override must be visible wherever the run is diagnosed from,
+            # not only on stdout.
+            message = (
                 "⚠️  Ignoring legacy BASE_APK_CACHE_TAG="
                 f"{requested!r}; using {CACHE_CONTRACT_TAG!r}"
             )
+            console_output.safe_print(message)
+            logging.warning(message)
         os.environ["BASE_APK_CACHE_TAG"] = CACHE_CONTRACT_TAG
 
 

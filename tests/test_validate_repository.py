@@ -96,5 +96,329 @@ class PatchConfigValidationTests(unittest.TestCase):
         self.assertEqual(result.errors, [])
 
 
+class _TempRootTestCase(unittest.TestCase):
+    def _root(self, directory: str) -> Path:
+        return Path(directory)
+
+    def _run(self, root: Path, function, *args) -> validate_repository.Validation:
+        result = validate_repository.Validation()
+        with mock.patch.object(validate_repository, "ROOT", root):
+            function(*args, result)
+        return result
+
+    @staticmethod
+    def _write(root: Path, relative: str, data) -> None:
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(data, str):
+            path.write_text(data, encoding="utf-8")
+        else:
+            path.write_text(json.dumps(data), encoding="utf-8")
+
+
+class UnknownKeyValidationTests(_TempRootTestCase):
+    def test_provider_config_unknown_key_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._root(directory)
+            self._write(
+                root,
+                "apps/apkpure/example.json",
+                {
+                    "name": "example",
+                    "package": "com.example.app",
+                    "google_play_fallback": True,
+                },
+            )
+            result = self._run(
+                root, validate_repository._validate_provider_configs
+            )
+        self.assertEqual(len(result.errors), 1)
+        self.assertIn("unknown key(s): google_play_fallback", result.errors[0])
+
+    def test_metadata_unknown_key_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._root(directory)
+            self._write(
+                root,
+                "app-metadata/example.json",
+                {"package": "com.example.app", "source_poilcy": "provider-chain"},
+            )
+            result = self._run(root, validate_repository._validate_app_metadata)
+        self.assertEqual(len(result.errors), 1)
+        self.assertIn("unknown key(s): source_poilcy", result.errors[0])
+
+    def test_patch_entry_unknown_key_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._root(directory)
+            self._write(root, "sources/slick.json", [{"name": "slick"}])
+            self._write(
+                root,
+                "my-patch-config.json",
+                {
+                    "patch_list": [
+                        {"app_name": "slack", "source": "slick", "disbale": []}
+                    ]
+                },
+            )
+            result = self._run(
+                root,
+                validate_repository._validate_patch_config,
+                {"slack": {"com.Slack"}},
+            )
+        self.assertEqual(len(result.errors), 1)
+        self.assertIn("unknown key(s): disbale", result.errors[0])
+
+    def test_arch_entry_unknown_key_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._root(directory)
+            self._write(
+                root,
+                "arch-config.json",
+                [
+                    {
+                        "app_name": "slack",
+                        "source": "slick",
+                        "arches": ["universal"],
+                        "archs": ["universal"],
+                    }
+                ],
+            )
+            result = self._run(
+                root,
+                validate_repository._validate_arch_config,
+                {("slack", "slick")},
+            )
+        self.assertEqual(len(result.errors), 1)
+        self.assertIn("unknown key(s): archs", result.errors[0])
+
+    def test_source_item_unknown_key_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._root(directory)
+            self._write(
+                root,
+                "sources/example.json",
+                [
+                    {"name": "example"},
+                    {
+                        "user": "octo",
+                        "repo": "patches",
+                        "tag": "latest",
+                        "branch": "main",
+                    },
+                ],
+            )
+            result = self._run(root, validate_repository._validate_sources)
+        self.assertEqual(len(result.errors), 1)
+        self.assertIn("unknown key(s): branch", result.errors[0])
+
+
+class ProviderConfigValueTests(_TempRootTestCase):
+    def _validate_config(self, config: dict) -> validate_repository.Validation:
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._root(directory)
+            self._write(root, "apps/apkmirror/example.json", config)
+            return self._run(root, validate_repository._validate_provider_configs)
+
+    def test_numeric_version_is_rejected(self) -> None:
+        result = self._validate_config(
+            {"name": "example", "package": "com.example.app", "version": 351}
+        )
+        self.assertEqual(len(result.errors), 1)
+        self.assertIn("version must be a string", result.errors[0])
+
+    def test_string_primary_is_rejected(self) -> None:
+        result = self._validate_config(
+            {"name": "example", "package": "com.example.app", "primary": "true"}
+        )
+        self.assertEqual(len(result.errors), 1)
+        self.assertIn("primary must be a boolean", result.errors[0])
+
+    def test_unknown_arch_is_rejected(self) -> None:
+        result = self._validate_config(
+            {"name": "example", "package": "com.example.app", "arch": "arm64_v8a"}
+        )
+        self.assertEqual(len(result.errors), 1)
+        self.assertIn("unsupported arch", result.errors[0])
+
+    def test_compound_arch_is_accepted(self) -> None:
+        result = self._validate_config(
+            {
+                "name": "example",
+                "package": "com.example.app",
+                "arch": "arm64-v8a + armeabi-v7a",
+            }
+        )
+        self.assertEqual(result.errors, [])
+
+    def test_version_code_without_version_pin_is_rejected(self) -> None:
+        result = self._validate_config(
+            {
+                "name": "example",
+                "package": "com.example.app",
+                "version_code": 351011,
+            }
+        )
+        self.assertEqual(len(result.errors), 1)
+        self.assertIn(
+            "version_code must accompany an exact version pin",
+            result.errors[0],
+        )
+
+    def test_version_code_with_empty_version_is_rejected(self) -> None:
+        result = self._validate_config(
+            {
+                "name": "example",
+                "package": "com.example.app",
+                "version": "",
+                "version_code": 351011,
+            }
+        )
+        self.assertEqual(len(result.errors), 1)
+        self.assertIn(
+            "version_code must accompany an exact version pin",
+            result.errors[0],
+        )
+
+    def test_version_code_with_version_pin_is_accepted(self) -> None:
+        result = self._validate_config(
+            {
+                "name": "example",
+                "package": "com.example.app",
+                "version": "351.11",
+                "version_code": 351011,
+            }
+        )
+        self.assertEqual(result.errors, [])
+
+
+class AppMetadataValueTests(_TempRootTestCase):
+    def _validate_metadata(self, metadata: dict, extra_files=()):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._root(directory)
+            self._write(root, "app-metadata/example.json", metadata)
+            for relative in extra_files:
+                self._write(root, relative, {})
+            return self._run(root, validate_repository._validate_app_metadata)
+
+    def test_typoed_egress_policy_is_rejected(self) -> None:
+        result = self._validate_metadata(
+            {"package": "com.example.app", "egress_policy": "japan_frist"}
+        )
+        self.assertEqual(len(result.errors), 1)
+        self.assertIn("egress_policy must be one of", result.errors[0])
+
+    def test_japan_first_egress_policy_is_accepted(self) -> None:
+        result = self._validate_metadata(
+            {"package": "com.example.app", "egress_policy": "japan-first"}
+        )
+        self.assertEqual(result.errors, [])
+
+    def test_signing_cert_sha256_pin_is_accepted(self) -> None:
+        # AO-CFG-01: the cert pin consumed by
+        # src.providers.signing_cert_sha256() must pass validation.
+        result = self._validate_metadata(
+            {
+                "package": "com.example.app",
+                "signing_cert_sha256": (
+                    "0123456789abcdef0123456789abcdef"
+                    "0123456789abcdef0123456789abcdef"
+                ),
+            }
+        )
+        self.assertEqual(result.errors, [])
+
+    def test_require_japanese_is_accepted(self) -> None:
+        # AO-SRC-03 handoff: the Japanese-resources policy consumed by
+        # src.providers.require_japanese() must pass validation.
+        result = self._validate_metadata(
+            {"package": "com.example.app", "require_japanese": False}
+        )
+        self.assertEqual(result.errors, [])
+
+    def test_excluded_provider_with_live_config_is_rejected(self) -> None:
+        result = self._validate_metadata(
+            {"package": "com.example.app", "excluded_providers": ["apkpure"]},
+            extra_files=("apps/apkpure/example.json",),
+        )
+        self.assertEqual(len(result.errors), 1)
+        self.assertIn("is excluded but", result.errors[0])
+
+    def test_excluded_provider_without_config_is_accepted(self) -> None:
+        result = self._validate_metadata(
+            {"package": "com.example.app", "excluded_providers": ["apkpure"]}
+        )
+        self.assertEqual(result.errors, [])
+
+
+class DeadSourceWarningTests(_TempRootTestCase):
+    def test_hoo_dles_entry_warns_but_is_kept(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._root(directory)
+            self._write(root, "sources/hoo-dles.json", [{"name": "hoo-dles"}])
+            self._write(
+                root,
+                "my-patch-config.json",
+                {"patch_list": [{"app_name": "duolingo", "source": "hoo-dles"}]},
+            )
+            result = self._run(
+                root,
+                validate_repository._validate_patch_config,
+                {"duolingo": {"com.duolingo"}},
+            )
+        self.assertEqual(result.errors, [])
+        self.assertEqual(len(result.warnings), 1)
+        self.assertIn("dead source hoo-dles", result.warnings[0])
+
+
+class DocsValidationTests(_TempRootTestCase):
+    def test_retired_repo_link_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._root(directory)
+            self._write(
+                root,
+                "README.ja.md",
+                "see https://github.com/OkiAir914/Morphe-AutoBuilds/releases",
+            )
+            result = self._run(root, validate_repository._validate_docs)
+        self.assertEqual(len(result.errors), 1)
+        self.assertIn("retired repository", result.errors[0])
+
+    def test_current_repo_link_is_accepted(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._root(directory)
+            self._write(
+                root,
+                "README.md",
+                "see https://github.com/almeki876/Morphe-AutoBuilds/releases",
+            )
+            result = self._run(root, validate_repository._validate_docs)
+        self.assertEqual(result.errors, [])
+
+    def test_retired_repo_in_obtainium_import_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._root(directory)
+            self._write(
+                root,
+                "obtainium-apps.json",
+                {"apps": [{"url": "https://github.com/OkiAir914/Morphe-AutoBuilds"}]},
+            )
+            result = self._run(root, validate_repository._validate_docs)
+        self.assertEqual(len(result.errors), 1)
+        self.assertIn("retired repository", result.errors[0])
+        self.assertIn("obtainium-apps.json", result.errors[0])
+
+    def test_retired_repo_in_obtainium_subset_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._root(directory)
+            self._write(
+                root,
+                "obtainium/obtainium-apps-example.json",
+                {"apps": [{"author": "OkiAir914/Morphe-AutoBuilds"}]},
+            )
+            result = self._run(root, validate_repository._validate_docs)
+        self.assertEqual(len(result.errors), 1)
+        self.assertIn("retired repository", result.errors[0])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -61,7 +61,15 @@ def load_last_tags() -> dict:
             data = json.loads(content)
             return data if isinstance(data, dict) else {}
     except (json.JSONDecodeError, ValueError) as e:
-        logging.warning("last-tags.json is empty or corrupt, treating as {}: %s", e)
+        # Fail closed (RC-E E-CORE-1): treating corruption as {} makes
+        # every app look "updated" (a full-matrix rebuild), and a
+        # later persist from that empty baseline permanently loses
+        # the recorded state.  The writer (save_successful_state)
+        # already refuses corrupt state; readers must agree.
+        raise SystemExit(
+            f"last-tags.json is corrupt ({e}); refusing to treat "
+            "recorded state as empty."
+        ) from e
     return {}
 
 

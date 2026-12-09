@@ -1,8 +1,10 @@
 import io
 import json
 import subprocess
+import tempfile
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
 from unittest.mock import patch
 
 from scripts.report_build_failure import (
@@ -31,7 +33,7 @@ class FailureReportingTests(unittest.TestCase):
         self.assertEqual(
             run.call_args.args[0],
             [
-                "gh", "issue", "list", "--state", "open", "--limit", "1000",
+                "gh", "issue", "list", "--state", "open", "--limit", "5000",
                 "--json", "number,title,body",
             ],
         )
@@ -53,9 +55,11 @@ class FailureReportingTests(unittest.TestCase):
                 "Resolved by a successful build.",
             )
 
+        # _open_issues degrades to an empty snapshot with a warning, so
+        # reporting continues instead of failing every app at once.
         self.assertIn("could not list open issues", output.getvalue())
-        self.assertIn("skipping automatic issue closure", output.getvalue())
         self.assertIn("GitHub API temporarily unavailable", output.getvalue())
+        self.assertEqual(_open_issues(), [])
         run.assert_called_once()
 
     @patch("scripts.report_build_failure.subprocess.run")
@@ -89,6 +93,99 @@ class FailureReportingTests(unittest.TestCase):
             [call.args[0][3] for call in run.call_args_list[1:]],
             ["123", "124"],
         )
+
+    def test_failure_summary_reads_colonless_error_line(self) -> None:
+        from scripts.report_build_failure import _failure_summary
+
+        log = "INFO trying things\nERROR could not download or validate APK for x"
+        self.assertEqual(
+            _failure_summary(log), "could not download or validate APK for x"
+        )
+
+    def test_failure_summary_reads_severe_line(self) -> None:
+        from scripts.report_build_failure import _failure_summary
+
+        log = "INFO starting\nSEVERE: PatchException: boom happened"
+        self.assertEqual(_failure_summary(log), "PatchException: boom happened")
+
+    def test_failure_title_prefers_recorded_status_fields(self) -> None:
+        from scripts.report_build_failure import _failure_title
+
+        status = {
+            "app": "discord",
+            "source": "venus",
+            "phase": "Download",
+            "version": "351.11 - Stable",
+            "error_summary": "provider returned no download link",
+            "log": "ERROR something else entirely",
+        }
+        with patch("scripts.report_build_failure._report", return_value={}):
+            title = _failure_title(status, Path("."))
+        self.assertIn("v351.11 - Stable", title)
+        self.assertIn("provider returned no download link", title)
+
+    def test_error_lines_keep_head_and_tail(self) -> None:
+        from scripts import record_download_status
+
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "download.log"
+            lines = [f"ERROR failure number {index}" for index in range(100)]
+            log.write_text("\n".join(lines), encoding="utf-8")
+            found = record_download_status.error_lines(log, limit=10)
+        self.assertEqual(len(found), 11)  # 5 head + marker + 5 tail
+        self.assertIn("number 0", found[0])
+        self.assertIn("omitted", found[5])
+        self.assertIn("number 99", found[-1])
+
+    def test_failure_fields_extracted_from_download_log(self) -> None:
+        from scripts import record_download_status
+
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "download.log"
+            log.write_text(
+                "INFO 🔍 apkpure: trying compatible version 4.3.2360 for windscribe-vpn\n"
+                "ERROR ❌ apkpure: exhausted candidates\n"
+                "ERROR could not download or validate APK for windscribe-vpn from any provider\n",
+                encoding="utf-8",
+            )
+            fields = record_download_status.failure_fields(log)
+        self.assertEqual(fields["version"], "4.3.2360")
+        self.assertEqual(
+            fields["error_summary"],
+            "could not download or validate APK for windscribe-vpn from any provider",
+        )
+
+    def test_main_counts_cancelled_phases(self) -> None:
+        import sys
+        from scripts import report_build_failure
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "app-src-download.txt").write_text(
+                "app=app\nsource=src\nsource_name=src\nphase=Download\n"
+                "status=failure\nrun=https://example.invalid/run\n",
+                encoding="utf-8",
+            )
+            (root / "app2-src-build.txt").write_text(
+                "app=app2\nsource=src\nphase=Build\nstatus=cancelled\n",
+                encoding="utf-8",
+            )
+            output = io.StringIO()
+            argv = [
+                "report_build_failure.py",
+                "--directory", str(root),
+                "--report-root", str(root),
+                "--dry-run",
+            ]
+            with (
+                patch.object(sys, "argv", argv),
+                patch.object(report_build_failure, "DRY_RUN", False),
+                redirect_stdout(output),
+            ):
+                report_build_failure.main()
+        text = output.getvalue()
+        self.assertIn("Processed 1 failed app phase(s)", text)
+        self.assertIn("1 cancelled phase(s) were not reported", text)
 
     def test_fingerprint_failure_lists_preparation_alternatives(self) -> None:
         message = _hypothesis(

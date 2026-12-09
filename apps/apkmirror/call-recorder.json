@@ -1,6 +1,6 @@
 {
-  "org": "catalina-group",
-  "name": "call-recorder-automatic",
+  "org": "cube-systems",
+  "name": "call-recorder-cube-acr",
   "type": "APK",
   "arch": "universal",
   "dpi": "nodpi",

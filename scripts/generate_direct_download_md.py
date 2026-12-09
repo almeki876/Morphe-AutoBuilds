@@ -5,14 +5,23 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
+# Build assets are named ``{app}-{arch}-{source}-v{version}.apk``
+# (src/__main__.py), and no configured source slug contains a ``-v``
+# segment, so the source group must stop at the FIRST ``-v``: a greedy
+# source swallowed everything up to the last ``-v`` in the name, which
+# misparsed assets whose version string itself ends in an arch suffix
+# (Gboard: ``gboard-arm64-v8a-jason-v18.8.3...-release-arm64-v8a.apk``
+# parsed as source ``jason-v18.8.3...-release-arm64``) and dropped them
+# from the catalog as "unmatched".
 ASSET_RE = re.compile(
     r"^(?P<app>.+?)-(?P<arch>universal|arm64-v8a|armeabi-v7a|x86_64|x86)-"
-    r"(?P<source>.+)-v(?P<version>.+)\.apk$",
+    r"(?P<source>.+?)-v(?P<version>.+)\.apk$",
     re.IGNORECASE,
 )
 
@@ -34,6 +43,12 @@ SOURCE_LABELS = {
     "ajstrick81-clone": "ajstrick81 (Clone)",
     "andrewliang25": "andrewliang25",
     "hoo-dles": "hoo-dles",
+    "semicoloncolonel": "semicoloncolonel",
+    "amfakh": "amfakh",
+    "gindoki19": "ginDoki19",
+    "docbt": "docbt",
+    "v4n1x": "V4n1X",
+    "rimixyz": "rimixyz",
     "fluffy": "rabilrbl",
     "quantro": "Quantro100",
     "lain": "kiraio-moe",
@@ -45,6 +60,12 @@ SOURCE_LABELS = {
     "dh6k": "dh6k",
 }
 
+# NOTE: scripts/release_notes.py keeps the canonical APP_LABELS table.
+# This module is executed as a plain script (operations.yml runs
+# ``python3 scripts/generate_direct_download_md.py``), where importing
+# ``scripts.release_notes`` is impossible (that module itself imports
+# the ``scripts`` package), so the labels needed here are mirrored.
+# Keep the shared entries in sync with release_notes.APP_LABELS.
 APP_LABELS = {
     "youtube": "YouTube",
     "youtube-music": "YouTube Music",
@@ -56,6 +77,21 @@ APP_LABELS = {
     "instagram": "Instagram",
     "tiktok": "TikTok",
     "twitter": "X (Twitter)",
+    "audio-editor": "Audio Editor",
+    "bitwarden": "Bitwarden",
+    "castplugin-musicolet": "Musicolet Cast Plugin",
+    "chatgpt": "ChatGPT",
+    "claude": "Claude",
+    "discord": "Discord",
+    "ffmpeg-media-encoder": "FFmpeg Media Encoder",
+    "slack": "Slack",
+    "smartnews": "SmartNews",
+    "tasker": "Tasker",
+    "timetree": "TimeTree",
+    "video-to-mp3": "Video to MP3",
+    "yahoo-transit": "Yahoo! Transit",
+    "yuucho-ninsho": "ゆうちょ認証",
+    "yuucho-tsucho": "ゆうちょ通帳",
 }
 
 ARCH_ORDER = {
@@ -241,7 +277,8 @@ def render(
         "",
         language_links,
         "",
-        f"- Releases: [GitHub Releases]({RELEASES_URL})",
+        f"- {'リリース一覧' if japanese else 'Releases'}: "
+        f"[GitHub Releases]({RELEASES_URL})",
     ]
     if releases:
         date_label = "最終更新日時" if japanese else "Last updated"
@@ -251,7 +288,35 @@ def render(
         )
     else:
         lines.append("- 最終更新日時: 不明" if japanese else "- Last updated: Unknown")
+    # Architecture chooser, mirroring the READMEs' guidance so catalog
+    # visitors do not have to leave the page to pick the right APK.
     lines.append("")
+    if japanese:
+        lines.extend(
+            [
+                "同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。",
+                "",
+                "- `arm64-v8a` — 現在の一般的な Android 端末向け",
+                "- `armeabi-v7a` — 一部の古い 32bit ARM 端末向け",
+                "- `x86_64` / `x86` — 対応するエミュレーターや端末向け",
+                "- `universal` — 複数アーキテクチャを含む汎用版",
+                "",
+                "分からない場合は、通常は `arm64-v8a`、用意されていなければ `universal` を選んでください。",
+                "",
+            ]
+        )
+    else:
+        lines.extend(
+            [
+                "- `arm64-v8a` — most modern Android phones and tablets",
+                "- `armeabi-v7a` — some older 32-bit ARM devices",
+                "- `x86_64` / `x86` — compatible emulators or devices",
+                "- `universal` — includes support for multiple architectures",
+                "",
+                "If you are unsure, use `arm64-v8a` when available, otherwise use `universal`.",
+                "",
+            ]
+        )
 
     grouped: dict[str, dict[str, list[ApkAsset]]] = {}
     for item in parsed:
@@ -298,18 +363,54 @@ def render(
     return "\n".join(lines).rstrip() + "\n"
 
 
+def report_unmatched(payload: object, *, config_path: Path) -> list[dict]:
+    """Return APK assets from the newest release the catalog cannot place.
+
+    These used to be discarded silently (``render`` ignored the
+    ``_unmatched`` return value), which is how built apps vanished
+    from the catalog without any signal.  Callers must surface them.
+    """
+    targets = configured_targets(config_path)
+    _parsed, unmatched, _releases = newest_assets(payload, targets=targets or None)
+    for asset in unmatched:
+        print(
+            "::warning::Newest release APK asset is not in the direct-download "
+            f"catalog: {asset.get('name')}",
+            file=sys.stderr,
+        )
+    if unmatched:
+        print(
+            f"::warning::{len(unmatched)} newest-release APK asset(s) are "
+            "unmatched; the catalog does not cover every built app.",
+            file=sys.stderr,
+        )
+    return unmatched
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("release_json", nargs="?", default="release-history.json")
     parser.add_argument("--output", default="Morphe-AutoBuilds-Direct-Download.md")
     parser.add_argument("--config", default="my-patch-config.json")
     parser.add_argument("--language", choices=("en", "ja"), default="en")
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="exit non-zero when a newest-release APK asset cannot be catalogued",
+    )
     args = parser.parse_args()
     payload = json.loads(Path(args.release_json).read_text(encoding="utf-8"))
+    unmatched = report_unmatched(payload, config_path=Path(args.config))
     Path(args.output).write_text(
         render(payload, config_path=Path(args.config), language=args.language),
         encoding="utf-8",
     )
+    if args.strict and unmatched:
+        print(
+            f"error: {len(unmatched)} unmatched APK asset(s) in the newest release",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

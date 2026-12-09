@@ -5,7 +5,7 @@
     "- Gboard is a multi-source exception; adobo and Morning-Entree keep explicit selections to avoid conflicts.",
     "- Yuucho is an app-specific exception and keeps Hide ADB status explicitly enabled.",
     "- Prime Video (Android TV) is released in two builds from the same upstream: the default ajstrick81 build and the ajstrick81-clone build, which force-enables Clone Prime Video so it installs side-by-side with the non-removable system app (issue #1555).",
-    "- All other apps follow the current upstream bundle defaults; GitHub explicitly enables its supported AMOLED dark theme patch.",
+    "- All other apps follow the current upstream bundle defaults; GitHub explicitly enables its supported Pitch black (AMOLED) theme patch.",
     "- disable remains available for explicit conflict/workaround cases."
   ],
   "patch_list": [
@@ -356,22 +356,12 @@
     },
     {
       "app_name": "prime-video",
-      "source": "hoo-dles",
+      "source": "semicoloncolonel",
       "disable": []
     },
     {
       "app_name": "duolingo",
-      "source": "hoo-dles",
-      "disable": []
-    },
-    {
-      "app_name": "ibs_paint",
-      "source": "hoo-dles",
-      "disable": []
-    },
-    {
-      "app_name": "icon-packer",
-      "source": "hoo-dles",
+      "source": "hxreborn",
       "disable": []
     },
     {
@@ -389,17 +379,17 @@
     },
     {
       "app_name": "smart_launcher",
-      "source": "hoo-dles",
+      "source": "heval",
       "disable": []
     },
     {
       "app_name": "soundcloud",
-      "source": "hoo-dles",
+      "source": "v4n1x",
       "disable": []
     },
     {
       "app_name": "wps-office",
-      "source": "hoo-dles",
+      "source": "gindoki19",
       "disable": []
     },
     {
@@ -461,7 +451,7 @@
     },
     {
       "app_name": "google-news",
-      "source": "hoo-dles",
+      "source": "docbt",
       "disable": []
     },
     {
@@ -521,33 +511,33 @@
     },
     {
       "app_name": "github",
-      "source": "hoo-dles",
+      "source": "amfakh",
       "disable": [],
       "force_enable": [
-        "AMOLED dark theme"
+        "Pitch black"
       ],
       "required": [
-        "AMOLED dark theme"
+        "Pitch black"
       ]
     },
     {
       "app_name": "lightroom",
-      "source": "hoo-dles",
+      "source": "mightymichs",
       "disable": []
     },
     {
       "app_name": "windy",
-      "source": "hoo-dles",
+      "source": "amfakh",
       "disable": []
     },
     {
       "app_name": "xodo",
-      "source": "hoo-dles",
+      "source": "gindoki19",
       "disable": []
     },
     {
       "app_name": "xrecorder",
-      "source": "hoo-dles",
+      "source": "rimixyz",
       "disable": []
     },
     {
@@ -629,7 +619,6 @@
       "source": "morning-entree",
       "disable": [],
       "force_enable": [
-        "Always incognito mode",
         "Block tracking and analytics",
         "Change package name"
       ]

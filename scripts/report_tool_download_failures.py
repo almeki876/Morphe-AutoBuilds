@@ -87,7 +87,7 @@ def _get_issues(state: str = "open") -> list[dict]:
         return []
     try:
         result = subprocess.run(
-            ["gh", "issue", "list", "--state", state, "--json", "number,title,state"],
+            ["gh", "issue", "list", "--state", state, "--limit", "1000", "--json", "number,title,state"],
             capture_output=True,
             text=True,
             check=True,

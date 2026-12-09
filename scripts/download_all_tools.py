@@ -272,6 +272,44 @@ def verify_asset_checksum(
     return hash_file(path, algorithm).lower() == expected_hex.lower()
 
 
+def apply_tool_manifest(
+    expected_digests: dict[str, tuple[str, str]],
+    wanted_names: list[str],
+    user: str,
+    repo: str,
+) -> str | None:
+    """Pin a manifest-covered repo's digests to the in-repo values.
+
+    Returns an error string when a wanted asset is not pinned (fail
+    closed: an unpinned executable from a pinned repo must not slip
+    through), or None when the repo is not covered by
+    tools-manifest.json or every wanted asset is pinned.  On success
+    the manifest digest *replaces* any release-published digest: the
+    manifest is reviewed in-repo, while a published checksum is only
+    as trustworthy as the release it ships with (audit M-18).
+    """
+    from src import tool_manifest
+
+    pin = tool_manifest.tool_for_repo(user, repo)
+    if pin is None:
+        return None
+    for aname in wanted_names:
+        asset = pin.assets.get(aname)
+        if asset is None:
+            return (
+                f"{user}/{repo}@{pin.version}: asset {aname} is not pinned "
+                "in tools-manifest.json; refusing to use an unpinned executable"
+            )
+        published = expected_digests.get(aname)
+        if published is not None and published[1].lower() != asset.sha256:
+            logging.warning(
+                f"  ⚠️  published digest for {aname} disagrees with "
+                "tools-manifest.json; trusting the in-repo manifest"
+            )
+        expected_digests[aname] = ("sha256", asset.sha256)
+    return None
+
+
 def _is_permanent_github_error(message: str) -> bool:
     """Return whether retrying the same GitHub credential cannot help."""
     normalized = message.lower()
@@ -497,6 +535,20 @@ def main() -> int:
                 if is_cli_repo
                 else (env_tag if env_tag else repo_info["tag"])
             )
+            if is_cli_repo:
+                # tools-manifest.json pins this CLI to an exact tag;
+                # the configured selector ("latest") must not float
+                # past it (audit M-14/M-16).
+                from src import tool_manifest
+
+                cli_pin = tool_manifest.tool_for_repo(user, repo)
+                if cli_pin is not None:
+                    if tag != cli_pin.version:
+                        logging.info(
+                            f"  📌 {user}/{repo}: tools manifest pins CLI "
+                            f"to {cli_pin.version} (configured: {tag})"
+                        )
+                    tag = cli_pin.version
 
             try:
                 if repo_info.get("gitlab"):
@@ -522,7 +574,46 @@ def main() -> int:
                     logging.info(f"  ✅ Restored from draft release cache for {name}: {restored}")
                     matched_any = True
                     if not is_cli_repo:
-                        resolved_patch_release = (user, repo, tag)
+                        # M-13: the restored bundle's tag is whatever
+                        # the cache actually holds, which may be older
+                        # than the requested selector.  Record the
+                        # *actual* tag — recording the request here
+                        # previously wrote an unrequested tag into
+                        # source_tags as if it were the truth.
+                        actual_tag = (
+                            patch_bundle_cache.get_cached_bundle_tags().get(
+                                name, ""
+                            )
+                        )
+                        if (
+                            env_tag
+                            and env_tag != "latest"
+                            and actual_tag
+                            and actual_tag != env_tag
+                        ):
+                            logging.error(
+                                f"  ❌ Cached bundle for {name} is "
+                                f"{actual_tag}, not the requested "
+                                f"{env_tag}; refusing to record the "
+                                "request as the resolved tag"
+                            )
+                            source_failed = True
+                            source_failure_reasons.append(
+                                f"{user}/{repo}: cached tag {actual_tag} "
+                                f"!= requested {env_tag}"
+                            )
+                            break
+                        if not actual_tag:
+                            logging.warning(
+                                f"  ⚠️  Could not determine the restored "
+                                f"bundle's tag for {name}; recording "
+                                f"requested selector {tag}"
+                            )
+                        resolved_patch_release = (
+                            user,
+                            repo,
+                            actual_tag or tag,
+                        )
                     continue
                 logging.error(f"  ❌ Could not fetch release for {user}/{repo}: {e}")
                 source_failed = True
@@ -571,6 +662,18 @@ def main() -> int:
                 [str(asset["name"]) for asset in wanted_assets],
                 dest_dir,
             )
+            if is_cli_repo:
+                manifest_error = apply_tool_manifest(
+                    expected_digests,
+                    [str(asset["name"]) for asset in wanted_assets],
+                    user,
+                    repo,
+                )
+                if manifest_error:
+                    logging.error(f"  ❌ {manifest_error}")
+                    source_failed = True
+                    source_failure_reasons.append(manifest_error)
+                    break
 
             matched_any = False
             for asset in wanted_assets:
@@ -701,7 +804,13 @@ def main() -> int:
             # Clean up incomplete directory
             shutil.rmtree(dest_dir, ignore_errors=True)
         else:
-            succeeded_sources[name] = env_tag or tag
+            # Record the tag that was actually resolved for the patch
+            # repo, not the requested selector (M-13).
+            succeeded_sources[name] = (
+                resolved_patch_release[2]
+                if resolved_patch_release is not None
+                else (env_tag or tag)
+            )
 
     # Record failure and status metadata for automatic issue reporting
     metadata_dir = pathlib.Path("build-metadata")

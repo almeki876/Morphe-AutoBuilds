@@ -1,3 +1,4 @@
+import io
 import os
 import stat
 import sys
@@ -69,6 +70,26 @@ class AuroraPlayTests(unittest.TestCase):
         self.assertNotIn("--dispenser", command)
         self.assertNotIn("secret-key", command)
 
+    def test_discord_gplaydl_command_uses_exact_code_and_arm64(self) -> None:
+        # Discord's verified target identity (Venus bundle CLI +
+        # APKPure XAPK manifest): 351.11 - Stable == versionCode 351011.
+        # The Play request must carry it as -v (otherwise gplaydl fetches
+        # the current release) and must request the arm64 profile (the
+        # APKPure XAPK is armeabi-v7a only, which the ABI gate rejects).
+        with mock.patch.dict(os.environ, {}, clear=True):
+            command = aurora_play._linked_gplaydl_command(
+                "/usr/bin/gplaydl",
+                "com.discord",
+                Path("/tmp/downloads"),
+                "351011",
+            )
+        self.assertEqual(command[command.index("-v") + 1], "351011")
+        self.assertEqual(command[command.index("-a") + 1], "arm64")
+        suffix = aurora_play._gplaydl_target_suffix(
+            VersionCandidate(name="351.11 - Stable", code="351011")
+        )
+        self.assertIn("exact-versionCode=351011", suffix)
+
     def test_custom_dispenser_is_forwarded_to_upstream_cli(self) -> None:
         with mock.patch.dict(
             os.environ,
@@ -108,8 +129,8 @@ class AuroraPlayTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "all Google Play download paths failed"):
                 aurora_play.download_candidate("com.example.app", candidate, Path("."))
 
-        fast.assert_called_once_with("com.example.app", candidate, Path("."))
-        linked.assert_called_once_with("com.example.app", candidate, Path("."))
+        fast.assert_called_once_with("com.example.app", candidate, Path("."), arch=None)
+        linked.assert_called_once_with("com.example.app", candidate, Path("."), arch=None)
 
     def test_missing_api_key_refuses_fast_gplaydl(self) -> None:
         candidate = VersionCandidate(name="1.2.3", code="123")
@@ -196,7 +217,7 @@ class AuroraPlayTests(unittest.TestCase):
 
         def fake_run(command, *, cwd=None, env=None):
             if command == ["/usr/bin/apkeep", "--version"]:
-                return mock.Mock(returncode=0, stdout="apkeep 1.0.0\n")
+                return mock.Mock(returncode=0, stdout="apkeep 1.1.0\n")
             config = Path(command[command.index("-i") + 1])
             observed["command"] = list(command)
             observed["env"] = dict(env)
@@ -262,7 +283,7 @@ class AuroraPlayTests(unittest.TestCase):
         validate_identity: mock.Mock,
     ) -> None:
         run.side_effect = [
-            mock.Mock(returncode=0, stdout="apkeep 1.0.0\n"),
+            mock.Mock(returncode=0, stdout="apkeep 1.1.0\n"),
             mock.Mock(returncode=0, stdout="Invalid app response. Skipping..."),
         ]
         with (
@@ -304,10 +325,38 @@ class AuroraPlayTests(unittest.TestCase):
             )
 
         self.assertIs(result, expected)
-        fast.assert_called_once_with("jp.example.bank", None, Path(directory))
+        fast.assert_called_once_with("jp.example.bank", None, Path(directory), arch=None)
         playfetch.assert_not_called()
         apkeep.assert_not_called()
         linked.assert_not_called()
+
+    @mock.patch("src.aurora_play._download_with_linked_gplaydl")
+    @mock.patch("src.aurora_play._download_with_apkeep_google_play")
+    @mock.patch("src.aurora_play._download_with_playfetch_google_play")
+    @mock.patch("src.aurora_play._download_with_fast_gplaydl")
+    def test_current_release_threads_per_app_arch(
+        self,
+        fast: mock.Mock,
+        playfetch: mock.Mock,
+        apkeep: mock.Mock,
+        linked: mock.Mock,
+    ) -> None:
+        # AO2-X-05: download_current must forward the per-app arch so
+        # v7a/TV apps do not fetch the arm64 build on the fast path.
+        with tempfile.TemporaryDirectory() as directory:
+            expected = Path(directory) / "gplaydl.apk"
+            expected.write_bytes(b"official")
+            fast.return_value = expected
+            result = aurora_play.download_current(
+                "jp.example.bank",
+                Path(directory),
+                arch="armeabi-v7a",
+            )
+
+        self.assertIs(result, expected)
+        fast.assert_called_once_with(
+            "jp.example.bank", None, Path(directory), arch="armeabi-v7a"
+        )
 
     @mock.patch("src.aurora_play._download_with_linked_gplaydl")
     @mock.patch("src.aurora_play._download_with_apkeep_google_play")
@@ -359,7 +408,7 @@ class AuroraPlayTests(unittest.TestCase):
             )
 
         self.assertIs(result, expected)
-        linked.assert_called_once_with("jp.example.bank", None, Path(directory))
+        linked.assert_called_once_with("jp.example.bank", None, Path(directory), arch=None)
 
     @mock.patch("src.aurora_play.shutil.which", return_value="/usr/bin/gplaydl")
     @mock.patch("src.aurora_play._run")
@@ -403,6 +452,339 @@ class AuroraPlayTests(unittest.TestCase):
 
         self.assertIs(result, expected)
         validate.assert_called_once_with(expected, "com.anthropic.claude", candidate, require_japanese=False)
+
+
+class GplaydlTargetLoggingTests(unittest.TestCase):
+    """gplaydl start logs must state whether an exact version was requested.
+
+    Regression coverage for the failure mode where a candidate without a
+    versionCode silently degraded to a current-release download and the log
+    gave no hint that Google Play was never asked for the exact version.
+    """
+
+    def _fake_run(self, command, *, cwd=None, env=None):
+        output = Path(command[command.index("-o") + 1])
+        (output / "base.apk").write_bytes(b"base")
+        return mock.Mock(returncode=0, stdout="ok")
+
+    @mock.patch("src.aurora_play.shutil.which", return_value="/usr/bin/gplaydl")
+    @mock.patch("src.aurora_play._run")
+    def test_fast_gplaydl_logs_exact_version_code(
+        self, run: mock.Mock, _which: mock.Mock
+    ) -> None:
+        run.side_effect = self._fake_run
+        candidate = VersionCandidate(name="1.2.3", code="123")
+        with mock.patch.dict(
+            os.environ, {"GPLAYDL_API_KEY": "secret-key"}, clear=False
+        ):
+            with tempfile.TemporaryDirectory() as directory:
+                with self.assertLogs(level="INFO") as logs:
+                    aurora_play._download_with_fast_gplaydl(
+                        "com.example.app", candidate, Path(directory)
+                    )
+        self.assertTrue(
+            any("exact-versionCode=123 (1.2.3)" in line for line in logs.output),
+            logs.output,
+        )
+        command = run.call_args.args[0]
+        self.assertEqual(command[command.index("-v") + 1], "123")
+
+    @mock.patch("src.aurora_play.shutil.which", return_value="/usr/bin/gplaydl")
+    @mock.patch("src.aurora_play._run")
+    def test_fast_gplaydl_logs_why_candidate_without_code_is_current_only(
+        self, run: mock.Mock, _which: mock.Mock
+    ) -> None:
+        run.side_effect = self._fake_run
+        candidate = VersionCandidate(name="26.1.2.0")
+        with mock.patch.dict(
+            os.environ, {"GPLAYDL_API_KEY": "secret-key"}, clear=False
+        ):
+            with tempfile.TemporaryDirectory() as directory:
+                with self.assertLogs(level="INFO") as logs:
+                    aurora_play._download_with_fast_gplaydl(
+                        "com.viber.voip", candidate, Path(directory)
+                    )
+        self.assertTrue(
+            any(
+                "candidate 26.1.2.0 has no versionCode" in line
+                and "cannot be asked for this exact version" in line
+                for line in logs.output
+            ),
+            logs.output,
+        )
+        command = run.call_args.args[0]
+        self.assertNotIn("-v", command)
+
+    @mock.patch("src.aurora_play.local_gplaydl_dispenser.ensure_running")
+    @mock.patch("src.aurora_play.shutil.which", return_value="/usr/bin/gplaydl")
+    @mock.patch("src.aurora_play._run")
+    def test_linked_gplaydl_logs_why_candidate_without_code_is_current_only(
+        self, run: mock.Mock, _which: mock.Mock, _ensure: mock.Mock
+    ) -> None:
+        run.side_effect = self._fake_run
+        candidate = VersionCandidate(name="26.1.2.0")
+        with mock.patch.dict(
+            os.environ, {"GPLAYDL_API_KEY": "secret-key"}, clear=False
+        ):
+            with tempfile.TemporaryDirectory() as directory:
+                with self.assertLogs(level="INFO") as logs:
+                    aurora_play._download_with_linked_gplaydl(
+                        "com.viber.voip", candidate, Path(directory)
+                    )
+        self.assertTrue(
+            any(
+                "fresh local JP device profile" in line
+                and "candidate 26.1.2.0 has no versionCode" in line
+                for line in logs.output
+            ),
+            logs.output,
+        )
+        command = run.call_args.args[0]
+        self.assertNotIn("-v", command)
+
+    @mock.patch("src.aurora_play.shutil.which", return_value="/usr/bin/gplaydl")
+    @mock.patch("src.aurora_play._run")
+    def test_fast_gplaydl_without_candidate_logs_no_exact_version(
+        self, run: mock.Mock, _which: mock.Mock
+    ) -> None:
+        run.side_effect = self._fake_run
+        with mock.patch.dict(
+            os.environ, {"GPLAYDL_API_KEY": "secret-key"}, clear=False
+        ):
+            with tempfile.TemporaryDirectory() as directory:
+                with self.assertLogs(level="INFO") as logs:
+                    aurora_play._download_with_fast_gplaydl(
+                        "com.example.app", None, Path(directory)
+                    )
+        self.assertTrue(
+            any("no version candidate" in line for line in logs.output),
+            logs.output,
+        )
+        self.assertFalse(
+            any("exact-versionCode" in line for line in logs.output),
+            logs.output,
+        )
+
+    @mock.patch("src.aurora_play._validate_current_fallback")
+    @mock.patch("src.aurora_play._download_with_fast_gplaydl")
+    @mock.patch("src.play_version_resolver.resolve_candidate")
+    def test_download_candidate_warns_when_candidate_carries_no_code(
+        self,
+        resolve: mock.Mock,
+        fast: mock.Mock,
+        validate: mock.Mock,
+    ) -> None:
+        candidate = VersionCandidate(name="26.1.2.0")
+        resolve.return_value = candidate
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            downloaded = root / "current.apk"
+            downloaded.write_bytes(b"base")
+            fast.return_value = downloaded
+            validate.return_value = downloaded
+            with self.assertLogs(level="WARNING") as logs:
+                result = aurora_play.download_candidate(
+                    "com.viber.voip", candidate, root
+                )
+        self.assertIs(result, downloaded)
+        self.assertTrue(
+            any(
+                "No versionCode available for com.viber.voip candidate 26.1.2.0"
+                in line
+                and "candidate itself carries no versionCode" in line
+                and "cannot be asked for this exact version" in line
+                for line in logs.output
+            ),
+            logs.output,
+        )
+
+    @mock.patch("src.aurora_play._validate_current_fallback")
+    @mock.patch("src.aurora_play._download_with_fast_gplaydl")
+    @mock.patch("src.play_version_resolver.resolve_candidate")
+    def test_download_candidate_does_not_warn_when_code_resolved(
+        self,
+        resolve: mock.Mock,
+        fast: mock.Mock,
+        validate: mock.Mock,
+    ) -> None:
+        candidate = VersionCandidate(name="1.2.3", code="123")
+        resolve.return_value = candidate
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            downloaded = root / "exact.apk"
+            downloaded.write_bytes(b"base")
+            fast.return_value = downloaded
+            with mock.patch.object(
+                aurora_play.logging, "warning"
+            ) as warning:
+                result = aurora_play.download_candidate(
+                    "com.example.app", candidate, root
+                )
+        self.assertIs(result, downloaded)
+        validate.assert_not_called()
+        self.assertFalse(
+            any(
+                "No versionCode available" in str(call)
+                for call in warning.call_args_list
+            ),
+            warning.call_args_list,
+        )
+
+
+def _packaged_contents(result: Path) -> dict[str, bytes]:
+    """Name -> bytes for a packaged result (.apk copy or .apks zip)."""
+    if result.suffix == ".apks":
+        with zipfile.ZipFile(result) as archive:
+            return {
+                name: archive.read(name) for name in archive.namelist()
+            }
+    return {result.name: result.read_bytes()}
+
+
+def _large_body(marker: bytes, size: int) -> bytes:
+    return (marker * (size // len(marker) + 1))[:size]
+
+
+class AuroraRealisticPayloadTests(unittest.TestCase):
+    """C6: realistic gplaydl payloads and the collection edge cases
+    the 4-byte payloads never modelled."""
+
+    @mock.patch("src.aurora_play.shutil.which", return_value="/usr/bin/gplaydl")
+    @mock.patch("src.aurora_play._run")
+    def test_fast_gplaydl_packages_base_and_several_large_splits(
+        self, run: mock.Mock, _which: mock.Mock
+    ) -> None:
+        payloads = {
+            "com.example.app-123-base.apk": _large_body(b"BASE", 300_000),
+            "com.example.app-123-config.arm64_v8a.apk": _large_body(
+                b"ARM64", 200_000
+            ),
+            "com.example.app-123-config.en.apk": _large_body(
+                b"ENGLISH", 50_000
+            ),
+            "com.example.app-123-config.xxhdpi.apk": _large_body(
+                b"DENSITY", 80_000
+            ),
+        }
+
+        def fake_run(command, *, cwd=None, env=None):
+            output = Path(command[command.index("-o") + 1])
+            for name, body in payloads.items():
+                (output / name).write_bytes(body)
+            return mock.Mock(returncode=0, stdout="ok")
+
+        run.side_effect = fake_run
+        candidate = VersionCandidate(name="1.2.3", code="123")
+        with mock.patch.dict(
+            os.environ, {"GPLAYDL_API_KEY": "secret-key"}, clear=False
+        ):
+            with tempfile.TemporaryDirectory() as directory:
+                result = aurora_play._download_with_fast_gplaydl(
+                    "com.example.app", candidate, Path(directory)
+                )
+                contents = _packaged_contents(result)
+
+        self.assertEqual(contents, payloads)
+
+    def test_stale_apk_from_prior_attempt_must_not_be_packaged(self) -> None:
+        # HANDOFF (C6): _collect_linked_download rglobs every *.apk in
+        # the downloads tree, so an APK left over from a prior attempt
+        # in a reused downloads directory is swept into this
+        # download's package. Correct contract: only the files this
+        # attempt's tool produced may be packaged.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            downloads = root / "downloads"
+            downloads.mkdir()
+            output = root / "output"
+            output.mkdir()
+            stale = downloads / "stale-from-prior-attempt.apk"
+            stale.write_bytes(_large_body(b"STALE", 10_000))
+            fresh = downloads / "base.apk"
+            fresh_body = _large_body(b"FRESH", 20_000)
+            fresh.write_bytes(fresh_body)
+
+            result = aurora_play._collect_linked_download(
+                downloads,
+                "com.example.app",
+                output,
+                mock.Mock(returncode=0, stdout="ok"),
+            )
+            contents = _packaged_contents(result)
+
+        self.assertEqual(contents, {"com.example.app-google-play.apk": fresh_body})
+
+    def test_duplicate_split_basenames_across_dirs_are_both_packaged(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            downloads = root / "downloads"
+            (downloads / "bundle-a").mkdir(parents=True)
+            (downloads / "bundle-b").mkdir(parents=True)
+            output = root / "output"
+            output.mkdir()
+            base_body = _large_body(b"BASE", 10_000)
+            split_a = _large_body(b"SPLIT-A", 11_000)
+            split_b = _large_body(b"SPLIT-B", 12_000)
+            (downloads / "base.apk").write_bytes(base_body)
+            (downloads / "bundle-a" / "split_config.en.apk").write_bytes(
+                split_a
+            )
+            (downloads / "bundle-b" / "split_config.en.apk").write_bytes(
+                split_b
+            )
+
+            result = aurora_play._collect_linked_download(
+                downloads,
+                "com.example.app",
+                output,
+                mock.Mock(returncode=0, stdout="ok"),
+            )
+            contents = _packaged_contents(result)
+
+        # No payload is lost or overwritten despite the shared
+        # basename: the duplicate is packaged under a distinct name.
+        self.assertEqual(len(contents), 3)
+        self.assertEqual(
+            set(contents.values()), {base_body, split_a, split_b}
+        )
+        self.assertIn("split_config.en.apk", contents)
+
+    @mock.patch("src.aurora_play.shutil.which", return_value="/usr/bin/gplaydl")
+    @mock.patch("src.aurora_play._run")
+    def test_tool_exit_zero_after_truncated_write_must_be_detected(
+        self, run: mock.Mock, _which: mock.Mock
+    ) -> None:
+        # HANDOFF (C6): the tool exits 0 after writing only a prefix
+        # of the APK. Collection checks only size > 0, so the
+        # truncated (not even a readable zip) payload is packaged and
+        # returned as a successful download on the exact-versionCode
+        # fast path, which performs no identity validation.
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as archive:
+            archive.writestr(
+                "AndroidManifest.xml", _large_body(b"MANIFEST", 100_000)
+            )
+            archive.writestr("classes.dex", _large_body(b"DEX", 100_000))
+        intact = buffer.getvalue()
+        truncated = intact[: len(intact) // 3]
+
+        def fake_run(command, *, cwd=None, env=None):
+            output = Path(command[command.index("-o") + 1])
+            (output / "base.apk").write_bytes(truncated)
+            return mock.Mock(returncode=0, stdout="ok")
+
+        run.side_effect = fake_run
+        candidate = VersionCandidate(name="1.2.3", code="123")
+        with mock.patch.dict(
+            os.environ, {"GPLAYDL_API_KEY": "secret-key"}, clear=False
+        ):
+            with tempfile.TemporaryDirectory() as directory:
+                with self.assertRaises((IOError, RuntimeError, ValueError)):
+                    aurora_play._download_with_fast_gplaydl(
+                        "com.example.app", candidate, Path(directory)
+                    )
 
 
 if __name__ == "__main__":

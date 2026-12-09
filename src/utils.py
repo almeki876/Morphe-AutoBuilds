@@ -156,10 +156,12 @@ def cf_aware_get(url: str, retries: int | None = None, **kwargs):
                 blocked_hostname = (
                     urlparse(response.url).hostname or hostname
                 ).casefold()
-                if hostname:
-                    _BLOCKED_HOSTS.add(hostname)
-                if blocked_hostname:
-                    _BLOCKED_HOSTS.add(blocked_hostname)
+                # RC-A A4-02: a plain 403 is NOT proof of an interactive
+                # bot challenge (rate limits, geo, hotlink rules and plain
+                # missing pages also 403, and apkmirror.py's own finding is
+                # that blocking is path-dependent). Fail this request, but
+                # do not poison the host process-wide — only a verified
+                # challenge page (is_bot_challenge above) may do that.
                 response.close()
                 raise BotProtectionError(
                     f"HTTP 403 blocked automated requests to {blocked_hostname}"
@@ -399,9 +401,41 @@ def run_process(
     except FileNotFoundError:
         console_output.safe_print(f"Command not found: {command[0]}", flush=True)
         exit(1)
+    except subprocess.CalledProcessError:
+        # A failed child process is a diagnosis, not a generic crash: the
+        # caller needs the exit code and the command to classify the
+        # failure. Converting it to a bare exit(1) here destroyed both
+        # (every CLI failure surfaced upstream as "SystemExit: 1").
+        raise
     except Exception as e:
         console_output.safe_print(f"Error while running command: {e}", flush=True)
         exit(1)
+
+_PRERELEASE_RANKS = (
+    ("alpha", 0),
+    ("snapshot", 0),
+    ("dev", 0),
+    ("beta", 1),
+    ("preview", 2),
+    ("rc", 2),
+    ("pre", 2),
+)
+
+
+def _stability_component(version: str) -> list[int]:
+    """Rank prerelease suffixes below the same version without one.
+
+    RC-A A4-01: ``1.2.3-rc1`` used to compare EQUAL to ``1.2.3`` here, so
+    "latest" selection could silently pick a prerelease (or the stable
+    build, depending on page order). A separator-delimited prerelease
+    token ranks below the plain release.
+    """
+    lowered = version.casefold()
+    for token, rank in _PRERELEASE_RANKS:
+        if re.search(rf"[-+_.]{token}\d*(?![a-z])", lowered):
+            return [0, rank]
+    return [1, 9]
+
 
 def normalize_version(version: str) -> list[int]:
     parts = version.split('.')
@@ -413,16 +447,21 @@ def normalize_version(version: str) -> list[int]:
         else:
             normalized.append(0)
     
+    # RC-A A4-01: pad to a fixed width so 1.2 and 1.2.0 compare equal
+    # (as src/versioning.py treats them) instead of the shorter list
+    # comparing lower.
+    while len(normalized) < 6:
+        normalized.append(0)
+
     # Include build number in comparison for versions like "6.6 build 002"
     build_match = re.search(r'build\s+(\d+)', version, re.IGNORECASE)
-    if build_match:
-        normalized.append(int(build_match.group(1)))
-    
+    normalized.append(int(build_match.group(1)) if build_match else 0)
+
     # Also check for parentheses format like "32.30.0(1575420)"
     paren_match = re.search(r'\((\d+)\)$', version)
-    if paren_match:
-        normalized.append(int(paren_match.group(1)))
-    
+    normalized.append(int(paren_match.group(1)) if paren_match else 0)
+
+    normalized.extend(_stability_component(version))
     return normalized
 
 def get_highest_version(versions: list[str]) -> str | None:
@@ -744,7 +783,7 @@ def detect_gitlab_release(
     last_err = None
     for attempt in range(1, retries + 1):
         try:
-            with urllib.request.urlopen(req) as resp:
+            with urllib.request.urlopen(req, timeout=30) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 if not data:
                     raise ValueError(f"No releases found for GitLab repo {user}/{repo}")
@@ -758,7 +797,12 @@ def detect_gitlab_release(
                             selected = rel
                             break
                     if not selected:
-                        selected = data[0]
+                        # RC-C C-A13: a typo'd/renamed tag used to fall back
+                        # silently to the newest release, building against
+                        # a bundle/CLI nobody pinned. Fail loudly instead.
+                        raise ValueError(
+                            f"GitLab repo {user}/{repo} has no release for tag {tag!r}"
+                        )
 
                 assets = []
                 for link in selected.get("assets", {}).get("links", []):

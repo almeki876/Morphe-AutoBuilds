@@ -1,11 +1,11 @@
 {
-    "org": "smart-launcher-team",
-    "name": "smart-launcher",
-    "release_prefix": "smart-launcher-6-‧-home-screen",
-    "type": "APK", 
-    "arch": "universal",
-    "dpi": "nodpi",
-    "package" : "ginlemon.flowerfree",
-    "version" : "6.6-build-014",
-    "primary" : true
+  "org": "smart-launcher-team",
+  "name": "smart-launcher",
+  "release_prefix": "smart-launcher-6-‧-home-screen",
+  "type": "APK",
+  "arch": "universal",
+  "dpi": "nodpi",
+  "package": "ginlemon.flowerfree",
+  "version": "",
+  "primary": true
 }

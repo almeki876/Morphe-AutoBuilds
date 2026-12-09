@@ -1,11 +1,35 @@
 name: Build and Release APKs
 
 # NOTE: ここで cancel-in-progress: true を使ってはいけない。
-# check-upstream（1日2回 + 手動）が build.yml を dispatch するため、
+# check-upstream（2日に1回 + 手動）が build.yml を dispatch するため、
 # 実行中のビルドが次の dispatch で「理由なく」キャンセルされてしまう。
 # さらにキャンセルされたビルドの更新分は検知済みとして扱われ、取りこぼしの原因になる。
-# concurrency は設定せず、各 dispatch を独立して最後まで実行する
-# （"Unable to reserve cache" の警告が出ることがあるが実害は小さい）。
+#
+# 代わりに concurrency グループで実行を直列化する（cancel-in-progress: false）。
+# リリースタグは分粒度（generate_release_tag.py）で、下書きリリースが転送ハブの
+# ため、同分に開始した2実行が同一タグ・同一下書きを共有すると資産が相互に
+# 上書き・混在する（監査 R-01/RC-01）。直列化すれば実行中のビルドが
+# キャンセルされることはなく、各 dispatch は順番に最後まで実行される。
+# queue: max が無いと、キュー待ちは1件だけで、新しい dispatch が古い
+# キュー待ちを置き換え（キャンセル）してしまう（監査 AO-WF-02）。
+# queue: max を指定し、キュー待ちの dispatch が黙って捨てられないようにする。
+
+# Default to read-only; jobs that publish or file issues declare the
+# extra scopes they need (least privilege per job).
+permissions:
+  contents: read
+
+concurrency:
+  group: build-and-release
+  cancel-in-progress: false
+  queue: max
+
+# The run name carries the dispatch inputs so duplicate-dispatch
+# guards (operations.yml check-upstream) can tell whether a live run
+# already covers a newly requested build (AO-WF-05 / AO-X-09).
+run-name: >-
+  Build and Release APKs
+  [sources=${{ inputs.updated_sources }} apps=${{ inputs.updated_apps }} apks=${{ inputs.apk_updated_apps }} all=${{ inputs.build_all_sources }}]
 
 on:
   workflow_dispatch:
@@ -30,21 +54,37 @@ on:
         description: 'Comma-separated apps whose base APK was updated'
         required: false
         default: ''
+      verify_mode:
+        description: 'full = normal build and release; download-probe = only check whether the base APKs of updated_apps can be downloaded (no patching, VirusTotal scan, release, or state updates)'
+        type: choice
+        options:
+          - full
+          - download-probe
+        required: false
+        default: 'full'
+      final_vt_scan:
+        description: 'true = scan the final patched APKs with VirusTotal before release (fail-closed: a failed or incomplete scan blocks the release); false = skip the final scan (emergency use only)'
+        required: false
+        default: 'true'
 
 jobs:
   download-tools:
     name: Download Build Tools
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
       issues: write
     outputs:
       cache-key: ${{ steps.resolve-tags.outputs.cache-key }}
       resolved-tags: ${{ steps.download-tools.outputs.resolved_tags || steps.resolve-tags.outputs.resolved_tags }}
+      tool_versions: ${{ steps.resolve-tags.outputs.tool_versions }}
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup Python project
         uses: ./.github/actions/setup-python-project
@@ -54,6 +94,18 @@ jobs:
       - name: Validate Repository Configuration
         run: python3 scripts/validate_repository.py
 
+      # Python dependencies are installed BEFORE the resolve step (batch
+      # N): the resolve script's cached-tag fallback imports
+      # src.patch_bundle_cache, which needs curl_cffi/PyGithub from
+      # requirements.txt.  Before this fix the install ran after the
+      # resolve step and run #21 failed with ModuleNotFoundError:
+      # No module named 'curl_cffi'.  There is deliberately no
+      # cache-hit condition here: cache-restore runs after the resolve
+      # step, so its output is not available yet, and installing the
+      # (already-satisfied) requirements is cheap.
+      - name: Install Python dependencies for tool download
+        run: python3 -m pip install -r requirements.txt -q
+
       - name: Resolve Patch Tags and Compute Cache Key
         id: resolve-tags
         env:
@@ -62,16 +114,29 @@ jobs:
           CONFIG_HASH: ${{ hashFiles('my-patch-config.json', 'arch-config.json', 'sources/**') }}
         run: python3 scripts/resolve_build_tools.py
 
+      # Record the pinned tool versions (tools-manifest.json) that the
+      # cache key was computed from (RC-F): the versions are inside the
+      # key material, and this makes them visible in the run record
+      # instead of only implicit in an opaque key string.
+      - name: Record Resolved Tool Versions
+        if: always()
+        env:
+          TOOL_VERSIONS: ${{ steps.resolve-tags.outputs.tool_versions }}
+        run: |
+          {
+            echo "## Resolved Tool Versions"
+            echo
+            echo '```json'
+            echo "$TOOL_VERSIONS"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Restore Cached Tools
         id: cache-restore
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: tools/
           key: ${{ steps.resolve-tags.outputs.cache-key }}
-
-      - name: Install Python dependencies for tool download
-        if: steps.cache-restore.outputs.cache-hit != 'true'
-        run: python3 -m pip install -r requirements.txt -q
 
       - name: Download All Source Tools
         id: download-tools
@@ -82,7 +147,7 @@ jobs:
         run: python3 scripts/download_all_tools.py
 
       - name: Report Tool Download Failures
-        if: always()
+        if: always() && github.event.inputs.verify_mode != 'download-probe'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -93,11 +158,24 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SOURCE_TAGS_JSON: ${{ steps.download-tools.outputs.resolved_tags || steps.resolve-tags.outputs.resolved_tags }}
+          # Scope for the completeness gate (H): the gate only requires
+          # bundles for the sources this run's apps actually use, so one
+          # permanently-unavailable source cannot fail unrelated probes.
+          # build.yml is workflow_dispatch-only, so these inputs are
+          # always present; apk_updated_apps arrives as a JSON array
+          # string (default '[]', see the input declaration) and the
+          # gate's parser must accept that shape as well as comma
+          # lists (AO2-WF-01). No scope at all = all configured
+          # sources, i.e. the historical behaviour.
+          BUILD_ALL_SOURCES: ${{ github.event.inputs.build_all_sources }}
+          UPDATED_SOURCES: ${{ github.event.inputs.updated_sources }}
+          UPDATED_APPS: ${{ github.event.inputs.updated_apps }}
+          APK_UPDATED_APPS: ${{ github.event.inputs.apk_updated_apps }}
         run: python3 -m scripts.update_patch_bundle_cache
 
       - name: Save Cached Tools
         if: steps.cache-restore.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: tools/
           key: ${{ steps.resolve-tags.outputs.cache-key }}
@@ -105,13 +183,18 @@ jobs:
   prepare-matrix:
     name: Prepare Build Matrix
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     needs: [download-tools]
     outputs:
       matrix: ${{ steps.read-matrix.outputs.matrix }}
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup Python project
         uses: ./.github/actions/setup-python-project
@@ -132,12 +215,17 @@ jobs:
   prepare-release-tag:
     name: Generate Release Tag
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     outputs:
       release_tag: ${{ steps.tag.outputs.release_tag }}
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup Python project
         uses: ./.github/actions/setup-python-project
@@ -148,14 +236,68 @@ jobs:
         id: tag
         run: python3 scripts/generate_release_tag.py
 
+  # Asset transfer hub: build outputs move through a draft release for
+  # this run's tag instead of Actions artifacts (artifact storage quota
+  # is exhausted; release assets are not quota-limited).  The job itself
+  # always runs so dependents are never skipped; only the step is gated
+  # (download-probe runs must not create anything).
+  ensure-draft-release:
+    name: Create Draft Release for Asset Transfer
+    needs: [prepare-release-tag]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Python project
+        uses: ./.github/actions/setup-python-project
+        with:
+          install-dependencies: 'false'
+
+      - name: Ensure Draft Release
+        if: ${{ github.event.inputs.verify_mode != 'download-probe' }}
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m scripts.draft_release ensure
+
+      # Housekeeping: failed/cancelled runs leave their transfer draft
+      # behind (it can only be removed after publishing, which never
+      # happened).  Sweep other runs' stale drafts now; this run's own
+      # draft, published releases and the cache drafts are kept, and a
+      # cleanup failure must never fail the build.
+      - name: Clean Up Stale Run Drafts
+        if: ${{ github.event.inputs.verify_mode != 'download-probe' }}
+        continue-on-error: true
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m scripts.draft_release cleanup-stale
+
   build-apps:
     name: Build ${{ matrix.app_name }} with ${{ matrix.source_label }}
-    needs: [download-tools, prepare-matrix, prepare-release-tag]
+    needs: [download-tools, prepare-matrix, prepare-release-tag, ensure-draft-release]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
       contents: write
-    continue-on-error: true
+    # NO job-level continue-on-error here (RC-C G-A1): it masked the
+    # matrix result, so a failed build phase could neither block the
+    # release path nor ever satisfy handle-build-failure's
+    # `needs.build-apps.result == 'failure'` branch — the phase failed
+    # open and only the downstream scripts kept the release honest.
+    # fail-fast: false still runs every leg to completion, and the
+    # downstream jobs keep the partial-release flow by gating on
+    # `!= 'skipped'` rather than `== 'success'`: successful apps ship,
+    # failed apps stay visible as a failed job result (and a red run).
     strategy:
       fail-fast: false
       max-parallel: 12
@@ -164,22 +306,36 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Restore Cached Tools
-        uses: actions/cache/restore@v6
+        id: tools-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: tools/
           key: ${{ needs.download-tools.outputs.cache-key }}
-          fail-on-cache-miss: true
 
       - name: Install Python
         uses: ./.github/actions/setup-python-project
         with:
           install-dependencies: 'true'
 
+      # fail-on-cache-miss used to turn a single evicted tools cache
+      # into a failure of every matrix job.  Rebuild the tools in-job
+      # instead (same script the download-tools job runs).
+      - name: Download Tools on Cache Miss
+        if: steps.tools-cache.outputs.cache-hit != 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_TAGS_JSON: ${{ needs.download-tools.outputs.resolved-tags }}
+        run: |
+          echo "::warning::Tools cache miss; downloading build tools in this job."
+          python3 scripts/download_all_tools.py
+
       - name: Setup Java
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: 'temurin'
           java-version: '21'
@@ -199,8 +355,7 @@ jobs:
           GPLAY_EMAIL: ${{ secrets.GPLAY_EMAIL }}
           GPLAY_AAS_TOKEN: ${{ secrets.GPLAY_AAS_TOKEN }}
           GPLAYDL_PREFERRED_PROFILE: ${{ vars.GPLAYDL_PREFERRED_PROFILE }}
-          GPLAY_AUTH_TOKEN: ${{ secrets.GPLAY_AUTH_TOKEN }}
-          AURORA_DISPENSER_URL: ${{ vars.AURORA_DISPENSER_URL }}
+          GPLAYDL_DISPENSER_URL: ${{ vars.AURORA_DISPENSER_URL }}
           HTTP_RETRIES: '4'
           HTTP_RETRY_BASE_SECONDS: '5'
           HTTP_RETRY_MAX_SECONDS: '60'
@@ -215,7 +370,7 @@ jobs:
         id: tailscale-fallback
         if: ${{ steps.download-apk-primary.outcome == 'failure' }}
         continue-on-error: true
-        uses: tailscale/github-action@v4
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4
         with:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
@@ -250,8 +405,7 @@ jobs:
           GPLAY_EMAIL: ${{ secrets.GPLAY_EMAIL }}
           GPLAY_AAS_TOKEN: ${{ secrets.GPLAY_AAS_TOKEN }}
           GPLAYDL_PREFERRED_PROFILE: ${{ vars.GPLAYDL_PREFERRED_PROFILE }}
-          GPLAY_AUTH_TOKEN: ${{ secrets.GPLAY_AUTH_TOKEN }}
-          AURORA_DISPENSER_URL: ${{ vars.AURORA_DISPENSER_URL }}
+          GPLAYDL_DISPENSER_URL: ${{ vars.AURORA_DISPENSER_URL }}
           HTTP_RETRIES: '4'
           HTTP_RETRY_BASE_SECONDS: '5'
           HTTP_RETRY_MAX_SECONDS: '60'
@@ -280,8 +434,8 @@ jobs:
           GPLAY_EMAIL: ${{ secrets.GPLAY_EMAIL }}
           GPLAY_AAS_TOKEN: ${{ secrets.GPLAY_AAS_TOKEN }}
           GPLAYDL_PREFERRED_PROFILE: ${{ vars.GPLAYDL_PREFERRED_PROFILE }}
-          GPLAY_AUTH_TOKEN: ${{ secrets.GPLAY_AUTH_TOKEN }}
-          AURORA_DISPENSER_URL: ${{ vars.AURORA_DISPENSER_URL }}
+          GPLAYDL_DISPENSER_URL: ${{ vars.AURORA_DISPENSER_URL }}
+          TS_EXIT_NODE: ${{ vars.TS_EXIT_NODE }}
           HTTP_RETRIES: '3'
           HTTP_RETRY_BASE_SECONDS: '2'
           HTTP_RETRY_MAX_SECONDS: '20'
@@ -312,35 +466,47 @@ jobs:
         run: python3 scripts/record_download_status.py
 
       - name: Upload Download Result
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: download-status-${{ matrix.app_name }}-${{ matrix.source }}
-          path: download-status/*.txt
-          retention-days: 7
+        if: always() && github.event.inputs.verify_mode != 'download-probe'
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APP_NAME: ${{ matrix.app_name }}
+          SOURCE: ${{ matrix.source }}
+        run: python3 -m scripts.draft_release upload --kind download-status --app "$APP_NAME" --source "$SOURCE" download-status/*.txt
 
+      # download-probe mode stops after the download result is
+      # recorded: no shared-input upload, VirusTotal scan, patch
+      # build, or build artifacts (verify_mode conditions below
+      # and on the downstream jobs).
       - name: Upload Shared Base APK Input
-        if: success()
-        uses: actions/upload-artifact@v7
-        with:
-          name: base-input-${{ matrix.app_name }}-${{ matrix.source }}
-          path: |
-            base-apk-input/*
-            build-metadata/apk-sources.json
-          retention-days: 1
+        if: success() && github.event.inputs.verify_mode != 'download-probe'
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APP_NAME: ${{ matrix.app_name }}
+          SOURCE: ${{ matrix.source }}
+        run: |
+          python3 -m scripts.draft_release upload --kind base-input --app "$APP_NAME" --source "$SOURCE" base-apk-input/*
+          python3 -m scripts.draft_release upload --kind apk-sources --app "$APP_NAME" --source "$SOURCE" build-metadata/apk-sources.json
 
       - name: Restore VirusTotal Hash Cache
-        if: success()
+        if: success() && github.event.inputs.verify_mode != 'download-probe'
         id: vt-cache-restore
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .cache/virustotal
-          key: virustotal-hash-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.app_name }}
+          # The key must be unique per matrix leg (A2-F01): the matrix
+          # is (app x source) and Actions caches are immutable, so two
+          # sources of one app saving under one app-only key raced and
+          # silently lost each other's hash-cache updates.
+          key: virustotal-hash-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.app_name }}-${{ matrix.source }}
           restore-keys: |
-            virustotal-hash-v1-${{ runner.os }}-
+            virustotal-hash-v1-${{ runner.os }}-${{ matrix.app_name }}-${{ matrix.source }}-
 
       - name: Start Concurrent VirusTotal Base APK Scan
-        if: success()
+        if: success() && github.event.inputs.verify_mode != 'download-probe'
         env:
           VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
           VT_WORKERS: '4'
@@ -368,12 +534,12 @@ jobs:
           fi
 
       - name: Resolve Pre-downloaded APK
-        if: success()
+        if: success() && github.event.inputs.verify_mode != 'download-probe'
         run: python3 scripts/resolve_pre_downloaded_apk.py
 
       - name: Build APK
         id: build-apk
-        if: success()
+        if: success() && github.event.inputs.verify_mode != 'download-probe'
         env:
           APP_NAME: ${{ matrix.app_name }}
           SOURCE: ${{ matrix.source }}
@@ -390,41 +556,69 @@ jobs:
         run: python3 scripts/run_logged.py --output build.log -- python3 -m src
 
       - name: Wait for Concurrent VirusTotal Scan
-        if: always() && steps.download-apk.outcome == 'success'
+        if: always() && steps.download-apk.outcome == 'success' && github.event.inputs.verify_mode != 'download-probe'
+        env:
+          # Cap the in-job wait.  This step used to block until the
+          # background scan finished (analysis timeout 2700s), billing
+          # the whole tail in every matrix job.  The authoritative
+          # VirusTotal gate runs later in create-release over the
+          # consolidated report, and an app whose scan result is
+          # missing there is withheld (fail-closed).
+          VT_IN_JOB_WAIT_SECONDS: '120'
         run: |
           if [ -n "$VT_PID" ]; then
-            echo "Waiting for VirusTotal scan (PID $VT_PID) to finish..."
-            while kill -0 "$VT_PID" 2>/dev/null; do
+            echo "Waiting up to ${VT_IN_JOB_WAIT_SECONDS}s for VirusTotal scan (PID $VT_PID)..."
+            waited=0
+            while kill -0 "$VT_PID" 2>/dev/null && [ "$waited" -lt "$VT_IN_JOB_WAIT_SECONDS" ]; do
               sleep 2
+              waited=$((waited + 2))
             done
-            if [ -f vt-scan.log ]; then
-              cat vt-scan.log
-            fi
-            if [ -f vt-scan.exitcode ]; then
-              vt_exit=$(cat vt-scan.exitcode)
-              if [ "$vt_exit" -ne 0 ]; then
-                echo "::warning::VirusTotal scan finished with exit code $vt_exit"
+            if kill -0 "$VT_PID" 2>/dev/null; then
+              echo "::warning::VirusTotal scan still running after ${VT_IN_JOB_WAIT_SECONDS}s; continuing without waiting for it. The create-release VirusTotal gate remains authoritative."
+            else
+              if [ -f vt-scan.log ]; then
+                cat vt-scan.log
+              fi
+              if [ -f vt-scan.exitcode ]; then
+                vt_exit=$(cat vt-scan.exitcode)
+                if [ "$vt_exit" -ne 0 ]; then
+                  echo "::warning::VirusTotal scan finished with exit code $vt_exit"
+                fi
               fi
             fi
           fi
 
+      # Synchronize with the background scanner before anything reads
+      # its outputs (AO-WF-03): file existence is not completion. If
+      # the scanner is still running past the capped wait, the finalize
+      # script terminates its process tree and reports
+      # vt_completed=false, which skips the cache save and the report
+      # upload below for this matrix job (the app is then withheld by
+      # the create-release VT gate, fail-closed).
+      - name: Finalize VirusTotal Scan
+        id: vt-finalize
+        if: always() && steps.download-apk.outcome == 'success' && github.event.inputs.verify_mode != 'download-probe'
+        run: bash .github/scripts/finalize-vt-scan.sh
+
       - name: Save VirusTotal Hash Cache
-        if: always() && hashFiles('.cache/virustotal/hash-results.json') != ''
-        uses: actions/cache/save@v6
+        if: always() && steps.vt-finalize.outputs.vt_completed == 'true' && hashFiles('.cache/virustotal/hash-results.json') != '' && github.event.inputs.verify_mode != 'download-probe'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .cache/virustotal
-          key: virustotal-hash-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.app_name }}
+          key: virustotal-hash-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.app_name }}-${{ matrix.source }}
 
       - name: Upload VirusTotal Report Chunk
-        if: always() && hashFiles('vt-results/virustotal_base_results.json') != ''
-        uses: actions/upload-artifact@v7
-        with:
-          name: vt-report-${{ matrix.app_name }}-${{ matrix.source }}
-          path: vt-results/*
-          retention-days: 7
+        if: always() && steps.vt-finalize.outputs.vt_completed == 'true' && hashFiles('vt-results/virustotal_base_results.json') != '' && github.event.inputs.verify_mode != 'download-probe'
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APP_NAME: ${{ matrix.app_name }}
+          SOURCE: ${{ matrix.source }}
+        run: python3 -m scripts.draft_release upload --kind vt-report --app "$APP_NAME" --source "$SOURCE" vt-results/*
 
       - name: Record Build Result
-        if: always() && steps.download-apk.outcome == 'success'
+        if: always() && steps.download-apk.outcome == 'success' && github.event.inputs.verify_mode != 'download-probe'
         env:
           APP_NAME: ${{ matrix.app_name }}
           SOURCE: ${{ matrix.source }}
@@ -434,47 +628,61 @@ jobs:
         run: python3 scripts/record_build_status.py
 
       - name: Upload Build Result
-        if: always() && steps.download-apk.outcome == 'success'
-        uses: actions/upload-artifact@v7
-        with:
-          name: build-status-${{ matrix.app_name }}-${{ matrix.source }}
-          path: build-status/*
-          retention-days: 7
+        if: always() && steps.download-apk.outcome == 'success' && github.event.inputs.verify_mode != 'download-probe'
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APP_NAME: ${{ matrix.app_name }}
+          SOURCE: ${{ matrix.source }}
+        run: python3 -m scripts.draft_release upload --kind build-status --app "$APP_NAME" --source "$SOURCE" build-status/*
 
-      - name: Upload APK Artifact
-        if: steps.build-apk.outcome == 'success'
-        uses: actions/upload-artifact@v7
-        with:
-          name: apk-${{ matrix.app_name }}-${{ matrix.source }}
-          path: |
-            *.apk
-            build-metadata/apk-sources.json
+      - name: Upload APK to Draft Release
+        if: steps.build-apk.outcome == 'success' && github.event.inputs.verify_mode != 'download-probe'
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m scripts.draft_release upload *.apk
 
   report-build-failures:
     name: Report Per-App Build Failures
-    needs: [prepare-matrix, build-apps]
-    if: ${{ always() && needs.prepare-matrix.result == 'success' }}
+    # scan-final-apks (AO2-WF-02): per-app issue filing waits for the
+    # final scan so a scan-only failure can be reported by this job
+    # too. The scan takes up to 60 min; per-app issues are not
+    # time-critical.
+    needs: [prepare-matrix, prepare-release-tag, build-apps, scan-final-apks]
+    # Serialize reporters: overlapping manual runs would otherwise race
+    # the in-script duplicate check and create duplicate issues.
+    concurrency:
+      group: report-build-failures
+      cancel-in-progress: false
+      queue: max
+    if: ${{ always() && needs.prepare-matrix.result == 'success' && github.event.inputs.verify_mode != 'download-probe' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       issues: write
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup Python
         uses: ./.github/actions/setup-python-project
         with:
           install-dependencies: 'true'
 
-      - name: Download Build Failure Results
+      - name: Collect Build Failure Results
         continue-on-error: true
-        uses: actions/download-artifact@v8
-        with:
-          path: failure-results
-          pattern: '*-status-*'
-          merge-multiple: true
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m scripts.draft_release collect --root . --only build-results,download-results
 
       - name: Create or Update App Issues
         env:
@@ -482,73 +690,103 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: python3 scripts/report_build_failure.py --directory failure-results
 
+      # AO2-WF-02: a scan-only failure (builds green, final VT scan
+      # red) used to file no issue at all — the per-app reporter
+      # exits 0 and handle-build-failure's first branch stays silent.
+      # The script mode files/updates the same generic issue title
+      # handle-build-failure uses, so the two paths dedup on the
+      # exact title and never create a second issue.
+      - name: Report Scan-Only Failure
+        if: ${{ always() && needs.scan-final-apks.result == 'failure' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          FINAL_VT_RESULT: ${{ needs.scan-final-apks.result }}
+        run: python3 scripts/report_build_failure.py --scan-result "${{ needs.scan-final-apks.result }}"
+
   report-partial-patch-failures:
     name: Report Partial Patch Failures
-    needs: [build-apps, create-release]
-    if: ${{ needs.create-release.result == 'success' }}
+    needs: [prepare-release-tag, build-apps, create-release]
+    # Same serialization group as the other issue writers (see
+    # report-build-failures): overlapping runs must not race the
+    # in-script duplicate checks.
+    concurrency:
+      group: report-build-failures
+      cancel-in-progress: false
+      queue: max
+    # !cancelled() is load-bearing: without a status function in the
+    # expression GitHub implicitly ANDs success(), which — now that
+    # build-apps no longer masks failures (RC-C G-A1) — would skip
+    # this reporter exactly when some legs failed.
+    if: ${{ !cancelled() && needs.create-release.result == 'success' && github.event.inputs.verify_mode != 'download-probe' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       issues: write
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup Python project
         uses: ./.github/actions/setup-python-project
         with:
           install-dependencies: 'true'
 
-      - name: Download Build Results
-        uses: actions/download-artifact@v8
-        with:
-          path: partial-results
-          pattern: build-status-*
-          merge-multiple: true
+      - name: Collect Build Results
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m scripts.draft_release collect --root . --only build-results
 
       - name: Create Partial Patch Failure Issues
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-        run: python3 scripts/report_build_failure.py --directory partial-results --partial-only
+        run: python3 scripts/report_build_failure.py --directory build-results --partial-only
 
   update-base-apk-cache:
     name: Update Base APK Cache
-    needs: [build-apps]
-    if: ${{ !cancelled() && needs.build-apps.result != 'skipped' }}
+    needs: [prepare-release-tag, build-apps]
+    # All runs share the single base-apk-cache-v2 draft; serialize the
+    # create/upload/prune cycle so concurrent runs cannot race it.
+    concurrency:
+      group: base-apk-cache
+      cancel-in-progress: false
+      queue: max
+    if: ${{ !cancelled() && needs.build-apps.result != 'skipped' && github.event.inputs.verify_mode != 'download-probe' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Setup Python project
         uses: ./.github/actions/setup-python-project
         with:
           install-dependencies: 'true'
 
-      - name: Download Shared Base APK Inputs
-        id: shared-inputs
+      - name: Collect Shared Base APK Inputs and Build Results
+        id: collect-transfer
         continue-on-error: true
-        uses: actions/download-artifact@v8
-        with:
-          path: base-input-artifacts
-          pattern: base-input-*
-
-      - name: Download Build Results for Cache Promotion
-        id: build-results
-        continue-on-error: true
-        uses: actions/download-artifact@v8
-        with:
-          path: build-results
-          pattern: build-status-*
-          merge-multiple: true
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m scripts.draft_release collect --root . --only base-inputs,build-results
 
       - name: Stage Verified Cache Candidates from Shared Inputs
-        if: steps.shared-inputs.outcome == 'success' && steps.build-results.outcome == 'success'
+        if: steps.collect-transfer.outcome == 'success'
         env:
           BASE_APK_CACHE_DIR: base-apk-cache-in
         run: python3 -m scripts.stage_shared_base_apk_cache
@@ -561,54 +799,211 @@ jobs:
           BASE_APK_CACHE_KEEP: '10'
         run: python3 -m scripts.update_base_apk_cache
 
-  create-release:
-    name: Create Integrated Release
-    needs: [download-tools, prepare-matrix, prepare-release-tag, build-apps]
-    runs-on: ubuntu-latest
-    timeout-minutes: 300
+      # The collect/stage steps above deliberately swallow failures
+      # (continue-on-error / hashFiles gates), which used to let this
+      # job finish green while the durable cache silently rotted.
+      - name: Warn When Cache Update Was Skipped
+        if: always() && steps.collect-transfer.outcome != 'success'
+        run: >-
+          echo "::warning::Base APK cache update skipped: collecting the
+          shared base APK inputs failed, so the durable cache was not
+          updated in this run."
+
+      - name: Summarize Cache Update
+        if: always()
+        env:
+          COLLECT_OUTCOME: ${{ steps.collect-transfer.outcome }}
+        run: |
+          {
+            echo "## Base APK Cache Update"
+            echo
+            echo "- Collect shared inputs: ${COLLECT_OUTCOME}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Final-APK VirusTotal scan (RC-F / M-08): the per-leg scan inside
+  # build-apps covers the BASE apk (the ingredient); the APK users
+  # actually install — patched and re-signed — was never scanned.
+  # This aggregating job restores the run's final APKs from the draft
+  # and scans them in one process (one VT rate-limit budget, one
+  # shared hash cache).  It is fail-closed: no API key, a scanner
+  # failure, or missing result files fail the job, and create-release
+  # below refuses to run unless this job succeeded (or the scan was
+  # explicitly disabled via the final_vt_scan input).  An unsafe
+  # verdict does NOT fail this job (see --no-fail-on-unsafe below):
+  # the per-pair gate that withholds a malicious final APK lives in
+  # create_release.py / virustotal_gate.py (scripts side); this job
+  # publishes virustotal_final_results.json/.md onto the draft as
+  # plain assets so they ship with the release.
+  scan-final-apks:
+    name: VirusTotal Scan of Final Patched APKs
+    needs: [prepare-release-tag, build-apps]
     if: >-
       ${{
         !cancelled() &&
-        needs.download-tools.result == 'success' &&
-        needs.prepare-matrix.result == 'success' &&
+        github.event.inputs.verify_mode != 'download-probe' &&
+        github.event.inputs.final_vt_scan != 'false' &&
         needs.build-apps.result != 'skipped'
       }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       contents: write
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Python project
+        uses: ./.github/actions/setup-python-project
+        with:
+          install-dependencies: 'true'
+
+      - name: Require VirusTotal API Key
+        env:
+          VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+        run: |
+          if [ -z "$VIRUSTOTAL_API_KEY" ]; then
+            echo "::error::VIRUSTOTAL_API_KEY is not configured; the final-APK scan is fail-closed and blocks the release. Configure the secret or dispatch with final_vt_scan=false."
+            exit 1
+          fi
+
+      - name: Collect Final APKs from Draft Release
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m scripts.draft_release collect --root . --only apks,build-results
+
+      - name: Require At Least One Final APK
+        run: |
+          count=$(find all-apks -name '*.apk' -type f | wc -l)
+          echo "Final APKs collected: $count"
+          if [ "$count" -eq 0 ]; then
+            echo "::error::No final APKs were collected from the draft release; refusing to scan an empty set."
+            exit 1
+          fi
+
+      - name: Restore Final VirusTotal Hash Cache
+        id: vt-final-cache-restore
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .cache/virustotal-final
+          key: virustotal-final-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            virustotal-final-v1-${{ runner.os }}-
+
+      # --no-fail-on-unsafe (AO2-X-02): an unsafe final APK must NOT
+      # fail this job — the per-pair gate in create-release withholds
+      # it instead. Without the flag the job exits 1 on any unsafe
+      # verdict and the gate is unreachable. Scanner failures (exit 2)
+      # and a missing key still fail the job, as does the
+      # Require Final Scan Results step below.
+      - name: Scan Final APKs with VirusTotal
+        env:
+          VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+          VT_WORKERS: '4'
+          VT_REQUEST_INTERVAL_SECONDS: '8'
+          VT_POLL_INTERVAL_SECONDS: '30'
+          VT_ANALYSIS_TIMEOUT_SECONDS: '2700'
+          VT_MAX_RETRIES: '6'
+          VT_MAX_ANALYSIS_AGE_DAYS: '90'
+        run: |
+          python3 -m scripts.scan_virustotal \
+            --directory all-apks \
+            --cache ./.cache/virustotal-final/hash-results.json \
+            --title "VirusTotal final APK scan results (after patching)" \
+            --markdown virustotal_final_results.md \
+            --json virustotal_final_results.json \
+            --no-fail-on-unsafe
+
+      - name: Save Final VirusTotal Hash Cache
+        if: always() && hashFiles('.cache/virustotal-final/hash-results.json') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .cache/virustotal-final
+          key: virustotal-final-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Require Final Scan Results
+        run: |
+          test -f virustotal_final_results.json || { echo "::error::Final VirusTotal scan produced no JSON report."; exit 1; }
+          test -f virustotal_final_results.md || { echo "::error::Final VirusTotal scan produced no Markdown report."; exit 1; }
+
+      - name: Upload Final VirusTotal Results to Draft Release
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m scripts.draft_release upload virustotal_final_results.json virustotal_final_results.md
+
+  create-release:
+    name: Create Integrated Release
+    needs: [download-tools, prepare-matrix, prepare-release-tag, build-apps, scan-final-apks]
+    # Serialize release creation: tags are minute-granular, and parallel
+    # create-release jobs could race on the same tag.
+    concurrency:
+      group: create-release
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-latest
+    # 300 minutes, restored per AO-WF-07: the earlier reduction to 60
+    # had no full-run duration evidence (a full matrix finalization
+    # moves tens of GB through the draft). Reduce only after the
+    # per-phase durations recorded below show the full-run p95 under
+    # 48 minutes, in a separate change justified by that telemetry.
+    timeout-minutes: 300
+    # The scan-final-apks clause is fail-closed (RC-F): unless the
+    # final scan was explicitly disabled, the release proceeds only
+    # when the scan job succeeded — a failed, cancelled or skipped
+    # scan (e.g. VT outage) stops the release instead of shipping
+    # unscanned patched APKs.
+    if: >-
+      ${{
+        !cancelled() &&
+        github.event.inputs.verify_mode != 'download-probe' &&
+        needs.download-tools.result == 'success' &&
+        needs.prepare-matrix.result == 'success' &&
+        needs.build-apps.result != 'skipped' &&
+        (github.event.inputs.final_vt_scan == 'false' || needs.scan-final-apks.result == 'success')
+      }}
+    permissions:
+      contents: write
+    outputs:
+      skip_release: ${{ steps.check-apks.outputs.skip_release }}
+
+    steps:
+      # Phase timing markers (AO-WF-07): the summary step at the end
+      # of this job reports how long collect, VT consolidation, and
+      # create/publish took, building the evidence base for any future
+      # timeout reduction.
+      - name: Mark Finalization Start
+        if: always()
+        run: echo "FINALIZE_T0=$(date +%s)" >> "$GITHUB_ENV"
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Python
         uses: ./.github/actions/setup-python-project
         with:
           install-dependencies: 'false'
 
-      - name: Download All APK Artifacts
-        uses: actions/download-artifact@v8
-        with:
-          path: ./all-apks
-          pattern: apk-*
-
-      - name: Download Build Results
-        if: always()
-        continue-on-error: true
-        uses: actions/download-artifact@v8
-        with:
-          path: ./build-results
-          pattern: build-status-*
-          merge-multiple: true
+      - name: Collect APKs, Build Results and VirusTotal Chunks from Draft Release
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # base-inputs are collected here too (not used by finalization
+        # itself) so the persist-inputs snapshot below can carry their
+        # manifests to the persist job.
+        run: python3 -m scripts.draft_release collect --root . --only apks,build-results,vt-chunks,base-inputs
 
       - name: Collect All APKs
         run: python3 scripts/prepare_release_assets.py
 
-      - name: Download VirusTotal Report Chunks
-        continue-on-error: true
-        uses: actions/download-artifact@v8
-        with:
-          path: ./vt-chunks
-          pattern: 'vt-report-*'
+      - name: Mark Collect Phase Done
+        if: always()
+        run: echo "FINALIZE_T1=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: Consolidate VirusTotal Reports
         run: |
@@ -616,6 +1011,22 @@ jobs:
             --directory ./vt-chunks \
             --output-json virustotal_base_results.json \
             --output-markdown virustotal_base_results.md
+
+      # operations.yml rebuild-release-details downloads this report from
+      # the published release by name; without it that task can never
+      # succeed.  It is a plain release asset (not a ci-transfer-* asset),
+      # so finalization keeps it on the published release.
+      - name: Upload Consolidated VirusTotal Report
+        if: ${{ hashFiles('virustotal_base_results.json') != '' }}
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m scripts.draft_release upload virustotal_base_results.json virustotal_base_results.md
+
+      - name: Mark VT Consolidation Phase Done
+        if: always()
+        run: echo "FINALIZE_T2=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: Check if Any APKs Were Built
         id: check-apks
@@ -648,7 +1059,57 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ steps.tag.outputs.release_tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          EXPECTED_MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}
         run: python3 -m scripts.create_release
+
+      # Finalization deleted every ci-transfer-* asset from the draft,
+      # so the persist job (which runs after this job) can no longer
+      # collect build results from it — run #11's persist job found
+      # nothing and its gate refused to advance state.  The small
+      # inputs persist needs (build results + base-input manifests +
+      # the VirusTotal exclusions file) therefore travel via the
+      # Actions cache instead.  create_release.py now assembles that
+      # snapshot itself BEFORE the destructive transfer cleanup and
+      # publish (snapshot_persist_inputs, E-ARCH-5/6), so this step
+      # must prefer the pre-assembled directory — wiping and
+      # re-assembling it here, after publish, would defeat the
+      # snapshot and lose it entirely whenever a later create-release
+      # step failed.  The manual assembly below is only a fallback
+      # for when create_release never got to assemble one.  The
+      # exclusions copy activates AO-X-02: save_successful_state.py
+      # must not advance state for pairs the VT gate withheld from
+      # this release.  Both steps run under !cancelled() so the cache
+      # is saved even when the Create Release step failed after
+      # assembling the snapshot.
+      - name: Snapshot Persist Inputs
+        if: ${{ !cancelled() && steps.check-apks.outputs.skip_release == 'false' }}
+        run: |
+          if [ -d persist-inputs ]; then
+            echo "Using the persist-inputs snapshot pre-assembled by create_release."
+            exit 0
+          fi
+          echo "::warning::No pre-assembled persist-inputs snapshot found; assembling a fallback from the workspace."
+          mkdir -p persist-inputs/base-apk-inputs
+          if [ -d build-results ]; then
+            cp -a build-results persist-inputs/build-results
+          fi
+          if [ -d base-apk-inputs ]; then
+            find base-apk-inputs -name manifest.json -exec cp --parents {} persist-inputs/ \;
+          fi
+          if [ -f virustotal_exclusions.json ]; then
+            cp virustotal_exclusions.json persist-inputs/virustotal_exclusions.json
+          fi
+
+      - name: Save Persist Inputs to Cache
+        if: ${{ !cancelled() && steps.check-apks.outputs.skip_release == 'false' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: persist-inputs
+          # No run_attempt in the key (AO-X-08): "Re-run failed jobs"
+          # increments the attempt while this job is not re-run, so an
+          # attempt-scoped key would guarantee a restore miss in the
+          # persist and close jobs.
+          key: persist-inputs-${{ github.run_id }}
 
       - name: Display Release Summary
         if: steps.check-apks.outputs.skip_release == 'false'
@@ -657,64 +1118,105 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: python3 scripts/display_release_summary.py
 
+      # Per-phase durations (AO-WF-07 telemetry): collect, VT
+      # consolidation, notes/create/publish, and total.
+      - name: Report Finalization Phase Durations
+        if: always()
+        run: |
+          now=$(date +%s)
+          t0="${FINALIZE_T0:-$now}"
+          t1="${FINALIZE_T1:-$t0}"
+          t2="${FINALIZE_T2:-$t1}"
+          {
+            echo "## Finalization Phase Durations"
+            echo
+            echo "- Collect (draft -> local assets): $((t1 - t0))s"
+            echo "- VirusTotal consolidation and upload: $((t2 - t1))s"
+            echo "- Check, notes, create and publish: $((now - t2))s"
+            echo "- Total: $((now - t0))s"
+          } >> "$GITHUB_STEP_SUMMARY"
+
   persist-successful-state:
     name: Persist Successful Upstream State
-    needs: [download-tools, build-apps, create-release]
+    needs: [download-tools, prepare-release-tag, build-apps, create-release]
+    # Serialize every job that pushes to main across ALL workflows
+    # (E-ISS-14): this job's bare `git push` raced operations.yml's
+    # catalog/details pushes, and the non-fast-forward loser lost its
+    # last-tags.json advance and spawned a spurious failure issue.
+    # The shared group makes the pushes strictly sequential; the job
+    # checks out main only after acquiring the group, so its state
+    # file is fresh.  Note this job-level group replaces the
+    # workflow-level build-and-release group for this job only.
+    concurrency:
+      group: main-branch-push
+      cancel-in-progress: false
+      queue: max
     # Per-source/per-app partial persistence: failed builds stay pending (see
     # scripts/save_successful_state.py) while healthy sources still advance.
     if: >-
       ${{
         !cancelled() &&
+        github.event.inputs.verify_mode != 'download-probe' &&
         needs.build-apps.result != 'skipped' &&
-        needs.create-release.result == 'success'
+        needs.create-release.result == 'success' &&
+        needs.create-release.outputs.skip_release == 'false'
       }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
-      issues: write
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Python
         uses: ./.github/actions/setup-python-project
         with:
           install-dependencies: 'true'
 
-      - name: Download Per-App Build Results
-        uses: actions/download-artifact@v8
+      # The transfer draft no longer holds build results at this
+      # point: create-release deleted every ci-transfer-* asset before
+      # publishing (run #11's persist job collected nothing and its
+      # gate refused).  The create-release job snapshots the inputs
+      # into the Actions cache instead; restore them here.  A cache
+      # miss leaves the directories absent and the gate below still
+      # refuses (fail-closed, unchanged).
+      - name: Restore Persist Inputs from Cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
-          path: ./build-results
-          pattern: build-status-*
-          merge-multiple: true
+          path: persist-inputs
+          key: persist-inputs-${{ github.run_id }}
 
-      - name: Download Base APK Input Manifests
-        uses: actions/download-artifact@v8
-        with:
-          path: ./base-apk-inputs
-          pattern: base-input-*
+      - name: Unpack Persist Inputs
+        run: |
+          if [ -d persist-inputs/build-results ]; then
+            cp -a persist-inputs/build-results ./build-results
+          fi
+          if [ -d persist-inputs/base-apk-inputs ]; then
+            mkdir -p base-apk-inputs
+            cp -a persist-inputs/base-apk-inputs/. base-apk-inputs/
+          fi
+          # AO-X-02: the VT-withheld set must be visible to
+          # save_successful_state.py so withheld pairs do not advance.
+          if [ -f persist-inputs/virustotal_exclusions.json ]; then
+            cp persist-inputs/virustotal_exclusions.json ./virustotal_exclusions.json
+          fi
 
       - name: Require Build Results (partial persistence allowed)
-        run: |
-          if [ ! -d ./build-results ] || ! find ./build-results -name '*.txt' -print -quit | grep -q .; then
-            echo "::error::Per-app build results are missing; refusing to advance successful state."
-            exit 1
-          fi
-          if grep -R -E '^status=(failure|cancelled|skipped)$' ./build-results; then
-            echo "::warning::At least one matrix build failed; only the healthy sources/apps will advance."
-          fi
-
-      - name: Close resolved auto-generated build issues
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: python3 scripts/close_resolved_build_issues.py --directory ./build-results
+        run: bash .github/scripts/require-build-results.sh
 
       - name: Save Resolved Patch and APK Versions
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SOURCE_TAGS_JSON: ${{ needs.download-tools.outputs.resolved-tags }}
+          # E-ARCH-7/E-CORE-9: bind the persist leg to this run's
+          # release so save_successful_state.withheld_pairs can verify
+          # the snapshot's exclusions file was stamped for THIS tag
+          # (strict load).  Without it the tag check was dead and a
+          # stale exclusions file could silently drive the withheld
+          # set.
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
         run: |
           python3 scripts/save_successful_state.py
 
@@ -730,20 +1232,156 @@ jobs:
           git commit -m "chore: record successful build state [skip ci]"
           git push
 
+  # Independent of create-release / persist-successful-state: resolved
+  # issues close whenever the builds prove them fixed. Full builds close
+  # from their build reports; download-probe runs close download-phase
+  # issues from their per-job conclusions.
+  close-resolved-issues:
+    name: Close Resolved Build Issues
+    # Full mode runs after create-release and consumes the build
+    # results from its persist-inputs cache snapshot (AO-WF-08): the
+    # draft's ci-transfer-* assets are deleted during finalization, so
+    # collecting them here raced with create-release and could
+    # silently collect nothing. create-release is in needs for
+    # ORDERING only — the condition below deliberately does not gate
+    # on its result (D3: a failed or skipped release must not keep
+    # resolved issues open); on a snapshot miss the draft collection
+    # below remains as fallback. Probe mode closes from per-job
+    # conclusions instead.
+    needs: [prepare-matrix, prepare-release-tag, build-apps, create-release]
+    # Same serialization group as the other issue writers (see
+    # report-build-failures): a gh failure mid-loop must not be the
+    # only thing standing between overlapping runs and duplicate work.
+    concurrency:
+      group: report-build-failures
+      cancel-in-progress: false
+      queue: max
+    if: >-
+      ${{
+        !cancelled() &&
+        needs.prepare-matrix.result == 'success' &&
+        needs.build-apps.result != 'skipped'
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: ./.github/actions/setup-python-project
+        with:
+          install-dependencies: 'true'
+
+      # Primary source (full mode): the snapshot create-release saved
+      # for the persist job, taken before finalization deleted the
+      # draft's transfer assets.
+      - name: Restore Build Results Snapshot
+        id: results-snapshot
+        if: ${{ github.event.inputs.verify_mode != 'download-probe' }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: persist-inputs
+          key: persist-inputs-${{ github.run_id }}
+
+      - name: Unpack Build Results Snapshot
+        if: ${{ github.event.inputs.verify_mode != 'download-probe' && steps.results-snapshot.outputs.cache-hit == 'true' }}
+        run: |
+          if [ -d persist-inputs/build-results ]; then
+            cp -a persist-inputs/build-results ./build-results
+          fi
+
+      # Fallback only, when the snapshot is absent (e.g. a zero-APK
+      # run, where create-release saved none): collect from the draft
+      # as before. Its assets survive in that case because no release
+      # was published.
+      - name: Collect Build Results
+        if: ${{ github.event.inputs.verify_mode != 'download-probe' && steps.results-snapshot.outputs.cache-hit != 'true' }}
+        continue-on-error: true
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m scripts.draft_release collect --root . --only build-results
+
+      - name: Close Resolved Issues
+        if: ${{ github.event.inputs.verify_mode != 'download-probe' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 scripts/close_resolved_build_issues.py --directory ./build-results
+
+      - name: Close Resolved Download Issues After Probe
+        if: ${{ github.event.inputs.verify_mode == 'download-probe' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}
+          RUN_ID: ${{ github.run_id }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python3 scripts/close_resolved_build_issues.py --probe-run
+
   handle-build-failure:
     name: Open or Update Build Failure Issue
-    needs: [download-tools, prepare-matrix, build-apps, create-release, report-build-failures]
+    # Coverage includes the post-release jobs: a persist, cache-update
+    # or issue-close failure used to be visible only as a red run
+    # conclusion (run #11's persist failure opened no issue at all).
+    needs:
+      - download-tools
+      - prepare-matrix
+      - build-apps
+      - scan-final-apks
+      - create-release
+      - report-build-failures
+      - update-base-apk-cache
+      - persist-successful-state
+      - close-resolved-issues
+    # Same serialization group as the other issue writers (see
+    # report-build-failures).
+    concurrency:
+      group: report-build-failures
+      cancel-in-progress: false
+      queue: max
+    # Two independent branches (AO-WF-01): the fallback fires for a
+    # pre-release failure only when the detailed reporter itself did
+    # not succeed, but a post-release failure (cache update, persist,
+    # issue close) must fire it even when the reporter succeeded —
+    # the reporter finishes before those jobs even start.
+    # A scan-only failure (AO2-WF-02) belongs in the second branch
+    # too: when builds are green the detailed reporter exits 0, so
+    # the first branch stays silent while the run is still red from
+    # a VT outage or missing key — without this clause no issue
+    # would be filed at all.
     if: >-
       ${{
         always() &&
-        needs.report-build-failures.result != 'success' &&
-        (needs.download-tools.result == 'failure' ||
-         needs.prepare-matrix.result == 'failure' ||
-         needs.build-apps.result == 'failure' ||
-         needs.create-release.result == 'failure')
+        github.event.inputs.verify_mode != 'download-probe' &&
+        (
+          (
+            needs.report-build-failures.result != 'success' &&
+            (needs.download-tools.result == 'failure' ||
+             needs.prepare-matrix.result == 'failure' ||
+             needs.build-apps.result == 'failure' ||
+             needs.scan-final-apks.result == 'failure' ||
+             needs.create-release.result == 'failure')
+          ) ||
+          needs.scan-final-apks.result == 'failure' ||
+          needs.update-base-apk-cache.result == 'failure' ||
+          needs.persist-successful-state.result == 'failure' ||
+          needs.close-resolved-issues.result == 'failure'
+        )
       }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
+      actions: read
       contents: read
       issues: write
 
@@ -756,8 +1394,13 @@ jobs:
           TOOLS_RESULT: ${{ needs.download-tools.result }}
           MATRIX_RESULT: ${{ needs.prepare-matrix.result }}
           BUILD_RESULT: ${{ needs.build-apps.result }}
+          FINAL_VT_RESULT: ${{ needs.scan-final-apks.result }}
           RELEASE_RESULT: ${{ needs.create-release.result }}
           REPORT_RESULT: ${{ needs.report-build-failures.result }}
+          CACHE_RESULT: ${{ needs.update-base-apk-cache.result }}
+          PERSIST_RESULT: ${{ needs.persist-successful-state.result }}
+          CLOSE_RESULT: ${{ needs.close-resolved-issues.result }}
+          RUN_ID: ${{ github.run_id }}
         run: |
           title="Automated APK build workflow failed"
           cat <<EOF > build-failure-issue.md
@@ -769,16 +1412,39 @@ jobs:
           - **Download Tools**: ${TOOLS_RESULT}
           - **Prepare Matrix**: ${MATRIX_RESULT}
           - **Build Apps**: ${BUILD_RESULT}
+          - **Final VirusTotal Scan**: ${FINAL_VT_RESULT}
           - **Create Release**: ${RELEASE_RESULT}
           - **Detailed Reporter**: ${REPORT_RESULT}
+          - **Update Base APK Cache**: ${CACHE_RESULT}
+          - **Persist Successful State**: ${PERSIST_RESULT}
+          - **Close Resolved Issues**: ${CLOSE_RESULT}
 
           **Workflow Run**: ${RUN_URL}
           EOF
+
+          # The fallback issue used to contain nothing but the result
+          # enums above; attach the tail of the failed jobs' logs so
+          # it is diagnosable on its own.
+          {
+            echo
+            echo "## Failed Job Log Excerpt"
+            echo
+            gh run view "$RUN_ID" --log-failed 2>/dev/null | tail -n 150 || echo "(failed-job logs unavailable)"
+          } >> build-failure-issue.md
+
+          # The "bug" label is created nowhere else in this repo, and
+          # gh refuses to file an issue against a label that does not
+          # exist (A2-F03) — the failure report itself would be lost.
+          # Create the label best-effort, and if the labeled create
+          # still fails, fall back to filing without a label: a filed
+          # unlabeled issue beats a lost report.
+          gh label create bug --color "d73a4a" --description "Automated failure reports" --force >/dev/null 2>&1 || true
 
           issue=$(gh issue list --state open --search "$title in:title" --json number,title \
             --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
           if [ -n "$issue" ]; then
             gh issue comment "$issue" --body-file build-failure-issue.md
-          else
-            gh issue create --title "$title" --body-file build-failure-issue.md --label "bug"
+          elif ! gh issue create --title "$title" --body-file build-failure-issue.md --label "bug"; then
+            echo "::warning::Creating the failure issue with label 'bug' failed; retrying without a label."
+            gh issue create --title "$title" --body-file build-failure-issue.md
           fi

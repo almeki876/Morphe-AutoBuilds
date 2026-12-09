@@ -14,7 +14,7 @@ The main files and folders are:
 | --- | --- |
 | `my-patch-config.json` | Apps and patch sources to build |
 | `arch-config.json` | APK architectures to produce |
-| `app-metadata/` | Package IDs and download rules shared by providers |
+| `app-metadata/` | Package IDs and download rules shared by providers. Only apps that need non-default rules have a file; a missing file means the defaults (`provider-chain`, no exclusions) apply |
 | `apps/<provider>/` | Settings for individual APK providers |
 | `sources/` | Patch CLI and patch-bundle sources |
 | `src/` | Shared provider, version, download, patch, and build code |
@@ -37,21 +37,25 @@ The Actions page keeps the main build, a one-click full build, validation, and m
 | `Repository Validation` (`configuration-check.yml`) | Runs automatically for pushes to the main branches and pull requests. |
 | `Repository Operations` (`operations.yml`) | Runs scheduled maintenance or a selected manual maintenance task. |
 
-Use `Build All Apps` when you want to rebuild everything; it does not share the maintenance task selector. A full build also starts automatically when a commit pushed to `main` contains the keyword `BuildAllApps` in its commit message.
+Use `Build All Apps` when you want to rebuild everything; it does not share the maintenance task selector. A full build also starts automatically when the commit message of a commit pushed to `main` contains the keyword `BuildAllApps`.
 
 Select **Repository Operations → Run workflow** and choose one task from the `task` menu:
 
 | Task | Purpose |
 | --- | --- |
-| `check-upstream` | Checks patch and APK updates; starts a build when changes are found. Runs twice daily automatically. |
-| `provider-health` | Checks APK providers and build tools. Runs daily automatically. |
-| `refresh-download-links` | Regenerates the English and Japanese APK catalogs. Runs daily automatically; successful build-state updates also refresh both catalogs. |
+| `check-upstream` | Checks patch and APK updates; starts a build when changes are found. Runs automatically once every two days (03:17 UTC). |
+| `provider-health` | Checks APK providers and build tools. Manual only. |
+| `refresh-download-links` | Regenerates the English and Japanese APK catalogs. Manual only; successful build-state updates also refresh both catalogs. |
 | `diagnose-google-play` | Diagnoses Google Play downloads for the supplied packages and optional version code. |
 | `verify-japan-egress` | Checks the Tailscale connection and confirms the outbound IP is in Japan. |
-| `rebuild-release-details` | Regenerates details for an existing Release using artifacts from a build run. Requires `release_tag` and `run_id`. |
+| `rebuild-release-details` | Regenerates details for an existing Release from the transfer assets stored on that Release. Requires `release_tag` and `run_id`. |
 | `register-google-play` | Registers the Google account used by gplaydl. Requires `expected_email`. |
 
-Keep the full-build entry point separate from maintenance operations. Routine checks run on a schedule; use manual diagnostic or account-registration tasks only when needed.
+Keep the full-build entry point separate from maintenance operations. Only `check-upstream` runs on a schedule; use manual diagnostic or account-registration tasks only when needed.
+
+## Asset transfer via draft releases
+
+Build jobs do not exchange files through GitHub Actions artifacts — the artifact storage quota is exhausted. Instead, each full build creates one draft release for its tag and uses it as the transfer hub: build jobs upload finished APKs and per-app status payloads as assets named `ci-transfer-*`, downstream jobs collect them back into the previous artifact layout, and the final step deletes the transfer assets and publishes the draft. A failed or cancelled run leaves its draft behind; a later full run deletes other runs' leftover drafts automatically once they are at least 24 hours old (younger leftovers are kept). The cache drafts (`Automated patch bundle cache`, `Automated base APK cache`) are separate and are never swept. Download-probe runs create no draft.
 
 ## Before changing a workflow
 
@@ -197,7 +201,7 @@ Without `--download-dir`, the script checks only the first bytes from the resolv
 
 ## Scheduled updates and saved state
 
-The `check-upstream` task in `Repository Operations` checks patch sources and APK updates twice a day, at 03:00 and 21:00 Japan time. It dispatches `build.yml` only for changed targets. GitHub Actions schedules use UTC, so the workflow uses `18:00 UTC` on the previous day and `12:00 UTC`.
+The `check-upstream` task in `Repository Operations` checks patch sources and APK updates once every two days. It dispatches `build.yml` only for changed targets. The schedule is a single cron, `03:17 UTC` (12:17 Japan time); every other operations task runs only when dispatched manually.
 
 Successful build state is saved in `last-tags.json`. If another workflow pushes to `main` at the same time, the state-saving script reapplies only this run's changes to the latest `main` before pushing. It does not force-push.
 
@@ -209,7 +213,7 @@ A release is created only when:
 - The VirusTotal scan for the original APK succeeded.
 - Package and version identity checks passed.
 
-If some apps fail, the release may contain only the APKs that completed successfully. Per-app status artifacts and the issue reporter contain failure details. When a later build succeeds for that app or patch source, the open failure issue is closed automatically with a recovery note.
+If some apps fail, the release may contain only the APKs that completed successfully. Per-app build results travel with the run's draft release (see "Asset transfer via draft releases") and the issue reporter contains failure details. When a later build succeeds for that app or patch source, the open failure issue is closed automatically with a recovery note.
 
 ## Maintenance tasks
 

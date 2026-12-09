@@ -29,6 +29,7 @@ from scripts.virustotal import (
     markdown_report,
     sha256_file,
 )
+from scripts.virustotal_report import derive_verdict
 
 CACHE_VERSION = 1
 CACHE_ASSET_NAME = "virustotal-cache-v1.json"
@@ -126,6 +127,19 @@ def parse_args() -> argparse.Namespace:
         default="VirusTotal scan results",
         help="Heading used in the Markdown report.",
     )
+    parser.add_argument(
+        "--fail-on-unsafe",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help=(
+            "Exit non-zero when a scanned APK is unsafe or a scan fails "
+            "(default: the base scan fails the run). With "
+            "--no-fail-on-unsafe the scanner still writes the full "
+            "JSON/Markdown reports but exits 0, so the per-pair gate in "
+            "create-release can withhold the unsafe APKs instead of "
+            "failing the whole run. A missing API key still exits 2."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -154,6 +168,22 @@ def _atomic_write_json(path: Path, payload: object) -> None:
     temporary.replace(path)
 
 
+def _cache_max_age_seconds() -> float:
+    """How old a cached analysis may be before it stops being trusted.
+
+    Mirrors the client's ``VT_MAX_ANALYSIS_AGE_DAYS`` (default 90 days).
+    The freshness policy used to apply only to live lookups — and there
+    only to results already marked malicious — so a hash once cached
+    "clean" was served forever, and a cached "unsafe" withheld its app
+    from every future release even after a retraction.
+    """
+    try:
+        days = float(os.environ.get("VT_MAX_ANALYSIS_AGE_DAYS", "90"))
+    except ValueError:
+        days = 90.0
+    return max(0.0, days) * 86400
+
+
 def _parse_cache_payload(payload: object) -> dict[str, ScanResult]:
     if not isinstance(payload, dict) or payload.get("version") != CACHE_VERSION:
         return {}
@@ -162,6 +192,10 @@ def _parse_cache_payload(payload: object) -> dict[str, ScanResult]:
         return {}
 
     cache: dict[str, ScanResult] = {}
+    dropped_expired = 0
+    dropped_inconsistent = 0
+    max_age = _cache_max_age_seconds()
+    now = time.time()
     for sha256, raw in raw_results.items():
         if not isinstance(sha256, str) or not isinstance(raw, dict):
             continue
@@ -170,8 +204,40 @@ def _parse_cache_payload(payload: object) -> dict[str, ScanResult]:
             result = ScanResult(**normalized)
         except (KeyError, TypeError, ValueError):
             continue
-        if result.sha256 == sha256:
-            cache[sha256] = result
+        if result.sha256 != sha256:
+            continue
+        # Never trust a stored verdict verbatim: recompute it from the
+        # counts and engine results with the one shared rule.  An entry
+        # whose stored string disagrees with its own numbers is corrupt
+        # or tampered with; quarantining it forces a fresh lookup.
+        derived = derive_verdict(
+            malicious=result.malicious,
+            suspicious=result.suspicious,
+            harmless=result.harmless,
+            undetected=result.undetected,
+            engines=result.engines,
+        )
+        if derived != result.verdict:
+            dropped_inconsistent += 1
+            continue
+        date = result.last_analysis_date
+        if not isinstance(date, (int, float)) or now - float(date) > max_age:
+            dropped_expired += 1
+            continue
+        cache[sha256] = result
+    if dropped_inconsistent:
+        print(
+            f"::warning::Dropped {dropped_inconsistent} VirusTotal cache "
+            "entry(ies) whose stored verdict disagrees with their scan counts.",
+            flush=True,
+        )
+    if dropped_expired:
+        print(
+            f"::warning::Dropped {dropped_expired} VirusTotal cache "
+            "entry(ies) older than the freshness limit (or with no "
+            "analysis date); they will be looked up again.",
+            flush=True,
+        )
     return cache
 
 
@@ -546,11 +612,27 @@ def main() -> int:
 
     unsafe = [result for result in results if result.verdict != "clean"]
     if failures:
-        print(f"::error::{len(failures)} APK(s) could not be conclusively scanned. Release blocked.", file=sys.stderr)
-        return 2
+        if args.fail_on_unsafe:
+            print(f"::error::{len(failures)} APK(s) could not be conclusively scanned. Release blocked.", file=sys.stderr)
+            return 2
+        # The reports are written; the per-pair gate in create-release
+        # withholds the failed pairs instead of failing the run.
+        print(
+            f"::warning::{len(failures)} APK(s) could not be conclusively "
+            "scanned; the release gate will withhold them.",
+            flush=True,
+        )
+        return 0
     if unsafe:
-        print(f"::error::VirusTotal flagged {len(unsafe)} APK(s). Release blocked.", file=sys.stderr)
-        return 1
+        if args.fail_on_unsafe:
+            print(f"::error::VirusTotal flagged {len(unsafe)} APK(s). Release blocked.", file=sys.stderr)
+            return 1
+        print(
+            f"::warning::VirusTotal flagged {len(unsafe)} APK(s); the "
+            "release gate will withhold them.",
+            flush=True,
+        )
+        return 0
     print(f"VirusTotal scan passed for all {len(results)} APK(s) in {telemetry.elapsed_seconds:.1f}s.")
     return 0
 

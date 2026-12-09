@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 import os
 import subprocess
 import sys
@@ -9,24 +10,53 @@ import unittest
 from pathlib import Path
 
 
+BUILD_JOB_ORDER = [
+    "download-tools",
+    "prepare-matrix",
+    "prepare-release-tag",
+    "ensure-draft-release",
+    "build-apps",
+    "report-build-failures",
+    "report-partial-patch-failures",
+    "update-base-apk-cache",
+    "scan-final-apks",
+    "create-release",
+    "persist-successful-state",
+    "close-resolved-issues",
+    "handle-build-failure",
+]
+
+
+def _build_job_block(workflow: str, job: str) -> str:
+    """One job's block, bounded by the NEXT job key at the same indent.
+
+    Mirrors the helper in test_build_workflow_scripts.py.  An
+    unbounded split (everything after ``create-release:``) would pass
+    even if the asserted steps lived in a later job (A5).
+    """
+    index = BUILD_JOB_ORDER.index(job)
+    block = workflow.split(f"\n  {job}:", 1)[1]
+    if index + 1 < len(BUILD_JOB_ORDER):
+        block = block.split(f"\n  {BUILD_JOB_ORDER[index + 1]}:", 1)[0]
+    return block
+
+
 class VirusTotalPipelineWorkflowTests(unittest.TestCase):
     def test_build_runs_in_parallel_with_virustotal_and_release_waits_for_both(self) -> None:
         workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
 
-        build_marker = "  build-apps:\n"
-        release_marker = "  create-release:\n"
-        build_section = workflow.split(build_marker, 1)[1].split(release_marker, 1)[0]
-        release_section = workflow.split(release_marker, 1)[1]
+        build_section = _build_job_block(workflow, "build-apps")
+        release_section = _build_job_block(workflow, "create-release")
 
         self.assertIn(
-            "needs: [download-tools, prepare-matrix, prepare-release-tag]",
+            "needs: [download-tools, prepare-matrix, prepare-release-tag, ensure-draft-release]",
             build_section,
         )
         self.assertNotIn("scan-base-apks", build_section.split("steps:", 1)[0])
         self.assertIn("Start Concurrent VirusTotal Base APK Scan", build_section)
         self.assertIn("Wait for Concurrent VirusTotal Scan", build_section)
         self.assertIn(
-            "needs: [download-tools, prepare-matrix, prepare-release-tag, build-apps]",
+            "needs: [download-tools, prepare-matrix, prepare-release-tag, build-apps, scan-final-apks]",
             release_section,
         )
         self.assertIn("needs.build-apps.result != 'skipped'", release_section)
@@ -34,7 +64,7 @@ class VirusTotalPipelineWorkflowTests(unittest.TestCase):
 
     def test_create_release_attaches_portable_vt_cache(self) -> None:
         workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
-        release_section = workflow.split("  create-release:\n", 1)[1]
+        release_section = _build_job_block(workflow, "create-release")
         release_script = Path("scripts/create_release.py").read_text(encoding="utf-8")
 
         self.assertIn("python3 -m scripts.create_release", release_section)
@@ -43,7 +73,26 @@ class VirusTotalPipelineWorkflowTests(unittest.TestCase):
         self.assertIn("export_cache", release_script)
         self.assertIn("virustotal_base_results.json", release_script)
         self.assertIn("virustotal-cache-v1.json", release_script)
-        self.assertIn('"--clobber"', release_script)
+        # Uploads are delegated to draft_release.upload_asset, which is
+        # where the idempotent --clobber flag now lives (create_release
+        # itself no longer shells out to gh directly).
+        self.assertIn("draft_release.upload_asset", release_script)
+        # AO-X-18b: scope the --clobber assertion to the upload path's
+        # own source.  A whole-file substring also matches the
+        # unrelated "--clobber" in download_asset, so it passed even
+        # if uploads lost the flag.
+        draft_release_script = Path("scripts/draft_release.py").read_text(
+            encoding="utf-8"
+        )
+        tree = ast.parse(draft_release_script)
+        upload_file_fn = next(
+            node
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "_upload_file"
+        )
+        upload_segment = ast.get_source_segment(draft_release_script, upload_file_fn)
+        self.assertIn('"--clobber"', upload_segment)
+        self.assertIn('"gh", "release", "upload"', upload_segment)
         self.assertFalse(Path(".github/workflows/publish-virustotal-cache.yml").exists())
 
     def test_merge_reports_runs_without_installed_dependencies(self) -> None:

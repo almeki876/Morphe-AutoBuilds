@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from scripts import create_release, generate_release_details, virustotal_gate
-from scripts import report_virustotal_exclusions
+from scripts import report_build_failure, report_virustotal_exclusions
 
 
 def _vt_payload() -> dict:
@@ -18,6 +18,8 @@ def _vt_payload() -> dict:
                 "verdict": "malicious",
                 "malicious": 3,
                 "suspicious": 1,
+                "harmless": 20,
+                "undetected": 40,
                 "permalink": "https://www.virustotal.com/gui/file/aaa",
                 "engines": {},
             },
@@ -27,6 +29,8 @@ def _vt_payload() -> dict:
                 "verdict": "clean",
                 "malicious": 0,
                 "suspicious": 0,
+                "harmless": 25,
+                "undetected": 45,
                 "permalink": "https://www.virustotal.com/gui/file/bbb",
                 "engines": {},
             },
@@ -57,7 +61,11 @@ class ComputeExclusionsTests(unittest.TestCase):
 
     def test_suspicious_verdict_is_excluded(self) -> None:
         payload = _vt_payload()
+        # The gate derives the verdict from the counts, so model a
+        # suspicious-only result with coherent counts.
         payload["results"][0]["verdict"] = "suspicious"
+        payload["results"][0]["malicious"] = 0
+        payload["results"][0]["suspicious"] = 2
         exclusions = virustotal_gate.compute_exclusions(
             payload, [("youtube", "morphe")]
         )
@@ -165,10 +173,36 @@ class EnforceReleaseGateTests(unittest.TestCase):
 
 class CreateReleaseGateTests(unittest.TestCase):
     def test_create_release_does_not_upload_flagged_apk(self) -> None:
+        # Draft-release semantics: build jobs already uploaded every APK
+        # to the draft.  Finalization must DELETE the flagged app's asset
+        # from the draft (so publishing can never expose it) and must not
+        # delete or re-upload the clean app's asset.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             paths = _release_fixture(root)
-            cache = root / "cache.json"
+            # Named as in production: verify_ready_to_publish knows
+            # the published VT cache asset by this exact name.
+            cache = root / "virustotal-cache-v1.json"
+            notes = root / "release_notes.md"
+            notes.write_text("notes", encoding="utf-8")
+            # The draft's asset set must reflect deletions/uploads:
+            # finalization re-reads it before publishing.
+            remote = {"YouTube.apk", "Gboard.apk"}
+
+            def fake_release_info(_tag, _repo):
+                return {
+                    "isDraft": True,
+                    "assets": [{"name": name} for name in sorted(remote)],
+                }
+
+            def fake_delete(_tag, _repo, name):
+                remote.discard(name)
+                return True
+
+            def fake_upload(_tag, _repo, path):
+                remote.add(Path(path).name)
+                return Path(path).name
+
             with (
                 mock.patch.object(create_release, "RELEASE_DIR", paths["release_dir"]),
                 mock.patch.object(create_release, "VT_REPORT", paths["vt_report"]),
@@ -176,28 +210,38 @@ class CreateReleaseGateTests(unittest.TestCase):
                 mock.patch.object(create_release, "ARTIFACT_ROOT", paths["artifact_root"]),
                 mock.patch.object(create_release, "REPORT_ROOT", paths["report_root"]),
                 mock.patch.object(create_release, "EXCLUSIONS_PATH", paths["exclusions"]),
+                mock.patch.object(create_release, "RELEASE_NOTES", notes),
+                mock.patch.object(create_release, "SHA256SUMS", root / "SHA256SUMS.txt"),
                 mock.patch.object(
                     create_release,
                     "export_cache",
                     side_effect=lambda _report, output: output.write_text("{}\n", encoding="utf-8") or 1,
                 ),
-                mock.patch.object(create_release, "run") as run,
+                mock.patch.object(
+                    create_release.draft_release,
+                    "release_info",
+                    side_effect=fake_release_info,
+                ),
+                mock.patch.object(
+                    create_release.draft_release, "delete_asset", side_effect=fake_delete
+                ) as delete,
+                mock.patch.object(
+                    create_release.draft_release, "upload_asset", side_effect=fake_upload
+                ) as upload,
+                mock.patch.object(
+                    create_release.draft_release, "remove_transfer_assets", return_value=[]
+                ),
+                mock.patch.object(create_release.draft_release, "publish_draft") as publish,
+                mock.patch.object(create_release, "run"),
             ):
                 create_release.create_release("2026-test", "owner/repo")
 
-            commands = [call.args[0] for call in run.call_args_list]
-            uploads = [
-                command
-                for command in commands
-                if command[:3] == ["gh", "release", "upload"]
-            ]
-            uploaded_names = {
-                Path(command[4]).name
-                for command in uploads
-                if len(command) > 4
-            }
-            self.assertIn("Gboard.apk", uploaded_names)
-            self.assertNotIn("YouTube.apk", uploaded_names)
+            deleted = {call.args[2] for call in delete.call_args_list}
+            self.assertIn("YouTube.apk", deleted)
+            self.assertNotIn("Gboard.apk", deleted)
+            uploaded = {call.args[2].name for call in upload.call_args_list}
+            self.assertNotIn("YouTube.apk", uploaded)
+            publish.assert_called_once()
 
 
 class ReleaseDetailsExclusionTests(unittest.TestCase):
@@ -295,7 +339,15 @@ class ReportVirustotalExclusionsTests(unittest.TestCase):
             from contextlib import redirect_stdout
 
             buffer = io.StringIO()
-            with redirect_stdout(buffer):
+            # Test isolation: report() sets the process-global
+            # report_build_failure.DRY_RUN and never restores it, which
+            # silently disabled _close_related for every later test in
+            # the process (test_failure_reporting failed when this file
+            # ran first).  Restore the flag on exit.
+            with (
+                mock.patch.object(report_build_failure, "DRY_RUN", False),
+                redirect_stdout(buffer),
+            ):
                 count = report_virustotal_exclusions.report(path, dry_run=True)
             output = buffer.getvalue()
 
@@ -307,6 +359,175 @@ class ReportVirustotalExclusionsTests(unittest.TestCase):
         self.assertIn("## 概要", output)
         self.assertIn("※このIssueは自動的に作成されました。", output)
         self.assertIn("`malicious`", output)
+
+
+class CountCoercionTests(unittest.TestCase):
+    """AO-X-19: _count feeds the fail-closed gate's verdict recomputation.
+
+    Report JSON is produced by another job and may carry counts as
+    strings; the coercion contract (numeric strings count, garbage
+    becomes 0) must be pinned, because silently treating a string
+    "3" as 0 would let a malicious file derive "clean".
+    """
+
+    def test_numeric_string_counts_are_coerced(self) -> None:
+        self.assertEqual(virustotal_gate._count({"malicious": "3"}, "malicious"), 3)
+        self.assertEqual(virustotal_gate._count({"malicious": "0"}, "malicious"), 0)
+
+    def test_non_numeric_values_become_zero(self) -> None:
+        self.assertEqual(virustotal_gate._count({"malicious": "many"}, "malicious"), 0)
+        self.assertEqual(virustotal_gate._count({"malicious": None}, "malicious"), 0)
+        self.assertEqual(virustotal_gate._count({"malicious": [3]}, "malicious"), 0)
+        self.assertEqual(virustotal_gate._count({}, "malicious"), 0)
+
+    def test_int_and_float_counts(self) -> None:
+        self.assertEqual(virustotal_gate._count({"malicious": 7}, "malicious"), 7)
+        self.assertEqual(virustotal_gate._count({"malicious": 2.9}, "malicious"), 2)
+
+    def test_string_counts_drive_the_derived_verdict(self) -> None:
+        item = {
+            "malicious": "2",
+            "suspicious": "0",
+            "harmless": "10",
+            "undetected": "50",
+            "engines": {},
+        }
+        self.assertEqual(virustotal_gate._effective_verdict(item), "unsafe")
+        self.assertEqual(virustotal_gate._descriptive_verdict(item), "malicious")
+
+
+def _production_row(
+    *,
+    verdict: str,
+    malicious: int,
+    suspicious: int,
+    harmless: int = 20,
+    undetected: int = 40,
+    engines: dict | None = None,
+    sha256: str = "c" * 64,
+) -> dict:
+    """A merged-report row in the exact shape production emits.
+
+    Full ScanResult field set (timeout/unsupported are the current
+    production names); ``verdict`` is whatever string the row happens
+    to store -- production derive_verdict only ever stores
+    clean/unsafe/unknown, but the gate must recompute, never trust it.
+    """
+    return {
+        "file": "gateapp-morphe-arm64-v8a.apk",
+        "sha256": sha256,
+        "size": 12345678,
+        "analysis_id": "analysis-gateapp-1",
+        "malicious": malicious,
+        "suspicious": suspicious,
+        "harmless": harmless,
+        "undetected": undetected,
+        "timeout": 0,
+        "failure": 0,
+        "unsupported": 0,
+        "verdict": verdict,
+        "method": "sha256",
+        "engines": engines if engines is not None else {},
+        "permalink": f"https://www.virustotal.com/gui/file/{sha256}",
+        "last_analysis_date": 1700000000,
+        "reanalyzed": False,
+    }
+
+
+def _engine(category: str, result: str = "trojan.test") -> dict:
+    return {
+        "category": category,
+        "result": result,
+        "method": "blacklist",
+        "engine_version": "1.0",
+        "engine_update": "20240101",
+    }
+
+
+class DecisiveConfigurationTests(unittest.TestCase):
+    """D5: decisive verdict configurations through compute_exclusions.
+
+    Production derive_verdict only returns clean/unsafe/unknown, and
+    the gate recomputes from counts+engines via _effective_verdict.
+    These tests pin the configurations where a stored-string-trusting
+    or count-only gate would decide differently.
+    """
+
+    PAIR = [("gateapp", "morphe")]
+
+    def _exclusions(self, row: dict):
+        return virustotal_gate.compute_exclusions(
+            {"results": [row], "failures": []}, self.PAIR
+        )
+
+    def test_single_low_confidence_malicious_is_not_excluded(self) -> None:
+        # (a) Exactly 1 malicious from a low-confidence engine only.
+        for engine_name in ("MaxSecure", "Gridinsoft"):
+            with self.subTest(engine=engine_name):
+                row = _production_row(
+                    verdict="clean",
+                    malicious=1,
+                    suspicious=0,
+                    engines={engine_name: _engine("malicious")},
+                )
+                self.assertEqual(
+                    virustotal_gate._effective_verdict(row), "clean"
+                )
+                self.assertEqual(self._exclusions(row), [])
+
+    def test_single_major_engine_malicious_is_excluded(self) -> None:
+        # (b) Exactly 1 malicious from a MAJOR engine.
+        for engine_name in ("Kaspersky", "Google"):
+            with self.subTest(engine=engine_name):
+                row = _production_row(
+                    verdict="unsafe",
+                    malicious=1,
+                    suspicious=0,
+                    engines={engine_name: _engine("malicious")},
+                )
+                self.assertEqual(
+                    virustotal_gate._effective_verdict(row), "unsafe"
+                )
+                exclusions = self._exclusions(row)
+                self.assertEqual(len(exclusions), 1)
+                self.assertEqual(exclusions[0].app_name, "gateapp")
+                self.assertEqual(exclusions[0].verdict, "malicious")
+                self.assertEqual(exclusions[0].malicious, 1)
+                self.assertEqual(exclusions[0].suspicious, 0)
+
+    def test_malicious_count_with_empty_engines_is_excluded(self) -> None:
+        # (c) malicious=3, no engine detail at all.
+        row = _production_row(
+            verdict="unsafe", malicious=3, suspicious=0, engines={}
+        )
+        self.assertEqual(virustotal_gate._effective_verdict(row), "unsafe")
+        exclusions = self._exclusions(row)
+        self.assertEqual(len(exclusions), 1)
+        self.assertEqual(exclusions[0].verdict, "malicious")
+        self.assertEqual(exclusions[0].malicious, 3)
+
+    def test_stored_clean_string_never_trusted_when_counts_unsafe(self) -> None:
+        # (d) Stored verdict says "clean"; counts derive "unsafe".
+        row = _production_row(
+            verdict="clean", malicious=3, suspicious=1, engines={}
+        )
+        self.assertEqual(virustotal_gate._effective_verdict(row), "unsafe")
+        exclusions = self._exclusions(row)
+        self.assertEqual(len(exclusions), 1)
+        self.assertEqual(exclusions[0].verdict, "malicious")
+        self.assertEqual(exclusions[0].malicious, 3)
+        self.assertEqual(exclusions[0].suspicious, 1)
+
+    def test_stored_malicious_string_never_trusted_when_counts_clean(self) -> None:
+        # (e) "malicious" is a string production never stores as a
+        # verdict (derive_verdict returns unsafe, and the descriptive
+        # mapping lives only in exclusions output).  Counts derive
+        # "clean", so the pair must NOT be excluded.
+        row = _production_row(
+            verdict="malicious", malicious=0, suspicious=0, engines={}
+        )
+        self.assertEqual(virustotal_gate._effective_verdict(row), "clean")
+        self.assertEqual(self._exclusions(row), [])
 
 
 if __name__ == "__main__":

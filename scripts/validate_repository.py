@@ -26,11 +26,80 @@ KNOWN_PROVIDERS = {
     "apkcombo",
 }
 SOURCE_POLICIES = {"provider-chain", "google-play-first", "google-play-only"}
+EGRESS_POLICIES = {"auto", "japan-first"}
+# Keys each configuration layer may carry.  Unknown keys are rejected:
+# loaders read with .get() defaults, so a typo'd key otherwise fails
+# silently (e.g. a misspelled asset_pattern or egress_policy changes
+# routing without any error).
+PROVIDER_COMMON_KEYS = {
+    "name",
+    "package",
+    "version",
+    "version_code",
+    "primary",
+    "exclusive",
+    "cache",
+    "direct_url",
+    "arch",
+    "fallback_versions",
+}
+PROVIDER_EXTRA_KEYS = {
+    "apkmirror": {"org", "type", "dpi", "release_prefix", "uploads_url"},
+    "github": {
+        "user",
+        "repo",
+        "tag",
+        "include_prereleases",
+        "asset_pattern",
+        "asset_exclude",
+        "asset_regex",
+        "asset_name",
+        "version_pattern",
+    },
+    "aptoide": {"country_fallbacks"},
+}
+APP_METADATA_KEYS = {
+    "package",
+    "signing_cert_sha256",
+    "source_policy",
+    "excluded_providers",
+    "egress_policy",
+    "required_apk_entries",
+    "merge_split_bundles_with_apkeditor",
+    # Consumed by src.providers.require_japanese() (AO-SRC-03): the
+    # single-sourced Japanese-resources policy for the identity gate.
+    "require_japanese",
+}
+PATCH_CONFIG_KEYS = {"_comment", "patch_list"}
+PATCH_ENTRY_KEYS = {
+    "app_name",
+    "source",
+    "options",
+    "disable",
+    "force_enable",
+    "required",
+    "enabled",
+    "skip_build",
+}
+PATCH_OPTION_KEYS = {"patch", "key", "value"}
+ARCH_ENTRY_KEYS = {"app_name", "source", "arches", "arch"}
+SOURCE_ITEM_KEYS = {"name", "user", "repo", "tag", "gitlab"}
+# Sources whose upstream repository is disabled.  Their patch entries are
+# kept (never dropped without the maintainer's decision) but flagged so
+# the dead entries are visible instead of failing mysteriously later.
+DEAD_SOURCES = {
+    "hoo-dles": "upstream repository hoo-dles/morphe-patches is disabled",
+}
+# almeki876/Morphe-AutoBuilds is the live operating repository (restored
+# 2026-12-09).  The previous home, OkiAir914/Morphe-AutoBuilds, is a
+# stopped private backup that returns 404 to the public; it must never
+# reappear in user-facing docs or catalogs, where it strands readers.
+RETIRED_REPO = "OkiAir914/Morphe-AutoBuilds"
 # Normal apps must follow the patch bundle's current default/recommended set.
 # These are deliberate exceptions with app-specific patch-selection semantics:
 # YouTube/YouTube Music carry user customizations, Gboard combines overlapping
-# sources, GitHub explicitly requests its supported AMOLED theme because this
-# source does not publish a machine-readable default-patch list, Yuucho
+# sources, GitHub explicitly requests its supported Pitch black (AMOLED)
+# theme from amfakh, Yuucho
 # intentionally enables the non-default Hide ADB patch, Tasker enables the
 # non-default Remove screenshot restriction patch from Heval, and the Prime
 # Video (Android TV) clone build enables Clone Prime Video so it can install
@@ -40,7 +109,7 @@ EXPLICIT_PATCH_SELECTION_EXCEPTIONS = {
     ("youtube", "revanced-anddea"),
     ("youtube-music", "morphe"),
     ("youtube-music", "revanced-anddea"),
-    ("github", "hoo-dles"),
+    ("github", "amfakh"),
     ("gboard", "jason"),
     ("gboard", "adobo"),
     ("gboard", "morning-entree"),
@@ -80,6 +149,17 @@ def _load_json(path: Path, validation: Validation) -> Any:
     except (OSError, json.JSONDecodeError) as error:
         validation.error(f"invalid JSON in {path.relative_to(ROOT)}: {error}")
     return None
+
+
+def _check_unknown_keys(
+    data: dict,
+    allowed: set[str],
+    context: str,
+    validation: Validation,
+) -> None:
+    unknown = sorted(set(data) - allowed)
+    if unknown:
+        validation.error(f"{context}: unknown key(s): {', '.join(unknown)}")
 
 
 def _string_list(
@@ -153,6 +233,7 @@ def _validate_app_metadata(validation: Validation) -> None:
         if not isinstance(data, dict):
             continue
         relative = path.relative_to(ROOT)
+        _check_unknown_keys(data, APP_METADATA_KEYS, str(relative), validation)
         if "version_code" in data:
             validation.error(
                 f"{relative}: version_code must be resolved from live metadata"
@@ -166,6 +247,27 @@ def _validate_app_metadata(validation: Validation) -> None:
                 f"{relative}: source_policy must be one of "
                 + ", ".join(sorted(SOURCE_POLICIES))
             )
+        egress = data.get("egress_policy", "auto")
+        if egress not in EGRESS_POLICIES:
+            validation.error(
+                f"{relative}: egress_policy must be one of "
+                + ", ".join(sorted(EGRESS_POLICIES))
+            )
+        # An excluded provider must not keep a live config file: the file
+        # is never read, so it only misleads maintainers into editing a
+        # route that cannot run.
+        for provider in _string_list(
+            data.get("excluded_providers"),
+            "excluded_providers",
+            str(relative),
+            validation,
+        ):
+            config = ROOT / "apps" / provider / f"{path.stem}.json"
+            if config.is_file():
+                validation.error(
+                    f"{relative}: provider {provider} is excluded but "
+                    f"{config.relative_to(ROOT)} still exists"
+                )
 
 
 def _validate_patch_config(
@@ -176,6 +278,7 @@ def _validate_patch_config(
     if not isinstance(data, dict) or not isinstance(data.get("patch_list"), list):
         validation.error("my-patch-config.json.patch_list must be an array")
         return set()
+    _check_unknown_keys(data, PATCH_CONFIG_KEYS, "my-patch-config.json", validation)
 
     pairs: set[tuple[str, str]] = set()
     for index, entry in enumerate(data["patch_list"]):
@@ -183,6 +286,7 @@ def _validate_patch_config(
         if not isinstance(entry, dict):
             validation.error(f"{context} must be an object")
             continue
+        _check_unknown_keys(entry, PATCH_ENTRY_KEYS, context, validation)
         app = entry.get("app_name")
         source = entry.get("source")
         if not isinstance(app, str) or not app.strip():
@@ -195,6 +299,12 @@ def _validate_patch_config(
         if pair in pairs:
             validation.error(f"duplicate patch target: {app} / {source}")
         pairs.add(pair)
+        if source in DEAD_SOURCES:
+            validation.warn(
+                f"{context}: {app} uses dead source {source} "
+                f"({DEAD_SOURCES[source]}); entry kept, builds will fail "
+                "until the source is restored or replaced"
+            )
 
         if not (ROOT / "sources" / f"{source}.json").is_file():
             validation.error(f"{context}: source config does not exist: {source}")
@@ -215,6 +325,9 @@ def _validate_patch_config(
                 if not isinstance(option, dict):
                     validation.error(f"{option_context} must be an object")
                     continue
+                _check_unknown_keys(
+                    option, PATCH_OPTION_KEYS, option_context, validation
+                )
                 missing = {"patch", "key", "value"} - option.keys()
                 if missing:
                     validation.error(
@@ -275,6 +388,7 @@ def _validate_arch_config(
         if not isinstance(entry, dict):
             validation.error(f"{context} must be an object")
             continue
+        _check_unknown_keys(entry, ARCH_ENTRY_KEYS, context, validation)
         pair = (entry.get("app_name"), entry.get("source"))
         if not all(isinstance(value, str) and value for value in pair):
             validation.error(f"{context} needs non-empty app_name and source")
@@ -303,9 +417,43 @@ def _validate_provider_configs(validation: Validation) -> None:
         if not isinstance(data, dict):
             continue
         relative = path.relative_to(ROOT)
+        allowed = PROVIDER_COMMON_KEYS | PROVIDER_EXTRA_KEYS.get(
+            path.parent.name, set()
+        )
+        _check_unknown_keys(data, allowed, str(relative), validation)
         package = data.get("package")
         if isinstance(package, str) and not PACKAGE_RE.fullmatch(package):
             validation.error(f"{relative}: invalid Android package ID {package!r}")
+        version = data.get("version")
+        if version is not None and not isinstance(version, str):
+            validation.error(f"{relative}: version must be a string")
+        if "version_code" in data and not str(version or "").strip():
+            # Ported from src/providers.py: a versionCode pin is only
+            # meaningful as an exact identity for one pinned versionName
+            # (e.g. phone vs TV builds sharing a versionName). A code on
+            # its own would silently go stale; unpinned configs resolve
+            # the code from live metadata instead.
+            validation.error(
+                f"{relative}: version_code must accompany an exact "
+                "version pin in the same config"
+            )
+        for flag in ("primary", "exclusive"):
+            if flag in data and not isinstance(data[flag], bool):
+                validation.error(f"{relative}: {flag} must be a boolean")
+        arch = data.get("arch")
+        if arch is not None:
+            # Compound forms such as "arm64-v8a + armeabi-v7a" are split
+            # by the APKMirror variant scorer; validate each part.
+            parts = (
+                [part.strip() for part in arch.split("+")]
+                if isinstance(arch, str)
+                else []
+            )
+            if not parts or any(part not in ALLOWED_ARCHES for part in parts):
+                validation.error(
+                    f"{relative}: unsupported arch {arch!r}; expected one of "
+                    + ", ".join(sorted(ALLOWED_ARCHES))
+                )
         fallback_versions = data.get("fallback_versions")
         if fallback_versions is not None:
             if not isinstance(fallback_versions, list) or not fallback_versions:
@@ -355,6 +503,7 @@ def _validate_sources(validation: Validation) -> None:
                 )
                 continue
             context = f"{path.relative_to(ROOT)}[{index}]"
+            _check_unknown_keys(item, SOURCE_ITEM_KEYS, context, validation)
             if index == 0:
                 if not isinstance(item.get("name"), str) or not item["name"].strip():
                     validation.error(f"{context}: source header needs a name")
@@ -415,6 +564,28 @@ def _validate_workflows(validation: Validation) -> None:
                 validation.error(f"{relative}: missing dispatched workflow {target}")
 
 
+def _validate_docs(validation: Validation) -> None:
+    """User-facing docs and catalogs must not link to the retired repo."""
+    paths = sorted(ROOT.glob("*.md"))
+    import_file = ROOT / "obtainium-apps.json"
+    if import_file.is_file():
+        paths.append(import_file)
+    obtainium_dir = ROOT / "obtainium"
+    if obtainium_dir.is_dir():
+        paths.extend(sorted(obtainium_dir.glob("*.json")))
+    for path in paths:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError as error:
+            validation.error(f"cannot read {path.relative_to(ROOT)}: {error}")
+            continue
+        if RETIRED_REPO in text:
+            validation.error(
+                f"{path.relative_to(ROOT)}: links to retired repository "
+                f"{RETIRED_REPO}"
+            )
+
+
 def validate() -> Validation:
     result = Validation()
     packages = _configured_packages(result)
@@ -425,6 +596,7 @@ def validate() -> Validation:
     _validate_sources(result)
     _validate_state(result)
     _validate_workflows(result)
+    _validate_docs(result)
     return result
 
 

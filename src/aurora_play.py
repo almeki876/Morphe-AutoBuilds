@@ -29,16 +29,23 @@ import sys
 import tempfile
 import threading
 import time
+import zipfile
 from pathlib import Path
 
-from src import archive_stability, apk_identity, local_gplaydl_dispenser, play_version_resolver
+from src import (
+    archive_stability,
+    apk_identity,
+    google_play_metadata,
+    local_gplaydl_dispenser,
+    play_version_resolver,
+)
 from src import DEFAULT_GPLAYDL_LOCALES
 from src.versioning import VersionCandidate
 
 OFFICIAL_GPLAYDL_COMMAND = "gplaydl"
 OFFICIAL_APKEEP_COMMAND = "apkeep"
 OFFICIAL_PLAYFETCH_COMMAND = "playfetch"
-SUPPORTED_APKEEP_VERSION = "1.0.0"
+SUPPORTED_APKEEP_VERSION = "1.1.0"
 SUPPORTED_PLAYFETCH_VERSION = "v0.9.1"
 APKEEP_GOOGLE_PLAY_OPTIONS = (
     "device=px_9a,locale=ja_JP,timezone=Asia/Tokyo,split_apk=true"
@@ -318,11 +325,20 @@ def _linked_gplaydl_command(
     version_code: str | None,
     *,
     profile_retry: bool = False,
+    arch: str | None = None,
 ) -> list[str]:
     prefix = (
         [sys.executable, "-m", "src.gplaydl_profile_retry"]
         if profile_retry
         else [executable]
+    )
+    # RC-A A5-P2: the arch used to come only from the process-wide
+    # GPLAYDL_ARCH env (default arm64), so v7a/TV apps downloaded the
+    # wrong build and failed the ABI check — and google-play-only v7a/TV
+    # apps could never succeed. A per-download arch (gplaydl's own value
+    # vocabulary, supplied by the caller) now wins over the env default.
+    effective_arch = (arch or "").strip() or (
+        os.getenv("GPLAYDL_ARCH", "arm64").strip() or "arm64"
     )
     command = prefix + [
         "download",
@@ -330,7 +346,7 @@ def _linked_gplaydl_command(
         "-o",
         str(downloads.resolve()),
         "-a",
-        os.getenv("GPLAYDL_ARCH", "arm64"),
+        effective_arch,
         "-l",
         os.getenv("GPLAYDL_LOCALES", DEFAULT_GPLAYDL_LOCALES),
     ]
@@ -348,6 +364,57 @@ def _linked_gplaydl_command(
     return command
 
 
+def _gplaydl_target_suffix(candidate: VersionCandidate | None) -> str:
+    """Describe what one gplaydl invocation will ask Google Play for.
+
+    Every gplaydl start log carries this suffix so a run can never look like
+    an exact-version request when it was not one: without a versionCode,
+    gplaydl silently falls back to the current Play release.
+    """
+    if candidate is None:
+        return " current release (no version candidate; no exact version requested)"
+    if candidate.code:
+        return f" exact-versionCode={candidate.code} ({candidate.name})"
+    return (
+        f" current release (candidate {candidate.name} has no versionCode; "
+        "Google Play cannot be asked for this exact version)"
+    )
+
+
+# gplaydl's output vocabulary: the base APK and its config/split
+# APKs. A reused downloads directory can still hold APKs from earlier
+# attempts or unrelated tools; sweeping every *.apk into the package
+# (RC-D C6) ships foreign payloads as this app's download, so only
+# files matching the vocabulary gplaydl itself produces are collected.
+_GPLAYDL_OUTPUT_TOKENS = frozenset({"base", "config", "split"})
+
+
+def _is_gplaydl_output(path: Path) -> bool:
+    tokens = re.split(r"[^a-z0-9]+", path.stem.lower())
+    return any(token in _GPLAYDL_OUTPUT_TOKENS for token in tokens)
+
+
+def _require_intact_apk(path: Path, package: str) -> None:
+    """Reject a payload that claims to be a ZIP/APK but is incomplete.
+
+    A tool that exits 0 after a truncated write leaves a file that
+    starts with the ZIP magic yet has no readable archive structure;
+    size > 0 alone accepted it as a successful download (RC-D C6).
+    Payloads not claiming ZIP form at all are left to the caller's
+    downstream identity validation, as before.
+    """
+    try:
+        with path.open("rb") as handle:
+            magic = handle.read(4)
+    except OSError as error:
+        raise IOError(f"gplaydl output for {package} is unreadable: {path}") from error
+    if magic[:2] == b"PK" and not zipfile.is_zipfile(path):
+        raise IOError(
+            f"gplaydl output for {package} is truncated or corrupt: "
+            f"{path.name} is not a complete APK archive"
+        )
+
+
 def _collect_linked_download(
     downloads: Path,
     package: str,
@@ -357,7 +424,7 @@ def _collect_linked_download(
     apk_files = [
         path
         for path in downloads.rglob("*.apk")
-        if path.is_file() and path.stat().st_size > 0
+        if path.is_file() and path.stat().st_size > 0 and _is_gplaydl_output(path)
     ]
     if not apk_files:
         tail = "\n".join((result.stdout or "").splitlines()[-20:])
@@ -365,6 +432,8 @@ def _collect_linked_download(
             f"linked gplaydl produced no APK files for {package}"
             + (f": {tail}" if tail else "")
         )
+    for path in apk_files:
+        _require_intact_apk(path, package)
     return _package_apks(apk_files, package, output_dir)
 
 
@@ -575,7 +644,9 @@ def _download_with_apkeep_google_play(
 ) -> Path:
     executable = shutil.which(OFFICIAL_APKEEP_COMMAND)
     if not executable:
-        raise FileNotFoundError("apkeep 1.0.0 is required for Google Play fallback")
+        raise FileNotFoundError(
+            f"apkeep {SUPPORTED_APKEEP_VERSION} is required for Google Play fallback"
+        )
     env = os.environ.copy()
     for name in (
         "GPLAY_EMAIL", "GPLAYDL_EMAIL", "GPLAY_AAS_TOKEN", "GPLAY_AUTH_TOKEN", "GPLAYDL_API_KEY",
@@ -643,6 +714,7 @@ def _download_with_fast_gplaydl(
     package: str,
     candidate: VersionCandidate | None,
     output_dir: Path,
+    arch: str | None = None,
 ) -> Path:
     """Try the configured gplaydl account without bootstrapping local services."""
     _require_linked_account()
@@ -661,13 +733,12 @@ def _download_with_fast_gplaydl(
             downloads,
             exact_code,
             profile_retry=True,
+            arch=arch,
         )
         logging.info(
             "🔐 Trying fast gplaydl Google Play path: package=%s%s",
             package,
-            f" exact-versionCode={candidate.code} ({candidate.name})"
-            if exact_code and candidate
-            else " current release",
+            _gplaydl_target_suffix(candidate),
         )
         result = _run(command)
         if result.returncode == 0:
@@ -683,6 +754,7 @@ def _download_with_linked_gplaydl(
     package: str,
     candidate: VersionCandidate | None,
     output_dir: Path,
+    arch: str | None = None,
 ) -> Path:
     """Expensive last-resort gplaydl path with a fresh local JP dispenser."""
     local_gplaydl_dispenser.ensure_running()
@@ -697,12 +769,12 @@ def _download_with_linked_gplaydl(
         downloads.mkdir()
         exact_code = str(candidate.code) if candidate and candidate.code else None
         command = _linked_gplaydl_command(
-            executable, package, downloads, exact_code, profile_retry=True
+            executable, package, downloads, exact_code, profile_retry=True, arch=arch
         )
         logging.info(
             "🔐 Retrying Google Play with a fresh local JP device profile: package=%s%s",
             package,
-            f" exact-versionCode={candidate.code} ({candidate.name})" if exact_code and candidate else " current release",
+            _gplaydl_target_suffix(candidate),
         )
         result = _run(command)
         if result.returncode == 0:
@@ -749,12 +821,21 @@ def download_candidate(
     output_dir: Path | None = None,
     *,
     require_japanese: bool = True,
+    arch: str | None = None,
 ) -> Path:
+    """Download ``candidate`` from Google Play.
+
+    ``arch`` (RC-A A5-P2) is the per-app target arch in gplaydl's value
+    vocabulary; when given it overrides the process-wide GPLAYDL_ARCH
+    default on the gplaydl paths. Callers that know the app's target arch
+    should pass it — v7a/TV apps otherwise fetch the arm64 build.
+    """
     if not google_play_enabled(package):
         raise GooglePlayDisabled(
             f"Google Play is disabled by repository policy for {package}; use GitHub"
         )
 
+    resolution_failed = False
     try:
         play_candidate = play_version_resolver.resolve_candidate(package, candidate)
     except play_version_resolver.VersionCodeResolutionError as error:
@@ -766,6 +847,66 @@ def download_candidate(
             error,
         )
         play_candidate = candidate
+        resolution_failed = True
+
+    if play_candidate is not None and not play_candidate.code:
+        reason = (
+            "dynamic versionCode resolution failed (see warning above)"
+            if resolution_failed
+            else "the candidate itself carries no versionCode"
+        )
+        logging.warning(
+            "⚠️  No versionCode available for %s candidate %s: %s. "
+            "Google Play cannot be asked for this exact version; every Play "
+            "path below fetches the current release only and relies on "
+            "manifest identity verification to reject a mismatch.",
+            package,
+            play_candidate.name,
+            reason,
+        )
+
+    # Current-release probe gate (metadata only, no APK bytes). Every
+    # Play path that cannot request an exact versionCode fetches the
+    # *current* release; when verified store metadata proves the current
+    # release is a different one, those paths are skipped outright
+    # instead of downloading hundreds of MB that identity validation
+    # would reject. The gate previously lived only in the probe branch
+    # below and only after a resolution failure, so the fast path's
+    # current-release fetch was never gated, and a candidate that simply
+    # carried no code bypassed it too. Only a *verified* identity
+    # blocks: estimated (name-only, web-sourced) metadata is logged and
+    # the download proceeds, with post-download identity validation
+    # remaining authoritative.
+    current_probe_block_reason: RuntimeError | None = None
+    if play_candidate is not None and not play_candidate.code:
+        try:
+            detailed = google_play_metadata.current_release_identity_detailed(package)
+        except Exception as error:
+            logging.warning(
+                "⚠️  Google Play current-release metadata lookup failed for %s: %s; "
+                "current-release paths will rely on post-download identity validation",
+                package,
+                _secret_safe_text(str(error)),
+            )
+            detailed = None
+        if detailed is not None and detailed.identity is not None:
+            current = detailed.identity
+            if detailed.verified and not play_candidate.matches(
+                current.name, current.code
+            ):
+                current_probe_block_reason = RuntimeError(
+                    "current Google Play release "
+                    f"{current.describe()} does not match requested "
+                    f"{play_candidate.describe()}; skipping current-release probe"
+                )
+            else:
+                logging.info(
+                    "Google Play current release metadata for %s: %s "
+                    "(confidence: %s)",
+                    package,
+                    current.describe(),
+                    detailed.confidence,
+                )
 
     output_dir = output_dir or Path(".")
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -773,7 +914,11 @@ def download_candidate(
     japanese_options = {} if require_japanese else {"require_japanese": False}
 
     try:
-        fast_result = _download_with_fast_gplaydl(package, play_candidate, output_dir)
+        if current_probe_block_reason is not None:
+            raise current_probe_block_reason
+        fast_result = _download_with_fast_gplaydl(
+            package, play_candidate, output_dir, arch=arch
+        )
         if play_candidate is not None and not play_candidate.code:
             return _validate_current_fallback(
                 fast_result,
@@ -815,44 +960,65 @@ def download_candidate(
                 _secret_safe_text(str(error)),
             )
         try:
-            return _download_with_linked_gplaydl(package, None, output_dir)
+            return _download_with_linked_gplaydl(package, None, output_dir, arch=arch)
         except Exception as error:
             errors.append(("fresh-profile-gplaydl", error))
     else:
-        try:
-            current = _download_with_playfetch_google_play(
-                package, output_dir, **japanese_options
-            )
-            return _validate_current_fallback(
-                current,
-                package,
-                play_candidate,
-                "playfetch",
-                **japanese_options,
-            )
-        except Exception as error:
-            errors.append(("playfetch-current-probe", error))
+        # When the exact versionCode could not be resolved, the playfetch and
+        # apkeep probes below can only fetch the *current* Play release and
+        # would download hundreds of MB before identity validation rejects a
+        # mismatch. Consult the current-release metadata first (no APK bytes
+        # are transferred): if Play's current identity definitively differs
+        # from the requested candidate, skip both probes and move on. When
+        # the metadata lookup itself is unavailable, fall through to the
+        # historical probe behaviour.
+        probes_blocked = False
+        if current_probe_block_reason is not None:
+            # The shared gate above already proved (verified metadata)
+            # that Play's current release is not the requested one.
+            probes_blocked = True
+            errors.append(("playfetch-current-probe", current_probe_block_reason))
+            errors.append(("apkeep-current-probe", current_probe_block_reason))
             logging.warning(
-                "⚠️  playfetch current release did not satisfy exact %s for %s; trying apkeep",
-                play_candidate.describe(),
+                "⚠️  Skipping playfetch/apkeep current-release probes for %s: %s",
                 package,
+                current_probe_block_reason,
             )
-        try:
-            current = _download_with_apkeep_google_play(
-                package, output_dir, **japanese_options
-            )
-            return _validate_current_fallback(
-                current,
-                package,
-                play_candidate,
-                "apkeep",
-                **japanese_options,
-            )
-        except Exception as error:
-            errors.append(("apkeep-current-probe", error))
+        if not probes_blocked:
+            try:
+                current = _download_with_playfetch_google_play(
+                    package, output_dir, **japanese_options
+                )
+                return _validate_current_fallback(
+                    current,
+                    package,
+                    play_candidate,
+                    "playfetch",
+                    **japanese_options,
+                )
+            except Exception as error:
+                errors.append(("playfetch-current-probe", error))
+                logging.warning(
+                    "⚠️  playfetch current release did not satisfy exact %s for %s; trying apkeep",
+                    play_candidate.describe(),
+                    package,
+                )
+            try:
+                current = _download_with_apkeep_google_play(
+                    package, output_dir, **japanese_options
+                )
+                return _validate_current_fallback(
+                    current,
+                    package,
+                    play_candidate,
+                    "apkeep",
+                    **japanese_options,
+                )
+            except Exception as error:
+                errors.append(("apkeep-current-probe", error))
         try:
             linked_result = _download_with_linked_gplaydl(
-                package, play_candidate, output_dir
+                package, play_candidate, output_dir, arch=arch
             )
             if play_candidate is not None and not play_candidate.code:
                 return _validate_current_fallback(
@@ -872,5 +1038,11 @@ def download_candidate(
     raise RuntimeError(f"all Google Play download paths failed. {detail}")
 
 
-def download_current(package: str, output_dir: Path | None = None) -> Path:
-    return download_candidate(package, None, output_dir)
+def download_current(
+    package: str,
+    output_dir: Path | None = None,
+    *,
+    arch: str | None = None,
+) -> Path:
+    # AO2-X-05: same per-app arch threading as download_candidate.
+    return download_candidate(package, None, output_dir, arch=arch)

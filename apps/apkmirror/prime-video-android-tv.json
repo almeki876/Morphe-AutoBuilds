@@ -1,6 +1,7 @@
 {
   "org": "amazon-mobile-llc",
-  "name": "prime-video-android-tv",
+  "name": "prime-video-android-tv-android-tv",
+  "release_prefix": "prime-video-android-tv",
   "type": "APK",
   "arch": "armeabi-v7a",
   "dpi": "nodpi",

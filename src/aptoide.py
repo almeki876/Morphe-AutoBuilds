@@ -328,8 +328,28 @@ def _find_version(package: str, version: str, q: str) -> tuple[str | None, str |
         )
         response = utils.cf_aware_get(url)
         response.raise_for_status()
-        datalist = response.json().get("datalist", {})
-        items = datalist.get("list", []) if isinstance(datalist, dict) else []
+        payload = response.json()
+        if isinstance(payload, dict) and "list" not in payload and "datalist" not in payload:
+            # Neither known envelope is present: the response format has
+            # likely drifted again. Warn loudly instead of silently
+            # reporting every hosted version as missing.
+            logging.warning(
+                "aptoide: unrecognized listAppVersions envelope package=%s keys=%s",
+                package,
+                sorted(str(key) for key in payload)[:8],
+            )
+        # The live listAppVersions response is a top-level ``list`` (the older
+        # ``datalist`` envelope is gone); accept both shapes.
+        datalist = payload.get("datalist", {}) if isinstance(payload, dict) else {}
+        if isinstance(payload, dict) and isinstance(payload.get("list"), list):
+            items = payload["list"]
+            next_hint = payload.get("next")
+        elif isinstance(datalist, dict):
+            items = datalist.get("list", [])
+            next_hint = datalist.get("next")
+        else:
+            items = []
+            next_hint = None
         if not isinstance(items, list) or not items:
             break
 
@@ -343,7 +363,7 @@ def _find_version(package: str, version: str, q: str) -> tuple[str | None, str |
                 path = _safe_aptoide_download_path(file_data.get("path"))
                 return code, path
 
-        next_offset = datalist.get("next") if isinstance(datalist, dict) else None
+        next_offset = next_hint
         try:
             next_offset = int(next_offset)
         except (TypeError, ValueError):
@@ -366,7 +386,9 @@ def get_latest_version(app_name: str, config: Dict) -> str:
         res = utils.cf_aware_get(url)
         res.raise_for_status()
         data = res.json()
-        app_data = data.get('data', {})
+        # getApp answers with the ``nodes.meta.data`` envelope (verified live);
+        # _app_get_data also accepts the older top-level ``data`` shape.
+        app_data = _app_get_data(data)
         version = app_data.get('file', {}).get('vername')
         if version:
             version = _normalize_vername(version)
@@ -464,7 +486,9 @@ def get_download_link(version: str, app_name: str, config: Dict) -> str:
         res = utils.cf_aware_get(url)
         res.raise_for_status()
         data = res.json()
-        path = _safe_aptoide_download_path(data.get('data', {}).get('file', {}).get('path'))
+        # getApp answers with the ``nodes.meta.data`` envelope (verified live);
+        # _app_get_data also accepts the older top-level ``data`` shape.
+        path = _safe_aptoide_download_path(_app_get_data(data).get('file', {}).get('path'))
         if path:
             return path
         raise ValueError(f"aptoide: no safe download path for '{package}' in store '{store_name}'")
@@ -566,3 +590,9 @@ def _get_q_param(arch: str) -> str:
         )
         return f"&q={encoded}"
     return ''
+
+
+# Identity resolution for the Play version-code chain lives in
+# aptoide_resolver (it imports helpers from this module, so this re-export
+# must stay at the bottom to avoid a circular import).
+from src.aptoide_resolver import resolve_candidate_identities  # noqa: E402,F401

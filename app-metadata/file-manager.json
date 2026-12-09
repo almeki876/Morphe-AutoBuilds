@@ -1,4 +1,8 @@
 {
   "package": "com.alphainventor.filemanager",
-  "source_policy": "provider-chain"
+  "source_policy": "provider-chain",
+  "excluded_providers": [
+    "apkmirror",
+    "apkpure"
+  ]
 }

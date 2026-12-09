@@ -6,7 +6,14 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.virustotal import VirusTotalClient, VirusTotalError
+from scripts.virustotal import (
+    API_BASE,
+    MAX_UPLOAD_SIZE,
+    SMALL_UPLOAD_LIMIT,
+    HashLookup,
+    VirusTotalClient,
+    VirusTotalError,
+)
 
 
 class FakeResponse:
@@ -218,6 +225,233 @@ class VirusTotalTests(unittest.TestCase):
         self.assertAlmostEqual(client.current_request_interval, 6.4)
         client._observe_rate_limit(20)
         self.assertEqual(client.current_request_interval, 20)
+
+
+def _sparse_apk(root: Path, size: int, name: str = "big.apk") -> Path:
+    path = root / name
+    with path.open("wb") as stream:
+        stream.truncate(size)
+    return path
+
+
+def _completed_analysis() -> FakeResponse:
+    return FakeResponse(
+        200,
+        {
+            "data": {
+                "attributes": {
+                    "status": "completed",
+                    "date": int(time.time()),
+                    "stats": {"malicious": 0, "undetected": 11},
+                    "results": {},
+                }
+            }
+        },
+    )
+
+
+class LargeUploadUrlTests(unittest.TestCase):
+    """RC-D D1: the >32 MiB upload-URL path is the normal path for real
+    (~200 MB) APKs, but every old fixture was 0-14 bytes, so only the
+    small-file direct POST was ever exercised."""
+
+    def test_large_file_uploads_via_upload_url(self) -> None:
+        upload_url = "https://upload.virustotal.com/upload/abc123"
+        client = FakeClient(
+            [
+                FakeResponse(404, {}),
+                FakeResponse(200, {"data": upload_url}),
+                FakeResponse(200, {"data": {"id": "analysis-big"}}),
+                _completed_analysis(),
+            ]
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = _sparse_apk(Path(directory), SMALL_UPLOAD_LIMIT + 1)
+            lookup = client.lookup_hash(path, "f" * 64)
+            result = client.scan_lookup(path, lookup)
+
+        self.assertEqual(result.method, "uploaded")
+        self.assertEqual(result.size, SMALL_UPLOAD_LIMIT + 1)
+        self.assertEqual(
+            client.calls,
+            [
+                ("GET", f"{API_BASE}/files/{'f' * 64}"),
+                ("GET", f"{API_BASE}/files/upload_url"),
+                ("POST", upload_url),
+                ("GET", f"{API_BASE}/analyses/analysis-big"),
+            ],
+        )
+
+    def test_large_file_rejects_invalid_upload_url(self) -> None:
+        client = FakeClient(
+            [FakeResponse(404, {}), FakeResponse(200, {"data": "not-a-url"})]
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = _sparse_apk(Path(directory), SMALL_UPLOAD_LIMIT + 1)
+            lookup = client.lookup_hash(path, "f" * 64)
+            with self.assertRaises(VirusTotalError):
+                client.scan_lookup(path, lookup)
+        # The upload must never be attempted against a bogus URL.
+        self.assertEqual([method for method, _ in client.calls], ["GET", "GET"])
+
+    def test_oversize_file_rejected_before_any_request(self) -> None:
+        client = FakeClient([])
+        with tempfile.TemporaryDirectory() as directory:
+            path = _sparse_apk(Path(directory), MAX_UPLOAD_SIZE + 1)
+            lookup = HashLookup("f" * 64, None, {}, {}, "uploaded", None, False)
+            with self.assertRaises(VirusTotalError):
+                client.prepare_lookup(path, lookup)
+        self.assertEqual(client.calls, [])
+
+
+class StalenessBoundaryTests(unittest.TestCase):
+    """RC-D D3: staleness was tested only at extremes (now vs 91 days,
+    malicious-only).  Production rule: reanalyze only when malicious > 0
+    AND (date missing OR age strictly greater than max_age)."""
+
+    def _start(self, client: FakeClient, payload: FakeResponse):
+        with tempfile.NamedTemporaryFile(suffix=".apk") as stream:
+            return client.start_analysis(Path(stream.name), "a" * 64)
+
+    def test_malicious_exactly_at_max_age_is_not_stale(self) -> None:
+        # Freeze the clock: the boundary (age == max_age, strict >) is
+        # otherwise racy by the milliseconds the test itself consumes.
+        now = 1_800_000_000
+        date = now - 90 * 86400
+        client = FakeClient([report(date)], max_analysis_age_days=90)
+        with patch("scripts.virustotal.time.time", return_value=now):
+            analysis_id, _s, _e, method, _d, reanalyzed = self._start(
+                client, report(date)
+            )
+        self.assertIsNone(analysis_id)
+        self.assertEqual(method, "hash lookup")
+        self.assertFalse(reanalyzed)
+        self.assertEqual([c[0] for c in client.calls], ["GET"])
+
+    def test_malicious_one_second_past_max_age_is_stale(self) -> None:
+        now = 1_800_000_000
+        date = now - 90 * 86400 - 1
+        client = FakeClient(
+            [report(date), FakeResponse(200, {"data": {"id": "re-1"}})],
+            max_analysis_age_days=90,
+        )
+        with patch("scripts.virustotal.time.time", return_value=now):
+            analysis_id, _s, _e, method, _d, reanalyzed = self._start(
+                client, report(date)
+            )
+        self.assertEqual(analysis_id, "re-1")
+        self.assertEqual(method, "reanalyzed")
+        self.assertTrue(reanalyzed)
+        self.assertEqual([c[0] for c in client.calls], ["GET", "POST"])
+
+    def test_malicious_missing_date_is_stale(self) -> None:
+        payload = report(int(time.time()))
+        del payload._payload["data"]["attributes"]["last_analysis_date"]
+        client = FakeClient(
+            [payload, FakeResponse(200, {"data": {"id": "re-2"}})],
+            max_analysis_age_days=90,
+        )
+        analysis_id, _s, _e, method, _d, reanalyzed = self._start(client, payload)
+        self.assertEqual(analysis_id, "re-2")
+        self.assertTrue(reanalyzed)
+
+    def test_suspicious_only_old_result_is_not_reanalyzed(self) -> None:
+        old = int(time.time()) - 91 * 86400
+        payload = FakeResponse(
+            200,
+            {
+                "data": {
+                    "attributes": {
+                        "last_analysis_date": old,
+                        "last_analysis_stats": {
+                            "malicious": 0,
+                            "suspicious": 3,
+                            "undetected": 8,
+                        },
+                        "last_analysis_results": {},
+                    }
+                }
+            },
+        )
+        client = FakeClient([payload], max_analysis_age_days=90)
+        analysis_id, _s, _e, method, _d, reanalyzed = self._start(client, payload)
+        self.assertIsNone(analysis_id)
+        self.assertEqual(method, "hash lookup")
+        self.assertFalse(reanalyzed)
+
+
+class FullStatsShapeTests(unittest.TestCase):
+    """RC-D D4: fixtures truncated last_analysis_stats to 2-3 fields and
+    engines to {category, result}.  Real stats carry the full field set;
+    production folds confirmed-timeout into timeout, maps
+    type-unsupported, and raises when no engine completed a verdict."""
+
+    def test_full_stats_fields_are_mapped(self) -> None:
+        payload = FakeResponse(
+            200,
+            {
+                "data": {
+                    "attributes": {
+                        "last_analysis_date": int(time.time()),
+                        "last_analysis_stats": {
+                            "harmless": 5,
+                            "malicious": 0,
+                            "suspicious": 0,
+                            "undetected": 60,
+                            "timeout": 2,
+                            "confirmed-timeout": 3,
+                            "failure": 1,
+                            "type-unsupported": 4,
+                        },
+                        "last_analysis_results": {
+                            "Kaspersky": {
+                                "category": "undetected",
+                                "result": None,
+                                "method": "blacklist",
+                                "engine_version": "22.0",
+                                "engine_update": "20261201",
+                            }
+                        },
+                    }
+                }
+            },
+        )
+        client = FakeClient([payload])
+        with tempfile.NamedTemporaryFile(suffix=".apk") as stream:
+            path = Path(stream.name)
+            result = client.scan_lookup(path, client.lookup_hash(path, "e" * 64))
+        self.assertEqual(result.harmless, 5)
+        self.assertEqual(result.timeout, 5)  # 2 + 3 confirmed-timeout
+        self.assertEqual(result.failure, 1)
+        self.assertEqual(result.unsupported, 4)
+        self.assertEqual(result.verdict, "clean")
+        self.assertEqual(result.engines["Kaspersky"]["method"], "blacklist")
+        self.assertEqual(result.engines["Kaspersky"]["engine_version"], "22.0")
+
+    def test_all_timeout_analysis_raises(self) -> None:
+        payload = FakeResponse(
+            200,
+            {
+                "data": {
+                    "attributes": {
+                        "last_analysis_date": int(time.time()),
+                        "last_analysis_stats": {
+                            "malicious": 0,
+                            "suspicious": 0,
+                            "harmless": 0,
+                            "undetected": 0,
+                            "timeout": 60,
+                        },
+                        "last_analysis_results": {},
+                    }
+                }
+            },
+        )
+        client = FakeClient([payload])
+        with tempfile.NamedTemporaryFile(suffix=".apk") as stream:
+            path = Path(stream.name)
+            with self.assertRaises(VirusTotalError):
+                client.scan_lookup(path, client.lookup_hash(path, "e" * 64))
 
 
 if __name__ == "__main__":

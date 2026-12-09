@@ -1,8 +1,1 @@
-{
-  "name": "wps-office-pdf-word-excel-ppt",
-  "package": "cn.wps.moffice_eng",
-  "type": "APK",
-  "arch": "arm64-v8a",
-  "dpi": "nodpi",
-  "version": ""
-}
+{"arch":"arm64-v8a","dpi":"nodpi","name":"wps-office-pdf","org":"wps-software-pte-ltd","package":"cn.wps.moffice_eng","release_prefix":"wps-office-pdf-word-sheet","type":"APK","version":""}

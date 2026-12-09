@@ -8,11 +8,13 @@ the caller.
 
 from __future__ import annotations
 
+import functools
 import logging
 import os
 import re
 import shutil
 import subprocess
+import threading
 import time
 import zipfile
 from dataclasses import dataclass
@@ -45,6 +47,15 @@ _CHALLENGE_MARKERS = (
 )
 _UPTODOWN_LOCALES = ("en", "id", "jp", "cn")
 
+# Hard ceiling on rendered Uptodown history pages per lookup. Rationale:
+# the configured slug deserves one render per locale (4), and at most two
+# generated fallback slugs deserve the same treatment, so the budget is
+# 3 slugs x 4 locales = 12 renders. The previous unbounded sweep rendered
+# 27 slugs x 4 locales = 108 history pages for youtube and burned about
+# six minutes before failing anyway; a version that has not matched by
+# the third slug is not going to match on the twenty-seventh.
+_MAX_UPTODOWN_RENDER_ATTEMPTS = 12
+
 
 def _driver_paths() -> tuple[str | None, str | None]:
     """Use runner-provided binaries; never download a driver at runtime."""
@@ -70,9 +81,27 @@ def _challenge_present(title: str, html: str) -> bool:
     return any(marker in sample for marker in _CHALLENGE_MARKERS)
 
 
+def _is_challenge_failure(error: BaseException) -> bool:
+    """True when a lookup failure was caused by a bot challenge.
+
+    ``_wait_for_normal_page`` raises with "browser challenge" in the
+    message; also accept the raw page markers in case a driver error
+    surfaces the challenge page text directly.
+    """
+    text = f"{type(error).__name__}: {error}".casefold()
+    return "browser challenge" in text or any(
+        marker in text for marker in _CHALLENGE_MARKERS
+    )
+
+
 def _is_uptodown_host(host: str) -> bool:
     value = host.casefold().rstrip(".")
     return value == "uptodown.com" or value.endswith(".uptodown.com")
+
+
+def _is_apkmirror_host(host: str) -> bool:
+    value = host.casefold().rstrip(".")
+    return value == "apkmirror.com" or value.endswith(".apkmirror.com")
 
 
 def _safe_download_url(raw: str, page_url: str) -> str | None:
@@ -224,9 +253,20 @@ def _find_version_target(driver, aliases: tuple[str, ...]):
     script = r"""
 const aliases = arguments[0].map(v => String(v).trim().toLowerCase()).filter(Boolean);
 function norm(text) { return String(text || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function containsAlias(text, v) {
+  let from = 0;
+  for (;;) {
+    const idx = text.indexOf(v, from);
+    if (idx < 0) return false;
+    const before = idx > 0 ? text.charAt(idx - 1) : '';
+    const after = idx + v.length < text.length ? text.charAt(idx + v.length) : '';
+    if (!/[0-9a-z]/.test(before) && !/[0-9a-z]/.test(after)) return true;
+    from = idx + 1;
+  }
+}
 function matches(text) {
   if (!text || text.length > 120) return false;
-  return aliases.some(v => text === v || text.startsWith(v + ' ') || text.endsWith(' ' + v));
+  return aliases.some(v => containsAlias(text, v));
 }
 const nodes = Array.from(document.querySelectorAll('.version,[class*="version"],span,div,p,strong,b'));
 for (const node of nodes) {
@@ -269,9 +309,20 @@ def _click_exact_version_target(driver, aliases: tuple[str, ...]) -> bool:
     script = r"""
 const aliases = arguments[0].map(v => String(v).trim().toLowerCase()).filter(Boolean);
 function norm(text) { return String(text || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function containsAlias(text, v) {
+  let from = 0;
+  for (;;) {
+    const idx = text.indexOf(v, from);
+    if (idx < 0) return false;
+    const before = idx > 0 ? text.charAt(idx - 1) : '';
+    const after = idx + v.length < text.length ? text.charAt(idx + v.length) : '';
+    if (!/[0-9a-z]/.test(before) && !/[0-9a-z]/.test(after)) return true;
+    from = idx + 1;
+  }
+}
 function matches(text) {
   if (!text || text.length > 120) return false;
-  return aliases.some(v => text === v || text.startsWith(v + ' ') || text.endsWith(' ' + v));
+  return aliases.some(v => containsAlias(text, v));
 }
 for (const node of document.querySelectorAll('.version,[class*="version"],span,div,p,strong,b')) {
   if (!matches(norm(node.innerText || node.textContent))) continue;
@@ -346,6 +397,57 @@ return null;
     return driver.execute_script(script)
 
 
+# Serializes real-browser renders. Parallel metadata probes can call
+# into this module concurrently; unserialized renders race Chrome
+# profile locks and multiply the burst that triggers bot protection.
+# The apkmirror-side lock alone cannot cover these entry points because
+# non-apkmirror callers never take it. An RLock: public entry points may
+# nest (a resolver driving a page fetch) without deadlocking.
+_RENDER_LOCK = threading.RLock()
+
+
+def _serialized_render(function):
+    """Run a public render entry point under :data:`_RENDER_LOCK`."""
+
+    @functools.wraps(function)
+    def wrapper(*args, **kwargs):
+        with _RENDER_LOCK:
+            return function(*args, **kwargs)
+
+    return wrapper
+
+
+def _quit_browser(browser) -> None:
+    """Quit a webdriver with a deadline and a process-level fallback.
+
+    A bare ``browser.quit()`` in a ``finally`` can block for minutes on
+    a hung driver (or raise over the real result), turning a download
+    failure into a stalled build. Quit on a side thread with a bounded
+    wait; on timeout or error, kill the driver's service process.
+    """
+    if browser is None:
+        return
+
+    def _attempt_quit() -> None:
+        try:
+            browser.quit()
+        except Exception:
+            pass
+
+    thread = threading.Thread(target=_attempt_quit, daemon=True)
+    thread.start()
+    thread.join(timeout=15)
+    if not thread.is_alive():
+        return
+    logging.warning("Browser quit timed out; killing the driver process")
+    try:
+        process = getattr(getattr(browser, "service", None), "process", None)
+        if process is not None:
+            process.kill()
+    except Exception as error:
+        logging.warning("Could not kill hung browser process: %s", error)
+
+
 def _new_driver():
     try:
         from selenium import webdriver
@@ -371,6 +473,17 @@ def _new_driver():
         "--lang=en-US",
     ):
         options.add_argument(argument)
+    # Opt-in persistent browser profile (default: unchanged ephemeral
+    # profile). When MORPHE_BROWSER_PROFILE_DIR points at a directory,
+    # cookies/state from earlier local runs are reused — e.g. a
+    # bot-protection clearance obtained when a page once rendered, or
+    # state left by a session the user themselves drove in that profile.
+    # Only enable it for serial local runs: Chrome refuses to share one
+    # user-data-dir between concurrent drivers, and CI runners are
+    # ephemeral anyway.
+    profile_dir = os.environ.get("MORPHE_BROWSER_PROFILE_DIR", "").strip()
+    if profile_dir:
+        options.add_argument(f"--user-data-dir={profile_dir}")
     options.add_experimental_option(
         "prefs",
         {
@@ -386,16 +499,28 @@ def _new_driver():
 
 
 def _uptodown_names(app_name: str, package: str) -> list[str]:
-    config = providers.load_config(app_name, "uptodown") or {
+    loaded = providers.load_config(app_name, "uptodown")
+    config = loaded or {
         "package": package,
         "name": app_name.replace("_", "-").replace(" ", "-"),
     }
     module = providers.MODULES.get("uptodown")
     generator = getattr(module, "generate_possible_uptodown_names", None)
     names = generator(config) if generator else [str(config.get("name", ""))]
-    return list(dict.fromkeys(str(name).strip() for name in names if str(name).strip()))
+    names = list(
+        dict.fromkeys(str(name).strip() for name in names if str(name).strip())
+    )
+    # A hand-maintained config file names the one slug that is known to
+    # exist for this app. Guarantee it is tried first (the resolve loop
+    # walks it across every locale before any generated variant), instead
+    # of relying on the generator's incidental ordering.
+    configured = str(config.get("name", "")).strip() if loaded else ""
+    if configured:
+        names = [configured, *[name for name in names if name != configured]]
+    return names
 
 
+@_serialized_render
 def resolve_uptodown_download(
     app_name: str,
     package: str,
@@ -409,10 +534,34 @@ def resolve_uptodown_download(
 
     browser = _new_driver()
     errors: list[str] = []
+    blocked_locales: set[str] = set()
+    blocked_hosts: set[str] = set()
+    render_attempts = 0
+    cap_reached = False
     try:
         for slug in names:
+            if cap_reached:
+                break
             for locale in _UPTODOWN_LOCALES:
-                versions_url = f"https://{slug}.{locale}.uptodown.com/android/versions"
+                host = f"{slug}.{locale}.uptodown.com"
+                if locale in blocked_locales or host in blocked_hosts:
+                    # A confirmed bot challenge will not clear by trying
+                    # more slugs under the same locale/host; skip it and
+                    # keep the render budget for untested locales.
+                    logging.info(
+                        "⏭️ browser fallback: skipping %s (bot challenge already confirmed there)",
+                        host,
+                    )
+                    continue
+                if render_attempts >= _MAX_UPTODOWN_RENDER_ATTEMPTS:
+                    errors.append(
+                        f"render attempt cap ({_MAX_UPTODOWN_RENDER_ATTEMPTS}) reached; "
+                        "remaining Uptodown slug/locale candidates skipped"
+                    )
+                    cap_reached = True
+                    break
+                render_attempts += 1
+                versions_url = f"https://{host}/android/versions"
                 try:
                     logging.info(
                         "🌐 browser fallback: rendering Uptodown history for %s via %s",
@@ -479,17 +628,343 @@ def resolve_uptodown_download(
                     errors.append(
                         f"{slug}.{locale}: {type(error).__name__}: {utils.safe_text_for_log(error)}"
                     )
+                    if _is_challenge_failure(error):
+                        # Confirmed bot challenge: never spend another
+                        # render on this locale or host in this lookup.
+                        blocked_locales.add(locale)
+                        blocked_hosts.add(host)
+                        try:
+                            current_host = urlparse(
+                                browser.current_url or ""
+                            ).hostname
+                        except Exception:
+                            # A dead driver session must not mask the
+                            # original challenge failure or abort the
+                            # remaining slug/locale candidates.
+                            current_host = None
+                        if current_host:
+                            blocked_hosts.add(current_host.casefold())
+                        logging.warning(
+                            "🚫 browser fallback: bot challenge confirmed at %s; "
+                            "locale %s will not be retried",
+                            host,
+                            locale,
+                        )
     finally:
-        browser.quit()
+        _quit_browser(browser)
 
-    raise BrowserFallbackError(
-        "rendered Uptodown lookup failed: " + "; ".join(errors[-12:])
+    # Keep every candidate's error: dropping whole entries by count hid the
+    # real failure of the correct slug behind later noise. Bound length per
+    # entry instead, so each slug/locale keeps at least its message head.
+    detail = "; ".join(
+        error if len(error) <= 500 else error[:500] + "…"
+        for error in errors
     )
+    raise BrowserFallbackError("rendered Uptodown lookup failed: " + detail)
+
+
+@_serialized_render
+def fetch_apkmirror_page(url: str):
+    """Render one APKMirror page in a real browser.
+
+    Returns ``(soup, raw_html, final_url)`` — the same triple the HTTP
+    flow in :mod:`src.apkmirror` works with, so callers can validate a
+    browser-rendered page with exactly the same version/package checks.
+    This is the entry point the HTTP provider falls back to when
+    APKMirror serves it an interactive bot-protection page: the browser
+    renders ordinary public pages (including their JS), while CAPTCHA
+    solving remains intentionally unsupported
+    (``_wait_for_normal_page`` raises if a challenge persists).
+    """
+    browser = _new_driver()
+    try:
+        return _render_apkmirror_page(browser, url)
+    finally:
+        _quit_browser(browser)
+
+
+def _apkmirror_config(app_name: str, package: str) -> dict:
+    """Best APKMirror config for browser discovery; never raises.
+
+    Prefers the hand-maintained config file, then any configured app whose
+    package matches, then a package-only shell (search discovery only).
+    """
+    from src import apkmirror
+
+    try:
+        loaded = providers.load_config(
+            app_name, "apkmirror", allow_synthetic=False
+        )
+    except ValueError:
+        loaded = None
+    if loaded:
+        return loaded
+    found = apkmirror._config_for_package(package)
+    if found:
+        return found[1]
+    return {
+        "package": package,
+        "name": app_name.replace("_", "-").replace(" ", "-"),
+    }
+
+
+def _render_apkmirror_page(browser, url: str):
+    """Render one APKMirror page; return (soup, raw_html, final_url)."""
+    from bs4 import BeautifulSoup
+
+    browser.get(url)
+    _wait_for_normal_page(browser)
+    final_url = browser.current_url or url
+    if not _is_apkmirror_host(urlparse(final_url).hostname or ""):
+        raise BrowserFallbackError("browser left the APKMirror domain")
+    html = browser.page_source or ""
+    return BeautifulSoup(html, "html.parser"), html, final_url
+
+
+def _browser_release_candidate_urls(
+    version: str, config: dict
+) -> list[str]:
+    """Deterministic release URLs for every parent-release spelling."""
+    from src import apkmirror
+
+    urls: list[str] = []
+    for release_version in apkmirror._release_version_candidates(version):
+        url = apkmirror._configured_release_url(release_version, config)
+        if url and url not in urls:
+            urls.append(url)
+    return urls
+
+
+def _browser_discover_release(
+    browser,
+    version: str,
+    app_name: str,
+    config: dict,
+    errors: list[str],
+) -> str | None:
+    """Find a release page URL with rendered pages.
+
+    Mirrors the HTTP flow's order (configured release URL, app page, then
+    package/name search) but renders each page in the browser, because
+    APKMirror's bot protection is path-dependent: one blocked path does
+    not imply the others are blocked too.
+    """
+    from src import apkmirror
+
+    def release_matches(url: str) -> str | None:
+        try:
+            _, html, final_url = _render_apkmirror_page(browser, url)
+        except Exception as error:
+            errors.append(
+                f"release probe {utils.safe_url_for_log(url)}: "
+                f"{type(error).__name__}: {utils.safe_text_for_log(error)}"
+            )
+            return None
+        # Same identity checks as the HTTP flow's _validated_release_url:
+        # the full variant version and the package ID must appear on the
+        # rendered page before the URL is trusted.
+        if not apkmirror._version_matches(html, version):
+            errors.append(f"release probe {final_url}: version not present")
+            return None
+        package = str(config.get("package") or "")
+        if package and package not in html:
+            errors.append(f"release probe {final_url}: package not present")
+            return None
+        return final_url
+
+    for url in _browser_release_candidate_urls(version, config):
+        found = release_matches(url)
+        if found:
+            logging.info(
+                "🌐 browser fallback: APKMirror release resolved directly: %s",
+                utils.safe_url_for_log(found),
+            )
+            return found
+
+    discovery_urls: list[str] = []
+    app_url = apkmirror._configured_app_url(config)
+    if app_url:
+        discovery_urls.append(app_url)
+    queries = [
+        " ".join(value for value in (config.get("package"), version) if value),
+        " ".join(value for value in (config.get("name"), version) if value),
+    ]
+    for query in dict.fromkeys(value for value in queries if value):
+        discovery_urls.append(apkmirror._search_url(query))
+
+    for url in discovery_urls:
+        try:
+            soup, _, _ = _render_apkmirror_page(browser, url)
+        except Exception as error:
+            errors.append(
+                f"discovery {utils.safe_url_for_log(url)}: "
+                f"{type(error).__name__}: {utils.safe_text_for_log(error)}"
+            )
+            continue
+        links = apkmirror._release_links(soup, version)
+        if not links:
+            errors.append(
+                f"discovery {utils.safe_url_for_log(url)}: no release link "
+                f"for {version}"
+            )
+            continue
+        chosen = max(
+            links, key=lambda item: apkmirror._score_release_link(item, config)
+        )
+        found = release_matches(chosen[0])
+        if found:
+            logging.info(
+                "🌐 browser fallback: APKMirror release discovered: %s",
+                utils.safe_url_for_log(found),
+            )
+            return found
+    return None
+
+
+@_serialized_render
+def resolve_apkmirror_download(
+    app_name: str,
+    package: str,
+    candidate: VersionCandidate,
+) -> BrowserDownload:
+    """Render APKMirror pages and resolve only the requested release.
+
+    Last resort for when the direct HTTP provider was bot-blocked: the
+    rendered DOM is parsed with the exact same selectors the HTTP flow
+    uses (release links, variant rows, keyed download page), so both
+    routes agree on which build a version refers to.
+    """
+    from src import apkmirror
+
+    config = _apkmirror_config(app_name, package)
+    version = apkmirror._clean_version(candidate.name)
+    browser = _new_driver()
+    errors: list[str] = []
+    try:
+        release_url = _browser_discover_release(
+            browser, version, app_name, config, errors
+        )
+        if not release_url:
+            raise BrowserFallbackError(
+                "no APKMirror release page found for "
+                f"{app_name} {candidate.describe()}"
+            )
+
+        soup, html, _ = _render_apkmirror_page(browser, release_url)
+        if not apkmirror._version_matches(html, version):
+            raise BrowserFallbackError(
+                "rendered APKMirror release page does not contain "
+                "the requested variant version"
+            )
+        if package and package not in html:
+            raise BrowserFallbackError(
+                "rendered APKMirror release page does not contain "
+                f"the requested package '{package}'"
+            )
+
+        target_arch = str(config.get("arch") or "universal")
+        variant_url = apkmirror._select_variant(
+            soup, version, config, target_arch, candidate=candidate
+        )
+        if not variant_url:
+            raise BrowserFallbackError(
+                "rendered APKMirror release contains no compatible "
+                "downloadable variant"
+            )
+
+        soup, _, final_page_url = _render_apkmirror_page(browser, variant_url)
+        # On some layouts the variant page is already the final keyed page.
+        final_url = apkmirror._direct_link_url(soup, final_page_url)
+        if not final_url:
+            keyed_url = apkmirror._keyed_page_url(soup, final_page_url)
+            if not keyed_url:
+                raise BrowserFallbackError(
+                    "rendered APKMirror variant page has no download button"
+                )
+            soup, _, keyed_final_url = _render_apkmirror_page(
+                browser, keyed_url
+            )
+            final_url = apkmirror._final_link_url(soup, keyed_final_url)
+            if not final_url:
+                raise BrowserFallbackError(
+                    "rendered APKMirror keyed page has no final download link"
+                )
+
+        if not _is_apkmirror_host(urlparse(final_url).hostname or ""):
+            raise BrowserFallbackError(
+                "APKMirror download link left the APKMirror domain"
+            )
+        logging.info(
+            "✓ browser fallback resolved %s %s from rendered APKMirror pages",
+            app_name,
+            candidate.describe(),
+        )
+        return BrowserDownload(
+            final_url, _cookies_as_header(browser), "browser-apkmirror"
+        )
+    except BrowserFallbackError:
+        raise
+    except Exception as error:
+        errors.append(f"{type(error).__name__}: {utils.safe_text_for_log(error)}")
+        raise BrowserFallbackError(
+            "rendered APKMirror lookup failed: " + "; ".join(errors)
+        ) from error
+    finally:
+        _quit_browser(browser)
+
+
+def merge_apk_bundle(bundle: Path, output: Path) -> Path:
+    """Merge a split bundle into exactly ``output`` with APKEditor.
+
+    Runs APKEditor with ``-validate-modules``, checks the process exit
+    code explicitly, and structurally validates the merged result
+    before returning it. Any failure removes the partial output and
+    raises :class:`BrowserFallbackError`. This is the single merge
+    implementation shared by the browser download path
+    (:func:`_normalize_apk_bundle`) and the build pipeline
+    (``src.__main__._merge_bundle_with_apkeditor``).
+    """
+    from src import apk_validation, downloader
+
+    editor = downloader.download_apkeditor()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.unlink(missing_ok=True)
+    result = subprocess.run(
+        [
+            "java",
+            "-jar",
+            str(editor),
+            "m",
+            "-i",
+            str(bundle),
+            "-o",
+            str(output),
+            "-f",
+            "-validate-modules",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        timeout=180,
+        check=False,
+    )
+    if result.returncode != 0 or not output.is_file():
+        output.unlink(missing_ok=True)
+        raise BrowserFallbackError(
+            "APKEditor could not merge the split bundle: "
+            + utils.safe_text_for_log((result.stdout or "")[-1200:])
+        )
+    try:
+        apk_validation.assert_valid_apk_archive(output)
+    except Exception:
+        output.unlink(missing_ok=True)
+        raise
+    return output
 
 
 def _normalize_apk_bundle(path: Path) -> Path:
     """Convert XAPK/APKM/APKS-style split bundles to one APK with APKEditor."""
-    from src import apk_validation, downloader
+    from src import apk_validation
 
     try:
         apk_validation.assert_valid_apk_archive(path)
@@ -508,35 +983,8 @@ def _normalize_apk_bundle(path: Path) -> Path:
                 "downloaded ZIP contained no APK modules"
             ) from original_error
 
-    editor = downloader.download_apkeditor()
     merged = path.with_name(path.stem + "-merged.apk")
-    merged.unlink(missing_ok=True)
-    result = subprocess.run(
-        [
-            "java",
-            "-jar",
-            str(editor),
-            "m",
-            "-i",
-            str(path),
-            "-o",
-            str(merged),
-            "-f",
-            "-validate-modules",
-        ],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        timeout=180,
-        check=False,
-    )
-    if result.returncode != 0 or not merged.is_file():
-        merged.unlink(missing_ok=True)
-        raise BrowserFallbackError(
-            "APKEditor could not merge the downloaded split bundle: "
-            + utils.safe_text_for_log((result.stdout or "")[-1200:])
-        )
-    apk_validation.assert_valid_apk_archive(merged)
+    merge_apk_bundle(path, merged)
     path.unlink(missing_ok=True)
     logging.info(
         "✓ merged split APK bundle into standalone APK before identity validation"
@@ -551,7 +999,51 @@ def download_candidate(
     output_dir: Path | None = None,
 ) -> Path:
     """Discover with Chrome, download through hardened HTTP, normalize bundles."""
-    spec = resolve_uptodown_download(app_name, package, candidate)
+    # Route order follows the app's download_priority (primary promotion
+    # and metadata exclusions already applied): APKMirror's direct HTTP
+    # provider is bot-blocked from datacenter IPs but its pages render in
+    # a real browser, and an APKMirror-primary app must reach it before
+    # spending attempts on Uptodown's challenge-prone pages.
+    resolvers = {
+        "uptodown": resolve_uptodown_download,
+        "apkmirror": resolve_apkmirror_download,
+    }
+    ordered = [
+        provider
+        for provider in providers.download_priority(app_name)
+        if provider in resolvers
+    ]
+    # The tail append may only re-add routes that download_priority
+    # ranked below the resolvers it returned -- never a provider the
+    # app metadata excluded (download_priority already strips those,
+    # so anything missing from it because of an exclusion must stay
+    # missing here).
+    excluded = set(providers.excluded_providers(app_name))
+    ordered += [
+        provider
+        for provider in ("uptodown", "apkmirror")
+        if provider in resolvers
+        and provider not in ordered
+        and provider not in excluded
+    ]
+    errors: list[str] = []
+    spec = None
+    for provider in ordered:
+        try:
+            spec = resolvers[provider](app_name, package, candidate)
+            break
+        except BrowserFallbackError as error:
+            errors.append(f"{provider}: {error}")
+            logging.warning(
+                "⚠️  browser fallback: %s discovery failed for %s; "
+                "trying the next route",
+                provider,
+                app_name,
+            )
+    if spec is None:
+        raise BrowserFallbackError(
+            "browser discovery failed on all routes: " + "; ".join(errors)
+        )
     from src import downloader
 
     path = downloader.download_resource(

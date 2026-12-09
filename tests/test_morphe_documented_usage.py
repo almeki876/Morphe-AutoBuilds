@@ -257,11 +257,15 @@ class VersionPolicyTests(unittest.TestCase):
     def test_undeclared_version_needs_force(self) -> None:
         self.assertTrue(self._needs_force([VersionCandidate(name="12.0.0")]))
 
-    def test_unreadable_declaration_keeps_force(self) -> None:
-        self.assertTrue(self._needs_force([], error=RuntimeError("boom")))
+    def test_unreadable_declaration_does_not_force(self) -> None:
+        # RC-C C-A1: previously an unreadable declaration silently disabled
+        # the CLI version check via --force. Fail closed instead: without
+        # --force the CLI enforces compatibility itself.
+        self.assertFalse(self._needs_force([], error=RuntimeError("boom")))
 
-    def test_other_clis_keep_force(self) -> None:
-        self.assertTrue(self._needs_force([], is_morphe=False))
+    def test_other_clis_do_not_force(self) -> None:
+        # RC-C C-A2: no unconditional --force for non-Morphe CLIs either.
+        self.assertFalse(self._needs_force([], is_morphe=False))
 
 
 class PipelineOrderTests(unittest.TestCase):

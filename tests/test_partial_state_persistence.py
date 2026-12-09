@@ -101,6 +101,59 @@ class PartialStatePersistenceTests(unittest.TestCase):
             result = state.successful_apk_versions(root, {"youtube"}, set())
         self.assertEqual(result, {})
 
+    def _write_manifest(
+        self, root: Path, name: str, app: str, source: str, version: str
+    ) -> None:
+        artifact = root / name
+        artifact.mkdir()
+        (artifact / "manifest.json").write_text(
+            f'{{"app_name":"{app}","source":"{source}","version":"{version}"}}',
+            encoding="utf-8",
+        )
+
+    def test_per_source_divergent_versions_record_the_newest_built(self) -> None:
+        # Run 2026.12.08.1110: hoomans built poweramp on build-1025 while
+        # mwbra130 built it on build-1031; both succeeded legitimately.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_manifest(
+                root, "hoomans", "poweramp", "hoomans", "build-1025-bundle-play"
+            )
+            self._write_manifest(
+                root, "mwbra130", "poweramp", "mwbra130", "build-1031-bundle-play"
+            )
+            result = state.successful_apk_versions(root, {"poweramp"}, set())
+        self.assertEqual(result, {"poweramp": "build-1031-bundle-play"})
+
+    def test_newest_built_version_uses_numeric_not_lexicographic_order(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_manifest(root, "one", "youtube", "one", "21.5.0")
+            self._write_manifest(root, "two", "youtube", "two", "21.13.164")
+            result = state.successful_apk_versions(root, {"youtube"}, set())
+        self.assertEqual(result, {"youtube": "21.13.164"})
+
+    def test_conflicting_versions_within_one_source_are_not_advanced(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_manifest(root, "one", "youtube", "morphe", "1.0")
+            self._write_manifest(root, "two", "youtube", "morphe", "2.0")
+            self._write_manifest(root, "three", "youtube", "other", "2.0")
+            result = state.successful_apk_versions(root, {"youtube"}, set())
+        self.assertEqual(result, {})
+
+    def test_corrupt_state_file_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "last-tags.json"
+            path.write_text("{not json", encoding="utf-8")
+            with self.assertRaises(RuntimeError):
+                state._read_state(path)
+            self.assertEqual(state._read_state(path.with_name("missing.json")), {})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -70,6 +70,8 @@ class DownloadAllToolsTests(unittest.TestCase):
                 ]
             )
             fake_src = types.ModuleType("src")
+            fake_src.tool_manifest = types.ModuleType("src.tool_manifest")
+            fake_src.tool_manifest.tool_for_repo = lambda user, repo: None
             fake_src.utils = types.ModuleType("src.utils")
             fake_src.utils.detect_github_release = detect_release
             download = mock.Mock(return_value=True)
@@ -77,7 +79,7 @@ class DownloadAllToolsTests(unittest.TestCase):
             with (
                 mock.patch.dict(
                     sys.modules,
-                    {"src": fake_src, "src.utils": fake_src.utils},
+                    {"src": fake_src, "src.utils": fake_src.utils, "src.tool_manifest": fake_src.tool_manifest},
                 ),
                 mock.patch.dict(
                     os.environ,
@@ -131,13 +133,15 @@ class DownloadAllToolsTests(unittest.TestCase):
                 json.dumps([{"name": "excluded"}]), encoding="utf-8"
             )
             fake_src = types.ModuleType("src")
+            fake_src.tool_manifest = types.ModuleType("src.tool_manifest")
+            fake_src.tool_manifest.tool_for_repo = lambda user, repo: None
             fake_src.utils = types.ModuleType("src.utils")
             fake_src.utils.detect_github_release = mock.Mock()
 
             with (
                 mock.patch.dict(
                     sys.modules,
-                    {"src": fake_src, "src.utils": fake_src.utils},
+                    {"src": fake_src, "src.utils": fake_src.utils, "src.tool_manifest": fake_src.tool_manifest},
                 ),
                 mock.patch.dict(
                     os.environ,
@@ -178,6 +182,8 @@ class DownloadAllToolsTests(unittest.TestCase):
             output_file = root / "github_output.txt"
 
             fake_src = types.ModuleType("src")
+            fake_src.tool_manifest = types.ModuleType("src.tool_manifest")
+            fake_src.tool_manifest.tool_for_repo = lambda user, repo: None
             fake_src.utils = types.ModuleType("src.utils")
             fake_src.patch_bundle_cache = types.ModuleType("src.patch_bundle_cache")
             fake_src.patch_bundle_cache.restore_cached_bundle = mock.Mock(return_value=None)
@@ -198,7 +204,7 @@ class DownloadAllToolsTests(unittest.TestCase):
             with (
                 mock.patch.dict(
                     sys.modules,
-                    {"src": fake_src, "src.utils": fake_src.utils},
+                    {"src": fake_src, "src.utils": fake_src.utils, "src.tool_manifest": fake_src.tool_manifest},
                 ),
                 mock.patch.dict(
                     os.environ,

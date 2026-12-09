@@ -34,9 +34,11 @@ CATALOG = ROOT / "Morphe-AutoBuilds-Direct-Download.md"
 STATE = ROOT / "last-tags.json"
 
 # Keep in sync with ASSET_RE in generate_direct_download_md.py (a test checks it).
+# The source group is lazy for the same reason as there: greedy parsing
+# misread Gboard's arch-suffixed version string and dropped the asset.
 ASSET_RE = re.compile(
     r"^(?P<app>.+?)-(?P<arch>universal|arm64-v8a|armeabi-v7a|x86_64|x86)-"
-    r"(?P<source>.+)-v(?P<version>.+)\.apk$",
+    r"(?P<source>.+?)-v(?P<version>.+)\.apk$",
     re.IGNORECASE,
 )
 LINK_RE = re.compile(r"/releases/download/[^/\s)]+/([^/\s)]+\.apk)")

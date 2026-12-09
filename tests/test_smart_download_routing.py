@@ -76,13 +76,17 @@ class SmartDownloadRoutingTests(unittest.TestCase):
     def test_exact_cache_hit_short_circuits_network_origins(self) -> None:
         candidate = VersionCandidate(name="1.2.3", code="123")
         cached = Path("cached-example-v1.2.3.apk")
-        with mock.patch.object(download_apks.apk_cache, "restore", return_value=cached), \
+        with mock.patch.object(download_apks.apk_cache, "restore", return_value=cached) as restore, \
              mock.patch.object(download_apks, "_validate_downloaded_identity"), \
              mock.patch.object(download_apks, "_record_cached_download"):
             result = download_apks._restore_cached_candidate(
                 "example", "example.package", "arm64-v8a", [candidate]
             )
         self.assertEqual(result, (cached, "1.2.3"))
+        # AO2-SRC-02: the per-app arch must reach the cache restore so
+        # arch-unknown legacy assets cannot restore as hits here.
+        restore.assert_called_once()
+        self.assertEqual(restore.call_args.kwargs.get("arch"), "arm64-v8a")
 
 
 if __name__ == "__main__":

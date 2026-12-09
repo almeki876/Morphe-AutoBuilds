@@ -3,6 +3,8 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
+import yaml
+
 
 class ApkVersionMonitorWorkflowTests(unittest.TestCase):
     @classmethod
@@ -21,10 +23,35 @@ class ApkVersionMonitorWorkflowTests(unittest.TestCase):
             self.workflow,
         )
 
-    def test_upstream_monitor_runs_twice_daily_in_japan_time(self) -> None:
-        self.assertIn("cron: '0 18 * * *'", self.workflow)
-        self.assertIn("cron: '0 12 * * *'", self.workflow)
-        self.assertEqual(self.workflow.count("    - cron:"), 4)
+    def test_scheduled_operations_run_every_two_days(self) -> None:
+        # Once every two days (owner decision 2026-12-09, after the
+        # account was restored): the previous daily cadence was cut in
+        # half to keep the automated-activity profile low, while the
+        # run still performs the full update check.
+        self.assertIn("cron: '17 3 */2 * *'", self.workflow)
+        self.assertEqual(self.workflow.count("    - cron:"), 1)
+
+    def test_cron_string_serves_trigger_and_job_gate_roles(self) -> None:
+        # A5: the cron string must appear in BOTH distinct roles —
+        # the schedule trigger and the job-level `if:` gates.  Changing
+        # only the trigger (leaving the gates) would make every
+        # scheduled job self-skip while a substring/count test stayed
+        # green.  Assert on the parsed structure, per role.
+        doc = yaml.safe_load(self.workflow)
+        on_block = doc.get("on", doc.get(True, {}))  # YAML 1.1: `on` -> True
+        schedule = on_block["schedule"]
+        self.assertEqual(len(schedule), 1)
+        self.assertEqual(schedule[0]["cron"], "17 3 */2 * *")
+        # Both schedule-gated jobs carry the same cron in their `if:`.
+        for job_name in ("check-upstream", "update-tool-manifest"):
+            job_if = doc["jobs"][job_name]["if"]
+            self.assertIn("github.event.schedule == '17 3 */2 * *'", job_if, job_name)
+            self.assertIn("github.event_name == 'schedule'", job_if, job_name)
+        # No other job is schedule-gated on a different cron.
+        for job_name, job in doc["jobs"].items():
+            job_if = str(job.get("if") or "")
+            if "github.event.schedule" in job_if:
+                self.assertIn("'17 3 */2 * *'", job_if, job_name)
 
     def test_version_monitor_receives_google_play_credentials(self) -> None:
         check_section = self.workflow.split("      - name: Check APK Versions\n", 1)[1].split(

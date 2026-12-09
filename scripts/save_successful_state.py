@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
@@ -25,6 +26,8 @@ STATE_FILE = Path("last-tags.json")
 DIRECT_DOWNLOAD_FILE = Path("Morphe-AutoBuilds-Direct-Download.md")
 DIRECT_DOWNLOAD_JA_FILE = Path("Morphe-AutoBuilds-Direct-Download.ja.md")
 OBTAINIUM_FILE = Path("Morphe-AutoBuilds-Obtainium.md")
+OBTAINIUM_IMPORT_FILE = Path("obtainium-apps.json")
+OBTAINIUM_IMPORT_DIR = Path("obtainium")
 BUILD_RESULTS_DIR = Path("build-results")
 def _github_headers() -> dict[str, str]:
     return {
@@ -89,28 +92,48 @@ def _refresh_obtainium_catalog(path: Path = OBTAINIUM_FILE) -> None:
 
     Existing buttons keep their name, id and position; buttons are added
     or removed so the catalog always covers exactly the configured
-    app/source targets.
+    app/source targets.  The bulk-import JSON files are rendered from
+    the same button payloads in the same pass, so the one-tap import
+    can never drift from the button catalog.
     """
-    from scripts.generate_obtainium_md import render
+    from scripts.generate_obtainium_md import render_import_files
 
     existing = path.read_text(encoding="utf-8") if path.is_file() else None
-    path.write_text(render(existing), encoding="utf-8")
-    print("Refreshed Obtainium / ObtainX catalog.")
+    files = render_import_files(existing, output_name=path.name)
+    for relative, content in files.items():
+        destination = path.parent / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(content, encoding="utf-8")
+    print("Refreshed Obtainium / ObtainX catalog and bulk-import JSON.")
 
 
 def _read_state(path: Path = STATE_FILE) -> dict:
     try:
-        state = json.loads(path.read_text(encoding="utf-8"))
-    except (FileNotFoundError, json.JSONDecodeError):
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
         return {}
+    try:
+        state = json.loads(text)
+    except json.JSONDecodeError as error:
+        # A corrupt state file must fail closed: starting from an empty
+        # baseline would silently discard every recorded source tag and
+        # APK version, then publish that loss as the new state.
+        raise RuntimeError(
+            f"{path} is corrupt; refusing to persist state from an empty baseline"
+        ) from error
     return state if isinstance(state, dict) else {}
 
 
 def _write_state(state: dict, path: Path = STATE_FILE) -> None:
-    path.write_text(
+    # Atomic replace: a crash mid-write must not leave a truncated
+    # state file behind (the reader fails closed on corrupt JSON,
+    # which would then block every later persist).
+    temporary = path.with_name(f".{path.name}.part")
+    temporary.write_text(
         json.dumps(state, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    temporary.replace(path)
 
 
 # Gboard is one chained build identified by its "jason" matrix entry; a failure
@@ -199,15 +222,84 @@ def advance_successful_source_tags(
             )
 
 
+def _version_order_key(value: str) -> tuple[tuple[int, ...], str]:
+    """Order canonical version names by their numeric components.
+
+    Version names are vendor-shaped ("build-1031-bundle-play", "21.13.164"),
+    so compare the integer runs in order and fall back to the raw string.
+    """
+    numbers = tuple(int(part) for part in re.findall(r"\d+", value))
+    return numbers, value
+
+
+def withheld_pairs(
+    root: Path = BUILD_RESULTS_DIR,
+) -> set[tuple[str, str]]:
+    """(app, source) pairs the VirusTotal gate withheld from the release.
+
+    Build success alone must not advance a pair's recorded state
+    (AO-X-02): a pair withheld by the gate never shipped, so marking
+    its version as done would make the gap permanent — the next check
+    would see the recorded version as current and never rebuild it.
+    The gate records its decision in ``virustotal_exclusions.json``
+    during create-release; the persist snapshot carries that file
+    (repo root, the snapshot directory, or the build-results tree).
+    """
+    from scripts import virustotal_gate
+
+    candidates = [
+        Path("virustotal_exclusions.json"),
+        Path("persist-inputs") / "virustotal_exclusions.json",
+        root / "virustotal_exclusions.json",
+    ]
+    expected_tag = os.getenv("RELEASE_TAG", "").strip()
+    for path in candidates:
+        if not path.is_file():
+            continue
+        # Strict (RC-C V-A4 / RC-E E-VT-4): the first candidate that
+        # exists is authoritative, and if it is corrupt or belongs to
+        # another release that is an error — never a reason to fall
+        # through to "no exclusions" and advance a withheld pair.
+        items = virustotal_gate.load_exclusions(
+            path, expected_tag=expected_tag, strict=True
+        )
+        return {
+            (str(item.get("app_name") or ""), str(item.get("source") or ""))
+            for item in items
+            if item.get("app_name") and item.get("source")
+        }
+    # The gate always writes an exclusions file during create-release
+    # and the snapshot step copies it; finding none anywhere means the
+    # snapshot is incomplete.  Advancing state anyway would mark
+    # withheld apps as shipped, so fail closed.
+    raise virustotal_gate.ExclusionsError(
+        "No virustotal_exclusions.json found in the persist snapshot "
+        f"(looked in: {', '.join(str(path) for path in candidates)}). "
+        "Refusing to advance state without the gate's decision."
+    )
+
+
 def successful_apk_versions(
     root: Path,
     successful_apps: set[str],
     failed_apps: set[str],
+    withheld: set[tuple[str, str]] = frozenset(),
 ) -> dict[str, str]:
-    """Resolve unambiguous APK versions from successful build input manifests."""
+    """Resolve recorded APK versions from successful build input manifests.
+
+    Builds run per (app, source), and each patch bundle declares its own
+    compatible base versions, so two sources legitimately build the same
+    app on different base versions (run 2026.12.08.1110: poweramp was
+    built on build-1025 by hoomans and on build-1031 by mwbra130). The
+    recorded ``apk_<app>`` value is the one check_apk_versions.py compares
+    against the newest resolvable release, so divergent sources record
+    the newest version any of them built. A single source that used two
+    versions in one run is a genuine anomaly and keeps the previous
+    record instead.
+    """
     from src.versioning import canonical_version
 
-    versions_by_app: dict[str, set[str]] = {}
+    versions_by_target: dict[tuple[str, str], set[str]] = {}
     if not root.is_dir():
         return {}
     for path in sorted(root.rglob("manifest.json")):
@@ -220,23 +312,52 @@ def successful_apk_versions(
             print(f"::warning::Ignoring invalid APK input manifest {path}")
             continue
         app = str(manifest.get("app_name") or "")
+        source = str(manifest.get("source") or "")
         version = str(manifest.get("version") or "").strip()
         if app not in successful_apps or app in failed_apps:
+            continue
+        if (app, source) in withheld:
+            # Built but withheld by the VirusTotal gate: it did not
+            # ship, so its version must not be recorded as done.
+            print(
+                f"Not advancing recorded APK version for {app} "
+                f"({source}): withheld by the VirusTotal gate."
+            )
             continue
         if not version:
             print(f"::warning::APK input manifest has no version: {path}")
             continue
-        versions_by_app.setdefault(app, set()).add(canonical_version(version))
+        versions_by_target.setdefault((app, source), set()).add(
+            canonical_version(version)
+        )
+
+    versions_by_app: dict[str, dict[str, str]] = {}
+    conflicted_apps: set[str] = set()
+    for (app, source), versions in versions_by_target.items():
+        if len(versions) != 1:
+            conflicted_apps.add(app)
+            continue
+        versions_by_app.setdefault(app, {})[source] = next(iter(versions))
 
     resolved: dict[str, str] = {}
-    for app, versions in versions_by_app.items():
-        if len(versions) == 1:
-            resolved[app] = next(iter(versions))
+    for app, by_source in versions_by_app.items():
+        if app in conflicted_apps:
+            continue
+        distinct = set(by_source.values())
+        if len(distinct) == 1:
+            resolved[app] = next(iter(distinct))
         else:
+            newest = max(distinct, key=_version_order_key)
             print(
-                f"::warning::Successful builds used conflicting APK versions for "
-                f"{app}; keeping its previous recorded version: {sorted(versions)}"
+                f"Successful builds for {app} used per-source APK versions "
+                f"{by_source}; recording the newest built version {newest}."
             )
+            resolved[app] = newest
+    for app in sorted(conflicted_apps):
+        print(
+            f"::warning::A single source built {app} on conflicting APK "
+            "versions in one run; keeping its previous recorded version."
+        )
     return resolved
 
 
@@ -247,7 +368,15 @@ def _morphe_reports(root: Path = BUILD_RESULTS_DIR) -> list[dict]:
     for path in root.rglob("*.json"):
         try:
             report = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+        except (OSError, json.JSONDecodeError) as error:
+            # Never silent (RC-C V-A5): a dropped Morphe report can
+            # only weaken the proven-tag evidence, and the reader
+            # cannot tell it apart from a non-Morphe report.
+            print(
+                f"::warning::Skipping unreadable build report {path}: "
+                f"{error}",
+                flush=True,
+            )
             continue
         if isinstance(report, dict) and report.get("source") == "morphe":
             reports.append(report)
@@ -307,6 +436,17 @@ def _merge_concurrent_state(baseline: dict, desired: dict, fresh: dict) -> dict:
         after = desired.get(key, object())
         if before == after:
             continue
+        fresh_value = fresh.get(key, object())
+        if fresh_value != before and fresh_value != after:
+            # Both sides moved the same key during this run.  This
+            # run's successful build stays authoritative, but the
+            # overwrite must not be silent (S-04): name the key and
+            # both values so the discarded write is visible.
+            print(
+                f"::warning::State key {key!r} changed concurrently: "
+                f"remote advanced it to {fresh_value!r} while this run "
+                f"recorded {after!r}; keeping this run's value."
+            )
         if key in desired:
             merged[key] = desired[key]
         else:
@@ -356,6 +496,8 @@ def _publish_success_outputs_to_main(
             str(DIRECT_DOWNLOAD_FILE),
             str(DIRECT_DOWNLOAD_JA_FILE),
             str(OBTAINIUM_FILE),
+            str(OBTAINIUM_IMPORT_FILE),
+            str(OBTAINIUM_IMPORT_DIR),
         )
 
         staged = _git(
@@ -367,6 +509,8 @@ def _publish_success_outputs_to_main(
             str(DIRECT_DOWNLOAD_FILE),
             str(DIRECT_DOWNLOAD_JA_FILE),
             str(OBTAINIUM_FILE),
+            str(OBTAINIUM_IMPORT_FILE),
+            str(OBTAINIUM_IMPORT_DIR),
             check=False,
         )
         if staged.returncode == 0:
@@ -441,13 +585,36 @@ def main() -> None:
         failed_sources,
     )
 
+    withheld = withheld_pairs()
+    if withheld:
+        print(
+            "VirusTotal gate withheld these pairs from the release; "
+            "their recorded state will not advance: "
+            + ", ".join(f"{app} ({source})" for app, source in sorted(withheld))
+        )
     apk_versions = successful_apk_versions(
         Path("base-apk-inputs"),
         successful_apps,
         failed_apps,
+        withheld,
     )
     for app, version in apk_versions.items():
-        state[f"apk_{app}"] = version
+        key = f"apk_{app}"
+        recorded = str(state.get(key) or "")
+        if recorded and _version_order_key(version) < _version_order_key(
+            recorded
+        ):
+            # Monotonicity guard: the recorded version is the anchor
+            # check_apk_versions.py compares new releases against.  A
+            # run that happened to build an older base (e.g. an
+            # upstream listing hiccup) must not regress it.
+            print(
+                f"::warning::Built APK version {version} for {app} is "
+                f"older than the recorded {recorded}; keeping the "
+                "recorded version."
+            )
+            continue
+        state[key] = version
     _write_state(state)
     desired = _read_state()
 

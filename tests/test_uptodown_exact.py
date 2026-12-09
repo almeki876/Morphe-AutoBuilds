@@ -217,6 +217,43 @@ class UptodownExactTests(unittest.TestCase):
 
     @mock.patch("src.uptodown_exact.legacy._api_get")
     @mock.patch("src.uptodown_exact.legacy._api_app_id", return_value="12345")
+    def test_exact_api_rejects_download_url_when_success_is_zero(
+        self,
+        api_app_id: mock.Mock,
+        api_get: mock.Mock,
+    ) -> None:
+        versions = mock.Mock(status_code=200)
+        versions.json.return_value = {
+            "data": [
+                {
+                    "version": "32.13.2.100",
+                    "versionCode": 1241320216,
+                    "fileID": 67890,
+                }
+            ]
+        }
+        download_response = mock.Mock(status_code=200)
+        download_response.json.return_value = {
+            "success": 0,
+            "data": {
+                "downloadURL": "https://dw.uptodown.com/dwn/disowned"
+            },
+        }
+        api_get.side_effect = [versions, download_response]
+
+        link = uptodown_exact._exact_api_download_link(
+            "com.amazon.mShop.android.shopping",
+            VersionCandidate(
+                name="32.13.2.100",
+                code="1241320216",
+            ),
+        )
+
+        self.assertIsNone(link)
+        api_app_id.assert_called_once_with("com.amazon.mShop.android.shopping")
+
+    @mock.patch("src.uptodown_exact.legacy._api_get")
+    @mock.patch("src.uptodown_exact.legacy._api_app_id", return_value="12345")
     def test_exact_api_never_substitutes_nearby_release(
         self,
         api_app_id: mock.Mock,
@@ -256,6 +293,188 @@ class UptodownExactTests(unittest.TestCase):
             uptodown_exact._safe_download_url("https://example.com/fake.apk")
         )
 
+    def test_entry_identity_derives_code_from_composite_label(self) -> None:
+        self.assertEqual(
+            uptodown_exact._entry_identity({"version": "4.3.2360"}),
+            VersionCandidate(name="4.3.2360", code="2360"),
+        )
+        self.assertEqual(
+            uptodown_exact._entry_identity({"version": "18.8.3.1022711984"}),
+            VersionCandidate(name="18.8.3.1022711984", code="1022711984"),
+        )
+
+    def test_entry_identity_never_splits_plain_version_names(self) -> None:
+        self.assertEqual(
+            uptodown_exact._entry_identity({"version": "32.13.2.100"}),
+            VersionCandidate(name="32.13.2.100"),
+        )
+        self.assertEqual(
+            uptodown_exact._entry_identity({"version": "8.8.6"}),
+            VersionCandidate(name="8.8.6"),
+        )
+
+    def test_entry_identity_accepts_snake_case_code_and_explicit_wins(self) -> None:
+        self.assertEqual(
+            uptodown_exact._entry_identity(
+                {"versionName": "8.8.6", "version_code": "88600"}
+            ),
+            VersionCandidate(name="8.8.6", code="88600"),
+        )
+        self.assertEqual(
+            uptodown_exact._entry_identity(
+                {"version": "4.3.2360", "versionCode": 9999}
+            ),
+            VersionCandidate(name="4.3.2360", code="9999"),
+        )
+
+    def test_composite_entry_matches_candidate_with_real_code(self) -> None:
+        self.assertTrue(
+            uptodown_exact._entry_matches_candidate(
+                {"version": "4.3.2360"},
+                VersionCandidate(name="4.3.2360", code="2360"),
+            )
+        )
+
+    @mock.patch("src.virustotal_identity.identities_for_sha256")
+    @mock.patch("src.uptodown_exact.legacy._api_get")
+    @mock.patch("src.uptodown_exact.legacy._api_app_id", return_value="12345")
+    def test_entry_sha256_and_vt_prove_code_for_strict_candidate(
+        self,
+        api_app_id: mock.Mock,
+        api_get: mock.Mock,
+        identities_for_sha256: mock.Mock,
+    ) -> None:
+        versions = mock.Mock(status_code=200)
+        versions.json.return_value = {
+            "data": [
+                {"version": "9.1", "fileID": 7, "sha256": "b" * 64},
+            ]
+        }
+        api_get.return_value = versions
+        identities_for_sha256.return_value = [
+            VersionCandidate(name="9.1", code="9100")
+        ]
+
+        with mock.patch.dict(os.environ, {"VIRUSTOTAL_API_KEY": "test-key"}):
+            resolved = uptodown_exact.resolve_candidate_identities(
+                "com.example.someapp",
+                [VersionCandidate(name="9.1", code="9100")],
+            )
+
+        self.assertEqual(resolved, [VersionCandidate(name="9.1", code="9100")])
+        identities_for_sha256.assert_called_once_with(
+            "b" * 64, "com.example.someapp"
+        )
+
+    @mock.patch("src.uptodown_exact.utils.cf_aware_get")
+    @mock.patch("src.uptodown_exact._configured_slugs", return_value=["windscribe"])
+    @mock.patch("src.uptodown_exact.legacy._api_get")
+    @mock.patch("src.uptodown_exact.legacy._api_app_id", return_value="12345")
+    def test_web_history_resolves_when_api_history_is_empty(
+        self,
+        api_app_id: mock.Mock,
+        api_get: mock.Mock,
+        configured_slugs: mock.Mock,
+        get: mock.Mock,
+    ) -> None:
+        api_versions = mock.Mock(status_code=200)
+        api_versions.json.return_value = {"data": []}
+        api_get.return_value = api_versions
+
+        versions_page = mock.Mock(status_code=200)
+        versions_page.content = (
+            b'<html><body><h1 id="detail-app-name" '
+            b'data-code="777">Windscribe</h1></body></html>'
+        )
+        history = mock.Mock(status_code=200)
+        history.json.return_value = {
+            "data": [{"version": "4.3.2360", "versionCode": 2360, "fileID": 55}]
+        }
+        get.side_effect = [versions_page, history]
+
+        requested = VersionCandidate(name="4.3.2360", raw="4.3.2360")
+        resolved = uptodown_exact.resolve_candidate_identities(
+            "com.windscribe.vpn",
+            [requested],
+        )
+
+        self.assertEqual(
+            resolved,
+            [VersionCandidate(name="4.3.2360", code="2360", raw="4.3.2360")],
+        )
+        self.assertIn("/apps/777/versions/1", get.call_args_list[1].args[0])
+
+    @mock.patch("src.virustotal_identity.identities_for_sha256")
+    @mock.patch("src.uptodown_exact.utils.cf_aware_get")
+    @mock.patch("src.uptodown_exact._configured_slugs", return_value=["someapp"])
+    @mock.patch("src.uptodown_exact.legacy._api_get")
+    @mock.patch("src.uptodown_exact.legacy._api_app_id", return_value="12345")
+    def test_historical_page_sha_and_vt_resolve_older_release(
+        self,
+        api_app_id: mock.Mock,
+        api_get: mock.Mock,
+        configured_slugs: mock.Mock,
+        get: mock.Mock,
+        identities_for_sha256: mock.Mock,
+    ) -> None:
+        api_versions = mock.Mock(status_code=200)
+        api_versions.json.return_value = {"data": []}
+        api_get.return_value = api_versions
+        identities_for_sha256.return_value = [
+            VersionCandidate(name="9.1", code="9100")
+        ]
+
+        code_page = mock.Mock(status_code=200)
+        code_page.content = (
+            b'<html><body><h1 id="detail-app-name" '
+            b'data-code="777">SomeApp</h1></body></html>'
+        )
+        empty_history = mock.Mock(status_code=200)
+        empty_history.json.return_value = {"data": []}
+        current_page = mock.Mock(status_code=200)
+        current_page.content = b"""
+            <html><head><title>SomeApp 9.2</title></head>
+            <body><div class="version">9.2</div><table>
+              <tr><td></td><th>SHA256</th><td>cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc</td></tr>
+              <tr><td></td><th>Package Name</th><td>com.example.someapp</td></tr>
+            </table></body></html>
+        """
+        versions_page = mock.Mock(status_code=200)
+        versions_page.content = b"""
+            <html><body><h1 id="detail-app-name" data-code="777">SomeApp</h1>
+            <div id="versions-items-list">
+              <a class="item" href="/android/download/555-x">
+                <span class="version">9.1</span>
+              </a>
+            </div></body></html>
+        """
+        historical_page = mock.Mock(status_code=200)
+        historical_page.content = b"""
+            <html><head><title>SomeApp 9.1</title></head>
+            <body><div class="version">9.1</div><table>
+              <tr><td></td><th>SHA256</th><td>dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd</td></tr>
+              <tr><td></td><th>Package Name</th><td>com.example.someapp</td></tr>
+            </table></body></html>
+        """
+        get.side_effect = [
+            code_page,
+            empty_history,
+            current_page,
+            versions_page,
+            historical_page,
+        ]
+
+        with mock.patch.dict(os.environ, {"VIRUSTOTAL_API_KEY": "test-key"}):
+            resolved = uptodown_exact.resolve_candidate_identities(
+                "com.example.someapp",
+                [VersionCandidate(name="9.1", code="9100")],
+            )
+
+        self.assertEqual(resolved, [VersionCandidate(name="9.1", code="9100")])
+        identities_for_sha256.assert_called_once_with(
+            "d" * 64, "com.example.someapp"
+        )
+
     def test_provider_registry_uses_exact_wrapper(self) -> None:
         self.assertIs(providers.MODULES["uptodown"], uptodown_exact)
 
@@ -291,3 +510,35 @@ class UptodownExactTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ApplyIdentityGateTests(unittest.TestCase):
+    def test_name_only_match_does_not_clear_pending(self) -> None:
+        requested = VersionCandidate(name="32.13.2.100", raw="32.13.2.100")
+        resolved = [requested]
+        pending = {0}
+        uptodown_exact._apply_identity(
+            "com.amazon.mShop.android.shopping",
+            VersionCandidate(name="32.13.2.100"),
+            [requested],
+            resolved,
+            pending,
+            0,
+        )
+        self.assertEqual(pending, {0})
+        self.assertIsNone(resolved[0].code)
+
+    def test_code_bearing_match_clears_pending(self) -> None:
+        requested = VersionCandidate(name="32.13.2.100", raw="32.13.2.100")
+        resolved = [requested]
+        pending = {0}
+        uptodown_exact._apply_identity(
+            "com.amazon.mShop.android.shopping",
+            VersionCandidate(name="32.13.2.100", code="1241320216"),
+            [requested],
+            resolved,
+            pending,
+            0,
+        )
+        self.assertEqual(pending, set())
+        self.assertEqual(resolved[0].code, "1241320216")

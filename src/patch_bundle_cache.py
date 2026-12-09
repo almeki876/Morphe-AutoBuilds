@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import logging
 import mimetypes
 import os
@@ -51,17 +52,44 @@ def is_cacheable_tool_file(name: str) -> bool:
     return False
 
 
+def _encode_component(value: str) -> str:
+    return base64.urlsafe_b64encode(value.encode("utf-8")).decode("ascii").rstrip("=")
+
+
+def _decode_component(value: str) -> str:
+    return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4)).decode("utf-8")
+
+
 def parse_asset_name(asset_name: str) -> tuple[str, str, str] | None:
-    """Parse `<source_name>--<tag>--<original_filename>`."""
+    """Parse a cache asset name back to (source, tag, original filename).
+
+    New names carry base64url-encoded tag/filename components
+    (``<source>--b64_<tag>--b64_<filename>``); legacy raw names
+    (``<source>--<tag>--<filename>``) remain readable.
+    """
     parts = asset_name.split("--", 2)
-    if len(parts) == 3 and all(parts):
-        return parts[0], parts[1], parts[2]
-    return None
+    if len(parts) != 3 or not all(parts):
+        return None
+    source, tag, filename = parts
+    if tag.startswith("b64_") and filename.startswith("b64_"):
+        try:
+            return source, _decode_component(tag[4:]), _decode_component(filename[4:])
+        except (ValueError, UnicodeDecodeError):
+            return None
+    return source, tag, filename
 
 
 def make_asset_name(source: str, tag: str, filename: str) -> str:
-    """Construct `<source_name>--<tag>--<original_filename>`."""
-    return f"{source}--{tag}--{filename}"
+    """Construct a cache asset name.
+
+    RC-A A3-F2: raw concatenation let GitHub's upload sanitization rewrite
+    tags/filenames containing ``+`` or non-ASCII characters, corrupting the
+    name on round-trip — the completeness gate then failed every run and
+    the cache silently went stale for that source. Encode-then-concatenate
+    (the base-APK cache's verified pattern) makes the name survive the
+    round-trip byte-identically.
+    """
+    return f"{source}--b64_{_encode_component(tag)}--b64_{_encode_component(filename)}"
 
 
 def _get_github(token: str | None = None) -> Any:
@@ -166,6 +194,21 @@ def restore_cached_bundle(
             env = dict(os.environ)
             if tok:
                 env["GH_TOKEN"] = tok
+            # RC-D E4: snapshot what already sits in dest_dir so the
+            # post-download glob can tell files this gh invocation
+            # actually delivered from stale asset-named files left by
+            # earlier runs -- the glob alone adopted those as part of
+            # the current bundle.
+            pre_existing: dict[str, tuple[int, int]] = {}
+            for existing in dest_dir.glob(f"{source_name}--*"):
+                try:
+                    stat_result = existing.stat()
+                except OSError:
+                    continue
+                pre_existing[existing.name] = (
+                    stat_result.st_size,
+                    stat_result.st_mtime_ns,
+                )
             cmd = [
                 "gh", "release", "download", CACHE_TAG,
                 "--repo", repo_slug,
@@ -176,6 +219,15 @@ def restore_cached_bundle(
             result = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
             if result.returncode == 0:
                 for downloaded in dest_dir.glob(f"{source_name}--*"):
+                    try:
+                        stat_result = downloaded.stat()
+                    except OSError:
+                        continue
+                    if pre_existing.get(downloaded.name) == (
+                        stat_result.st_size,
+                        stat_result.st_mtime_ns,
+                    ):
+                        continue
                     parsed = parse_asset_name(downloaded.name)
                     if parsed:
                         _, _, orig_filename = parsed

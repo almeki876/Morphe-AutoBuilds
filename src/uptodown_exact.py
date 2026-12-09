@@ -6,6 +6,16 @@ therefore enrich a patch-compatible versionName or versionCode with the other
 half of the Android release identity before Google Play or mirror downloads are
 attempted. Download resolution keeps the same exact matching, bounded history
 pagination, hardened HTTP handling, and public-page fallback.
+
+Identity resolution is deliberately redundant, because each single route has
+failed in production before: the eAPI history is tried first, then the public
+website's own version-history JSON (which does not depend on the eAPI), then
+SHA-256 based VirusTotal manifest lookups driven first by the eAPI rows
+themselves, then by the current download page, and finally by each release's
+own historical download page. A row whose version string is a composite
+``name.code`` label (e.g. Windscribe's ``4.3.2360``) and carries no explicit
+versionCode field can still contribute its code, under strict guards, because
+the code embedded in the label is the file's real manifest versionCode.
 """
 
 from __future__ import annotations
@@ -16,36 +26,70 @@ import os
 import re
 from collections.abc import Iterator
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
 
 from src import uptodown as legacy
 from src import uptodown_machine as fallback
 from src import utils
-from src.versioning import VersionCandidate, remember_version_code
+from src.versioning import VersionCandidate, parse_candidate, remember_version_code
 
 
 _API_PAGE_LIMIT = 50
 _API_MAX_PAGES = 20
+_WEB_HISTORY_MAX_PAGES = 10
+_ENTRY_HASH_VT_BUDGET = 4
 _OFFICIAL_DOWNLOAD_HOST_SUFFIXES = ("uptodown.com", "uptodown.net")
 _CONFIG_DIR = Path("apps/uptodown")
 _SHA256_RE = re.compile(r"\b[0-9a-fA-F]{64}\b")
+_NAME_KEYS = ("version", "versionName", "version_name")
+_CODE_KEYS = ("versionCode", "versioncode", "version_code")
+# Some vendors publish one composite label whose trailing component is the
+# manifest versionCode itself (Windscribe ``4.3.2360``, Gboard
+# ``18.8.3.1022711984``). Only derive a code when the label is a short dotted
+# name (at most three components) followed by a component of at least four
+# digits, so ordinary four-component versionNames such as ``32.13.2.100``
+# (trailing component ``100``) are never split.
+_COMPOSITE_CODE_RE = re.compile(r"^(?P<name>\d+(?:\.\d+){0,2})\.(?P<code>\d{4,})$")
+
+
+def _derive_composite_code(name: str) -> str | None:
+    """Return the versionCode embedded in a composite ``name.code`` label."""
+    match = _COMPOSITE_CODE_RE.match(name)
+    return match.group("code") if match else None
 
 
 def _entry_identity(entry: dict) -> VersionCandidate | None:
-    """Return the Android release identity represented by one eAPI row."""
-    name = str(entry.get("version") or entry.get("versionName") or "").strip()
-    raw_code = entry.get("versionCode")
-    if raw_code is None:
-        raw_code = entry.get("versioncode")
+    """Return the Android release identity represented by one history row."""
+    name = ""
+    for key in _NAME_KEYS:
+        name = str(entry.get(key) or "").strip()
+        if name:
+            break
+    raw_code = None
+    for key in _CODE_KEYS:
+        if entry.get(key) is not None:
+            raw_code = entry.get(key)
+            break
     code = str(raw_code).strip() if raw_code is not None else None
+    if not code:
+        code = _derive_composite_code(name)
     if not name:
         return None
     try:
         return VersionCandidate(name=name, code=code)
     except ValueError:
         return None
+
+
+def _entry_sha256(entry: dict) -> str | None:
+    """Return the file SHA-256 a history row carries about its own file."""
+    for key in ("sha256", "sha-256", "SHA256"):
+        match = _SHA256_RE.search(str(entry.get(key) or ""))
+        if match:
+            return match.group(0).casefold()
+    return None
 
 
 def _entry_matches_candidate(entry: dict, candidate: VersionCandidate) -> bool:
@@ -102,6 +146,90 @@ def _iter_api_version_entries(
         offset += len(versions)
 
 
+def _apply_identity(
+    package: str,
+    identity: VersionCandidate,
+    candidates: list[VersionCandidate],
+    resolved: list[VersionCandidate],
+    pending: set[int],
+    index: int,
+) -> None:
+    requested = candidates[index]
+    adds_code = bool(identity.code) and not requested.code
+    adds_name = bool(identity.name) and not requested.name
+    already_complete = bool(requested.code and requested.name)
+    if not (adds_code or adds_name or already_complete):
+        # A match that adds no information (e.g. the same name with no
+        # versionCode) must not mark the candidate resolved: later routes
+        # (VirusTotal manifest enrichment) may still supply the missing half.
+        return
+    resolved[index] = VersionCandidate(
+        name=identity.name or requested.name,
+        code=identity.code or requested.code,
+        raw=requested.raw,
+    )
+    if identity.code:
+        remember_version_code(package, identity.name, identity.code)
+    logging.info(
+        "✓ Resolved patch-required Android identity %s -> %s",
+        requested.describe(),
+        resolved[index].describe(),
+    )
+    pending.remove(index)
+
+
+def _match_entry_stream(
+    entries: Iterator[dict],
+    package: str,
+    candidates: list[VersionCandidate],
+    resolved: list[VersionCandidate],
+    pending: set[int],
+) -> None:
+    """Match history rows against pending candidates until all resolve.
+
+    A row that names the right release but does not carry its versionCode can
+    still prove the code: the row's own file SHA-256 is resolved through
+    VirusTotal's manifest metadata, so the code comes from the actual file the
+    row describes rather than from a neighbouring release.
+    """
+    hash_budget = _ENTRY_HASH_VT_BUDGET
+    for entry in entries:
+        identity = _entry_identity(entry)
+        if identity is None:
+            continue
+
+        digest = _entry_sha256(entry) if identity.code is None else None
+        for index in list(pending):
+            requested = candidates[index]
+            if requested.matches(identity.name, identity.code):
+                best = identity
+                if identity.code is None and digest and hash_budget > 0:
+                    hash_budget -= 1
+                    verified = _vt_identity_from_hash(package, requested, digest)
+                    if verified is not None:
+                        best = verified
+                _apply_identity(package, best, candidates, resolved, pending, index)
+            elif (
+                identity.code is None
+                and digest
+                and hash_budget > 0
+                and requested.name == identity.name
+            ):
+                # Strict (name + code) candidate: the name agrees but the row
+                # cannot prove the code on its own. Let the file hash decide.
+                hash_budget -= 1
+                verified = _vt_identity_from_hash(package, requested, digest)
+                if verified is not None and requested.matches(
+                    verified.name, verified.code
+                ):
+                    _apply_identity(
+                        package, verified, candidates, resolved, pending, index
+                    )
+
+        if not pending:
+            break
+
+
 def resolve_candidate_identities(
     package: str,
     candidates: list[VersionCandidate],
@@ -119,36 +247,93 @@ def resolve_candidate_identities(
 
     resolved = list(candidates)
     pending = set(range(len(candidates)))
-    for entry in _iter_api_version_entries(package):
-        identity = _entry_identity(entry)
-        if identity is None:
-            continue
-
-        for index in list(pending):
-            requested = candidates[index]
-            if not requested.matches(identity.name, identity.code):
-                continue
-            resolved[index] = VersionCandidate(
-                name=identity.name,
-                code=identity.code,
-                raw=requested.raw,
-            )
-            if identity.code:
-                remember_version_code(package, identity.name, identity.code)
-            logging.info(
-                "✓ Resolved patch-required Android identity %s -> %s",
-                requested.describe(),
-                resolved[index].describe(),
-            )
-            pending.remove(index)
-
-        if not pending:
-            break
+    _match_entry_stream(
+        _iter_api_version_entries(package),
+        package,
+        candidates,
+        resolved,
+        pending,
+    )
 
     if pending:
+        _resolve_web_history_identities(package, candidates, resolved, pending)
+    if pending:
         _resolve_current_page_identities(package, candidates, resolved, pending)
+    if pending:
+        _resolve_historical_page_identities(
+            package, candidates, resolved, pending
+        )
 
     return resolved
+
+
+def _web_app_code(slug: str) -> str | None:
+    """Read the numeric app code the website embeds in its versions page."""
+    url = f"https://{slug}.en.uptodown.com/android/versions"
+    response = utils.cf_aware_get(url, timeout=30, retries=2)
+    if response.status_code != 200:
+        return None
+    soup = BeautifulSoup(response.content, "html.parser")
+    heading = soup.find("h1", id="detail-app-name")
+    code = heading.get("data-code") if heading else None
+    return str(code) if code else None
+
+
+def _iter_web_version_entries(slug: str, app_code: str) -> Iterator[dict]:
+    """Yield bounded rows from the website's own version-history JSON."""
+    base = f"https://{slug}.en.uptodown.com/android"
+    for page in range(1, _WEB_HISTORY_MAX_PAGES + 1):
+        response = utils.cf_aware_get(
+            f"{base}/apps/{app_code}/versions/{page}",
+            timeout=30,
+            retries=2,
+        )
+        if response.status_code != 200:
+            return
+        try:
+            payload = response.json()
+        except Exception:
+            return
+        entries = payload.get("data", []) if isinstance(payload, dict) else []
+        if not isinstance(entries, list) or not entries:
+            return
+        for entry in entries:
+            if isinstance(entry, dict):
+                yield entry
+
+
+def _resolve_web_history_identities(
+    package: str,
+    candidates: list[VersionCandidate],
+    resolved: list[VersionCandidate],
+    pending: set[int],
+) -> None:
+    """Enrich releases from the public version-history JSON.
+
+    This route shares no infrastructure with the eAPI, so it still works when
+    the API is down or its app-id lookup fails, as long as a slug is
+    configured for the package.
+    """
+    for slug in _configured_slugs(package):
+        try:
+            app_code = _web_app_code(slug)
+            if not app_code:
+                continue
+            _match_entry_stream(
+                _iter_web_version_entries(slug, app_code),
+                package,
+                candidates,
+                resolved,
+                pending,
+            )
+        except Exception as error:
+            logging.info(
+                "Uptodown web history identity lookup failed for %s: %s",
+                package,
+                utils.safe_text_for_log(error),
+            )
+        if not pending:
+            break
 
 
 def _configured_slugs(package: str) -> list[str]:
@@ -183,22 +368,19 @@ def _row_value(soup: BeautifulSoup, label: str) -> str | None:
     return None
 
 
-def _current_page_hash(
+def _extract_page_hash(
+    content: bytes,
     package: str,
     candidate: VersionCandidate,
-    slug: str,
 ) -> str | None:
-    """Read an exact current release SHA-256 from public Uptodown HTML."""
-    url = f"https://{slug}.en.uptodown.com/android/download"
-    response = utils.cf_aware_get(url, timeout=30, retries=2)
-    logging.info(
-        "Uptodown exact current metadata status=%s package=%s",
-        response.status_code,
-        package,
-    )
-    if response.status_code != 200:
-        return None
-    soup = BeautifulSoup(response.content, "html.parser")
+    """Read a release SHA-256 from one download page's public HTML.
+
+    The page is accepted only when its own technical table names the exact
+    package and its primary metadata (title / version header / social title)
+    names the exact release, so a hash can never be borrowed from another app
+    or another version.
+    """
+    soup = BeautifulSoup(content, "html.parser")
     if _row_value(soup, "Package Name") != package:
         return None
 
@@ -228,6 +410,112 @@ def _current_page_hash(
     return match.group(0).casefold() if match else None
 
 
+def _current_page_hash(
+    package: str,
+    candidate: VersionCandidate,
+    slug: str,
+) -> str | None:
+    """Read an exact current release SHA-256 from public Uptodown HTML."""
+    url = f"https://{slug}.en.uptodown.com/android/download"
+    response = utils.cf_aware_get(url, timeout=30, retries=2)
+    logging.info(
+        "Uptodown exact current metadata status=%s package=%s",
+        response.status_code,
+        package,
+    )
+    if response.status_code != 200:
+        return None
+    return _extract_page_hash(response.content, package, candidate)
+
+
+def _historical_page_hash(
+    package: str,
+    candidate: VersionCandidate,
+    slug: str,
+) -> str | None:
+    """Read an older release's SHA-256 from its own Uptodown download page.
+
+    The versions list links every release card to that release's download
+    page; the card is located with the same exact alias matching the legacy
+    download path uses, and the target page must then prove package and
+    version again through its technical table before its hash is trusted.
+    """
+    versions_url = f"https://{slug}.en.uptodown.com/android/versions"
+    response = utils.cf_aware_get(versions_url, timeout=30, retries=2)
+    if response.status_code != 200:
+        return None
+    soup = BeautifulSoup(response.content, "html.parser")
+
+    aliases = set(candidate.aliases("uptodown"))
+    for version_node in soup.select("#versions-items-list .version"):
+        text = version_node.get_text(" ", strip=True)
+        parsed = parse_candidate(text)
+        names = {text}
+        if parsed is not None:
+            names.add(parsed.name)
+            if parsed.code:
+                names.add(parsed.code)
+        if not aliases.intersection(names):
+            continue
+
+        containers = [version_node]
+        containers.extend(list(version_node.parents)[:4])
+        for container in containers:
+            getter = getattr(container, "get", None)
+            if getter is None:
+                continue
+            for value in (getter("data-url"), getter("href")):
+                if not value:
+                    continue
+                value = str(value).strip()
+                if "download" not in value:
+                    continue
+                page_url = urljoin(versions_url, value)
+                try:
+                    page = utils.cf_aware_get(page_url, timeout=30, retries=2)
+                except Exception as error:
+                    logging.debug(
+                        "Uptodown historical page %s failed: %s",
+                        page_url,
+                        utils.safe_text_for_log(error),
+                    )
+                    continue
+                if page.status_code != 200:
+                    continue
+                digest = _extract_page_hash(page.content, package, candidate)
+                if digest:
+                    return digest
+    return None
+
+
+def _vt_identity_from_hash(
+    package: str,
+    requested: VersionCandidate,
+    digest: str,
+) -> VersionCandidate | None:
+    """Resolve one file hash to the manifest identity VT recorded for it."""
+    from src import virustotal_identity
+
+    try:
+        identities = virustotal_identity.identities_for_sha256(digest, package)
+    except Exception as error:
+        logging.info(
+            "Uptodown/VirusTotal identity lookup failed for %s %s: %s",
+            package,
+            requested.describe(),
+            type(error).__name__,
+        )
+        return None
+    return next(
+        (
+            item
+            for item in identities
+            if item.code and requested.matches(item.name, item.code)
+        ),
+        None,
+    )
+
+
 def _resolve_current_page_identities(
     package: str,
     candidates: list[VersionCandidate],
@@ -237,7 +525,6 @@ def _resolve_current_page_identities(
     """Enrich current releases via provider SHA-256 and VT manifest metadata."""
     if not os.getenv("VIRUSTOTAL_API_KEY", "").strip():
         return
-    from src import virustotal_identity
 
     for slug in _configured_slugs(package):
         for index in list(pending):
@@ -246,10 +533,7 @@ def _resolve_current_page_identities(
                 digest = _current_page_hash(package, requested, slug)
                 if not digest:
                     continue
-                identities = virustotal_identity.identities_for_sha256(
-                    digest,
-                    package,
-                )
+                identity = _vt_identity_from_hash(package, requested, digest)
             except Exception as error:
                 logging.info(
                     "Uptodown/VirusTotal identity lookup failed for %s %s: %s",
@@ -258,29 +542,47 @@ def _resolve_current_page_identities(
                     type(error).__name__,
                 )
                 continue
-            identity = next(
-                (
-                    item
-                    for item in identities
-                    if requested.matches(item.name, item.code)
-                ),
-                None,
-            )
-            if identity is None or not identity.code:
+            if identity is None:
                 continue
-            resolved[index] = VersionCandidate(
-                name=identity.name,
-                code=identity.code,
-                raw=requested.raw,
-            )
-            remember_version_code(package, identity.name, identity.code)
-            pending.remove(index)
-            logging.info(
-                "✓ Uptodown SHA-256 and VirusTotal manifest resolved exact "
-                "Android identity %s -> %s",
-                requested.describe(),
-                resolved[index].describe(),
-            )
+            _apply_identity(package, identity, candidates, resolved, pending, index)
+        if not pending:
+            break
+
+
+def _resolve_historical_page_identities(
+    package: str,
+    candidates: list[VersionCandidate],
+    resolved: list[VersionCandidate],
+    pending: set[int],
+) -> None:
+    """Enrich older releases via their own download pages' SHA-256 and VT.
+
+    The current-page route can only ever vouch for the release Uptodown
+    currently serves. Patch targets are usually older, so each pending
+    candidate is also looked up on its own historical download page.
+    """
+    if not os.getenv("VIRUSTOTAL_API_KEY", "").strip():
+        return
+
+    for slug in _configured_slugs(package):
+        for index in list(pending):
+            requested = candidates[index]
+            try:
+                digest = _historical_page_hash(package, requested, slug)
+                if not digest:
+                    continue
+                identity = _vt_identity_from_hash(package, requested, digest)
+            except Exception as error:
+                logging.info(
+                    "Uptodown/VirusTotal historical lookup failed for %s %s: %s",
+                    package,
+                    requested.describe(),
+                    type(error).__name__,
+                )
+                continue
+            if identity is None:
+                continue
+            _apply_identity(package, identity, candidates, resolved, pending, index)
         if not pending:
             break
 
@@ -338,6 +640,19 @@ def _exact_api_download_link(
     if download_response.status_code != 200:
         return None
     download_payload = download_response.json()
+    # Same success contract as the legacy caller: an explicit failure
+    # report invalidates any downloadURL present in the payload.
+    if (
+        isinstance(download_payload, dict)
+        and "success" in download_payload
+        and download_payload.get("success") != 1
+    ):
+        logging.info(
+            "Uptodown exact eAPI download URL reported success=%s package=%s",
+            download_payload.get("success"),
+            package,
+        )
+        return None
     data = (
         download_payload.get("data", {})
         if isinstance(download_payload, dict)

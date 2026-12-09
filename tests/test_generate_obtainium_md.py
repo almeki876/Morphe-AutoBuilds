@@ -5,7 +5,12 @@ import unittest
 import urllib.parse
 from pathlib import Path
 
-from scripts.generate_obtainium_md import apk_filter, parse_catalog, render
+from scripts.generate_obtainium_md import (
+    apk_filter,
+    parse_catalog,
+    render,
+    render_import_files,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,6 +28,19 @@ class ApkFilterTests(unittest.TestCase):
     def test_escapes_segments(self):
         self.assertEqual(
             apk_filter("prime-video-android-tv", "ajstrick81-clone", ["prime-video-android-tv"]),
+            r"^prime\-video\-android\-tv-.*-ajstrick81\-clone-.*\.apk$",
+        )
+
+    def test_source_prefix_lookahead(self):
+        """A base source's filter must not swallow its clone's assets."""
+        apps = ["prime-video-android-tv"]
+        sources = ["ajstrick81", "ajstrick81-clone"]
+        self.assertEqual(
+            apk_filter("prime-video-android-tv", "ajstrick81", apps, sources),
+            r"^prime\-video\-android\-tv-.*-ajstrick81-(?!clone-).*\.apk$",
+        )
+        self.assertEqual(
+            apk_filter("prime-video-android-tv", "ajstrick81-clone", apps, sources),
             r"^prime\-video\-android\-tv-.*-ajstrick81\-clone-.*\.apk$",
         )
 
@@ -91,6 +109,47 @@ class CatalogRenderTests(unittest.TestCase):
         filters = _filters(rendered)
         self.assertEqual(filters["Brave Beta"], r"^brave\-beta-.*-dh6k-.*\.apk$")
         self.assertNotIn("Brave Nightly", filters)
+
+    def test_misplaced_entry_moves_to_its_sources_section(self):
+        text = (ROOT / "Morphe-AutoBuilds-Obtainium.md").read_text(encoding="utf-8")
+        _header, sections = parse_catalog(text)
+        rookie = next(s for s in sections if "RookieEnough" in s["url"])
+        self.assertNotIn("Amazon Shopping", [e["name"] for e in rookie["entries"]])
+        rushiranpise = next(s for s in sections if "rushiranpise" in s["url"])
+        self.assertIn("Amazon Shopping", [e["name"] for e in rushiranpise["entries"]])
+
+
+class ImportFileTests(unittest.TestCase):
+    def _files(self):
+        text = (ROOT / "Morphe-AutoBuilds-Obtainium.md").read_text(encoding="utf-8")
+        return text, render_import_files(
+            text, config_path=ROOT / "my-patch-config.json", source_root=ROOT / "sources"
+        )
+
+    def test_import_payloads_are_the_button_payloads(self):
+        text, files = self._files()
+        _header, sections = parse_catalog(text)
+        button_payloads = [e["payload"] for s in sections for e in s["entries"]]
+        imported = json.loads(files["obtainium-apps.json"])["apps"]
+        self.assertEqual(imported, button_payloads)
+        ids = [p["id"] for p in imported]
+        self.assertEqual(len(ids), len(set(ids)), "import ids must be unique")
+
+    def test_import_generation_is_deterministic(self):
+        _text, first = self._files()
+        _text2, second = self._files()
+        self.assertEqual(first, second)
+
+    def test_subsets_partition_the_full_import(self):
+        _text, files = self._files()
+        full = json.loads(files["obtainium-apps.json"])["apps"]
+        subset_ids = []
+        for name, content in files.items():
+            if name.startswith("obtainium/"):
+                subset_ids.extend(p["id"] for p in json.loads(content)["apps"])
+        self.assertEqual(sorted(subset_ids), sorted(p["id"] for p in full))
+        jason = json.loads(files["obtainium/obtainium-apps-jason.json"])["apps"]
+        self.assertEqual([p["name"] for p in jason], ["Gboard (Jason + Adobo + Morning-Entree)"])
 
     def test_new_button_requires_a_template(self):
         with tempfile.TemporaryDirectory() as tmp:

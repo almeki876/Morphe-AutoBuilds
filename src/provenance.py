@@ -10,6 +10,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
+from src.cache_contract import CACHE_CONTRACT_TAG
 from src.providers import source_details
 
 
@@ -233,7 +234,7 @@ def record(
         "retrieval_method": "cache_restore" if is_cached else "direct_provider",
         "cached": is_cached,
         "cache_provider": "GitHub Base APK Cache" if is_cached else None,
-        "cache_tag": os.getenv("BASE_APK_CACHE_TAG", "base-apk-cache-v2")
+        "cache_tag": os.getenv("BASE_APK_CACHE_TAG", CACHE_CONTRACT_TAG)
         if is_cached
         else None,
         "cache_origin_sidecar_found": cache_sidecar_found,

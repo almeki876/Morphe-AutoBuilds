@@ -23,9 +23,10 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Python project
         uses: ./.github/actions/setup-python-project
@@ -47,7 +48,11 @@ jobs:
         # Existing inline shell blocks have pre-existing ShellCheck info/style
         # debt. Keep actionlint's workflow/expression validation blocking while
         # the shell bodies are incrementally extracted into scripts.
-        run: /tmp/actionlint -shellcheck=
+        # The -ignore below suppresses a known actionlint false positive:
+        # pinned actionlint (v1.7.12) does not yet know the `queue` key GitHub
+        # added to workflow `concurrency:` sections in 2025. Remove the ignore
+        # once actionlint supports the `queue` property.
+        run: /tmp/actionlint -shellcheck= -ignore 'unexpected key "queue" for "concurrency" section'
 
       - name: Summarize Recent Workflow Health
         continue-on-error: true

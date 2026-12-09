@@ -128,10 +128,50 @@ def get_latest_version(app_name: str, config: Dict) -> Optional[str]:
         return None
 
 
+def _release_for_version(
+    config: Dict, version: str, resolved_version: str
+) -> Optional[dict]:
+    """Resolve the historical release tagged for ``version``, if any.
+
+    A floating tag (``latest``) resolves the newest release, whose assets
+    cannot satisfy a request for an older version even though that release
+    still exists in the repository. Try the version's own tags before
+    giving up on an explicit asset pattern.
+    """
+    if not version or version == resolved_version:
+        return None
+    configured_tag = str(config.get("tag", "latest"))
+    for tag in dict.fromkeys((version, f"v{version}")):
+        if tag == configured_tag:
+            continue
+        try:
+            return utils.detect_github_release(
+                config["user"],
+                config["repo"],
+                tag,
+                include_prereleases=config.get("include_prereleases", True),
+            )
+        except Exception as e:
+            logging.warning(
+                f"github: no release tagged {tag!r} for "
+                f"{config['user']}/{config['repo']}: {e}"
+            )
+    return None
+
+
 def get_download_link(version: str, app_name: str, config: Dict) -> Optional[str]:
     try:
-        release, _ = _resolve_release(config)
+        release, resolved_version = _resolve_release(config)
         asset = _matching_asset(release, config, app_name, version)
+        if not asset and config.get("asset_pattern", "*.apk") != "*.apk":
+            # An explicit pattern names one exact release asset. If the
+            # (floating) resolved release does not carry it, the requested
+            # version's own release may; a generic "*.apk" pattern keeps the
+            # legacy behaviour because its asset cannot be version-checked
+            # by name and the manifest gate validates it after download.
+            historical = _release_for_version(config, version, resolved_version)
+            if historical:
+                asset = _matching_asset(historical, config, app_name, version)
         if asset:
             name = asset["name"]
             logging.info(f"github: matched asset '{name}' for {app_name} v{version}")

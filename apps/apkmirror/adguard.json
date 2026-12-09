@@ -1,6 +1,7 @@
 {
-    "org": "adguard-software-ltd",
-    "name": "adguard-adblock-privacy",
+    "org": "adguard-software-limited",
+    "name": "adguard",
+    "release_prefix": "adguard-for-android",
     "type": "APK",
     "arch": "universal",
     "dpi": "nodpi",

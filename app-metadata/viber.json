@@ -1,0 +1,4 @@
+{
+  "package": "com.viber.voip",
+  "excluded_providers": ["uptodown"]
+}

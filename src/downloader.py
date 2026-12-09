@@ -1,13 +1,16 @@
+import inspect
 import json
 import logging
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
-from src import apk_cache, provenance, providers, utils
+from src import apk_cache, apk_identity, apk_validation, provenance, providers, utils
 from src.downloads import normalize_download
 from src.versioning import (
     VersionCandidate,
@@ -16,6 +19,347 @@ from src.versioning import (
 )
 
 APK_ARCHIVE_SUFFIXES = {".apk", ".apkm", ".apks", ".xapk"}
+
+
+# --------------------------------------------------------------------------- #
+# Download time budgets
+#
+# The provider chains in this module previously had no time discipline: a
+# single platform could burn tens of minutes walking version candidates
+# (link resolution plus a full multi-hundred-MB download per candidate,
+# discarded only after the fact), and the non-browser fallback chain could
+# hang indefinitely on a stalled tool. The resolution phase
+# (play_version_resolver) already runs under per-attempt / total budgets;
+# the download phase now applies the same discipline with the same
+# defaults, tunable through the environment (``0`` disables a bound):
+#
+# * ``DOWNLOAD_PROVIDER_TIMEOUT`` (default 180s): one provider attempt.
+#   For download_platform candidates this is a *progress* budget, ported
+#   from the Google Play transfer policy in aurora_play: it bounds the
+#   time before the first payload byte lands (link resolution) and the
+#   time the transfer may stall with no payload progress, but a download
+#   that keeps making progress is never abandoned for its size -- a flat
+#   elapsed cap made >150MB APKs (viber, brave, line) undownloadable
+#   below ~1.4MB/s sustained. The non-browser fallback chain keeps the
+#   flat interpretation (its tools manage their own transfers).
+# * ``DOWNLOAD_TOTAL_TIMEOUT`` (default 900s): the whole chain. It gates
+#   *starting* further attempts; an in-flight attempt that is still
+#   making progress may overrun it, exactly as on the Play path, with
+#   the workflow job timeout as the outer safety net.
+#
+# Attempts run on a daemon thread and are abandoned when their budget is
+# exhausted (the same mechanism as play_version_resolver._call_with_timeout):
+# a timed-out attempt cannot be killed, but the chain is never blocked past
+# its budget, and the timeout is recorded in the returned reason so the
+# failure stays diagnosable instead of surfacing as an Actions timeout.
+# --------------------------------------------------------------------------- #
+def _env_seconds(name: str, default: float) -> float:
+    try:
+        value = float(os.getenv(name, "").strip() or default)
+    except ValueError:
+        return default
+    return value if value >= 0 else default
+
+
+def _attempt_timeout() -> float:
+    return _env_seconds("DOWNLOAD_PROVIDER_TIMEOUT", 180.0)
+
+
+def _chain_timeout() -> float:
+    return _env_seconds("DOWNLOAD_TOTAL_TIMEOUT", 900.0)
+
+
+def _call_with_timeout(fn, timeout: float, what: str):
+    """Run ``fn`` on a daemon thread, abandoning it after ``timeout`` seconds.
+
+    Mirrors ``play_version_resolver._call_with_timeout``. A timed-out call
+    cannot be killed; it is abandoned so the caller is never blocked past
+    the deadline. ``timeout <= 0`` disables the bound.
+    """
+    if timeout <= 0:
+        return fn()
+
+    box: dict = {}
+
+    def runner() -> None:
+        try:
+            box["value"] = fn()
+        except BaseException as error:  # re-raised in the caller's thread
+            box["error"] = error
+
+    thread = threading.Thread(
+        target=runner, name=f"download-{what}", daemon=True
+    )
+    thread.start()
+    thread.join(timeout)
+    if thread.is_alive():
+        raise TimeoutError(f"{what} timed out after {timeout:g}s")
+    if "error" in box:
+        raise box["error"]
+    return box.get("value")
+
+
+_PROGRESS_POLL_SECONDS = 0.5
+
+
+def _progress_snapshot(root: Path) -> tuple[int, int, int]:
+    """Cheap payload-progress fingerprint for one directory tree.
+
+    Mirrors ``aurora_play._progress_snapshot``: file count, total size
+    and newest mtime. Any change means bytes are still landing.
+    """
+    count = 0
+    total_size = 0
+    newest_mtime_ns = 0
+    try:
+        paths = root.rglob("*") if root.exists() else ()
+        for path in paths:
+            try:
+                if not path.is_file():
+                    continue
+                stat_result = path.stat()
+            except OSError:
+                continue
+            count += 1
+            total_size += stat_result.st_size
+            newest_mtime_ns = max(newest_mtime_ns, stat_result.st_mtime_ns)
+    except OSError:
+        pass
+    return count, total_size, newest_mtime_ns
+
+
+#: A download whose remaining payload, at its observed average rate,
+#: would take longer than this multiple of the stall window is treated
+#: as stalled even though bytes keep landing: a trickle that needs
+#: hours for a payload the budget expects in minutes is the original
+#: unbounded-hang failure mode wearing a progress disguise (RC-C/C3).
+_ETA_LIMIT_MULTIPLE = 2.0
+
+
+def _part_totals(root: Path) -> dict[Path, int]:
+    """Expected total size per in-progress part file, from sidecars.
+
+    ``download_resource`` records the negotiated total in the part
+    file's resume sidecar. Only downloads flowing through that seam
+    expose a total; opaque callables simply have no entry here and are
+    governed by the classic idle-window rule alone.
+    """
+    totals: dict[Path, int] = {}
+    try:
+        metas = root.rglob("*.part.meta.json") if root.exists() else ()
+        for meta in metas:
+            recorded = _read_part_meta(meta)
+            if not recorded:
+                continue
+            total = recorded.get("total_size")
+            if isinstance(total, int) and total > 0:
+                totals[Path(str(meta)[: -len(".meta.json")])] = total
+    except OSError:
+        pass
+    return totals
+
+
+def _call_with_progress_timeout(
+    fn,
+    timeout: float,
+    what: str,
+    progress_dir: Path | None = None,
+):
+    """Run ``fn`` on a daemon thread under a progress-aware budget.
+
+    ``timeout`` bounds two windows: the time before payload progress is
+    first observed (link resolution, request setup) and any later stall
+    with no progress. While the payload keeps growing the call may run
+    arbitrarily long. ``timeout <= 0`` disables the bound. Abandoned
+    calls raise TimeoutError naming the exhausted window.
+
+    Growth alone is not proof of a healthy transfer (RC-C/C3): for
+    downloads that expose their expected total (the download_resource
+    resume sidecar), the observed average rate must also project to
+    finishing the remaining payload within ``_ETA_LIMIT_MULTIPLE``
+    stall windows, and churn in unrelated files counts for nothing --
+    only the part file's own bytes enter the projection.
+    """
+    if timeout <= 0:
+        return fn()
+
+    root = progress_dir if progress_dir is not None else Path(".")
+    box: dict = {}
+
+    def runner() -> None:
+        try:
+            box["value"] = fn()
+        except BaseException as error:  # re-raised in the caller's thread
+            box["error"] = error
+
+    thread = threading.Thread(
+        target=runner, name=f"download-{what}", daemon=True
+    )
+    # Baselines are captured BEFORE the thread starts: parts already on
+    # disk at this point (e.g. a resume base from an earlier attempt)
+    # are exempt from the rate projection -- their history predates
+    # this call, so no fair rate exists for them. Capturing after the
+    # start would race the download itself and exempt the very part
+    # this call creates.
+    snapshot = _progress_snapshot(root)
+    known_parts = set(_part_totals(root))
+    started_at = time.monotonic()
+    thread.start()
+    last_progress_at = started_at
+    payload_started = snapshot[0] > 0 or snapshot[1] > 0
+    # AO2-SRC-01: the ETA projection measures each part's rate from
+    # its FIRST BYTE, not from the call start. Link resolution and
+    # request setup before the first byte are not transfer time: a
+    # healthy ~1 MB/s download with ~5 s first-byte latency was killed
+    # at ~9 s because the pre-payload wait was counted as transfer
+    # time. The clocks therefore start when the part itself appears
+    # (its sidecar is written once headers are negotiated, before the
+    # body streams): a part known for a full observation window with
+    # zero bytes is a genuine zero rate and trips, while the
+    # pre-part latency is never charged to the transfer.
+    part_seen_at: dict[Path, float] = {}
+    part_first_byte_at: dict[Path, float] = {}
+    # Judge the rate early (a slow trickle's projected ETA only shrinks
+    # as it progresses, so waiting longer would excuse it), but give
+    # large production windows a meaningful observation period first.
+    eta_min_observation = max(
+        _PROGRESS_POLL_SECONDS, min(0.05 * timeout, 30.0)
+    )
+    while thread.is_alive():
+        thread.join(_PROGRESS_POLL_SECONDS)
+        if not thread.is_alive():
+            break
+        now = time.monotonic()
+        current = _progress_snapshot(root)
+        if current != snapshot:
+            snapshot = current
+            last_progress_at = now
+            payload_started = True
+        observed = now - started_at
+        if observed >= eta_min_observation:
+            for part, total in _part_totals(root).items():
+                if part in known_parts:
+                    continue
+                try:
+                    size = part.stat().st_size
+                except OSError:
+                    continue
+                if size >= total:
+                    continue
+                first_seen_at = part_seen_at.setdefault(part, now)
+                if size <= 0:
+                    # No bytes yet, but the part (and its negotiated
+                    # total) has existed for a full observation window:
+                    # that is a genuine zero rate, not setup latency.
+                    # Exempting it indefinitely would re-open the
+                    # churn-masked stall the C3 projection exists to
+                    # catch (unrelated tree churn defeats the classic
+                    # snapshot window).
+                    if now - first_seen_at >= eta_min_observation:
+                        raise TimeoutError(
+                            f"{what} is downloading too slowly to finish "
+                            f"within the budget: 0/{total} bytes after "
+                            f"{now - first_seen_at:.1f}s since the part "
+                            f"appeared (projected remaining time "
+                            f"exceeds {_ETA_LIMIT_MULTIPLE:g}x{timeout:g}s)"
+                        )
+                    continue
+                first_byte_at = part_first_byte_at.get(part)
+                if first_byte_at is None:
+                    part_first_byte_at[part] = now
+                    continue
+                elapsed = now - first_byte_at
+                if elapsed < eta_min_observation:
+                    continue
+                rate = size / elapsed
+                if (total - size) / rate > (_ETA_LIMIT_MULTIPLE * timeout):
+                    raise TimeoutError(
+                        f"{what} is downloading too slowly to finish "
+                        f"within the budget: {size}/{total} bytes after "
+                        f"{elapsed:.1f}s since the first byte "
+                        f"(projected remaining time "
+                        f"exceeds {_ETA_LIMIT_MULTIPLE:g}x{timeout:g}s)"
+                    )
+        if now - last_progress_at >= timeout:
+            if payload_started:
+                raise TimeoutError(
+                    f"{what} stalled with no download progress "
+                    f"for {timeout:g}s"
+                )
+            raise TimeoutError(
+                f"{what} produced no download payload for {timeout:g}s"
+            )
+    if "error" in box:
+        raise box["error"]
+    return box.get("value")
+
+
+#: Minimum remaining chain budget required to start another attempt.
+_MIN_ATTEMPT_SECONDS = 0.25
+
+
+def _effective_attempt_timeout(chain_remaining: float | None) -> float:
+    """Combine the per-attempt bound with the remaining chain budget."""
+    attempt = _attempt_timeout()
+    if chain_remaining is None:
+        return attempt
+    if attempt <= 0:
+        return chain_remaining
+    return min(attempt, chain_remaining)
+
+
+def _header_value(headers, name: str) -> str | None:
+    """Read a header from a dict or CaseInsensitiveDict, tolerating case."""
+    if not headers:
+        return None
+    for key in (name, name.lower(), name.title()):
+        try:
+            value = headers.get(key)
+        except AttributeError:
+            return None
+        if value:
+            return str(value)
+    return None
+
+
+_CONTENT_RANGE_RE = re.compile(r"bytes\s+(\d+)-(\d+)/(\d+|\*)")
+
+
+def _parse_content_range(value: str | None) -> tuple[int, int | None] | None:
+    """Parse ``Content-Range: bytes <start>-<end>/<total|*>``."""
+    if not value:
+        return None
+    match = _CONTENT_RANGE_RE.match(value.strip())
+    if not match:
+        return None
+    total = None if match.group(3) == "*" else int(match.group(3))
+    return int(match.group(1)), total
+
+
+def _read_part_meta(meta_path: Path) -> dict | None:
+    try:
+        recorded = json.loads(meta_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return recorded if isinstance(recorded, dict) else None
+
+
+def _write_part_meta(
+    meta_path: Path,
+    url: str,
+    validator: str | None,
+    total_size: int | None = None,
+) -> None:
+    payload: dict = {"url": url, "validator": validator}
+    if total_size and total_size > 0:
+        # The progress watcher uses the expected total to tell a
+        # genuinely progressing download from a slow trickle that
+        # would never finish within the budget (RC-C/C3).
+        payload["total_size"] = total_size
+    try:
+        meta_path.write_text(json.dumps(payload), encoding="utf-8")
+    except OSError as error:
+        logging.warning("Could not record download resume state: %s", error)
 
 
 def remove_apk_origin(app_name: str, arch: str) -> None:
@@ -43,19 +387,55 @@ def download_resource(
 
     # HTTP status/transport retries happen inside cf_aware_get. The outer loop
     # protects against truncated response bodies while streaming to disk.
+    #
+    # The partial file has a deterministic name and survives a failed
+    # attempt: retries (here, in the caller's next pass, or in a later
+    # process) resume it with a Range request instead of re-downloading
+    # hundreds of MB from byte zero. A server that ignores Range simply
+    # restarts the body, which the content-length check below verifies.
+    #
+    # The part file is bound to the resource it came from: a sidecar
+    # records the URL and the response validator (ETag, else
+    # Last-Modified). A resume is only attempted when the sidecar
+    # matches this URL, the validator is sent back as If-Range, and a
+    # 206 is only trusted when its Content-Range starts exactly at the
+    # resume offset -- otherwise the bytes on disk could be the head of
+    # one resource spliced onto the tail of another (a provider
+    # re-upload under the same name) and still pass the size check,
+    # which is computed from the same response.
     stream_attempts = 2
     for stream_attempt in range(1, stream_attempts + 1):
         part_path: Path | None = None
+        meta_path: Path | None = None
         res = None
         try:
+            filepath = Path(name) if name else None
+            resume_from = 0
+            resume_validator: str | None = None
+            attempt_headers = dict(request_headers)
+            if filepath is not None and ".." not in filepath.parts:
+                candidate_part = filepath.with_name(f".{filepath.name}.part")
+                candidate_meta = Path(f"{candidate_part}.meta.json")
+                if candidate_part.is_file() and candidate_part.stat().st_size > 0:
+                    recorded = _read_part_meta(candidate_meta)
+                    if recorded is not None and recorded.get("url") == url:
+                        resume_from = candidate_part.stat().st_size
+                        resume_validator = recorded.get("validator")
+                        attempt_headers["Range"] = f"bytes={resume_from}-"
+                        if resume_validator:
+                            attempt_headers["If-Range"] = resume_validator
+                    else:
+                        # The part on disk belongs to another resource
+                        # (or predates sidecars): never append to it.
+                        candidate_part.unlink(missing_ok=True)
+                        candidate_meta.unlink(missing_ok=True)
             res = utils.cf_aware_get(
                 url,
                 retries=retries,
                 stream=True,
-                headers=request_headers if request_headers else None,
+                headers=attempt_headers if attempt_headers else None,
                 timeout=60,
             )
-            res.raise_for_status()
             final_url = res.url
             safe_final_url = utils.safe_url_for_log(final_url)
             resolved_name = name or utils.extract_filename(
@@ -72,18 +452,78 @@ def download_resource(
             if filepath.name.casefold() in APK_ARCHIVE_SUFFIXES:
                 filepath = filepath.with_name(f"download{filepath.name}")
             filepath.parent.mkdir(parents=True, exist_ok=True)
-            total_size = int(res.headers.get("content-length", 0))
-            downloaded_size = 0
+            part_path = filepath.with_name(f".{filepath.name}.part")
+            meta_path = Path(f"{part_path}.meta.json")
+            if name is not None and Path(name) != filepath:
+                # The final path differs from the requested name, so the
+                # part the resume was negotiated against is not the part
+                # that would be written: do not append.
+                resume_from = 0
 
-            fd, part_name = tempfile.mkstemp(
-                prefix=f".{filepath.name}.",
-                suffix=".part",
-                dir=filepath.parent,
+            status_code = getattr(res, "status_code", 200)
+            if resume_from and status_code == 416:
+                # The recorded prefix is at or past the resource's real
+                # end (e.g. a complete-but-invalid part): drop it and
+                # let the next attempt start from zero.
+                part_path.unlink(missing_ok=True)
+                meta_path.unlink(missing_ok=True)
+                raise IOError(
+                    f"server rejected the resume range for {safe_final_url} "
+                    "(HTTP 416); discarding the partial file and restarting"
+                )
+            res.raise_for_status()
+            if resume_from and status_code != 206:
+                # The server ignored the Range request (or the name was
+                # only resolved from this response): the part file does
+                # not correspond to this body, so restart cleanly.
+                resume_from = 0
+                part_path.unlink(missing_ok=True)
+                meta_path.unlink(missing_ok=True)
+            total_size = int(res.headers.get("content-length", 0) or 0)
+            if resume_from:
+                parsed_range = _parse_content_range(
+                    _header_value(res.headers, "Content-Range")
+                )
+                if parsed_range is None or parsed_range[0] != resume_from:
+                    # A 206 whose range does not start where the part
+                    # file ends would splice two bodies together.
+                    part_path.unlink(missing_ok=True)
+                    meta_path.unlink(missing_ok=True)
+                    raise IOError(
+                        f"server returned an unexpected Content-Range for "
+                        f"{safe_final_url}; discarding the partial file "
+                        "and restarting"
+                    )
+                response_validator = _header_value(
+                    res.headers, "ETag"
+                ) or _header_value(res.headers, "Last-Modified")
+                if (
+                    resume_validator
+                    and response_validator
+                    and response_validator != resume_validator
+                ):
+                    part_path.unlink(missing_ok=True)
+                    meta_path.unlink(missing_ok=True)
+                    raise IOError(
+                        f"resource changed since the partial download of "
+                        f"{safe_final_url}; discarding it and restarting"
+                    )
+                if parsed_range[1] is not None:
+                    total_size = parsed_range[1]
+                else:
+                    total_size += resume_from
+            downloaded_size = resume_from
+
+            # Record (or refresh) the sidecar before streaming so an
+            # interrupted attempt leaves a resumable, bound part file.
+            _write_part_meta(
+                meta_path,
+                url,
+                _header_value(res.headers, "ETag")
+                or _header_value(res.headers, "Last-Modified"),
+                total_size=total_size if total_size > 0 else None,
             )
-            os.close(fd)
-            part_path = Path(part_name)
-
-            with part_path.open("wb") as file:
+            with part_path.open("ab" if resume_from else "wb") as file:
                 for chunk in res.iter_content(chunk_size=1024 * 128):
                     if chunk:
                         file.write(chunk)
@@ -102,12 +542,19 @@ def download_resource(
             if validate_apk and not apk_cache.is_valid_apk_archive(
                 part_path, require_japanese=require_japanese
             ):
+                # A complete download that fails validation must not be
+                # kept as a resume base: the next attempt would request
+                # bytes=<full-size>- and 416-loop on this destination
+                # forever.
+                part_path.unlink(missing_ok=True)
+                meta_path.unlink(missing_ok=True)
                 raise IOError(
                     f"downloaded response is not a valid APK archive from "
                     f"{safe_final_url}"
                 )
 
             part_path.replace(filepath)
+            meta_path.unlink(missing_ok=True)
             logging.info(
                 'URL: %s [%d/%d] -> "%s" [1]',
                 safe_final_url,
@@ -119,6 +566,17 @@ def download_resource(
         except Exception as error:
             if isinstance(error, utils.BotProtectionError):
                 raise
+            kept = (
+                part_path.stat().st_size
+                if part_path is not None and part_path.is_file()
+                else 0
+            )
+            if kept:
+                logging.warning(
+                    "Keeping %d partial byte(s) in %s for a resumed retry",
+                    kept,
+                    part_path,
+                )
             if stream_attempt >= stream_attempts:
                 raise
             wait = utils.retry_after_seconds(None, stream_attempt)
@@ -133,10 +591,32 @@ def download_resource(
         finally:
             if res is not None:
                 res.close()
-            if part_path is not None:
-                part_path.unlink(missing_ok=True)
 
     raise RuntimeError(f"download failed unexpectedly: {url}")
+
+
+def _manifest_offenders(files: list[Path]) -> list[Path]:
+    """Files whose name is pinned in the tools manifest but whose bytes differ.
+
+    Files the manifest does not name are not this check's business
+    (patch bundles etc.); a pinned executable that fails verification
+    must never be used, whether it came from the network or from the
+    restored tools cache (audit M-18).
+    """
+    from src import tool_manifest
+
+    pins = tool_manifest.load_manifest()
+    offenders: list[Path] = []
+    for path in files:
+        for pin in pins.values():
+            if path.name in pin.assets:
+                try:
+                    tool_manifest.verify_tool_file(pin, path)
+                except Exception as error:
+                    logging.error("❌ %s", error)
+                    offenders.append(path)
+                break
+    return offenders
 
 
 def download_required(source: str) -> tuple[list[Path], str]:
@@ -155,15 +635,27 @@ def download_required(source: str) -> tuple[list[Path], str]:
     if tools_dir.exists():
         cached = [f for f in tools_dir.iterdir()
                   if f.is_file() and not f.name.endswith(".asc") and f.stat().st_size > 0]
-        if cached:
+        offenders = _manifest_offenders(cached) if cached else []
+        for bad in offenders:
+            # A pinned executable that fails verification poisons the
+            # whole cache entry: delete it and re-fetch rather than
+            # trusting the remaining files' provenance.
+            bad.unlink(missing_ok=True)
+        if cached and not offenders:
             logging.info(f"📦 Using pre-downloaded tools from {tools_dir} ({len(cached)} files)")
             for f in cached:
                 dest = Path(f.name)
-                if not dest.exists():
-                    import shutil
-                    shutil.copy2(f, dest)
+                # Always overwrite: a stale jar left in the working
+                # directory by an older run must not shadow the cached
+                # (verified) one.
+                shutil.copy2(f, dest)
                 downloaded_files.append(dest)
             return downloaded_files, name
+        elif cached:
+            logging.warning(
+                f"⚠️  tools/{name}/ cache failed tools-manifest verification — falling back to GitHub API"
+            )
+            cached = []
         else:
             logging.warning(f"⚠️  tools/{name}/ exists but is empty — falling back to GitHub API")
 
@@ -175,6 +667,15 @@ def download_required(source: str) -> tuple[list[Path], str]:
         tag = repo_info['tag']
         # sources/*.json の規約: 1番目のリポジトリ=CLI、それ以降=パッチバンドル。
         is_cli_repo = repo_idx == 0
+
+        # A CLI repo pinned in tools-manifest.json is fetched at the
+        # pinned tag (not the configured floating selector) and its
+        # assets are verified below (audit M-14/M-16).
+        from src import tool_manifest
+
+        pin = tool_manifest.tool_for_repo(user, repo) if is_cli_repo else None
+        if pin is not None:
+            tag = pin.version
 
         try:
             if repo_info.get("gitlab"):
@@ -215,6 +716,12 @@ def download_required(source: str) -> tuple[list[Path], str]:
                 ):
                     matched_any = True
                     filepath = download_resource(asset["browser_download_url"])
+                    if pin is not None:
+                        try:
+                            tool_manifest.verify_tool_file(pin, filepath, asset_name=aname)
+                        except Exception:
+                            filepath.unlink(missing_ok=True)
+                            raise
                     downloaded_files.append(filepath)
         else:
             for asset in assets:
@@ -238,9 +745,14 @@ def download_from_bundle(bundle_info: dict) -> tuple[list[Path], str]:
     bundle_url = bundle_info["bundle_url"]
     name = bundle_info.get("name", "bundle-patches")
     logging.info(f"Downloading bundle from {bundle_url}")
-    with utils.cf_aware_get(bundle_url) as res:
+    # cf_aware_get returns a plain response (no context manager protocol);
+    # every other call site uses it without `with`.
+    res = utils.cf_aware_get(bundle_url)
+    try:
         res.raise_for_status()
         bundle_data = res.json()
+    finally:
+        res.close()
     downloaded_files = []
     if "patches" in bundle_data:
         for patch in bundle_data.get("patches", []):
@@ -267,6 +779,29 @@ def download_from_bundle(bundle_info: dict) -> tuple[list[Path], str]:
         logging.warning(f"Could not download ReVanced CLI: {e}")
     return downloaded_files, name
 
+class DownloadResult(tuple):
+    """(filepath, version) pair returned by download_platform.
+
+    Behaves exactly like the historical 2-tuple for unpacking and equality,
+    and additionally carries ``reason``: why the platform produced no APK
+    (None on success). Callers that only unpack the pair are unaffected;
+    callers that diagnose failures can read the reason instead of getting
+    a bare (None, None) with the cause lost.
+    """
+
+    def __new__(
+        cls,
+        filepath: Path | None,
+        version: str | None,
+        reason: str | None = None,
+    ) -> "DownloadResult":
+        self = super().__new__(cls, (filepath, version))
+        self.filepath = filepath
+        self.version = version
+        self.reason = reason
+        return self
+
+
 def download_platform(
     app_name: str,
     platform: str,
@@ -280,12 +815,67 @@ def download_platform(
         config = providers.load_config(app_name, platform)
         if config is None:
             logging.info(f"⏭️  {platform}: no config for {app_name}, skipping")
-            return None, None
+            return DownloadResult(None, None, f"no config for {app_name}")
 
         if arch:
             config['arch'] = arch
 
         cache_enabled = config.get("cache", True) is not False
+
+        required_abi = arch or config.get("arch")
+        expected_cert = providers.signing_cert_sha256(app_name)
+
+        def _gate_downloaded(filepath: Path, candidate: VersionCandidate | None) -> None:
+            """Identity + ABI gate shared by every acquisition path here.
+
+            Package/version are verified from the file itself (a provider
+            URL is not evidence), the signer is verified fail-closed when
+            the metadata pins one, and a file whose native libraries
+            cannot serve the target ABI is discarded here -- while the
+            caller can still fall back -- instead of failing the whole
+            build after every provider has been tried.
+            """
+            apk_identity.validate_identity(
+                filepath,
+                config.get("package", ""),
+                candidate,
+                require_japanese=require_japanese,
+                expected_signing_cert_sha256=expected_cert,
+            )
+            apk_validation.validate_required_abi(filepath, required_abi)
+
+        def _restore_cached(version: str) -> Path | None:
+            cached = apk_cache.restore(
+                config.get("package", ""),
+                version,
+                app_name,
+                require_japanese=require_japanese,
+                arch=required_abi,
+            )
+            if cached is None:
+                return None
+            try:
+                # A cache hit must pass the same identity + signer +
+                # ABI gate as a fresh download. The cache's own checks
+                # are structural only, so a mislabelled or wrong-signer
+                # file staged earlier would otherwise be trusted here
+                # (and, for direct download_platform consumers, never
+                # re-gated at all). On rejection the staged asset is
+                # evicted so the poisoned entry cannot be restored
+                # again on the next build.
+                _gate_downloaded(cached, VersionCandidate(name=version))
+            except Exception as error:
+                logging.warning(
+                    "⚠️  %s: discarding cached %s: %s",
+                    platform,
+                    cached.name,
+                    error,
+                )
+                cached.unlink(missing_ok=True)
+                apk_cache.evict(config.get("package", ""), version)
+                return None
+            return cached
+
 
         # Support direct_url: skip version resolution and download directly.
         # If the caller already resolved patch compatibility, that version is
@@ -304,13 +894,21 @@ def download_platform(
                         platform_mod = providers.MODULES.get(platform)
                         if platform_mod and hasattr(platform_mod, "get_latest_version"):
                             version = platform_mod.get_latest_version(app_name, config)
-                    except Exception:
-                        pass
+                    except Exception as error:
+                        logging.warning(
+                            f"⚠️  {platform}: get_latest_version failed for "
+                            f"{app_name}: {type(error).__name__}: {error}"
+                        )
                 if not version:
+                    # Version resolution must not consult a provider the
+                    # app metadata excluded: load_config synthesizes
+                    # configs for several providers, so an excluded one
+                    # could otherwise still supply the version string.
+                    excluded = set(providers.excluded_providers(app_name))
                     fallback_platforms = [
                         provider
                         for provider in providers.DOWNLOAD_PRIORITY
-                        if provider != platform
+                        if provider != platform and provider not in excluded
                     ]
                     for fb_platform in fallback_platforms:
                         try:
@@ -329,15 +927,15 @@ def download_platform(
                         except Exception as e:
                             logging.debug(f"direct_url version fallback via {fb_platform} failed: {e}")
                             continue
-                version = version or "latest"
+                # RC-C P-A1: an unresolved version used to degrade to the
+                # literal string "latest", the identity gate was then called
+                # with candidate=None (NO version check at all) and success
+                # was recorded under the false version. Keep it unresolved
+                # here; after the download the APK's own manifest identity
+                # supplies the real version and the gate runs against it.
                 package = config.get("package")
-                if cache_enabled and package and version != "latest":
-                    cached = apk_cache.restore(
-                        package,
-                        version,
-                        app_name,
-                        require_japanese=require_japanese,
-                    )
+                if cache_enabled and package and version:
+                    cached = _restore_cached(version)
                     if cached:
                         provenance.record(
                             app_name,
@@ -348,26 +946,54 @@ def download_platform(
                             cached=True,
                             config=config,
                         )
-                        return cached, version
+                        return DownloadResult(cached, version)
 
-                filepath = download_resource(
-                    direct_url,
-                    validate_apk=True,
-                    require_japanese=require_japanese,
+                filepath = _call_with_progress_timeout(
+                    lambda: download_resource(
+                        direct_url,
+                        validate_apk=True,
+                        require_japanese=require_japanese,
+                    ),
+                    _attempt_timeout(),
+                    f"{platform} direct_url download for {app_name}",
                 )
                 if not apk_cache.is_valid_apk_archive(
                     filepath, require_japanese=require_japanese
                 ):
                     filepath.unlink(missing_ok=True)
                     raise ValueError("direct_url returned a non-APK response")
+                if not version:
+                    try:
+                        version = apk_identity.read_identity(filepath).version_name
+                    except Exception as error:
+                        filepath.unlink(missing_ok=True)
+                        raise ValueError(
+                            f"direct_url version unresolved and APK identity "
+                            f"unreadable for {app_name}: {error}"
+                        ) from error
+                    if not version:
+                        filepath.unlink(missing_ok=True)
+                        raise ValueError(
+                            f"direct_url version unresolved for {app_name}"
+                        )
+                    logging.info(
+                        f"🔍 {platform}: resolved version {version} for "
+                        f"{app_name} from the downloaded APK manifest"
+                    )
+                try:
+                    _gate_downloaded(filepath, VersionCandidate(name=version))
+                except Exception:
+                    filepath.unlink(missing_ok=True)
+                    raise
                 logging.info(f"✅ {platform}: downloaded {app_name} via direct_url -> {filepath.name} (version={version})")
-                if cache_enabled and package and version != "latest":
+                if cache_enabled and package and version:
                     apk_cache.stage(
                         filepath,
                         package,
                         version,
                         platform,
                         require_japanese=require_japanese,
+                        arch=required_abi,
                     )
                 provenance.record(
                     app_name,
@@ -377,18 +1003,29 @@ def download_platform(
                     arch,
                     config=config,
                 )
-                return filepath, version
+                return DownloadResult(filepath, version)
             except Exception as e:
                 logging.error(f"❌ {platform}: direct_url download failed for {app_name}: {type(e).__name__}: {e}")
-                return None, None
+                return DownloadResult(
+                    None,
+                    None,
+                    f"direct_url download failed: {type(e).__name__}: {e}",
+                )
 
         pinned = pinned_candidate(config)
         configured_fallbacks = configured_fallback_candidates(config)
 
         if platform == "github":
-            # GitHub releases carry the version in the tag. A configured pin is
-            # provider metadata here rather than an APK-store release mapping.
-            candidates: list[VersionCandidate] = [pinned] if pinned else []
+            # GitHub releases carry the version in the tag. Bundle candidates
+            # are authoritative here too: a pinned-version GitHub release must
+            # be reachable, not just the floating latest. Only when the caller
+            # supplied no candidates do we fall back to the configured pin and
+            # then to the latest release.
+            candidates: list[VersionCandidate] = (
+                list(version_candidates) if version_candidates else []
+            )
+            if not candidates:
+                candidates = [pinned] if pinned else []
             if not candidates:
                 try:
                     latest = providers.MODULES["github"].get_latest_version(
@@ -399,7 +1036,11 @@ def download_platform(
                     )
                 except Exception as e:
                     logging.error(f"❌ github: get_latest_version failed for {app_name}: {e}")
-                    return None, None
+                    return DownloadResult(
+                        None,
+                        None,
+                        f"get_latest_version failed: {type(e).__name__}: {e}",
+                    )
         elif version_candidates is not None:
             # The caller got these candidates from the patch bundle. They are
             # authoritative for APK-store providers; configured version/versionCode
@@ -433,14 +1074,124 @@ def download_platform(
                 )
             except Exception as e:
                 logging.error(f"❌ {platform}: get_latest_version failed for {app_name}: {type(e).__name__}: {e}")
-                return None, None
+                return DownloadResult(
+                    None,
+                    None,
+                    f"get_latest_version failed: {type(e).__name__}: {e}",
+                )
 
         if not candidates:
             logging.error(f"❌ {platform}: could not resolve any version for {app_name}")
-            return None, None
+            return DownloadResult(
+                None, None, f"could not resolve any version for {app_name}"
+            )
+
+        def _fetch_candidate(
+            candidate: VersionCandidate, version: str
+        ) -> DownloadResult:
+            """Resolve, download and validate one candidate (raises on failure)."""
+            candidate_resolver = getattr(
+                platform_module, "get_download_link_for_candidate", None
+            )
+            if candidate_resolver:
+                # Providers whose resolver accepts the effective target
+                # arch (APKPure's ABI pre-check) get it explicitly: the
+                # build's target is ``arch or config['arch']``, which a
+                # config-only lookup inside the provider cannot see.
+                if "required_arch" in inspect.signature(
+                    candidate_resolver
+                ).parameters:
+                    download_link = candidate_resolver(
+                        candidate,
+                        app_name,
+                        config,
+                        required_arch=required_abi,
+                    )
+                else:
+                    download_link = candidate_resolver(
+                        candidate, app_name, config
+                    )
+            else:
+                download_link = None
+                alias_errors: list[str] = []
+                for alias in candidate.aliases(platform):
+                    try:
+                        download_link = platform_module.get_download_link(
+                            alias, app_name, config
+                        )
+                        if download_link:
+                            if alias != version:
+                                logging.info(
+                                    "🔧 %s: matched %s using alias %s",
+                                    platform,
+                                    candidate.describe(),
+                                    alias,
+                                )
+                            break
+                    except Exception as alias_error:
+                        alias_errors.append(
+                            f"{alias}: {type(alias_error).__name__}: "
+                            f"{alias_error}"
+                        )
+                if not download_link and alias_errors:
+                    raise ValueError("; ".join(alias_errors))
+            if not download_link:
+                raise ValueError("provider returned no download link")
+
+            download_spec = normalize_download(download_link)
+            referer = providers.referer(platform, app_name, config)
+            filepath = download_resource(
+                download_spec.url,
+                referer=(
+                    None if "Referer" in download_spec.headers else referer
+                ),
+                headers=download_spec.headers,
+                validate_apk=True,
+                require_japanese=require_japanese,
+            )
+            if not apk_cache.is_valid_apk_archive(
+                filepath, require_japanese=require_japanese
+            ):
+                filepath.unlink(missing_ok=True)
+                raise ValueError(
+                    "provider returned HTML or a corrupt APK archive"
+                )
+            try:
+                _gate_downloaded(filepath, candidate)
+            except Exception:
+                filepath.unlink(missing_ok=True)
+                raise
+            if cache_enabled:
+                apk_cache.stage(
+                    filepath,
+                    config.get("package", ""),
+                    version,
+                    platform,
+                    require_japanese=require_japanese,
+                    arch=required_abi,
+                )
+            provenance.record(
+                app_name,
+                version,
+                platform,
+                filepath,
+                arch,
+                config=config,
+            )
+            logging.info(
+                "✅ %s: downloaded %s v%s -> %s",
+                platform,
+                app_name,
+                version,
+                filepath.name,
+            )
+            return DownloadResult(filepath, version)
 
         candidate_limit = max(1, int(os.getenv("APK_VERSION_CANDIDATES", "5")))
         attempted: set[tuple[str, str | None]] = set()
+        candidate_errors: list[str] = []
+        chain_timeout = _chain_timeout()
+        chain_start = time.monotonic()
         for candidate in candidates[:candidate_limit]:
             candidate_key = (candidate.name, candidate.code)
             if candidate_key in attempted:
@@ -455,12 +1206,7 @@ def download_platform(
             )
 
             if cache_enabled:
-                cached = apk_cache.restore(
-                    config.get("package", ""),
-                    version,
-                    app_name,
-                    require_japanese=require_japanese,
-                )
+                cached = _restore_cached(version)
                 if cached:
                     provenance.record(
                         app_name,
@@ -471,89 +1217,54 @@ def download_platform(
                         cached=True,
                         config=config,
                     )
-                    return cached, version
+                    return DownloadResult(cached, version)
 
-            try:
-                candidate_resolver = getattr(
-                    platform_module, "get_download_link_for_candidate", None
-                )
-                if candidate_resolver:
-                    download_link = candidate_resolver(candidate, app_name, config)
-                else:
-                    download_link = None
-                    alias_errors: list[str] = []
-                    for alias in candidate.aliases(platform):
-                        try:
-                            download_link = platform_module.get_download_link(
-                                alias, app_name, config
-                            )
-                            if download_link:
-                                if alias != version:
-                                    logging.info(
-                                        "🔧 %s: matched %s using alias %s",
-                                        platform,
-                                        candidate.describe(),
-                                        alias,
-                                    )
-                                break
-                        except Exception as alias_error:
-                            alias_errors.append(
-                                f"{alias}: {type(alias_error).__name__}: "
-                                f"{alias_error}"
-                            )
-                    if not download_link and alias_errors:
-                        raise ValueError("; ".join(alias_errors))
-                if not download_link:
-                    raise ValueError("provider returned no download link")
-
-                download_spec = normalize_download(download_link)
-                referer = providers.referer(platform, app_name, config)
-                filepath = download_resource(
-                    download_spec.url,
-                    referer=(
-                        None if "Referer" in download_spec.headers else referer
-                    ),
-                    headers=download_spec.headers,
-                    validate_apk=True,
-                    require_japanese=require_japanese,
-                )
-                if not apk_cache.is_valid_apk_archive(
-                    filepath, require_japanese=require_japanese
-                ):
-                    filepath.unlink(missing_ok=True)
-                    raise ValueError(
-                        "provider returned HTML or a corrupt APK archive"
+            chain_remaining: float | None = None
+            if chain_timeout > 0:
+                chain_remaining = chain_timeout - (time.monotonic() - chain_start)
+                if chain_remaining < _MIN_ATTEMPT_SECONDS:
+                    candidate_errors.append(
+                        f"chain budget exhausted after "
+                        f"{time.monotonic() - chain_start:.1f}s; "
+                        f"skipping {version}"
                     )
-                if cache_enabled:
-                    apk_cache.stage(
-                        filepath,
-                        config.get("package", ""),
-                        version,
+                    logging.warning(
+                        "⏱️  %s: download chain budget (%.0fs) exhausted "
+                        "for %s; skipping remaining candidates",
                         platform,
-                        require_japanese=require_japanese,
+                        chain_timeout,
+                        app_name,
                     )
-                provenance.record(
-                    app_name,
-                    version,
-                    platform,
-                    filepath,
-                    arch,
-                    config=config,
+                    break
+
+            attempt_start = time.monotonic()
+            try:
+                result = _call_with_progress_timeout(
+                    lambda: _fetch_candidate(candidate, version),
+                    _effective_attempt_timeout(chain_remaining),
+                    f"{platform} candidate {version} for {app_name}",
                 )
                 logging.info(
-                    "✅ %s: downloaded %s v%s -> %s",
+                    "⏱️  %s: candidate %s for %s succeeded in %.1fs",
                     platform,
-                    app_name,
                     version,
-                    filepath.name,
+                    app_name,
+                    time.monotonic() - attempt_start,
                 )
-                return filepath, version
+                return result
             except Exception as error:
+                attempt_elapsed = time.monotonic() - attempt_start
+                candidate_errors.append(
+                    f"{version} ({attempt_elapsed:.1f}s): "
+                    f"{type(error).__name__}: {error}"
+                )
                 logging.warning(
-                    "⚠️  %s: compatible version %s failed for %s: %s: %s",
+                    "⚠️  %s: compatible version %s failed for %s after "
+                    "%.1fs: %s: %s",
                     platform,
                     version,
                     app_name,
+                    attempt_elapsed,
                     type(error).__name__,
                     error,
                 )
@@ -565,43 +1276,120 @@ def download_platform(
                     )
                     break
 
+        chain_elapsed = time.monotonic() - chain_start
         logging.error(
-            "❌ %s: exhausted %d compatible version candidate(s) for %s",
+            "❌ %s: exhausted %d compatible version candidate(s) for %s "
+            "in %.1fs",
             platform,
             len(attempted),
             app_name,
+            chain_elapsed,
         )
-        return None, None
+        reason = (
+            f"exhausted {len(attempted)} compatible version candidate(s) "
+            f"in {chain_elapsed:.1f}s"
+        )
+        if candidate_errors:
+            reason += ": " + "; ".join(candidate_errors[-3:])
+        return DownloadResult(None, None, reason)
 
     except Exception as e:
         logging.error(f"❌ {platform}: unexpected error for {app_name}: {type(e).__name__}: {e}")
-        return None, None
+        return DownloadResult(
+            None, None, f"unexpected error: {type(e).__name__}: {e}"
+        )
 
 def download_apkeditor() -> Path:
-    release = utils.detect_github_release("REAndroid", "APKEditor", "latest")
+    # APKEditor executes inside the privileged build job, so it is
+    # pinned by tools-manifest.json (exact tag + SHA-256) instead of
+    # floating on "latest" (audit M-17).  Verification failure deletes
+    # the download and raises -- never fall back to an unverified jar.
+    from src import tool_manifest
+
+    pin = tool_manifest.get_tool("apkeditor")
+    release = utils.detect_github_release(
+        pin.user, pin.repo, pin.version, include_prereleases=False
+    )
     for asset in release["assets"]:
-        if asset["name"].startswith("APKEditor") and asset["name"].endswith(".jar"):
-            return download_resource(asset["browser_download_url"])
-    raise RuntimeError("APKEditor .jar file not found in the latest release")
+        if asset["name"] not in pin.assets:
+            continue
+        path = download_resource(asset["browser_download_url"])
+        try:
+            tool_manifest.verify_tool_file(pin, path, asset_name=asset["name"])
+        except Exception:
+            path.unlink(missing_ok=True)
+            raise
+        logging.info("🔒 APKEditor %s verified against tools manifest", pin.version)
+        return path
+    raise RuntimeError(
+        f"pinned APKEditor asset not found in {pin.user}/{pin.repo}@{pin.version}: "
+        f"{sorted(pin.assets)}"
+    )
 
 
 def download_with_justapk(
     package: str,
     version: str,
     output_dir: Path | None = None,
+    arch: str | None = None,
 ) -> Path:
-    """Download an APK through justapk's mobile-source fallback."""
+    """Download an APK through justapk's mobile-source fallback.
+
+    When ``arch`` is requested it is forwarded to justapk only if the
+    installed release's ``download()`` accepts an ``arch`` argument (the
+    pinned justapk==0.1.1 does not expose one). Otherwise the downloaded
+    archive is ABI-checked after the fact and a variant that lacks the
+    requested ABI is rejected, so the caller's fallback chain moves on
+    instead of accepting the wrong variant.
+    """
     from justapk import APKDownloader
 
-    result = APKDownloader().download(
-        package,
-        version=version,
-        output_dir=output_dir or Path("."),
-    )
+    downloader = APKDownloader()
+    kwargs: dict = {
+        "version": version,
+        "output_dir": output_dir or Path("."),
+    }
+    arch_forwarded = False
+    if arch:
+        parameters = inspect.signature(downloader.download).parameters
+        if "arch" in parameters:
+            kwargs["arch"] = arch
+            arch_forwarded = True
+    result = downloader.download(package, **kwargs)
     filepath = Path(result.path)
     if not filepath.is_file() or filepath.stat().st_size <= 0:
         raise IOError(f"justapk returned an invalid APK path: {filepath}")
+    if arch and not arch_forwarded:
+        _reject_apk_without_arch(filepath, arch)
     return filepath
+
+
+def _reject_apk_without_arch(filepath: Path, arch: str) -> None:
+    """Reject (and remove) an APK whose native ABIs exclude ``arch``.
+
+    Mirrors the expected-ABI semantics of ``apk_validation.validate_apk``:
+    an archive with no native libraries is ABI-neutral and passes, as
+    does an explicit ``universal`` request.
+
+    Split bundles (.apkm/.apks/.xapk) have no manifest or DEX at the
+    container level -- those live in the nested modules -- so
+    ``validate_apk`` would reject every bundle outright. Their ABI set
+    is the union over the nested modules, which ``apk_abis`` computes.
+    """
+    from src import apk_validation
+
+    if filepath.suffix.casefold() in APK_ARCHIVE_SUFFIXES - {".apk"}:
+        abis = apk_validation.apk_abis(filepath)
+    else:
+        abis = apk_validation.validate_apk(
+            filepath, validate_app_requirements=False
+        )
+    if arch != "universal" and abis and arch not in abis:
+        filepath.unlink(missing_ok=True)
+        raise IOError(
+            f"downloaded APK provides ABIs {sorted(abis)}, "
+            f"not the requested {arch}: {filepath}"
+        )
 
 
 def download_with_apkeep(
@@ -630,9 +1418,21 @@ def download_with_apkeep(
         for path in output_dir.rglob("*")
         if path.is_file()
     }
+    # apkeep is a network client: without a timeout a stalled transfer hangs
+    # the whole fallback chain (the other network tool wrappers, e.g.
+    # aurora_play, all run under explicit timeouts). The default is generous
+    # because apkeep may fetch large split bundles; a timeout raises
+    # TimeoutExpired, which the fallback chain treats as a normal failure.
+    try:
+        apkeep_timeout = float(os.getenv("APKEEP_TIMEOUT_SECONDS", "1800"))
+        if apkeep_timeout <= 0:
+            apkeep_timeout = 1800.0
+    except ValueError:
+        apkeep_timeout = 1800.0
     subprocess.run(
         [executable, "-a", f"{package}@{version}", str(output_dir)],
         check=True,
+        timeout=apkeep_timeout,
     )
     candidates = [
         path
@@ -646,20 +1446,134 @@ def download_with_apkeep(
     return max(candidates, key=lambda path: path.stat().st_mtime_ns)
 
 
+FDROID_ARCHIVE_INDEX_URL = "https://f-droid.org/archive/index-v2.json"
+FDROID_ARCHIVE_BASE_URL = "https://f-droid.org/archive"
+
+
+def download_from_fdroid_archive(
+    package: str,
+    version: str,
+    output_dir: Path | None = None,
+) -> Path:
+    """Download an APK from the F-Droid Archive repository.
+
+    apkeep's fdroid source reads only the main repository index, so once
+    a version rotates into the Archive it fails there with "not found"
+    even though the Archive still serves it. The Archive publishes its
+    own index; resolve versionName -> versionCode from that live
+    metadata (never from config) and fetch the APK file directly.
+    """
+    output_dir = output_dir or Path(".")
+    # cf_aware_get returns a plain response (no context manager protocol);
+    # every other call site uses it without `with`.
+    res = utils.cf_aware_get(FDROID_ARCHIVE_INDEX_URL)
+    res.raise_for_status()
+    index = res.json()
+    package_entry = (index.get("packages") or {}).get(package)
+    if not package_entry:
+        raise ValueError(
+            f"{package} is not present in the F-Droid Archive index"
+        )
+    matching_codes = [
+        entry["manifest"]["versionCode"]
+        for entry in (package_entry.get("versions") or {}).values()
+        if str((entry.get("manifest") or {}).get("versionName")) == str(version)
+        and (entry.get("manifest") or {}).get("versionCode") is not None
+    ]
+    if not matching_codes:
+        raise ValueError(
+            f"{package} {version} is not present in the F-Droid Archive index"
+        )
+    version_code = max(int(code) for code in matching_codes)
+    url = f"{FDROID_ARCHIVE_BASE_URL}/{package}_{version_code}.apk"
+    logging.info(
+        "🗄️  fdroid-archive: %s %s resolved to versionCode %d",
+        package,
+        version,
+        version_code,
+    )
+    filepath = download_resource(
+        url, name=str(output_dir / f"{package}_{version_code}.apk")
+    )
+    if not filepath.is_file() or filepath.stat().st_size <= 0:
+        raise IOError(
+            f"F-Droid Archive returned an invalid APK for {package} {version}"
+        )
+    return filepath
+
+
 def download_with_fallback_chain(
     package: str,
     version: str,
     output_dir: Path,
+    arch: str | None = None,
 ) -> Path:
     """Try non-browser downloaders in priority order for any application."""
     errors: list[str] = []
-    for provider, downloader in (
-        ("justapk", download_with_justapk),
-        ("apkeep", download_with_apkeep),
-    ):
+    attempts = (
+        (
+            "justapk",
+            lambda: download_with_justapk(
+                package, version, output_dir, arch=arch
+            ),
+        ),
+        ("apkeep", lambda: download_with_apkeep(package, version, output_dir)),
+        (
+            "fdroid-archive",
+            lambda: download_from_fdroid_archive(package, version, output_dir),
+        ),
+    )
+    chain_timeout = _chain_timeout()
+    chain_start = time.monotonic()
+    for provider, attempt in attempts:
+        chain_remaining: float | None = None
+        if chain_timeout > 0:
+            chain_remaining = chain_timeout - (time.monotonic() - chain_start)
+            if chain_remaining < _MIN_ATTEMPT_SECONDS:
+                errors.append(
+                    f"chain budget exhausted after "
+                    f"{time.monotonic() - chain_start:.1f}s; "
+                    f"skipping {provider}"
+                )
+                logging.warning(
+                    "⏱️  download chain budget (%.0fs) exhausted; "
+                    "skipping %s fallback",
+                    chain_timeout,
+                    provider,
+                )
+                break
+        attempt_start = time.monotonic()
         try:
-            return downloader(package, version, output_dir)
+            result = _call_with_timeout(
+                attempt,
+                _effective_attempt_timeout(chain_remaining),
+                f"{provider} fallback for {package} {version}",
+            )
+            if arch:
+                # Only the justapk attempt ABI-checks its own result.
+                # Apply the same gate to every tool so a wrong-ABI
+                # download from apkeep / fdroid-archive is discarded
+                # here and the chain moves on, instead of surfacing as
+                # a failed build at the caller's final ABI gate.
+                _reject_apk_without_arch(result, arch)
+            logging.info(
+                "⏱️  %s fallback for %s %s succeeded in %.1fs",
+                provider,
+                package,
+                version,
+                time.monotonic() - attempt_start,
+            )
+            return result
         except Exception as error:
-            errors.append(f"{provider}: {type(error).__name__}: {error}")
-            logging.warning("⚠️  %s fallback failed: %s", provider, error)
+            attempt_elapsed = time.monotonic() - attempt_start
+            errors.append(
+                f"{provider} ({attempt_elapsed:.1f}s): "
+                f"{type(error).__name__}: {error}"
+            )
+            logging.warning(
+                "⚠️  %s fallback failed after %.1fs: %s",
+                provider,
+                attempt_elapsed,
+                error,
+            )
     raise RuntimeError("all non-browser fallbacks failed: " + "; ".join(errors))

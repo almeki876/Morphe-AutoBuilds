@@ -275,5 +275,114 @@ class ReleaseDetailsTests(unittest.TestCase):
             )
 
 
+class CleanRebuildTests(unittest.TestCase):
+    """AO-X-19: generate() must start from a clean release directory
+    (shutil.rmtree) so a rebuild never leaves stale pages behind."""
+
+    def _write_inputs(self, root: Path) -> argparse.Namespace:
+        build = root / "build"
+        download = root / "download"
+        base = root / "base" / "base-input-gboard-jason" / "base-apk-input"
+        build.mkdir(parents=True)
+        download.mkdir(parents=True)
+        base.mkdir(parents=True)
+        report = {
+            "app_name": "gboard",
+            "source": "jason",
+            "source_name": "jasonwu1994",
+            "version": "18.0.3",
+            "status": "success",
+            "lifecycle_status": "success_full",
+            "applying_count": 1,
+            "applied_patches": ["Some Jason patch"],
+            "required_patches_satisfied": True,
+        }
+        (build / "gboard-jason.json").write_text(
+            json.dumps(report), encoding="utf-8"
+        )
+        (build / "gboard-jason-build.txt").write_text(
+            "status=success\n", encoding="utf-8"
+        )
+        (download / "gboard-jason-download.txt").write_text(
+            "status=success\n", encoding="utf-8"
+        )
+        origin = {
+            "app_name": "gboard",
+            "patch_source": "jason",
+            "version": "18.0.3",
+            "architecture": "arm64-v8a",
+            "provider": "apkmirror",
+            "provider_label": "APKMirror",
+            "provider_url": "https://www.apkmirror.com/",
+            "origin_url": "https://www.apkmirror.com/example/",
+            "japanese_resources": "absent",
+            "japanese_resources_detail": "aapt completed; ja not found",
+            "cached": True,
+            "cache_tag": "base-apk-cache-v2",
+        }
+        (base / "origin.json").write_text(json.dumps(origin), encoding="utf-8")
+        vt_path = root / "vt.json"
+        vt_path.write_text(
+            json.dumps({"results": [], "failures": []}), encoding="utf-8"
+        )
+        (root / "my-patch-config.json").write_text(
+            json.dumps({"patch_list": []}), encoding="utf-8"
+        )
+        (root / "last-tags.json").write_text("{}", encoding="utf-8")
+        return argparse.Namespace(
+            tag="2026.12.09.1200",
+            repository="example/repo",
+            run_url="https://github.com/example/repo/actions/runs/1",
+            build_results=build,
+            download_results=download,
+            base_inputs=root / "base",
+            virustotal=vt_path,
+            output_root=root / "release-details",
+            release_notes=root / "release-notes-details.md",
+        )
+
+    def _generate(self, root: Path, args: argparse.Namespace) -> Path:
+        cwd = Path.cwd()
+        try:
+            os.chdir(root)
+            with (
+                mock.patch.object(
+                    details, "_source_url", return_value="https://example.invalid/source"
+                ),
+                mock.patch.object(details, "_patch_entries", return_value={}),
+            ):
+                release_dir, _ = details.generate(args)
+        finally:
+            os.chdir(cwd)
+        return release_dir
+
+    def test_rebuild_removes_stale_pages(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args = self._write_inputs(root)
+            release_dir = self._generate(root, args)
+            variant_readme = (
+                release_dir / "apps/gboard/variants/jason/README.md"
+            )
+            self.assertTrue(variant_readme.is_file())
+
+            stale_app = release_dir / "apps/stale-app"
+            stale_app.mkdir(parents=True)
+            (stale_app / "README.md").write_text("stale", encoding="utf-8")
+            stale_variant = release_dir / "apps/gboard/variants/old-source"
+            stale_variant.mkdir(parents=True)
+            (stale_variant / "README.md").write_text("stale", encoding="utf-8")
+            stale_top = release_dir / "stale.md"
+            stale_top.write_text("stale", encoding="utf-8")
+
+            rebuilt_dir = self._generate(root, args)
+
+            self.assertEqual(rebuilt_dir, release_dir)
+            self.assertFalse(stale_app.exists())
+            self.assertFalse(stale_variant.exists())
+            self.assertFalse(stale_top.exists())
+            self.assertTrue(variant_readme.is_file())
+
+
 if __name__ == "__main__":
     unittest.main()

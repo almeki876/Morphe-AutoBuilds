@@ -1,6 +1,7 @@
 {
     "org": "proton-technologies-ag",
-    "name": "proton-mail-encrypted-email",
+    "name": "protonmail-encrypted-email",
+    "release_prefix": "proton-mail-encrypted-email",
     "type": "APK",
     "arch": "universal",
     "dpi": "nodpi",

@@ -43,6 +43,12 @@ SOURCE_LABELS = {
     "ajstrick81-clone": "ajstrick81 (Clone)",
     "andrewliang25": "andrewliang25",
     "hoo-dles": "hoo-dles",
+    "semicoloncolonel": "semicoloncolonel",
+    "amfakh": "amfakh",
+    "gindoki19": "ginDoki19",
+    "docbt": "docbt",
+    "v4n1x": "V4n1X",
+    "rimixyz": "rimixyz",
     "fluffy": "rabilrbl",
     "quantro": "Quantro100",
     "lain": "kiraio-moe",
@@ -67,16 +73,23 @@ APP_LABELS = {
     "aliexpress": "AliExpress",
     "amazon-music": "Amazon Music",
     "amazon-shopping": "Amazon Shopping",
+    "audio-editor": "Audio Editor",
+    "bitwarden": "Bitwarden",
     "brave": "Brave",
     "brave-beta": "Brave Beta",
     "brave-nightly": "Brave Nightly",
     "call-recorder": "Call Recorder",
     "camscanner": "CamScanner",
+    "castplugin-musicolet": "Musicolet Cast Plugin",
+    "chatgpt": "ChatGPT",
+    "claude": "Claude",
     "countdown-widget": "Countdown Widget",
     "crunchyroll": "Crunchyroll",
+    "discord": "Discord",
     "disney-plus": "Disney+",
     "duolingo": "Duolingo",
     "excel": "Excel",
+    "ffmpeg-media-encoder": "FFmpeg Media Encoder",
     "file-manager": "File Manager",
     "fing": "Fing",
     "foldersync": "FolderSync",
@@ -108,26 +121,32 @@ APP_LABELS = {
     "proton-mail": "Proton Mail",
     "proton-vpn": "Proton VPN",
     "sd-maid-se": "SD Maid SE",
+    "slack": "Slack",
     "sleep-as-android": "Sleep as Android",
     "smart_launcher": "Smart Launcher",
+    "smartnews": "SmartNews",
     "soundcloud": "SoundCloud",
     "speedtest": "Speedtest",
+    "tasker": "Tasker",
     "threads": "Threads",
     "tiktok": "TikTok",
+    "timetree": "TimeTree",
     "tumblr": "Tumblr",
     "twitch": "Twitch",
     "twitch-android-tv": "Twitch (Android TV)",
     "viber": "Viber",
+    "video-to-mp3": "Video to MP3",
     "windscribe-vpn": "Windscribe VPN",
     "windy": "Windy",
     "word": "Word",
     "wps-office": "WPS Office",
     "xodo": "Xodo",
     "xrecorder": "XRecorder",
+    "yahoo-transit": "Yahoo! Transit",
     "youtube": "YouTube",
     "youtube-music": "YouTube Music",
-    "yuucho-ninsho": "Yuucho Ninsho",
-    "yuucho-tsucho": "Yuucho Tsucho",
+    "yuucho-ninsho": "ゆうちょ認証",
+    "yuucho-tsucho": "ゆうちょ通帳",
 }
 
 def _truthy(value: object) -> bool:
@@ -259,10 +278,14 @@ def _readme_url() -> str:
 
 
 def _excluded_pairs() -> set[tuple[str, str]]:
+    # Bind the exclusions file to the release being generated
+    # (AO-SCR-02): a file recorded for another release must not
+    # withhold (or fail to withhold) this release's apps.
     return {
         (str(item.get("app_name") or ""), str(item.get("source") or ""))
         for item in virustotal_gate.load_exclusions(
-            virustotal_gate.DEFAULT_EXCLUSIONS_PATH
+            virustotal_gate.DEFAULT_EXCLUSIONS_PATH,
+            expected_tag=os.environ.get("RELEASE_TAG", "").strip(),
         )
     }
 
@@ -336,7 +359,8 @@ def render() -> str:
         records = {
             (str(item.get("app_name") or ""), str(item.get("source") or "")): item
             for item in virustotal_gate.load_exclusions(
-                virustotal_gate.DEFAULT_EXCLUSIONS_PATH
+                virustotal_gate.DEFAULT_EXCLUSIONS_PATH,
+                expected_tag=os.environ.get("RELEASE_TAG", "").strip(),
             )
         }
         withheld_grouped: dict[str, list[str]] = defaultdict(list)
@@ -421,7 +445,7 @@ def _release_tag_from_previous_step() -> str:
             except OSError:
                 continue
 
-    return datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y-%m-%d_%H-%M-JST")
+    return datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y.%m.%d.%H%M")
 
 
 def _temporarily_overlay_source_tags() -> bytes | None:

@@ -20,7 +20,13 @@ from src.apk_language import (
     inspect_japanese_resources,
 )
 
-CACHE_TAG = os.getenv("BASE_APK_CACHE_TAG", "base-apk-cache-v4-ja-verified")
+# RC-E E-CACHE-3: one canonical cache tag. The contract constant is the
+# single source of truth; previously this module's default
+# (base-apk-cache-v4-ja-verified), the workflow's v2 strings and the
+# contract tag named three different namespaces for the same state.
+from src.cache_contract import CACHE_CONTRACT_TAG
+
+CACHE_TAG = os.getenv("BASE_APK_CACHE_TAG", CACHE_CONTRACT_TAG)
 CACHE_DIR = Path(os.getenv("BASE_APK_CACHE_DIR", "base-apk-cache-out"))
 _ASSET_RE = re.compile(
     r"^baseapk-v2--p_([A-Za-z0-9_-]+)--v_([A-Za-z0-9_-]+)"
@@ -43,10 +49,30 @@ def _decode(value: str) -> str:
     return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4)).decode("utf-8")
 
 
-def delivery_profile(provider: str) -> str:
-    """Identify the provider without making provider choice a language gate."""
+def delivery_profile(provider: str, arch: str | None = None) -> str:
+    """Identify the provider without making provider choice a language gate.
+
+    When ``arch`` is known it is encoded in the profile: the cache key is
+    otherwise only (package, version), so an armeabi-v7a download staged
+    for one target could silently be restored for an arm64 build (and
+    vice versa). Profiles staged before arch keying carry no arch
+    segment and are treated as arch-unknown on restore.
+    """
     normalized = re.sub(r"[^A-Za-z0-9_-]+", "-", provider.strip().lower()).strip("-")
-    return f"{normalized or 'unknown'}-{GENERIC_PROFILE}"
+    profile = f"{normalized or 'unknown'}"
+    if arch and arch != "universal":
+        profile += f"-{re.sub(r'[^A-Za-z0-9_-]+', '-', arch.strip().lower()).strip('-')}"
+    return f"{profile}-{GENERIC_PROFILE}"
+
+
+def _profile_arch(profile: str | None) -> str | None:
+    """Extract the arch a staged profile was keyed with, if it has one."""
+    if not profile:
+        return None
+    for arch in ("arm64-v8a", "armeabi-v7a"):
+        if f"-{arch}-" in f"-{profile}-":
+            return arch
+    return None
 
 
 def parse_asset_name(name: str) -> tuple[str, str, str, str] | None:
@@ -99,14 +125,23 @@ def _validate(path: Path, expected_sha256: str | None = None) -> bool:
 
 
 def _contains_japanese(path: Path) -> bool:
+    """Real Japanese-resources gate for the cache (RC-E E-CACHE-4 / RC-C C-A8).
+
+    Previously this logged and returned ``True`` unconditionally, so the
+    ``ja-verified`` cache contract was fail-open at both stage and restore.
+    Now only a positively PRESENT inspection passes; ABSENT and UNVERIFIED
+    are rejected (the container inspection already examines nested modules,
+    so a container is judged on its actual contents).
+    """
     inspection = inspect_japanese_resources(path)
     if inspection.status is not JapaneseResourceStatus.PRESENT:
         logging.warning(
-            "⚠️  Japanese resources: %s; accepting APK: %s (%s)",
+            "⚠️  Japanese resources: %s; rejecting cache asset: %s (%s)",
             inspection.status.value,
             path,
             inspection.detail,
         )
+        return False
     return True
 
 
@@ -167,18 +202,81 @@ def _copy_for_build(source: Path, app_name: str, version: str) -> Path:
     return target
 
 
-def _candidate_sort_key(path: Path) -> int:
+def _candidate_sort_key(path: Path) -> str:
+    # RC-E E-CACHE-1: the winner among same-(package, version) candidates
+    # used to be newest LOCAL mtime — runner- and download-order-dependent,
+    # so the same request could restore different bytes on different runs.
+    # The asset name embeds the payload SHA-256, so ordering by name is a
+    # deterministic, run-independent tie-break.
+    return path.name
+
+
+def _payload_abis(path: Path) -> set[str]:
+    """Native-library ABIs actually present in the archive payload.
+
+    Reads ``lib/<abi>/`` entries from the archive itself. An empty set
+    means the payload carries no native libraries (arch-neutral) or is
+    a split container whose members live one level down; neither
+    contradicts an arch claim.
+    """
     try:
-        return -path.stat().st_mtime_ns
-    except OSError:
-        return 0
+        with zipfile.ZipFile(path) as archive:
+            abis: set[str] = set()
+            for name in archive.namelist():
+                parts = name.replace("\\", "/").split("/")
+                if len(parts) >= 2 and parts[0] == "lib" and parts[1]:
+                    abis.add(parts[1])
+            return abis
+    except (OSError, zipfile.BadZipFile):
+        return set()
 
 
-def _usable_candidate(path: Path, *, require_japanese: bool = True) -> bool:
-    return bool(
-        parse_asset_name(path.name)
-        and validate_asset(path, require_japanese=require_japanese)
+def _usable_candidate(
+    path: Path, *, require_japanese: bool = True, arch: str | None = None
+) -> bool:
+    if not parse_asset_name(path.name):
+        return False
+    staged_arch = _profile_arch(_asset_profile(path.name))
+    if arch and arch != "universal" and not staged_arch:
+        # RC-C C-A9: arch-unknown (pre-keying) assets used to be restored
+        # for ANY target arch; the downstream ABI gate only catches files
+        # whose native libs are exclusively wrong-arch. Fail closed: an
+        # asset that cannot prove its arch does not serve a specific-arch
+        # request.
+        logging.warning(
+            "APK cache skipped %s: arch unknown, requested %s",
+            path.name,
+            arch,
+        )
+        return False
+    if arch and arch != "universal" and staged_arch and staged_arch != arch:
+        logging.warning(
+            "APK cache skipped %s: staged for %s, requested %s",
+            path.name,
+            staged_arch,
+            arch,
+        )
+        return False
+    # RC-D E3: the name is only a claim. A payload whose native
+    # libraries contradict the claimed arch (staged profile, else the
+    # requested arch) is not usable for that arch, however the asset
+    # was named -- the mismatch otherwise surfaces only at the far
+    # downstream ABI gate, after the cache has reported a hit.
+    claimed_arch = staged_arch or (
+        arch if arch and arch != "universal" else None
     )
+    if claimed_arch:
+        payload_abis = _payload_abis(path)
+        if payload_abis and claimed_arch not in payload_abis:
+            logging.warning(
+                "APK cache skipped %s: payload ABIs %s contradict "
+                "claimed arch %s",
+                path.name,
+                sorted(payload_abis),
+                claimed_arch,
+            )
+            return False
+    return validate_asset(path, require_japanese=require_japanese)
 
 
 def restore(
@@ -187,6 +285,7 @@ def restore(
     app_name: str,
     *,
     require_japanese: bool = True,
+    arch: str | None = None,
 ) -> Path | None:
     """Restore an exact, integrity-checked cache asset."""
     if not _enabled() or not package or not version:
@@ -194,7 +293,7 @@ def restore(
     prefix = _asset_prefix(package, version)
     if CACHE_DIR.exists():
         for candidate in sorted(CACHE_DIR.glob(f"{prefix}*"), key=_candidate_sort_key):
-            if _usable_candidate(candidate, require_japanese=require_japanese):
+            if _usable_candidate(candidate, require_japanese=require_japanese, arch=arch):
                 restored = _copy_for_build(candidate, app_name, version)
                 logging.info("📦 APK cache hit (local): %s %s profile=%s", package, version, _asset_profile(candidate.name))
                 return restored
@@ -215,7 +314,7 @@ def restore(
             return None
         downloaded = _download_with_gh(repository, release.tag_name, prefix)
         for candidate in sorted(downloaded, key=_candidate_sort_key):
-            if _usable_candidate(candidate, require_japanese=require_japanese):
+            if _usable_candidate(candidate, require_japanese=require_japanese, arch=arch):
                 restored = _copy_for_build(candidate, app_name, version)
                 logging.info("📦 APK cache hit (GitHub CLI): %s %s profile=%s", package, version, _asset_profile(candidate.name))
                 return restored
@@ -235,7 +334,7 @@ def restore(
                     },
                 )
                 if not _usable_candidate(
-                    candidate, require_japanese=require_japanese
+                    candidate, require_japanese=require_japanese, arch=arch
                 ):
                     candidate.unlink(missing_ok=True)
                     continue
@@ -253,6 +352,36 @@ def restore(
     return None
 
 
+def evict(package: str, version: str) -> int:
+    """Remove locally staged assets for one (package, version) key.
+
+    Used when a gate rejects a cache-restored file: without eviction
+    the same poisoned asset would be restored again on every later
+    build and fail identically forever. Only the local staging
+    directory is cleaned (remote release assets are immutable from
+    here); a rejected remote asset is still re-checked -- and
+    re-rejected -- by the caller's gate on each restore, so the
+    build can always fall through to a fresh provider download.
+    Returns the number of files removed.
+    """
+    if not package or not version or not CACHE_DIR.exists():
+        return 0
+    prefix = _asset_prefix(package, version)
+    removed = 0
+    for candidate in CACHE_DIR.glob(f"{prefix}*"):
+        if candidate.is_file():
+            candidate.unlink(missing_ok=True)
+            removed += 1
+    if removed:
+        logging.warning(
+            "🗑️  Evicted %d poisoned APK cache asset(s) for %s %s",
+            removed,
+            package,
+            version,
+        )
+    return removed
+
+
 def stage(
     path: Path,
     package: str,
@@ -260,17 +389,18 @@ def stage(
     provider: str,
     *,
     require_japanese: bool = True,
+    arch: str | None = None,
 ) -> Path | None:
     """Stage an integrity-checked provider APK."""
     if not _enabled() or not package or not version or not _validate(path):
         return None
-    if require_japanese:
-        _contains_japanese(path)
+    if require_japanese and not _contains_japanese(path):
+        return None
     digest = _sha256(path)
     suffix = path.suffix.lower()
     if suffix not in {".apk", ".apkm", ".apks", ".xapk", ".zip"}:
         suffix = ".apk"
-    profile = delivery_profile(provider)
+    profile = delivery_profile(provider, arch)
     asset_name = f"{_asset_prefix(package, version)}{digest}--dp_{profile}{suffix}"
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     target = CACHE_DIR / asset_name

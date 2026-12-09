@@ -9,13 +9,18 @@ from src.versioning import VersionCandidate
 
 
 class DynamicIdentityEnrichmentTests(unittest.TestCase):
-    def test_repository_provider_configs_do_not_pin_version_codes(self) -> None:
-        pinned = []
+    def test_repository_provider_configs_do_not_pin_version_codes_alone(self) -> None:
+        # A versionCode pin is allowed only as the exact identity of a
+        # pinned versionName (e.g. phone vs TV builds sharing one name);
+        # a code without its version pin would silently go stale.
+        unpinned = []
         for path in Path("apps").glob("*/*.json"):
             payload = json.loads(path.read_text(encoding="utf-8"))
-            if "version_code" in payload:
-                pinned.append(str(path))
-        self.assertEqual(pinned, [])
+            if "version_code" in payload and not str(
+                payload.get("version") or ""
+            ).strip():
+                unpinned.append(str(path))
+        self.assertEqual(unpinned, [])
 
     def test_all_opted_in_live_resolvers_are_used_without_priority_entry(self) -> None:
         requested = VersionCandidate(name="9.8.7", raw="9.8.7 (2 patches)")
@@ -37,10 +42,16 @@ class DynamicIdentityEnrichmentTests(unittest.TestCase):
                 "example", "com.example.app", [requested]
             )
 
+        # The code came from live provider metadata, so the candidate is an
+        # exact identity: the patch CLI ``raw`` relaxation is dropped and a
+        # sibling build with a different versionCode no longer matches.
         self.assertEqual(
             candidates,
-            [VersionCandidate(name="9.8.7", code="98742", raw=requested.raw)],
+            [VersionCandidate(name="9.8.7", code="98742")],
         )
+        self.assertIsNone(candidates[0].raw)
+        self.assertTrue(candidates[0].matches("9.8.7", "98742"))
+        self.assertFalse(candidates[0].matches("9.8.7", "98743"))
 
     def test_identity_resolution_order_is_unique_and_live_only(self) -> None:
         resolver = types.SimpleNamespace(resolve_candidate_identities=lambda p, c: c)

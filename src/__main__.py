@@ -59,6 +59,7 @@ import os
 import re
 import shutil
 import subprocess
+import traceback
 import zipfile
 from dataclasses import dataclass, field
 from os import getenv
@@ -66,7 +67,7 @@ from pathlib import Path
 from sys import exit
 from typing import Any, Callable
 
-from src.versioning import canonical_version
+from src.versioning import VersionCandidate, canonical_version
 from src import (
     apk_cache,
     apk_identity,
@@ -408,6 +409,10 @@ def _selected_patch_options(
 # severity label. The prefix is "INFO"/"SEVERE" on Actions, but is translated
 # when a build is reproduced under another system locale.
 _FAILED_PATCH_RE = re.compile(r"\bFAILED:\s*(?P<name>.+?)\s*$", re.IGNORECASE)
+# Morphe CLI (java.util.logging) reports patch failures at SEVERE level;
+# some failure lines carry no FAILED:/PatchException keyword at all, so the
+# raw SEVERE text is the only evidence and must not be dropped.
+_SEVERE_RE = re.compile(r"\bSEVERE:\s*(?P<msg>.+?)\s*$")
 _APPLYING_PATCHES_RE = re.compile(
     r"\bApplying\s+(?P<count>\d+)\s+patches?\.\.\.", re.IGNORECASE
 )
@@ -439,6 +444,7 @@ class PatchFailureParser:
         self.missing_paths_by_patch: dict[str, set[str]] = {}
         self.fingerprint_failures: set[str] = set()
         self.failure_details: dict[str, str] = {}
+        self.severe_errors: list[str] = []
 
     def __call__(self, line: str) -> None:
         applying_match = _APPLYING_PATCHES_RE.search(line)
@@ -472,7 +478,20 @@ class PatchFailureParser:
             if self._last_failed_patch:
                 self.fingerprint_failures.add(self._last_failed_patch)
 
+        severe_match = _SEVERE_RE.search(line)
+        if severe_match:
+            message = severe_match.group("msg").strip()
+            if message and message not in self.severe_errors:
+                self.severe_errors.append(message)
+                if self._last_failed_patch:
+                    self.failure_details.setdefault(
+                        self._last_failed_patch, message
+                    )
+
     def result(self) -> list[str]:
+        if self.severe_errors and not self.failed_patches:
+            self.failure_details.setdefault("Unknown", self.severe_errors[0])
+            return ["Unknown"]
         if self._fingerprint_failure_seen and not self.failed_patches:
             return ["Unknown"]
         return list(self.failed_patches)
@@ -500,6 +519,12 @@ class PatchResult:
     applied: list[str]
     failed: dict[str, str]  # patch name -> exception text
     failed_steps: list[str]
+    # The CLI's own success flag, before local derivation. ``success``
+    # above folds in failed patches/steps; ``reported_success`` keeps
+    # the raw verdict so a CLI failure with no individually failed
+    # patch (e.g. a failed REBUILDING step) is not silently dropped by
+    # consumers that only carry patch names.
+    reported_success: bool = True
 
 
 def _read_patch_result(path: Path) -> "PatchResult | None":
@@ -532,11 +557,20 @@ def _read_patch_result(path: Path) -> "PatchResult | None":
         for step in step_results
         if isinstance(step, dict) and step.get("success") is False
     ]
+    # Distinguish "absent" from "false": the result schema is not
+    # stable across CLI variants (this parser already tolerates
+    # several), and a variant that omits the top-level ``success``
+    # field must not turn an otherwise clean run into a failure. When
+    # the key is absent the derived signals (failed patches/steps)
+    # are authoritative; when it is present its verdict is kept raw.
+    raw_success = data.get("success")
+    reported_success = True if raw_success is None else bool(raw_success)
     return PatchResult(
-        success=bool(data.get("success")) and not failed and not failed_steps,
+        success=reported_success and not failed and not failed_steps,
         applied=applied,
         failed=failed,
         failed_steps=failed_steps,
+        reported_success=reported_success,
     )
 
 
@@ -554,6 +588,7 @@ def _semantic_patch_failure(
     applied_patches: list[str],
     applying_count: int | None,
     failure_details: dict[str, str] | None = None,
+    selected_patches: list[str] | None = None,
 ) -> tuple[str, str, list[str]] | None:
     """Return a hard failure when CLI success does not mean full patch success."""
 
@@ -566,11 +601,21 @@ def _semantic_patch_failure(
     # A build that applied nothing is an unpatched APK, however the CLI exited
     # (for example when every patch was skipped by the version check).
     nothing_applied = not applied_patches
+    # A patch the build explicitly selected (-e) that the CLI neither
+    # applied nor reported failed was silently skipped (version check,
+    # dependency pruning): the output then quietly lacks a feature the
+    # configuration asked for.
+    selected_missing = [
+        name
+        for name in dict.fromkeys(selected_patches or [])
+        if name not in applied_patches and name not in failed_patches
+    ]
     if (
         not failed_patches
         and not required_failures
         and not count_mismatch
         and not nothing_applied
+        and not selected_missing
     ):
         return None
 
@@ -592,6 +637,11 @@ def _semantic_patch_failure(
         )
     if nothing_applied and not failed_patches and not required_failures:
         details.append("no patch was applied to the APK")
+    if selected_missing:
+        details.append(
+            "selected patch was neither applied nor reported failed "
+            "(silently skipped): " + ", ".join(selected_missing)
+        )
     category = (
         "REQUIRED_PATCH_FAILED" if required_failures else "PATCH_APPLY_FAILED"
     )
@@ -1007,20 +1057,27 @@ def _prepare_bundle_input(bundle: Path) -> Path:
 
 
 def _merge_bundle_with_apkeditor(bundle: Path, app_name: str, arch: str) -> Path:
-    """Merge a split bundle into one APK for CLIs that cannot read bundles."""
+    """Merge a split bundle into one APK for CLIs that cannot read bundles.
+
+    Delegates to the browser-path merge helper, which validates module
+    integrity (``-validate-modules``), checks the process exit code
+    explicitly, and structurally validates the output. The previous
+    local invocation did none of that: a merge that dropped modules
+    still "succeeded" here and only failed much later -- or shipped.
+    """
+    from src import browser_fallback
+
     logging.info("Merging split bundle with APKEditor before patching…")
-    apk_editor = downloader.download_apkeditor()
     merged = Path(f".build-merged-{_safe_artifact_part(app_name)}-{arch}.apk").resolve()
     merged.unlink(missing_ok=True)
-    utils.run_process(
-        [
-            "java", "-jar", str(apk_editor),
-            "m", "-i", str(bundle.resolve()), "-o", str(merged), "-f",
-        ],
-        silent=True,
-    )
-    if not merged.is_file():
-        raise BuildFailure("APK_VALIDATION_FAILED", "APKEditor produced no merged APK")
+    try:
+        browser_fallback.merge_apk_bundle(bundle, merged)
+    except Exception as error:
+        merged.unlink(missing_ok=True)
+        raise BuildFailure(
+            "APK_VALIDATION_FAILED",
+            f"APKEditor merge failed: {type(error).__name__}: {error}",
+        ) from error
     return merged
 
 
@@ -1034,17 +1091,25 @@ def _needs_force(
     """Whether ``--force`` is required for ``version``.
 
     ``False`` when the bundle declares the version as supported or declares no
-    version restriction at all (universal patches).  ``True`` when the version is
-    outside the declared list, and also when the declaration cannot be read, to
-    keep the previous permissive behaviour rather than skip every patch.
+    version restriction at all (universal patches).  ``True`` only when the
+    version is positively known to be outside the declared list.
+
+    Fail-closed (RC-C C-A1/C-A2): when the declaration cannot be read, or no
+    version is known, do NOT force — without ``--force`` the CLI runs its own
+    version-compatibility check and rejects unsupported apps itself, whereas
+    ``--force`` silently disabled that check for every affected build.
     """
     if not is_morphe or not version:
-        return True
+        return False
     try:
         candidates = utils.get_supported_version_candidates(package, str(cli), str(bundle))
     except Exception as error:
-        logging.warning("Cannot read supported versions (%s); using --force", error)
-        return True
+        logging.error(
+            "Cannot read supported versions (%s); leaving the CLI version "
+            "check enabled instead of forcing",
+            error,
+        )
+        return False
     if not candidates:
         return False
     wanted = canonical_version(version)
@@ -1078,7 +1143,12 @@ def _strip_libs(apk: Path, arch: str) -> None:
     }
     allowed = kept_abis.get(arch)
     if allowed is None:
-        return
+        # An unknown arch here means the build believes it filtered
+        # libraries for a target it does not know; silently returning
+        # shipped the unfiltered APK under that arch's name.
+        raise BuildFailure(
+            "APK_VALIDATION_FAILED", f"unknown architecture for library filtering: {arch!r}"
+        )
 
     temporary = apk.with_name(f".{apk.name}.architecture-filter.tmp")
     temporary.unlink(missing_ok=True)
@@ -1174,6 +1244,22 @@ def _safe_artifact_part(value: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "-", value).strip("-") or "unknown"
 
 
+def _deliverable_apk_name(app_name: str, arch: str, source_name: str, version: str) -> str:
+    """Filename for a deliverable APK, with every part sanitized at creation.
+
+    Version strings are free text from providers (e.g. ``351.11 - Stable``);
+    embedding one raw lets ``/``/``\\`` become path separators, ``:`` break
+    Windows checkouts, and GitHub's upload sanitization rewrite (and
+    potentially collide) names downstream — the run-#12 failure class, one
+    layer earlier. Sanitize here so the name is identical at creation,
+    recording, upload and publication.
+    """
+    return (
+        f"{_safe_artifact_part(app_name)}-{_safe_artifact_part(arch)}-"
+        f"{_safe_artifact_part(source_name)}-v{_safe_artifact_part(version)}.apk"
+    )
+
+
 def _stage_unmodified_base_apk(
     input_apk: Path,
     app_name: str,
@@ -1227,6 +1313,7 @@ def _write_build_report(
     required_patches: list[str] | None = None,
     applied_patches: list[str] | None = None,
     applying_count: int | None = None,
+    output_apks: list[str] | None = None,
 ) -> None:
     """Persist patch selection for the workflow's human-readable summary."""
     failed_patches = list(dict.fromkeys(failed_patches or []))
@@ -1296,7 +1383,33 @@ def _write_build_report(
         "fully_applied": status == "success" and not feature_failures and not failed_patches,
         "error_category": error_category,
         "error_summary": error_summary,
+        # The exact files this build produced. Downstream collection
+        # selects outputs from this list instead of globbing the working
+        # directory, so stray or rejected intermediates are never
+        # picked up by name pattern.
+        "output_apks": list(output_apks or []),
     }
+    # Multi-arch builds write this same fixed path once per arch; merge
+    # the recorded outputs across iterations instead of letting the
+    # last arch overwrite the earlier ones (their APKs still exist and
+    # downstream consumers read this list as authoritative).
+    existing_path = Path("build-metadata") / "build-report.json"
+    if output_apks and existing_path.is_file():
+        try:
+            existing = json.loads(existing_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            existing = None
+        if (
+            isinstance(existing, dict)
+            and existing.get("app_name") == app_name
+            and existing.get("source") == source
+            and isinstance(existing.get("output_apks"), list)
+        ):
+            merged = list(existing["output_apks"])
+            for name in report["output_apks"]:
+                if name not in merged:
+                    merged.append(name)
+            report["output_apks"] = merged
     path = Path("build-metadata") / "build-report.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -1309,23 +1422,52 @@ def _write_failure_report(
     category: str,
     message: str,
 ) -> None:
-    """Write failure metadata even when the build stopped before patch selection."""
-    report = {
-        "app_name": app_name,
-        "source": source,
-        "patch_source": source,
-        "source_name": source,
-        "architecture": arch,
-        "status": "failure",
-        "lifecycle_status": "failure",
-        "error_category": category,
-        "error_summary": message[:500],
-    }
+    """Write failure metadata even when the build stopped before patch selection.
+
+    When a fuller report already exists for this build (e.g. _write_build_report
+    recorded the version and patch selection before a semantic patch failure),
+    merge into it instead of overwriting: only the status/error fields are
+    updated, so the recorded version and patch metadata survive.
+    """
     path = Path("build-metadata") / "build-report.json"
+    report: dict = {}
+    try:
+        existing = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(existing, dict):
+            report = existing
+    except (OSError, json.JSONDecodeError):
+        report = {}
+    # Keep enough of the message for diagnosis: the old 500-char cut
+    # routinely amputated the actual cause out of per-route error chains.
+    # Readers that need a short form (issue titles) truncate on their side.
+    stored_message = message[:4000]
+    report.update(
+        {
+            "app_name": app_name,
+            "source": source,
+            "architecture": arch,
+            "status": "failure",
+            "lifecycle_status": "failure",
+            "error_category": category,
+            "error_summary": stored_message,
+        }
+    )
+    # Accumulate per-arch failures: the arm64-v8a -> universal retry used to
+    # overwrite the first arch's failure with the second's, erasing the
+    # original error from the report entirely.
+    errors_by_arch = report.get("errors_by_arch")
+    errors_by_arch = dict(errors_by_arch) if isinstance(errors_by_arch, dict) else {}
+    errors_by_arch[arch] = {
+        "error_category": category,
+        "error_summary": stored_message,
+    }
+    report["errors_by_arch"] = errors_by_arch
+    report.setdefault("patch_source", source)
+    report.setdefault("source_name", source)
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        provenance.record_failure(app_name, source, arch, category, message[:500])
+        provenance.record_failure(app_name, source, arch, category, stored_message)
     except OSError as error:
         logging.warning("Could not persist build failure metadata: %s", error)
 
@@ -1428,6 +1570,11 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         logging.error("❌ FATAL: No package ID configured for '%s'.", app_name)
         exit(1)
     preloaded_apk = getenv("PRE_DOWNLOADED_APK")
+    platform_reasons: list[str] = []
+    # One Japanese-resources policy for every acquisition path below,
+    # from the single source in the app metadata.
+    require_japanese = providers.require_japanese(app_name)
+    fallback_chain_input = False
     if preloaded_apk:
         for leftover in Path(".").glob("cached-*.apk"):
             leftover.unlink(missing_ok=True)
@@ -1449,17 +1596,24 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         )
 
         for platform in providers.download_priority(app_name):
-            input_apk, version = downloader.download_platform(
+            result = downloader.download_platform(
                 app_name,
                 platform,
                 str(cli),
                 str(bundle),
                 arch,
                 version_candidates=compatible_versions,
+                require_japanese=require_japanese,
             )
+            input_apk, version = result
             if input_apk:
                 logging.info("✅ APK obtained from %s", platform)
                 break
+            # Carry each platform's reason into the failure instead of
+            # collapsing every provider into one generic message.
+            reason = getattr(result, "reason", None)
+            if reason:
+                platform_reasons.append(f"{platform}: {reason}")
 
     if input_apk is None and not preloaded_apk:
         fallback_version = next(
@@ -1485,12 +1639,20 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
                 package,
                 fallback_version,
                 Path("."),
+                arch=arch,
             )
             version = fallback_version
             if not apk_cache.is_valid_apk_archive(input_apk):
                 input_apk.unlink(missing_ok=True)
                 raise ValueError("fallback chain returned HTML or a corrupt APK archive")
-            apk_cache.stage(input_apk, package, version, "fallback-chain")
+            # Do NOT stage into the shared base-APK cache yet: the
+            # cache's own validation is structural only, and this file
+            # has not passed the identity/signer gate below. Staging
+            # now would poison the (package, version) key with an
+            # unverified file that every later build restores and the
+            # gate rejects, permanently breaking the app. Staging
+            # happens after the gates pass (see below).
+            fallback_chain_input = True
             logging.info("✅ fallback chain: downloaded %s v%s -> %s", app_name, version, input_apk.name)
             provenance.record(
                 app_name,
@@ -1509,13 +1671,97 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             )
 
     if input_apk is None:
-        raise BuildFailure(
-            "APK_DOWNLOAD_FAILED",
-            f"could not download or validate APK for {app_name} from any provider",
+        message = (
+            f"could not download or validate APK for {app_name} from any provider"
+        )
+        if platform_reasons:
+            message += ": " + "; ".join(platform_reasons)
+        # Unify classification: when every provider failed on identity
+        # grounds (package/version/signer), this is a validation
+        # failure, not a download failure -- the universal retry in
+        # main() cannot fix it and must not re-download identically.
+        identity_markers = (
+            "signing certificate",
+            "package mismatch",
+            "version mismatch",
+        )
+        if platform_reasons and all(
+            any(marker in reason for marker in identity_markers)
+            for reason in platform_reasons
+        ):
+            raise BuildFailure("APK_VALIDATION_FAILED", message)
+        raise BuildFailure("APK_DOWNLOAD_FAILED", message)
+
+    def _evict_if_cache_restored() -> None:
+        # A rejected cache-restored file must not be restored again on
+        # the next build: evict the staged asset for this key.
+        if input_apk is not None and input_apk.name.startswith("cached-"):
+            apk_cache.evict(package, version or "")
+
+    # ABI gate for every acquisition path above (pre-downloaded input,
+    # provider downloads, and the fallback chain). The nested-ABI check
+    # inspects split-bundle modules as well as plain APKs, so an input whose
+    # native libraries cannot serve the target architecture is rejected
+    # here instead of slipping through to the patcher.
+    try:
+        accepted_abis = apk_validation.validate_required_abi(input_apk, arch)
+    except apk_validation.ApkValidationError as error:
+        _evict_if_cache_restored()
+        raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
+    logging.info(
+        "Input ABI gate: %s provides %s for target %s",
+        input_apk.name,
+        ", ".join(sorted(accepted_abis)) or "no native libraries",
+        arch,
+    )
+
+    # Identity gate for every acquisition path above (pre-downloaded
+    # input, provider downloads, fallback chain): the file itself must
+    # prove package + version, and its signer must match the metadata
+    # pin when one is configured (fail-closed). Provider-internal checks
+    # do not cover the pre-downloaded and fallback-chain paths, which
+    # previously trusted their caller's version string outright. The
+    # Japanese-resources requirement is the same metadata-driven value
+    # the provider paths use; for split containers the ABSENT branch
+    # stays exempt here (the container itself carries no resources)
+    # and is enforced on the merged APK after merging below.
+    try:
+        apk_identity.validate_identity(
+            input_apk,
+            package,
+            VersionCandidate(name=version) if version else None,
+            require_japanese=require_japanese,
+            expected_signing_cert_sha256=providers.signing_cert_sha256(app_name),
+        )
+    except apk_identity.ApkIdentityError as error:
+        _evict_if_cache_restored()
+        raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
+
+    if fallback_chain_input:
+        # The fallback-chain file has now passed the same gates the
+        # provider branches apply before staging; only verified files
+        # enter the shared cache.
+        apk_cache.stage(
+            input_apk,
+            package,
+            version,
+            "fallback-chain",
+            require_japanese=require_japanese,
+            arch=arch,
         )
 
     downloaded_size = input_apk.stat().st_size
     logging.info("[SIZE] downloaded: %d bytes (%s)", downloaded_size, input_apk.name)
+    if downloaded_size > 2 * 1024 * 1024 * 1024:
+        # Fail here with a dedicated category instead of after minutes
+        # of merging/patching: VirusTotal's upload cap and the release
+        # pipeline cannot handle inputs this large anyway.
+        raise BuildFailure(
+            "APK_TOO_LARGE",
+            f"downloaded APK is {downloaded_size} bytes, over the 2 GiB "
+            "pipeline limit; refusing to patch an input the release "
+            "pipeline cannot scan or ship",
+        )
 
     # Preserve the provider payload before extraction, patching, architecture
     # filtering, or signing changes any byte. VirusTotal scans this unmodified
@@ -1545,6 +1791,27 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         else:
             input_apk = _merge_bundle_with_apkeditor(split_bundle, app_name, arch)
 
+    if split_bundle is not None and input_apk.suffix.casefold() == ".apk":
+        # The pre-merge identity gate exempts split containers from
+        # the Japanese-resources check (a container carries no
+        # resources of its own); judge the merged APK now, under the
+        # same policy, so container-delivered apps are held to the
+        # same standard as plain APKs. (Bundles the Morphe CLI merges
+        # internally never materialize as a file here and cannot be
+        # re-checked; their modules were identity-checked pre-merge.)
+        try:
+            apk_identity.validate_identity(
+                input_apk,
+                package,
+                VersionCandidate(name=version) if version else None,
+                require_japanese=require_japanese,
+                expected_signing_cert_sha256=providers.signing_cert_sha256(
+                    app_name
+                ),
+            )
+        except apk_identity.ApkIdentityError as error:
+            raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
+
     if split_bundle is None or input_apk.suffix.casefold() == ".apk":
         logging.info("Validating patch input for '%s' architecture…", arch)
         try:
@@ -1561,10 +1828,18 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             ", ".join(sorted(input_abis)) or "none",
         )
     else:
+        # Morphe bundles skip the full validate_apk checks above, but the
+        # ABI requirement is still enforced on the prepared bundle (the
+        # nested check sees the modules the CLI will merge).
+        try:
+            bundle_abis = apk_validation.validate_required_abi(input_apk, arch)
+        except apk_validation.ApkValidationError as error:
+            raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
         logging.info(
-            "Split bundle accepted as patch input: %s (%d bytes)",
+            "Split bundle accepted as patch input: %s (%d bytes, ABIs: %s)",
             input_apk.name,
             input_apk.stat().st_size,
+            ", ".join(sorted(bundle_abis)) or "none",
         )
     prepared_size = input_apk.stat().st_size
     logging.info("[SIZE] prepared: %d bytes (%s)", prepared_size, input_apk.name)
@@ -1599,7 +1874,10 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
     )
 
     # ── 8. Patch ─────────────────────────────────────────────────────────────
-    output_apk = Path(f"{app_name}-{arch}-patch-v{version}.apk")
+    output_apk = Path(
+        f"{_safe_artifact_part(app_name)}-{_safe_artifact_part(arch)}"
+        f"-patch-v{_safe_artifact_part(version)}.apk"
+    )
     logging.info("🔧 Patching with %s CLI (%s)…", cli_ver, cli.name)
     patch_failure_parser = PatchFailureParser()
     safe_name = _safe_artifact_part(app_name)
@@ -1632,6 +1910,10 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             )
     except Exception as error:
         _discard_patch_inputs(split_bundle, input_apk)
+        # A failed CLI can still leave a partial output behind; never
+        # let it linger in the working directory (see the cleanup note
+        # at the validation section below).
+        output_apk.unlink(missing_ok=True)
         raise BuildFailure(
             "PATCH_APPLY_FAILED",
             f"patch CLI failed: {type(error).__name__}: {error}",
@@ -1648,128 +1930,217 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         _discard_patch_inputs(split_bundle, input_apk)
         raise BuildFailure("PATCH_APPLY_FAILED", "patch CLI did not produce an APK")
 
+    # Fingerprint the untouched patch input before it is discarded, so
+    # the patched output can be checked for silent content loss (DEX
+    # files, resources.arsc, the target ABI's libraries) below.
+    try:
+        input_profile = apk_validation.entry_profile(input_apk)
+    except apk_validation.ApkValidationError as error:
+        input_profile = None
+        profile_error: Exception | None = error
+    else:
+        profile_error = None
+    if input_profile is None:
+        # RC-C C-A3: an unreadable input profile used to disable the
+        # content-loss comparison for the whole build. Fail closed: without
+        # a fingerprint there is no way to prove the output kept its DEX,
+        # resources and target-ABI libraries.
+        raise BuildFailure(
+            "APK_VALIDATION_FAILED",
+            f"cannot fingerprint patch input: {profile_error}",
+        ) from profile_error
+
+    def _check_entries_preserved(stage: str) -> None:
+        try:
+            apk_validation.validate_entries_preserved(
+                input_profile, output_apk, expected_abi=arch
+            )
+        except apk_validation.ApkValidationError as error:
+            raise BuildFailure(
+                "APK_VALIDATION_FAILED", f"{stage}: {error}"
+            ) from error
+
     _discard_patch_inputs(split_bundle, input_apk)
 
     # The CLI's own structured result is authoritative for what was applied and
     # why a patch failed; the streamed log is only the fallback for CLI releases
     # that do not offer --result-file.
-    patch_result = _read_patch_result(result_file)
-    result_file.unlink(missing_ok=True)
-    if patch_result is not None:
-        patch_failure_parser.adopt_result(patch_result)
-        for step in patch_result.failed_steps:
-            logging.warning("CLI step %s reported failure", step)
-        for name, error_text in patch_result.failed.items():
-            logging.error("Patch failed: %s: %s", name, _first_error_line(error_text))
-    elif is_morphe:
-        logging.warning(
-            "CLI wrote no result file; falling back to the streamed log for patch outcomes"
-        )
+    # From here until signing completes, any failure must remove the
+    # intermediate patched APK (and a partial signed output): it sits
+    # in the working directory under a publishable-looking name, and
+    # later glob-based collection could otherwise upload or publish a
+    # rejected build.
+    signed_apk = Path(_deliverable_apk_name(app_name, arch, source_name, version))
+    try:
+        patch_result = _read_patch_result(result_file)
+        result_file.unlink(missing_ok=True)
+        if patch_result is not None:
+            patch_failure_parser.adopt_result(patch_result)
+            for step in patch_result.failed_steps:
+                logging.warning("CLI step %s reported failure", step)
+            for name, error_text in patch_result.failed.items():
+                logging.error("Patch failed: %s: %s", name, _first_error_line(error_text))
+        elif is_morphe and cli_compat.supports_flag(cli, "patch", "--result-file"):
+            # RC-C C-A5: this CLI advertises --result-file and was invoked
+            # with it, so a missing result file means the run's structured
+            # outcome was lost — patch success would rest entirely on the
+            # streamed-log parser. Fail instead of guessing.
+            raise BuildFailure(
+                "PATCH_APPLY_FAILED",
+                "CLI supports --result-file but wrote no result file",
+            )
+        elif is_morphe:
+            logging.warning(
+                "CLI wrote no result file; falling back to the streamed log for patch outcomes"
+            )
 
-    try:
-        output_abis = apk_validation.validate_apk(output_apk, expected_abi=arch)
-    except apk_validation.ApkValidationError as error:
-        raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
-    logging.info(
-        "Validated patched APK: %s bytes (ABIs: %s)",
-        output_apk.stat().st_size,
-        ", ".join(sorted(output_abis)) or "none",
-    )
-    # Architecture filtering rewrites the ZIP and therefore invalidates its
-    # current signature. Do it only after all patches have read stock metadata;
-    # the normal final signing step immediately below signs these exact bytes.
-    _strip_libs(output_apk, arch)
-    try:
-        output_abis = apk_validation.validate_apk(output_apk, expected_abi=arch)
-    except apk_validation.ApkValidationError as error:
-        raise BuildFailure(
-            "APK_VALIDATION_FAILED",
-            f"architecture filtering invalidated patched APK: {error}",
-        ) from error
-    logging.info(
-        "Validated architecture-filtered APK (ABIs: %s)",
-        ", ".join(sorted(output_abis)) or "none",
-    )
-    logging.info("[SIZE] patched: %d bytes (%s)", output_apk.stat().st_size, output_apk.name)
-    failed_patches = patch_failure_parser.result()
-    applied_patches = patch_failure_parser.applied_result()
-    applying_count = patch_failure_parser.applying_count
-    semantic_failure = _semantic_patch_failure(
-        failed_patches,
-        patch_config.required,
-        applied_patches,
-        applying_count,
-        patch_failure_parser.failure_details,
-    )
-    if semantic_failure is not None:
-        category, summary, required_failures = semantic_failure
-        _write_build_report(
-            app_name,
-            source,
-            version,
-            source_name,
-            enables,
-            disables,
-            patch_config,
-            "failure",
-            error_category=category,
-            error_summary=summary,
-            failed_patches=failed_patches,
-            required_patches=patch_config.required,
-            applied_patches=applied_patches,
-            applying_count=applying_count,
-        )
-        raise BuildFailure(category, summary)
-    output_size = output_apk.stat().st_size
-    if prepared_size and output_size / prepared_size < 0.25:
-        logging.warning(
-            "Patched APK is only %.1f%% of the untouched patch input size (%d -> %d bytes); "
-            "review the patch output carefully",
-            output_size / prepared_size * 100,
-            prepared_size,
-            output_size,
-        )
+        if (
+            patch_result is not None
+            and not patch_result.reported_success
+            and not patch_result.failed
+        ):
+            # The CLI's own verdict is failure, but no individual patch
+            # failed (e.g. a failed REBUILDING step). adopt_result only
+            # carries patch names, so this verdict used to be dropped here
+            # and the partial output signed and published as a success.
+            summary = "CLI reported an unsuccessful patch run"
+            if patch_result.failed_steps:
+                summary += "; failed steps: " + ", ".join(patch_result.failed_steps)
+            _write_build_report(
+                app_name,
+                source,
+                version,
+                source_name,
+                enables,
+                disables,
+                patch_config,
+                "failure",
+                error_category="PATCH_APPLY_FAILED",
+                error_summary=summary,
+                failed_patches=[],
+                required_patches=patch_config.required,
+                applied_patches=patch_failure_parser.applied_result(),
+                applying_count=patch_failure_parser.applying_count,
+            )
+            raise BuildFailure("PATCH_APPLY_FAILED", summary)
 
-    # ── 9. Align and sign ────────────────────────────────────────────────────
-    signed_apk = Path(f"{app_name}-{arch}-{source_name}-v{version}.apk")
-    # A merged APK is complete, but a bundle's base module may still declare
-    # requiredSplitTypes (e.g. base__abi,base__density). Android then refuses to
-    # install it ("failureIncompatible" in Obtainium), so drop those markers.
-    # This must run before alignment and signing, which depend on final bytes.
-    try:
-        removed_split_markers = manifest_split_fix.strip_required_splits(output_apk)
-    except manifest_split_fix.ManifestSplitFixError as error:
-        raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
-    if removed_split_markers:
+        try:
+            output_abis = apk_validation.validate_apk(output_apk, expected_abi=arch)
+        except apk_validation.ApkValidationError as error:
+            raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
+        _check_entries_preserved("patched output lost content versus the patch input")
         logging.info(
-            "Removed split-required manifest markers (%s) so the single APK installs.",
-            ", ".join(removed_split_markers),
+            "Validated patched APK: %s bytes (ABIs: %s)",
+            output_apk.stat().st_size,
+            ", ".join(sorted(output_abis)) or "none",
         )
-    _align_apk(output_apk)
-    _sign_apk(output_apk, signed_apk, app_name)
-    output_apk.unlink(missing_ok=True)
-
-    if not signed_apk.exists():
-        logging.error("❌ FATAL: Signed APK was not produced for '%s'.", app_name)
-        raise BuildFailure("PATCH_APPLY_FAILED", "APK signing did not produce the signed APK")
-
-    try:
-        apk_validation.validate_apk(signed_apk, expected_abi=arch)
-    except apk_validation.ApkValidationError as error:
-        raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
-    try:
-        leftover_split_markers = manifest_split_fix.required_split_attributes(signed_apk)
-    except manifest_split_fix.ManifestSplitFixError as error:
-        raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
-    if leftover_split_markers:
-        # Never publish an APK that Android will refuse to install.
-        raise BuildFailure(
-            "APK_VALIDATION_FAILED",
-            "signed APK still declares split-required manifest attributes: "
-            + ", ".join(leftover_split_markers),
+        # Architecture filtering rewrites the ZIP and therefore invalidates its
+        # current signature. Do it only after all patches have read stock metadata;
+        # the normal final signing step immediately below signs these exact bytes.
+        _strip_libs(output_apk, arch)
+        try:
+            output_abis = apk_validation.validate_apk(output_apk, expected_abi=arch)
+        except apk_validation.ApkValidationError as error:
+            raise BuildFailure(
+                "APK_VALIDATION_FAILED",
+                f"architecture filtering invalidated patched APK: {error}",
+            ) from error
+        _check_entries_preserved("architecture filtering lost content versus the patch input")
+        logging.info(
+            "Validated architecture-filtered APK (ABIs: %s)",
+            ", ".join(sorted(output_abis)) or "none",
         )
-    logging.info("[SIZE] signed: %d bytes (%s)", signed_apk.stat().st_size, signed_apk.name)
+        logging.info("[SIZE] patched: %d bytes (%s)", output_apk.stat().st_size, output_apk.name)
+        failed_patches = patch_failure_parser.result()
+        applied_patches = patch_failure_parser.applied_result()
+        applying_count = patch_failure_parser.applying_count
+        semantic_failure = _semantic_patch_failure(
+            failed_patches,
+            patch_config.required,
+            applied_patches,
+            applying_count,
+            patch_failure_parser.failure_details,
+            selected_patches=[
+                enables[index + 1] for index in range(0, len(enables) - 1, 2)
+            ],
+        )
+        if semantic_failure is not None:
+            category, summary, required_failures = semantic_failure
+            _write_build_report(
+                app_name,
+                source,
+                version,
+                source_name,
+                enables,
+                disables,
+                patch_config,
+                "failure",
+                error_category=category,
+                error_summary=summary,
+                failed_patches=failed_patches,
+                required_patches=patch_config.required,
+                applied_patches=applied_patches,
+                applying_count=applying_count,
+            )
+            raise BuildFailure(category, summary)
+        output_size = output_apk.stat().st_size
+        if prepared_size and output_size / prepared_size < 0.25:
+            logging.warning(
+                "Patched APK is only %.1f%% of the untouched patch input size (%d -> %d bytes); "
+                "review the patch output carefully",
+                output_size / prepared_size * 100,
+                prepared_size,
+                output_size,
+            )
 
+        # ── 9. Align and sign ────────────────────────────────────────────────────
+        signed_apk = Path(_deliverable_apk_name(app_name, arch, source_name, version))
+        # A merged APK is complete, but a bundle's base module may still declare
+        # requiredSplitTypes (e.g. base__abi,base__density). Android then refuses to
+        # install it ("failureIncompatible" in Obtainium), so drop those markers.
+        # This must run before alignment and signing, which depend on final bytes.
+        try:
+            removed_split_markers = manifest_split_fix.strip_required_splits(output_apk)
+        except manifest_split_fix.ManifestSplitFixError as error:
+            raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
+        if removed_split_markers:
+            logging.info(
+                "Removed split-required manifest markers (%s) so the single APK installs.",
+                ", ".join(removed_split_markers),
+            )
+        _align_apk(output_apk)
+        _sign_apk(output_apk, signed_apk, app_name)
+        output_apk.unlink(missing_ok=True)
+
+        if not signed_apk.exists():
+            logging.error("❌ FATAL: Signed APK was not produced for '%s'.", app_name)
+            raise BuildFailure("PATCH_APPLY_FAILED", "APK signing did not produce the signed APK")
+
+        try:
+            apk_validation.validate_apk(signed_apk, expected_abi=arch)
+        except apk_validation.ApkValidationError as error:
+            raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
+        try:
+            leftover_split_markers = manifest_split_fix.required_split_attributes(signed_apk)
+        except manifest_split_fix.ManifestSplitFixError as error:
+            raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
+        if leftover_split_markers:
+            # Never publish an APK that Android will refuse to install.
+            raise BuildFailure(
+                "APK_VALIDATION_FAILED",
+                "signed APK still declares split-required manifest attributes: "
+                + ", ".join(leftover_split_markers),
+            )
+        logging.info("[SIZE] signed: %d bytes (%s)", signed_apk.stat().st_size, signed_apk.name)
+
+    except Exception:
+        # Cleanup must not depend on the failure being a BuildFailure:
+        # raw exceptions from this section (e.g. CalledProcessError
+        # re-raised by run_process inside _align_apk) would otherwise
+        # leave the publishable-named intermediate behind.
+        output_apk.unlink(missing_ok=True)
+        signed_apk.unlink(missing_ok=True)
+        raise
     _write_build_report(
         app_name,
         source,
@@ -1783,6 +2154,7 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         required_patches=patch_config.required,
         applied_patches=applied_patches,
         applying_count=applying_count,
+        output_apks=[signed_apk.name],
     )
 
     _console_print(f"✅ APK built: {signed_apk.name}")
@@ -1831,6 +2203,15 @@ def main() -> None:
     else:
         logging.warning("arch-config.json not found — prioritizing arm64-v8a.")
 
+    # Validate configured arch strings at load time: a typo used to be
+    # copied verbatim into per-arch state and then either rejected every
+    # APK at the ABI gate or silently disabled library filtering.
+    try:
+        arches = [apk_validation.require_known_arch(arch) for arch in arches]
+    except apk_validation.ApkValidationError as error:
+        logging.error("❌ FATAL: %s", error)
+        exit(1)
+
     built:  list[str] = []
     failed: list[str] = []
     build_queue = list(dict.fromkeys(arches))
@@ -1853,17 +2234,40 @@ def main() -> None:
             else:
                 category = "PATCH_APPLY_FAILED"
                 summary = f"{type(exc).__name__}: {exc}"
-            logging.error("❌ Build failed for '%s' [%s]: %s", app_name, arch, exc)
+                # Unexpected exceptions must keep their traceback: the bare
+                # type name and message were not enough to locate the cause.
+                tb_lines = traceback.format_exc().rstrip().splitlines()
+                if tb_lines:
+                    summary += "\n" + "\n".join(tb_lines[-8:])
+            logging.error(
+                "❌ Build failed for '%s' [%s]: %s",
+                app_name,
+                arch,
+                exc,
+                exc_info=(type(exc), exc, exc.__traceback__),
+            )
             downloader.remove_apk_origin(app_name, arch)
             _remove_staged_base_apk(app_name, source, arch)
             _write_failure_report(app_name, source, arch, category, summary)
             failed.append(arch)
             if arch == "arm64-v8a" and "universal" not in build_queue:
-                logging.warning(
-                    "🛟 Retrying '%s' as universal after arm64-v8a failure.",
-                    app_name,
-                )
-                build_queue.append("universal")
+                if category in ("APK_VALIDATION_FAILED", "APK_TOO_LARGE"):
+                    # Retrying as universal cannot help: validation
+                    # failures (identity, content loss, malformed
+                    # output) are arch-independent, and the retry only
+                    # re-downloaded and re-failed identically.
+                    logging.warning(
+                        "🛟 Not retrying '%s' as universal: %s is not an "
+                        "architecture-availability failure.",
+                        app_name,
+                        category,
+                    )
+                else:
+                    logging.warning(
+                        "🛟 Retrying '%s' as universal after arm64-v8a failure.",
+                        app_name,
+                    )
+                    build_queue.append("universal")
 
     _console_print(f"\n🎯 {len(built)} APK(s) built for '{app_name}':")
     for apk in built:

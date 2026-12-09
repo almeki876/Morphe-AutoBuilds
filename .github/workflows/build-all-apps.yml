@@ -7,29 +7,40 @@ on:
 
 permissions:
   actions: write
-  contents: read
 
 jobs:
   trigger-build-all:
     name: Start Full App Build
     runs-on: ubuntu-latest
-    # Manual runs always dispatch a full build. A push dispatches one only
-    # when the head commit message contains the keyword "BuildAllApps"
-    # (case-insensitive), e.g. "fix: update patch config BuildAllApps".
-    # Pushes without the keyword, and pushes made by the build workflow
-    # itself with GITHUB_TOKEN, never start a full build.
+    # Manual runs always dispatch a full build. A push dispatches one
+    # when the head commit message CONTAINS "BuildAllApps" — the
+    # behavior documented in SETUP.md and SETUP.ja.md (restored per
+    # AO-WF-04; the anchored "[BuildAllApps]" experiment in dca03e6
+    # silently broke that documented contract). Note that "[skip ci]"
+    # in a push message vetoes this workflow entirely. Pushes made by
+    # the build workflow itself with GITHUB_TOKEN never start a full
+    # build.
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'BuildAllApps') }}
     steps:
       - name: Dispatch Build Workflow for All Apps
+        id: dispatch
         env:
           GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
         run: |
+          # No existence-only early exit (AO-WF-05): an unrelated or
+          # narrower build already running must not silently discard a
+          # requested full build. build.yml serializes runs in its
+          # build-and-release concurrency group with queue: max, so
+          # this dispatch waits its turn instead of being dropped.
           gh workflow run build.yml \
-            --repo "${{ github.repository }}" \
+            --repo "$REPOSITORY" \
             --ref main \
             -f build_all_sources=true
+          echo "dispatched=true" >> "$GITHUB_OUTPUT"
 
       - name: Summarize Dispatched Build
+        if: ${{ steps.dispatch.outputs.dispatched == 'true' }}
         run: |
           {
             echo "## Full App Build Dispatched"

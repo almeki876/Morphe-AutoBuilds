@@ -1,6 +1,7 @@
 {
-  "org": "intsig-information-co-ltd",
-  "name": "camscanner-pdf-scanner-app",
+  "org": "intsig-pte",
+  "name": "camscanner-phone-pdf-creator",
+  "release_prefix": "camscanner-scanner-pdf-maker",
   "type": "BUNDLE",
   "arch": "universal",
   "dpi": "nodpi",

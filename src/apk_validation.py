@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+from dataclasses import dataclass
 import fnmatch
 import io
 import json
+import logging
 import os
 import re
 import zipfile
@@ -17,6 +19,23 @@ class ApkValidationError(ValueError):
 
 
 _ABI_PATH_RE = re.compile(r"^lib/([^/]+)/")
+_DEX_RE = re.compile(r"classes\d*\.dex$")
+
+#: The only architecture values configuration may name. Runtime loaders
+#: validate against this set at load time so a typo (``arm64_v8a``) fails
+#: fast with a configuration error instead of rejecting every APK at the
+#: ABI gate or silently no-oping the library filter.
+KNOWN_ARCHES = frozenset({"universal", "arm64-v8a", "armeabi-v7a"})
+
+
+def require_known_arch(arch: str) -> str:
+    """Return ``arch`` or raise when it is outside :data:`KNOWN_ARCHES`."""
+    if arch not in KNOWN_ARCHES:
+        raise ApkValidationError(
+            f"unknown architecture {arch!r}; expected one of "
+            f"{', '.join(sorted(KNOWN_ARCHES))}"
+        )
+    return arch
 _BRANDED_SOURCES = {"revanced-anddea"}
 _BRANDED_APPS = {
     "youtube": "patch-assets/anddea/youtube/xisr_evergreen",
@@ -74,6 +93,17 @@ def _validate_anddea_custom_icon(path: Path) -> None:
     source = os.getenv("SOURCE", "").strip()
     asset_root = _BRANDED_APPS.get(app_name)
     if source not in _BRANDED_SOURCES or not asset_root or not _is_patched_artifact(path):
+        # RC-C C-A15: this proof used to be skipped silently when the
+        # APP_NAME/SOURCE env was unset or mismatched. Log the skip when a
+        # patched artifact is involved so a missing proof is diagnosable.
+        if _is_patched_artifact(path):
+            logging.warning(
+                "Anddea custom icon proof skipped for %s "
+                "(APP_NAME=%r, SOURCE=%r)",
+                path,
+                app_name,
+                source,
+            )
         return
 
     root = Path(asset_root)
@@ -129,6 +159,57 @@ def _validate_anddea_custom_icon(path: Path) -> None:
         )
 
 
+def apk_abis(path: Path) -> set[str]:
+    """Return the native ABIs in an APK or in a split bundle's modules.
+
+    Split bundles (.xapk/.apkm/.apks) carry native libraries inside their
+    nested APK modules, so the ABI set of the merged patch input is the
+    union over the container itself and every nested module.
+    """
+    abis: set[str] = set()
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = [
+                name.replace("\\", "/").lstrip("/") for name in archive.namelist()
+            ]
+            for name in names:
+                if match := _ABI_PATH_RE.match(name):
+                    abis.add(match.group(1))
+            for name in names:
+                if not name.lower().endswith(".apk"):
+                    continue
+                with archive.open(name) as nested_file:
+                    with zipfile.ZipFile(io.BytesIO(nested_file.read())) as nested:
+                        for nested_name in nested.namelist():
+                            normalized = nested_name.replace("\\", "/").lstrip("/")
+                            if match := _ABI_PATH_RE.match(normalized):
+                                abis.add(match.group(1))
+    except (OSError, zipfile.BadZipFile) as error:
+        raise ApkValidationError(
+            f"could not inspect native ABIs in APK: {path}"
+        ) from error
+    return abis
+
+
+def validate_required_abi(path: Path, expected_abi: str | None) -> set[str]:
+    """Require a patch input to carry native libraries for ``expected_abi``.
+
+    This is the pre-patch gate for merged inputs and split bundles, whose
+    ABI coverage ``validate_apk`` cannot see from the container alone. It
+    mirrors ``validate_apk``'s ABI rule: an unset or ``universal``
+    requirement passes, and so does an input with no native libraries at
+    all. An input whose native libraries cover only other ABIs is rejected
+    so the caller can discard it and fall back to the next provider.
+    """
+    abis = apk_abis(path)
+    if expected_abi and expected_abi != "universal" and abis and expected_abi not in abis:
+        raise ApkValidationError(
+            f"APK has no native libraries for requested ABI {expected_abi}; "
+            f"found: {', '.join(sorted(abis))}"
+        )
+    return abis
+
+
 def validate_apk(
     path: Path,
     expected_abi: str | None = None,
@@ -173,6 +254,97 @@ def validate_apk(
 
         validate_required_entries(path, providers.required_apk_entries(app_name))
     return abis
+
+
+@dataclass(frozen=True)
+class EntryProfile:
+    """Patch-critical content fingerprint of an APK or split container.
+
+    ``validate_apk`` proves an output is *an* APK; it cannot prove it is
+    *the same app* as the input. Merging or patching can silently drop a
+    DEX file, ``resources.arsc``, or the entire native-ABI split and the
+    result still passes every structural check, installs, and only fails
+    at runtime. The profile captures exactly those loss modes so callers
+    can compare input and output.
+    """
+
+    dex_count: int
+    has_resources: bool
+    abis: frozenset
+
+
+def _entry_names(path: Path) -> list[str]:
+    """All entry names in ``path``, unioned over nested APK modules."""
+    names: list[str] = []
+    try:
+        with zipfile.ZipFile(path) as archive:
+            top = [
+                name.replace("\\", "/").lstrip("/")
+                for name in archive.namelist()
+            ]
+            names.extend(top)
+            for name in top:
+                if not name.lower().endswith(".apk"):
+                    continue
+                with archive.open(name) as nested_file:
+                    with zipfile.ZipFile(io.BytesIO(nested_file.read())) as nested:
+                        names.extend(
+                            item.replace("\\", "/").lstrip("/")
+                            for item in nested.namelist()
+                        )
+    except (OSError, zipfile.BadZipFile) as error:
+        raise ApkValidationError(f"could not inspect APK entries: {path}") from error
+    return names
+
+
+def entry_profile(path: Path) -> EntryProfile:
+    """Fingerprint the patch-critical entries of an APK or container."""
+    names = _entry_names(path)
+    return EntryProfile(
+        dex_count=sum(1 for name in names if _DEX_RE.search(name)),
+        has_resources=any(name == "resources.arsc" for name in names),
+        abis=frozenset(
+            match.group(1)
+            for name in names
+            if (match := _ABI_PATH_RE.match(name))
+        ),
+    )
+
+
+def validate_entries_preserved(
+    baseline: EntryProfile,
+    path: Path,
+    expected_abi: str | None = None,
+) -> EntryProfile:
+    """Fail when ``path`` lost patch-critical content versus ``baseline``.
+
+    Additions are fine (patching legitimately adds entries); losses are
+    not: fewer DEX files than the input, a vanished ``resources.arsc``,
+    or -- for a specific target ABI -- an input that carried that ABI's
+    native libraries producing an output with none of them.
+    """
+    profile = entry_profile(path)
+    losses: list[str] = []
+    if profile.dex_count < baseline.dex_count:
+        losses.append(
+            f"DEX files dropped: input had {baseline.dex_count}, output has {profile.dex_count}"
+        )
+    if baseline.has_resources and not profile.has_resources:
+        losses.append("resources.arsc present in input is missing from output")
+    if (
+        expected_abi
+        and expected_abi != "universal"
+        and expected_abi in baseline.abis
+        and expected_abi not in profile.abis
+    ):
+        losses.append(
+            f"native libraries for {expected_abi} present in input are missing from output"
+        )
+    if losses:
+        raise ApkValidationError(
+            f"APK content regression in {path}: " + "; ".join(losses)
+        )
+    return profile
 
 
 def assert_valid_apk_archive(path: Path, expected_abi: str | None = None) -> None:

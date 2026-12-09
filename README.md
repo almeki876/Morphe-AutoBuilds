@@ -15,10 +15,11 @@ Morphe AutoBuilds automatically builds Android APKs with community-made patches 
 Choose the option that best fits how you update apps:
 
 - **[Latest Release](https://github.com/almeki876/Morphe-AutoBuilds/releases/latest)** — APKs produced by the latest release run
-- **[Direct APK links](./Morphe-AutoBuilds-Direct-Download.md)** ([日本語](./Morphe-AutoBuilds-Direct-Download.ja.md)) — current APKs grouped by patch source, app, and architecture
+- **[Direct APK links](./Morphe-AutoBuilds-Direct-Download.md)** ([日本語](./Morphe-AutoBuilds-Direct-Download.ja.md)) — the newest known APK for each app, grouped by patch source, app, and architecture
 - **[Obtainium / ObtainX links](./Morphe-AutoBuilds-Obtainium.md)** ([日本語ガイド](./Morphe-AutoBuilds-Obtainium.ja.md)) — links for registering supported app/source combinations in an update manager
+- **[Obtainium bulk import](./obtainium-apps.json)** — one file that registers every combination at once in Obtainium or ObtainX; per-source files are in [obtainium/](./obtainium/)
 
-The direct-download list is the simplest place to see what is currently available.
+The direct-download list keeps the newest known APK for every app, even when it comes from an older release. The Obtainium list covers every registered combination.
 
 ## Which architecture should I use?
 
@@ -45,7 +46,11 @@ Patched APKs are signed differently from official releases. As a result, an APK 
 
 ## Updates
 
-Patch sources and target apps are checked regularly. Only affected combinations are rebuilt when possible.
+Patch sources and target apps are checked every two days (around 12:17 JST). Only affected combinations are rebuilt when possible.
+
+To be notified of new versions, register your apps in Obtainium or ObtainX using the links above — that is the recommended update path. On GitHub, you can also choose **Watch → Custom → Releases**, or subscribe to the [release feed](https://github.com/almeki876/Morphe-AutoBuilds/releases.atom).
+
+Releases are per build run, so the latest release does not contain every app. For a specific app, check its entry in the direct-download list instead.
 
 If some apps fail while others complete successfully, the successfully built and verified APKs may still be published. Per-app failures are reported through GitHub Actions and Issues.
 

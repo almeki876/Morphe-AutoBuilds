@@ -83,14 +83,22 @@ def report(exclusions_path: Path, *, dry_run: bool = False) -> int:
     except (OSError, ValueError):
         release_tag = ""
 
+    # report_build_failure.DRY_RUN is a process-global consumed by
+    # _publish; set it for this report only and restore the caller's
+    # value, so importing/calling report() never leaks dry-run state
+    # into unrelated reporters sharing the process.
+    previous_dry_run = report_build_failure.DRY_RUN
     report_build_failure.DRY_RUN = dry_run
-    for exclusion in exclusions:
-        app = str(exclusion.get("app_name") or "unknown")
-        source = str(exclusion.get("source") or "unknown")
-        report_build_failure._publish(
-            _issue_title(app, source),
-            _issue_body(exclusion, release_tag),
-        )
+    try:
+        for exclusion in exclusions:
+            app = str(exclusion.get("app_name") or "unknown")
+            source = str(exclusion.get("source") or "unknown")
+            report_build_failure._publish(
+                _issue_title(app, source),
+                _issue_body(exclusion, release_tag),
+            )
+    finally:
+        report_build_failure.DRY_RUN = previous_dry_run
     print(f"Processed {len(exclusions)} VirusTotal exclusion(s).")
     return len(exclusions)
 

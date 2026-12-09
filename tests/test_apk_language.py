@@ -100,5 +100,80 @@ class ApkLanguageTests(unittest.TestCase):
         self.assertIs(result.status, JapaneseResourceStatus.PRESENT)
 
 
+    @mock.patch("src.apk_language._find_aapt", return_value=None)
+    def test_split_container_present_despite_resourceless_config_split(
+        self, _aapt: mock.Mock
+    ) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base = self._apk(root, "base.apk", "res/values-ja/strings.xml")
+            config = self._apk(
+                root, "config.apk", "lib/arm64-v8a/libfoo.so"
+            )
+            path = root / "bundle.apks"
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr("base.apk", base.read_bytes())
+                archive.writestr(
+                    "config.arm64_v8a.apk", config.read_bytes()
+                )
+            result = inspect_japanese_resources(path)
+        self.assertIs(result.status, JapaneseResourceStatus.PRESENT)
+
+    @mock.patch("src.apk_language._find_aapt", return_value="aapt")
+    @mock.patch("src.apk_language.subprocess.run")
+    def test_split_container_absent_not_poisoned_by_resourceless_split(
+        self, run: mock.Mock, _aapt: mock.Mock
+    ) -> None:
+        # Real aapt fails on a module without resources.arsc ("Failed to
+        # retrieve resource table"); pre-fix that UNVERIFIED poisoned the
+        # container verdict even though the resource-bearing base split
+        # was inspected and found ABSENT.
+        def fake_aapt(command, **_kwargs):
+            with zipfile.ZipFile(command[-1]) as archive:
+                names = archive.namelist()
+            if "resources.arsc" not in names:
+                return subprocess.CompletedProcess(
+                    command,
+                    1,
+                    "",
+                    "error: Failed to retrieve resource table.",
+                )
+            return subprocess.CompletedProcess(command, 0, "config en\n", "")
+
+        run.side_effect = fake_aapt
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base = self._apk(root, "base.apk", "resources.arsc")
+            config = self._apk(
+                root, "config.apk", "lib/arm64-v8a/libfoo.so"
+            )
+            path = root / "bundle.apks"
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr("base.apk", base.read_bytes())
+                archive.writestr(
+                    "config.arm64_v8a.apk", config.read_bytes()
+                )
+            result = inspect_japanese_resources(path)
+        self.assertIs(result.status, JapaneseResourceStatus.ABSENT)
+
+    @mock.patch("src.apk_language._find_aapt", return_value=None)
+    def test_split_container_all_resourceless_is_unverified(
+        self, _aapt: mock.Mock
+    ) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = self._apk(
+                root, "config.apk", "lib/arm64-v8a/libfoo.so"
+            )
+            path = root / "bundle.apks"
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr(
+                    "config.arm64_v8a.apk", config.read_bytes()
+                )
+            result = inspect_japanese_resources(path)
+        self.assertIs(result.status, JapaneseResourceStatus.UNVERIFIED)
+        self.assertIn("no nested APK carries a resource table", result.detail)
+
+
 if __name__ == "__main__":
     unittest.main()

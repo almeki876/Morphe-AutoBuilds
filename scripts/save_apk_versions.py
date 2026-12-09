@@ -10,7 +10,15 @@ if os.path.exists("last-tags.json"):
         if content:
             current = json.loads(content)
     except (json.JSONDecodeError, ValueError) as e:
-        logging.warning("last-tags.json is empty or corrupt, starting fresh: %s", e)
+        # Fail closed (RC-C V-A6): "starting fresh" here discards
+        # every recorded source tag and then OVERWRITES the state
+        # file with the loss, exactly as save_successful_state.py's
+        # reader refuses to do.  A corrupt state file is an operator
+        # problem, not an empty baseline.
+        raise SystemExit(
+            f"last-tags.json is corrupt ({e}); refusing to overwrite "
+            "recorded state from an empty baseline."
+        )
 
 with open("my-patch-config.json", encoding="utf-8") as f:
     patch_list = json.load(f)["patch_list"]
@@ -27,8 +35,14 @@ from src.versioning import canonical_version
 
 try:
     skip_apps = set(json.loads(os.environ.get("APK_VERSION_SKIP_APPS", "") or "[]"))
-except (json.JSONDecodeError, TypeError):
-    skip_apps = set()
+except (json.JSONDecodeError, TypeError) as e:
+    # Fail closed (RC-C V-A7): an unparseable skip list silently
+    # becoming an empty set advances the versions of apps whose
+    # builds FAILED in this run, marking them as done.
+    raise SystemExit(
+        f"APK_VERSION_SKIP_APPS is not a valid JSON list ({e}); "
+        "refusing to advance versions without the skip list."
+    )
 
 for app in apps:
     key = f"apk_{app}"
@@ -82,6 +96,13 @@ for app in apps:
             "; ".join(provider_errors),
         )
 
-with open("last-tags.json", "w", encoding="utf-8") as f:
-    json.dump(current, f, indent=2)
+# Atomic replace, like save_successful_state._write_state: a crash
+# mid-write must not leave a truncated state file behind (the readers
+# now fail closed on corrupt JSON, so a torn write would block every
+# later run).
+_temporary = pathlib.Path(".last-tags.json.part")
+_temporary.write_text(
+    json.dumps(current, indent=2) + "\n", encoding="utf-8"
+)
+_temporary.replace("last-tags.json")
 print("APK versions saved to last-tags.json")

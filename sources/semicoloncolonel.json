@@ -1,0 +1,15 @@
+[
+    {
+        "name": "semicoloncolonel"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-cli",
+        "tag": "latest"
+    },
+    {
+        "user": "semicoloncolonel",
+        "repo": "mobile-morphe-patches",
+        "tag": "latest"
+    }
+]

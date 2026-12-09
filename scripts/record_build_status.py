@@ -28,6 +28,44 @@ def tail_text(path: Path, lines: int) -> str:
         path.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:]
     )
 
+ERROR_LINE_MARKERS = ("❌", "error", "exception", "traceback", "failed", "fatal")
+
+
+def error_lines(path: Path, limit: int = 60) -> list[str]:
+    """Collect error-bearing lines from the head of the log.
+
+    The fixed-size tail alone drops provider-chain failures that happen
+    early in the log, so error lines are gathered separately from the top.
+    """
+    if not path.is_file():
+        return []
+    found: list[str] = []
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        lowered = line.casefold()
+        if any(marker in lowered for marker in ERROR_LINE_MARKERS):
+            found.append(line[:500])
+            if len(found) >= limit:
+                break
+    return found
+
+
+
+def output_apk_candidates(app: str) -> list[Path]:
+    """Final signed APKs in the working directory for ``app``.
+
+    The patcher writes the signed output as
+    ``{app}-{arch}-{source_name}-v{version}.apk`` next to intermediates
+    (``*-patch-v*``) and staged/base files; only the signed outputs are
+    the job's deliverables, and downstream attribution needs their exact
+    names (see scripts/draft_release.py collect).
+    """
+    return sorted(
+        apk
+        for apk in Path(".").glob(f"{app}-*.apk")
+        if not apk.name.startswith(("cached-", ".build-", "base-"))
+        and "-patch-v" not in apk.name
+    )
+
 
 def _anddea_icon_contract(app: str) -> tuple[str, str] | None:
     return {
@@ -69,12 +107,7 @@ def validate_anddea_output(app: str, source: str) -> list[str]:
                 return [f"Anddea {contract[1]} {kind} source is missing: {path}"]
             expected[kind].add(hashlib.sha256(path.read_bytes()).hexdigest())
 
-    apk_candidates = sorted(
-        apk
-        for apk in Path(".").glob(f"{app}-*.apk")
-        if not apk.name.startswith(("cached-", ".build-", "base-"))
-        and "-patch-v" not in apk.name
-    )
+    apk_candidates = output_apk_candidates(app)
     if not apk_candidates:
         return [f"Anddea {contract[1]} validation found no output APK"]
 
@@ -216,6 +249,11 @@ def patch_summary(report: dict | None, build_log: Path) -> str:
     else:
         lines.append("- No patch report was produced before the failure.")
 
+    errors = error_lines(build_log)
+    if errors:
+        lines.extend(
+            ["", "**Error lines (from log start)**", "```text", *errors, "```"]
+        )
     tail = tail_text(build_log, 80)
     if tail:
         lines.extend(["", "**Error log excerpt**", "```text", tail, "```"])
@@ -240,6 +278,54 @@ def main() -> int:
     status_path = directory / f"{app}-{source}-build.txt"
     build_log = Path("build.log")
     tail = tail_text(build_log, 80)
+
+    # Load the src build report first: src/__main__ records the exact
+    # output_apks it produced there, and that list is authoritative
+    # (AO-X-14).  The cwd glob below is only a fallback for flows where
+    # src recorded none.
+    report_path = Path("build-metadata/build-report.json")
+    report_payload: dict | None = None
+    if report_path.is_file():
+        try:
+            payload = json.loads(report_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            print(
+                f"::warning::Build report {report_path} is corrupt and was "
+                f"ignored; the failure status above still stands: {error}",
+                file=sys.stderr,
+            )
+            payload = None
+        if isinstance(payload, dict):
+            report_payload = payload
+
+    # The signed APK's file name cannot be derived from the provenance
+    # metadata (apk-sources.json records the BASE apk's name, never the
+    # patched output's), so record it explicitly: collect uses these
+    # names to attribute the plain-named APK asset on the draft release
+    # back to this (app, source).  Without them the release summary
+    # reported successful builds as "Failed: UNKNOWN".
+    recorded_apks = [
+        str(item)
+        for item in (report_payload or {}).get("output_apks") or []
+        if isinstance(item, str) and item
+    ]
+    glob_apks = (
+        [apk.name for apk in output_apk_candidates(app)]
+        if status == "success"
+        else []
+    )
+    if recorded_apks and status == "success":
+        if glob_apks and set(glob_apks) != set(recorded_apks):
+            print(
+                "::warning::Build report's output_apks "
+                f"{sorted(recorded_apks)} disagree with the working "
+                f"directory glob {sorted(glob_apks)}; recording the "
+                "build report's list (AO-X-14).",
+                file=sys.stderr,
+            )
+        output_apks = recorded_apks
+    else:
+        output_apks = glob_apks
     fields = [
         f"app={app}",
         f"source={source}",
@@ -247,29 +333,32 @@ def main() -> int:
         "phase=Patch",
         f"status={status}",
         f"run={run_url}",
+        *[f"apk={name}" for name in output_apks],
     ]
     if contract_errors:
         fields.extend(["", "artifact_contract_errors<<EOF", *contract_errors, "EOF"])
     if tail:
         fields.extend(["", "traceback_or_error_tail<<EOF", tail, "EOF"])
+    errors = error_lines(build_log)
+    if errors:
+        fields.extend(["", "error_lines<<EOF", *errors, "EOF"])
     status_body = "\n".join(fields) + "\n"
     status_path.write_text(status_body, encoding="utf-8")
 
-    report_path = Path("build-metadata/build-report.json")
     report: dict | None = None
-    if report_path.is_file():
-        payload = json.loads(report_path.read_text(encoding="utf-8"))
-        if isinstance(payload, dict):
-            report = enrich_report(payload, build_log)
-            if contract_errors:
-                report["feature_failures"] = list(report.get("feature_failures") or []) + [
-                    {"name": "Anddea custom icon artifact contract", "reason": error}
-                    for error in contract_errors
-                ]
-            (directory / f"{app}-{source}.json").write_text(
-                json.dumps(report, ensure_ascii=False, indent=2) + "\n",
-                encoding="utf-8",
-            )
+    if report_payload is not None:
+        report = enrich_report(report_payload, build_log)
+        if output_apks:
+            report["output_apks"] = output_apks
+        if contract_errors:
+            report["feature_failures"] = list(report.get("feature_failures") or []) + [
+                {"name": "Anddea custom icon artifact contract", "reason": error}
+                for error in contract_errors
+            ]
+        (directory / f"{app}-{source}.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
 
     summary = os.getenv("GITHUB_STEP_SUMMARY")
     if summary:
