@@ -215,6 +215,11 @@ def _declared_output_identity(
         # option): <stock>.morphe observed live 2026-12-11 (back split
         # run 48571405526, Build google-news with docbt).
         packages.add(package + ".morphe")
+    if source == "durgesh0505" and package == "com.instagram.barcelona":
+        # durgesh0505's Threads bundle renames by default (no configured
+        # option): <stock>.morphe observed live 2026-12-11 (front split
+        # run 48649207823, Build threads with durgesh0505).
+        packages.add(package + ".morphe")
     if source == "jason" and package == "com.google.android.inputmethod.latin":
         # Jason's Gboard bundle renames by default (Package Rename
         # patch, no configured option): dev.jason.<stock> observed

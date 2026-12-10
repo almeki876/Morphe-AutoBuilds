@@ -619,6 +619,11 @@ class DeclaredOutputIdentityTests(unittest.TestCase):
             ),
             ("com.netflix.ninja", "ajstrick81", {"com.netflix.ninja.clone"}),
             (
+                "com.instagram.barcelona",
+                "durgesh0505",
+                {"com.instagram.barcelona.morphe"},
+            ),
+            (
                 "com.amazon.amazonvideo.livingroom",
                 "ajstrick81-clone",
                 {"com.amazon.amazonvideo.livingroom.mod"},
