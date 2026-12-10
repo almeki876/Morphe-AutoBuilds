@@ -35,33 +35,16 @@ class _PlainResponse:
 
 
 class DownloadFromBundleTests(unittest.TestCase):
-    def test_bundle_download_does_not_use_response_as_context_manager(self) -> None:
-        response = _PlainResponse(
-            {"patches": [{"url": "https://example.com/p.mpp", "name": "p"}]}
-        )
-        with (
-            mock.patch.object(
-                downloader.utils, "cf_aware_get", return_value=response
-            ),
-            mock.patch.object(
-                downloader,
-                "download_resource",
-                return_value=Path("p.mpp"),
-            ) as download,
-            mock.patch.object(
-                downloader.utils,
-                "detect_github_release",
-                side_effect=RuntimeError("no cli"),
-            ),
-        ):
-            files, name = downloader.download_from_bundle(
+    def test_bundle_download_is_refused_unverified(self) -> None:
+        # HQ-H-20: the bundle_url path (and its floating ReVanced CLI
+        # "latest" companion) fetched bytes with no digest check; it
+        # is now disabled and must fail closed.
+        from src import tool_manifest
+
+        with self.assertRaises(tool_manifest.ToolManifestError):
+            downloader.download_from_bundle(
                 {"bundle_url": "https://example.com/bundle.json", "name": "src"}
             )
-
-        self.assertEqual(files, [Path("p.mpp")])
-        self.assertEqual(name, "src")
-        download.assert_called_once_with("https://example.com/p.mpp")
-        self.assertTrue(response.closed)
 
 
 class DetectGitlabReleaseTimeoutTests(unittest.TestCase):

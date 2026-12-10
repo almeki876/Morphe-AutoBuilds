@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -428,7 +429,31 @@ class ReleaseDetailsExclusionTests(unittest.TestCase):
                 output_root=root / "release-details",
                 release_notes=root / "notes.md",
             )
-            release_dir, notes_path = generate_release_details.generate(args)
+            # HQ-M-46: generate() now runs validate_release_details
+            # against the cwd patch config; give the fixture its own
+            # minimal config instead of the repository's real one.
+            (root / "my-patch-config.json").write_text(
+                json.dumps(
+                    {
+                        "patch_list": [
+                            {"app_name": "gboard", "source": "adobo", "force_enable": []},
+                            {
+                                "app_name": "gboard",
+                                "source": "morning-entree",
+                                "force_enable": [],
+                            },
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (root / "last-tags.json").write_text("{}", encoding="utf-8")
+            _cwd = Path.cwd()
+            try:
+                os.chdir(root)
+                release_dir, notes_path = generate_release_details.generate(args)
+            finally:
+                os.chdir(_cwd)
 
             notes = notes_path.read_text(encoding="utf-8")
             self.assertIn("## Excluded by VirusTotal scan", notes)

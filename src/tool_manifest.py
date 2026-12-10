@@ -14,6 +14,20 @@ entry, a moving selector as a "version", an unpinned asset, a size
 mismatch, or a digest mismatch all raise :class:`ToolManifestError`.
 Callers must let that propagate (deleting the offending file first)
 instead of falling back to an unverified download.
+
+Trust-source limitation (HQ-H-19, LEG-04): the two verification
+routes used by the auto-bump are NOT independent trust sources.
+Both the expected digest (the GitHub API ``digest`` field) and the
+downloaded bytes come from the same upstream release; agreement
+proves transport integrity only, not publisher authenticity.  No
+third trust source (publisher signature or external checksum)
+exists for these tools.  Per the LEG-04 ruling the verified
+auto-bump direct push stays as-is; this note documents the
+limitation rather than changing that flow.
+
+Allowlist (HQ-H-20): this manifest is an allowlist, not an opt-in
+hint.  A tool/CLI/patch source with no pin here must be refused by
+callers, never warned-and-accepted.
 """
 
 from __future__ import annotations
@@ -143,6 +157,50 @@ def tool_for_repo(user: str, repo: str, path: Path | None = None) -> ToolPin | N
         if pin.matches_repo(user, repo):
             return pin
     return None
+
+
+def require_tool_for_repo(user: str, repo: str, path: Path | None = None) -> ToolPin:
+    """Fail-closed variant of :func:`tool_for_repo` (HQ-H-20 allowlist)."""
+    pin = tool_for_repo(user, repo, path)
+    if pin is None:
+        raise ToolManifestError(
+            f"{user}/{repo} is not pinned in tools-manifest.json; "
+            "refusing an unpinned tool source (manifest is an allowlist)"
+        )
+    return pin
+
+
+def published_sha256(asset: dict) -> str | None:
+    """SHA-256 from a release asset's API ``digest`` field, or None."""
+    digest = str(asset.get("digest") or "").strip().lower()
+    if digest.startswith("sha256:"):
+        digest = digest[len("sha256:"):]
+    return digest if _SHA256_RE.match(digest) else None
+
+
+def verify_downloaded_bytes(pin: ToolPin | None, asset: dict, path: Path) -> None:
+    """Verify ``path`` against the manifest pin, else the published digest.
+
+    A manifest pin wins.  With no pin, only a strong published
+    SHA-256 digest can verify the file; no digest means refusal
+    (HQ-H-20: unverified tool/patch downloads are not accepted).
+    """
+    if pin is not None:
+        verify_tool_file(pin, path, asset_name=str(asset.get("name") or path.name))
+        return
+    digest = published_sha256(asset)
+    if digest is None:
+        raise ToolManifestError(
+            f"{asset.get('name')!r} has no manifest pin and no published "
+            "SHA-256 digest; refusing unverified download"
+        )
+    actual = sha256_file(path)
+    if actual != digest:
+        path.unlink(missing_ok=True)
+        raise ToolManifestError(
+            f"SHA-256 mismatch for {asset.get('name')}: published {digest}, "
+            f"file has {actual}"
+        )
 
 
 def pinned_versions(path: Path | None = None) -> dict[str, str]:

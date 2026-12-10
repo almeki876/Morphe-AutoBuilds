@@ -25,6 +25,23 @@ class GooglePlayMetadataTests(unittest.TestCase):
         self.api_key.start()
         self.addCleanup(self.api_key.stop)
 
+    def test_same_root_cause_infra_failure_counts_once(self) -> None:
+        # HQ-C-05: one root cause reported by two layers (or twice by
+        # one lookup) must not trip the process-wide disable on its
+        # own; a *different* root cause is the second failure.
+        first = google_play_metadata._record_failure("dispenser port collision")
+        self.assertIsInstance(first, google_play_metadata.PlayLookupError)
+        again = google_play_metadata._record_failure("dispenser port collision")
+        self.assertIsInstance(again, google_play_metadata.PlayLookupError)
+        self.assertEqual(
+            google_play_metadata.play_health()["consecutive_failures"], 1
+        )
+        other = google_play_metadata._record_failure("authentication failed")
+        self.assertIsInstance(other, google_play_metadata.PlayUnavailableError)
+        self.assertEqual(
+            google_play_metadata.play_health()["consecutive_failures"], 2
+        )
+
     @mock.patch("src.google_play_metadata._lookup_identity")
     def test_current_release_identity_returns_name_and_code_without_download(
         self,

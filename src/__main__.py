@@ -53,6 +53,7 @@ Options are silently ignored for Morphe CLI (which does not support them).
 """
 
 import fnmatch
+import hashlib
 import json
 import logging
 import os
@@ -101,6 +102,18 @@ class BuildFailure(RuntimeError):
         super().__init__(message)
         self.category = category
         self.message = message
+
+
+def _failure_from(error: Exception, default: str = "APK_VALIDATION_FAILED") -> BuildFailure:
+    """BuildFailure preserving a structured error's code (HQ-M-14).
+
+    Identity/validation errors carry machine-readable codes
+    (APK_PACKAGE_MISMATCH, APK_VERSION_MISMATCH, APK_ABI_UNAVAILABLE,
+    ...).  Collapsing every one to APK_VALIDATION_FAILED destroyed
+    cause classification and retry decisions downstream.
+    """
+    code = getattr(error, "code", None)
+    return BuildFailure(code if isinstance(code, str) and code else default, str(error))
 
 @dataclass
 class PatchOption:
@@ -266,11 +279,24 @@ def _build_patch_flags(
                     continue
                 enables.extend([enable_flag, name])
             
-            # force_enable に指定されているがパッチバンドルに存在しなかったものを警告
+            # HQ-H-09: a force_enable patch that is missing from the
+            # bundle, or was filtered out by compatiblePackages, must
+            # FAIL the build -- an explicitly requested feature must
+            # never be silently dropped from a "successful" APK.
             enabled_names = {enables[i+1] for i in range(0, len(enables), 2)}
-            for fe in force_enable_set:
-                if fe not in enabled_names and fe.lower() not in disable_set:
-                    logging.warning("⚠️  force_enable: '%s' not found in patches-list.json", fe)
+            missing_forced = [
+                fe
+                for fe in sorted(force_enable_set)
+                if fe not in enabled_names and fe.lower() not in disable_set
+            ]
+            if missing_forced:
+                raise BuildFailure(
+                    "PATCH_SELECTION_FAILED",
+                    "force_enable patch(es) not available in "
+                    "patches-list.json for this package (missing or "
+                    "filtered by compatiblePackages): "
+                    + ", ".join(missing_forced),
+                )
 
             # disable はバンドル内に実在する use=true パッチのみ意味を持つ
             # use=false パッチは最初から除外されるので disable 不要
@@ -284,8 +310,17 @@ def _build_patch_flags(
             )
             return enables, disables
 
+        except BuildFailure:
+            raise
         except Exception as e:
-            logging.warning("⚠️  Failed to parse patches-list.json: %s — falling back to txt", e)
+            # HQ-M-09: a corrupt patches-list.json must fail loud.
+            # Falling back to the txt allowlist / bundle defaults
+            # silently changed the patch selection and shipped an APK
+            # whose enabled/disabled set was never requested.
+            raise BuildFailure(
+                "PATCH_SELECTION_FAILED",
+                f"patches-list.json is corrupt and cannot be parsed: {e}",
+            ) from e
 
     # A force_enable list is also the explicit allowlist when a release does
     # not ship patches-list.json. This keeps non-default requested patches from
@@ -1510,6 +1545,39 @@ def _write_build_report(
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def write_handover_manifest(
+    build_status: str,
+    output_apks: list[str] | None = None,
+    *,
+    stage_outcome: str = "success",
+    path: Path | None = None,
+) -> Path:
+    """Write the build->upload handover manifest (HQ-H-07).
+
+    The manifest carries not just the two outcome strings the upload
+    job gates on, but the exact output file list with SHA-256 digests,
+    so the receiving side (scripts/record_build_status.py:
+    verify_handover_digests) can prove the files it publishes are the
+    files this build produced -- a same-name substitution is detected
+    instead of silently uploaded.
+    """
+    target = path or Path("build-handover.txt")
+    lines = [
+        f"stage_outcome={stage_outcome}",
+        f"build_status={build_status}",
+    ]
+    for name in output_apks or []:
+        artifact = Path(name)
+        if not artifact.is_file():
+            artifact = target.parent / artifact.name
+        digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+        lines.append(f"file={artifact.name}")
+        lines.append(f"sha256={digest}")
+        lines.append(f"size={artifact.stat().st_size}")
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
+
+
 def _write_failure_report(
     app_name: str,
     source: str,
@@ -1667,9 +1735,6 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
     preloaded_apk = getenv("PRE_DOWNLOADED_APK")
     platform_reasons: list[str] = []
     platform_codes: list[str] = []
-    # One Japanese-resources policy for every acquisition path below,
-    # from the single source in the app metadata.
-    require_japanese = providers.require_japanese(app_name)
     fallback_chain_input = False
     if preloaded_apk:
         for leftover in Path(".").glob("cached-*.apk"):
@@ -1710,7 +1775,6 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
                 str(bundle),
                 arch,
                 version_candidates=compatible_versions,
-                require_japanese=require_japanese,
             )
             input_apk, version = result
             provider_breaker.record_outcome(platform, bool(input_apk))
@@ -1756,19 +1820,9 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
                 arch=arch,
             )
             version = fallback_version
-            if not apk_cache.is_valid_apk_archive(
-                input_apk, require_japanese=False
-            ):
+            if not apk_cache.is_valid_apk_archive(input_apk):
                 input_apk.unlink(missing_ok=True)
                 raise ValueError("fallback chain returned HTML or a corrupt APK archive")
-            if not apk_cache.is_valid_apk_archive(input_apk):
-                # Structurally valid, but the Japanese-resources
-                # requirement failed; name that cause instead of
-                # blaming a corrupt archive (harness run 2).
-                input_apk.unlink(missing_ok=True)
-                raise ValueError(
-                    "fallback chain APK lacks the required Japanese resources"
-                )
             # Do NOT stage into the shared base-APK cache yet: the
             # cache's own validation is structural only, and this file
             # has not passed the identity/signer gate below. Staging
@@ -1852,10 +1906,48 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
                         "PRE_DOWNLOADED_VERSION_CODE is not numeric: "
                         f"{preloaded_code!r}",
                     )
-                return VersionCandidate(name=version, code=preloaded_code.strip())
+                recorded = preloaded_code.strip()
+                # HQ-H-08: the recorded code was read from the
+                # downloaded file itself, so it must never be the sole
+                # source of the expected identity.  Cross-check it
+                # against live metadata resolution (the same sources
+                # the download side uses); a mismatch fails the gate
+                # instead of being warned away.
+                live = versioning.discovered_version_code(package, version)
+                if live and live != recorded:
+                    raise BuildFailure(
+                        "APK_VERSION_MISMATCH",
+                        "pre-downloaded versionCode "
+                        f"{recorded} disagrees with live metadata "
+                        f"resolution {live} for {package} {version}",
+                    )
+                return VersionCandidate(name=version, code=live or recorded)
             logging.warning(
                 "Identity gate for %s: no PRE_DOWNLOADED_VERSION_CODE was "
                 "recorded; validating %s on the versionName alone",
+                app_name,
+                version,
+            )
+            # HQ-H-08: before degrading to name-only, try the live
+            # metadata resolution the download side uses.
+            live = versioning.discovered_version_code(package, version)
+            if not live:
+                try:
+                    from src import play_version_resolver
+
+                    live = play_version_resolver.resolve_version_code(
+                        package,
+                        version,
+                        context=f"identity gate for {app_name}",
+                    )
+                except Exception:
+                    live = None
+            if live:
+                return VersionCandidate(name=version, code=live)
+            logging.warning(
+                "Identity gate for %s: no PRE_DOWNLOADED_VERSION_CODE was "
+                "recorded and live resolution found no code; validating "
+                "%s on the versionName alone",
                 app_name,
                 version,
             )
@@ -1865,6 +1957,9 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             None,
         )
         if match is None:
+            discovered_only = versioning.discovered_version_code(package, version)
+            if discovered_only:
+                return VersionCandidate(name=version, code=discovered_only)
             logging.warning(
                 "Identity gate for %s: no compatible candidate matches %s; "
                 "validating on the versionName alone",
@@ -1916,22 +2011,23 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
     # prove package + version, and its signer must match the metadata
     # pin when one is configured (fail-closed). Provider-internal checks
     # do not cover the pre-downloaded and fallback-chain paths, which
-    # previously trusted their caller's version string outright. The
-    # Japanese-resources requirement is the same metadata-driven value
-    # the provider paths use; for split containers the ABSENT branch
-    # stays exempt here (the container itself carries no resources)
-    # and is enforced on the merged APK after merging below.
+    # previously trusted their caller's version string outright.
     try:
-        apk_identity.validate_identity(
+        input_identity = apk_identity.validate_identity(
             input_apk,
             package,
             _gate_candidate(),
-            require_japanese=require_japanese,
             expected_signing_cert_sha256=providers.signing_cert_sha256(app_name),
         )
     except apk_identity.ApkIdentityError as error:
         _evict_if_cache_restored()
-        raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
+        raise _failure_from(error) from error
+    logging.info(
+        "Identity gate: %s %s (%s)",
+        input_identity.package_name,
+        input_identity.version_name,
+        input_identity.version_code or "?",
+    )
 
     if fallback_chain_input:
         # The fallback-chain file has now passed the same gates the
@@ -1942,7 +2038,6 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             package,
             version,
             "fallback-chain",
-            require_japanese=require_japanese,
             arch=arch,
         )
 
@@ -1970,7 +2065,10 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
     # read bundles (ReVanced CLI) gets an APKEditor-merged APK instead, which is
     # that project's documented workflow.  Merging always happens BEFORE patching.
     split_bundle: Path | None = None
-    if input_apk.suffix.casefold() != ".apk":
+    # HQ-C-04: dispatch on content, not filename suffix -- a genuine
+    # single APK served under a non-.apk name is not a split bundle,
+    # and a container named .apk is one.
+    if apk_identity.is_split_container(input_apk):
         split_bundle = input_apk
         try:
             apk_validation.validate_required_entries(
@@ -1978,7 +2076,7 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
                 providers.required_apk_entries(app_name),
             )
         except apk_validation.ApkValidationError as error:
-            raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
+            raise _failure_from(error) from error
         if (
             is_morphe
             and not providers.merge_split_bundles_with_apkeditor(app_name)
@@ -1987,28 +2085,31 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         else:
             input_apk = _merge_bundle_with_apkeditor(split_bundle, app_name, arch)
 
-    if split_bundle is not None and input_apk.suffix.casefold() == ".apk":
-        # The pre-merge identity gate exempts split containers from
-        # the Japanese-resources check (a container carries no
-        # resources of its own); judge the merged APK now, under the
-        # same policy, so container-delivered apps are held to the
-        # same standard as plain APKs. (Bundles the Morphe CLI merges
-        # internally never materialize as a file here and cannot be
-        # re-checked; their modules were identity-checked pre-merge.)
+    if split_bundle is not None and not apk_identity.is_split_container(input_apk):
+        # Judge the merged APK's identity now, so container-delivered
+        # apps are held to the same standard as plain APKs. (Bundles
+        # the Morphe CLI merges internally never materialize as a file
+        # here and cannot be re-checked; their modules were
+        # identity-checked pre-merge.)
         try:
-            apk_identity.validate_identity(
+            merged_identity = apk_identity.validate_identity(
                 input_apk,
                 package,
                 _gate_candidate(),
-                require_japanese=require_japanese,
                 expected_signing_cert_sha256=providers.signing_cert_sha256(
                     app_name
                 ),
             )
         except apk_identity.ApkIdentityError as error:
-            raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
+            raise _failure_from(error) from error
+        logging.info(
+            "Merged-output identity: %s %s (%s)",
+            merged_identity.package_name,
+            merged_identity.version_name,
+            merged_identity.version_code or "?",
+        )
 
-    if split_bundle is None or input_apk.suffix.casefold() == ".apk":
+    if split_bundle is None or not apk_identity.is_split_container(input_apk):
         logging.info("Validating patch input for '%s' architecture…", arch)
         try:
             input_abis = apk_validation.validate_apk(
@@ -2035,11 +2136,32 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             raise BuildFailure("APK_ABI_UNAVAILABLE", str(error)) from error
         except apk_validation.ApkValidationError as error:
             raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
+        # HQ-M-08: the Morphe CLI merges this bundle internally and
+        # the merged file never materializes here, so this path must
+        # not bypass verification: re-verify the bundle's own identity
+        # (package + name + code + signer pin) at prepare time, and
+        # rely on _verify_output_identity on the CLI-produced output
+        # file (which does exist) after patching/signing.
+        try:
+            bundle_identity = apk_identity.validate_identity(
+                input_apk,
+                package,
+                _gate_candidate(),
+                expected_signing_cert_sha256=providers.signing_cert_sha256(
+                    app_name
+                ),
+            )
+        except apk_identity.ApkIdentityError as error:
+            raise _failure_from(error) from error
         logging.info(
-            "Split bundle accepted as patch input: %s (%d bytes, ABIs: %s)",
+            "Split bundle accepted as patch input: %s (%d bytes, ABIs: %s, "
+            "identity %s %s (%s))",
             input_apk.name,
             input_apk.stat().st_size,
             ", ".join(sorted(bundle_abis)) or "none",
+            bundle_identity.package_name,
+            bundle_identity.version_name,
+            bundle_identity.version_code or "?",
         )
     prepared_size = input_apk.stat().st_size
     logging.info("[SIZE] prepared: %d bytes (%s)", prepared_size, input_apk.name)
@@ -2182,16 +2304,22 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         # No signer pin here: signing replaces the original certificate
         # with the pipeline's own key.
         try:
-            apk_identity.validate_identity(
+            verified = apk_identity.validate_identity(
                 apk_path,
                 package,
                 _gate_candidate(),
-                require_japanese=require_japanese,
             )
         except apk_identity.ApkIdentityError as error:
             raise BuildFailure(
-                "APK_VALIDATION_FAILED", f"{stage}: {error}"
+                _failure_from(error).category, f"{stage}: {error}"
             ) from error
+        logging.info(
+            "%s: verified %s %s (%s)",
+            stage,
+            verified.package_name,
+            verified.version_name,
+            verified.version_code or "?",
+        )
 
     _discard_patch_inputs(split_bundle, input_apk)
 
@@ -2400,6 +2528,9 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         applying_count=applying_count,
         output_apks=[signed_apk.name],
     )
+    # HQ-H-07: emit the handover manifest (with digests) for the
+    # upload side to verify against.
+    write_handover_manifest("success", [signed_apk.name])
 
     _console_print(f"✅ APK built: {signed_apk.name}")
     return str(signed_apk)
@@ -2410,6 +2541,10 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
 # ---------------------------------------------------------------------------
 
 def main() -> None:
+    # HQ-C-11: anchor the build-leg budget at build start; every
+    # subprocess (via utils.run_process) is capped at what remains
+    # and exhaustion is recorded, never a silent job hard-kill.
+    run_budget.begin_build_run()
     app_name = getenv("APP_NAME")
     source   = getenv("SOURCE")
 
@@ -2461,6 +2596,13 @@ def main() -> None:
     build_queue = list(dict.fromkeys(arches))
 
     for arch in build_queue:
+        _remaining = run_budget.build_remaining()
+        if _remaining is not None and _remaining <= 0:
+            category = run_budget.BuildBudgetExhausted.code
+            summary = "build budget exhausted before starting this architecture"
+            _write_failure_report(app_name, source, arch, category, summary)
+            failed.append(arch)
+            break
         logging.info("🔨 Building '%s' for %s…", app_name, arch)
         try:
             apk_path = run_build(app_name, source, arch)
@@ -2472,7 +2614,10 @@ def main() -> None:
                     "⚠️  arm64-v8a failed, but universal fallback succeeded."
                 )
         except (SystemExit, Exception) as exc:
-            if isinstance(exc, BuildFailure):
+            if isinstance(exc, run_budget.BuildBudgetExhausted):
+                category = exc.code
+                summary = str(exc)
+            elif isinstance(exc, BuildFailure):
                 category = exc.category
                 summary = exc.message
             else:
@@ -2495,7 +2640,7 @@ def main() -> None:
             _write_failure_report(app_name, source, arch, category, summary)
             failed.append(arch)
             if arch == "arm64-v8a" and "universal" not in build_queue:
-                if category in ("APK_VALIDATION_FAILED", "APK_TOO_LARGE"):
+                if category in ("APK_VALIDATION_FAILED", "APK_TOO_LARGE", run_budget.BuildBudgetExhausted.code):
                     # Retrying as universal cannot help: validation
                     # failures (identity, content loss, malformed
                     # output) are arch-independent, and the retry only

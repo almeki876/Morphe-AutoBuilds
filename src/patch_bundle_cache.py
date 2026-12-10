@@ -261,9 +261,18 @@ def _parse_manifest(raw: bytes, source_name: str, tag: str) -> dict[str, tuple[s
         return None
     if data.get("source") != source_name or data.get("tag") != tag:
         return None
+    # HQ-M-18: first-run-trust backfill is self-certified; treat as unverified.
+    if data.get("first_run_trust") or data.get("unverified"):
+        logging.error("Cached manifest for %s@%s is unverified (first-run trust); refusing", source_name, tag); return None
     files = data.get("files")
     if not isinstance(files, list) or not files:
         return None
+    # HQ-H-15: manifest-set must match its declared required-set, if present.
+    _req = data.get("required_files")
+    if _req is not None:
+        _names = [e.get("file") for e in files if isinstance(e, dict)] if isinstance(files, list) else []
+        if not isinstance(_req, list) or set(_req) != set(_names):
+            logging.error("Cached manifest for %s@%s diverges from required bundle set", source_name, tag); return None
     expected: dict[str, tuple[str, int]] = {}
     for entry in files:
         if not isinstance(entry, dict):
@@ -388,17 +397,10 @@ def _verify_and_install(
         try:
             path.replace(target)
         except OSError as e:
-            # Honest partial-state reporting: files already in
-            # ``restored`` ARE installed; callers must not read the
-            # result as "nothing was restored".
-            logging.error(
-                "  ❌ Install of %s failed midway (%s); %d file(s) were "
-                "already installed: %s",
-                name,
-                e,
-                len(restored),
-                restored,
-            )
+            # HQ-M-30: failed install must not leave a partial tools/ set.
+            logging.error("  ❌ Install of %s failed midway (%s); cleaning %d installed file(s)", name, e, len(restored))
+            for done in restored:
+                (dest_dir / done).unlink(missing_ok=True)
             raise
         restored.append(name)
         logging.info("  ⚡ Restored %s from draft release cache -> %s", name, target)
@@ -504,7 +506,7 @@ def get_cached_bundle_tags(repository: str | None = None, token: str | None = No
     return {}
 
 
-def restore_cached_bundle(
+def restore_cached_bundle_with_tag(
     source_name: str,
     dest_dir: Path,
     repository: str | None = None,
@@ -574,7 +576,7 @@ def restore_cached_bundle(
                             staged_by_tag[selected], source_name, selected, dest_dir
                         )
                         if installed:
-                            return installed
+                            return installed, selected
                         logging.warning(
                             "  ⚠️ Cached bundle for %s@%s failed verification; "
                             "trying the next cached tag",
@@ -582,7 +584,7 @@ def restore_cached_bundle(
                             selected,
                         )
                     if candidates:
-                        return []
+                        return [], None
                     if staged_by_tag:
                         logging.error(
                             "  ❌ Cached bundle for %s exists only under moving "
@@ -590,7 +592,7 @@ def restore_cached_bundle(
                             source_name,
                             sorted(staged_by_tag),
                         )
-                        return []
+                        return [], None
         except Exception as e:
             logging.debug("gh release download fallback error: %s", e)
 
@@ -627,7 +629,7 @@ def restore_cached_bundle(
                         "filename; refusing to restore",
                         source_name,
                     )
-                    return []
+                    return [], None
                 candidates = _ordered_cached_tags(
                     tag
                     for tag, entries in assets_by_tag.items()
@@ -641,7 +643,7 @@ def restore_cached_bundle(
                             source_name,
                             sorted(assets_by_tag),
                         )
-                    return []
+                    return [], None
                 # Audit A-M8-R: same newest-first fallback as the gh
                 # path — a tag whose download or verification fails
                 # does not end the restore while an older tag remains.
@@ -679,18 +681,18 @@ def restore_cached_bundle(
                             staged, source_name, selected, dest_dir
                         )
                         if installed:
-                            return installed
+                            return installed, selected
                         logging.warning(
                             "  ⚠️ Cached bundle for %s@%s failed verification; "
                             "trying the next cached tag",
                             source_name,
                             selected,
                         )
-                return []
+                return [], None
         except Exception as e:
             logging.warning("PyGithub restore_cached_bundle failed: %s", e)
 
-    return []
+    return [], None
 
 
 def upload_with_retry(release: Any, path: Path, asset_name: str) -> bool:
@@ -711,3 +713,9 @@ def upload_with_retry(release: Any, path: Path, asset_name: str) -> bool:
                 return False
             time.sleep(5 * attempt)
     return False
+
+
+def restore_cached_bundle(source_name, dest_dir, repository=None, token=None):
+    """Compat wrapper (HQ-H-42): returns files only; new callers use _with_tag."""
+    files, _tag = restore_cached_bundle_with_tag(source_name, dest_dir, repository, token)
+    return files

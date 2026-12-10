@@ -343,6 +343,10 @@ class AuroraPlayTests(unittest.TestCase):
     ) -> None:
         # AO2-X-05: download_current must forward the per-app arch so
         # v7a/TV apps do not fetch the arm64 build on the fast path.
+        # HQ-H-02: the caller passes an Android ABI name; the value
+        # forwarded past the aurora boundary must be converted to
+        # gplaydl's vocabulary ("armeabi-v7a" -> "armv7") -- asserting
+        # the raw ABI here previously ratified the bug.
         with tempfile.TemporaryDirectory() as directory:
             expected = Path(directory) / "gplaydl.apk"
             expected.write_bytes(b"official")
@@ -355,8 +359,34 @@ class AuroraPlayTests(unittest.TestCase):
 
         self.assertIs(result, expected)
         fast.assert_called_once_with(
-            "jp.example.bank", None, Path(directory), arch="armeabi-v7a"
+            "jp.example.bank", None, Path(directory), arch="armv7"
         )
+
+    def test_gplaydl_arch_conversion_covers_abi_vocabulary(self) -> None:
+        cases = {
+            "arm64-v8a": "arm64",
+            "armeabi-v7a": "armv7",
+            "armeabi": "armv7",
+            "x86": "x86",
+            "x86_64": "x86_64",
+            "arm64": "arm64",
+            "tv": "tv",
+        }
+        for abi, expected_arch in cases.items():
+            with self.subTest(abi=abi):
+                self.assertEqual(aurora_play._gplaydl_arch(abi), expected_arch)
+
+    def test_linked_gplaydl_command_converts_abi_arch(self) -> None:
+        with mock.patch.dict(
+            os.environ,
+            {"GPLAYDL_DISPENSER_URL": "", "GPLAYDL_EMAIL": "", "GPLAY_EMAIL": ""},
+            clear=False,
+        ):
+            command = aurora_play._linked_gplaydl_command(
+                "gplaydl", "jp.example.bank", Path("/tmp/dl"), None,
+                arch="arm64-v8a",
+            )
+        self.assertEqual(command[command.index("-a") + 1], "arm64")
 
     @mock.patch("src.aurora_play._download_with_linked_gplaydl")
     @mock.patch("src.aurora_play._download_with_apkeep_google_play")
@@ -456,11 +486,10 @@ class AuroraPlayTests(unittest.TestCase):
                 "com.anthropic.claude",
                 candidate,
                 Path(directory),
-                require_japanese=False,
             )
 
         self.assertIs(result, expected)
-        validate.assert_called_once_with(expected, "com.anthropic.claude", candidate, require_japanese=False)
+        validate.assert_called_once_with(expected, "com.anthropic.claude", candidate)
 
 
 class GplaydlTargetLoggingTests(unittest.TestCase):

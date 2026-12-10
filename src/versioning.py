@@ -193,6 +193,22 @@ class VersionCandidate:
 
         return False
 
+    def matches_strict(self, name: str, code: str | None = None) -> bool:
+        """Identity-gate comparison (HQ-H-08): name AND code must agree.
+
+        Unlike :meth:`matches`, which serves provider-result selection
+        where a code may legitimately be unknown, a build/upload gate
+        must never pass a candidate on the versionName alone: when
+        either side's versionCode is missing, or the codes differ, the
+        candidate is NOT the gated release (sibling builds sharing a
+        versionName -- phone vs TV -- carry different codes).
+        """
+        if self.code is None:
+            return False
+        if code is None or str(code).strip() != self.code:
+            return False
+        return str(name).strip() in self.aliases("")
+
     def aliases(self, provider: str) -> tuple[str, ...]:
         """Return exact-match aliases in the order preferred by a provider."""
         name = self.name

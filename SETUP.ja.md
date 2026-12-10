@@ -33,7 +33,7 @@ Actions画面では、通常ビルド、全アプリの手動ビルド、CI、�
 | `Repository Validation` (`configuration-check.yml`) | main系ブランチへのpushとPull Requestで、設定とテストを自動検証します。 |
 | `Repository Operations` (`operations.yml`) | 定期メンテナンス、または選択した保守作業を実行します。 |
 
-全アプリをビルドするときは `Build All Apps` を実行してください。保守作業の選択メニューには統合していません。なお、`main` へのコミットのメッセージにキーワード `BuildAllApps` が含まれている場合も、全アプリビルドが自動で起動します。メッセージに `[skip ci]` が含まれている場合は、この自動起動は行われません。ビルドWorkflow自身のコミットにはすでに `[skip ci]` が付いているため、全アプリビルドが起動することはありません。
+全アプリをビルドするときは `Build All Apps` を実行してください。保守作業の選択メニューには統合していません。なお、`main` へのコミットのメッセージの件名が独立したマーカー `[BuildAllApps]` で始まる場合に限り、全アプリビルドが自動で起動します。`BuildAllApps` への言及だけでは起動しません。メッセージに `[skip ci]` が含まれている場合は、この自動起動は行われません。ビルドWorkflow自身のコミットにはすでに `[skip ci]` が付いているため、全アプリビルドが起動することはありません。
 
 ### `Build and Release APKs`（`build.yml`）の手動入力
 

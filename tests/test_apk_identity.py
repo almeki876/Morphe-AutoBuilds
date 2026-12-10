@@ -30,22 +30,20 @@ class ApkIdentityTests(unittest.TestCase):
         ),
     )
     @mock.patch("src.apk_identity.read_identity")
-    def test_unverified_japanese_check_fails_closed_when_required(
+    def test_unverified_japanese_recorded_not_gated(
         self, read_identity_mock: mock.Mock, _ja: mock.Mock
     ) -> None:
-        # RC-C C-A6: UNVERIFIED used to continue the build on a warning.
-        # When Japanese support is required (the default) it now raises;
-        # only an explicit require_japanese=False keeps the old tolerance.
+        # 2026-12-10 legislative ruling: the Japanese-resources
+        # requirement is abolished (target apps all carry Japanese).
+        # UNVERIFIED is recorded on the identity and logged as a
+        # warning; it never rejects.
         read_identity_mock.return_value = ApkIdentity(
             "com.example.app", "1.2.3", "123"
         )
-        with self.assertRaisesRegex(ApkIdentityError, "could not be verified"):
-            validate_identity(Path("app.apk"), "com.example.app")
         with self.assertLogs(level="WARNING") as logs:
-            result = validate_identity(
-                Path("app.apk"), "com.example.app", require_japanese=False
-            )
+            result = validate_identity(Path("app.apk"), "com.example.app")
         self.assertEqual(result.version_name, "1.2.3")
+        self.assertEqual(result.japanese_resources, "unverified")
         self.assertIn("Japanese resources: unverified", "\n".join(logs.output))
 
     def test_parse_badging(self) -> None:
@@ -160,14 +158,18 @@ class ApkIdentityTests(unittest.TestCase):
             Path("app.apk"),
             "com.example.app",
             VersionCandidate(name="1.2.3", code="123"),
-            require_japanese=False,
         )
         self.assertEqual(result.version_name, "1.2.3")
         self.assertEqual(result.japanese_resources, "absent")
 
 
 class JapaneseAbsentPolicyTests(unittest.TestCase):
-    """AO-X-05: the ABSENT branch of validate_identity, all paths."""
+    """The ABSENT branch of validate_identity, all paths.
+
+    Since the 2026-12-10 legislative ruling abolished the
+    Japanese-resources requirement, ABSENT is recorded on the
+    identity and never rejects, for plain APKs and containers alike.
+    """
 
     def _validate(self, path: Path, **kwargs):
         with mock.patch(
@@ -182,16 +184,19 @@ class JapaneseAbsentPolicyTests(unittest.TestCase):
             )
             return validate_identity(path, "com.example.app", **kwargs)
 
-    def test_absent_japanese_rejected_by_default_for_plain_apk(self) -> None:
-        with self.assertRaisesRegex(ApkIdentityError, "no Japanese resources"):
-            self._validate(Path("app.apk"))
+    def test_absent_japanese_recorded_not_rejected_for_plain_apk(self) -> None:
+        result = self._validate(Path("app.apk"))
+        self.assertEqual(result.version_name, "1.2.3")
+        self.assertEqual(result.japanese_resources, "absent")
 
-    def test_absent_japanese_rejected_for_split_container(self) -> None:
-        # RC-C C-A7: the blanket split-container exemption is removed —
-        # the container inspection examines every nested module, so ABSENT
-        # means no module carries Japanese resources.
-        with self.assertRaisesRegex(ApkIdentityError, "no Japanese resources"):
-            self._validate(Path("bundle.apks"))
+    def test_absent_japanese_recorded_not_rejected_for_split_container(
+        self,
+    ) -> None:
+        # The container inspection examines every nested module; ABSENT
+        # is recorded on the identity just like for a plain APK.
+        result = self._validate(Path("bundle.apks"))
+        self.assertEqual(result.version_name, "1.2.3")
+        self.assertEqual(result.japanese_resources, "absent")
 
     def test_present_japanese_accepted_by_default(self) -> None:
         with mock.patch(

@@ -326,7 +326,19 @@ class CleanRebuildTests(unittest.TestCase):
             json.dumps({"results": [], "failures": []}), encoding="utf-8"
         )
         (root / "my-patch-config.json").write_text(
-            json.dumps({"patch_list": []}), encoding="utf-8"
+            json.dumps(
+                {
+                    "patch_list": [
+                        {"app_name": "gboard", "source": "adobo", "force_enable": []},
+                        {
+                            "app_name": "gboard",
+                            "source": "morning-entree",
+                            "force_enable": [],
+                        },
+                    ]
+                }
+            ),
+            encoding="utf-8",
         )
         (root / "last-tags.json").write_text("{}", encoding="utf-8")
         return argparse.Namespace(

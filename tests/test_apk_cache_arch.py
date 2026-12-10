@@ -69,7 +69,7 @@ class UsableCandidateArchTests(unittest.TestCase):
         )
         self.assertTrue(
             apk_cache._usable_candidate(
-                path, require_japanese=False, arch="arm64-v8a"
+                path, arch="arm64-v8a"
             )
         )
 
@@ -81,7 +81,7 @@ class UsableCandidateArchTests(unittest.TestCase):
         )
         self.assertFalse(
             apk_cache._usable_candidate(
-                path, require_japanese=False, arch="armeabi-v7a"
+                path, arch="armeabi-v7a"
             )
         )
 
@@ -99,11 +99,11 @@ class UsableCandidateArchTests(unittest.TestCase):
         )
         self.assertFalse(
             apk_cache._usable_candidate(
-                path, require_japanese=False, arch="armeabi-v7a"
+                path, arch="armeabi-v7a"
             )
         )
         self.assertTrue(
-            apk_cache._usable_candidate(path, require_japanese=False)
+            apk_cache._usable_candidate(path)
         )
 
     def test_legacy_asset_without_arch_is_not_usable_for_specific_target(self) -> None:
@@ -118,11 +118,11 @@ class UsableCandidateArchTests(unittest.TestCase):
         )
         self.assertFalse(
             apk_cache._usable_candidate(
-                path, require_japanese=False, arch="armeabi-v7a"
+                path, arch="armeabi-v7a"
             )
         )
         self.assertTrue(
-            apk_cache._usable_candidate(path, require_japanese=False, arch=None)
+            apk_cache._usable_candidate(path, arch=None)
         )
 
     def test_universal_request_accepts_specific_arch_asset(self) -> None:
@@ -133,7 +133,7 @@ class UsableCandidateArchTests(unittest.TestCase):
         )
         self.assertTrue(
             apk_cache._usable_candidate(
-                path, require_japanese=False, arch="universal"
+                path, arch="universal"
             )
         )
 
@@ -160,10 +160,10 @@ class PayloadAbiTests(unittest.TestCase):
                 "lib/arm64-v8a/libother.so",
             ),
         )
-        self.assertTrue(apk_cache.validate_asset(path, require_japanese=False))
+        self.assertTrue(apk_cache.validate_asset(path))
         self.assertTrue(
             apk_cache._usable_candidate(
-                path, require_japanese=False, arch="arm64-v8a"
+                path, arch="arm64-v8a"
             )
         )
 
@@ -184,7 +184,7 @@ class PayloadAbiTests(unittest.TestCase):
         )
         self.assertFalse(
             apk_cache._usable_candidate(
-                path, require_japanese=False, arch="arm64-v8a"
+                path, arch="arm64-v8a"
             )
         )
 

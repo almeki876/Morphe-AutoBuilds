@@ -894,6 +894,14 @@ class WorkflowDelegationTests(unittest.TestCase):
             if job == "build-apps":
                 self.assertIn("actions/upload-artifact", section, job)
                 self.assertNotIn("actions/download-artifact", section, job)
+            elif job == "tripwire":
+                # HQ-E2 carves out a second narrow exception, and it
+                # is NOT asset transfer: after a trip the monitor's
+                # archived job logs (tripwire-logs/, 14-day retention)
+                # are uploaded so the evidence survives the cancelled
+                # run's teardown (standing rule 2026-12-10 15:28).
+                self.assertIn("actions/upload-artifact", section, job)
+                self.assertNotIn("actions/download-artifact", section, job)
             elif job == "upload-build-outputs":
                 self.assertIn("actions/download-artifact", section, job)
                 self.assertNotIn("actions/upload-artifact", section, job)
@@ -1477,6 +1485,7 @@ class ResumeReportsExclusionsTests(unittest.TestCase):
 
 BUILD_JOB_ORDER = [
     "download-tools",
+    "tripwire",
     "prepare-matrix",
     "prepare-release-tag",
     "ensure-draft-release",
@@ -1486,6 +1495,7 @@ BUILD_JOB_ORDER = [
     "report-build-failures",
     "report-partial-patch-failures",
     "update-base-apk-cache",
+    "check-build-viability",
     "scan-final-apks",
     "create-release",
     "persist-successful-state",
@@ -1774,15 +1784,15 @@ class WorkflowHardeningTests(unittest.TestCase):
     # --- build-all-apps.yml ---
 
     def test_build_all_trigger_matches_documented_contains(self) -> None:
-        # AO-WF-04: SETUP.md / SETUP.ja.md document that a commit
-        # message *containing* BuildAllApps starts a full build; the
-        # anchored startsWith token broke that contract.
+        # HQ-C-12 (LEG-06 ruling): the trigger is anchored to the
+        # standalone bracketed marker at the subject start; a mere
+        # mention never fires a full build.
         self.assertIn(
-            "contains(github.event.head_commit.message, 'BuildAllApps')",
+            "startsWith(github.event.head_commit.message, '[BuildAllApps]')",
             self.build_all,
         )
         self.assertNotIn(
-            "startsWith(github.event.head_commit.message, '[BuildAllApps]')",
+            "contains(github.event.head_commit.message, 'BuildAllApps')",
             self.build_all,
         )
         permissions = self.build_all.split("permissions:", 1)[1].split("\njobs:", 1)[0]

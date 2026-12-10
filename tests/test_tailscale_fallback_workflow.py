@@ -39,14 +39,14 @@ class TailscaleFallbackWorkflowTests(unittest.TestCase):
 
     def test_tailscale_fallback_is_not_limited_to_named_apps(self) -> None:
         self.assertIn(
-            "if: ${{ steps.download-apk-primary.outcome == 'failure' }}",
+            "if: ${{ steps.download-apk-primary.outcome == 'failure' && steps.download-apk-primary.outputs.deterministic_rejection != 'true' }}",
             self.fallback,
         )
         self.assertNotIn("matrix.app_name", self.fallback)
 
     def test_retry_requires_verified_japanese_egress(self) -> None:
         self.assertIn(
-            "if: ${{ steps.verify-japan-egress.outcome == 'success' }}",
+            "if: ${{ steps.verify-japan-egress.outcome == 'success' && steps.download-apk-primary.outputs.deterministic_rejection != 'true' }}",
             self.retry,
         )
         self.assertIn("continue-on-error: true", self.retry)
@@ -70,7 +70,7 @@ class TailscaleFallbackWorkflowTests(unittest.TestCase):
     def test_select_exit_node_step_is_in_the_text_chain(self) -> None:
         select = _step("select-tailscale-exit-node")
         self.assertIn(
-            "if: ${{ steps.download-apk-primary.outcome == 'failure' && steps.tailscale-fallback.outcome == 'success' }}",
+            "if: ${{ steps.download-apk-primary.outcome == 'failure' && steps.download-apk-primary.outputs.deterministic_rejection != 'true' && steps.tailscale-fallback.outcome == 'success' }}",
             select,
         )
         self.assertIn("continue-on-error: true", select)
@@ -142,7 +142,7 @@ class TailscaleFallbackParsedChainTests(unittest.TestCase):
         select = self.by_id["select-tailscale-exit-node"]
         self.assertEqual(
             select["if"],
-            "${{ steps.download-apk-primary.outcome == 'failure' && steps.tailscale-fallback.outcome == 'success' }}",
+            "${{ steps.download-apk-primary.outcome == 'failure' && steps.download-apk-primary.outputs.deterministic_rejection != 'true' && steps.tailscale-fallback.outcome == 'success' }}",
         )
         self.assertEqual(select["continue-on-error"], True)
         self.assertEqual(
@@ -162,7 +162,7 @@ class TailscaleFallbackParsedChainTests(unittest.TestCase):
         japan = self.by_id["download-apk-japan"]
         self.assertEqual(
             japan["if"],
-            "${{ steps.verify-japan-egress.outcome == 'success' }}",
+            "${{ steps.verify-japan-egress.outcome == 'success' && steps.download-apk-primary.outputs.deterministic_rejection != 'true' }}",
         )
 
     def test_provider_rescue_gating(self) -> None:

@@ -379,6 +379,10 @@ def run_process(
 ) -> Optional[str]:
     if timeout is None:
         timeout = _default_process_timeout()
+    # HQ-C-11: cap every build subprocess at the remaining build
+    # budget; raises BuildBudgetExhausted when it is spent.
+    from src import run_budget as _run_budget
+    timeout = _run_budget.cap_build_timeout(timeout)
     if not shell:
         # Single seam for every CLI launch: bundles that embed slf4j classes
         # missing from the CLI need a supplemental class-path entry (cli_launch).

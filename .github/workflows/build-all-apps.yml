@@ -21,15 +21,16 @@ jobs:
     concurrency:
       group: build-all-apps
       cancel-in-progress: false
-    # Manual runs always dispatch a full build. A push dispatches one
-    # when the head commit message CONTAINS "BuildAllApps" — the
-    # behavior documented in SETUP.md and SETUP.ja.md (restored per
-    # AO-WF-04; the anchored "[BuildAllApps]" experiment in dca03e6
-    # silently broke that documented contract). Note that "[skip ci]"
-    # in a push message vetoes this workflow entirely. Pushes made by
-    # the build workflow itself with GITHUB_TOKEN never start a full
-    # build.
-    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'BuildAllApps') }}
+    # Manual runs always dispatch a full build. A push dispatches
+    # one only when the head commit message subject STARTS with the
+    # standalone bracketed marker "[BuildAllApps]" (HQ-C-12,
+    # LEG-06 delegated ruling: anchor + confirmation) -- a mere
+    # mention of BuildAllApps in a message, body, revert or merge
+    # title never fires a full build. The dispatch passes
+    # confirm_full_build=true explicitly, as build.yml requires for
+    # full mode. Note that "[skip ci]" in a push message vetoes
+    # this workflow entirely.
+    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[BuildAllApps]') }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -62,7 +63,8 @@ jobs:
           gh workflow run build.yml \
             --repo "$REPOSITORY" \
             --ref main \
-            -f build_all_sources=true
+            -f build_all_sources=true \
+            -f confirm_full_build=true
           echo "dispatched=true" >> "$GITHUB_OUTPUT"
 
       - name: Summarize Skipped Dispatch

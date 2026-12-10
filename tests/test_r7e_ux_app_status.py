@@ -211,7 +211,7 @@ class StatusColumnTests(unittest.TestCase):
             "最終成功リリース | 状態 |",
             japanese,
         )
-        self.assertIn("| YouTube | Morphe | — | — | 失敗中 |", japanese)
+        self.assertIn("| YouTube | Morphe | — | — | 失敗中 — Issue参照 |", japanese)
         self.assertIn("| Discord | venus | — | — | キャンセル |", japanese)
         self.assertIn("| TikTok | rushiranpise | — | — | OK |", japanese)
         self.assertIn("| Never Built | Morphe | — | — | 未ビルド |", japanese)

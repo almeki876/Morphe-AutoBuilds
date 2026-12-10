@@ -658,6 +658,7 @@ class DownloadTagTruthTests(unittest.TestCase):
                     {
                         "name": "cli.jar",
                         "browser_download_url": "https://example.com/cli.jar",
+                        "digest": "sha256:" + hashlib.sha256(b"cli-bytes").hexdigest(),
                     }
                 ],
             }
@@ -675,7 +676,9 @@ class DownloadTagTruthTests(unittest.TestCase):
             mock.patch.object(download_all_tools, "SOURCES_DIR", sources_dir),
             mock.patch.object(download_all_tools, "TOOLS_DIR", root / "tools"),
             mock.patch.object(
-                download_all_tools, "download_asset", mock.Mock(return_value=True)
+                download_all_tools,
+                "download_asset",
+                mock.Mock(side_effect=lambda url, dest, **kw: (Path(dest).write_bytes(b"cli-bytes"), True)[1]),
             ),
             mock.patch("pathlib.Path.cwd", return_value=root),
         ):

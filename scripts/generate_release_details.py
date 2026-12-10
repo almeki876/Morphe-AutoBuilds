@@ -34,6 +34,24 @@ from scripts.release_notes import (
     _source_url,
     _vt_verdict_lines,
 )
+def _load_redact_secrets():
+    """Load src/redaction.py by path (HQ-C-07).
+
+    Importing the ``src`` package would pull curl_cffi/PyGithub at
+    import time and break the stdlib-only (no-deps) import contract
+    for this script; the by-path pattern matches
+    scripts/report_build_failure.py.
+    """
+    import importlib.util
+
+    path = Path(__file__).resolve().parent.parent / "src" / "redaction.py"
+    spec = importlib.util.spec_from_file_location("_morphe_redaction", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)  # type: ignore[union-attr]
+    return module.redact_secrets
+
+
+redact_secrets = _load_redact_secrets()
 from scripts.virustotal_report import (
     TOLERATED_VERDICT,
     is_passing_verdict,
@@ -68,6 +86,8 @@ def _args() -> argparse.Namespace:
     parser.add_argument("--virustotal-exclusions", type=Path, default=virustotal_gate.DEFAULT_EXCLUSIONS_PATH)
     parser.add_argument("--output-root", type=Path, default=Path("release-details"))
     parser.add_argument("--release-notes", type=Path, default=Path("release-notes-details.md"))
+    parser.add_argument("--release-assets", type=Path, default=Path("release-apks"))
+    parser.add_argument("--sha256sums", type=Path, default=Path("SHA256SUMS.txt"))
     return parser.parse_args()
 
 
@@ -102,16 +122,36 @@ def _repo_url(repository: str, path: str) -> str:
 
 
 def _load_reports(root: Path) -> list[dict]:
+    """Load build reports deterministically; corrupt reports surface.
+
+    HQ-M-45: a report file that cannot be parsed (or lacks the
+    identity fields) must fail generation loudly instead of being
+    silently dropped, which would quietly shrink the "included" set.
+    HQ-L-31: paths are visited in sorted order and the final sort
+    carries the path as an explicit tie-breaker.
+    """
     reports: list[dict] = []
-    for path in root.rglob("*.json") if root.exists() else ():
-        payload = _read_json(path)
-        if isinstance(payload, dict) and payload.get("app_name") and payload.get("source"):
-            item = dict(payload)
-            item["_path"] = str(path)
-            reports.append(item)
+    for path in sorted(root.rglob("*.json")) if root.exists() else ():
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ValueError(f"corrupt build report {path}: {exc}") from exc
+        if not (
+            isinstance(payload, dict) and payload.get("app_name") and payload.get("source")
+        ):
+            raise ValueError(
+                f"corrupt build report {path}: not an object with app_name/source"
+            )
+        item = dict(payload)
+        item["_path"] = str(path)
+        reports.append(item)
     return sorted(
         reports,
-        key=lambda item: (str(item.get("app_name")), str(item.get("source"))),
+        key=lambda item: (
+            str(item.get("app_name")),
+            str(item.get("source")),
+            str(item.get("_path")),
+        ),
     )
 
 
@@ -119,15 +159,17 @@ def _load_origins(root: Path) -> list[dict]:
     origins: list[dict] = []
     if not root.exists():
         return origins
-    for path in root.rglob("origin.json"):
+    for path in sorted(root.rglob("origin.json")):
         payload = _read_json(path)
         if isinstance(payload, dict) and payload.get("app_name"):
-            origins.append(dict(payload))
-    for path in root.rglob("apk-sources.json"):
+            item = dict(payload)
+            item["_path"] = str(path)
+            origins.append(item)
+    for path in sorted(root.rglob("apk-sources.json")):
         payload = _read_json(path)
         if isinstance(payload, list):
             origins.extend(
-                item
+                {**item, "_path": str(path)}
                 for item in payload
                 if isinstance(item, dict) and item.get("app_name")
             )
@@ -138,8 +180,19 @@ def _load_origins(root: Path) -> list[dict]:
             str(item.get("patch_source") or ""),
             str(item.get("architecture") or ""),
         )
-        unique[key] = item
-    return list(unique.values())
+        # Deterministic: origins arrive in sorted-path order, so the
+        # first record for a key wins and later duplicates never
+        # depend on filesystem iteration order (HQ-L-31).
+        unique.setdefault(key, item)
+    return sorted(
+        unique.values(),
+        key=lambda item: (
+            str(item.get("app_name") or ""),
+            str(item.get("patch_source") or ""),
+            str(item.get("architecture") or ""),
+            str(item.get("_path") or ""),
+        ),
+    )
 
 
 def _load_vt(path: Path) -> dict:
@@ -221,16 +274,38 @@ def _patch_source_for(
     return "jason"
 
 
+def _origin_sort_key(item: dict) -> tuple[str, str, str, str]:
+    return (
+        str(item.get("patch_source") or ""),
+        str(item.get("architecture") or ""),
+        str(item.get("version") or ""),
+        str(item.get("_path") or ""),
+    )
+
+
 def _find_origin(origins: list[dict], app: str, source: str) -> dict | None:
-    exact = [
-        item
-        for item in origins
-        if item.get("app_name") == app and item.get("patch_source") == source
-    ]
+    """Explicit, deterministic provenance attribution (HQ-L-31).
+
+    Exact (app, patch_source) matches win; among several, the first
+    in the sorted order (patch_source, architecture, version, path)
+    is chosen -- never an arbitrary filesystem-order hit.  The
+    any-source fallback for the same app follows the same order.
+    """
+    exact = sorted(
+        (
+            item
+            for item in origins
+            if item.get("app_name") == app and item.get("patch_source") == source
+        ),
+        key=_origin_sort_key,
+    )
     if exact:
-        return exact[-1]
-    any_app = [item for item in origins if item.get("app_name") == app]
-    return any_app[-1] if any_app else None
+        return exact[0]
+    any_app = sorted(
+        (item for item in origins if item.get("app_name") == app),
+        key=_origin_sort_key,
+    )
+    return any_app[0] if any_app else None
 
 
 def _find_vt(vt: dict, app: str, source: str) -> list[dict]:
@@ -246,18 +321,24 @@ def _find_vt(vt: dict, app: str, source: str) -> list[dict]:
 
 
 def _copy_or_text(source: Path | None, target: Path, fallback: str) -> None:
+    """Write a status excerpt, redacted (HQ-C-07 / LEG-01).
+
+    Status files are raw log excerpts; they are never copied
+    byte-for-byte into the public details tree.
+    """
     target.parent.mkdir(parents=True, exist_ok=True)
     if source is not None and source.is_file():
-        shutil.copy2(source, target)
+        text = source.read_text(encoding="utf-8", errors="replace")
+        target.write_text(redact_secrets(text), encoding="utf-8")
     else:
-        target.write_text(fallback, encoding="utf-8")
+        target.write_text(redact_secrets(fallback), encoding="utf-8")
 
 
 def _matching_status_file(
     root: Path, app: str, source: str, suffix: str
 ) -> Path | None:
     candidates = (
-        list(root.rglob(f"{app}-{source}-{suffix}.txt")) if root.exists() else []
+        sorted(root.rglob(f"{app}-{source}-{suffix}.txt")) if root.exists() else []
     )
     return candidates[0] if candidates else None
 
@@ -607,6 +688,7 @@ def _write_variant(
     build_results: Path,
     download_results: Path,
     run_url: str,
+    preserved_origin_page: str | None = None,
 ) -> None:
     source = str(report.get("source") or "")
     origin = _find_origin(origins, app, source)
@@ -621,9 +703,16 @@ def _write_variant(
     (variant_dir / "patches.md").write_text(
         _render_patch_page(app, report, config), encoding="utf-8"
     )
-    (variant_dir / "apk-source.md").write_text(
-        _render_origin_page(app, origin), encoding="utf-8"
-    )
+    if origin is None and preserved_origin_page is not None:
+        # HQ-L-32: never erase correct archived provenance with an
+        # "unavailable" overwrite on rebuild.
+        (variant_dir / "apk-source.md").write_text(
+            redact_secrets(preserved_origin_page), encoding="utf-8"
+        )
+    else:
+        (variant_dir / "apk-source.md").write_text(
+            _render_origin_page(app, origin), encoding="utf-8"
+        )
     (variant_dir / "virustotal.md").write_text(
         _render_vt_page(app, vt_results), encoding="utf-8"
     )
@@ -641,11 +730,13 @@ def _write_variant(
     )
     clean_report = {key: value for key, value in report.items() if key != "_path"}
     (dev_dir / "build-report.json").write_text(
-        json.dumps(clean_report, ensure_ascii=False, indent=2) + "\n",
+        redact_secrets(json.dumps(clean_report, ensure_ascii=False, indent=2) + "\n"),
         encoding="utf-8",
     )
     (dev_dir / "virustotal.json").write_text(
-        json.dumps({"results": vt_results}, ensure_ascii=False, indent=2) + "\n",
+        redact_secrets(
+            json.dumps({"results": vt_results}, ensure_ascii=False, indent=2) + "\n"
+        ),
         encoding="utf-8",
     )
     _copy_or_text(
@@ -816,6 +907,85 @@ def _version_transition(
     return ", ".join(dict.fromkeys(parts))
 
 
+def _reconcile_included_with_assets(
+    reports: list[dict], args: argparse.Namespace
+) -> None:
+    """Reconcile the "included" set with actual release assets (HQ-M-45).
+
+    When the shipped-asset directory and/or SHA256SUMS.txt are
+    present (the primary publish path), they must agree with each
+    other and with the ``output_apks`` recorded by the included
+    reports.  Any disagreement fails generation instead of letting
+    the details claim a set that was not actually shipped.  When
+    neither is present (e.g. the archive rebuild path, which has no
+    local assets), there is nothing to reconcile against.
+    """
+    assets_dir = getattr(args, "release_assets", Path("release-apks"))
+    sums_path = getattr(args, "sha256sums", Path("SHA256SUMS.txt"))
+    asset_names: set[str] | None = None
+    if assets_dir is not None and Path(assets_dir).is_dir():
+        asset_names = {
+            path.name for path in Path(assets_dir).rglob("*.apk")
+        }
+    sums_names: set[str] | None = None
+    if sums_path is not None and Path(sums_path).is_file():
+        sums_names = set()
+        for line in Path(sums_path).read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            parts = line.split()
+            if len(parts) != 2:
+                raise ValueError(f"malformed SHA256SUMS line: {line!r}")
+            sums_names.add(Path(parts[1]).name)
+    if asset_names is None and sums_names is None:
+        return
+    if asset_names is not None and sums_names is not None and asset_names != sums_names:
+        raise ValueError(
+            "release assets and SHA256SUMS disagree: "
+            f"assets-only={sorted(asset_names - sums_names)}, "
+            f"sums-only={sorted(sums_names - asset_names)}"
+        )
+    actual = asset_names if asset_names is not None else sums_names
+    recorded: set[str] = set()
+    attributable = 0
+    for report in reports:
+        outputs = report.get("output_apks") or []
+        if outputs:
+            attributable += 1
+            recorded.update(Path(str(name)).name for name in outputs)
+    if attributable and recorded != actual:
+        raise ValueError(
+            "included reports do not reconcile with actual release assets: "
+            f"recorded-only={sorted(recorded - (actual or set()))}, "
+            f"assets-only={sorted((actual or set()) - recorded)}"
+        )
+
+
+def _preserved_provenance(release_dir: Path) -> dict[tuple[str, str], str]:
+    """Snapshot existing apk-source pages before a rebuild (HQ-L-32).
+
+    A rebuild restores build reports from the committed archive but
+    may have no origin records; without this snapshot the regenerated
+    page would overwrite correct provenance with the "unavailable"
+    text.  Pages that already say unavailable are not preserved.
+    """
+    preserved: dict[tuple[str, str], str] = {}
+    apps_dir = release_dir / "apps"
+    if not apps_dir.is_dir():
+        return preserved
+    for page in sorted(apps_dir.glob("*/variants/*/apk-source.md")):
+        try:
+            text = page.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if "取得できませんでした" in text:
+            continue
+        app = page.parent.parent.parent.name
+        source = page.parent.name
+        preserved[(app, source)] = text
+    return preserved
+
+
 def generate(args: argparse.Namespace) -> tuple[Path, Path]:
     if not args.tag:
         raise ValueError("release tag is required")
@@ -841,6 +1011,18 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
         )
         not in excluded_keys
     ]
+    # HQ-M-46: run the same release-details validation in the
+    # primary generation path that the manual rebuild path runs --
+    # a supplemental Gboard patch must not silently disappear while
+    # the pages still claim the three-source integration.
+    from scripts import validate_release_details as _validator
+
+    _validator.BUILD_ROOT = args.build_results
+    _validator.PATCH_CONFIG = Path("my-patch-config.json")
+    _validator.validate()
+
+    _reconcile_included_with_assets(reports, args)
+
     origins = _load_origins(args.base_inputs)
     vt = _load_vt(args.virustotal)
     final_coverage = _final_scan_coverage(
@@ -863,6 +1045,7 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
     # clean directory so a rebuild can never leave stale variant pages
     # (or a stale exclusions file) behind for variants that are no
     # longer part of the release.
+    preserved_provenance = _preserved_provenance(release_dir)
     shutil.rmtree(release_dir, ignore_errors=True)
     release_dir.mkdir(parents=True, exist_ok=True)
 
@@ -886,6 +1069,7 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
                 args.build_results,
                 args.download_results,
                 args.run_url,
+                preserved_provenance.get((app, str(report.get("source") or ""))),
             )
             variant_count += 1
 

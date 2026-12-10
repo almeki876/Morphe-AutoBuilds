@@ -38,6 +38,7 @@ from scripts.generate_direct_download_md import (
 )
 
 STATE_FILE = Path("last-tags.json")
+EXCLUSIONS_FILE = Path("virustotal_exclusions.json")
 DETAILS_ROOT = Path("release-details")
 HISTORY_FILE = Path("run-outcomes-history.jsonl")
 EN_FILE = Path("Morphe-AutoBuilds-App-Status.md")
@@ -138,6 +139,79 @@ def load_outcomes(path: Path = HISTORY_FILE) -> dict[tuple[str, str], str]:
     return outcomes
 
 
+def load_exclusions(path: Path = EXCLUSIONS_FILE) -> set[tuple[str, str]]:
+    """(app, source) pairs withheld by the VirusTotal gate (HQ-C-08).
+
+    Uses the gate's own lenient loader; a missing file means the gate
+    recorded no exclusions.  Withheld pairs must never render "OK".
+    """
+    try:
+        from scripts import virustotal_gate
+
+        return {
+            (str(item.get("app_name") or ""), str(item.get("source") or ""))
+            for item in virustotal_gate.load_exclusions(path)
+        }
+    except Exception:
+        return set()
+
+
+def load_outcome_details(
+    path: Path = HISTORY_FILE,
+) -> dict[tuple[str, str], dict]:
+    """Per-pair detail from the latest deciding leg (HQ-H-40/M-61/M-63).
+
+    Returns ``{(app, source): {"status", "version", "run_url",
+    "issue_url", "category"}}`` using the same Build-over-Download
+    precedence as :func:`load_outcomes`.  ``version`` is the leg's own
+    version, so the page can show per-source versions instead of one
+    app-level value collapsed across sources (HQ-M-61).
+    """
+    build: dict[tuple[str, str], dict] = {}
+    download: dict[tuple[str, str], dict] = {}
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return {}
+    for line in lines:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(record, dict):
+            continue
+        run_url = str(record.get("run_url") or "")
+        legs = record.get("legs")
+        if not isinstance(legs, list):
+            continue
+        for leg in legs:
+            if not isinstance(leg, dict):
+                continue
+            app = str(leg.get("app") or "")
+            source = str(leg.get("source") or "")
+            status = str(leg.get("status") or "")
+            phase = str(leg.get("phase") or "")
+            if not app or not source or not status:
+                continue
+            detail = {
+                "status": status,
+                "version": str(leg.get("version") or ""),
+                "run_url": str(leg.get("run_url") or run_url),
+                "issue_url": str(leg.get("issue_url") or ""),
+                "category": str(leg.get("category") or ""),
+            }
+            if phase == "Build":
+                build[(app, source)] = detail
+            elif phase == "Download":
+                download[(app, source)] = detail
+    details = dict(download)
+    details.update(build)
+    return details
+
+
 def _format_tag(tag: str) -> str:
     match = _TAG_RE.match(tag)
     if not match:
@@ -167,8 +241,15 @@ _TEXT = {
             "success": "OK",
             "failure": "Failing — see issue",
             "cancelled": "Cancelled",
+            "unrecorded": "Not yet built",
+            "unknown": "Status unknown",
+            "skipped": "Skipped",
+            "withheld": "Withheld (VirusTotal)",
         },
         "not_built": "Not yet built",
+        "generated": "Generated",
+        "stale": "Stale — no build activity for over 7 days; treat as out of date.",
+        "withheld_note": "Withheld by the VirusTotal gate; not distributed.",
     },
     "ja": {
         "title": "# アプリの状態",
@@ -181,26 +262,48 @@ _TEXT = {
         "header": "| アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |",
         "status": {
             "success": "OK",
-            "failure": "失敗中",
+            "failure": "失敗中 — Issue参照",
             "cancelled": "キャンセル",
+            "unrecorded": "未ビルド",
+            "unknown": "状態不明",
+            "skipped": "スキップ",
+            "withheld": "差し止め中（VirusTotal）",
         },
         "not_built": "未ビルド",
+        "generated": "生成日時",
+        "stale": "古い情報です — 7日以上ビルドの記録がありません。",
+        "withheld_note": "VirusTotalゲートで差し止め中のため配布していません。",
     },
 }
 
 
 def _status_cell(
-    status: str | None, language: str = "en"
+    status: str | None,
+    language: str = "en",
+    detail: dict | None = None,
 ) -> str:
     """Display text for one pair's latest outcome (E7-U8).
 
-    ``None`` (no history record) is "Not yet built"; an unrecognised
-    status string is shown as-is rather than forced into a bucket.
+    ``None`` (no history record) is "Not yet built".  Every internal
+    status string is mapped to a localized label (HQ-L-50): unknown
+    values render the localized "Status unknown" label, never the
+    raw internal string.  Failure rows link their issue when the
+    history carries one, else the workflow run (HQ-H-40/HQ-M-63) —
+    the same wording in both languages.
     """
     text = _TEXT[language]
     if status is None:
         return text["not_built"]
-    return text["status"].get(status, status)
+    label = text["status"].get(status)
+    if label is None:
+        return text["status"]["unknown"]
+    if status == "failure" and detail:
+        link = detail.get("issue_url") or detail.get("run_url")
+        if link:
+            return f"{label}: [{link}]({link})"
+        if detail.get("category"):
+            return f"{label} ({detail['category']})"
+    return label
 
 
 def render(
@@ -209,6 +312,11 @@ def render(
     releases: dict[str, str],
     language: str = "en",
     outcomes: dict[tuple[str, str], str] | None = None,
+    *,
+    exclusions: set[tuple[str, str]] | None = None,
+    details: dict[tuple[str, str], dict] | None = None,
+    generated_at: str = "",
+    stale: bool = False,
 ) -> str:
     text = _TEXT[language]
     lines = [
@@ -218,34 +326,107 @@ def render(
         "",
         text["intro"],
         "",
+    ]
+    # HQ-M-60/HQ-M-64: generation timestamp + stale flag, so an old
+    # page is visibly old instead of indistinguishable from current.
+    if generated_at:
+        lines.append(f"- {text['generated']}: {generated_at}")
+        if stale:
+            lines.append(f"- ⚠️ {text['stale']}")
+        lines.append("")
+    lines += [
         text["header"],
         "| --- | --- | --- | --- | --- |",
     ]
+    withheld = exclusions or set()
     for app, source in targets:
-        version = str(state.get(f"apk_{app}") or "").strip()
+        # HQ-M-61: per-source version — prefer an explicit per-source
+        # state key or the deciding leg's own version; only fall back
+        # to the app-level recorded value when neither exists.
+        detail = (details or {}).get((app, source)) or {}
+        version = (
+            str(state.get(f"apk_{app}__{source}") or "").strip()
+            or str(detail.get("version") or "").strip()
+            or str(state.get(f"apk_{app}") or "").strip()
+        )
         version_cell = f"`{version}`" if version else "—"
         tag = releases.get(app)
         release_cell = _format_tag(tag) if tag else "—"
+        if (app, source) in withheld:
+            # HQ-C-08: withheld apps are shown withheld, never "OK".
+            status_cell = text["status"]["withheld"]
+        else:
+            status_cell = _status_cell(
+                (outcomes or {}).get((app, source)), language, detail
+            )
         lines.append(
             f"| {app_label(app)} | {SOURCE_LABELS.get(source, source)} "
-            f"| {version_cell} | {release_cell} | "
-            f"{_status_cell((outcomes or {}).get((app, source)), language)} |"
+            f"| {version_cell} | {release_cell} | {status_cell} |"
         )
     return "\n".join(lines) + "\n"
+
+
+def _now_jst() -> str:
+    from datetime import datetime, timedelta, timezone
+
+    jst = timezone(timedelta(hours=9), name="JST")
+    return datetime.now(jst).strftime("%Y-%m-%d %H:%M JST")
+
+
+def _is_stale(history_path: Path, *, days: int = 7) -> bool:
+    """Stale when the newest history record is older than ``days`` (HQ-M-64)."""
+    from datetime import datetime, timedelta, timezone
+
+    latest = None
+    try:
+        lines = history_path.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return False
+    for line in lines:
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        raw = str(record.get("created_at") or "") if isinstance(record, dict) else ""
+        if not raw:
+            continue
+        try:
+            parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        latest = parsed if latest is None or parsed > latest else latest
+    if latest is None:
+        return False
+    return datetime.now(timezone.utc) - latest > timedelta(days=days)
 
 
 def render_files(
     state_path: Path = STATE_FILE,
     details_root: Path = DETAILS_ROOT,
     history_path: Path = HISTORY_FILE,
+    exclusions_path: Path = EXCLUSIONS_FILE,
 ) -> dict[str, str]:
     state = load_state(state_path)
     targets = configured_target_order()
     releases = last_successful_releases(details_root)
     outcomes = load_outcomes(history_path)
+    details = load_outcome_details(history_path)
+    exclusions = load_exclusions(exclusions_path)
+    generated_at = _now_jst()
+    stale = _is_stale(history_path)
     return {
-        EN_FILE.name: render(state, targets, releases, "en", outcomes),
-        JA_FILE.name: render(state, targets, releases, "ja", outcomes),
+        EN_FILE.name: render(
+            state, targets, releases, "en", outcomes,
+            exclusions=exclusions, details=details,
+            generated_at=generated_at, stale=stale,
+        ),
+        JA_FILE.name: render(
+            state, targets, releases, "ja", outcomes,
+            exclusions=exclusions, details=details,
+            generated_at=generated_at, stale=stale,
+        ),
     }
 
 
@@ -254,18 +435,13 @@ def main() -> int:
     parser.add_argument("--state", type=Path, default=STATE_FILE)
     parser.add_argument("--details-root", type=Path, default=DETAILS_ROOT)
     parser.add_argument("--history", type=Path, default=HISTORY_FILE)
+    parser.add_argument("--exclusions", type=Path, default=EXCLUSIONS_FILE)
     parser.add_argument("--output-dir", type=Path, default=Path("."))
     args = parser.parse_args()
-    state = load_state(args.state)
-    targets = configured_target_order()
-    releases = last_successful_releases(args.details_root)
-    outcomes = load_outcomes(args.history)
-    for name, language in ((EN_FILE.name, "en"), (JA_FILE.name, "ja")):
+    files = render_files(args.state, args.details_root, args.history, args.exclusions)
+    for name in (EN_FILE.name, JA_FILE.name):
         destination = args.output_dir / name
-        destination.write_text(
-            render(state, targets, releases, language, outcomes),
-            encoding="utf-8",
-        )
+        destination.write_text(files[name], encoding="utf-8")
         print(f"App status page generated: {destination}")
     return 0
 

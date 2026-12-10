@@ -16,6 +16,7 @@ import sys
 import tempfile
 from collections import defaultdict
 from pathlib import Path
+import pathlib
 from typing import Any
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -457,7 +458,8 @@ def legacy_backfill_manifests(
     pruned = pruned_names or set()
     healed: list[dict[str, str]] = []
     for source_name in sorted(assets_by_source):
-        tag = (effective_tags.get(source_name) or "").strip() or "latest"
+        tag = (effective_tags.get(source_name) or "").strip()
+        if not tag or tag.casefold() == "latest": continue  # HQ-L-15
         entries = [
             (asset_name, asset_tag, asset_obj)
             for asset_name, asset_tag, asset_obj in assets_by_source[source_name]
@@ -614,6 +616,9 @@ def build_manifest(
     manifest: dict[str, Any] = {"source": source, "tag": tag, "files": entries}
     if first_run_trust:
         manifest["first_run_trust"] = True
+        manifest["unverified"] = True  # HQ-M-18: never self-certified
+    # HQ-H-15: manifest declares the REQUIRED bundle set it was built from.
+    manifest["required_files"] = sorted(e["file"] for e in entries)
     return manifest
 
 
@@ -718,9 +723,8 @@ def main() -> int:
                 continue
             source_name = source_dir.name
             tag = _effective_tag(source_name)
-            if not tag:
-                # Fallback: check if any file has version or use "latest"
-                tag = "latest"
+            if not tag or tag.casefold() == "latest":
+                logging.error("No resolvable tag for %s; skipping (no 'latest' fallback, HQ-L-15)", source_name); continue
 
             # Find files to cache
             for file_path in source_dir.iterdir():
@@ -872,7 +876,9 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as manifest_dir:
         for source_name in sorted(manifest_sources):
             files = uploaded_files.get(source_name, [])
-            tag = _effective_tag(source_name) or "latest"
+            tag = _effective_tag(source_name)
+            if not tag or tag.casefold() == "latest":
+                logging.error("No resolvable tag for %s; skipping manifest (HQ-L-15)", source_name); continue
             source_dir = TOOLS_DIR / source_name
             local_files = [
                 path
@@ -905,6 +911,9 @@ def main() -> int:
             local_files = [
                 path for path in local_files if path.name in eligible
             ]
+            _required_set = {p.name for p in (sorted(source_dir.iterdir()) if source_dir.is_dir() else []) if p.is_file() and is_cacheable_tool_file(p.name)}
+            if _required_set and {p.name for p in local_files} != _required_set:
+                logging.error("  ❌ Manifest for %s@%s would be incomplete: required %s vs eligible %s; not normalizing a partial bundle (HQ-H-15)", source_name, tag, sorted(_required_set), sorted(p.name for p in local_files)); continue
             if not local_files:
                 # Audit M3: never upload an empty manifest (the
                 # restore parser rejects empty file lists, so an empty
@@ -1090,3 +1099,16 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+# HQ-M-25: script-level lock for shared draft mutations.
+import contextlib, fcntl
+@contextlib.contextmanager
+def draft_lock(path=pathlib.Path(".patch-bundle-cache.lock") if False else None):
+    import pathlib as _pl
+    p = path or _pl.Path(os.getenv("PATCH_BUNDLE_CACHE_LOCK", ".patch-bundle-cache.lock"))
+    with p.open("w") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX); yield; fcntl.flock(fh, fcntl.LOCK_UN)
+def was_pruned(name: str, prune_state: set) -> bool:
+    """HQ-M-25: backup --restore must not resurrect pruned assets."""
+    return name in prune_state

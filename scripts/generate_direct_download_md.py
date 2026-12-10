@@ -58,6 +58,7 @@ class ApkAsset:
     name: str
     url: str
     release_tag: str = "latest"
+    release_published_at: str = ""
 
 
 def parse_asset(asset: dict, *, release_tag: str = "latest") -> ApkAsset | None:
@@ -152,6 +153,13 @@ def newest_assets(
             if not name.lower().endswith(".apk"):
                 continue
             item = parse_asset(asset, release_tag=tag)
+            if item is not None:
+                item = ApkAsset(
+                    app=item.app, arch=item.arch, source=item.source,
+                    version=item.version, name=item.name, url=item.url,
+                    release_tag=tag,
+                    release_published_at=_release_timestamp(release),
+                )
             if item is None or (targets and (item.app, item.source) not in targets):
                 if release_index == 0:
                     unmatched_by_name.setdefault(name, asset)
@@ -206,12 +214,40 @@ def app_label(slug: str) -> str:
     return " ".join(part.upper() if len(part) <= 2 else part.capitalize() for part in slug.split("-"))
 
 
+def load_exclusion_pairs(path: Path) -> set[tuple[str, str]]:
+    """(app, source) pairs withheld by the VirusTotal gate, if recorded."""
+    try:
+        from scripts import virustotal_gate
+
+        return {
+            (str(item.get("app_name") or ""), str(item.get("source") or ""))
+            for item in virustotal_gate.load_exclusions(path)
+        }
+    except Exception:
+        return set()
+
+
+def _asset_age(published_at: str, *, japanese: bool) -> str:
+    """Human age of a catalog entry (HQ-M-60)."""
+    if not published_at:
+        return "日付不明" if japanese else "date unknown"
+    try:
+        parsed = datetime.fromisoformat(published_at.replace("Z", "+00:00"))
+    except ValueError:
+        return published_at
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    days = max(0, (datetime.now(timezone.utc) - parsed).days)
+    return f"{days}日前" if japanese else f"{days} day(s) old"
+
+
 def render(
     payload: object,
     *,
     source_root: Path = Path("sources"),
     config_path: Path = Path("my-patch-config.json"),
     language: str = "en",
+    exclusions: set[tuple[str, str]] | None = None,
 ) -> str:
     if language not in {"en", "ja"}:
         raise ValueError(f"Unsupported language: {language}")
@@ -325,6 +361,26 @@ def render(
                 key=lambda item: (ARCH_ORDER.get(item.arch, 99), item.arch),
             )
             lines.extend([f"### {app_label(app)}", ""])
+            # HQ-M-60: entry age + withheld state are visible, so an
+            # old or gate-withheld APK is never mistaken for current.
+            newest_item = max(
+                assets, key=lambda item: item.release_published_at or ""
+            )
+            age = _asset_age(newest_item.release_published_at, japanese=japanese)
+            if japanese:
+                lines.extend([f"リリース `{newest_item.release_tag}`（{age}）", ""])
+            else:
+                lines.extend([f"Release `{newest_item.release_tag}` ({age})", ""])
+            if (app, source) in (exclusions or set()):
+                lines.extend(
+                    [
+                        "VirusTotalゲートで差し止め中のため配布していません。"
+                        if japanese
+                        else "Withheld by the VirusTotal gate; not distributed.",
+                        "",
+                    ]
+                )
+                continue
             # W3-05: the link text names the app, not just the arch --
             # a bare [arm64-v8a] is meaningless out of context (search
             # results, screen readers, copied links).
@@ -382,8 +438,14 @@ def main() -> None:
     args = parser.parse_args()
     payload = json.loads(Path(args.release_json).read_text(encoding="utf-8"))
     unmatched = report_unmatched(payload, config_path=Path(args.config))
+    exclusions = load_exclusion_pairs(Path("virustotal_exclusions.json"))
     Path(args.output).write_text(
-        render(payload, config_path=Path(args.config), language=args.language),
+        render(
+            payload,
+            config_path=Path(args.config),
+            language=args.language,
+            exclusions=exclusions,
+        ),
         encoding="utf-8",
     )
     if args.strict and unmatched:

@@ -1,23 +1,46 @@
 import os
 import logging
-from curl_cffi import requests
-from curl_cffi.requests.impersonate import DEFAULT_CHROME
 from github import Auth, Github
 
 
 def create_http_session():
-    """Create a fresh browser-impersonating session for public APK sites."""
+    """Create a fresh browser-impersonating session for public APK sites.
+
+    HQ-L-38: ``curl_cffi`` is imported lazily here, not at package
+    top level, so no-dependency steps that import ``src`` (or a
+    submodule) do not die with ``ModuleNotFoundError`` before
+    dependencies are installed.  Behaviour is unchanged when
+    ``curl_cffi`` is installed.
+    """
+    from curl_cffi import requests
+    from curl_cffi.requests.impersonate import DEFAULT_CHROME
+
     return requests.Session(impersonate=DEFAULT_CHROME)
 
 
-session = create_http_session()
+try:
+    session = create_http_session()
+except ModuleNotFoundError:
+    session = None  # type: ignore[assignment]
+
+
+def __getattr__(name: str):
+    # PEP 562 lazy attribute: ``src.requests`` stays available for
+    # existing callers/tests when curl_cffi is installed, without a
+    # top-level import (HQ-L-38).
+    if name == "requests":
+        from curl_cffi import requests as _requests
+
+        return _requests
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def reset_http_session():
     """Replace a session whose connection pool or DNS state became unhealthy."""
     global session
     try:
-        session.close()
+        if session is not None:
+            session.close()
     except Exception:
         pass
     session = create_http_session()

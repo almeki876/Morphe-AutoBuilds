@@ -18,7 +18,15 @@ non-zero, with a per-tool ledger explaining each verdict.
 
 Exit codes: 0 = every pin already current, nothing changed;
 3 = at least one pin was bumped and the manifest rewritten;
-1 = verification failed or a route was unreachable, nothing changed.
+1 = verification failed, nothing changed;
+2 = infrastructure error (manifest unreadable/invalid, rewritten
+manifest failed re-validation, or another error outside per-tool
+verification), nothing changed.  HQ-L-39: 1 and 2 must differ so a
+workflow can tell "upstream did not verify" from "our own setup is
+broken".  Required workflow mapping (operations.yml, not edited
+here): 0/3 = success paths as today; 1 = open/update the rejection
+issue as today; 2 = fail the job loudly as an infrastructure error
+(do NOT file it as a verification rejection).
 """
 
 from __future__ import annotations
@@ -43,6 +51,7 @@ from src.tool_manifest import ToolPin
 EXIT_CURRENT = 0
 EXIT_BUMPED = 3
 EXIT_FAILED = 1
+EXIT_INFRASTRUCTURE = 2
 
 FetchJson = Callable[[str], dict]
 Download = Callable[[str], tuple[str, int]]
@@ -211,8 +220,12 @@ def run(
     download: Download = _download,
 ) -> int:
     location = manifest or tool_manifest.manifest_path()
-    pins = tool_manifest.load_manifest(location)
-    raw = json.loads(location.read_text(encoding="utf-8"))
+    try:
+        pins = tool_manifest.load_manifest(location)
+        raw = json.loads(location.read_text(encoding="utf-8"))
+    except Exception as error:  # noqa: BLE001 - infrastructure, not verification
+        print(f"Tool manifest could not be loaded (infrastructure error): {error}")
+        return EXIT_INFRASTRUCTURE
 
     outcomes = [
         evaluate_tool(pin, fetch_json, download) for pin in pins.values()
@@ -238,7 +251,12 @@ def run(
     )
     # The rewritten manifest must pass the same validation as any
     # other before it replaces the pin file.
-    tool_manifest.load_manifest(temporary)
+    try:
+        tool_manifest.load_manifest(temporary)
+    except Exception as error:  # noqa: BLE001 - infrastructure, not verification
+        temporary.unlink(missing_ok=True)
+        print(f"Rewritten manifest failed validation (infrastructure error): {error}")
+        return EXIT_INFRASTRUCTURE
     temporary.replace(location)
     print(
         "Tool manifest updated: "
@@ -250,7 +268,11 @@ def run(
 
 
 def main() -> int:
-    return run()
+    try:
+        return run()
+    except Exception as error:  # noqa: BLE001 - infrastructure, not verification
+        print(f"Tool manifest update failed (infrastructure error): {error}")
+        return EXIT_INFRASTRUCTURE
 
 
 if __name__ == "__main__":

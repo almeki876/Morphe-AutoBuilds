@@ -62,6 +62,9 @@ class PublicReleaseNotesTests(unittest.TestCase):
                 mock.patch.object(
                     release_notes, "_source_url", return_value=source_url
                 ),
+                mock.patch.object(
+                    release_notes, "_exclusion_records", return_value=[]
+                ),
                 mock.patch.dict(
                     os.environ, {"GITHUB_REPOSITORY": "example/Morphe-AutoBuilds"}
                 ),
@@ -71,9 +74,12 @@ class PublicReleaseNotesTests(unittest.TestCase):
                     last_tags=empty / "no-last-tags.json",
                 )
 
-        self.assertIn("| Apps | Patch source |", published)
-        self.assertIn("YouTube, YouTube Music", published)
-        self.assertIn(f"[Anddea]({source_url})", published)
+        # HQ-L-29: one row per pair, with a Version column.
+        self.assertIn("| App | Version | Patch source |", published)
+        self.assertIn(f"| YouTube | Unknown | [Anddea]({source_url}) |", published)
+        self.assertIn(
+            f"| YouTube Music | Unknown | [Anddea]({source_url}) |", published
+        )
         self.assertIn(
             "[Details / 詳細](https://github.com/example/Morphe-AutoBuilds#readme)",
             published,
@@ -90,7 +96,9 @@ class PublicReleaseNotesTests(unittest.TestCase):
         # by the FINAL_VT_SCAN workflow input.
         selected = [{"app_name": "youtube", "source": "revanced-anddea"}]
         cases = (
-            ("true", "were also scanned with VirusTotal"),
+            # HQ-C-17: with no usable final report in the workspace,
+            # "true" must not claim the scan happened.
+            ("true", "could not be downloaded or was not usable"),
             ("false", "were **not** scanned with VirusTotal"),
             (None, "do not record whether the final"),
         )
@@ -111,13 +119,19 @@ class PublicReleaseNotesTests(unittest.TestCase):
                     mock.patch.object(
                         release_notes, "_source_url", return_value=""
                     ),
+                    mock.patch.object(
+                        release_notes, "_exclusion_records", return_value=[]
+                    ),
                     mock.patch.dict(os.environ, env),
                 ):
                     if value is None:
                         os.environ.pop("FINAL_VT_SCAN", None)
                     published = release_notes.render()
                 self.assertIn("## VirusTotal coverage", published)
-                self.assertIn("passed the VirusTotal gate", published)
+                # HQ-C-17: no base report is available here, so the
+                # notes must not claim every app passed the gate.
+                self.assertNotIn("passed the VirusTotal gate on its", published)
+                self.assertIn("No VirusTotal report for the unpatched", published)
                 self.assertIn(expected, published)
 
     def test_public_release_omits_internal_and_clean_scan_reports(self) -> None:
@@ -186,6 +200,9 @@ class VersionTransitionNotesTests(unittest.TestCase):
             ),
             mock.patch.object(release_notes, "_load_event_inputs", return_value={}),
             mock.patch.object(release_notes, "_source_url", return_value=""),
+            mock.patch.object(
+                release_notes, "_exclusion_records", return_value=[]
+            ),
             mock.patch.dict(
                 os.environ, {"GITHUB_REPOSITORY": "example/Morphe-AutoBuilds"}
             ),

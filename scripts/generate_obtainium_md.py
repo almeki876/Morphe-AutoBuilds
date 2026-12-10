@@ -221,7 +221,16 @@ def _semantic_filter(value: str) -> str:
 
 
 def _filter_target(filt: str, targets: list[tuple[str, str]]) -> tuple[str, str] | None:
-    """Identify which configured target an existing filter belongs to."""
+    """Identify which configured target an existing filter belongs to.
+
+    HQ-M-65: attribution must survive non-standard regex shapes, not
+    only ``^<app>-...-<source>-...``.  Three routes are tried, in
+    order: (1) the historical prefix/substring shape, (2) a synthetic
+    asset probe -- the filter is compiled and applied to a canonical
+    asset name per target, the way the client would match it, and
+    (3) a loose token scan with lookaheads stripped.  A filter that
+    genuinely matches no target still returns ``None``.
+    """
     normalized = _normalized_filter(filt)
     candidates = sorted(targets, key=lambda t: len(t[0]) + len(t[1]), reverse=True)
     for app, source in candidates:
@@ -231,6 +240,26 @@ def _filter_target(filt: str, targets: list[tuple[str, str]]) -> tuple[str, str]
         if source.endswith("-universal"):
             source_forms.append(source[: -len("-universal")])
         if any(f"-{form}-" in normalized for form in source_forms):
+            return (app, source)
+    # Route 2: synthetic probe (robust to anchors, classes, alternation).
+    try:
+        pattern = re.compile(filt)
+    except re.error:
+        pattern = None
+    if pattern is not None:
+        hits = [
+            (app, source)
+            for app, source in candidates
+            if pattern.search(f"{app}-arm64-v8a-{source}-v1.0.0.apk")
+        ]
+        if len(hits) == 1:
+            return hits[0]
+        if hits:
+            return hits[0]
+    # Route 3: strip lookahead groups, then token-scan.
+    loose = re.sub(r"\(\?[!=][^)]*\)", "", normalized).lstrip("^")
+    for app, source in candidates:
+        if app in loose and source in loose:
             return (app, source)
     return None
 
@@ -553,7 +582,7 @@ def render_import_files(
     return files
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default=str(CATALOG_FILE))
     parser.add_argument("--config", default="my-patch-config.json")
@@ -564,25 +593,37 @@ def main() -> None:
         help="also write obtainium-apps.json and the per-source subsets",
     )
     args = parser.parse_args()
-    output = Path(args.output)
-    existing = output.read_text(encoding="utf-8") if output.is_file() else None
-    if args.json:
-        files = render_import_files(
-            existing,
-            output_name=str(output),
-            config_path=Path(args.config),
-            source_root=Path(args.sources),
+    try:
+        output = Path(args.output)
+        existing = output.read_text(encoding="utf-8") if output.is_file() else None
+        if args.json:
+            files = render_import_files(
+                existing,
+                output_name=str(output),
+                config_path=Path(args.config),
+                source_root=Path(args.sources),
+            )
+            for relative, content in files.items():
+                path = Path(relative)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+            return 0
+        output.write_text(
+            render(existing, config_path=Path(args.config), source_root=Path(args.sources)),
+            encoding="utf-8",
         )
-        for relative, content in files.items():
-            path = Path(relative)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(content, encoding="utf-8")
-        return
-    output.write_text(
-        render(existing, config_path=Path(args.config), source_root=Path(args.sources)),
-        encoding="utf-8",
-    )
+        return 0
+    except Exception as error:  # HQ-H-39: surface as problem code 2, not exit-1 silence
+        message = f"{type(error).__name__}: {error}"
+        try:
+            from src.redaction import redact_secrets
+
+            message = redact_secrets(message)
+        except Exception:
+            pass
+        print(f"Obtainium catalog generation problem: {message}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

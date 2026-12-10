@@ -9,6 +9,7 @@ extraction loop were unverified. These tests install a fake
 the real code against it.
 """
 
+import contextlib
 import os
 import stat
 import tempfile
@@ -62,11 +63,28 @@ class ApkSignerIntegrationTests(unittest.TestCase):
         script.chmod(script.stat().st_mode | stat.S_IXUSR)
         return sdk
 
+    @contextlib.contextmanager
     def _patched_env(self, sdk: Path):
-        return mock.patch.dict(
+        """Hermetic SDK stub.
+
+        The real lookup seam is ``apk_identity._sdk_roots()``: it
+        reads ANDROID_HOME / ANDROID_SDK_ROOT *and* unconditionally
+        appends the hardcoded ``/usr/local/lib/android/sdk`` — which
+        exists on GitHub runners (apksigner present), so patching
+        the env vars alone leaked the host SDK into
+        ``test_missing_apksigner_is_an_identity_error`` and failed
+        Repository Validation run 48451305285.  Stubbing
+        ``_sdk_roots`` to ``[sdk]`` makes the fake/empty SDK the
+        only root by construction; the env vars are still set for
+        any direct reader.  (``find_apksigner`` never uses
+        ``shutil.which``; the ``which`` patches in the tests below
+        are pre-existing belt-and-braces, kept unchanged.)
+        """
+        with mock.patch.dict(
             os.environ,
             {"ANDROID_HOME": str(sdk), "ANDROID_SDK_ROOT": str(sdk)},
-        )
+        ), mock.patch.object(apk_identity, "_sdk_roots", return_value=[sdk]):
+            yield
 
     def test_real_digest_line_is_parsed(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -163,10 +181,12 @@ class ApkSignerIntegrationTests(unittest.TestCase):
             with self._patched_env(empty_sdk), mock.patch(
                 "src.apk_identity.shutil.which", return_value=None
             ):
-                # R9-X: the empty SDK alone makes the pinned lookup
-                # fail closed; the old _build_tools_dirs mock is gone
-                # with the RC9-01 aapt rewrite (find_apksigner reads
-                # pinned_build_tools_dirs, never _build_tools_dirs).
+                # R9-X / HQ-HERM: _patched_env stubs
+                # apk_identity._sdk_roots to [empty_sdk], so the
+                # pinned lookup fails closed by construction — a
+                # real SDK on the host (env vars or the hardcoded
+                # /usr/local/lib/android/sdk fallback) cannot leak
+                # in and supply a working apksigner.
                 with self.assertRaisesRegex(
                     ApkIdentityError, "apksigner was not found"
                 ):

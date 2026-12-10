@@ -40,9 +40,6 @@ class ApkIdentityError(ValueError):
       (or no signer could be read from a module).
     - ``APK_PACKAGE_MISMATCH`` / ``APK_VERSION_MISMATCH`` -- the
       payload is a different app / version than expected.
-    - ``APK_JAPANESE_MISSING`` -- Japanese resources proven absent
-      while required; ``APK_JAPANESE_UNVERIFIED`` -- they could not
-      be inspected while required.
     - ``APK_IDENTITY_UNREADABLE`` -- tooling failures (apksigner /
       aapt missing, timed out, failed): the payload was never judged.
     - ``APK_VALIDATION_FAILED`` -- everything else (corrupt archive,
@@ -207,6 +204,37 @@ def _certs_from_apksigner(apksigner: str, path: Path) -> set[str]:
     return _signer_certs_from_apksigner_output(result.stdout or "")
 
 
+def is_split_container(path: Path) -> bool:
+    """Content-based plain/container dispatch (HQ-C-04).
+
+    The filename suffix is only a hint, used when the content cannot
+    be read or carries neither marker; the content wins on any
+    disagreement. A ZIP with ``AndroidManifest.xml`` at its root is a
+    plain APK even when named ``download.php``, ``.bin`` or nothing
+    at all, and an archive with no root manifest but nested APK
+    modules is a split container even when named ``.apk``. (The
+    predecessor suffix dispatch deterministically rejected genuine
+    single APKs whose server-assigned names lacked ``.apk`` -- the
+    ``.part`` incident's defect class.)
+    """
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = {
+                name.replace("\\", "/").lstrip("/")
+                for name in archive.namelist()
+            }
+    except (OSError, zipfile.BadZipFile):
+        return path.suffix.casefold() != ".apk"
+    if "AndroidManifest.xml" in names:
+        return False
+    if any(
+        name.casefold().endswith((".apk", ".xapk")) and not name.endswith("/")
+        for name in names
+    ):
+        return True
+    return path.suffix.casefold() != ".apk"
+
+
 def read_signing_certs(path: Path) -> list[set[str]]:
     """Return the signer certificate digests of an APK or split container.
 
@@ -223,7 +251,7 @@ def read_signing_certs(path: Path) -> list[set[str]]:
             "Android build-tools apksigner was not found; cannot verify APK signing certificate",
             code="APK_IDENTITY_UNREADABLE",
         )
-    if path.suffix.casefold() == ".apk":
+    if not is_split_container(path):
         return [_certs_from_apksigner(apksigner, path)]
     try:
         with zipfile.ZipFile(path) as archive:
@@ -423,7 +451,7 @@ def read_identity(path: Path) -> ApkIdentity:
     if not aapt:
         raise ApkIdentityError("Android build-tools aapt/aapt2 was not found; cannot verify APK identity", code="APK_IDENTITY_UNREADABLE")
 
-    if path.suffix.casefold() == ".apk":
+    if not is_split_container(path):
         return _read_plain_apk_identity(path, aapt)
 
     try:
@@ -438,6 +466,7 @@ def read_identity(path: Path) -> ApkIdentity:
             error_indexes: set[int] = set()
             identities: list[tuple[int, ApkIdentity]] = []
             base_manifest: bytes | None = None
+            base_manifest_unreadable = False
             with tempfile.TemporaryDirectory(prefix="apk-identity-") as directory:
                 for index, name in enumerate(nested):
                     extracted = Path(directory) / f"candidate-{index}.apk"
@@ -463,7 +492,15 @@ def read_identity(path: Path) -> ApkIdentity:
                             with zipfile.ZipFile(extracted) as module:
                                 base_manifest = module.read("AndroidManifest.xml")
                         except Exception:
+                            # HQ-M-15: remember the failure instead of
+                            # silently leaving the required-split
+                            # completeness check UNVERIFIED below.  Only
+                            # a readable ZIP whose manifest entry cannot
+                            # be read counts: a non-ZIP module was already
+                            # judged by the identity reader itself.
                             base_manifest = None
+                            if zipfile.is_zipfile(extracted):
+                                base_manifest_unreadable = True
             # RC-C C-A10, extended by R7-B-05: a base module carries the
             # container's identity. If ANY priority-0/1 module
             # (base.apk / base-master* / base-*) is present but
@@ -482,6 +519,16 @@ def read_identity(path: Path) -> ApkIdentity:
                         f"{nested[index]} in split container is unreadable: "
                         f"{path}: {errors[index]}"
                     )
+            if base_manifest_unreadable:
+                # HQ-M-15: fail closed.  Without the base module's
+                # manifest the required-split completeness check in
+                # _container_identity cannot run; passing the container
+                # as UNVERIFIED let an incomplete split set through.
+                raise ApkIdentityError(
+                    f"base module manifest is unreadable in split container; "
+                    f"required-split completeness cannot be verified: {path}",
+                    code="APK_IDENTITY_UNREADABLE",
+                )
             if identities:
                 return _container_identity(path, identities, base_manifest)
     except zipfile.BadZipFile as error:
@@ -581,10 +628,10 @@ def _container_identity(
 def _is_split_container(path: Path) -> bool:
     """Whether ``path`` is a split container rather than a plain APK.
 
-    Mirrors :func:`read_identity`, which treats any non-``.apk`` input
-    as a container of nested modules.
+    Content-based since HQ-C-04; see :func:`is_split_container`.
+    Kept as a private alias for existing callers/tests.
     """
-    return path.suffix.casefold() != ".apk"
+    return is_split_container(path)
 
 
 def validate_identity(
@@ -592,17 +639,16 @@ def validate_identity(
     expected_package: str,
     expected_candidate: VersionCandidate | None = None,
     *,
-    require_japanese: bool = True,
     expected_signing_cert_sha256: str | None = None,
 ) -> ApkIdentity:
-    """Verify package/version and inspect Japanese resources in the payload.
+    """Verify package/version of the payload.
 
     When ``expected_signing_cert_sha256`` is given (from the app metadata)
     the signer check runs first and fails closed; see
-    :func:`verify_signing_cert`. When ``require_japanese`` is set, a
-    payload proven to have no Japanese resources is rejected -- callers
-    serving region-specific flows that may legitimately lack them pass
-    ``require_japanese=False`` explicitly.
+    :func:`verify_signing_cert`. Japanese resources are inspected and
+    recorded on the returned identity only: since 2026-12-10 the
+    Japanese-resources requirement is abolished by legislative ruling
+    (target apps all carry Japanese), so the inspection never rejects.
     """
     if expected_signing_cert_sha256:
         verify_signing_cert(path, expected_signing_cert_sha256)
@@ -627,32 +673,13 @@ def validate_identity(
     if inspection.status is JapaneseResourceStatus.PRESENT:
         logging.info("Japanese resources: present (%s)", inspection.detail)
     elif inspection.status is JapaneseResourceStatus.ABSENT:
-        # RC-C C-A7: split containers used to be exempt wholesale, but the
-        # container inspection already examines every nested module — ABSENT
-        # means none of them carries Japanese resources. Reject like a plain
-        # APK when Japanese support is required.
-        if require_japanese:
-            raise ApkIdentityError(
-                "APK has no Japanese resources but Japanese support is "
-                f"required: {inspection.detail}",
-                code="APK_JAPANESE_MISSING",
-            )
         logging.warning(
-            "⚠️  Japanese resources: absent; Japanese support may be unavailable: %s",
+            "⚠️  Japanese resources: absent (recorded only; not gated): %s",
             inspection.detail,
         )
     else:
-        # RC-C C-A6: UNVERIFIED (aapt missing/failing, unreadable archive)
-        # used to continue the build on a guess. When Japanese support is
-        # required, an unverifiable APK fails closed.
-        if require_japanese:
-            raise ApkIdentityError(
-                "Japanese resources could not be verified but Japanese "
-                f"support is required: {inspection.detail}",
-                code="APK_JAPANESE_UNVERIFIED",
-            )
         logging.warning(
-            "⚠️  Japanese resources: unverified; continuing build: %s",
+            "⚠️  Japanese resources: unverified (recorded only; not gated): %s",
             inspection.detail,
         )
     return ApkIdentity(

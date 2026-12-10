@@ -65,6 +65,7 @@ class DownloadAllToolsTests(unittest.TestCase):
                             {
                                 "name": "morphe-cli.jar",
                                 "browser_download_url": "https://example.invalid/cli",
+                                "digest": _BUNDLE_DIGEST,
                             }
                         ],
                     },
@@ -208,7 +209,7 @@ class DownloadAllToolsTests(unittest.TestCase):
                     raise RuntimeError("403 Forbidden: Repository access blocked")
                 return {
                     "tag_name": "v1.0.0",
-                    "assets": [{"name": "cli.jar", "browser_download_url": "https://example.com/cli.jar"}]
+                    "assets": [{"name": "cli.jar", "browser_download_url": "https://example.com/cli.jar", "digest": _BUNDLE_DIGEST}]
                     if repo == "morphe-cli"
                     else [{
                         "name": "patches.mpp",

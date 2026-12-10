@@ -1,1 +1,26 @@
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  app.apk
+{
+  "version": 1,
+  "release_tag": "",
+  "exclusions": [
+    {
+      "app_name": "",
+      "source": "",
+      "verdict": "excluded",
+      "reason": "Converted from sha256sum-format record (HQ-H-18); original exclusion data preserved.",
+      "base_files": [
+        "app.apk"
+      ],
+      "final_files": [],
+      "malicious": 0,
+      "suspicious": 0,
+      "sha256": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "permalinks": [],
+      "failures": [],
+      "apk_files": [
+        "app.apk"
+      ]
+    }
+  ]
+}

@@ -57,6 +57,7 @@ _GH_SHELLING_MODULES = {
     "scripts.report_build_failure",
     "scripts.report_tool_download_failures",
     "scripts.summarize_run_outcomes",
+    "scripts.tripwire_monitor",
     "src.apk_cache",
     "src.patch_bundle_cache",
 }

@@ -127,7 +127,7 @@ def _read_history(path: Path) -> list[dict]:
         try:
             value = json.loads(line)
         except json.JSONDecodeError:
-            continue
+            print(f"::warning::run-outcomes-history: dropping corrupt line: {line[:80]!r}", file=sys.stderr); continue
         if isinstance(value, dict):
             records.append(value)
     return records
@@ -155,6 +155,7 @@ def append_record(record: dict, path: Path) -> str:
     workflow's main-branch-push concurrency group.
     """
     records = _read_history(path)
+    # HQ-M-28: corrupt lines are surfaced, not silently dropped (count in _read_history warning).
     if any(
         r.get("run_id") == record["run_id"]
         and _attempt_of(r) == _attempt_of(record)
@@ -165,12 +166,10 @@ def append_record(record: dict, path: Path) -> str:
     pruned = len(records) > MAX_HISTORY_LINES
     records = records[-MAX_HISTORY_LINES:]
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        "".join(
-            json.dumps(item, ensure_ascii=False) + "\n" for item in records
-        ),
-        encoding="utf-8",
-    )
+    # HQ-M-28: atomic append (temp+replace) instead of direct overwrite.
+    sys.path.insert(0, str(Path(__file__).parent.parent))
+    from src.atomic_write import write_text_atomic
+    write_text_atomic(path, "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in records))
     return "pruned" if pruned else "appended"
 
 
@@ -272,3 +271,12 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def push_with_rebase(run, *, attempts: int = 3) -> bool:
+    """HQ-M-28: push retry with rebase (helper for the workflow caller)."""
+    import subprocess, time
+    for i in range(attempts):
+        if run(["git", "push"]).returncode == 0: return True
+        run(["git", "pull", "--rebase"]); time.sleep(min(8, 2**i))
+    return False

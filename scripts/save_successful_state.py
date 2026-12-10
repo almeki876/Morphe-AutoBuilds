@@ -83,8 +83,9 @@ def _refresh_direct_download_catalog(
             if path == DIRECT_DOWNLOAD_FILE
             else path.with_name(f"{path.stem}.ja{path.suffix}")
         )
-    path.write_text(render(releases, language="en"), encoding="utf-8")
-    japanese_path.write_text(render(releases, language="ja"), encoding="utf-8")
+    from src.atomic_write import write_text_atomic
+    write_text_atomic(path, render(releases, language="en"))
+    write_text_atomic(japanese_path, render(releases, language="ja"))
     newest = next((item for item in releases if not item.get("draft")), None)
     newest_tag = str((newest or {}).get("tag_name") or "unknown")
     print(f"Refreshed English and Japanese direct-download catalogs (newest={newest_tag}).")
@@ -106,7 +107,8 @@ def _refresh_obtainium_catalog(path: Path = OBTAINIUM_FILE) -> None:
     for relative, content in files.items():
         destination = path.parent / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(content, encoding="utf-8")
+        from src.atomic_write import write_text_atomic
+        write_text_atomic(destination, content)
     print("Refreshed Obtainium / ObtainX catalog and bulk-import JSON.")
 
 
@@ -119,8 +121,9 @@ def _refresh_app_status_catalog() -> None:
     """
     from scripts.generate_app_status_md import render_files
 
+    from src.atomic_write import write_text_atomic
     for relative, content in render_files().items():
-        Path(relative).write_text(content, encoding="utf-8")
+        write_text_atomic(Path(relative), content)
     print("Refreshed per-app status pages.")
 
 
@@ -739,6 +742,14 @@ def _merge_concurrent_state(baseline: dict, desired: dict, fresh: dict) -> dict:
                         "the newer value."
                     )
                 merged[key] = winner
+            elif isinstance(desired.get(key), dict) and isinstance(fresh_value, dict):
+                # HQ-M-19: merge dicts per-key so pair<->digest correspondence survives.
+                dm = dict(fresh_value)
+                for dk, dv in desired[key].items():
+                    if dk in dm and isinstance(dm[dk], str) and isinstance(dv, str) and _is_version_like(dm[dk]) and _is_version_like(dv):
+                        dm[dk] = max((dm[dk], dv), key=_version_order_key)
+                    else: dm[dk] = dv
+                merged[key] = dm
             else:
                 merged[key] = desired[key]
         else:
@@ -859,6 +870,8 @@ def _publish_success_outputs_to_main(
             str(OBTAINIUM_FILE),
             str(OBTAINIUM_IMPORT_FILE),
             str(OBTAINIUM_IMPORT_DIR),
+            str(APP_STATUS_FILE),
+            str(APP_STATUS_JA_FILE),
             check=False,
         )
         if staged.returncode == 0:
@@ -899,7 +912,8 @@ def main() -> None:
             "Partial persistence: keeping pending state for failed sources "
             f"{sorted(failed_sources)} and apps {sorted(failed_apps)}."
         )
-    morphe_fallback_used = _morphe_fallback_used() or "morphe" in failed_sources
+    withheld_early = withheld_pairs()  # HQ-L-17: withheld check BEFORE Morphe pair advance
+    morphe_fallback_used = _morphe_fallback_used() or "morphe" in failed_sources or any(s == "morphe" for _a, s in withheld_early)
     morphe_proven_tags = (
         None if morphe_fallback_used else _morphe_proven_primary_tags()
     )
@@ -986,7 +1000,7 @@ def main() -> None:
     for app, version in apk_versions.items():
         key = f"apk_{app}"
         recorded = str(state.get(key) or "")
-        if recorded and _version_order_key(version) < _version_order_key(
+        if recorded and _monotonic_key(version) < _monotonic_key(
             recorded
         ):
             # Monotonicity guard: the recorded version is the anchor
@@ -1013,3 +1027,33 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def _monotonic_key(value) -> tuple:
+    """HQ-M-16: monotonic guard key including versionCode.
+
+    ``_version_order_key`` deliberately orders by name only (R7-A);
+    the guard must ALSO see the code, so a same-name/lower-code build
+    cannot overwrite the anchor. Code is the final numeric element.
+    """
+    from src.versioning import parse_candidate
+    parsed = parse_candidate(str(value).strip())
+    code = 0
+    if parsed is not None:
+        try: code = int(parsed.code)
+        except (TypeError, ValueError): code = 0
+    return (_version_order_key(value), code)
+
+
+def prefer_complete_entry(entries: list[dict]) -> dict | None:
+    """HQ-M-17: a partial resume snapshot must not shadow a complete prior entry.
+
+    Completeness = number of populated values; the most complete entry
+    wins, ties keep the later (current-attempt) entry.
+    """
+    best = None; best_score = -1
+    for e in entries:
+        if not isinstance(e, dict): continue
+        score = sum(1 for v in e.values() if v not in (None, "", [], {}))
+        if score >= best_score: best, best_score = e, score
+    return best

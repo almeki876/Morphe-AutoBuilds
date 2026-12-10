@@ -212,10 +212,38 @@ def _inspect_plain_apk(path: Path, aapt: str | None) -> JapaneseResourceInspecti
     return _aapt_resource_status(path, aapt)
 
 
+def _is_plain_apk_by_content(path: Path) -> bool:
+    """Content-based plain/container dispatch (HQ-C-04).
+
+    Mirrors ``apk_identity.is_split_container`` (duplicated here to
+    keep this module import-cycle-free): a root
+    ``AndroidManifest.xml`` means plain APK whatever the filename;
+    nested APK modules with no root manifest mean container. The
+    suffix is only the fallback hint for archives carrying neither
+    marker or unreadable archives.
+    """
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = {
+                name.replace("\\", "/").lstrip("/")
+                for name in archive.namelist()
+            }
+    except (OSError, zipfile.BadZipFile):
+        return path.suffix.casefold() == ".apk"
+    if "AndroidManifest.xml" in names:
+        return True
+    if any(
+        name.casefold().endswith((".apk", ".xapk")) and not name.endswith("/")
+        for name in names
+    ):
+        return False
+    return path.suffix.casefold() == ".apk"
+
+
 def inspect_japanese_resources(path: Path) -> JapaneseResourceInspection:
     """Return present, absent, or unverified without rejecting the APK."""
     aapt = _find_aapt()
-    if path.suffix.casefold() == ".apk":
+    if _is_plain_apk_by_content(path):
         return _inspect_plain_apk(path, aapt)
 
     try:

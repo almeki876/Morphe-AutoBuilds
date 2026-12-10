@@ -13,6 +13,7 @@ assert a string:
   turns the month-rollover miss into a prefix hit.
 """
 
+import contextlib
 import os
 import re
 import stat
@@ -140,11 +141,28 @@ def _install_fake_sdk(directory: str) -> Path:
     return sdk
 
 
+@contextlib.contextmanager
 def _patched_sdk_env(sdk: Path):
-    return mock.patch.dict(
+    """Hermetic SDK stub for the aapt pin tests.
+
+    The real lookup seam is ``apk_identity._sdk_roots()``: it reads
+    ANDROID_HOME / ANDROID_SDK_ROOT *and* unconditionally appends
+    the hardcoded ``/usr/local/lib/android/sdk`` — which exists on
+    GitHub runners (build-tools 36.0.0 present), so patching the
+    env vars alone leaked the host SDK into these tests and failed
+    Repository Validation run 48451305285.  Stubbing ``_sdk_roots``
+    to ``[sdk]`` makes the fake/empty SDK the only root by
+    construction; the env vars are still set for any direct reader.
+    ``apk_language._find_aapt`` goes through the same seam via
+    ``apk_identity.pinned_build_tools_dirs()``.
+    """
+    from src import apk_identity
+
+    with mock.patch.dict(
         os.environ,
         {"ANDROID_HOME": str(sdk), "ANDROID_SDK_ROOT": str(sdk)},
-    )
+    ), mock.patch.object(apk_identity, "_sdk_roots", return_value=[sdk]):
+        yield
 
 
 class AaptPinTests(unittest.TestCase):
@@ -164,6 +182,11 @@ class AaptPinTests(unittest.TestCase):
             stray.chmod(stray.stat().st_mode | stat.S_IXUSR)
             env = dict(os.environ)
             env["PATH"] = str(path_dir) + os.pathsep + env.get("PATH", "")
+            # The snapshot above carries the host's ANDROID_HOME /
+            # ANDROID_SDK_ROOT; point them at the fake SDK too, so
+            # re-applying the snapshot cannot reintroduce a host SDK.
+            env["ANDROID_HOME"] = str(sdk)
+            env["ANDROID_SDK_ROOT"] = str(sdk)
             with _patched_sdk_env(sdk), mock.patch.dict(os.environ, env):
                 self.assertEqual(
                     apk_identity.find_aapt(),

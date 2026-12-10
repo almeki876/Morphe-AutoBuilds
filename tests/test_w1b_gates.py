@@ -464,7 +464,10 @@ class AbiClassificationTests(unittest.TestCase):
 class CacheRestorePolicyTests(unittest.TestCase):
     """W1-06: download_apks cache-restore parity."""
 
-    def test_restore_uses_require_japanese_policy(self) -> None:
+    def test_restore_does_not_consult_japanese_policy(self) -> None:
+        # 2026-12-10 legislative ruling: the Japanese-resources
+        # requirement is abolished — restore parity no longer involves
+        # a Japanese policy at all.
         from scripts import download_apks
 
         candidate = VersionCandidate(name="1.2.3", code="123")
@@ -486,9 +489,9 @@ class CacheRestorePolicyTests(unittest.TestCase):
                     "example", "com.example.app", "arm64-v8a", [candidate]
                 )
         self.assertEqual(result, (cached, "1.2.3"))
-        self.assertTrue(policy.called)
-        self.assertIs(restore.call_args.kwargs["require_japanese"], False)
-        self.assertIs(validate.call_args.kwargs["require_japanese"], False)
+        policy.assert_not_called()
+        self.assertNotIn("require_japanese", restore.call_args.kwargs)
+        self.assertNotIn("require_japanese", validate.call_args.kwargs)
 
     def test_rejected_restore_evicts_remote_asset(self) -> None:
         from scripts import download_apks

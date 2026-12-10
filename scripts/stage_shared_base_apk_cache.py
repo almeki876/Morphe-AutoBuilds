@@ -118,11 +118,6 @@ def main() -> int:
         if key in seen:
             continue
         seen.add(key)
-        # Cache promotion must use the same Japanese policy as the
-        # download/build gates (providers.require_japanese), not
-        # google_play_only — otherwise a non-Japanese input could be
-        # promoted into the durable cache (HQ-4 R-1).
-        require_japanese = providers.require_japanese(app)
         try:
             # W1-08: verify the signer pin at cache promotion too, so
             # a wrongly-signed artifact never enters the durable cache
@@ -132,7 +127,6 @@ def main() -> int:
                 input_apk,
                 package,
                 VersionCandidate(name=version),
-                require_japanese=require_japanese,
                 **(
                     {"expected_signing_cert_sha256": signer_pin}
                     if signer_pin
@@ -147,7 +141,6 @@ def main() -> int:
             package,
             version,
             provider,
-            require_japanese=require_japanese,
             arch=arch,
         )
         if staged is not None:

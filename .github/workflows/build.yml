@@ -62,6 +62,10 @@ on:
           - download-probe
         required: false
         default: 'full'
+      confirm_full_build:
+        description: 'Confirm a full build: must be true when build_all_sources is true (HQ-C-12)'
+        required: false
+        default: 'false'
       final_vt_scan:
         description: 'true = scan the final patched APKs with VirusTotal before release (fail-closed: a failed or incomplete scan blocks the release); false = skip the final scan (emergency use only)'
         required: false
@@ -81,6 +85,11 @@ jobs:
       tool_versions: ${{ steps.resolve-tags.outputs.tool_versions }}
 
     steps:
+      - name: Require Confirmation for Full Build
+        if: ${{ github.event.inputs.build_all_sources == 'true' && github.event.inputs.confirm_full_build != 'true' }}
+        run: |
+          echo "::error::Full build refused: dispatch with confirm_full_build=true to proceed (HQ-C-12)."
+          exit 1
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -200,6 +209,71 @@ jobs:
         with:
           path: tools/
           key: ${{ steps.resolve-tags.outputs.cache-key }}
+
+  # HQ-C-02 / INC-E-02 tripwire: starts with the run (no needs, and no
+  # job may need it -- it must never block or delay the pipeline) and
+  # polls the job list while the download matrix runs.  When >=6 of
+  # the first 8 completed download legs share one failure signature it
+  # files one alert issue and cancels the run, instead of letting
+  # every remaining leg burn its full budget (2026-12-10: noticed by
+  # a human only after 2h09m).  The monitor is stdlib-only and caps
+  # itself at 6 hours (TRIPWIRE_MAX_SECONDS, HQ-TW2/E-F-05: polls
+  # while the run is in_progress, rolling-window detection); the job
+  # timeout is just a backstop above that cap.
+  # HQ-E2 (standing rule 2026-12-10 15:28: cancel AND leave the logs):
+  # on a trip the monitor archives every completed job's log into
+  # tripwire-logs/ BEFORE cancelling, signals via $GITHUB_OUTPUT
+  # (tripped=true) plus a tripwire-logs/TRIPPED marker file, and the
+  # two steps after the monitor preserve that archive -- as a workflow
+  # artifact (14 days) and, best-effort, on this run's dated draft
+  # release.  contents: write exists only for that release upload.
+  tripwire:
+    name: Tripwire (mass-failure monitor)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 370
+    permissions:
+      actions: write
+      issues: write
+      contents: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Monitor Run for Mass Download Failure
+        id: monitor
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/tripwire_monitor.py --run-id "${{ github.run_id }}" --repo "${{ github.repository }}"
+
+      - name: Upload Tripwire Log Archive (Artifact)
+        if: ${{ always() && (steps.monitor.outputs.tripped == 'true' || hashFiles('tripwire-logs/TRIPPED') != '') }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tripwire-logs-${{ github.run_id }}
+          path: tripwire-logs/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Attach Tripwire Log Archive to Draft Release
+        if: ${{ always() && (steps.monitor.outputs.tripped == 'true' || hashFiles('tripwire-logs/TRIPPED') != '') }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Best-effort only: a missing draft release (this job has
+          # no needs, so the run's tag is not an input here) or a
+          # failed upload is a warning, never a failed step -- the
+          # artifact upload above is the durable copy.
+          tag="$(gh release list --limit 100 --json tagName,isDraft,createdAt --jq '[.[] | select(.isDraft) | select(.tagName | test("^[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}$"))] | sort_by(.createdAt) | last | .tagName // empty')"
+          if [ -z "$tag" ]; then
+            echo "::warning::tripwire: no dated draft release found; log archive kept as workflow artifact only."
+            exit 0
+          fi
+          tar -czf "tripwire-logs-${{ github.run_id }}.tar.gz" tripwire-logs
+          gh release upload "$tag" "tripwire-logs-${{ github.run_id }}.tar.gz" tripwire-logs/index.json --clobber \
+            || echo "::warning::tripwire: draft-release upload to $tag failed; log archive kept as workflow artifact only."
 
   prepare-matrix:
     name: Prepare Build Matrix
@@ -439,7 +513,7 @@ jobs:
 
       - name: Connect failed download to Japanese Tailscale exit node
         id: tailscale-fallback
-        if: ${{ steps.download-apk-primary.outcome == 'failure' }}
+        if: ${{ steps.download-apk-primary.outcome == 'failure' && steps.download-apk-primary.outputs.deterministic_rejection != 'true' }}
         continue-on-error: true
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4
         with:
@@ -449,7 +523,7 @@ jobs:
 
       - name: Select advertised Japanese Tailscale exit node
         id: select-tailscale-exit-node
-        if: ${{ steps.download-apk-primary.outcome == 'failure' && steps.tailscale-fallback.outcome == 'success' }}
+        if: ${{ steps.download-apk-primary.outcome == 'failure' && steps.download-apk-primary.outputs.deterministic_rejection != 'true' && steps.tailscale-fallback.outcome == 'success' }}
         continue-on-error: true
         env:
           TS_EXIT_NODE: ${{ vars.TS_EXIT_NODE }}
@@ -465,7 +539,7 @@ jobs:
 
       - name: Retry Base APK download through Japan
         id: download-apk-japan
-        if: ${{ steps.verify-japan-egress.outcome == 'success' }}
+        if: ${{ steps.verify-japan-egress.outcome == 'success' && steps.download-apk-primary.outputs.deterministic_rejection != 'true' }}
         continue-on-error: true
         timeout-minutes: 15
         env:
@@ -496,7 +570,7 @@ jobs:
 
       - name: Final provider fallback if Japan path did not succeed
         id: download-apk-provider-rescue
-        if: ${{ always() && steps.download-apk-primary.outcome == 'failure' && steps.download-apk-japan.outcome != 'success' }}
+        if: ${{ always() && steps.download-apk-primary.outcome == 'failure' && steps.download-apk-primary.outputs.deterministic_rejection != 'true' && steps.download-apk-japan.outcome != 'success' && steps.download-apk-japan.outputs.deterministic_rejection != 'true' }}
         continue-on-error: true
         timeout-minutes: 10
         env:
@@ -901,6 +975,7 @@ jobs:
       # the draft transfer collected above.
       - name: Build APK
         id: build-apk
+        timeout-minutes: 50
         if: success() && github.event.inputs.verify_mode != 'download-probe'
         env:
           APP_NAME: ${{ matrix.app_name }}
@@ -1334,15 +1409,45 @@ jobs:
   # create_release.py / virustotal_gate.py (scripts side); this job
   # publishes virustotal_final_results.json/.md onto the draft as
   # plain assets so they ship with the release.
+  check-build-viability:
+    name: Check Build Viability
+    needs: [prepare-release-tag, build-apps, upload-build-outputs]
+    if: ${{ !cancelled() && needs.build-apps.result != 'skipped' && github.event.inputs.verify_mode != 'download-probe' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      successful_pairs: ${{ steps.viability.outputs.successful_pairs }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Setup Python project
+        uses: ./.github/actions/setup-python-project
+        with:
+          install-dependencies: 'true'
+      - name: Collect Build Results from Draft Release
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m scripts.draft_release collect --root . --only build-results
+      - name: Count Successful Pairs
+        id: viability
+        run: python3 scripts/build_viability.py
+
   scan-final-apks:
     name: VirusTotal Scan of Final Patched APKs
-    needs: [prepare-release-tag, build-apps, upload-build-outputs]
+    needs: [prepare-release-tag, build-apps, upload-build-outputs, check-build-viability]
     if: >-
       ${{
         !cancelled() &&
         github.event.inputs.verify_mode != 'download-probe' &&
         github.event.inputs.final_vt_scan != 'false' &&
-        needs.build-apps.result != 'skipped'
+        needs.build-apps.result != 'skipped' &&
+        needs.check-build-viability.outputs.successful_pairs != '0'
       }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -1457,7 +1562,7 @@ jobs:
 
   create-release:
     name: Create Integrated Release
-    needs: [download-tools, prepare-matrix, prepare-release-tag, build-apps, upload-build-outputs, scan-final-apks]
+    needs: [download-tools, prepare-matrix, prepare-release-tag, build-apps, upload-build-outputs, scan-final-apks, check-build-viability]
     # No job-level concurrency group (W2-42 / C7-06): this job's own
     # group used to replace the workflow-level build-and-release lock
     # for the heaviest tail of the run (300-min timeout, tens of GB),
@@ -1484,6 +1589,7 @@ jobs:
         needs.download-tools.result == 'success' &&
         needs.prepare-matrix.result == 'success' &&
         needs.build-apps.result != 'skipped' &&
+        needs.check-build-viability.outputs.successful_pairs != '0' &&
         (github.event.inputs.final_vt_scan == 'false' || needs.scan-final-apks.result == 'success')
       }}
     permissions:

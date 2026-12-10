@@ -153,6 +153,69 @@ def validate_anddea_output(app: str, source: str) -> list[str]:
     return errors
 
 
+def verify_handover_digests(
+    handover_path: Path = Path("build-handover.txt"),
+    root: Path = Path("."),
+) -> list[str]:
+    """Verify handover-listed outputs against their SHA-256 digests (HQ-H-07).
+
+    Returns error strings; empty when the manifest is absent (legacy
+    legs) or every listed file exists with a matching digest.  The
+    upload job must call this before publishing: wiring point is
+    ``main()`` below for the build-status leg, and the upload job's
+    record step must treat a non-empty result as fatal.
+    """
+    if not handover_path.is_file():
+        return []
+    errors: list[str] = []
+    pending: str | None = None
+    for line in handover_path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("file="):
+            pending = line[len("file="):].strip()
+        elif line.startswith("sha256=") and pending:
+            expected = line[len("sha256="):].strip()
+            artifact = root / pending
+            if not artifact.is_file():
+                errors.append(f"handover output is missing: {pending}")
+            else:
+                actual = hashlib.sha256(artifact.read_bytes()).hexdigest()
+                if actual != expected:
+                    errors.append(
+                        f"handover digest mismatch for {pending}: "
+                        f"manifest {expected}, actual {actual}"
+                    )
+            pending = None
+    return errors
+
+
+def reverify_output_identity(apk_names: list[str], root: Path = Path(".")) -> list[str]:
+    """Re-verify recorded output APKs at upload/record time (HQ-M-13).
+
+    Beyond the Anddea icon contract: every recorded output that exists
+    on disk must be a readable ZIP carrying AndroidManifest.xml and at
+    least one DEX -- a substituted or truncated file is an error, not
+    a warning.  (Full package/version identity is verified by the
+    handover digest check above plus the build-side identity gate;
+    this pristine-checkout script cannot import the aapt toolchain.)
+    """
+    errors: list[str] = []
+    for name in apk_names:
+        artifact = root / name
+        if not artifact.is_file():
+            continue
+        try:
+            with zipfile.ZipFile(artifact) as archive:
+                names = set(archive.namelist())
+        except (OSError, zipfile.BadZipFile) as error:
+            errors.append(f"recorded output {name} is not a readable APK: {error}")
+            continue
+        if "AndroidManifest.xml" not in names:
+            errors.append(f"recorded output {name} has no AndroidManifest.xml")
+        if not any(n == "classes.dex" or re.fullmatch(r"classes\d+\.dex", n) for n in names):
+            errors.append(f"recorded output {name} has no DEX files")
+    return errors
+
+
 def runtime_patch_outcomes(build_log: Path) -> list[dict[str, str]]:
     """Extract runtime-only patch outcomes from the complete patch CLI log."""
     if not build_log.is_file():
@@ -305,18 +368,25 @@ def main() -> int:
     # src recorded none.
     report_path = Path("build-metadata/build-report.json")
     report_payload: dict | None = None
+    report_corrupt = False
     if report_path.is_file():
         try:
             payload = json.loads(report_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as error:
+            # HQ-M-10: a corrupt build report must fail loud, never be
+            # ignored while a "success" is recorded from a glob.
             print(
-                f"::warning::Build report {report_path} is corrupt and was "
-                f"ignored; the failure status above still stands: {error}",
+                f"::error::Build report {report_path} is corrupt: {error}",
                 file=sys.stderr,
             )
             payload = None
+            report_corrupt = True
         if isinstance(payload, dict):
             report_payload = payload
+        elif payload is not None:
+            report_corrupt = True
+    if report_corrupt:
+        status = "failure"
 
     # The signed APK's file name cannot be derived from the provenance
     # metadata (apk-sources.json records the BASE apk's name, never the
@@ -346,6 +416,28 @@ def main() -> int:
         output_apks = recorded_apks
     else:
         output_apks = glob_apks
+    # HQ-H-09 gate: a build whose report says success_partial /
+    # fully_applied=False (a requested patch was not applied) must not
+    # be recorded -- or published -- as success.
+    gate_errors: list[str] = []
+    if status == "success" and report_payload is not None:
+        if (
+            report_payload.get("lifecycle_status") == "success_partial"
+            or report_payload.get("fully_applied") is False
+        ):
+            gate_errors.append(
+                "build report is success_partial / not fully applied; "
+                "refusing to record it as success"
+            )
+    # HQ-H-07 / HQ-M-13: verify handover digests and re-verify the
+    # recorded outputs' identity before anything is published.
+    if status == "success":
+        gate_errors.extend(verify_handover_digests())
+        gate_errors.extend(reverify_output_identity(recorded_apks))
+    if gate_errors:
+        status = "failure"
+        for error in gate_errors:
+            print(f"::error::{error}", file=sys.stderr)
     # Structured error code (W2-65): the src build report records the
     # BuildFailure category as error_category; carrying it into the
     # status payload lets reporters and run summaries aggregate by
@@ -363,6 +455,10 @@ def main() -> int:
             category = raw_category.strip()
     if contract_errors and category is None:
         category = "APK_VALIDATION_FAILED"
+    if gate_errors and category is None:
+        category = "PATCH_APPLY_FAILED"
+    if report_corrupt and category is None:
+        category = "BUILD_REPORT_CORRUPT"
     fields = [
         f"app={app}",
         f"source={source}",
@@ -375,6 +471,8 @@ def main() -> int:
     ]
     if contract_errors:
         fields.extend(["", "artifact_contract_errors<<EOF", *contract_errors, "EOF"])
+    if gate_errors:
+        fields.extend(["", "gate_errors<<EOF", *gate_errors, "EOF"])
     if tail:
         fields.extend(["", "traceback_or_error_tail<<EOF", tail, "EOF"])
     errors = error_lines(build_log)
@@ -406,7 +504,7 @@ def main() -> int:
                 handle.write("\n### Artifact contract failure\n")
                 handle.writelines(f"- {error}\n" for error in contract_errors)
             handle.write(patch_summary(report, build_log))
-    return 1 if contract_errors else 0
+    return 1 if (contract_errors or gate_errors or report_corrupt) else 0
 
 
 if __name__ == "__main__":

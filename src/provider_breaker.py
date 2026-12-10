@@ -201,8 +201,37 @@ def apply_outcome(
     return state
 
 
-def record_outcome(provider: str, success: bool) -> None:
-    """Record an attempt in the process state and the outcomes log."""
+#: Causes for which a failure is NOT counted against the provider
+#: (HQ-H-14): the bytes were rejected by our own identity gates --
+#: the provider delivered *something*; counting our deterministic
+#: rejection as a provider outage poisons the cross-run health state
+#: and can circuit-open a healthy provider for every app.
+SELF_INFLICTED_CAUSES = frozenset({"identity", "deterministic", "self"})
+
+
+def record_outcome(
+    provider: str, success: bool, *, cause: str | None = None
+) -> None:
+    """Record an attempt in the process state and the outcomes log.
+
+    ``cause`` (HQ-H-14): pass ``"identity"`` when the attempt failed
+    because our own deterministic identity/signer gates rejected the
+    delivered bytes.  Such failures are logged in the outcomes file
+    (with their cause, so the persist merge can see them) but are
+    NOT folded into the breaker state: they are not provider
+    failures and must not open the provider's circuit.
+    """
+    if not success and cause in SELF_INFLICTED_CAUSES:
+        _outcomes.append(
+            {
+                "provider": provider,
+                "success": False,
+                "cause": cause,
+                "at": _utcnow().isoformat(),
+                "run_id": os.getenv("GITHUB_RUN_ID", ""),
+            }
+        )
+        return
     apply_outcome(current_state(), provider, success)
     _outcomes.append(
         {
@@ -351,6 +380,15 @@ def apply_outcome_records(state: dict, records: list[dict]) -> dict:
             continue
         key = outcome_key(record)
         if key in applied:
+            continue
+        if (
+            not record.get("success")
+            and record.get("cause") in SELF_INFLICTED_CAUSES
+        ):
+            # HQ-H-14: our own gates' rejection -- recorded for
+            # visibility, never counted as a provider failure.
+            applied[key] = str(record.get("at") or "")
+            added.add(key)
             continue
         apply_outcome(
             state, provider, bool(record.get("success")), now=moment or _utcnow()

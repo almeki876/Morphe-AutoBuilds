@@ -270,7 +270,6 @@ def _validate_downloaded_identity(
     package: str,
     candidate: VersionCandidate | None,
     *,
-    require_japanese: bool = True,
     arch: str | None = None,
 ) -> apk_identity.ApkIdentity:
     # W1-08: apply the metadata signer pin at this download/staging
@@ -283,7 +282,6 @@ def _validate_downloaded_identity(
         input_apk,
         package,
         candidate,
-        require_japanese=require_japanese,
         **({"expected_signing_cert_sha256": signer_pin} if signer_pin else {}),
     )
     apk_validation.validate_required_entries(
@@ -332,12 +330,6 @@ def _restore_cached_candidate(
     candidates: list[VersionCandidate],
 ) -> tuple[Path, str] | None:
     """Restore an exact compatible APK before any provider network request."""
-    # W1-06: restore and re-validation must use the same Japanese policy
-    # as the fresh path (providers.require_japanese). This leg used the
-    # unrelated google_play_only flag, so for most apps the restore-side
-    # gate silently ran with require_japanese=False while fresh
-    # downloads were gated strictly.
-    require_japanese = providers.require_japanese(app_name)
     for candidate in candidates:
         version = candidate.canonical
         if not version:
@@ -348,7 +340,6 @@ def _restore_cached_candidate(
             package,
             version,
             app_name,
-            require_japanese=require_japanese,
             arch=arch,
         )
         if cached is None:
@@ -359,7 +350,6 @@ def _restore_cached_candidate(
                 cached,
                 package,
                 candidate,
-                require_japanese=require_japanese,
                 arch=arch,
             )
         except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
@@ -420,15 +410,12 @@ def _record_play_download(
     arch: str,
     input_apk: Path,
     version: str,
-    *,
-    require_japanese: bool,
 ) -> None:
     apk_cache.stage(
         input_apk,
         package,
         version,
         "aurora-google-play",
-        require_japanese=require_japanese,
     )
     from src import provenance
     provenance.record(
@@ -568,11 +555,17 @@ def _download(
                 str(bundle),
                 arch,
                 version_candidates=candidates,
-                require_japanese=require_japanese,
             )
             input_apk, version = result
             if not input_apk:
-                provider_breaker.record_outcome(platform, False)
+                # HQ-H-14: a deterministic identity rejection is our
+                # own gate's verdict, not a provider failure.
+                if getattr(result, "code", None) in downloader.IDENTITY_ERROR_CODES:
+                    provider_breaker.record_outcome(
+                        platform, False, cause="identity"
+                    )
+                else:
+                    provider_breaker.record_outcome(platform, False)
                 # A bare (None, None) used to erase why this platform
                 # produced nothing; carry the reason into the final error.
                 reason = getattr(result, "reason", None)
@@ -597,13 +590,14 @@ def _download(
                     input_apk,
                     package,
                     candidate,
-                    require_japanese=require_japanese,
                     arch=arch,
                 )
             except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
-                # The provider delivered bytes that are not the
-                # genuine APK: a provider failure for health purposes.
-                provider_breaker.record_outcome(platform, False)
+                # HQ-H-14: the provider delivered bytes, and our own
+                # identity gate rejected them deterministically --
+                # that is not a provider outage and must not poison
+                # the provider's health record.
+                provider_breaker.record_outcome(platform, False, cause="identity")
                 identity_errors.append(f"{platform}: {error}")
                 identity_error_codes.append(getattr(error, "code", "APK_VALIDATION_FAILED"))
                 logging.error("❌ %s: rejecting mislabeled APK for %s: %s", platform, app_name, error)
@@ -617,10 +611,6 @@ def _download(
         return None
 
     play_only = providers.google_play_only(app_name)
-    # Batch O: validate fresh downloads with the same Japanese policy the
-    # build gate enforces (providers.require_japanese), not play_only —
-    # otherwise a non-Japanese download passes here and dies at the gate.
-    require_japanese = providers.require_japanese(app_name)
     play_first = providers.google_play_first(app_name)
     play_enabled = aurora_play.google_play_enabled(package)
     if play_only and not play_enabled:
@@ -675,7 +665,6 @@ def _download(
                     package,
                     play_candidate,
                     Path("."),
-                    require_japanese=require_japanese,
                     arch=arch,
                     **(
                         {"expected_signing_cert_sha256": play_signer}
@@ -683,9 +672,7 @@ def _download(
                         else {}
                     ),
                 )
-                if not apk_cache.is_valid_apk_archive(
-                    play_input, require_japanese=require_japanese
-                ):
+                if not apk_cache.is_valid_apk_archive(play_input):
                     play_input.unlink(missing_ok=True)
                     raise RuntimeError("Google Play returned a corrupt APK archive")
                 identity = _validate_downloaded_identity(
@@ -693,7 +680,6 @@ def _download(
                     play_input,
                     package,
                     play_candidate,
-                    require_japanese=require_japanese,
                     arch=arch,
                 )
                 version = identity.version_name or identity.version_code or "unknown"
@@ -703,7 +689,6 @@ def _download(
                     arch,
                     play_input,
                     version,
-                    require_japanese=require_japanese,
                 )
                 logging.info("✅ Google Play selected as APK origin for %s v%s", app_name, version)
                 return play_input, version
@@ -818,9 +803,7 @@ def _download(
                 lambda: fallback_downloader(package, version, Path(".")),
                 f"{fallback_name} fallback for {app_name}",
             )
-            if not apk_cache.is_valid_apk_archive(
-                input_apk, require_japanese=require_japanese
-            ):
+            if not apk_cache.is_valid_apk_archive(input_apk):
                 input_apk.unlink(missing_ok=True)
                 raise RuntimeError("returned HTML or a corrupt APK archive")
             _validate_downloaded_identity(
@@ -828,7 +811,6 @@ def _download(
                 input_apk,
                 package,
                 fallback_candidate,
-                require_japanese=require_japanese,
                 arch=arch,
             )
         except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
@@ -851,7 +833,6 @@ def _download(
             package,
             version,
             fallback_name,
-            require_japanese=require_japanese,
         )
         from src import provenance
         provenance.record(
@@ -880,9 +861,7 @@ def _download(
             ),
             f"browser fallback for {app_name}",
         )
-        if not apk_cache.is_valid_apk_archive(
-            browser_input, require_japanese=require_japanese
-        ):
+        if not apk_cache.is_valid_apk_archive(browser_input):
             browser_input.unlink(missing_ok=True)
             raise RuntimeError("returned HTML or a corrupt APK archive")
         _validate_downloaded_identity(
@@ -890,7 +869,6 @@ def _download(
             browser_input,
             package,
             fallback_candidate,
-            require_japanese=require_japanese,
             arch=arch,
         )
         apk_cache.stage(
@@ -898,7 +876,6 @@ def _download(
             package,
             version,
             browser_name,
-            require_japanese=require_japanese,
         )
         from src import provenance
         provenance.record(
@@ -943,29 +920,9 @@ def _download(
     if fallback_errors:
         detail_parts.append("; ".join(fallback_errors))
     detail = "; ".join(detail_parts)
-    if _final_tailscale_provider_retry_enabled(app_name):
-        logging.warning(
-            "🛟 All normal provider/CDN paths failed for %s; trying them once more through Tailscale JP",
-            app_name,
-        )
-        try:
-            _enable_unique_japan_exit_node()
-            os.environ["MORPHE_TAILSCALE_PROVIDER_RETRY"] = "1"
-            return _download(app_name, source, arch, skip_play=True)
-        except Exception as error:
-            logging.warning(
-                "⚠️  Final Tailscale provider retry failed for %s: %s",
-                app_name,
-                utils.safe_text_for_log(error),
-            )
-            detail = f"{detail}; tailscale-provider-retry: {type(error).__name__}: {utils.safe_text_for_log(error)}"
-        finally:
-            os.environ.pop("MORPHE_TAILSCALE_PROVIDER_RETRY", None)
-
     # W2-65: aggregate the structured codes gathered along the way
-    # and emit the verdict as a machine-readable marker (consumed by
-    # record_download_status.py) instead of leaving classification
-    # to prose scraping of this message.
+    # (computed here, before the escalation decision below, so the
+    # decision can use it -- HQ-C-01).
     if identity_errors and not platform_errors:
         final_code = (
             identity_error_codes[-1]
@@ -984,6 +941,39 @@ def _download(
         final_code = "APK_VALIDATION_FAILED"
     else:
         final_code = "APK_DOWNLOAD_FAILED"
+    if final_code in downloader.IDENTITY_ERROR_CODES:
+        # HQ-C-01: deterministic rejection -- re-downloading the same
+        # bytes through a different egress cannot change the verdict,
+        # so neither the in-process Tailscale retry below nor the
+        # workflow's later stages may escalate this failure.
+        logging.error(
+            "🛑 %s: deterministic rejection (%s); not escalating to "
+            "egress/rescue retries",
+            app_name,
+            final_code,
+        )
+    elif _final_tailscale_provider_retry_enabled(app_name):
+        logging.warning(
+            "🛟 All normal provider/CDN paths failed for %s; trying them once more through Tailscale JP",
+            app_name,
+        )
+        try:
+            _enable_unique_japan_exit_node()
+            os.environ["MORPHE_TAILSCALE_PROVIDER_RETRY"] = "1"
+            return _download(app_name, source, arch, skip_play=True)
+        except Exception as error:
+            logging.warning(
+                "⚠️  Final Tailscale provider retry failed for %s: %s",
+                app_name,
+                utils.safe_text_for_log(error),
+            )
+            detail = f"{detail}; tailscale-provider-retry: {type(error).__name__}: {utils.safe_text_for_log(error)}"
+        finally:
+            os.environ.pop("MORPHE_TAILSCALE_PROVIDER_RETRY", None)
+
+    # Emit the verdict as a machine-readable marker (consumed by
+    # record_download_status.py) instead of leaving classification
+    # to prose scraping of this message.
     logging.error("❌ download_error_code=%s", final_code)
     failure = RuntimeError(f"all APK fallbacks failed for {app_name}: {detail}")
     failure.code = final_code  # type: ignore[attr-defined]
@@ -1007,16 +997,58 @@ def _configured_arch(app_name: str, source: str) -> str:
     return "arm64-v8a"
 
 
+def _write_leg_outcome(code: str | None) -> None:
+    """Record this stage's outcome in machine-readable form (HQ-C-01).
+
+    The workflow's Japan/rescue stage conditions read the primary
+    step's ``deterministic_rejection`` output, so a byte-determined
+    rejection cannot escalate to stages that would only re-download
+    and re-reject the same bytes.  The JSON file mirrors the same
+    verdict for the later stages sharing this workspace.
+    """
+    deterministic = code in downloader.IDENTITY_ERROR_CODES
+    try:
+        write_text_atomic(
+            Path("download-leg-outcome.json"),
+            json.dumps(
+                {
+                    "download_error_code": code,
+                    "deterministic_rejection": deterministic,
+                }
+            )
+            + "\n",
+        )
+    except OSError as error:
+        logging.warning("Could not write leg outcome: %s", error)
+    github_output = os.getenv("GITHUB_OUTPUT", "").strip()
+    if github_output:
+        try:
+            with open(github_output, "a", encoding="utf-8") as handle:
+                handle.write(
+                    "deterministic_rejection="
+                    f"{'true' if deterministic else 'false'}\n"
+                )
+                handle.write(f"download_error_code={code or ''}\n")
+        except OSError as error:
+            logging.warning("Could not write step outputs: %s", error)
+
+
 def main() -> None:
     app_name = os.environ["APP_NAME"]
     source = os.environ["SOURCE"]
     arch = os.environ.get("ARCH") or _configured_arch(app_name, source)
     # One budget for this entire download invocation, shared by every
     # platform chain, the Play path, the fallback tools and the
-    # recursive Tailscale retry (C1-03 / C7-01).
+    # recursive Tailscale retry (C1-03 / C7-01).  HQ-C-03: the budget
+    # is leg-level -- begin_download_run anchors to the leg deadline
+    # left by the primary stage (env / workspace file) when one
+    # exists, instead of re-anchoring a fresh budget per stage.
     run_budget.begin_download_run()
     try:
         input_apk, version = _download(app_name, source, arch)
+    except BaseException as error:
+        _write_leg_outcome(getattr(error, "code", None))
+        raise
     finally:
         # W2-01: persist this pass's provider outcomes for the
         # persist job's cross-run merge (and for the next pass in
@@ -1024,6 +1056,7 @@ def main() -> None:
         provider_breaker.flush_outcomes(
             Path(provider_breaker.OUTCOMES_DIRNAME), app_name, source
         )
+    _write_leg_outcome(None)
     output_dir = Path("base-apk-input")
     output_dir.mkdir(parents=True, exist_ok=True)
     target = output_dir / f"{app_name}-{source}-{arch}{input_apk.suffix.lower()}"

@@ -37,7 +37,7 @@ The Actions page keeps the main build, a one-click full build, validation, and m
 | `Repository Validation` (`configuration-check.yml`) | Runs automatically for pushes to the main branches and pull requests. |
 | `Repository Operations` (`operations.yml`) | Runs scheduled maintenance or a selected manual maintenance task. |
 
-Use `Build All Apps` when you want to rebuild everything; it does not share the maintenance task selector. A full build also starts automatically when the commit message of a commit pushed to `main` contains the keyword `BuildAllApps`. A `[skip ci]` in the push message vetoes that trigger; the build workflow's own commits already carry `[skip ci]`, so they never start a full build.
+Use `Build All Apps` when you want to rebuild everything; it does not share the maintenance task selector. A full build also starts automatically when the commit message subject of a commit pushed to `main` starts with the standalone marker `[BuildAllApps]`; a mere mention of `BuildAllApps` never starts one. A `[skip ci]` in the push message vetoes that trigger; the build workflow's own commits already carry `[skip ci]`, so they never start a full build.
 
 ### Dispatch inputs for `Build and Release APKs` (`build.yml`)
 

@@ -156,7 +156,7 @@ def _create_options_file(
     logging.info(
         "Gboard multi-source: generating defaults from actual Jason/Adobo/Morning bundles"
     )
-    result = subprocess.run(options_cmd, capture_output=True, text=True, check=False)
+    result = subprocess.run(options_cmd, capture_output=True, text=True, check=False, timeout=300)
     if result.returncode != 0:
         detail = "\n".join(
             part.strip() for part in (result.stdout, result.stderr) if part.strip()

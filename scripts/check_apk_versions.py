@@ -328,7 +328,10 @@ def write_outputs(apps, results, unchecked, any_apk_updated, apk_updated_apps,
     else:
         print("\n".join(lines))
 
-    report = ["## APK version discovery", ""]
+    from datetime import datetime, timedelta, timezone as _tz
+    _jst = _tz(timedelta(hours=9), name="JST")
+    _generated = datetime.now(_jst).strftime("%Y-%m-%d %H:%M JST")
+    report = ["## APK version discovery", "", f"Generated: {_generated}", ""]
     if new_apps:
         report += [
             "> 🆕 未公開の新規ターゲットを自動ビルド対象に追加しました: "

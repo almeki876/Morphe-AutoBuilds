@@ -330,6 +330,35 @@ def _package_apks(apk_files: list[Path], package: str, output_dir: Path) -> Path
     )
 
 
+
+# HQ-H-02: callers speak Android ABI vocabulary ("arm64-v8a"), but the
+# gplaydl CLI rejects anything outside its own arch vocabulary
+# ("Unknown architecture: arm64-v8a"). Conversion happens here, at the
+# aurora boundary, so every gplaydl-bound path is covered at once.
+_GPLAYDL_ARCH_BY_ABI = {
+    "arm64-v8a": "arm64",
+    "armeabi-v7a": "armv7",
+    "armeabi": "armv7",
+    "arm64": "arm64",
+    "armv7": "armv7",
+    "x86": "x86",
+    "x86_64": "x86_64",
+    "tv": "tv",
+    "wear": "wear",
+}
+
+
+def _gplaydl_arch(arch: str | None) -> str:
+    """Convert an Android ABI name (or comma list) to gplaydl's vocabulary."""
+    if not arch:
+        return ""
+    return ",".join(
+        _GPLAYDL_ARCH_BY_ABI.get(token.strip(), token.strip())
+        for token in arch.split(",")
+        if token.strip()
+    )
+
+
 def _linked_account_configured() -> bool:
     return bool(os.getenv("GPLAYDL_API_KEY", "").strip())
 
@@ -359,11 +388,12 @@ def _linked_gplaydl_command(
     # RC-A A5-P2: the arch used to come only from the process-wide
     # GPLAYDL_ARCH env (default arm64), so v7a/TV apps downloaded the
     # wrong build and failed the ABI check — and google-play-only v7a/TV
-    # apps could never succeed. A per-download arch (gplaydl's own value
-    # vocabulary, supplied by the caller) now wins over the env default.
-    effective_arch = (arch or "").strip() or (
-        os.getenv("GPLAYDL_ARCH", "arm64").strip() or "arm64"
-    )
+    # apps could never succeed. A per-download arch now wins over the
+    # env default; callers supply Android ABI names, converted to
+    # gplaydl's vocabulary by _gplaydl_arch (HQ-H-02).
+    effective_arch = _gplaydl_arch(arch) or _gplaydl_arch(
+        os.getenv("GPLAYDL_ARCH", "arm64")
+    ) or "arm64"
     command = prefix + [
         "download",
         package,
@@ -586,7 +616,6 @@ def _download_with_playfetch_google_play(
     package: str,
     output_dir: Path,
     *,
-    require_japanese: bool = True,
     expected_signing_cert_sha256: str | None = None,
 ) -> Path:
     executable = shutil.which(OFFICIAL_PLAYFETCH_COMMAND)
@@ -648,14 +677,9 @@ def _download_with_playfetch_google_play(
             else {}
         )
         try:
-            if require_japanese:
-                identity = apk_identity.validate_identity(
-                    packaged, package, None, **signer_kwargs
-                )
-            else:
-                identity = apk_identity.validate_identity(
-                    packaged, package, None, require_japanese=False, **signer_kwargs
-                )
+            identity = apk_identity.validate_identity(
+                packaged, package, None, **signer_kwargs
+            )
         except Exception:
             packaged.unlink(missing_ok=True)
             raise
@@ -674,7 +698,6 @@ def _download_with_apkeep_google_play(
     package: str,
     output_dir: Path,
     *,
-    require_japanese: bool = True,
     expected_signing_cert_sha256: str | None = None,
 ) -> Path:
     executable = shutil.which(OFFICIAL_APKEEP_COMMAND)
@@ -732,14 +755,9 @@ def _download_with_apkeep_google_play(
             else {}
         )
         try:
-            if require_japanese:
-                identity = apk_identity.validate_identity(
-                    packaged, package, None, **signer_kwargs
-                )
-            else:
-                identity = apk_identity.validate_identity(
-                    packaged, package, None, require_japanese=False, **signer_kwargs
-                )
+            identity = apk_identity.validate_identity(
+                packaged, package, None, **signer_kwargs
+            )
         except Exception:
             packaged.unlink(missing_ok=True)
             raise
@@ -834,7 +852,6 @@ def _validate_current_fallback(
     candidate: VersionCandidate,
     label: str,
     *,
-    require_japanese: bool = True,
     expected_signing_cert_sha256: str | None = None,
 ) -> Path:
     signer_kwargs = (
@@ -843,14 +860,9 @@ def _validate_current_fallback(
         else {}
     )
     try:
-        if require_japanese:
-            identity = apk_identity.validate_identity(
-                path, package, candidate, **signer_kwargs
-            )
-        else:
-            identity = apk_identity.validate_identity(
-                path, package, candidate, require_japanese=False, **signer_kwargs
-            )
+        identity = apk_identity.validate_identity(
+            path, package, candidate, **signer_kwargs
+        )
     except Exception:
         path.unlink(missing_ok=True)
         raise
@@ -890,21 +902,22 @@ def download_candidate(
     candidate: VersionCandidate | None,
     output_dir: Path | None = None,
     *,
-    require_japanese: bool = True,
     arch: str | None = None,
     expected_signing_cert_sha256: str | None = None,
 ) -> Path:
     """Download ``candidate`` from Google Play.
 
-    ``arch`` (RC-A A5-P2) is the per-app target arch in gplaydl's value
-    vocabulary; when given it overrides the process-wide GPLAYDL_ARCH
-    default on the gplaydl paths. Callers that know the app's target arch
-    should pass it — v7a/TV apps otherwise fetch the arm64 build.
+    ``arch`` (RC-A A5-P2) is the per-app target arch; callers pass
+    Android ABI names ("arm64-v8a", "armeabi-v7a", ...), converted to
+    gplaydl's vocabulary at this boundary (HQ-H-02). When given it
+    overrides the process-wide GPLAYDL_ARCH default on the gplaydl
+    paths — v7a/TV apps otherwise fetch the arm64 build.
     """
     if not google_play_enabled(package):
         raise GooglePlayDisabled(
             f"Google Play is disabled by repository policy for {package}; use GitHub"
         )
+    arch = _gplaydl_arch(arch) or None
 
     resolution_failed = False
     try:
@@ -982,7 +995,6 @@ def download_candidate(
     output_dir = output_dir or Path(".")
     output_dir.mkdir(parents=True, exist_ok=True)
     errors: list[tuple[str, Exception]] = []
-    japanese_options = {} if require_japanese else {"require_japanese": False}
     # W1-08: thread the metadata signer pin into every Play leg's
     # identity validation; empty when unpinned (historical call shape).
     signer_options = (
@@ -990,7 +1002,7 @@ def download_candidate(
         if expected_signing_cert_sha256
         else {}
     )
-    gate_options = {**japanese_options, **signer_options}
+    gate_options = signer_options
 
     try:
         if current_probe_block_reason is not None:

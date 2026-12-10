@@ -588,12 +588,31 @@ def _validate_state(validation: Validation) -> None:
         validation.error("last-tags.json must be an object")
         return
     for key, value in data.items():
+        # HQ-L-14: morphe_toolchain_digests is a nested dict by design (writer schema).
+        if key == "morphe_toolchain_digests":
+            if not isinstance(value, dict) or not all(isinstance(v, str) for v in value.values()):
+                validation.error("last-tags.json.morphe_toolchain_digests must be an object of strings")
+            continue
         if not isinstance(value, str):
             validation.error(f"last-tags.json.{key} must be a string")
         elif value.lstrip().startswith(("{", "[")):
             validation.error(
                 f"last-tags.json.{key} contains an API response instead of a version"
             )
+    _validate_virustotal_exclusions(validation)
+
+def _validate_virustotal_exclusions(validation: Validation) -> None:
+    """HQ-H-18: committed exclusions file must be the intended JSON schema; fail loud."""
+    path = ROOT / "virustotal_exclusions.json"
+    if not path.is_file(): return
+    try: data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as e:
+        validation.error(f"virustotal_exclusions.json is not valid JSON ({e}); expected the exclusions schema"); return
+    if not isinstance(data, dict) or not isinstance(data.get("exclusions"), list) or "version" not in data:
+        validation.error("virustotal_exclusions.json must be an object with version and exclusions[]"); return
+    for i, item in enumerate(data["exclusions"]):
+        if not isinstance(item, dict) or not all(isinstance(item.get(k), list) for k in ("sha256",)):
+            validation.error(f"virustotal_exclusions.json.exclusions[{i}] is malformed")
 
 
 def _workflow_script_path(target: str) -> Path:

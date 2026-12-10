@@ -18,7 +18,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from src import downloader
+from src import downloader, run_budget
 from src.versioning import VersionCandidate
 
 BUDGET_ENV_KEYS = ("DOWNLOAD_PROVIDER_TIMEOUT", "DOWNLOAD_TOTAL_TIMEOUT")
@@ -390,6 +390,16 @@ class RealDownloadResourceBudgetTests(unittest.TestCase):
     platform tests above stub download_resource itself out, so the
     interaction between streaming and the stall detector was never
     covered."""
+
+    def setUp(self) -> None:
+        # HQ-H-04: the ETA projection now derives its limit from the
+        # run budget, so a deadline leaked by an earlier test module
+        # (test_download_apks anchors one and does not reset it)
+        # would silently widen these tests' ETA limits.  Isolate.
+        run_budget.reset_download_run()
+
+    def tearDown(self) -> None:
+        run_budget.reset_download_run()
 
     def _download(self, root: Path):
         return downloader.download_resource(

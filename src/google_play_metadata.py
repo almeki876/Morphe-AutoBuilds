@@ -153,6 +153,7 @@ class _Health:
         self.failures = 0
         self.unavailable_reason: str | None = None
         self.last_error: str | None = None
+        self.last_counted_reason: str | None = None
 
 
 _health = _Health()
@@ -184,6 +185,7 @@ def reset_health() -> None:
 def _record_success() -> None:
     with _health_lock:
         _health.failures = 0
+        _health.last_counted_reason = None
 
 
 def _mark_unavailable(reason: str) -> PlayUnavailableError:
@@ -203,7 +205,15 @@ def _record_failure(reason: str) -> GooglePlayError:
     """
     limit = _max_infra_failures()
     with _health_lock:
-        _health.failures += 1
+        # HQ-C-05: count once per root cause. The dispenser layer and
+        # this layer used to both count the same underlying failure
+        # (and one lookup could report it twice), so a single incident
+        # tripped the process-wide disable after one retry. Consecutive
+        # repeats of the identical reason are the same root cause; a
+        # success or a *different* reason counts again.
+        if reason != _health.last_counted_reason:
+            _health.failures += 1
+            _health.last_counted_reason = reason
         _health.last_error = reason
         failures = _health.failures
         tripped = failures >= limit or _health.unavailable_reason is not None

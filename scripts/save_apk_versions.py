@@ -32,6 +32,15 @@ for item in patch_list:
 
 from src import google_play_metadata, providers, utils
 from src.versioning import canonical_version
+try:
+    from scripts.save_successful_state import _monotonic_key as _guard_key
+except Exception:
+    _guard_key = None
+def _guarded_set(current, key, value):
+    # HQ-M-27: never rewind a recorded version via a direct write.
+    old = current.get(key)
+    if old and _guard_key is not None and _guard_key(value) < _guard_key(str(old)): return
+    current[key] = value
 
 try:
     skip_apps = set(json.loads(os.environ.get("APK_VERSION_SKIP_APPS", "") or "[]"))
@@ -61,7 +70,7 @@ for app in apps:
         try:
             play_identity = google_play_metadata.current_release_identity(package)
             if play_identity is not None:
-                current[key] = canonical_version(play_identity.name)
+                _guarded_set(current, key, canonical_version(play_identity.name))
                 resolved = True
         except Exception as error:
             provider_errors.append(
@@ -78,7 +87,7 @@ for app in apps:
                 continue
             ver = providers.MODULES[platform].get_latest_version(app, config)
             if ver:
-                current[key] = canonical_version(ver)
+                _guarded_set(current, key, canonical_version(ver))
                 resolved = True
                 break
             provider_errors.append(f"{platform}: returned no version")

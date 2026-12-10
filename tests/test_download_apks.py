@@ -47,7 +47,6 @@ class DownloadResourceTests(unittest.TestCase):
                 downloaded = downloader.download_resource(
                     url,
                     validate_apk=True,
-                    require_japanese=False,
                 )
 
             self.assertEqual(downloaded.name, "download.xapk")
@@ -236,7 +235,6 @@ class DownloadApksTests(unittest.TestCase):
             "com.example.jp",
             None,
             Path("."),
-            require_japanese=True,
             arch="arm64-v8a",
         )
         download_priority.assert_not_called()
@@ -330,9 +328,6 @@ class DownloadApksTests(unittest.TestCase):
             "com.google.android.apps.recorder",
             "42422313",
             "aurora-google-play",
-            # Batch O: staging now receives the Japanese policy value
-            # (providers.require_japanese), not google_play_only.
-            require_japanese=True,
         )
         download_platform.assert_not_called()
         record.assert_called_once()
@@ -415,7 +410,7 @@ class DownloadApksTests(unittest.TestCase):
     @mock.patch("scripts.download_apks.downloader.remove_apk_origin")
     @mock.patch("scripts.download_apks.downloader.download_platform")
     @mock.patch("scripts.download_apks.apk_identity.validate_identity")
-    def test_non_japanese_provider_download_rejected_and_falls_through(
+    def test_provider_download_accepted_without_japanese_gate(
         self,
         validate_identity: mock.Mock,
         download_platform: mock.Mock,
@@ -423,21 +418,19 @@ class DownloadApksTests(unittest.TestCase):
         find_tools: mock.Mock,
         supported_versions: mock.Mock,
         configured_package: mock.Mock,
+
         download_priority: mock.Mock,
         play_enabled: mock.Mock,
         cache_snapshot: mock.Mock,
         new_cache_entries: mock.Mock,
         restore: mock.Mock,
     ) -> None:
-        # Batch O regression: "example" is a non-Play app whose policy is
-        # require_japanese=True (the default). Pre-fix, _download validated
-        # provider downloads with require_japanese=play_only (False), so a
-        # non-Japanese file passed download and died at the build gate.
-        japanese_error = (
-            "APK has no Japanese resources but Japanese support is "
-            "required: aapt completed but no Japanese resource "
-            "configuration was found"
-        )
+        # 2026-12-10 legislative ruling: the Japanese-resources
+        # requirement is abolished. A provider download that passes
+        # identity validation is accepted from the first provider —
+        # no Japanese check at download time and no fall-through —
+        # and neither download_platform nor validate_identity receives
+        # a require_japanese argument.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             bad = root / "bad.apk"
@@ -449,18 +442,15 @@ class DownloadApksTests(unittest.TestCase):
             supported_versions.return_value = [candidate]
 
             def fake_platform(app_name, platform, *args, **kwargs):
-                # The download itself must be Japanese-checked too.
-                self.assertIs(kwargs.get("require_japanese"), True)
+                self.assertNotIn("require_japanese", kwargs)
                 if platform == "first":
                     return downloader.DownloadResult(bad, "1.2.3")
                 return downloader.DownloadResult(good, "1.2.3")
 
             download_platform.side_effect = fake_platform
 
-            def fake_validate(path, package, cand, *, require_japanese):
-                if Path(path) == bad:
-                    self.assertIs(require_japanese, True)
-                    raise ApkIdentityError(japanese_error)
+            def fake_validate(path, package, cand, **kwargs):
+                self.assertNotIn("require_japanese", kwargs)
                 return ApkIdentity("com.example.app", "1.2.3", "123")
 
             validate_identity.side_effect = fake_validate
@@ -469,14 +459,14 @@ class DownloadApksTests(unittest.TestCase):
                 "example", "source", "arm64-v8a"
             )
 
-            self.assertEqual(path, good)
+            self.assertEqual(path, bad)
             self.assertEqual(version, "1.2.3")
-            self.assertFalse(bad.exists())
-            self.assertEqual(download_platform.call_count, 2)
-            remove_origin.assert_called_once_with("example", "arm64-v8a")
+            self.assertEqual(download_platform.call_count, 1)
+            remove_origin.assert_not_called()
 
-            # When every provider serves a non-Japanese file, the final
-            # error names the Japanese reason per provider.
+            # When every provider's file fails identity validation, the
+            # chain still falls through and the final error names the
+            # reason per provider.
             bad2 = root / "bad2.apk"
             bad3 = root / "bad3.apk"
             bad2.write_bytes(b"bad2")
@@ -486,14 +476,15 @@ class DownloadApksTests(unittest.TestCase):
                     bad2 if platform == "first" else bad3, "1.2.3"
                 )
             )
-            validate_identity.side_effect = lambda *a, **k: (_ for _ in ()).throw(
-                ApkIdentityError(japanese_error)
-            )
+            identity_error = "APK version mismatch: expected 1.2.3, actual 9.9.9"
+            validate_identity.side_effect = lambda *a, **k: (
+                _ for _ in ()
+            ).throw(ApkIdentityError(identity_error))
             with self.assertRaises(RuntimeError) as raised:
                 download_apks._download("example", "source", "arm64-v8a")
             message = str(raised.exception)
-            self.assertIn(f"first: {japanese_error}", message)
-            self.assertIn(f"second: {japanese_error}", message)
+            self.assertIn(f"first: {identity_error}", message)
+            self.assertIn(f"second: {identity_error}", message)
 
     @mock.patch("src.provenance.record")
     @mock.patch("scripts.download_apks.apk_cache.stage")
@@ -552,7 +543,6 @@ class DownloadApksTests(unittest.TestCase):
             "1.2.3",
             "apkeep",
             # Batch O: see test_google_play_uses_version_code... above.
-            require_japanese=True,
         )
         record.assert_called_once()
 
@@ -662,7 +652,6 @@ class DownloadApksTests(unittest.TestCase):
             "26.1.2.0",
             "browser-apkmirror",
             # Batch O: see test_google_play_uses_version_code... above.
-            require_japanese=True,
         )
         record.assert_called_once_with(
             "viber",

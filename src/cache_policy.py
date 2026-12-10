@@ -293,3 +293,19 @@ def plan_version_prune(
                 remaining -= group.size
 
     return sorted(name for group in evict for name in group.names)
+
+
+# --- HQ-C2 additions -------------------------------------------------------
+PROVIDER_PRIORITY = ("google-play", "github", "apkmirror", "uptodown", "apkpure", "aptoide", "apkcombo", "fdroid", "aurora")
+def provider_rank(profile_or_provider: str | None) -> int:
+    """HQ-M-22: provider-aware rank (lower=better), not SHA lexicographic."""
+    text = str(profile_or_provider or "").casefold()
+    for i, name in enumerate(PROVIDER_PRIORITY):
+        if name in text: return i
+    return len(PROVIDER_PRIORITY)
+def is_expired(age_seconds: float, *, max_age_seconds: float) -> bool:
+    """HQ-H-16: stale entries expire by policy."""
+    return max_age_seconds >= 0 and age_seconds > max_age_seconds
+def unparseable_retention_expired(age_seconds: float, *, retention_seconds: float = 30*86400) -> bool:
+    """HQ-M-24: unparseable assets get bounded retention, then surface/prune."""
+    return age_seconds > retention_seconds

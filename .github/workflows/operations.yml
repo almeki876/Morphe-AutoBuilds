@@ -1038,6 +1038,12 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
+          # HQ-C-07 / LEG-01: the Actions log is raw text copied out
+          # through the API, where GitHub's own secret masking does
+          # not apply -- redact it before any excerpt is appended to
+          # the public release-details pages.
+          python3 src/redaction.py < details-input/actions.log > details-input/actions.redacted.log
+          mv details-input/actions.redacted.log details-input/actions.log
           python3 -m scripts.append_release_skip_details \
             --actions-log details-input/actions.log \
             --build-results details-input/build \

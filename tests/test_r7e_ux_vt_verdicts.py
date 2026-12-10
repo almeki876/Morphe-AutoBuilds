@@ -24,6 +24,8 @@ BASE_PAYLOAD = {
             "sha256": "aa",
             "malicious": 0,
             "suspicious": 0,
+            "harmless": 60,
+            "undetected": 10,
             "verdict": "clean",
         },
         {
@@ -31,6 +33,8 @@ BASE_PAYLOAD = {
             "sha256": "bb",
             "malicious": 2,
             "suspicious": 0,
+            "harmless": 60,
+            "undetected": 10,
             "verdict": "unsafe",
         },
         {
@@ -38,6 +42,8 @@ BASE_PAYLOAD = {
             "sha256": "cc",
             "malicious": 0,
             "suspicious": 0,
+            "harmless": 60,
+            "undetected": 10,
             "verdict": "clean",
         },
     ],
@@ -52,6 +58,8 @@ FINAL_PAYLOAD = {
             "sha256": "dd",
             "malicious": 1,
             "suspicious": 0,
+            "harmless": 60,
+            "undetected": 10,
             "verdict": "unsafe",
         },
         {
@@ -59,6 +67,8 @@ FINAL_PAYLOAD = {
             "sha256": "ee",
             "malicious": 0,
             "suspicious": 0,
+            "harmless": 60,
+            "undetected": 10,
             "verdict": "clean",
         },
     ],
@@ -123,10 +133,18 @@ class PairVerdictTests(unittest.TestCase):
             "results": [
                 {
                     "file": "discord-venus-arm64-v8a.apks",
+                    "malicious": 0,
+                    "suspicious": 0,
+                    "harmless": 60,
+                    "undetected": 10,
                     "verdict": "clean",
                 },
                 {
                     "file": "discord-venus-armeabi-v7a.apks",
+                    "malicious": 2,
+                    "suspicious": 0,
+                    "harmless": 60,
+                    "undetected": 10,
                     "verdict": "unsafe",
                 },
             ],
@@ -245,6 +263,9 @@ class ReleaseBodyVerdictTests(unittest.TestCase):
                 ),
                 mock.patch.object(
                     release_notes, "_source_url", return_value=""
+                ),
+                mock.patch.object(
+                    release_notes, "_exclusion_records", return_value=[]
                 ),
                 mock.patch.dict(os.environ, env),
             ):

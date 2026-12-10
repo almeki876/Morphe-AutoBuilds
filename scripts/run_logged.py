@@ -5,16 +5,48 @@ from __future__ import annotations
 import argparse
 import os
 import subprocess
+import threading
+import time
 import sys
 from pathlib import Path
 from typing import Iterable, TextIO
+
+
+BUILD_BUDGET_EXHAUSTED_CODE = 124
+
+
+def _budget_remaining(env: dict[str, str], started: float) -> float | None:
+    """Remaining build budget (HQ-C-11 / HQ-M-12), or None if disabled.
+
+    Anchored by BUILD_LEG_DEADLINE_UNIX when propagated, else by
+    BUILD_RUN_TIMEOUT (default 2700 s) measured from ``started``.
+    """
+    raw_deadline = env.get("BUILD_LEG_DEADLINE_UNIX", "").strip()
+    if raw_deadline:
+        try:
+            return float(raw_deadline) - time.time()
+        except ValueError:
+            pass
+    try:
+        budget = float(env.get("BUILD_RUN_TIMEOUT", "").strip() or 2700.0)
+    except ValueError:
+        budget = 2700.0
+    if budget <= 0:
+        return None
+    return started + budget - time.monotonic()
 
 
 def _run_once(
     command: list[str],
     env: dict[str, str],
     log: TextIO,
+    *,
+    timeout: float | None = None,
 ) -> tuple[int, str]:
+    if timeout is not None and timeout <= 0:
+        # Budget spent: refuse to start, recorded via the marker the
+        # caller writes for this code -- never an unbounded wait.
+        return BUILD_BUDGET_EXHAUSTED_CODE, ""
     captured: list[str] = []
     process = subprocess.Popen(
         command,
@@ -23,15 +55,40 @@ def _run_once(
         text=True,
         bufsize=1,
         env=env,
+        start_new_session=True,
     )
+    timed_out = False
+    watchdog = None
+    if timeout is not None:
+        def _expire() -> None:
+            nonlocal timed_out
+            timed_out = True
+            try:
+                import signal as _signal
+                os.killpg(process.pid, _signal.SIGKILL)
+            except OSError:
+                try:
+                    process.kill()
+                except OSError:
+                    pass
+        watchdog = threading.Timer(timeout, _expire)
+        watchdog.daemon = True
+        watchdog.start()
     assert process.stdout is not None
-    for line in process.stdout:
-        sys.stdout.write(line)
-        sys.stdout.flush()
-        log.write(line)
-        log.flush()
-        captured.append(line)
-    return process.wait(), "".join(captured)
+    try:
+        for line in process.stdout:
+            sys.stdout.write(line)
+            sys.stdout.flush()
+            log.write(line)
+            log.flush()
+            captured.append(line)
+        code = process.wait()
+    finally:
+        if watchdog is not None:
+            watchdog.cancel()
+    if timed_out:
+        return BUILD_BUDGET_EXHAUSTED_CODE, "".join(captured)
+    return code, "".join(captured)
 
 
 def _write_marker(log: TextIO, message: str) -> None:
@@ -71,8 +128,14 @@ def run_logged(
     for name in unset_env:
         env.pop(name, None)
 
+    started = time.monotonic()
     with output.open("w", encoding="utf-8") as log:
-        return_code, first_output = _run_once(command, env, log)
+        return_code, first_output = _run_once(
+            command, env, log, timeout=_budget_remaining(env, started)
+        )
+        if return_code == BUILD_BUDGET_EXHAUSTED_CODE:
+            _write_marker(log, "❌ BUILD_BUDGET_EXHAUSTED: build budget exhausted; recorded failure (HQ-C-11).")
+            return return_code
 
         # Import only when this wrapper is actually running the repository build
         # command, keeping unrelated uses lightweight.
@@ -129,7 +192,12 @@ def run_logged(
             "↩️  Morphe fallback toolchain: "
             f"CLI={metadata.get('cli_tag')} patches={metadata.get('patch_tag')}",
         )
-        retry_code, _ = _run_once(command, env, log)
+        retry_code, _ = _run_once(
+            command, env, log, timeout=_budget_remaining(env, started)
+        )
+        if retry_code == BUILD_BUDGET_EXHAUSTED_CODE:
+            _write_marker(log, "❌ BUILD_BUDGET_EXHAUSTED: build budget exhausted during retry; recorded failure (HQ-C-11).")
+            return retry_code
         morphe_toolchain_fallback.annotate_build_report(
             metadata,
             reason=reason,

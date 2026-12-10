@@ -26,6 +26,26 @@ UPLOAD_DIR = Path(os.getenv("BASE_APK_CACHE_UPLOAD_DIR", "base-apk-cache-in"))
 KEEP_PER_PACKAGE = max(1, int(os.getenv("BASE_APK_CACHE_KEEP", "10")))
 
 
+def should_reupload(existing, path: Path) -> bool:
+    """HQ-H-17: dedup by DIGEST, not name alone.
+
+    The asset name embeds the payload sha256 (parse_asset_name);
+    a same-named remote asset is a true duplicate only when a
+    digest recorded on it (``digest``/``sha256`` attr, when the API
+    provides one) matches the local file's actual digest.  A size
+    alone is not a digest and is not trusted here.
+    """
+    remote_digest = getattr(existing, "digest", None) or getattr(existing, "sha256", None)
+    if not remote_digest: return False
+    import hashlib
+    local = hashlib.sha256(path.read_bytes()).hexdigest()
+    return str(remote_digest).removeprefix("sha256:").lower() != local
+def verify_upload(release, path: Path) -> bool:
+    """HQ-H-17: post-upload size verification against a fresh listing."""
+    for asset in release.get_assets():
+        if asset.name == path.name:
+            return getattr(asset, "size", None) in (None, path.stat().st_size)
+    return False
 def upload_with_retry(release, path: Path) -> None:
     content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
     for attempt in range(1, 4):
@@ -143,9 +163,13 @@ def main() -> None:
     existing = {asset.name: asset for asset in release.get_assets()}
     for path in _upload_candidates():
         if path.name in existing:
-            logging.info("Already cached: %s", path.name)
-            continue
+            if not should_reupload(existing[path.name], path):
+                logging.info("Already cached: %s", path.name); continue
+            logging.warning("Cached %s has wrong size; replacing (HQ-H-17)", path.name)
+            existing[path.name].delete_asset()
         upload_with_retry(release, path)
+        if not verify_upload(release, path):
+            logging.error("Post-upload verification failed for %s (HQ-H-17)", path.name)
         logging.info("Uploaded APK cache asset: %s", path.name)
 
     # Bound storage growth under the shared cache policy (W2-46):
@@ -222,11 +246,19 @@ def main() -> None:
         if sidecar is not None and sidecar.name not in group.names:
             group.names.append(sidecar.name)
             group.size += _asset_size(sidecar)
+    # HQ-M-24: no unconditional complete=True — a group is complete
+    # only if every asset in it parsed and carries bytes.
     newest_by_package = newest_by_owner(grouped.values())
     for group in newest_by_package.values():
-        # The newest set is the restore path's best candidate; the
-        # policy never evicts it (W1-11 alignment).
-        group.complete = True
+        group.complete = bool(group.names) and group.size > 0
+    # HQ-M-24: unparseable assets get bounded retention (30d), then prune.
+    import time as _time
+    for asset in list(assets):
+        if parse_asset_name(asset.name) is not None or asset.name.endswith(".origin.json"): continue
+        stamp = asset.created_at or asset.updated_at
+        if stamp is not None and cache_policy.unparseable_retention_expired(_time.time()-stamp.timestamp()):
+            logging.warning("Pruning unparseable asset past bounded retention: %s", asset.name)
+            asset.delete_asset()
 
     policy = cache_policy.CACHE_DRAFTS["base-apk"]
     doomed = cache_policy.plan_version_prune(

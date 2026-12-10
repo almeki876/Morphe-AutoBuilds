@@ -192,7 +192,10 @@ class RunBuildGateTests(unittest.TestCase):
             # of the signed deliverable.
             self.assertEqual(len(harness.identity_kwargs), 4)
 
-    def test_japanese_policy_is_single_sourced(self) -> None:
+    def test_no_japanese_policy_is_passed_to_gates(self) -> None:
+        # 2026-12-10 legislative ruling: the Japanese-resources
+        # requirement is abolished — neither the platform download nor
+        # the identity gates receive a require_japanese argument.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             harness = _Harness(root, _SUCCESS)
@@ -214,10 +217,13 @@ class RunBuildGateTests(unittest.TestCase):
                 ],
             )
             self.assertTrue((root / result).is_file())
-            self.assertEqual(harness.platform_kwargs[0]["require_japanese"], False)
+            self.assertNotIn("require_japanese", harness.platform_kwargs[0])
             self.assertTrue(harness.identity_kwargs)
             self.assertTrue(
-                all(kw["require_japanese"] is False for kw in harness.identity_kwargs)
+                all(
+                    "require_japanese" not in kw
+                    for kw in harness.identity_kwargs
+                )
             )
 
     def test_fallback_chain_stages_only_after_gate(self) -> None:

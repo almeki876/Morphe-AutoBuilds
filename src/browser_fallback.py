@@ -984,7 +984,73 @@ def merge_apk_bundle(bundle: Path, output: Path) -> Path:
     except Exception:
         output.unlink(missing_ok=True)
         raise
+    # HQ-H-10: content preservation.  Structural validation only proves
+    # the output is *an* APK; compare its patch-critical entries (DEX
+    # count, resources.arsc, ABI lib sets) against the source bundle so
+    # a merge that silently dropped a split's DEX/resources/libs fails
+    # here instead of shipping.
+    try:
+        baseline = apk_validation.entry_profile(bundle)
+    except Exception as error:
+        logging.warning(
+            "merge content-preservation check skipped for %s: %s",
+            bundle,
+            error,
+        )
+    else:
+        try:
+            apk_validation.validate_entries_preserved(baseline, output)
+        except Exception as error:
+            output.unlink(missing_ok=True)
+            raise BrowserFallbackError(
+                f"APKEditor merge lost bundle content: {error}"
+            ) from error
+    # HQ-M-07: verify the merged output's identity against the bundle
+    # BEFORE any caller deletes the original bundle (the deletion in
+    # _normalize_apk_bundle happens only after this returns).
+    verify_merged_identity(bundle, output)
     return output
+
+
+def verify_merged_identity(bundle: Path, output: Path) -> None:
+    """Fail when the merged APK is not the bundle's app (HQ-M-07).
+
+    Compares package + versionName + versionCode read from the bundle
+    container against the merged output.  When identity tooling cannot
+    read either side (e.g. no aapt in a local environment) the check
+    is skipped with a warning; a readable mismatch is a hard failure.
+    """
+    from src import apk_identity
+
+    try:
+        expected = apk_identity.read_identity(bundle)
+        actual = apk_identity.read_identity(output)
+    except Exception as error:
+        logging.warning(
+            "merged identity verification skipped for %s: %s", bundle, error
+        )
+        return
+    mismatches = []
+    if actual.package_name != expected.package_name:
+        mismatches.append(
+            f"package {actual.package_name} != {expected.package_name}"
+        )
+    if actual.version_name != expected.version_name:
+        mismatches.append(
+            f"versionName {actual.version_name} != {expected.version_name}"
+        )
+    if (
+        expected.version_code is not None
+        and actual.version_code != expected.version_code
+    ):
+        mismatches.append(
+            f"versionCode {actual.version_code} != {expected.version_code}"
+        )
+    if mismatches:
+        raise BrowserFallbackError(
+            "merged APK identity does not match its source bundle: "
+            + "; ".join(mismatches)
+        )
 
 
 def _normalize_apk_bundle(path: Path) -> Path:

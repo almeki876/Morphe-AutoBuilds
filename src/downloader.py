@@ -143,7 +143,36 @@ def _progress_snapshot(root: Path) -> tuple[int, int, int]:
 #: as stalled even though bytes keep landing: a trickle that needs
 #: hours for a payload the budget expects in minutes is the original
 #: unbounded-hang failure mode wearing a progress disguise (RC-C/C3).
+#:
+#: HQ-H-04: this multiple is only the fallback when no run budget is
+#: active.  With a run budget, the ETA limit is the budget itself:
+#: a transfer that can finish within the remaining run budget must
+#: not be killed by a 2x multiple of the much smaller per-attempt
+#: stall window (that rule structurally killed ~250 MB APKs: at the
+#: 180 s default window any sustained rate below ~0.7 MB/s projected
+#: past 360 s and aborted within seconds, although the 900 s chain /
+#: 1200 s run budgets would have allowed it to finish).
 _ETA_LIMIT_MULTIPLE = 2.0
+
+#: Minimum sustained throughput (bytes/s) for the ETA projection to
+#: apply at all (HQ-H-04).  Above this floor a transfer is making
+#: real progress and is judged against the remaining budget, not
+#: against an ETA multiple; below it the classic stall/ETA guard
+#: applies unchanged.
+_ETA_MIN_THROUGHPUT_BPS = 32 * 1024
+
+
+def _eta_limit_seconds(timeout: float) -> float:
+    """How long the remaining payload may project to take.
+
+    Derived from the remaining run budget when one is active (the
+    transfer only has to finish before the budget does); otherwise
+    the historical multiple of the stall window.
+    """
+    remaining = run_budget.run_remaining()
+    if remaining is not None and remaining > 0:
+        return remaining
+    return _ETA_LIMIT_MULTIPLE * timeout
 
 
 def _part_totals(root: Path) -> dict[Path, int]:
@@ -249,8 +278,12 @@ def _call_with_progress_timeout(
     # Judge the rate early (a slow trickle's projected ETA only shrinks
     # as it progresses, so waiting longer would excuse it), but give
     # large production windows a meaningful observation period first.
+    # HQ-H-04: the window used to be 5% of the stall timeout (9 s at
+    # the 180 s default) -- far too short to judge a multi-hundred-MB
+    # transfer whose rate is still ramping up.  Observe for at least
+    # 10% of the window (capped at 30 s) before projecting an ETA.
     eta_min_observation = max(
-        _PROGRESS_POLL_SECONDS, min(0.05 * timeout, 30.0)
+        _PROGRESS_POLL_SECONDS, min(0.10 * timeout, 30.0)
     )
     while thread.is_alive():
         thread.join(_PROGRESS_POLL_SECONDS)
@@ -307,13 +340,20 @@ def _call_with_progress_timeout(
                 if elapsed < eta_min_observation:
                     continue
                 rate = size / elapsed
-                if (total - size) / rate > (_ETA_LIMIT_MULTIPLE * timeout):
+                eta_limit = _eta_limit_seconds(timeout)
+                if rate < _ETA_MIN_THROUGHPUT_BPS:
+                    # A genuine trickle keeps the stricter classic
+                    # guard even when a generous run budget remains:
+                    # the stall protection is not removed, only the
+                    # miscalibrated killing of healthy large downloads.
+                    eta_limit = min(eta_limit, _ETA_LIMIT_MULTIPLE * timeout)
+                if (total - size) / rate > eta_limit:
                     raise TimeoutError(
                         f"{what} is downloading too slowly to finish "
                         f"within the budget: {size}/{total} bytes after "
                         f"{elapsed:.1f}s since the first byte "
                         f"(projected remaining time "
-                        f"exceeds {_ETA_LIMIT_MULTIPLE:g}x{timeout:g}s)"
+                        f"exceeds {eta_limit:g}s)"
                     )
         if now - last_progress_at >= timeout:
             if payload_started:
@@ -463,7 +503,6 @@ def download_resource(
     referer: str = None,
     headers: dict | None = None,
     validate_apk: bool = False,
-    require_japanese: bool = True,
 ) -> Path:
     if not isinstance(url, str) or not url.strip():
         raise ValueError("download URL must be a non-empty string")
@@ -543,13 +582,31 @@ def download_resource(
             filepath.parent.mkdir(parents=True, exist_ok=True)
             part_path = filepath.with_name(f".{filepath.name}.part")
             meta_path = Path(f"{part_path}.meta.json")
-            if name is not None and Path(name) != filepath:
+            # HQ-C-06 hazard: remember that a Range was actually sent.
+            # If the resolved name then differs from the requested one,
+            # a 206 response carries only the *tail* of the resource;
+            # writing it into a fresh "wb" part under the new name
+            # would silently produce a tail-only file whose size still
+            # matches the 206 Content-Length.  That shape must abort
+            # (and restart cleanly next attempt), never be written.
+            range_requested = resume_from > 0
+            name_mismatch = name is not None and Path(name) != filepath
+            if name_mismatch:
                 # The final path differs from the requested name, so the
                 # part the resume was negotiated against is not the part
                 # that would be written: do not append.
                 resume_from = 0
 
             status_code = getattr(res, "status_code", 200)
+            if range_requested and name_mismatch and status_code == 206:
+                part_path.unlink(missing_ok=True)
+                meta_path.unlink(missing_ok=True)
+                raise IOError(
+                    f"server returned a partial (206) response for "
+                    f"{safe_final_url} but the resolved file name "
+                    f"differs from the requested one; discarding the "
+                    "partial tail and restarting"
+                )
             if resume_from and status_code == 416:
                 # The recorded prefix is at or past the resource's real
                 # end (e.g. a complete-but-invalid part): drop it and
@@ -629,7 +686,7 @@ def download_resource(
                 )
 
             if validate_apk and not apk_cache.is_valid_apk_archive(
-                part_path, require_japanese=require_japanese
+                part_path
             ):
                 # A complete download that fails validation must not be
                 # kept as a resume base: the next attempt would request
@@ -714,7 +771,15 @@ def download_required(source: str) -> tuple[list[Path], str]:
         repos_info = json.load(json_file)
 
     if isinstance(repos_info, dict) and "bundle_url" in repos_info:
-        return download_from_bundle(repos_info)
+        # HQ-H-20: the bundle_url path fetched patch/integration/CLI
+        # bytes with no digest verification at all.  It is disabled:
+        # sources must resolve through pinned/verified releases.
+        from src.tool_manifest import ToolManifestError
+
+        raise ToolManifestError(
+            "bundle_url sources are refused (HQ-H-20): unverified bundle "
+            "downloads are disabled; pin the source in tools-manifest.json"
+        )
     
     name = repos_info[0]["name"]
     downloaded_files = []
@@ -762,7 +827,7 @@ def download_required(source: str) -> tuple[list[Path], str]:
         # assets are verified below (audit M-14/M-16).
         from src import tool_manifest
 
-        pin = tool_manifest.tool_for_repo(user, repo) if is_cli_repo else None
+        pin = tool_manifest.tool_for_repo(user, repo)
         if pin is not None:
             tag = pin.version
 
@@ -805,12 +870,11 @@ def download_required(source: str) -> tuple[list[Path], str]:
                 ):
                     matched_any = True
                     filepath = download_resource(asset["browser_download_url"])
-                    if pin is not None:
-                        try:
-                            tool_manifest.verify_tool_file(pin, filepath, asset_name=aname)
-                        except Exception:
-                            filepath.unlink(missing_ok=True)
-                            raise
+                    try:
+                        tool_manifest.verify_downloaded_bytes(pin, asset, filepath)
+                    except Exception:
+                        filepath.unlink(missing_ok=True)
+                        raise
                     downloaded_files.append(filepath)
         else:
             for asset in assets:
@@ -818,6 +882,11 @@ def download_required(source: str) -> tuple[list[Path], str]:
                     continue
                 matched_any = True
                 filepath = download_resource(asset["browser_download_url"])
+                try:
+                    tool_manifest.verify_downloaded_bytes(pin, asset, filepath)
+                except Exception:
+                    filepath.unlink(missing_ok=True)
+                    raise
                 downloaded_files.append(filepath)
 
         if not matched_any:
@@ -831,46 +900,25 @@ def download_required(source: str) -> tuple[list[Path], str]:
     return downloaded_files, name
 
 def download_from_bundle(bundle_info: dict) -> tuple[list[Path], str]:
-    bundle_url = bundle_info["bundle_url"]
-    name = bundle_info.get("name", "bundle-patches")
-    logging.info(f"Downloading bundle from {bundle_url}")
-    # cf_aware_get returns a plain response (no context manager protocol);
-    # every other call site uses it without `with`.
-    res = utils.cf_aware_get(bundle_url)
-    try:
-        res.raise_for_status()
-        bundle_data = res.json()
-    finally:
-        res.close()
-    downloaded_files = []
-    if "patches" in bundle_data:
-        for patch in bundle_data.get("patches", []):
-            if "url" in patch:
-                filepath = download_resource(patch["url"])
-                downloaded_files.append(filepath)
-                logging.info(f"Downloaded patch: {patch.get('name', 'unknown')}")
-        for integration in bundle_data.get("integrations", []):
-            if "url" in integration:
-                filepath = download_resource(integration["url"])
-                downloaded_files.append(filepath)
-                logging.info(f"Downloaded integration: {integration.get('name', 'unknown')}")
-    try:
-        cli_release = utils.detect_github_release("revanced", "revanced-cli", "latest")
-        for asset in cli_release["assets"]:
-            if asset["name"].endswith(".asc"):
-                continue
-            if asset["name"].endswith(".jar") and "cli" in asset["name"].lower():
-                filepath = download_resource(asset["browser_download_url"])
-                downloaded_files.append(filepath)
-                logging.info("Downloaded ReVanced CLI")
-                break
-    except Exception as e:
-        logging.warning(f"Could not download ReVanced CLI: {e}")
-    return downloaded_files, name
+    """Disabled (HQ-H-20): unverified bundle downloads are refused.
+
+    The former implementation fetched patches/integrations from a
+    ``bundle_url`` document and a floating ReVanced CLI ``latest``
+    release, with no digest verification and failures downgraded to
+    warnings.  Both paths are removed; sources must resolve through
+    tools-manifest.json pins / verified release digests instead.
+    """
+    from src.tool_manifest import ToolManifestError
+
+    raise ToolManifestError(
+        "bundle_url downloads are disabled (HQ-H-20): unverified bundle "
+        "and floating 'latest' CLI paths are refused"
+    )
+
 
 # Structured failure codes (W2-65): the identity-class codes mean
 # the payload itself was judged and rejected (wrong package /
-# version / signer / language) -- re-downloading the same bytes
+# version / signer) -- re-downloading the same bytes
 # cannot help, and callers must not classify them as download
 # failures.  Everything else is a transfer/resolution failure.
 IDENTITY_ERROR_CODES = frozenset(
@@ -878,7 +926,6 @@ IDENTITY_ERROR_CODES = frozenset(
         "APK_PACKAGE_MISMATCH",
         "APK_VERSION_MISMATCH",
         "APK_SIGNER_MISMATCH",
-        "APK_JAPANESE_MISSING",
         "APK_VALIDATION_FAILED",
     }
 )
@@ -955,7 +1002,6 @@ def download_platform(
     patches: str,
     arch: str = None,
     version_candidates: list[VersionCandidate] | None = None,
-    require_japanese: bool = True,
 ) -> tuple[Path | None, str | None]:
     try:
         config = providers.load_config(app_name, platform)
@@ -987,7 +1033,6 @@ def download_platform(
                 filepath,
                 config.get("package", ""),
                 candidate,
-                require_japanese=require_japanese,
                 expected_signing_cert_sha256=expected_cert,
             )
             apk_validation.validate_required_abi(filepath, required_abi)
@@ -999,7 +1044,6 @@ def download_platform(
                 config.get("package", ""),
                 version,
                 app_name,
-                require_japanese=require_japanese,
                 arch=required_abi,
             )
             if cached is None:
@@ -1112,8 +1156,12 @@ def download_platform(
                 filepath = _call_with_progress_timeout(
                     lambda: download_resource(
                         direct_url,
+                        # HQ-C-06: pass a deterministic target name so
+                        # the Range-resume seam actually engages on
+                        # retries (it keys off ``name=``); without it
+                        # every retry restarted from byte zero.
+                        name=f"{app_name}-{platform}-direct.apk",
                         validate_apk=True,
-                        require_japanese=require_japanese,
                     ),
                     _effective_attempt_timeout(run_budget.run_remaining()),
                     f"{platform} direct_url download for {app_name}",
@@ -1124,7 +1172,7 @@ def download_platform(
                     progress_dir=Path("."),
                 )
                 if not apk_cache.is_valid_apk_archive(
-                    filepath, require_japanese=require_japanese
+                    filepath
                 ):
                     filepath.unlink(missing_ok=True)
                     raise ValueError("direct_url returned a non-APK response")
@@ -1158,7 +1206,6 @@ def download_platform(
                         package,
                         version,
                         platform,
-                        require_japanese=require_japanese,
                         arch=required_abi,
                     )
                 provenance.record(
@@ -1314,15 +1361,18 @@ def download_platform(
             referer = providers.referer(platform, app_name, config)
             filepath = download_resource(
                 download_spec.url,
+                # HQ-C-06: deterministic per-candidate target name so
+                # Range resume engages on candidate retries instead of
+                # re-downloading from byte zero every time.
+                name=f"{app_name}-{platform}-{version}.apk",
                 referer=(
                     None if "Referer" in download_spec.headers else referer
                 ),
                 headers=download_spec.headers,
                 validate_apk=True,
-                require_japanese=require_japanese,
             )
             if not apk_cache.is_valid_apk_archive(
-                filepath, require_japanese=require_japanese
+                filepath
             ):
                 filepath.unlink(missing_ok=True)
                 raise ValueError(
@@ -1339,7 +1389,6 @@ def download_platform(
                     config.get("package", ""),
                     version,
                     platform,
-                    require_japanese=require_japanese,
                     arch=required_abi,
                 )
             provenance.record(
@@ -1452,6 +1501,21 @@ def download_platform(
                         "🛑 %s: bot protection detected; skipping remaining "
                         "version candidates for this provider",
                         platform,
+                    )
+                    break
+                if error_code_of(error) in IDENTITY_ERROR_CODES:
+                    # HQ-C-01: a deterministic identity/signer
+                    # rejection is a property of the bytes this
+                    # provider serves for this app, not of the
+                    # transfer: walking the remaining candidates
+                    # would delete and re-download only to be rejected
+                    # again.  Fail fast; transient errors above keep
+                    # the normal candidate walk.
+                    logging.warning(
+                        "🛑 %s: deterministic rejection (%s); skipping "
+                        "remaining version candidates for this provider",
+                        platform,
+                        error_code_of(error),
                     )
                     break
 

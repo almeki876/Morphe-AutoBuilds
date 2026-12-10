@@ -1,12 +1,33 @@
-"""Install checksum-pinned Google Play helper clients for CI jobs."""
+"""Install checksum-pinned Google Play helper clients for CI jobs.
+
+HQ-L-37: the playfetch/apkeep pins live in ``tools-manifest.json``
+(the single source, shared with every other tool); this script only
+maps manifest pins to client install metadata and reuses
+``src.tool_manifest.sha256_file`` instead of re-implementing it.
+"""
 
 from __future__ import annotations
 
-import hashlib
+import importlib.util
 import os
+import sys
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+
+
+def _load_tool_manifest():
+    """Load src/tool_manifest.py by path (never executes src/__init__)."""
+    path = Path(__file__).resolve().parent.parent / "src" / "tool_manifest.py"
+    spec = importlib.util.spec_from_file_location("tool_manifest_by_path", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+tool_manifest = _load_tool_manifest()
+sha256_file = tool_manifest.sha256_file
 
 
 @dataclass(frozen=True)
@@ -17,28 +38,22 @@ class Client:
     version_args: tuple[str, ...]
 
 
-CLIENTS = (
-    Client(
-        name="playfetch",
-        url="https://github.com/Exmeaning/playfetch/releases/download/v0.9.1/playfetch-v0.9.1-linux-amd64",
-        sha256="7c91fa249309ee2e4105b12a7dedcbdba5d8c20d2f978442d59669c3e5350293",
-        version_args=("version",),
-    ),
-    Client(
-        name="apkeep",
-        url="https://github.com/EFForg/apkeep/releases/download/1.1.0/apkeep-x86_64-unknown-linux-gnu",
-        sha256="badd7ad9fa7d2f32abe01eaf33b7ff086361a95bbc000a33bf44b630d4bf2140",
-        version_args=("--version",),
-    ),
-)
+_VERSION_ARGS = {"playfetch": ("version",), "apkeep": ("--version",)}
 
 
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+def _clients_from_manifest() -> tuple[Client, ...]:
+    pins = tool_manifest.load_manifest()
+    clients = []
+    for name, version_args in _VERSION_ARGS.items():
+        pin = pins[name]  # KeyError = manifest lost a pin: fail closed
+        (asset,) = pin.assets.values()
+        clients.append(
+            Client(name=name, url=asset.url, sha256=asset.sha256, version_args=version_args)
+        )
+    return tuple(clients)
+
+
+CLIENTS = _clients_from_manifest()
 
 
 def install_client(client: Client, bin_dir: Path) -> Path:

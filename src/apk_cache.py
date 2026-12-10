@@ -29,12 +29,40 @@ from src.cache_contract import CACHE_CONTRACT_TAG
 
 CACHE_TAG = os.getenv("BASE_APK_CACHE_TAG", CACHE_CONTRACT_TAG)
 CACHE_DIR = Path(os.getenv("BASE_APK_CACHE_DIR", "base-apk-cache-out"))
+# HQ-C-04: the asset-name suffix group accepts any suffix token, not
+# just the historical {.apk,.apkm,.apks,.xapk,.zip} set -- staging
+# preserves the payload's original suffix (see stage()), and the
+# asset contract must still parse such names.
 _ASSET_RE = re.compile(
     r"^baseapk-v2--p_([A-Za-z0-9_-]+)--v_([A-Za-z0-9_-]+)"
-    r"--([0-9a-f]{64})--dp_([A-Za-z0-9_-]+)(\.(?:apk|apkm|apks|xapk|zip))$",
+    r"--([0-9a-f]{64})--dp_([A-Za-z0-9_-]+)(\.[A-Za-z0-9]+)$",
     re.IGNORECASE,
 )
-_REMOTE_MISSES: set[tuple[str, str]] = set()
+_REMOTE_MISSES: set[tuple] = set()
+_REJECTIONS_FILE = "cache-rejections.json"
+def _miss_key(package, version, arch=None, repository=None):
+    return (package, version, arch or "", repository or CACHE_TAG)
+def _rejections_path(): return CACHE_DIR / _REJECTIONS_FILE
+def load_rejections() -> dict:
+    try:
+        import json as _j; d=_j.loads(_rejections_path().read_text(encoding="utf-8")); return d if isinstance(d, dict) else {}
+    except Exception: return {}
+def record_rejection(asset_name: str, reason: str, package: str = "", version: str = "") -> None:
+    """HQ-H-16: persist rejection (name+reason) so it is not re-downloaded every build."""
+    try:
+        import json as _j, time as _t
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        data = load_rejections(); data[asset_name] = {"reason": str(reason), "package": package, "version": version, "recorded_at": _t.time()}
+        tmp = _rejections_path().with_name(".cache-rejections.json.part"); tmp.write_text(_j.dumps(data, indent=2)+"\n", encoding="utf-8"); tmp.replace(_rejections_path())
+    except OSError: pass
+def is_rejected(asset_name: str) -> bool: return asset_name in load_rejections()
+def _max_age_seconds() -> float:
+    # Expiry is opt-in by policy env; unset means no age eviction (local
+    # staging mtimes are not a trustworthy freshness signal by default).
+    raw = os.getenv("BASE_APK_CACHE_MAX_AGE_DAYS")
+    if not raw: return float("inf")
+    try: return float(raw)*86400
+    except ValueError: return float("inf")
 GENERIC_PROFILE = "generic-v1"
 
 
@@ -125,6 +153,24 @@ def _validate(path: Path, expected_sha256: str | None = None) -> bool:
         return False
 
 
+def _content_suffix(path: Path) -> str:
+    """Suffix describing the payload's actual content (HQ-C-04).
+
+    Used only when the original filename carries no suffix at all:
+    a root ``AndroidManifest.xml`` is a plain APK (``.apk``); nested
+    modules with no root manifest are a split container (``.apks``).
+    """
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = {
+                name.replace("\\", "/").lstrip("/")
+                for name in archive.namelist()
+            }
+    except (OSError, zipfile.BadZipFile):
+        return ".apk"
+    return ".apk" if "AndroidManifest.xml" in names else ".apks"
+
+
 def _contains_japanese(path: Path) -> bool:
     """Real Japanese-resources gate for the cache (RC-E E-CACHE-4 / RC-C C-A8).
 
@@ -146,18 +192,14 @@ def _contains_japanese(path: Path) -> bool:
     return True
 
 
-def validate_asset(path: Path, *, require_japanese: bool = True) -> bool:
+def validate_asset(path: Path) -> bool:
     parsed = parse_asset_name(path.name)
-    return bool(
-        parsed
-        and _validate(path, parsed[2])
-        and (not require_japanese or _contains_japanese(path))
-    )
+    return bool(parsed and _validate(path, parsed[2]))
 
 
-def is_valid_apk_archive(path: Path, *, require_japanese: bool = True) -> bool:
-    """Validate provider output, optionally requiring Japanese resources."""
-    return _validate(path) and (not require_japanese or _contains_japanese(path))
+def is_valid_apk_archive(path: Path) -> bool:
+    """Validate provider output as a structurally sound APK archive."""
+    return _validate(path)
 
 
 def find_release(repo, tag: str = CACHE_TAG):
@@ -181,7 +223,7 @@ def _download_with_gh(repository: str, tag: str, prefix: str) -> list[Path]:
         result = subprocess.run(
             ["gh", "release", "download", tag, "--repo", repository, "--pattern", pattern,
              "--clobber", "--dir", str(CACHE_DIR)],
-            capture_output=True, text=True, env=environment, check=False,
+            capture_output=True, text=True, env=environment, check=False, timeout=300,
         )
     except OSError as error:
         logging.warning("gh release download could not start: %s", error)
@@ -193,7 +235,10 @@ def _download_with_gh(repository: str, tag: str, prefix: str) -> list[Path]:
 
 
 def _copy_for_build(source: Path, app_name: str, version: str) -> Path:
-    suffix = source.suffix.lower() or ".apk"
+    # HQ-C-04: keep the staged asset's suffix; only a suffix-less
+    # source gets a (content-derived) one. Downstream dispatch is
+    # content-based, so the preserved name cannot misjudge the file.
+    suffix = source.suffix.lower() or _content_suffix(source)
     safe_app = re.sub(r"[^A-Za-z0-9._-]+", "-", app_name).strip("-") or "app"
     safe_version = re.sub(r"[^A-Za-z0-9._-]+", "-", version).strip("-") or "unknown"
     target = Path(f"cached-{safe_app}-v{safe_version}{suffix}")
@@ -203,7 +248,11 @@ def _copy_for_build(source: Path, app_name: str, version: str) -> Path:
     return target
 
 
-def _candidate_sort_key(path: Path) -> str:
+def _candidate_sort_key(path: Path):
+    # HQ-M-22: provider-aware winner first, name only as tiebreak.
+    from src.cache_policy import provider_rank
+    return (provider_rank(_asset_profile(path.name)), path.name)
+def _candidate_sort_key_legacy(path: Path) -> str:
     # RC-E E-CACHE-1: the winner among same-(package, version) candidates
     # used to be newest LOCAL mtime — runner- and download-order-dependent,
     # so the same request could restore different bytes on different runs.
@@ -233,10 +282,18 @@ def _payload_abis(path: Path) -> set[str]:
 
 
 def _usable_candidate(
-    path: Path, *, require_japanese: bool = True, arch: str | None = None
+    path: Path, *, arch: str | None = None
 ) -> bool:
     if not parse_asset_name(path.name):
         return False
+    if is_rejected(path.name):
+        logging.warning("APK cache skipped %s: recorded rejection", path.name); return False
+    try:
+        import time as _t
+        from src.cache_policy import is_expired
+        if is_expired(_t.time()-path.stat().st_mtime, max_age_seconds=_max_age_seconds()):
+            logging.warning("APK cache skipped %s: stale (expired by policy)", path.name); return False
+    except OSError: return False
     staged_arch = _profile_arch(_asset_profile(path.name))
     if arch and arch != "universal" and not staged_arch:
         # RC-C C-A9: arch-unknown (pre-keying) assets used to be restored
@@ -280,7 +337,7 @@ def _usable_candidate(
                 claimed_arch,
             )
             return False
-    return validate_asset(path, require_japanese=require_japanese)
+    return validate_asset(path)
 
 
 def restore(
@@ -288,7 +345,6 @@ def restore(
     version: str,
     app_name: str,
     *,
-    require_japanese: bool = True,
     arch: str | None = None,
 ) -> Path | None:
     """Restore an exact, integrity-checked cache asset."""
@@ -297,12 +353,12 @@ def restore(
     prefix = _asset_prefix(package, version)
     if CACHE_DIR.exists():
         for candidate in sorted(CACHE_DIR.glob(f"{prefix}*"), key=_candidate_sort_key):
-            if _usable_candidate(candidate, require_japanese=require_japanese, arch=arch):
+            if _usable_candidate(candidate, arch=arch):
                 restored = _copy_for_build(candidate, app_name, version)
                 logging.info("📦 APK cache hit (local): %s %s profile=%s", package, version, _asset_profile(candidate.name))
                 return restored
 
-    key = (package, version)
+    key = _miss_key(package, version, arch, os.getenv("BASE_APK_CACHE_REPOSITORY") or os.getenv("GITHUB_REPOSITORY"))
     if key in _REMOTE_MISSES:
         return None
     token = os.getenv("GITHUB_TOKEN")
@@ -318,7 +374,7 @@ def restore(
             return None
         downloaded = _download_with_gh(repository, release.tag_name, prefix)
         for candidate in sorted(downloaded, key=_candidate_sort_key):
-            if _usable_candidate(candidate, require_japanese=require_japanese, arch=arch):
+            if _usable_candidate(candidate, arch=arch):
                 restored = _copy_for_build(candidate, app_name, version)
                 logging.info("📦 APK cache hit (GitHub CLI): %s %s profile=%s", package, version, _asset_profile(candidate.name))
                 return restored
@@ -338,7 +394,7 @@ def restore(
                     },
                 )
                 if not _usable_candidate(
-                    candidate, require_japanese=require_japanese, arch=arch
+                    candidate, arch=arch
                 ):
                     candidate.unlink(missing_ok=True)
                     continue
@@ -356,7 +412,7 @@ def restore(
     return None
 
 
-def evict(package: str, version: str) -> int:
+def evict(package: str, version: str, reason: str = 'gate-rejected') -> int:
     """Remove locally staged assets for one (package, version) key.
 
     Used when a gate rejects a cache-restored file: without eviction
@@ -374,6 +430,7 @@ def evict(package: str, version: str) -> int:
     removed = 0
     for candidate in CACHE_DIR.glob(f"{prefix}*"):
         if candidate.is_file():
+            record_rejection(candidate.name, reason, package, version)
             candidate.unlink(missing_ok=True)
             removed += 1
     if removed:
@@ -392,18 +449,18 @@ def stage(
     version: str,
     provider: str,
     *,
-    require_japanese: bool = True,
     arch: str | None = None,
 ) -> Path | None:
     """Stage an integrity-checked provider APK."""
     if not _enabled() or not package or not version or not _validate(path):
         return None
-    if require_japanese and not _contains_japanese(path):
-        return None
     digest = _sha256(path)
-    suffix = path.suffix.lower()
-    if suffix not in {".apk", ".apkm", ".apks", ".xapk", ".zip"}:
-        suffix = ".apk"
+    # HQ-C-04: never force-rename an unknown suffix to ".apk" -- that
+    # manufactured names claiming a container was a plain APK (and,
+    # reversed, hid genuine APKs behind container names). Keep the
+    # original suffix; a suffix-less payload gets a content-derived
+    # one. Content-based dispatch downstream makes the name advisory.
+    suffix = path.suffix.lower() or _content_suffix(path)
     profile = delivery_profile(provider, arch)
     asset_name = f"{_asset_prefix(package, version)}{digest}--dp_{profile}{suffix}"
     CACHE_DIR.mkdir(parents=True, exist_ok=True)

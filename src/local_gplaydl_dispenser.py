@@ -78,9 +78,18 @@ POSTGRES_IMAGE = (
 POSTGRES_PORT = 5466
 DISPENSER_PORT = 18080
 
+_CONTAINER_PREFIX = "gplaydl-dispenser-db-"
+
 _runtime_root: Path | None = None
 _owns_root = False
 _postgres_name: str | None = None
+# Per-instance identity (HQ-C-05): ports are allocated dynamically at
+# start time and recorded here; the instance token is embedded in the
+# container name/label so leaked resources from other processes can be
+# told apart from (and never adopted as) this instance.
+_instance_id: str | None = None
+_postgres_port: int = POSTGRES_PORT
+_dispenser_port: int = DISPENSER_PORT
 _dispenser_process: subprocess.Popen[str] | None = None
 _log_handle = None
 _log_path: Path | None = None
@@ -350,6 +359,110 @@ def _probe_postgres_port(port: int, timeout_seconds: int = 20) -> None:
     )
 
 
+
+def _free_port(exclude: set[int] | None = None) -> int:
+    """Allocate a currently-free localhost port (HQ-C-05).
+
+    The fixed 5466/18080 pair let a leaked dispenser from an earlier,
+    hard-killed process collide with every later process in the job.
+    """
+    exclude = exclude or set()
+    while True:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = int(sock.getsockname()[1])
+        if port not in exclude:
+            return port
+
+
+def _reap_orphaned_dispensers(exclude: set[str] | None = None) -> list[str]:
+    """Remove leaked dispenser Postgres containers from other processes.
+
+    Only containers carrying our own name prefix are touched. Cleanup
+    used to be atexit-only, so a hard kill leaked the container (and
+    its fixed port) into every later stage of the job; reaping at
+    startup is the recovery path.
+    """
+    exclude = exclude or set()
+    result = _run(
+        [
+            "docker", "ps", "-a",
+            "--filter", f"name={_CONTAINER_PREFIX}",
+            "--format", "{{.Names}}",
+        ],
+        timeout=30,
+    )
+    if result.returncode != 0:
+        return []
+    removed: list[str] = []
+    for name in (result.stdout or "").splitlines():
+        name = name.strip()
+        if name and name not in exclude:
+            _run(["docker", "rm", "-f", name], timeout=30)
+            removed.append(name)
+    if removed:
+        log.info("Reaped orphaned dispenser container(s): %s", ", ".join(removed))
+    return removed
+
+
+def _listener_owner_pid(port: int) -> int | None:
+    """PID owning the LISTEN socket on ``port``, or None if undeterminable."""
+    inodes: set[str] = set()
+    for table in ("/proc/net/tcp", "/proc/net/tcp6"):
+        try:
+            lines = Path(table).read_text(encoding="utf-8").splitlines()[1:]
+        except OSError:
+            continue
+        for line in lines:
+            parts = line.split()
+            if len(parts) < 10 or parts[3] != "0A":  # 0A = LISTEN
+                continue
+            try:
+                if int(parts[1].rsplit(":", 1)[1], 16) == port:
+                    inodes.add(parts[9])
+            except (ValueError, IndexError):
+                continue
+    if not inodes:
+        return None
+    for pid_dir in Path("/proc").glob("[0-9]*"):
+        try:
+            fds = list((pid_dir / "fd").iterdir())
+        except OSError:
+            continue
+        for fd in fds:
+            try:
+                target = os.readlink(fd)
+            except OSError:
+                continue
+            if target.startswith("socket:[") and target[8:-1] in inodes:
+                return int(pid_dir.name)
+    return None
+
+
+def _verify_instance_identity(port: int, process: subprocess.Popen) -> None:
+    """Prove the healthy responder on ``port`` is *our* dispenser process.
+
+    A bare HTTP 200 used to be enough, so a stale leaked dispenser on
+    the fixed port could be adopted as healthy (HQ-C-05). The dynamic
+    per-instance port plus this listener-ownership check tie the
+    health response to the child process this instance just started;
+    when ownership cannot be determined (no /proc), the unique port
+    and the live-process check in ``_wait_http`` still apply.
+    """
+    if process.poll() is not None:
+        raise RuntimeError(
+            f"local gplaydl dispenser process exited with code {process.returncode} "
+            "before identity verification"
+        )
+    owner = _listener_owner_pid(port)
+    if owner is not None and owner != process.pid:
+        raise RuntimeError(
+            f"dispenser port {port} is owned by pid {owner}, not this "
+            f"instance's dispenser pid {process.pid}; refusing to adopt "
+            "a foreign dispenser"
+        )
+
+
 def _post_json(url: str, payload: dict, headers: dict[str, str] | None = None) -> dict:
     request_headers = {"Content-Type": "application/json"}
     if headers:
@@ -557,21 +670,30 @@ def _prepare(root: Path) -> None:
 def _start(root: Path, email: str, aas_token: str) -> tuple[str, str]:
     """Start Postgres + dispenser and enroll. Returns (api_key, base_url)."""
     global _postgres_name, _dispenser_process, _log_handle, _log_path
+    global _instance_id, _postgres_port, _dispenser_port
     checkout = root / "upstream"
     binary = root / "gplaydl-dispenser"
 
+    # HQ-C-05: reap containers leaked by earlier (possibly hard-killed)
+    # processes, then give this instance its own identity and ports.
+    _reap_orphaned_dispensers()
+    _instance_id = secrets.token_hex(8)
+    _postgres_port = _free_port()
+    _dispenser_port = _free_port(exclude={_postgres_port})
+
     postgres_password = secrets.token_hex(16)
     _known_secrets.append(postgres_password)
-    _postgres_name = f"gplaydl-dispenser-db-{os.getpid()}"
+    _postgres_name = f"{_CONTAINER_PREFIX}{os.getpid()}-{_instance_id}"
     _run(["docker", "rm", "-f", _postgres_name], timeout=30)  # stale leftovers
     _must_run(
         [
             "docker", "run", "--rm", "-d",
             "--name", _postgres_name,
+            "--label", f"morphe.gplaydl-dispenser.instance={_instance_id}",
             "-e", "POSTGRES_USER=dispenser",
             "-e", f"POSTGRES_PASSWORD={postgres_password}",
             "-e", "POSTGRES_DB=dispenser",
-            "-p", f"127.0.0.1:{POSTGRES_PORT}:5432",
+            "-p", f"127.0.0.1:{_postgres_port}:5432",
             POSTGRES_IMAGE,
         ],
         label="start ephemeral Postgres",
@@ -579,19 +701,19 @@ def _start(root: Path, email: str, aas_token: str) -> tuple[str, str]:
     )
 
     _wait_postgres_final(_postgres_name)
-    _probe_postgres_port(POSTGRES_PORT)
+    _probe_postgres_port(_postgres_port)
 
     server_env = os.environ.copy()
     server_env.update(
         {
-            "DISPENSER_ADDR": f"127.0.0.1:{DISPENSER_PORT}",
+            "DISPENSER_ADDR": f"127.0.0.1:{_dispenser_port}",
             "DATABASE_URL": (
-                f"postgres://dispenser:{postgres_password}@127.0.0.1:{POSTGRES_PORT}/"
+                f"postgres://dispenser:{postgres_password}@127.0.0.1:{_postgres_port}/"
                 "dispenser?sslmode=disable"
             ),
             "DISPENSER_ENCRYPTION_KEY": secrets.token_hex(32),
             "DISPENSER_DEV": "1",
-            "PUBLIC_URL": f"http://127.0.0.1:{DISPENSER_PORT}",
+            "PUBLIC_URL": f"http://127.0.0.1:{_dispenser_port}",
             "RESOURCES_DIR": str((checkout / "resources").resolve()),
             "GPLAY_DEVICE_COUNTRY": os.getenv("GPLAY_DEVICE_COUNTRY", "JP"),
             "GPLAY_MCCMNC": os.getenv("GPLAY_MCCMNC", "44010"),
@@ -610,12 +732,13 @@ def _start(root: Path, email: str, aas_token: str) -> tuple[str, str]:
         text=True,
     )
 
-    base_url = f"http://127.0.0.1:{DISPENSER_PORT}"
+    base_url = f"http://127.0.0.1:{_dispenser_port}"
     _wait_http(
         base_url + "/api/health",
         _env_int("GPLAYDL_DISPENSER_HEALTH_TIMEOUT", 45),
         _dispenser_process,
     )
+    _verify_instance_identity(_dispenser_port, _dispenser_process)
     enroll = _post_json(
         base_url + "/api/v1/devices/enroll",
         {

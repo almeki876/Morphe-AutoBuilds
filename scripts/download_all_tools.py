@@ -694,9 +694,9 @@ def main() -> int:
 
             # Integrity: when the release publishes a checksum for an asset
             # (sidecar file, aggregate checksum file, or the GitHub API
-            # digest), the downloaded bytes must match it.  For the CLI
-            # repo, assets without any published checksum are used with a
-            # warning; patch bundles are refused instead (W1-20 below).
+            # digest), the downloaded bytes must match it.  Assets with
+            # no verified digest at all are refused for CLI and patch
+            # repos alike (HQ-H-20; W1-20 below).
             expected_digests = expected_asset_digests(
                 all_assets,
                 [str(asset["name"]) for asset in wanted_assets],
@@ -753,10 +753,18 @@ def main() -> int:
                 expected = expected_digests.get(aname)
                 if dest_file.exists() and dest_file.stat().st_size > 0:
                     if expected is None:
-                        logging.info(
-                            f"  ⏭️  already exists (unexpected on cache miss): {aname}"
+                        # HQ-H-20: an existing file with no verified
+                        # digest is not warn-and-accept; refuse it.
+                        logging.error(
+                            f"  ❌ no verified digest for {aname}; "
+                            "refusing unverified tool asset"
                         )
-                        continue
+                        dest_file.unlink(missing_ok=True)
+                        source_failed = True
+                        source_failure_reasons.append(
+                            f"no verified digest for asset {aname}"
+                        )
+                        break
                     if verify_asset_checksum(dest_file, expected):
                         logging.info(
                             f"  ⏭️  already exists and checksum verified: {aname}"
@@ -780,10 +788,8 @@ def main() -> int:
                 if (
                     shared_from is not None
                     and shared_from.is_file()
-                    and (
-                        expected is None
-                        or verify_asset_checksum(shared_from, expected)
-                    )
+                    and expected is not None
+                    and verify_asset_checksum(shared_from, expected)
                 ):
                     try:
                         os.link(shared_from, dest_file)
@@ -801,11 +807,18 @@ def main() -> int:
                         break
 
                 if expected is None:
-                    logging.warning(
-                        f"  ⚠️  no checksum published for {aname}; "
-                        "its integrity cannot be verified"
+                    # HQ-H-20: no digest (manifest pin or strong
+                    # published digest) means refusal, not a warning.
+                    logging.error(
+                        f"  ❌ no checksum published for {aname}; "
+                        "refusing unverified tool asset"
                     )
-                    shared_assets.setdefault(download_url, dest_file)
+                    dest_file.unlink(missing_ok=True)
+                    source_failed = True
+                    source_failure_reasons.append(
+                        f"no verified digest for asset {aname}"
+                    )
+                    break
                 elif verify_asset_checksum(dest_file, expected):
                     logging.info(
                         f"  🔒 {aname} checksum verified ({expected[0]})"

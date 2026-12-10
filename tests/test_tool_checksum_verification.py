@@ -222,6 +222,7 @@ class MainChecksumGateTests(unittest.TestCase):
                         {
                             "name": "cli.jar",
                             "browser_download_url": "https://example.invalid/cli.jar",
+                            "digest": "sha256:" + _sha256(b"cli-bytes"),
                         }
                     ],
                 }
@@ -339,6 +340,7 @@ class MainChecksumGateTests(unittest.TestCase):
                             {
                                 "name": "cli.jar",
                                 "browser_download_url": "https://example.invalid/cli.jar",
+                                "digest": "sha256:" + _sha256(b"cli-bytes"),
                             }
                         ],
                     }

@@ -39,15 +39,18 @@ def main() -> int:
         isinstance(version_code, bool)
         or not str(version_code).isdigit()
     ):
-        # Audit m-5: forward only a clean numeric code.  A malformed
-        # value used to travel verbatim into the build leg, where it
-        # either crashed the gate or silently degraded it to
-        # name-only matching.
+        # HQ-H-08: a present-but-malformed version_code must fail
+        # loud, never be stripped with a warning.  Stripping silently
+        # degraded the build leg's identity gate to name-only
+        # matching, letting a same-name/different-code sibling build
+        # (phone vs TV) pass.  (A manifest that omits the field
+        # entirely keeps the legacy no-code behaviour above.)
         print(
-            f"::warning::Ignoring non-numeric version_code "
-            f"{version_code!r} in pre-downloaded manifest."
+            f"::error::Non-numeric version_code "
+            f"{version_code!r} in pre-downloaded manifest; refusing "
+            "to degrade the identity gate to name-only matching."
         )
-        version_code = None
+        return 1
     github_env = os.getenv("GITHUB_ENV")
     if not github_env:
         raise RuntimeError("GITHUB_ENV is required")

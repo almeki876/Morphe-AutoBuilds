@@ -79,16 +79,15 @@ class RepositoryOrganizationTests(unittest.TestCase):
         on = _on_block(doc)
         self.assertEqual(on["push"]["branches"], ["main"])
         job_if = doc["jobs"]["trigger-build-all"]["if"]
-        # Documented behavior (SETUP.md / SETUP.ja.md), restored per
-        # AO-WF-04: a commit message *containing* BuildAllApps
-        # dispatches a full build. The anchored startsWith token in
-        # dca03e6 broke messages such as "build: BuildAllApps".
+        # HQ-C-12 (LEG-06 ruling): only a subject starting with
+        # the standalone "[BuildAllApps]" marker dispatches a full
+        # build; mere mentions do not.
         self.assertIn(
-            "contains(github.event.head_commit.message, 'BuildAllApps')",
+            "startsWith(github.event.head_commit.message, '[BuildAllApps]')",
             job_if,
         )
         self.assertNotIn(
-            "startsWith(github.event.head_commit.message, '[BuildAllApps]')",
+            "contains(github.event.head_commit.message, 'BuildAllApps')",
             job_if,
         )
 

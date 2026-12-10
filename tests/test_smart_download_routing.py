@@ -97,7 +97,6 @@ class SmartDownloadRoutingTests(unittest.TestCase):
         cached = Path("cached-example-v1.2.3.apk")
         with mock.patch.object(download_apks.apk_cache, "restore", return_value=cached) as restore, \
              mock.patch.object(download_apks, "_validate_downloaded_identity") as gate, \
-             mock.patch.object(download_apks.providers, "require_japanese", return_value=True), \
              mock.patch.object(download_apks, "_record_cached_download"):
             result = download_apks._restore_cached_candidate(
                 "example", "example.package", "arm64-v8a", [candidate]
@@ -108,15 +107,15 @@ class SmartDownloadRoutingTests(unittest.TestCase):
         restore.assert_called_once()
         self.assertEqual(restore.call_args.kwargs.get("arch"), "arm64-v8a")
         # R7-D-3: the identity gate itself must be exercised on the
-        # cache-hit path, with the candidate, the arch and the app's
-        # Japanese policy — mutation M08 (dropping this call) kept
-        # both suites green because the call was never asserted.
+        # cache-hit path, with the candidate and the arch — mutation
+        # M08 (dropping this call) kept both suites green because the
+        # call was never asserted. Since the 2026-12-10 ruling, no
+        # require_japanese argument is passed.
         gate.assert_called_once_with(
             "example",
             cached,
             "example.package",
             candidate,
-            require_japanese=True,
             arch="arm64-v8a",
         )
 

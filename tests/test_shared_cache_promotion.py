@@ -24,10 +24,11 @@ class SharedCachePromotionTests(unittest.TestCase):
             manifest.write_text("{}", encoding="utf-8")
             self.assertEqual(stage_cache._cache_provider(manifest), "unknown")
 
-    def test_promotion_uses_require_japanese_policy_not_play_only(self) -> None:
-        # HQ-4 R-1: cache promotion must validate and stage with
-        # providers.require_japanese(app); google_play_only (False for
-        # nearly all apps) must not weaken the gate.
+    def test_promotion_does_not_consult_japanese_policy(self) -> None:
+        # 2026-12-10 legislative ruling: the Japanese-resources
+        # requirement is abolished, so promotion must neither consult
+        # providers.require_japanese nor pass a require_japanese
+        # argument to validation/staging.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             input_root = root / "inputs"
@@ -74,9 +75,9 @@ class SharedCachePromotionTests(unittest.TestCase):
             ) as stage:
                 self.assertEqual(stage_cache.main(), 0)
 
-            policy.assert_called_with("example")
-            self.assertIs(validate.call_args.kwargs["require_japanese"], True)
-            self.assertIs(stage.call_args.kwargs["require_japanese"], True)
+            policy.assert_not_called()
+            self.assertNotIn("require_japanese", validate.call_args.kwargs)
+            self.assertNotIn("require_japanese", stage.call_args.kwargs)
 
 
 if __name__ == "__main__":
