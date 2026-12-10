@@ -108,7 +108,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-11 overnight watch: collect --only unknown-group refusal
 # + workflow group-name pin (+2, test_draft_collect_fix) -- floor
 # 2369 + 2 = 2371.
-MINIMUM_DISCOVERED_TESTS = 2371
+# 2026-12-11 release-tail audit: partial-report status downgrade +
+# known-failure-set simulation + notes-step credential pin (+5,
+# test_release_path_tail) -- floor 2371 + 5 = 2376.
+MINIMUM_DISCOVERED_TESTS = 2376
 
 
 def main() -> int:

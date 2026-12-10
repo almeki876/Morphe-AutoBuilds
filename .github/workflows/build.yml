@@ -1605,9 +1605,10 @@ jobs:
       - name: Mark Finalization Start
         if: always()
         run: echo "FINALIZE_T0=$(date +%s)" >> "$GITHUB_ENV"
-      # AC-08: this job never touches git after checkout (release
-      # operations go through the API with per-step tokens), so do not
-      # leave a credential in the checkout.
+      # AC-08: do not leave a credential in the checkout.  The one
+      # git-touching step (Generate Release Notes commits the
+      # release-details archive) configures a one-shot credential
+      # helper from its own step token, like the persist jobs.
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -1716,7 +1717,17 @@ jobs:
           # coverage from the same input create-release enforces
           # (W2-31/W3-08).
           FINAL_VT_SCAN: ${{ github.event.inputs.final_vt_scan }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # release_notes commits the release-details archive to
+          # main before publication (_commit_release_details runs
+          # git pull --rebase + git push).  The checkout above uses
+          # persist-credentials: false, so without this one-shot
+          # helper the push dies on authentication and the release
+          # never publishes (2026-12-11 tail audit; the details
+          # commit last succeeded 2026-12-03, before AC-08 removed
+          # the persisted credential).
+          git config --local credential.helper '!f() { test "$1" = get && { echo username=x-access-token; echo "password=$GH_TOKEN"; }; }; f'
           python3 -m scripts.release_notes \
             --vt-results virustotal_base_results.json \
             --vt-final virustotal_final_results.json

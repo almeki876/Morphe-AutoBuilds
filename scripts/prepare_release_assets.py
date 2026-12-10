@@ -54,6 +54,13 @@ def recorded_output_apks(report_root: Path) -> set[str]:
             continue
         if str(payload.get("status") or "") != "success":
             continue
+        if (
+            payload.get("lifecycle_status") == "success_partial"
+            or payload.get("fully_applied") is False
+        ):
+            # Withheld partial build: never allow-list its APK for
+            # the release even if a copy reached the draft.
+            continue
         for item in payload.get("output_apks") or []:
             if isinstance(item, str) and item:
                 names.add(Path(item).name)

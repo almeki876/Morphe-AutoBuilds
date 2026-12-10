@@ -857,6 +857,13 @@ def successful_pairs_from_reports(report_root: Path) -> list[tuple[str, str]]:
             continue
         if not isinstance(report, dict) or report.get("status") != "success":
             continue
+        if (
+            report.get("lifecycle_status") == "success_partial"
+            or report.get("fully_applied") is False
+        ):
+            # Withheld partial build: not a successful pair for the
+            # viability count or the VT gate set.
+            continue
         app = str(report.get("app_name") or "")
         source = str(report.get("source") or "")
         if app and source and (app, source) not in seen:

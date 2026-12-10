@@ -191,6 +191,17 @@ def expected_output_apks(report_root: Path = REPORT_ROOT) -> set[str]:
             continue
         if str(payload.get("status") or "") != "success":
             continue
+        if (
+            payload.get("lifecycle_status") == "success_partial"
+            or payload.get("fully_applied") is False
+        ):
+            # Partial builds are withheld by the upload gate, so
+            # their APKs are legitimately absent from release-apks;
+            # expecting them here refused the whole release
+            # (2026-12-11 tail audit).  record_build_status now
+            # also downgrades such reports to status=failure; this
+            # guard covers reports recorded before that fix.
+            continue
         for item in payload.get("output_apks") or []:
             if isinstance(item, str) and item:
                 names.add(Path(item).name)

@@ -522,6 +522,20 @@ def main() -> int:
     report: dict | None = None
     if report_payload is not None:
         report = enrich_report(report_payload, build_log)
+        if status != "success":
+            # The src report's own status stays "success" for a
+            # success_partial build (lifecycle_status carries the
+            # partial marker), and every downstream consumer keys
+            # publishability off report["status"] alone.  Leaving it
+            # "success" here made check_release_assets expect the
+            # withheld partial APK in release-apks and refuse the
+            # whole release as "missing" (2026-12-11 front run
+            # 48623970430 tail audit: youtube/youtube-music partial
+            # legs).  The recorded report must agree with the status
+            # text this leg publishes.
+            report["status"] = "failure"
+            if category and not report.get("error_category"):
+                report["error_category"] = category
         if output_apks:
             report["output_apks"] = output_apks
         if contract_errors:
