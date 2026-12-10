@@ -335,6 +335,7 @@ jobs:
         id: tag
         env:
           EXPECTED_MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/generate_release_tag.py
 
   # Asset transfer hub: build outputs move through a draft release for
