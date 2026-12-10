@@ -2140,15 +2140,17 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         # apps are held to the same standard as plain APKs. (Bundles
         # the Morphe CLI merges internally never materialize as a file
         # here and cannot be re-checked; their modules were
-        # identity-checked pre-merge.)
+        # identity-checked pre-merge.) The signer pin is NOT re-checked
+        # here: merging rewrites the archive, so the original v2/v3
+        # signature cannot verify on the merged file (aliexpress died
+        # with a CHUNKED_SHA256 digest mismatch). Every module's signer
+        # was already verified against the pin by the pre-merge
+        # identity gate on the container itself.
         try:
             merged_identity = apk_identity.validate_identity(
                 input_apk,
                 package,
                 _gate_candidate(),
-                expected_signing_cert_sha256=providers.signing_cert_sha256(
-                    app_name
-                ),
             )
         except apk_identity.ApkIdentityError as error:
             raise _failure_from(error) from error

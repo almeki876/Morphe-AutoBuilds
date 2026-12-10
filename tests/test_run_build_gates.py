@@ -180,6 +180,7 @@ class RunBuildGateTests(unittest.TestCase):
                 harness,
                 env,
                 extra_patches=[
+                    mock.patch.object(providers, "signing_cert_sha256", return_value="ab" * 32),
                     mock.patch.object(providers, "merge_split_bundles_with_apkeditor", return_value=True),
                     mock.patch.object(downloader, "download_apkeditor", return_value=editor),
                     mock.patch.object(apk_validation, "assert_valid_apk_archive", return_value=None),
@@ -191,6 +192,16 @@ class RunBuildGateTests(unittest.TestCase):
             # plus the W1-27 re-verification of the patched output and
             # of the signed deliverable.
             self.assertEqual(len(harness.identity_kwargs), 4)
+            # Signer pin is verified pre-merge on the container, but
+            # never on the merged file: merging breaks the original
+            # signature, so re-checking it there always fails.
+            self.assertEqual(
+                harness.identity_kwargs[0].get("expected_signing_cert_sha256"),
+                "ab" * 32,
+            )
+            self.assertNotIn(
+                "expected_signing_cert_sha256", harness.identity_kwargs[1]
+            )
 
     def test_no_japanese_policy_is_passed_to_gates(self) -> None:
         # 2026-12-10 legislative ruling: the Japanese-resources
