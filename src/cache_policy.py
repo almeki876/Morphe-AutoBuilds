@@ -160,10 +160,10 @@ class CacheDraft:
         if raw is not None:
             try:
                 return max(1, int(raw))
-            except ValueError:
+            except ValueError as error:
                 logging.warning(
-                    "cache_policy: ignoring non-integer %s_KEEP_VERSIONS=%r; using default %d",
-                    self.env_prefix, raw, self.default_keep_versions,
+                    "cache_policy: ignoring non-integer %s_KEEP_VERSIONS=%r (%s); using default %d",
+                    self.env_prefix, raw, error, self.default_keep_versions,
                 )
         return self.default_keep_versions
 
@@ -172,10 +172,10 @@ class CacheDraft:
         if raw is not None:
             try:
                 return max(0, int(raw))
-            except ValueError:
+            except ValueError as error:
                 logging.warning(
-                    "cache_policy: ignoring non-integer %s_MAX_BYTES=%r; using 0 (no cap)",
-                    self.env_prefix, raw,
+                    "cache_policy: ignoring non-integer %s_MAX_BYTES=%r (%s); using 0 (no cap)",
+                    self.env_prefix, raw, error,
                 )
         return 0
 

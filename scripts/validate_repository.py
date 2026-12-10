@@ -157,8 +157,8 @@ class Validation:
 def _load_json(path: Path, validation: Validation) -> Any:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        validation.error(f"missing required file: {path.relative_to(ROOT)}")
+    except FileNotFoundError as error:
+        validation.error(f"missing required file: {path.relative_to(ROOT)} ({error})")
     except (OSError, json.JSONDecodeError) as error:
         validation.error(f"invalid JSON in {path.relative_to(ROOT)}: {error}")
     return None

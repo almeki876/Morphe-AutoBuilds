@@ -685,10 +685,11 @@ def _publish(
                 capture_output=True,
                 text=True,
             )
-        except subprocess.CalledProcessError:
+        except subprocess.CalledProcessError as error:
+            details = (error.stderr or error.stdout or str(error)).strip()
             print(
                 f"Warning: creating the failure issue with label '{label}' "
-                "failed; retrying without a label.",
+                f"failed ({details}); retrying without a label.",
                 file=sys.stderr,
             )
             result = subprocess.run(

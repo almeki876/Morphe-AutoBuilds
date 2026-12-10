@@ -474,7 +474,7 @@ def _historical_page_hash(
                 try:
                     page = utils.cf_aware_get(page_url, timeout=30, retries=2)
                 except Exception as error:
-                    logging.debug(
+                    logging.info(
                         "Uptodown historical page %s failed: %s",
                         page_url,
                         utils.safe_text_for_log(error),

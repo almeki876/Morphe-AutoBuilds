@@ -32,7 +32,8 @@ def _load_failures() -> dict[str, dict]:
     try:
         data = json.loads(FAILURES_FILE.read_text(encoding="utf-8"))
         return data if isinstance(data, dict) else {}
-    except Exception:
+    except Exception as e:
+        logging.warning("Could not read %s: %s", FAILURES_FILE, e)
         return {}
 
 
@@ -46,7 +47,8 @@ def _get_affected_apps(source_name: str) -> list[str]:
             for entry in data.get("patch_list", [])
             if entry.get("source") == source_name and entry.get("enabled", True)
         ]
-    except Exception:
+    except Exception as e:
+        logging.warning("Could not read %s: %s", PATCH_CONFIG_FILE, e)
         return []
 
 
@@ -63,7 +65,8 @@ def _get_source_repos(source_name: str) -> list[str]:
                 if isinstance(r, dict) and r.get("user") and r.get("repo")
             ]
         return []
-    except Exception:
+    except Exception as e:
+        logging.warning("Could not read source definition %s: %s", path, e)
         return []
 
 
@@ -76,11 +79,18 @@ def _load_status() -> dict:
     try:
         data = json.loads(STATUS_FILE.read_text(encoding="utf-8"))
         return data if isinstance(data, dict) else {}
-    except Exception:
+    except Exception as e:
+        logging.warning("Could not read %s: %s", STATUS_FILE, e)
         return {}
 
 
-def _get_issues(state: str = "open") -> list[dict]:
+def _get_issues(state: str = "open") -> list[dict] | None:
+    """Existing issues, or None when listing failed.
+
+    None must not collapse into []: the caller would read an empty
+    list as "no issue exists yet" and file a duplicate for every
+    failed source (and close nothing) on a transient gh failure.
+    """
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if not token:
         logging.info("GITHUB_TOKEN not set; skipping issue listing")
@@ -95,15 +105,19 @@ def _get_issues(state: str = "open") -> list[dict]:
         return json.loads(result.stdout)
     except Exception as e:
         logging.warning("Could not list %s issues: %s", state, e)
-        return []
+        return None
 
 
 def _normalize_text(text: str) -> str:
     return text.replace("\r\n", "\n").strip()
 
 
-def _get_issue_texts(number: str) -> list[str]:
-    """Return the issue body and comment bodies for an existing issue."""
+def _get_issue_texts(number: str) -> list[str] | None:
+    """Issue body and comment bodies, or None when they cannot be read.
+
+    None must not collapse into []: "no texts" reads as "not yet
+    reported" and would post a duplicate comment.
+    """
     try:
         result = subprocess.run(
             ["gh", "issue", "view", number, "--json", "body,comments"],
@@ -114,7 +128,7 @@ def _get_issue_texts(number: str) -> list[str]:
         data = json.loads(result.stdout)
     except Exception as e:
         logging.warning("Could not read issue #%s texts: %s", number, e)
-        return []
+        return None
     if not isinstance(data, dict):
         return []
     texts = []
@@ -127,9 +141,16 @@ def _get_issue_texts(number: str) -> list[str]:
 
 
 def _already_reported(number: str, body_text: str) -> bool:
-    """True when the issue already carries this exact report text."""
+    """True when the issue already carries this exact report text.
+
+    Unreadable texts also return True: skipping one comment update
+    (the next run retries) beats posting a duplicate.
+    """
+    texts = _get_issue_texts(number)
+    if texts is None:
+        return True
     target = _normalize_text(body_text)
-    return any(_normalize_text(text) == target for text in _get_issue_texts(number))
+    return any(_normalize_text(text) == target for text in texts)
 
 
 def main() -> int:
@@ -142,6 +163,12 @@ def main() -> int:
     status = _load_status()
     succeeded_sources = status.get("succeeded", {})
     all_issues = _get_issues(state="all")
+    if all_issues is None:
+        logging.warning(
+            "Skipping issue reporting this run: existing issues could "
+            "not be listed, so filing would risk duplicates."
+        )
+        return 0
 
     # 1. Report open issues for failed sources
     for source_name, info in failures.items():

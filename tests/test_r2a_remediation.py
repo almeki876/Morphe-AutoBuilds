@@ -321,11 +321,13 @@ class AssetProjectionRealityTests(unittest.TestCase):
     def test_coefficients_match_measured_producers(self) -> None:
         # HQ-C-10 correction: the original measurement missed the
         # provider-outcomes upload and the duplicate base-manifest
-        # upload; the real per-target count is 12, not 10.
-        self.assertEqual(generate_release_tag.ASSETS_PER_TARGET_ESTIMATE, 12)
+        # upload; the real per-target count was 12, not 10.  LEG-02
+        # aggregation bundles each producer step's small payloads
+        # into one asset, so the count is now 6 per target.
+        self.assertEqual(generate_release_tag.ASSETS_PER_TARGET_ESTIMATE, 6)
         self.assertEqual(generate_release_tag.RUN_LEVEL_ASSET_ESTIMATE, 7)
-        self.assertEqual(generate_release_tag.projected_asset_count([{}]), 19)
-        self.assertEqual(generate_release_tag.projected_asset_count([{}] * 90), 1087)
+        self.assertEqual(generate_release_tag.projected_asset_count([{}]), 13)
+        self.assertEqual(generate_release_tag.projected_asset_count([{}] * 90), 547)
 
 
 # ------------------------------------------------------------- A-Min-R2

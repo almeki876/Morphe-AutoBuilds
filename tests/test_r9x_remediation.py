@@ -405,7 +405,11 @@ class PushHygieneTests(unittest.TestCase):
     def test_candidate_tree_has_no_forbidden_paths(self) -> None:
         # A9-03: the candidate tree must pass the push guard — both
         # forbidden directories were removed in the R9-X delta.
-        self.assertEqual(check_tree(REPO_ROOT), [])
+        # Latent-1: this test runs against the real tree, which in
+        # CI is a genuine git checkout, so .git is legitimate there
+        # (allow_git=True).  The staging-tree CLI stays strict and
+        # keeps rejecting .git; byproducts are caught either way.
+        self.assertEqual(check_tree(REPO_ROOT, allow_git=True), [])
 
 
 if __name__ == "__main__":

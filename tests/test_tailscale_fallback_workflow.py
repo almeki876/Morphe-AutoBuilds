@@ -102,7 +102,10 @@ class TailscaleFallbackWorkflowTests(unittest.TestCase):
         cache_stage = _named_step("Stage Verified Cache Candidates from Shared Inputs")
 
         self.assertIn("if: success()", base_input)
-        self.assertIn("base-apk-input/*", base_input)
+        # LEG-02: the base APK archive uploads unbundled by suffix
+        # glob; its metadata travels in the base-meta bundle.
+        self.assertIn("base-apk-input/*.apk", base_input)
+        self.assertIn("upload-bundle --bundle base-meta.tar", base_input)
         self.assertNotIn("base-apk-cache-out/*", base_input)
         self.assertIn("steps.collect-transfer.outcome == 'success'", cache_stage)
         self.assertIn("scripts.stage_shared_base_apk_cache", cache_stage)

@@ -618,6 +618,12 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python3 scripts/record_download_status.py
 
+      # LEG-02 aggregation: the download status and the per-leg
+      # provider outcomes (W2-01: they ride the draft so the persist
+      # job can merge them into the committed provider-health state)
+      # travel as ONE download-meta bundle asset instead of two
+      # per-file assets.  Provider outcomes are optional; the
+      # download status is required and its absence fails the step.
       - name: Upload Download Result
         if: always() && github.event.inputs.verify_mode != 'download-probe'
         env:
@@ -626,25 +632,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APP_NAME: ${{ matrix.app_name }}
           SOURCE: ${{ matrix.source }}
-        run: python3 -m scripts.draft_release upload --kind download-status --app "$APP_NAME" --source "$SOURCE" -- download-status/*.txt
-
-      # W2-01: per-leg provider attempt outcomes ride the draft so
-      # the persist job can merge them into the committed
-      # provider-health state (cross-run circuit-breaker memory).
-      - name: Upload Provider Outcomes
-        if: always() && github.event.inputs.verify_mode != 'download-probe'
-        env:
-          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          APP_NAME: ${{ matrix.app_name }}
-          SOURCE: ${{ matrix.source }}
-        run: |
-          if compgen -G "provider-outcomes/*.json" > /dev/null; then
-            python3 -m scripts.draft_release upload --kind provider-outcomes --app "$APP_NAME" --source "$SOURCE" -- provider-outcomes/*.json
-          else
-            echo "No provider outcomes recorded for this leg."
-          fi
+        run: python3 -m scripts.draft_release upload-bundle --bundle download-meta.tar --app "$APP_NAME" --source "$SOURCE" --entry-glob 'download-status=download-status/*.txt' --optional-entry-glob 'provider-outcomes=provider-outcomes/*.json'
 
       # download-probe mode stops after the download result is
       # recorded: no shared-input upload, VirusTotal scan, patch
@@ -659,13 +647,17 @@ jobs:
           APP_NAME: ${{ matrix.app_name }}
           SOURCE: ${{ matrix.source }}
         run: |
-          python3 -m scripts.draft_release upload --kind base-input --app "$APP_NAME" --source "$SOURCE" -- base-apk-input/*
-          # W2-41: the manifest also travels as its own kind so
-          # create-release can collect manifests alone (it consumes
-          # nothing else from base-inputs) instead of re-downloading
-          # every leg's base APK (~8 GB per full run).
-          python3 -m scripts.draft_release upload --kind base-manifest --app "$APP_NAME" --source "$SOURCE" -- base-apk-input/manifest.json
-          python3 -m scripts.draft_release upload --kind apk-sources --app "$APP_NAME" --source "$SOURCE" -- build-metadata/apk-sources.json
+          # LEG-02 aggregation: the base APK stays ONE unbundled
+          # transfer asset (manifest-only and details collects must
+          # never download it -- W2-41 / E4-01); the base-input
+          # metadata (manifest.json, origin.json) and the
+          # apk-sources provenance travel as ONE base-meta bundle.
+          # Collect derives the base-manifests group from the
+          # bundle's manifest entry, so create-release still
+          # collects manifests alone instead of re-downloading every
+          # leg's base APK (~8 GB per full run).
+          python3 -m scripts.draft_release upload --kind base-input --app "$APP_NAME" --source "$SOURCE" --glob 'base-apk-input/*.apk' --glob 'base-apk-input/*.apkm' --glob 'base-apk-input/*.apks' --glob 'base-apk-input/*.xapk'
+          python3 -m scripts.draft_release upload-bundle --bundle base-meta.tar --app "$APP_NAME" --source "$SOURCE" --entry-glob 'base-input=base-apk-input/*' --exclude-glob '*.apk' --exclude-glob '*.apkm' --exclude-glob '*.apks' --exclude-glob '*.xapk' --entry 'apk-sources=build-metadata/apk-sources.json'
 
       - name: Restore VirusTotal Hash Cache
         if: success() && github.event.inputs.verify_mode != 'download-probe'
@@ -782,7 +774,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APP_NAME: ${{ matrix.app_name }}
           SOURCE: ${{ matrix.source }}
-        run: python3 -m scripts.draft_release upload --kind vt-report --app "$APP_NAME" --source "$SOURCE" -- vt-results/*
+        run: python3 -m scripts.draft_release upload-bundle --bundle vt-report.tar --app "$APP_NAME" --source "$SOURCE" --entry-glob 'vt-report=vt-results/*'
 
       # Evidence retention (E2-01; W2-66 / W2-67 / W2-71): the build
       # legs got this step in the first round; the download legs hold
@@ -1191,7 +1183,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APP_NAME: ${{ matrix.app_name }}
           SOURCE: ${{ matrix.source }}
-        run: python3 .pristine/scripts/draft_release.py upload --kind build-status --app "$APP_NAME" --source "$SOURCE" -- build-status/*
+        run: python3 .pristine/scripts/draft_release.py upload-bundle --bundle build-status.tar --app "$APP_NAME" --source "$SOURCE" --entry-glob 'build-status=build-status/*'
 
       # RC4-01: token-bearing step -- pristine script, fresh runner.
       # Deliberately no always(): the implicit success() gate keeps

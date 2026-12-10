@@ -303,7 +303,7 @@ def _validated_release_url(
             return None
         return final_url
     except Exception as error:
-        logging.debug("APKMirror direct release probe failed at %s: %s", url, error)
+        logging.info("APKMirror direct release probe failed at %s: %s", url, error)
         return None
 
 
@@ -521,6 +521,29 @@ def _variant_score(row_text: str, config: dict, target_arch: str) -> int:
     return score
 
 
+def _variant_version_codes(description: str, version: str) -> list[str]:
+    """Android versionCodes printed in one APKMirror variant row.
+
+    Row text is ``<versionName> APK|BUNDLE <versionCode> <date> ...``.
+    Taking the first long number in the row is wrong when the
+    versionName itself is a bare number (Sleep as Android
+    ``20260616 APK 231105 ...``): the name was remembered as the code,
+    and identity verification then rejected the correct APK
+    (``expected 20260616, actual 231105 (20260616)``, 2026-12-10).
+    The code is the number after the APK/BUNDLE type word; without
+    that anchor, fall back to long numbers that are not the
+    versionName itself.
+    """
+    match = re.search(r"\b(?:APK|BUNDLE)\s+(\d{3,})\b", description, re.I)
+    if match:
+        return [match.group(1)]
+    return [
+        token
+        for token in re.findall(r"\b\d{5,}\b", description)
+        if token != version.strip()
+    ]
+
+
 def _select_variant(
     soup: BeautifulSoup,
     version: str,
@@ -547,7 +570,7 @@ def _select_variant(
         return None
     candidates.sort(key=lambda item: item[0], reverse=True)
     score, url, description = candidates[0]
-    version_codes = re.findall(r"\b\d{5,}\b", description)
+    version_codes = _variant_version_codes(description, version)
     if candidate and candidate.code and candidate.code not in version_codes:
         logging.warning(
             "APKMirror variant versionCode mismatch: requested %s, found %s",
@@ -777,7 +800,7 @@ def _release_version_code(
     if not rows:
         return None
     rows.sort(key=lambda item: item[0], reverse=True)
-    version_codes = re.findall(r"\b\d{5,}\b", rows[0][1])
+    version_codes = _variant_version_codes(rows[0][1], clean_version)
     return version_codes[0] if version_codes else None
 
 

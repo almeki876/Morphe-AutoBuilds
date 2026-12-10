@@ -46,6 +46,7 @@ class FakeGitHub:
         self.downloads: list[tuple[str, str, str]] = []
         self.deletes: list[tuple[str, str]] = []
         self.broken_repos: set[str] = set()
+        self.commands: list[list[str]] = []
 
     # -- fixture helpers -------------------------------------------------
     def add_asset(self, repo: str, tag: str, name: str, content: bytes):
@@ -73,6 +74,7 @@ class FakeGitHub:
 
     # -- the run_gh seam ---------------------------------------------------
     def run(self, command, *, token=None, timeout=300):
+        self.commands.append(list(command))
         mentioned = [
             part.split("/")[1] + "/" + part.split("/")[2]
             for part in command
@@ -89,12 +91,24 @@ class FakeGitHub:
             )
             repo = repo_tag.split("/releases/tags/")[0]
             tag = repo_tag.split("/releases/tags/")[1]
-            if (repo, tag) not in self.rel_ids:
-                return _completed(command, 1, "", "gh: Not Found (HTTP 404)")
-            return _completed(command, 0, f"{self.rel_ids[(repo, tag)]}\n")
+            # Real GitHub behavior (verified 2026-12-10 against the
+            # live cache drafts): the by-tag endpoint answers 404
+            # for DRAFTS even though they exist.  Every release in
+            # this store is a draft, so this always 404s and the
+            # script must resolve through the releases list.
+            return _completed(command, 1, "", "gh: Not Found (HTTP 404)")
 
         if command[:3] == ["gh", "api", "--paginate"]:
             path = command[3]
+            if "/assets?" not in path:
+                # Releases list (drafts visible): TSV id/tag lines.
+                repo = path.removeprefix("repos/").split("/releases?")[0]
+                lines = [
+                    f"{rel_id}\t{tag}"
+                    for (r, tag), rel_id in sorted(self.rel_ids.items())
+                    if r == repo
+                ]
+                return _completed(command, 0, "\n".join(lines) + "\n")
             rel_id = int(path.split("/releases/")[1].split("/")[0])
             key = next(k for k, v in self.rel_ids.items() if v == rel_id)
             lines = [
@@ -126,14 +140,10 @@ class FakeGitHub:
             return _completed(command, 0)
 
         if command[:3] == ["gh", "release", "download"]:
-            tag = command[3]
-            repo = command[command.index("--repo") + 1]
-            name = command[command.index("--pattern") + 1]
-            directory = Path(command[command.index("--dir") + 1])
-            entry = self.releases[(repo, tag)][name]
-            (directory / name).write_bytes(entry[3])
-            self.downloads.append((repo, tag, name))
-            return _completed(command, 0)
+            raise AssertionError(
+                "download by tag must not be used for drafts: "
+                f"{command}"
+            )
 
         if command[:3] == ["gh", "release", "upload"]:
             tag = command[3]
@@ -144,6 +154,28 @@ class FakeGitHub:
             return _completed(command, 0)
 
         raise AssertionError(f"unexpected gh command: {command}")
+
+    def run_to_file(self, command, *, token=None, destination=None,
+                    timeout=300):
+        """The run_gh_to_file seam: asset-by-id octet-stream GET."""
+        self.commands.append(list(command))
+        path = command[2]
+        repo = path.split("/")[1] + "/" + path.split("/")[2]
+        if repo in self.broken_repos:
+            return _completed(command, 1, "", "HTTP 500: Server Error")
+        assert command[:2] == ["gh", "api"], command
+        assert "/releases/assets/" in path, command
+        assert "Accept: application/octet-stream" in command, command
+        asset_id = int(path.rsplit("/", 1)[1])
+        for (r, tag), release in self.releases.items():
+            if r != repo:
+                continue
+            for name, entry in release.items():
+                if entry[0] == asset_id:
+                    destination.write_bytes(entry[3])
+                    self.downloads.append((repo, tag, name))
+                    return _completed(command, 0)
+        return _completed(command, 1, "", "gh: Not Found (HTTP 404)")
 
 
 def _env(**overrides):
@@ -191,6 +223,11 @@ class BackupSyncTests(unittest.TestCase):
         patcher = mock.patch.object(backup, "run_gh", self.fake.run)
         patcher.start()
         self.addCleanup(patcher.stop)
+        patcher2 = mock.patch.object(
+            backup, "run_gh_to_file", self.fake.run_to_file
+        )
+        patcher2.start()
+        self.addCleanup(patcher2.stop)
 
     def test_backup_uploads_only_changed_assets(self):
         self.fake.add_asset(HOME, TAG, "same.apk", b"same")
@@ -243,12 +280,84 @@ class BackupSyncTests(unittest.TestCase):
         self.assertEqual(self.fake.records(BACKUP, TAG), {})
 
 
+class DraftResolutionTests(unittest.TestCase):
+    """Latent #3: download-by-tag against drafts + silent-empty.
+
+    The fake models the real 404-by-tag behavior, so every sync
+    above already proves list resolution; these pin the download
+    leg and the empty-source refusal explicitly.
+    """
+
+    def setUp(self):
+        self.fake = FakeGitHub()
+        for target, fake in (
+            ("run_gh", self.fake.run),
+            ("run_gh_to_file", self.fake.run_to_file),
+        ):
+            patcher = mock.patch.object(backup, target, fake)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_downloads_go_by_asset_id_never_by_tag(self):
+        self.fake.add_asset(HOME, TAG, "a.apk", b"aaa")
+        stats = backup.sync_draft(
+            HOME, BACKUP, TAG, source_token="t", dest_token="t"
+        )
+        self.assertEqual(stats.copied, ["a.apk"])
+        self.assertEqual(self.fake.downloads, [(HOME, TAG, "a.apk")])
+        self.assertFalse(
+            any(
+                cmd[:3] == ["gh", "release", "download"]
+                for cmd in self.fake.commands
+            )
+        )
+        self.assertTrue(
+            any(
+                "/releases/assets/" in part
+                for cmd in self.fake.commands
+                for part in cmd
+            )
+        )
+
+    def test_empty_source_refuses_to_wipe_backup(self):
+        # Source draft exists but lists no assets; dest holds the
+        # only copy.  Mirroring must refuse, not delete everything
+        # and report success.
+        self.fake._release(HOME, TAG)
+        self.fake.add_asset(BACKUP, TAG, "only.apk", b"only-copy")
+        with self.assertRaises(backup.BackupError):
+            backup.sync_draft(
+                HOME, BACKUP, TAG, source_token="t", dest_token="t"
+            )
+        self.assertEqual(self.fake.deletes, [])
+        self.assertIn("only.apk", self.fake.records(BACKUP, TAG))
+
+    def test_download_size_mismatch_fails_loud_and_leaves_no_file(self):
+        self.fake.add_asset(HOME, TAG, "a.apk", b"aaa")
+        record = backup.list_records(HOME, TAG, "t")[0]
+        truncated = backup.AssetRecord(
+            record.asset_id, record.name, record.digest,
+            record.size + 10,
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(backup.BackupError):
+                backup._download_asset(
+                    HOME, TAG, truncated, Path(tmp), "t"
+                )
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
+
 class RestoreTests(unittest.TestCase):
     def setUp(self):
         self.fake = FakeGitHub()
         patcher = mock.patch.object(backup, "run_gh", self.fake.run)
         patcher.start()
         self.addCleanup(patcher.stop)
+        patcher2 = mock.patch.object(
+            backup, "run_gh_to_file", self.fake.run_to_file
+        )
+        patcher2.start()
+        self.addCleanup(patcher2.stop)
 
     def test_restore_round_trip(self):
         self.fake.add_asset(BACKUP, TAG, "base.apk", b"base-bytes")

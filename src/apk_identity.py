@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Collection
+
 from dataclasses import dataclass, replace
 import logging
 import os
@@ -677,6 +679,8 @@ def validate_identity(
     expected_candidate: VersionCandidate | None = None,
     *,
     expected_signing_cert_sha256: str | None = None,
+    allowed_package_names: Collection[str] = (),
+    allowed_version_codes: Collection[str] = (),
 ) -> ApkIdentity:
     """Verify package/version of the payload.
 
@@ -698,9 +702,17 @@ def validate_identity(
             f"APK is a split module (split='{identity.split_name}'), "
             f"not a standalone base APK: {path}"
         )
-    if identity.package_name != expected_package:
+    if identity.package_name != expected_package and identity.package_name not in allowed_package_names:
         raise ApkIdentityError(f"APK package mismatch: expected {expected_package}, actual {identity.package_name}", code="APK_PACKAGE_MISMATCH")
-    if expected_candidate and not expected_candidate.matches(identity.version_name, identity.version_code):
+    # Patched-output only: a declared Change-version-code option rewrites
+    # versionCode while versionName stays the gated release. Accept only
+    # the exact declared code together with the gated version name.
+    declared_code_ok = (
+        expected_candidate is not None
+        and identity.version_code in allowed_version_codes
+        and expected_candidate.name_matches(identity.version_name)
+    )
+    if expected_candidate and not declared_code_ok and not expected_candidate.matches(identity.version_name, identity.version_code):
         raise ApkIdentityError(
             "APK version mismatch: expected "
             f"{expected_candidate.describe()}, actual {identity.version_code or '?'} ({identity.version_name})",

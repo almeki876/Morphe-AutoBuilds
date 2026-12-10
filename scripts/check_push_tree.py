@@ -19,6 +19,26 @@ by definition a leak, a staging leftover, or a typo'd path.
 Exit 0: the tree is clean.  Exit 1: at least one offending path is
 present (the offending paths are listed).  There is no override flag:
 delete the paths from the staging tree instead.
+
+Overnight (2026-12-10): ``run-outcomes-history.jsonl`` is in
+``KNOWN_TOP_LEVEL`` because the persist job commits it to main
+(``chore: record run outcomes history``); it is legitimate state,
+not a staging leak.  Without it every Repository Validation run on
+main failed push hygiene on a file main itself carries.
+
+Latent-1 (2026-12-10): ``.git`` is deliberately NOT in
+``KNOWN_TOP_LEVEL``.  A staging tree is a plain directory copy about
+to be tree-replacement-pushed, so repository metadata in it is a
+leak and the CLI keeps rejecting it.  But the push-hygiene test also
+runs this check against the real tree, and in CI that tree is a
+genuine git checkout where ``.git`` is legitimate infrastructure, not
+content -- flagging it failed Repository Validation.  The two
+invocations therefore differ explicitly: ``check_tree(...,
+allow_git=True)`` for a real checkout, the strict default (and the
+CLI, which has no override flag) for a staging tree.  ``allow_git``
+exempts only the name ``.git`` (a directory in a normal checkout, a
+gitdir-pointer file in a worktree/submodule); every staging
+byproduct is still caught in checkout mode.
 """
 
 from __future__ import annotations
@@ -34,6 +54,9 @@ FORBIDDEN = ("release-details", "persist-inputs")
 # the root of a push tree is flagged.  Local tooling caches
 # (.pytest_cache / __pycache__) are listed because they legitimately
 # appear in working trees; they are gitignored and never staged.
+# ".git" is absent on purpose (see the module docstring): it is
+# exempted only via check_tree(..., allow_git=True) for real
+# checkouts, never in a staging tree.
 KNOWN_TOP_LEVEL = frozenset(
     {
         ".gitattributes",
@@ -70,6 +93,7 @@ KNOWN_TOP_LEVEL = frozenset(
         "release-apks",
         "requirements-core.txt",
         "requirements.txt",
+        "run-outcomes-history.jsonl",
         "score100",
         "scripts",
         "sources",
@@ -81,12 +105,17 @@ KNOWN_TOP_LEVEL = frozenset(
 )
 
 
-def check_tree(root: Path) -> list[str]:
+def check_tree(root: Path, *, allow_git: bool = False) -> list[str]:
     """Return the offending top-level relative paths under ``root``.
 
     Offenders are: forbidden paths (``FORBIDDEN``), any root-level
     ``cached-*`` entry, and any top-level entry not in
     ``KNOWN_TOP_LEVEL``.  An empty (or clean) tree returns ``[]``.
+
+    ``allow_git=True`` is for checking a real git checkout (e.g. the
+    push-hygiene test running in CI), where ``.git`` is legitimate
+    infrastructure.  The default stays strict for staging trees: a
+    plain directory copy about to be pushed must not carry ``.git``.
     """
     found: list[str] = []
     for name in FORBIDDEN:
@@ -95,6 +124,8 @@ def check_tree(root: Path) -> list[str]:
     for entry in sorted(root.iterdir(), key=lambda p: p.name):
         name = entry.name
         if name in found:
+            continue
+        if allow_git and name == ".git":
             continue
         if name.startswith("cached-") or name not in KNOWN_TOP_LEVEL:
             found.append(name)

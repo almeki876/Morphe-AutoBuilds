@@ -301,15 +301,71 @@ class MonitorLoopTests(unittest.TestCase):
         self.assertEqual(gh.called("api"), [])
 
     def test_monitor_gives_up_after_repeated_poll_errors(self):
+        # Gives up only once poll errors span the full tolerance
+        # window (rate-limit windows last up to an hour).
         def boom(_argv):
             raise OSError("gh missing")
 
+        now = [0.0]
+
+        def sleep(seconds):
+            now[0] += max(seconds, 600.0)
+
         code = tw.monitor(
-            RUN_ID, REPO, gh_call=boom, poll_seconds=0.0,
-            max_seconds=10_000.0, sleep_fn=lambda _s: None,
-            clock_fn=lambda: 0.0, log=lambda *_a: None,
+            RUN_ID, REPO, gh_call=boom, poll_seconds=120.0,
+            max_seconds=100_000.0, sleep_fn=sleep,
+            clock_fn=lambda: now[0], log=lambda *_a: None,
         )
         self.assertEqual(code, tw.EXIT_GAVE_UP)
+        self.assertGreaterEqual(now[0], tw.MAX_POLL_ERROR_SECONDS)
+
+    def test_monitor_survives_transient_poll_errors(self):
+        # Overnight 2026-12-10: 5 poll failures in ~8 minutes (API
+        # rate limit) killed the monitor.  More than
+        # MAX_CONSECUTIVE_POLL_ERRORS failures inside the tolerance
+        # window must NOT give up; a later success resumes polling.
+        running = [_job("Download app0 with Source", None, status="in_progress")]
+        done = _payload(running, status="completed")
+        calls = [0]
+
+        def flaky(argv):
+            calls[0] += 1
+            if calls[0] <= tw.MAX_CONSECUTIVE_POLL_ERRORS + 3:
+                raise OSError("API rate limit exceeded for installation")
+            # The poll must name the repo explicitly.
+            self.assertIn("--repo", argv)
+            self.assertIn(REPO, argv)
+            return done
+
+        now = [0.0]
+        sleeps = []
+
+        def sleep(seconds):
+            sleeps.append(seconds)
+            now[0] += seconds
+
+        code = tw.monitor(
+            RUN_ID, REPO, gh_call=flaky, poll_seconds=120.0,
+            max_seconds=100_000.0, sleep_fn=sleep,
+            clock_fn=lambda: now[0], log=lambda *_a: None,
+        )
+        self.assertEqual(code, tw.EXIT_CLEAN)
+        # Backoff while failing: sleeps grow past the poll cadence.
+        self.assertGreater(max(sleeps), 120.0)
+
+    def test_run_gh_failure_carries_stderr(self):
+        # The root-cause line from gh must reach the log, not just
+        # "returned non-zero exit status 1".
+        import subprocess
+        from unittest import mock
+
+        error = subprocess.CalledProcessError(
+            1, ["gh", "run", "view"], stderr="API rate limit exceeded\n"
+        )
+        with mock.patch.object(tw.subprocess, "run", side_effect=error):
+            with self.assertRaises(RuntimeError) as caught:
+                tw.run_gh(["run", "view", RUN_ID])
+        self.assertIn("API rate limit exceeded", str(caught.exception))
 
 
 class RealFixtureTests(unittest.TestCase):

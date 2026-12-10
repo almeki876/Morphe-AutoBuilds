@@ -92,8 +92,8 @@ def _env_seconds(name: str, default: float) -> float:
     if raw:
         try:
             return max(1.0, float(raw))
-        except ValueError:
-            logging.warning("Ignoring invalid %s=%r", name, raw)
+        except ValueError as error:
+            logging.warning("Ignoring invalid %s=%r: %s", name, raw, error)
     return default
 
 

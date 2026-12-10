@@ -491,7 +491,7 @@ def _historical_download_link_from_versions_page(
                 try:
                     direct = _download_url_from_page(page_url)
                 except Exception as error:
-                    logging.debug(
+                    logging.info(
                         "Uptodown historical page %s failed: %s",
                         page_url,
                         utils.safe_text_for_log(error),
@@ -548,7 +548,7 @@ def get_latest_version(app_name: str, config: dict) -> str:
             else:
                 response.raise_for_status()
         except Exception as e:
-            logging.debug(f"Failed for {url}: {str(e)[:50]}...")
+            logging.info(f"Failed for {url}: {utils.safe_text_for_log(e)}")
             continue
 
     logging.error(f"Could not find Uptodown page for {app_name}")
@@ -660,7 +660,7 @@ def get_download_link(
                     break
                 page += 1
         except Exception as e:
-            logging.debug(f"Pattern {uptodown_name} failed: {str(e)[:50]}...")
+            logging.info(f"Pattern {uptodown_name} failed: {utils.safe_text_for_log(e)}")
             continue
 
     logging.error(f"Version {version} not found for {app_name}")

@@ -43,7 +43,13 @@ def _step(job: dict, name: str) -> dict:
 
 
 class BuildAppsDemotionTests(unittest.TestCase):
-    """The build leg keeps no write power and no post-build token."""
+    """The build leg keeps no post-build token and no upload steps.
+
+    Its contents: write exists solely so the pre-patch collect step
+    can SEE the transfer draft (drafts are hidden from read-only
+    tokens); the write-token upload steps stay in the separate
+    upload-build-outputs job.
+    """
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -54,10 +60,28 @@ class BuildAppsDemotionTests(unittest.TestCase):
             i for i, s in enumerate(cls.steps) if s.get("id") == "build-apk"
         )
 
-    def test_build_apps_permissions_are_read_only(self) -> None:
+    def test_build_apps_permissions_are_minimal(self) -> None:
+        # contents: write is required to see the transfer draft
+        # (run 48546205637); nothing broader may creep in.
         self.assertEqual(
-            self.job["permissions"], {"actions": "read", "contents": "read"}
+            self.job["permissions"], {"actions": "read", "contents": "write"}
         )
+
+    def test_token_only_in_pre_patch_collect_step(self) -> None:
+        # The write-capable token may appear only before patch code
+        # executes, and only in the collect step that needs to see
+        # the draft.  Any other token-bearing step reopens RC4-01.
+        allowed = {
+            "Download Tools on Cache Miss",
+            "Collect Base APK Input and Download Result",
+            "Mirror Probe Download Result",
+        }
+        seen = set()
+        for step in self.steps[: self.build_apk_index]:
+            blob = json.dumps(step)
+            if any(m in blob for m in ("GH_TOKEN", "GITHUB_TOKEN", "github.token")):
+                seen.add(step.get("name"))
+        self.assertEqual(seen, allowed)
 
     def test_no_token_after_patch_execution(self) -> None:
         # After Build APK, no step may reference any token: the

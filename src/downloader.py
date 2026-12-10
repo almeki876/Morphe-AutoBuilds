@@ -1127,7 +1127,7 @@ def download_platform(
                                     logging.info(f"🔍 {platform}: resolved version {version} for {app_name} via {fb_platform} fallback")
                                     break
                         except Exception as e:
-                            logging.debug(f"direct_url version fallback via {fb_platform} failed: {e}")
+                            logging.info(f"direct_url version fallback via {fb_platform} failed: {e}")
                             continue
                 # RC-C P-A1: an unresolved version used to degrade to the
                 # literal string "latest", the identity gate was then called

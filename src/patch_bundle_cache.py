@@ -490,7 +490,7 @@ def get_cached_bundle_tags(repository: str | None = None, token: str | None = No
             if result.returncode == 0 and result.stdout:
                 return _collapse(result.stdout.splitlines())
         except Exception as e:
-            logging.debug("gh release view failed: %s", e)
+            logging.warning("gh release view failed: %s", e)
 
     # PyGithub fallback
     gh = _get_github(tok)
@@ -594,7 +594,7 @@ def restore_cached_bundle_with_tag(
                         )
                         return [], None
         except Exception as e:
-            logging.debug("gh release download fallback error: %s", e)
+            logging.warning("gh release download fallback error: %s", e)
 
     # PyGithub fallback: download into a staging dir with .part+rename so
     # an interrupted transfer can never leave truncated bytes at the

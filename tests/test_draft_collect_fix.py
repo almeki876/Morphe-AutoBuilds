@@ -85,7 +85,11 @@ class DraftGh:
                     "id": RELEASE_ID,
                     "tag_name": TAG,
                     "draft": True,
-                    "assets": [{"name": n} for n in ASSET_NAMES],
+                    "assets": [
+                        {"name": n, "size": 42,
+                         "created_at": "2026-12-10T08:24:00Z"}
+                        for n in ASSET_NAMES
+                    ],
                 }))
         raise AssertionError(f"unexpected gh command: {command}")
 
@@ -100,6 +104,12 @@ class DraftResolutionTests(unittest.TestCase):
         self.assertEqual(info["id"], RELEASE_ID)
         self.assertEqual(
             [a["name"] for a in info["assets"]], ASSET_NAMES
+        )
+        # The fallback keeps the view fields consumers read, so
+        # archive pruning does not silently disable on drafts.
+        self.assertEqual(info["assets"][0]["size"], 42)
+        self.assertEqual(
+            info["assets"][0]["createdAt"], "2026-12-10T08:24:00Z"
         )
 
     def test_release_info_none_when_absent_everywhere(self) -> None:

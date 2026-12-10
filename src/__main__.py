@@ -171,6 +171,42 @@ class PatchConfig:
         )
 
 
+_PACKAGE_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$")
+
+
+def _declared_output_identity(
+    package: str, source: str, patch_config: "PatchConfig"
+) -> tuple[set[str], set[str]]:
+    """Package names / versionCodes the selected patches intentionally set.
+
+    GmsCore-support patches rename the output package (the configured
+    ``packageName*`` option, e.g. bill.youtube; Morphe's bundle defaults
+    to app.morphe.<rest> for com.google.* apps, observed live
+    2026-12-10) and Change-version-code rewrites versionCode. The
+    patched-output identity gate must accept exactly those declared
+    values -- and nothing else -- or every YouTube build fails after
+    patching. Download/input gates never use this.
+    """
+    packages: set[str] = set()
+    codes: set[str] = set()
+    for option in patch_config.options:
+        value = option.value
+        if option.key.startswith("packageName") and isinstance(value, str):
+            if _PACKAGE_NAME_RE.match(value.strip()):
+                packages.add(value.strip())
+        elif option.key == "versionCode" and str(value).strip().isdigit():
+            codes.add(str(value).strip())
+    if source == "morphe" and package.startswith("com.google."):
+        packages.add("app.morphe." + package.removeprefix("com.google."))
+    if source == "jason" and package == "com.google.android.inputmethod.latin":
+        # Jason's Gboard bundle renames by default (Package Rename
+        # patch, no configured option): dev.jason.<stock> observed
+        # live 2026-12-10 (front split run 48554285434).
+        packages.add("dev.jason." + package)
+    packages.discard(package)
+    return packages, codes
+
+
 def _load_patch_config(app_name: str, source: str) -> PatchConfig:
     """Read my-patch-config.json and return the matching PatchConfig (or an empty one)."""
     config_path = Path("my-patch-config.json")
@@ -2304,10 +2340,15 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         # No signer pin here: signing replaces the original certificate
         # with the pipeline's own key.
         try:
+            allowed_packages, allowed_codes = _declared_output_identity(
+                package, source, patch_config
+            )
             verified = apk_identity.validate_identity(
                 apk_path,
                 package,
                 _gate_candidate(),
+                allowed_package_names=allowed_packages,
+                allowed_version_codes=allowed_codes,
             )
         except apk_identity.ApkIdentityError as error:
             raise BuildFailure(

@@ -646,7 +646,7 @@ def _resolve_apkpure_slug(app_name: str, config: dict) -> str | None:
                 logging.info(f"Resolved APKPure slug for {app_name}: {slug}")
                 return slug
     except Exception as e:
-        logging.debug(f"APKPure slug resolution failed for {app_name}: {e}")
+        logging.info(f"APKPure slug resolution failed for {app_name}: {e}")
     return None
 
 

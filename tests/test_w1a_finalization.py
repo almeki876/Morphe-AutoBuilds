@@ -583,38 +583,36 @@ class GenerateTagAssetGuardTests(unittest.TestCase):
             return generate_release_tag.main(), output
 
     def test_oversized_matrix_is_refused(self) -> None:
+        # LEG-02 aggregation: the guard now trips at 166 targets
+        # (166 x 6 + 7 = 1,003), still before any build minute.
         with tempfile.TemporaryDirectory() as directory:
-            code, output = self._main(Path(directory), 120)
+            code, output = self._main(Path(directory), 166)
             self.assertEqual(code, 1)
             self.assertFalse(output.exists())
 
-    def test_current_scale_matrix_is_refused_early(self) -> None:
-        # HQ-C-10 (reverses the old passes pin): the 10-per-target
-        # coefficient undercounted the real producers by >=2
-        # (provider-outcomes + duplicate base-manifest), so a
-        # 90-target matrix projected 907 (pass) while actually
-        # needing ~1,087 — the run died with HTTP 422 after hours
-        # of building.  With the corrected count it is refused
-        # HERE, before any build minute is spent.
+    def test_current_scale_matrix_passes_after_aggregation(self) -> None:
+        # HQ-C-10: at 12 assets per target a 90-target matrix needed
+        # ~1,087 assets and was refused here.  LEG-02 aggregation
+        # (6 per target) makes the full current-scale run fit:
+        # 90 x 6 + 7 = 547, well under the 1,000-asset limit.
         with tempfile.TemporaryDirectory() as directory:
             code, output = self._main(Path(directory), 90)
-            self.assertEqual(code, 1)
-            self.assertFalse(output.exists())
+            self.assertEqual(code, 0)
+            self.assertIn("release_tag=", output.read_text(encoding="utf-8"))
 
     def test_fitting_matrix_passes(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            code, output = self._main(Path(directory), 80)
+            code, output = self._main(Path(directory), 165)
             self.assertEqual(code, 0)
             self.assertIn("release_tag=", output.read_text(encoding="utf-8"))
 
     def test_projection_math(self) -> None:
-        # A-Min-R1, corrected by HQ-C-10: coefficients measured
-        # from the transfer-asset producers — 12 per target
-        # (incl. provider-outcomes and the duplicate base-manifest),
+        # A-Min-R1, corrected by HQ-C-10, then LEG-02 aggregation:
+        # 6 assets per target (4 bundles + base APK + patched APK),
         # 7 run-level.
         self.assertEqual(generate_release_tag.projected_asset_count([]), 7)
         self.assertEqual(
-            generate_release_tag.projected_asset_count([{}] * 90), 1087
+            generate_release_tag.projected_asset_count([{}] * 90), 547
         )
 
 

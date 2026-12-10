@@ -27,7 +27,11 @@ class SharedBaseApkArtifactTests(unittest.TestCase):
 
         self.assertIn("python3 -m scripts.scan_virustotal", build_section)
         self.assertIn("--directory base-apk-input", build_section)
-        self.assertIn("draft_release upload --kind vt-report", build_section)
+        # LEG-02: the VT report chunk travels as one bundle asset.
+        self.assertIn(
+            "draft_release upload-bundle --bundle vt-report.tar",
+            build_section,
+        )
         self.assertIn("draft_release collect", release_section)
         self.assertIn("python3 scripts/merge_virustotal_reports.py", release_section)
 

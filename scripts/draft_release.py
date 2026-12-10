@@ -26,6 +26,25 @@ App/source slugs and payload file names never contain a double hyphen
 Final APK assets keep their plain file names: they are the assets the
 published release is supposed to carry.
 
+Per-target aggregation (LEG-02 / item C): GitHub caps a release at
+1,000 assets, and the old one-asset-per-file transfer needed 12
+assets per target (90 targets projected 1,087), so the guard in
+generate_release_tag.py refused full runs.  Small per-leg payloads
+now travel in ONE tar bundle per producer step --
+``ci-transfer-bundle--<app>--<source>--<bundle>.tar`` -- whose
+internal manifest lists every entry's kind, file name, size and
+SHA-256; collect verifies the manifest and digests and unpacks
+behind the existing collect interface, so collect callers and the
+directory layout they read are unchanged.  Only the two large /
+final payloads stay unbundled: the base APK (one transfer asset,
+so manifest-only and details collects never download it -- W2-41 /
+E4-01) and the patched APK (the published release's own asset).
+That is 6 assets per target: download-meta bundle, base APK,
+base-meta bundle, vt-report bundle, build-status bundle, patched
+APK.  Collect still restores legacy per-file transfer assets, so a
+draft created before aggregation (or a mixed draft from a resumed
+run) collects exactly as before.
+
 Uploads stage a copy under the exact transfer name: `gh release upload
 <tag> <file>#<name>` does NOT rename the asset (the `#...` part becomes
 the asset's LABEL; the NAME stays the local file's basename).  Run #9
@@ -48,6 +67,10 @@ collect resolved nothing, restored nothing, and exited 0.
 from __future__ import annotations
 
 import argparse
+import fnmatch
+import glob as glob_module
+import hashlib
+import io
 import json
 import os
 import random
@@ -55,6 +78,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import threading
 import time
@@ -110,6 +134,86 @@ KIND_BASE_INPUT = "base-input"
 KIND_BASE_MANIFEST = "base-manifest"
 KIND_APK_SOURCES = "apk-sources"
 KIND_PROVIDER_OUTCOMES = "provider-outcomes"
+KIND_BUNDLE = "bundle"
+
+KNOWN_TRANSFER_KINDS = frozenset({
+    KIND_BUILD_STATUS,
+    KIND_DOWNLOAD_STATUS,
+    KIND_VT_REPORT,
+    KIND_BASE_INPUT,
+    KIND_BASE_MANIFEST,
+    KIND_APK_SOURCES,
+    KIND_PROVIDER_OUTCOMES,
+})
+
+# Which collect group each payload kind restores into.  apk-sources
+# is absent: it restores into the apks group as provenance metadata,
+# not as a payload of its own (see collect_assets).
+KIND_GROUPS = {
+    KIND_BUILD_STATUS: "build-results",
+    KIND_DOWNLOAD_STATUS: "download-results",
+    KIND_VT_REPORT: "vt-chunks",
+    KIND_BASE_INPUT: "base-inputs",
+    KIND_BASE_MANIFEST: "base-manifests",
+    KIND_PROVIDER_OUTCOMES: "provider-outcomes",
+}
+
+# Aggregated transfer bundles (LEG-02): one asset per producer step
+# per target.  The registry is what lets collect decide, from the
+# asset NAME alone, whether a bundle can contain anything the
+# caller asked for -- a status-only collect must not download the
+# base-meta bundle, and a manifest-only collect must not download
+# anything large (W2-41).  The base APK and the patched APK are
+# deliberately NOT bundled (see the module docstring).
+BUNDLE_DOWNLOAD_META = "download-meta.tar"
+BUNDLE_BASE_META = "base-meta.tar"
+BUNDLE_VT_REPORT = "vt-report.tar"
+BUNDLE_BUILD_STATUS = "build-status.tar"
+
+TRANSFER_BUNDLES: dict[str, frozenset[str]] = {
+    # Download leg, always(): the download status plus whatever
+    # provider outcomes the leg recorded (provider outcomes are
+    # optional; the status is not).
+    BUNDLE_DOWNLOAD_META: frozenset(
+        {KIND_DOWNLOAD_STATUS, KIND_PROVIDER_OUTCOMES}
+    ),
+    # Download leg, on success: base-input metadata (manifest.json,
+    # origin.json) plus apk-sources provenance.  Collect derives
+    # the base-manifests group from the manifest entry, so the old
+    # duplicate base-manifest asset is gone.
+    BUNDLE_BASE_META: frozenset({KIND_BASE_INPUT, KIND_APK_SOURCES}),
+    # Download leg, after the base VT scan: report JSON + Markdown.
+    BUNDLE_VT_REPORT: frozenset({KIND_VT_REPORT}),
+    # Upload leg (fresh runner, pristine script): build status
+    # text + report JSON.
+    BUNDLE_BUILD_STATUS: frozenset({KIND_BUILD_STATUS}),
+}
+
+# Entries a bundle must carry to be well-formed, as
+# (kind, filename-or-None-for-any).  Enforced on upload AND on
+# collect: a download-meta bundle without a download status, or a
+# base-meta bundle without manifest/apk-sources, is a producer bug
+# and must fail loudly instead of restoring a partial leg.
+BUNDLE_REQUIRED_ENTRIES: dict[str, frozenset[tuple[str, str | None]]] = {
+    BUNDLE_DOWNLOAD_META: frozenset({(KIND_DOWNLOAD_STATUS, None)}),
+    BUNDLE_BASE_META: frozenset({
+        (KIND_BASE_INPUT, "manifest.json"),
+        (KIND_APK_SOURCES, "apk-sources.json"),
+    }),
+    BUNDLE_VT_REPORT: frozenset({(KIND_VT_REPORT, None)}),
+    BUNDLE_BUILD_STATUS: frozenset({(KIND_BUILD_STATUS, None)}),
+}
+
+BUNDLE_MANIFEST_NAME = "bundle-manifest.json"
+# Bundles carry small metadata only, by design; anything larger is
+# a producer bug (large payloads travel as plain transfer assets).
+# The cap also bounds collect's in-memory unpack.
+MAX_BUNDLE_BYTES = 64 * 1024 * 1024
+# Base inputs can be split-APK archives, not only plain .apk files
+# (src/downloader.py APK_ARCHIVE_SUFFIXES); they travel unbundled
+# and collect must stream them to disk, never stage them in memory.
+APK_ARCHIVE_SUFFIXES = (".apk", ".apkm", ".apks", ".xapk")
+MAX_BUNDLE_ENTRIES = 256
 
 
 def run(command: list[str], *, check: bool = True, timeout: float = 300) -> subprocess.CompletedProcess[str]:
@@ -118,6 +222,38 @@ def run(command: list[str], *, check: bool = True, timeout: float = 300) -> subp
     # `gh` call (API round-trips and small asset transfers); callers
     # that move large assets can pass a larger timeout.
     return subprocess.run(command, check=check, text=True, capture_output=True, timeout=timeout)
+
+
+# Read-side rate-limit retry (2026-12-10 overnight, front split run
+# 48554285434): the installation API quota ran dry mid-run and every
+# Upload Build Output leg died at draft RESOLUTION (releases list /
+# release_info) with HTTP 403 "API rate limit exceeded for
+# installation" -- the upload itself already retried, but the reads
+# before it did not, so Check Build Viability failed the same way,
+# collect was skipped and no release was published.  The quota
+# resets hourly, so read-only gh calls wait it out with long
+# backoff + jitter (many matrix legs retry at once) instead of
+# failing the leg.  Non-rate-limit failures return immediately.
+READ_RATE_LIMIT_ATTEMPTS = 7
+
+
+def _is_rate_limit_detail(detail: str) -> bool:
+    lowered = detail.lower()
+    return "rate limit" in lowered or "secondary rate" in lowered
+
+
+def run_readonly(command: list[str], *, timeout: float = 300) -> subprocess.CompletedProcess[str]:
+    """Run a read-only gh call, waiting out installation rate limits."""
+    result = run(command, check=False, timeout=timeout)
+    attempt = 1
+    while result.returncode != 0 and attempt < READ_RATE_LIMIT_ATTEMPTS:
+        detail = (result.stderr or result.stdout or "")
+        if not _is_rate_limit_detail(detail):
+            break
+        time.sleep(min(900.0, 60.0 * 2 ** (attempt - 1)) + random.uniform(0, 30))
+        result = run(command, check=False, timeout=timeout)
+        attempt += 1
+    return result
 
 
 def github_asset_name(name: str) -> str:
@@ -171,6 +307,316 @@ def is_transfer_asset(name: str) -> bool:
     return parse_transfer_asset_name(name) is not None
 
 
+def bundle_asset_name(app: str, source: str, bundle_filename: str) -> str:
+    return transfer_asset_name(KIND_BUNDLE, app, source, bundle_filename)
+
+
+def parse_bundle_asset_name(name: str) -> tuple[str, str, str] | None:
+    """(app, source, bundle filename) for a bundle asset, else None."""
+    parsed = parse_transfer_asset_name(name)
+    if parsed is None or parsed[0] != KIND_BUNDLE:
+        return None
+    return parsed[1], parsed[2], parsed[3]
+
+
+def _validate_bundle_entry(kind: str, filename: str) -> None:
+    if kind not in KNOWN_TRANSFER_KINDS:
+        raise RuntimeError(f"Unknown transfer kind in bundle entry: {kind!r}")
+    if (
+        not filename
+        or filename in {".", ".."}
+        or "/" in filename
+        or "\\" in filename
+        or filename.startswith("-")
+    ):
+        raise RuntimeError(f"Unsafe file name in bundle entry: {filename!r}")
+
+
+def _check_bundle_shape(
+    bundle_filename: str, entries: list[tuple[str, str]]
+) -> None:
+    """Registry/required-entry validation shared by upload and collect."""
+    allowed = TRANSFER_BUNDLES.get(bundle_filename)
+    if allowed is None:
+        raise RuntimeError(
+            f"Unknown transfer bundle {bundle_filename!r}; known bundles: "
+            + ", ".join(sorted(TRANSFER_BUNDLES))
+        )
+    if not entries:
+        raise RuntimeError(f"Transfer bundle {bundle_filename} is empty")
+    if len(entries) > MAX_BUNDLE_ENTRIES:
+        raise RuntimeError(
+            f"Transfer bundle {bundle_filename} has {len(entries)} entries, "
+            f"over the {MAX_BUNDLE_ENTRIES}-entry cap"
+        )
+    seen: set[tuple[str, str]] = set()
+    for kind, filename in entries:
+        _validate_bundle_entry(kind, filename)
+        if kind not in allowed:
+            raise RuntimeError(
+                f"Transfer bundle {bundle_filename} may not carry kind "
+                f"{kind!r} (allowed: {', '.join(sorted(allowed))})"
+            )
+        if (kind, filename) in seen:
+            raise RuntimeError(
+                f"Transfer bundle {bundle_filename} carries duplicate "
+                f"entry {kind}/{filename}"
+            )
+        seen.add((kind, filename))
+    for required_kind, required_name in BUNDLE_REQUIRED_ENTRIES[bundle_filename]:
+        if not any(
+            kind == required_kind
+            and (required_name is None or filename == required_name)
+            for kind, filename in entries
+        ):
+            raise RuntimeError(
+                f"Transfer bundle {bundle_filename} is missing its "
+                f"required {required_kind} entry"
+                + (f" ({required_name})" if required_name else "")
+                + "; refusing to treat a partial leg as complete"
+            )
+
+
+def create_transfer_bundle(
+    bundle_filename: str,
+    entries: list[tuple[str, Path]],
+    destination: Path,
+) -> Path:
+    """Write one aggregated transfer bundle (tar + digest manifest).
+
+    ``entries`` is [(kind, local path)]; each payload is stored as
+    ``payload/<kind>/<basename>`` and the manifest records its size
+    and SHA-256 so collect can verify integrity before restoring
+    anything.  Uncompressed tar: payloads are small metadata, and
+    the large APKs never travel in bundles.
+    """
+    shaped = [(kind, path.name) for kind, path in entries]
+    _check_bundle_shape(bundle_filename, shaped)
+    payloads: list[tuple[str, str, bytes]] = []
+    total = 0
+    for kind, path in entries:
+        if not path.is_file():
+            raise RuntimeError(
+                f"Transfer bundle {bundle_filename} entry {kind} file "
+                f"does not exist: {path}"
+            )
+        data = path.read_bytes()
+        total += len(data)
+        if total > MAX_BUNDLE_BYTES:
+            raise RuntimeError(
+                f"Transfer bundle {bundle_filename} exceeds the "
+                f"{MAX_BUNDLE_BYTES}-byte cap; large payloads travel "
+                "as plain transfer assets, not in bundles"
+            )
+        payloads.append((kind, path.name, data))
+    manifest = {
+        "version": 1,
+        "bundle": bundle_filename,
+        "entries": [
+            {
+                "kind": kind,
+                "filename": filename,
+                "size": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+            }
+            for kind, filename, data in payloads
+        ],
+    }
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(destination, "w") as archive:
+        manifest_bytes = (
+            json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+        ).encode("utf-8")
+        info = tarfile.TarInfo(BUNDLE_MANIFEST_NAME)
+        info.size = len(manifest_bytes)
+        info.mtime = 0
+        archive.addfile(info, io.BytesIO(manifest_bytes))
+        for kind, filename, data in payloads:
+            info = tarfile.TarInfo(f"payload/{kind}/{filename}")
+            info.size = len(data)
+            info.mtime = 0
+            archive.addfile(info, io.BytesIO(data))
+    return destination
+
+
+def read_transfer_bundle(
+    path: Path, bundle_filename: str
+) -> list[tuple[str, str, bytes]]:
+    """Read and verify a transfer bundle; [(kind, filename, bytes)].
+
+    Fail-loud on every integrity problem: unreadable tar, missing /
+    duplicate / malformed manifest, entries that do not match the
+    manifest exactly (missing, extra, resized or digest-mismatched
+    payloads), unsafe names, unknown kinds, or a bundle shape the
+    registry does not allow.  A corrupt bundle must never restore a
+    partial leg silently.
+    """
+    def fail(reason: str) -> RuntimeError:
+        return RuntimeError(
+            f"Transfer bundle {bundle_filename} ({path.name}) is "
+            f"corrupt: {reason}"
+        )
+
+    if not path.is_file() or path.stat().st_size == 0:
+        raise fail("no bytes arrived")
+    if path.stat().st_size > MAX_BUNDLE_BYTES + 1024 * 1024:
+        raise fail("larger than the bundle size cap")
+    try:
+        with tarfile.open(path, "r:*") as archive:
+            members = archive.getmembers()
+            names = [member.name for member in members]
+            if len(names) != len(set(names)):
+                raise fail("duplicate tar members")
+            if names.count(BUNDLE_MANIFEST_NAME) != 1:
+                raise fail("bundle manifest missing or duplicated")
+            manifest_member = archive.getmember(BUNDLE_MANIFEST_NAME)
+            if not manifest_member.isfile() or manifest_member.size > 1024 * 1024:
+                raise fail("bundle manifest is not a small regular file")
+            manifest_file = archive.extractfile(manifest_member)
+            if manifest_file is None:
+                raise fail("bundle manifest could not be read")
+            try:
+                manifest = json.loads(manifest_file.read().decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as error:
+                raise fail(f"bundle manifest is not valid JSON: {error}")
+            if not isinstance(manifest, dict) or manifest.get("version") != 1:
+                raise fail("unsupported bundle manifest version")
+            if manifest.get("bundle") != bundle_filename:
+                raise fail(
+                    f"manifest names bundle {manifest.get('bundle')!r}, "
+                    f"not {bundle_filename!r}"
+                )
+            raw_entries = manifest.get("entries")
+            if not isinstance(raw_entries, list) or not raw_entries:
+                raise fail("bundle manifest lists no entries")
+            entries: list[tuple[str, str, bytes]] = []
+            expected_members = {BUNDLE_MANIFEST_NAME}
+            total = 0
+            for raw in raw_entries:
+                if not isinstance(raw, dict):
+                    raise fail("bundle manifest entry is not an object")
+                kind = str(raw.get("kind") or "")
+                filename = str(raw.get("filename") or "")
+                try:
+                    _validate_bundle_entry(kind, filename)
+                except RuntimeError as error:
+                    raise fail(str(error))
+                member_name = f"payload/{kind}/{filename}"
+                expected_members.add(member_name)
+                if member_name not in names:
+                    raise fail(f"payload {member_name} is missing")
+                member = archive.getmember(member_name)
+                if not member.isfile():
+                    raise fail(f"payload {member_name} is not a regular file")
+                extracted = archive.extractfile(member)
+                if extracted is None:
+                    raise fail(f"payload {member_name} could not be read")
+                data = extracted.read()
+                total += len(data)
+                if total > MAX_BUNDLE_BYTES:
+                    raise fail("payloads exceed the bundle size cap")
+                if len(data) != raw.get("size"):
+                    raise fail(
+                        f"payload {member_name} size {len(data)} does not "
+                        f"match the manifest ({raw.get('size')})"
+                    )
+                if hashlib.sha256(data).hexdigest() != raw.get("sha256"):
+                    raise fail(
+                        f"payload {member_name} SHA-256 does not match "
+                        "the bundle manifest"
+                    )
+                entries.append((kind, filename, data))
+            extra = sorted(set(names) - expected_members)
+            if extra:
+                raise fail(f"unlisted tar members: {', '.join(extra)}")
+    except tarfile.TarError as error:
+        raise fail(f"unreadable tar: {error}")
+    try:
+        _check_bundle_shape(
+            bundle_filename, [(kind, filename) for kind, filename, _ in entries]
+        )
+    except RuntimeError as error:
+        raise fail(str(error))
+    return entries
+
+
+def upload_transfer_bundle(
+    tag: str,
+    repository: str,
+    app: str,
+    source: str,
+    bundle_filename: str,
+    entries: list[tuple[str, Path]],
+) -> str:
+    """Bundle ``entries`` and upload them as ONE draft asset.
+
+    The upload itself goes through upload_asset, so the draft-only
+    rail (HQ-H-29), retries and the staged-rename rule all apply
+    unchanged; the pristine upload leg runs this same code from its
+    fresh-runner checkout, preserving the contents:read build /
+    token-holding upload split.
+    """
+    if not app or not source or SEPARATOR in app or SEPARATOR in source:
+        raise RuntimeError(
+            f"Bundle upload needs a plain app/source pair, got "
+            f"{app!r}/{source!r}"
+        )
+    asset_name = bundle_asset_name(app, source, bundle_filename)
+    with tempfile.TemporaryDirectory(prefix="morphe-bundle-") as tmp:
+        bundle_path = Path(tmp) / asset_name
+        create_transfer_bundle(bundle_filename, entries, bundle_path)
+        upload_asset(tag, repository, bundle_path, asset_name=asset_name)
+    return asset_name
+
+
+def _expand_entry_specs(
+    entry_specs: list[str],
+    glob_specs: list[str],
+    optional_glob_specs: list[str],
+    exclude_globs: list[str] | None = None,
+) -> list[tuple[str, Path]]:
+    """Expand CLI ``kind=path`` / ``kind=glob`` specs to bundle entries.
+
+    A required glob matching nothing is an error (the producer step
+    expected those files); an optional glob may match nothing (the
+    provider-outcomes case).  Matches are sorted for determinism.
+    """
+    entries: list[tuple[str, Path]] = []
+
+    def parse(spec: str) -> tuple[str, str]:
+        kind, separator, rest = spec.partition("=")
+        if not separator or not kind or not rest:
+            raise RuntimeError(
+                f"Bundle entry spec must be kind=path, got {spec!r}"
+            )
+        if kind not in KNOWN_TRANSFER_KINDS:
+            raise RuntimeError(f"Unknown transfer kind in entry spec: {kind!r}")
+        return kind, rest
+
+    for spec in entry_specs:
+        kind, raw_path = parse(spec)
+        entries.append((kind, Path(raw_path)))
+    for specs, required in ((glob_specs, True), (optional_glob_specs, False)):
+        for spec in specs:
+            kind, pattern = parse(spec)
+            matches = sorted(
+                Path(match)
+                for match in glob_module.glob(pattern)
+                if Path(match).is_file()
+                and not any(
+                    fnmatch.fnmatch(Path(match).name, excluded)
+                    for excluded in (exclude_globs or [])
+                )
+            )
+            if required and not matches:
+                raise RuntimeError(
+                    f"Bundle entry glob matched no files: {spec!r}"
+                )
+            entries.extend((kind, match) for match in matches)
+    return entries
+
+
+
 class ReleaseInfoError(RuntimeError):
     """A release lookup failed for a reason other than "not found"."""
 
@@ -189,13 +635,12 @@ def _list_release_records(repository: str) -> list[dict]:
     "not found" degrades to an empty list; any other failure raises
     ReleaseInfoError with the gh output.
     """
-    result = run(
+    result = run_readonly(
         [
             "gh", "api", "--paginate",
             f"repos/{repository}/releases?per_page=100",
             "--jq", ".[] | {id: .id, tag_name: .tag_name, draft: .draft}",
         ],
-        check=False,
     )
     if result.returncode != 0:
         detail = (result.stderr or result.stdout or "").strip()
@@ -246,13 +691,12 @@ def release_info(tag: str, repository: str) -> dict | None:
     releases list; a draft found there is fetched by its numeric id
     and returned in the view's shape (plus the ``id``).
     """
-    result = run(
+    result = run_readonly(
         [
             "gh", "release", "view", tag,
             "--repo", repository,
             "--json", "isDraft,tagName,assets",
         ],
-        check=False,
     )
     if result.returncode != 0:
         detail = (result.stderr or result.stdout or "").strip()
@@ -264,9 +708,8 @@ def release_info(tag: str, repository: str) -> dict | None:
         if record is None:
             return None
         release_id = record["id"]
-        by_id = run(
+        by_id = run_readonly(
             ["gh", "api", f"repos/{repository}/releases/{release_id}"],
-            check=False,
         )
         if by_id.returncode != 0:
             by_id_detail = (by_id.stderr or by_id.stdout or "").strip()
@@ -281,7 +724,15 @@ def release_info(tag: str, repository: str) -> dict | None:
             "tagName": str(payload.get("tag_name") or tag),
             "id": release_id,
             "assets": [
-                {"name": str(asset.get("name") or "")}
+                # Keep the view's asset fields consumers read (archive
+                # pruning needs createdAt, footprint accounting size):
+                # a name-only fallback would silently disable pruning
+                # whenever this path served a draft.
+                {
+                    "name": str(asset.get("name") or ""),
+                    "size": int(asset.get("size") or 0),
+                    "createdAt": str(asset.get("created_at") or ""),
+                }
                 for asset in payload.get("assets") or []
                 if isinstance(asset, dict)
             ],
@@ -297,12 +748,11 @@ def _release_id(tag: str, repository: str) -> str:
     is absent from the list too does resolution fail, and the error
     carries both lookups' output.
     """
-    id_result = run(
+    id_result = run_readonly(
         [
             "gh", "api", f"repos/{repository}/releases/tags/{tag}",
             "--jq", ".id",
         ],
-        check=False,
     )
     release_id = (id_result.stdout or "").strip()
     if id_result.returncode == 0 and release_id.isdigit():
@@ -328,13 +778,12 @@ def _paginated_asset_names(tag: str, repository: str) -> list[str]:
     paginated; walking it is the cross-check.
     """
     release_id = _release_id(tag, repository)
-    result = run(
+    result = run_readonly(
         [
             "gh", "api", "--paginate",
             f"repos/{repository}/releases/{release_id}/assets?per_page=100",
             "--jq", ".[].name",
         ],
-        check=False,
     )
     if result.returncode != 0:
         raise ReleaseInfoError(
@@ -357,13 +806,12 @@ def _paginated_asset_records(tag: str, repository: str) -> list[tuple[str, str]]
     digest, which callers treat as "unverifiable", never as a match.
     """
     release_id = _release_id(tag, repository)
-    result = run(
+    result = run_readonly(
         [
             "gh", "api", "--paginate",
             f"repos/{repository}/releases/{release_id}/assets?per_page=100",
             "--jq", '.[] | [.name, (.digest // "")] | @tsv',
         ],
-        check=False,
     )
     if result.returncode != 0:
         raise ReleaseInfoError(
@@ -387,13 +835,12 @@ def _paginated_asset_sizes(tag: str, repository: str) -> list[tuple[str, int]]:
     reclaimed, and nothing anywhere totalled draft storage.
     """
     release_id = _release_id(tag, repository)
-    result = run(
+    result = run_readonly(
         [
             "gh", "api", "--paginate",
             f"repos/{repository}/releases/{release_id}/assets?per_page=100",
             "--jq", '.[] | [.name, (.size // 0)] | @tsv',
         ],
-        check=False,
     )
     if result.returncode != 0:
         raise ReleaseInfoError(
@@ -418,13 +865,12 @@ def _draft_body(tag: str, repository: str) -> str:
     Resolved by numeric id: the by-tag endpoint 404s for drafts, and
     the bodies read here belong to drafts by definition.
     """
-    result = run(
+    result = run_readonly(
         [
             "gh", "api",
             f"repos/{repository}/releases/{_release_id(tag, repository)}",
             "--jq", ".body // \"\"",
         ],
-        check=False,
     )
     if result.returncode != 0:
         raise ReleaseInfoError(
@@ -914,13 +1360,12 @@ def _asset_id(tag: str, repository: str, asset_name: str) -> int | None:
     key = (tag, repository)
     if key not in _asset_id_cache:
         release_id = _release_id(tag, repository)
-        result = run(
+        result = run_readonly(
             [
                 "gh", "api", "--paginate",
                 f"repos/{repository}/releases/{release_id}/assets?per_page=100",
                 "--jq", '.[] | [.id, .name] | @tsv',
             ],
-            check=False,
         )
         if result.returncode != 0:
             raise ReleaseInfoError(
@@ -1111,10 +1556,14 @@ def collect_assets(
     merged into ``failure-results/`` (the old ``*-status-*`` merged
     download) and base inputs are mirrored into ``base-apk-inputs/``
     (the persist job's second download location).  The base-manifests
-    group (W2-41) carries only each leg's ``manifest.json`` and mirrors
-    into the same ``base-apk-inputs/`` location, so consumers that
-    need manifests only (the VT gate, the persist snapshot) never
-    download the base APKs themselves.  In the details
+    group (W2-41) carries only each leg's ``manifest.json`` -- derived
+    from the base-input manifest entry, legacy or base-meta bundle
+    (LEG-02) -- and mirrors into the same ``base-apk-inputs/``
+    location, so consumers that need manifests only (the VT gate, the
+    persist snapshot) never download the base APKs themselves.
+    Aggregated bundle assets are unpacked transparently into the same
+    layout; legacy per-file transfer assets restore as before.  In
+    the details
     layout, the consolidated ``virustotal_base_results.json`` asset is
     fetched to ``root`` as well.
 
@@ -1215,15 +1664,23 @@ def collect_assets(
     if "apks" in wanted:
         # Invariant of the build job: the apk-sources upload precedes the
         # build, and the APK upload requires a successful build, so a draft
-        # holding APKs always holds its apk-sources transfer asset.  Run #9
-        # broke this: `gh release upload file#name` sets a label, not the
-        # name, so the transfer assets landed under plain basenames and
-        # collect silently restored only the APK.  Fail here, loudly,
-        # instead of restoring unattributed APKs and failing downstream.
+        # holding APKs always holds its apk-sources payload -- as a legacy
+        # ci-transfer-apk-sources asset or inside the base-meta bundle
+        # (LEG-02).  Run #9 broke this: `gh release upload file#name` sets
+        # a label, not the name, so the transfer assets landed under plain
+        # basenames and collect silently restored only the APK.  Fail here,
+        # loudly, instead of restoring unattributed APKs and failing
+        # downstream.
         apk_names = [name for name in names if name.endswith(".apk")]
         has_apk_sources = any(
             (parsed := parse_transfer_asset_name(name)) is not None
-            and parsed[0] == KIND_APK_SOURCES
+            and (
+                parsed[0] == KIND_APK_SOURCES
+                or (
+                    parsed[0] == KIND_BUNDLE
+                    and parsed[3] == BUNDLE_BASE_META
+                )
+            )
             for name in names
         )
         if apk_names and not has_apk_sources:
@@ -1248,10 +1705,10 @@ def collect_assets(
             else:
                 raise RuntimeError(
                     f"Draft release {tag} has {len(apk_names)} APK asset(s) but "
-                    "no ci-transfer-apk-sources asset. The build jobs' transfer "
-                    "uploads did not land under their transfer names, so "
-                    "per-app attribution is unavailable. Refusing to restore "
-                    "APKs without it."
+                    "no ci-transfer-apk-sources asset and no base-meta "
+                    "bundle. The build jobs' transfer uploads did not land "
+                    "under their transfer names, so per-app attribution is "
+                    "unavailable. Refusing to restore APKs without it."
                 )
     # Every listed transfer asset in a wanted group must end up on disk at
     # its expected path.  Run #9's collect exited 0 having restored only
@@ -1259,120 +1716,294 @@ def collect_assets(
     # basenames (gh's `file#label` sets a label, not the name), so the
     # name-based matching skipped them all silently and the run failed far
     # downstream with a misleading error.  Reconcile loudly instead.
-    expected: dict[str, Path] = {}
+    # A bundle asset maps to several expected paths (one per restored
+    # entry); a legacy asset maps to one (plus the derived
+    # base-manifests copy of a base-input manifest).
+    expected: dict[str, list[Path]] = {}
+    placed_target_digests: dict[Path, str] = {}
+    placed_entries: set[tuple[str, str, str]] = set()
+    # Pairs still carrying a legacy duplicate base-manifest asset:
+    # that asset stays authoritative for the base-manifests group
+    # (exact legacy semantics), and the base-input manifest does
+    # not also derive into the group -- in a manifest-only collect
+    # it is not even downloaded, as before aggregation.
+    legacy_base_manifest_pairs = {
+        (parsed[1], parsed[2])
+        for name in names
+        if (parsed := parse_transfer_asset_name(name)) is not None
+        and parsed[0] == KIND_BASE_MANIFEST
+    }
+    collected_targets: set[tuple[str, Path]] = set()
 
-    # apk-sources metadata first: provenance for the release notes.
-    if "apks" in wanted:
-        for name in names:
-            parsed = parse_transfer_asset_name(name)
-            if parsed and parsed[0] == KIND_APK_SOURCES:
-                _, app, source, _ = parsed
-                target = root / dirs["apks"] / f"apk-{app}-{source}" / "apk-sources.json"
-                download_asset(tag, repository, name, target)
-                expected[name] = target
-    apk_asset_sources: dict[str, str] = {}
-    apk_owner = (
-        _apk_owners(root / dirs["apks"], apk_asset_sources)
-        if "apks" in wanted
-        else {}
-    )
-    restored: set[str] = set(expected)
-
-    # Build-status records second, before any APK is attributed: the
-    # provenance metadata CANNOT attribute final APKs (apk-sources.json
-    # records the BASE apk's file name, never the signed output's), so
-    # record_build_status.py writes the output names into the status
-    # payload itself (`apk=` lines / `output_apks`).  Run #11 shipped a
-    # published release whose summary still said "Successful: 0,
-    # Failed: 1 - UNKNOWN" because every APK landed in unattributed/.
-    if "apks" in wanted and "build-results" in wanted:
-        for name in names:
-            parsed = parse_transfer_asset_name(name)
-            if not parsed or parsed[0] != KIND_BUILD_STATUS:
-                continue
-            _, app, source, filename = parsed
-            target = root / dirs["build-results"] / filename
-            download_asset(tag, repository, name, target)
-            expected[name] = target
-            restored.add(name)
-            collected["build-results"].append(target)
-            if layout == "build":
-                merged = root / "failure-results" / filename
-                merged.parent.mkdir(parents=True, exist_ok=True)
-                if target.is_file():
-                    merged.write_bytes(target.read_bytes())
-            for output_name in _recorded_output_apks(target):
-                # Registers both the recorded local name and the
-                # GitHub-sanitized asset form (spaces -> dots); a
-                # distinct recorded name sanitizing to an asset name
-                # already claimed raises instead of overwriting.
-                _register_apk_owner(
-                    apk_owner, apk_asset_sources, output_name, (app, source)
-                )
-
-    for name in names:
-        if not name or name == "virustotal-cache-v1.json":
-            continue
-        parsed = parse_transfer_asset_name(name)
-        if parsed is not None:
-            kind, app, source, filename = parsed
-            if kind == KIND_APK_SOURCES or name in restored:
-                continue
-            group = {
-                KIND_BUILD_STATUS: "build-results",
-                KIND_DOWNLOAD_STATUS: "download-results",
-                KIND_VT_REPORT: "vt-chunks",
-                KIND_BASE_INPUT: "base-inputs",
-                KIND_BASE_MANIFEST: "base-manifests",
-                KIND_PROVIDER_OUTCOMES: "provider-outcomes",
-            }.get(kind)
-            if group is None or group not in wanted:
-                continue
-            if (
+    def targets_for(
+        kind: str, app: str, source: str, filename: str
+    ) -> list[tuple[str, Path]]:
+        """(group, target) placements for one payload entry."""
+        if kind == KIND_APK_SOURCES:
+            if "apks" not in wanted:
+                return []
+            return [(
+                "apks",
+                root / dirs["apks"] / f"apk-{app}-{source}" / "apk-sources.json",
+            )]
+        if kind == KIND_BASE_INPUT:
+            placements: list[tuple[str, Path]] = []
+            if "base-inputs" in wanted and not (
                 layout == "details"
-                and kind == KIND_BASE_INPUT
                 and filename not in DETAILS_BASE_INPUT_FILES
             ):
-                # E4-01: skip the base APK bytes (see
-                # DETAILS_BASE_INPUT_FILES) — the details generator
-                # never opens them.
+                # E4-01: in the details layout the base APK bytes are
+                # never restored (see DETAILS_BASE_INPUT_FILES) -- the
+                # details generator never opens them.  The base APK
+                # travels unbundled, so skipping it here also skips
+                # its download entirely.
+                placements.append((
+                    "base-inputs",
+                    root / dirs["base-inputs"]
+                    / f"base-input-{app}-{source}" / filename,
+                ))
+            if (
+                filename == "manifest.json"
+                and "base-manifests" in wanted
+                and (app, source) not in legacy_base_manifest_pairs
+            ):
+                # Derived base-manifests placement (LEG-02): the old
+                # duplicate base-manifest asset is gone; the manifest
+                # entry of base-input (legacy asset or base-meta
+                # bundle) also lands where manifest-only consumers
+                # (the VT gate, the persist snapshot) read it, without
+                # downloading the base APK (W2-41).
+                placements.append((
+                    "base-manifests",
+                    root / dirs["base-manifests"]
+                    / f"base-input-{app}-{source}" / filename,
+                ))
+            return placements
+        group = KIND_GROUPS.get(kind)
+        if group is None or group not in wanted:
+            return []
+        if group == "vt-chunks":
+            target = root / dirs[group] / f"{app}-{source}" / filename
+        elif group in ("base-inputs", "base-manifests"):
+            target = (
+                root / dirs[group] / f"base-input-{app}-{source}" / filename
+            )
+        else:
+            target = root / dirs[group] / filename
+        return [(group, target)]
+
+    def bundle_needed(bundle_filename: str) -> bool:
+        """Whether a bundle can hold anything this collect wants.
+
+        Decided from the registry and the asset name alone, before
+        any download: selective collects stay selective (a
+        build-results-only collect downloads no other bundle, and
+        no collect ever downloads the unbundled base APK unless
+        base-inputs is wanted in the build layout).
+        """
+        for kind in TRANSFER_BUNDLES[bundle_filename]:
+            if kind == KIND_APK_SOURCES and "apks" in wanted:
+                return True
+            if kind == KIND_BASE_INPUT and (
+                "base-inputs" in wanted or "base-manifests" in wanted
+            ):
+                return True
+            if KIND_GROUPS.get(kind) in wanted:
+                return True
+        return False
+
+    # One entry = (asset name, app, source, kind, filename, bytes).
+    # Bytes are None for legacy per-file assets not yet downloaded;
+    # bundle entries arrive verified by read_transfer_bundle.
+    entries: list[tuple[str, str, str, str, str, bytes | None]] = []
+    with tempfile.TemporaryDirectory(prefix="morphe-collect-") as staging:
+        staging_dir = Path(staging)
+        for name in names:
+            bundle = parse_bundle_asset_name(name)
+            if bundle is None:
                 continue
-            if group == "vt-chunks":
-                target = root / dirs[group] / f"{app}-{source}" / filename
-            elif group in ("base-inputs", "base-manifests"):
-                target = root / dirs[group] / f"base-input-{app}-{source}" / filename
+            app, source, bundle_filename = bundle
+            if bundle_filename not in TRANSFER_BUNDLES:
+                # An unrecognised bundle's contents cannot be known
+                # from its name, so skipping it could silently drop
+                # a wanted payload.  Fail loudly instead.
+                raise RuntimeError(
+                    f"Draft release {tag} has unknown transfer bundle "
+                    f"asset {name}; refusing to collect past a payload "
+                    "whose contents cannot be determined."
+                )
+            if not bundle_needed(bundle_filename):
+                continue
+            downloaded = staging_dir / name
+            download_asset(tag, repository, name, downloaded)
+            for kind, filename, data in read_transfer_bundle(
+                downloaded, bundle_filename
+            ):
+                entries.append((name, app, source, kind, filename, data))
+        for name in names:
+            if not name or name == "virustotal-cache-v1.json":
+                continue
+            parsed = parse_transfer_asset_name(name)
+            if parsed is None or parsed[0] == KIND_BUNDLE:
+                continue
+            kind, app, source, filename = parsed
+            entries.append((name, app, source, kind, filename, None))
+
+        def place_entry(
+            asset_name: str,
+            app: str,
+            source: str,
+            kind: str,
+            filename: str,
+            data: bytes | None,
+        ) -> list[Path]:
+            """Restore one entry to its layout target(s); return them."""
+            placements = targets_for(kind, app, source, filename)
+            if not placements:
+                return []
+            targets = [target for _group, target in placements]
+            entry_key = (asset_name, kind, filename)
+            if entry_key in placed_entries:
+                # Already restored by an earlier phase (apk-sources /
+                # build-status pre-passes); do not download it again.
+                return targets
+            placed_entries.add(entry_key)
+            for target in targets:
+                expected.setdefault(asset_name, [])
+                if target not in expected[asset_name]:
+                    expected[asset_name].append(target)
+            if data is None and filename.lower().endswith(APK_ARCHIVE_SUFFIXES):
+                # The unbundled base APK: download straight to its
+                # target instead of staging hundreds of MB in memory.
+                for _group, target in placements:
+                    if target not in placed_target_digests:
+                        download_asset(tag, repository, asset_name, target)
+                        placed_target_digests[target] = asset_name
+                        if layout == "build" and _group == "base-inputs":
+                            # Preserve the legacy base-apk-inputs
+                            # mirror exactly (disk copy, not memory).
+                            mirror = (
+                                root / "base-apk-inputs"
+                                / f"base-input-{app}-{source}" / filename
+                            )
+                            mirror.parent.mkdir(
+                                parents=True, exist_ok=True
+                            )
+                            if target.is_file():
+                                shutil.copyfile(target, mirror)
             else:
-                target = root / dirs[group] / filename
-            download_asset(tag, repository, name, target)
-            expected[name] = target
-            collected[group].append(target)
-            if layout == "build" and group in ("build-results", "download-results"):
-                merged = root / "failure-results" / filename
-                merged.parent.mkdir(parents=True, exist_ok=True)
-                if target.is_file():
-                    merged.write_bytes(target.read_bytes())
-            if layout == "build" and group in ("base-inputs", "base-manifests"):
-                # W2-41: base-manifests land in the same mirror the
-                # VT gate and the persist snapshot read
-                # (base-apk-inputs/<pair>/manifest.json) -- the
-                # manifest-only collect gives create-release exactly
-                # what it consumes without the ~8 GB of base APKs.
-                mirror = root / "base-apk-inputs" / f"base-input-{app}-{source}" / filename
-                mirror.parent.mkdir(parents=True, exist_ok=True)
-                if target.is_file():
-                    mirror.write_bytes(target.read_bytes())
-            continue
-        if name.endswith(".apk") and "apks" in wanted:
-            owner = apk_owner.get(name)
-            if owner is None:
-                # Unknown APK asset (should not happen): keep it visible
-                # rather than dropping it silently.
-                target = root / dirs["apks"] / "unattributed" / name
-            else:
-                app, source = owner
-                target = root / dirs["apks"] / f"apk-{app}-{source}" / name
-            download_asset(tag, repository, name, target)
-            collected["apks"].append(target)
+                if data is None:
+                    staged = staging_dir / asset_name
+                    download_asset(tag, repository, asset_name, staged)
+                    if not staged.is_file():
+                        # Reconciled by the expected/missing check
+                        # below, with the asset named.
+                        return targets
+                    data = staged.read_bytes()
+                digest = hashlib.sha256(data).hexdigest()
+                for _group, target in placements:
+                    previous = placed_target_digests.get(target)
+                    if previous is not None and previous != digest:
+                        # Mixed draft (bundle + legacy copy of the
+                        # same payload) whose copies disagree: which
+                        # one is authoritative is unknowable, so fail
+                        # instead of silently picking one.
+                        raise RuntimeError(
+                            f"Collect from draft release {tag} found "
+                            f"conflicting copies of {kind}/{filename} "
+                            f"for {app}/{source} (asset {asset_name}); "
+                            "refusing to restore either."
+                        )
+                    placed_target_digests[target] = digest
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    if not target.is_file() or target.read_bytes() != data:
+                        target.write_bytes(data)
+                    if layout == "build" and _group in (
+                        "build-results", "download-results"
+                    ):
+                        merged = root / "failure-results" / filename
+                        merged.parent.mkdir(parents=True, exist_ok=True)
+                        merged.write_bytes(data)
+                    if layout == "build" and _group in (
+                        "base-inputs", "base-manifests"
+                    ):
+                        # W2-41 mirror: the VT gate and the persist
+                        # snapshot read base-apk-inputs/<pair>/.
+                        mirror = (
+                            root / "base-apk-inputs"
+                            / f"base-input-{app}-{source}" / filename
+                        )
+                        mirror.parent.mkdir(parents=True, exist_ok=True)
+                        mirror.write_bytes(data)
+            for group, target in placements:
+                if kind == KIND_APK_SOURCES:
+                    # Provenance metadata, not a collected payload
+                    # (legacy collect never listed it under apks).
+                    continue
+                if (group, target) not in collected_targets:
+                    collected_targets.add((group, target))
+                    collected[group].append(target)
+            return targets
+
+        # apk-sources metadata first: provenance for the release notes.
+        if "apks" in wanted:
+            for entry in entries:
+                if entry[3] == KIND_APK_SOURCES:
+                    place_entry(*entry)
+        apk_asset_sources: dict[str, str] = {}
+        apk_owner = (
+            _apk_owners(root / dirs["apks"], apk_asset_sources)
+            if "apks" in wanted
+            else {}
+        )
+
+        # Build-status records second, before any APK is attributed: the
+        # provenance metadata CANNOT attribute final APKs (apk-sources.json
+        # records the BASE apk's file name, never the signed output's), so
+        # record_build_status.py writes the output names into the status
+        # payload itself (`apk=` lines / `output_apks`).  Run #11 shipped a
+        # published release whose summary still said "Successful: 0,
+        # Failed: 1 - UNKNOWN" because every APK landed in unattributed/.
+        if "apks" in wanted and "build-results" in wanted:
+            for entry in entries:
+                if entry[3] != KIND_BUILD_STATUS:
+                    continue
+                _asset, app, source, _kind, filename, _data = entry
+                place_entry(*entry)
+                target = root / dirs["build-results"] / filename
+                for output_name in _recorded_output_apks(target):
+                    # Registers both the recorded local name and the
+                    # GitHub-sanitized asset form (spaces -> dots); a
+                    # distinct recorded name sanitizing to an asset name
+                    # already claimed raises instead of overwriting.
+                    _register_apk_owner(
+                        apk_owner, apk_asset_sources, output_name,
+                        (app, source),
+                    )
+
+        for entry in entries:
+            place_entry(*entry)
+
+        # Plain-named payload assets (the patched APKs).  Transfer
+        # assets -- including the unbundled base APK -- were handled
+        # above and never land in the apks group.
+        if "apks" in wanted:
+            for name in names:
+                if not name.endswith(".apk"):
+                    continue
+                if parse_transfer_asset_name(name) is not None:
+                    continue
+                owner = apk_owner.get(name)
+                if owner is None:
+                    # Unknown APK asset (should not happen): keep it
+                    # visible rather than dropping it silently.
+                    target = root / dirs["apks"] / "unattributed" / name
+                else:
+                    app, source = owner
+                    target = root / dirs["apks"] / f"apk-{app}-{source}" / name
+                download_asset(tag, repository, name, target)
+                collected["apks"].append(target)
+
 
     if layout == "details" and "virustotal_base_results.json" in names:
         download_asset(
@@ -1417,7 +2048,9 @@ def collect_assets(
                 flush=True,
             )
     missing = sorted(
-        name for name, target in expected.items() if not target.is_file()
+        name
+        for name, targets in expected.items()
+        if any(not target.is_file() for target in targets)
     )
     if missing:
         raise RuntimeError(
@@ -1844,13 +2477,12 @@ def _draft_target_commitish(tag: str, repository: str) -> str:
 
     Resolved by numeric id: the by-tag endpoint 404s for drafts.
     """
-    result = run(
+    result = run_readonly(
         [
             "gh", "api",
             f"repos/{repository}/releases/{_release_id(tag, repository)}",
             "--jq", ".target_commitish // \"\"",
         ],
-        check=False,
     )
     if result.returncode != 0:
         raise ReleaseInfoError(
@@ -1999,10 +2631,44 @@ def main(argv: list[str] | None = None) -> int:
     ensure.add_argument("--title", default="")
 
     upload = sub.add_parser("upload", help="Upload files as release assets")
-    upload.add_argument("paths", nargs="+")
+    upload.add_argument("paths", nargs="*")
+    upload.add_argument(
+        "--glob", action="append", default=[],
+        help="Glob of files to upload (repeatable; expanded here so "
+        "unmatched patterns are skipped, but at least one file must "
+        "match across all patterns)",
+    )
     upload.add_argument("--kind", default="")
     upload.add_argument("--app", default="")
     upload.add_argument("--source", default="")
+
+    upload_bundle = sub.add_parser(
+        "upload-bundle",
+        help="Upload small per-leg payloads as ONE aggregated bundle asset",
+    )
+    upload_bundle.add_argument(
+        "--bundle", required=True, choices=sorted(TRANSFER_BUNDLES),
+        help="Bundle file name (see TRANSFER_BUNDLES)",
+    )
+    upload_bundle.add_argument("--app", required=True)
+    upload_bundle.add_argument("--source", required=True)
+    upload_bundle.add_argument(
+        "--entry", action="append", default=[],
+        help="kind=path payload entry (repeatable)",
+    )
+    upload_bundle.add_argument(
+        "--entry-glob", action="append", default=[],
+        help="kind=glob payload entries; must match at least one file",
+    )
+    upload_bundle.add_argument(
+        "--optional-entry-glob", action="append", default=[],
+        help="kind=glob payload entries; may match nothing",
+    )
+    upload_bundle.add_argument(
+        "--exclude-glob", action="append", default=[],
+        help="File-name glob excluded from entry-glob matches "
+        "(e.g. the unbundled base APK archive suffixes)",
+    )
 
     collect = sub.add_parser("collect", help="Download assets into the legacy layout")
     collect.add_argument("--root", default=".")
@@ -2068,6 +2734,21 @@ def main(argv: list[str] | None = None) -> int:
         # error.  Call sites pass ``--`` before the glob so such a
         # name arrives here as a path; fail the leg explicitly,
         # naming the file, and upload nothing.
+        if args.glob:
+            globbed = sorted({
+                match
+                for pattern in args.glob
+                for match in glob_module.glob(pattern)
+                if Path(match).is_file()
+            })
+            if not globbed:
+                parser.error(
+                    "upload --glob matched no files: "
+                    + ", ".join(args.glob)
+                )
+            args.paths = list(args.paths) + globbed
+        if not args.paths:
+            parser.error("upload needs at least one path or --glob match")
         for raw in args.paths:
             if Path(raw).name.startswith("-"):
                 parser.error(
@@ -2102,6 +2783,25 @@ def main(argv: list[str] | None = None) -> int:
                 + "; ".join(upload_failures)
             )
             return 1
+    elif args.command == "upload-bundle":
+        try:
+            entries = _expand_entry_specs(
+                args.entry, args.entry_glob, args.optional_entry_glob,
+                args.exclude_glob,
+            )
+            for _kind, entry_path in entries:
+                if entry_path.name.startswith("-"):
+                    parser.error(
+                        "refusing to bundle a file whose name starts "
+                        f"with '-': {entry_path.name!r}"
+                    )
+            asset_name = upload_transfer_bundle(
+                tag, repository, args.app, args.source, args.bundle, entries
+            )
+        except RuntimeError as exc:
+            print(f"::error::Failed to upload bundle {args.bundle}: {exc}")
+            return 1
+        print(f"Uploaded bundle asset: {asset_name}")
     elif args.command == "collect":
         only = {item.strip() for item in args.only.split(",") if item.strip()} or None
         pair = None

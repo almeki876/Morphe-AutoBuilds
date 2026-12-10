@@ -68,7 +68,8 @@ CACHE_DRAFT_TAGS: tuple[str, ...] = (
     "patch-bundle-cache-v1",
 )
 
-# Large base APKs move through `gh release download/upload`; a healthy
+# Large base APKs move through the asset-by-id API download and
+# `gh release upload`; a healthy
 # transfer of the largest single asset finishes far inside this bound,
 # and the bound keeps a stalled transfer from eating the operations
 # job's timeout.
@@ -106,6 +107,28 @@ def run_gh(
         command, check=False, text=True, capture_output=True,
         timeout=timeout, env=env,
     )
+
+
+def run_gh_to_file(
+    command: list[str], *, token: str | None, destination: Path,
+    timeout: float = TRANSFER_TIMEOUT_SECONDS,
+) -> subprocess.CompletedProcess[str]:
+    """Run one `gh` command streaming stdout to ``destination``.
+
+    Binary-safe counterpart of :func:`run_gh` (module-level seam so
+    the tests can substitute a fake `gh`): asset bytes must never
+    pass through text capture, and a multi-hundred-megabyte base APK
+    must not be buffered in memory either.
+    """
+    env = dict(os.environ)
+    if token:
+        env["GH_TOKEN"] = token
+    with destination.open("wb") as handle:
+        return subprocess.run(
+            command, check=False, stdout=handle,
+            stderr=subprocess.PIPE, text=True,
+            timeout=timeout, env=env,
+        )
 
 
 def run_git(
@@ -257,25 +280,43 @@ def ensure_draft(repository: str, tag: str, token: str | None) -> None:
 
 
 def _download_asset(
-    repository: str, tag: str, name: str, directory: Path,
+    repository: str, tag: str, record: AssetRecord, directory: Path,
     token: str | None,
 ) -> Path:
-    result = run_gh(
+    """Download one asset by numeric id, size-verified.
+
+    NOT ``gh release download <tag>``: the mirrored releases are
+    drafts and by-tag resolution answers 404 for drafts (verified
+    against the real cache drafts and run draft 2026.12.10.1724 on
+    2026-12-10 — by-tag 404, list + asset-by-id served the bytes
+    with matching sha256).  ``list_records`` already resolved the
+    asset's numeric id, so the download needs no tag lookup at all.
+    The byte count must match the listed size exactly: a truncated
+    transfer must fail here, never be re-uploaded as the backup.
+    """
+    path = directory / record.name
+    partial = directory / f"{record.name}.part"
+    result = run_gh_to_file(
         [
-            "gh", "release", "download", tag,
-            "--repo", repository,
-            "--pattern", name,
-            "--dir", str(directory),
-            "--clobber",
+            "gh", "api",
+            f"repos/{repository}/releases/assets/{record.asset_id}",
+            "--header", "Accept: application/octet-stream",
         ],
-        token=token, timeout=TRANSFER_TIMEOUT_SECONDS,
+        token=token, destination=partial,
+        timeout=TRANSFER_TIMEOUT_SECONDS,
     )
-    path = directory / name
-    if result.returncode != 0 or not path.is_file():
+    size = partial.stat().st_size if partial.is_file() else -1
+    if result.returncode != 0 or size != record.size:
+        partial.unlink(missing_ok=True)
         raise BackupError(
-            f"Could not download asset {name} of {tag} from "
+            f"Could not download asset {record.name} of {tag} from "
             f"{repository}: {(result.stderr or '').strip()}"
+            + (
+                f" (got {size} byte(s), expected {record.size})"
+                if result.returncode == 0 else ""
+            )
         )
+    partial.replace(path)
     return path
 
 
@@ -351,9 +392,22 @@ def sync_draft(
         raise BackupError(
             f"Cache draft {tag} does not exist in {source_repository}"
         )
+    if not source_records:
+        # An existing-but-empty source would plan "copy nothing,
+        # delete every backup asset" and report success — the
+        # silent-empty shape of the draft-collect incident, here
+        # with the backup itself as the victim.  A live cache draft
+        # always holds assets; empty means the listing cannot be
+        # trusted, so refuse and keep the backup untouched.
+        raise BackupError(
+            f"Cache draft {tag} in {source_repository} lists no "
+            "assets; refusing to mirror an empty source over the "
+            "backup"
+        )
     ensure_draft(dest_repository, tag, dest_token)
     dest_records = list_records(dest_repository, tag, dest_token) or []
     copy, delete = plan_changes(source_records, dest_records)
+    source_by_name = {record.name: record for record in source_records}
     stats = SyncStats(
         unchanged=len(source_records) - len(copy)
     )
@@ -361,7 +415,8 @@ def sync_draft(
         staging = Path(tmp)
         for name in copy:
             path = _download_asset(
-                source_repository, tag, name, staging, source_token
+                source_repository, tag, source_by_name[name],
+                staging, source_token,
             )
             _upload_asset(dest_repository, tag, path, dest_token)
             stats.copied.append(name)

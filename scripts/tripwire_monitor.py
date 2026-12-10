@@ -102,6 +102,19 @@ TRIP_THRESHOLD = 6
 DEFAULT_POLL_SECONDS = 120.0
 DEFAULT_MAX_SECONDS = 21600.0  # 6 hours (E-F-05 absolute cap)
 MAX_CONSECUTIVE_POLL_ERRORS = 5
+# Overnight 2026-12-10 (run 48554285434): the monitor gave up after
+# 5 poll failures spanning ~8 minutes while the installation API
+# rate limit was exhausted (Repository Validation log, same window:
+# "API rate limit exceeded for installation").  A rate-limit window
+# lasts up to an hour, so 5 quick failures prove nothing about gh
+# being permanently broken -- they only prove the API is busy.
+# Giving up then leaves the run unmonitored for exactly the mass
+# failure this job exists to catch.  Poll errors therefore only
+# give up after they span MAX_POLL_ERROR_SECONDS, and the sleep
+# between failed polls backs off (see monitor) so the monitor stops
+# adding pressure to a rate-limited API.
+MAX_POLL_ERROR_SECONDS = 3600.0
+POLL_ERROR_BACKOFF_CAP = 4  # sleep multiplier cap: 120s -> 480s
 CANCEL_ATTEMPTS = 3
 DEFAULT_CANCEL_BACKOFF_SECONDS = 5.0
 
@@ -122,24 +135,44 @@ _SELF_JOB_MARKER = "tripwire"
 
 
 def run_gh(argv: list[str]) -> str:
-    """Run the gh CLI and return stdout (the one injectable gh call)."""
-    result = subprocess.run(
-        ["gh", *argv], check=True, capture_output=True, text=True, timeout=120
-    )
+    """Run the gh CLI and return stdout (the one injectable gh call).
+
+    On failure the gh stderr is carried in the raised error: the
+    2026-12-10 overnight tripwire death logged only "returned
+    non-zero exit status 1" five times, discarding the one line
+    (rate limit / auth / not found) that named the root cause.
+    """
+    try:
+        result = subprocess.run(
+            ["gh", *argv], check=True, capture_output=True, text=True,
+            timeout=120,
+        )
+    except subprocess.CalledProcessError as error:
+        detail = " ".join((error.stderr or "").split())[-500:]
+        raise RuntimeError(
+            f"gh {' '.join(argv)} failed ({error.returncode}): {detail}"
+        ) from error
     return result.stdout or ""
 
 
-def fetch_run(run_id: str, gh_call=run_gh) -> dict:
-    """Poll the run via ``gh run view --json jobs,status,conclusion``."""
-    stdout = gh_call(
-        ["run", "view", run_id, "--json", "jobs,status,conclusion"]
-    )
+def fetch_run(run_id: str, gh_call=run_gh, repo: str = "") -> dict:
+    """Poll the run via ``gh run view --json jobs,status,conclusion``.
+
+    ``--repo`` is passed explicitly when known (every other gh call
+    in this module already does): without it gh must resolve the
+    repository from the checkout's git remote, one more thing that
+    can fail in a credentials-stripped checkout.
+    """
+    argv = ["run", "view", run_id, "--json", "jobs,status,conclusion"]
+    if repo:
+        argv += ["--repo", repo]
+    stdout = gh_call(argv)
     payload = json.loads(stdout or "{}")
     return payload if isinstance(payload, dict) else {}
 
 
-def fetch_jobs(run_id: str, gh_call=run_gh) -> list[dict]:
-    jobs = fetch_run(run_id, gh_call).get("jobs")
+def fetch_jobs(run_id: str, gh_call=run_gh, repo: str = "") -> list[dict]:
+    jobs = fetch_run(run_id, gh_call, repo).get("jobs")
     return jobs if isinstance(jobs, list) else []
 
 
@@ -608,27 +641,35 @@ def monitor(
     """
     started = clock_fn()
     consecutive_errors = 0
+    error_since: float | None = None
     last_poll_error: str | None = None
     while True:
         try:
-            payload = fetch_run(run_id, gh_call)
+            payload = fetch_run(run_id, gh_call, repo)
             jobs = payload.get("jobs")
             jobs = jobs if isinstance(jobs, list) else []
             run_status = payload.get("status")
             consecutive_errors = 0
+            error_since = None
             last_poll_error = None
         except Exception as error:  # gh missing / API down / bad JSON
             consecutive_errors += 1
+            if error_since is None:
+                error_since = clock_fn()
             last_poll_error = f"{type(error).__name__}: {error}"
             log(f"tripwire: poll failed ({consecutive_errors}): {error}")
-            if consecutive_errors >= MAX_CONSECUTIVE_POLL_ERRORS:
+            if (
+                consecutive_errors >= MAX_CONSECUTIVE_POLL_ERRORS
+                and clock_fn() - error_since >= MAX_POLL_ERROR_SECONDS
+            ):
                 # The verdict line itself carries the root cause as a
                 # workflow-visible error: a gave-up monitor whose log
                 # shows no reason is the silent death this monitor
                 # was itself guilty of in the 2026-12-10 incident.
                 loud = (
                     "TRIPWIRE GAVE UP: job status could not be polled "
-                    f"after {consecutive_errors} consecutive errors; "
+                    f"after {consecutive_errors} consecutive errors "
+                    f"spanning {clock_fn() - error_since:.0f}s; "
                     f"last error: {last_poll_error}"
                 )
                 log(f"::error::{loud}")
@@ -728,7 +769,16 @@ def monitor(
         if clock_fn() - started >= max_seconds:
             log("TRIPWIRE GAVE UP: time budget exhausted without a verdict.")
             return EXIT_GAVE_UP
-        sleep_fn(poll_seconds)
+        if consecutive_errors:
+            # Back off while the API is failing (rate limit): polling
+            # at full cadence only deepens the limit that is already
+            # blocking the monitor.
+            multiplier = min(
+                2 ** (consecutive_errors - 1), POLL_ERROR_BACKOFF_CAP
+            )
+            sleep_fn(poll_seconds * multiplier)
+        else:
+            sleep_fn(poll_seconds)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -757,6 +807,7 @@ def main(argv: list[str] | None = None) -> int:
     return monitor(
         args.run_id,
         args.repo,
+        log=lambda message: print(message, flush=True),
         poll_seconds=max(1.0, args.poll_seconds),
         max_seconds=max(1.0, args.max_seconds),
         archive_dir=args.archive_dir,

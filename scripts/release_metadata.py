@@ -91,7 +91,8 @@ def _build_reports(report_root: Path) -> list[dict]:
             continue
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+        except (OSError, json.JSONDecodeError) as error:
+            print(f"::warning::Could not read build report {path}: {error}")
             continue
         if isinstance(data, dict) and "app_name" in data and "source" in data:
             reports.append(data)

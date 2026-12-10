@@ -9,43 +9,49 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 # GitHub allows at most 1,000 assets per release, and the per-run
-# draft is the transfer hub for the whole matrix, so the hub
-# approaches the limit around 90-100 targets (C4-10).  The guard
-# below runs BEFORE any build minute is spent: when the workflow
-# supplies EXPECTED_MATRIX, the projected asset count must leave
-# headroom under the limit, or the run fails here with the reason
-# instead of dying mid-build with HTTP 422.
+# draft is the transfer hub for the whole matrix.  The guard below
+# runs BEFORE any build minute is spent: when the workflow supplies
+# EXPECTED_MATRIX, the projected asset count must leave headroom
+# under the limit, or the run fails here with the reason instead of
+# dying mid-build with HTTP 422.
 #
-# The coefficients are MEASURED from the transfer-asset producers
-# (audit A-Min-R1), not estimated.  The first measurement counted
-# 10 assets per successful target and UNDERCOUNTED by >=2
-# (HQ-C-10): it missed the provider-outcomes upload
-# (build.yml, per-leg provider-outcomes/*.json) and the duplicate
-# base-manifest upload (the base-manifest kind re-uploads
-# manifest.json separately from the base-input copy).  The real
-# per-target count is 12:
-#   download-status  1  ({app}-{source}-download.txt)
-#   provider-outcomes 1  (provider-outcomes/*.json for the leg)
-#   base-input       3  (the APK, manifest.json, origin.json)
-#   base-manifest    1  (manifest.json again, as its own kind)
-#   apk-sources      1  (apk-sources.json)
-#   vt-report        2  (virustotal_base_results.json + .md)
-#   build-status     2  ({app}-{source}-build.txt + {app}-{source}.json)
-#   patched APK      1  (plain upload by the build leg)
+# History: the one-asset-per-file transfer measured 12 assets per
+# successful target (audit A-Min-R1, corrected by HQ-C-10):
+# download-status 1, provider-outcomes 1, base-input 3,
+# base-manifest 1 (manifest.json duplicated as its own kind),
+# apk-sources 1, vt-report 2, build-status 2, patched APK 1 -- so
+# a 90-target run projected 1,087 and this guard refused to start
+# full runs (at 84 targets the run actually needed ~1,015, over
+# the limit, discovered only after hours of building as HTTP 422
+# during finalization).
+#
+# LEG-02 aggregation (scripts/draft_release.py) bundles each
+# producer step's small payloads into ONE tar asset per target.
+# Only the base APK (so manifest-only/details collects never
+# download it) and the patched APK (the published release's own
+# asset) stay unbundled.  The per-target count is now 6:
+#   download-meta bundle 1  (download-status + provider-outcomes)
+#   base APK             1  (unbundled base-input transfer asset)
+#   base-meta bundle     1  (manifest.json, origin.json,
+#                            apk-sources.json; collect derives the
+#                            base-manifests group from it, so the
+#                            duplicate base-manifest asset is gone)
+#   vt-report bundle     1  (virustotal_base_results.json + .md)
+#   build-status bundle  1  ({app}-{source}-build.txt + .json)
+#   patched APK          1  (plain upload by the upload leg)
 # Run-level assets (uploaded once per run, not per target):
 #   final VT results 2, consolidated base VT report 2, VT hash
 #   cache 1, gate exclusions 1, SHA256SUMS.txt 1  =  7.
-# At 84 targets the old formula projected 847 (pass) while the run
-# actually needed ~1,015 — over the limit, discovered only after
-# hours of building, as HTTP 422 during finalization.
+# A full 90-target run therefore projects 90 x 6 + 7 = 547 assets,
+# well under the limit; the guard stays as the backstop for matrix
+# growth (it trips at 166 targets).
 GITHUB_ASSET_LIMIT = 1000
-ASSETS_PER_TARGET_ESTIMATE = 12
+ASSETS_PER_TARGET_ESTIMATE = 6
 RUN_LEVEL_ASSET_ESTIMATE = 7
 
 PER_TARGET_BREAKDOWN = (
-    "download-status 1, provider-outcomes 1, base-input 3, "
-    "base-manifest 1, apk-sources 1, vt-report 2, build-status 2, "
-    "patched APK 1"
+    "download-meta bundle 1, base APK 1, base-meta bundle 1, "
+    "vt-report bundle 1, build-status bundle 1, patched APK 1"
 )
 
 

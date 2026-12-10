@@ -367,12 +367,13 @@ def _publish_incident(body: str) -> None:
                 check=True, capture_output=True, text=True,
             )
             break
-        except subprocess.CalledProcessError:
+        except subprocess.CalledProcessError as error:
             if index == len(attempts) - 1:
                 raise
+            details = (error.stderr or error.stdout or str(error)).strip()
             print(
                 "Warning: incident issue creation failed with "
-                f"options {extra}; retrying with fewer options.",
+                f"options {extra} ({details}); retrying with fewer options.",
                 file=sys.stderr,
             )
     print(f"Created incident issue: {INCIDENT_TITLE}")
@@ -389,7 +390,12 @@ def _expected_legs(matrix_json: str) -> list[tuple[str, str]] | None:
         return None
     try:
         entries = json.loads(matrix_json)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as error:
+        print(
+            "::warning::Could not parse the prepare-matrix output "
+            f"({error}); leg reconciliation is skipped this run.",
+            file=sys.stderr,
+        )
         return None
     if not isinstance(entries, list):
         return None

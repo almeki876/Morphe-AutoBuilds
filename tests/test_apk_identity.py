@@ -525,3 +525,67 @@ class ApkSignerPrintCertsParsingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DeclaredOutputIdentityTests(unittest.TestCase):
+    """Patched-output gate accepts only declared package/code rewrites."""
+
+    def _validate(self, identity, **kwargs):
+        with mock.patch(
+            "src.apk_identity.read_identity", return_value=identity
+        ), mock.patch(
+            "src.apk_identity.inspect_japanese_resources",
+            return_value=JapaneseResourceInspection(
+                JapaneseResourceStatus.UNVERIFIED, "test"
+            ),
+        ):
+            return validate_identity(
+                Path("app.apk"),
+                "com.google.android.youtube",
+                VersionCandidate(name="20.51.39", code="123"),
+                **kwargs,
+            )
+
+    def test_declared_package_rename_accepted(self) -> None:
+        result = self._validate(
+            ApkIdentity("bill.youtube", "20.51.39", "123"),
+            allowed_package_names={"bill.youtube"},
+        )
+        self.assertEqual(result.package_name, "bill.youtube")
+
+    def test_undeclared_package_rename_rejected(self) -> None:
+        with self.assertRaises(ApkIdentityError):
+            self._validate(
+                ApkIdentity("evil.youtube", "20.51.39", "123"),
+                allowed_package_names={"bill.youtube"},
+            )
+
+    def test_declared_version_code_accepted_with_gated_name(self) -> None:
+        result = self._validate(
+            ApkIdentity("bill.youtube", "20.51.39", "2147483647"),
+            allowed_package_names={"bill.youtube"},
+            allowed_version_codes={"2147483647"},
+        )
+        self.assertEqual(result.version_code, "2147483647")
+
+    def test_gboard_jason_default_rename_declared(self) -> None:
+        from src.__main__ import PatchConfig, _declared_output_identity
+
+        packages, codes = _declared_output_identity(
+            "com.google.android.inputmethod.latin",
+            "jason",
+            PatchConfig(app_name="gboard", source="jason"),
+        )
+        self.assertEqual(
+            packages,
+            {"dev.jason.com.google.android.inputmethod.latin"},
+        )
+        self.assertEqual(codes, set())
+
+    def test_declared_version_code_rejected_with_other_name(self) -> None:
+        with self.assertRaises(ApkIdentityError):
+            self._validate(
+                ApkIdentity("bill.youtube", "19.43.41", "2147483647"),
+                allowed_package_names={"bill.youtube"},
+                allowed_version_codes={"2147483647"},
+            )

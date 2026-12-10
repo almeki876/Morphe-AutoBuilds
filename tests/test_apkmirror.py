@@ -593,3 +593,38 @@ class NetflixReleaseUrlTests(unittest.TestCase):
             [(clean_url, "13.0.1"), (build_url, "13.0.1")],
         )
         discovery_page.assert_not_called()
+
+
+class VariantVersionCodeTests(unittest.TestCase):
+    """2026-12-10 sleep-as-android: bare-numeric versionName must not
+    be remembered as the versionCode (row: '20260616 APK 231105 ...',
+    correct APK rejected as expected 20260616, actual 231105)."""
+
+    def test_bare_numeric_version_name_is_not_the_code(self):
+        self.assertEqual(
+            apkmirror._variant_version_codes(
+                "20260616 APK 231105 June 17, 2026 arm64-v8a + "
+                "armeabi-v7a Android 7.0+ nodpi",
+                "20260616",
+            ),
+            ["231105"],
+        )
+
+    def test_dotted_version_name_bundle_row(self):
+        self.assertEqual(
+            apkmirror._variant_version_codes(
+                "434.0.0.41.74 BUNDLE 434004174 December 1, 2026 "
+                "arm64-v8a Android 10+ nodpi",
+                "434.0.0.41.74",
+            ),
+            ["434004174"],
+        )
+
+    def test_fallback_without_type_word_excludes_version_name(self):
+        self.assertEqual(
+            apkmirror._variant_version_codes(
+                "20260616 231105 June 17, 2026 nodpi",
+                "20260616",
+            ),
+            ["231105"],
+        )

@@ -352,5 +352,48 @@ class ApkOwnerCollisionTests(unittest.TestCase):
         self.assertIn("collision", str(ctx.exception).lower())
 
 
+
+class ReadonlyRateLimitRetryTests(unittest.TestCase):
+    """Read-only gh calls wait out installation rate limits (2026-12-10)."""
+
+    def _result(self, code, stderr=""):
+        return draft_release.subprocess.CompletedProcess(
+            ["gh"], code, stdout="", stderr=stderr
+        )
+
+    def test_rate_limit_retried_until_success(self) -> None:
+        limited = self._result(
+            1, "gh: API rate limit exceeded for installation. (HTTP 403)"
+        )
+        ok = self._result(0)
+        with mock.patch.object(
+            draft_release, "run", side_effect=[limited, limited, ok]
+        ) as run_mock, mock.patch.object(draft_release.time, "sleep"):
+            result = draft_release.run_readonly(["gh", "api", "repos/o/r/releases"])
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(run_mock.call_count, 3)
+
+    def test_non_rate_limit_failure_not_retried(self) -> None:
+        missing = self._result(1, "HTTP 404: Not Found")
+        with mock.patch.object(
+            draft_release, "run", return_value=missing
+        ) as run_mock, mock.patch.object(draft_release.time, "sleep") as sleep_mock:
+            result = draft_release.run_readonly(["gh", "api", "repos/o/r/releases"])
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(run_mock.call_count, 1)
+        sleep_mock.assert_not_called()
+
+    def test_rate_limit_gives_up_after_attempt_cap(self) -> None:
+        limited = self._result(1, "API rate limit exceeded for installation")
+        with mock.patch.object(
+            draft_release, "run", return_value=limited
+        ) as run_mock, mock.patch.object(draft_release.time, "sleep"):
+            result = draft_release.run_readonly(["gh", "api", "repos/o/r/releases"])
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(
+            run_mock.call_count, draft_release.READ_RATE_LIMIT_ATTEMPTS
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

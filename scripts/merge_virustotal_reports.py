@@ -95,6 +95,11 @@ def load_chunk_results(directory: Path) -> tuple[list[dict[str, Any]], list[str]
             continue
 
         if not isinstance(data, dict):
+            print(
+                f"::warning::Skipping VirusTotal chunk {path}: "
+                f"expected a JSON object, got {type(data).__name__}",
+                flush=True,
+            )
             continue
 
         for item in data.get("results") or []:

@@ -62,7 +62,28 @@ ROOT = Path(__file__).resolve().parents[1]
 # error-mechanism fix (+9, tests/test_error_mechanism.py) and the
 # infra fix (+8, dispenser-registration + Japan-egress tests) onto
 # the 2279 draft-collect tree -- floor 2279 + 18 + 9 + 8 = 2314.
-MINIMUM_DISCOVERED_TESTS = 2314
+# 2026-12-10 latent-problem fixes (さき order, while split builds
+# ran): push-hygiene .git exemption (+3, test_check_push_tree),
+# silent-discard semantic review (+8, test_latent2_silent),
+# backup draft-by-id download (+3, test_backup_cache_drafts) and
+# transfer-bundle aggregation (+14,
+# test_transfer_bundle_aggregation) -- floor 2314 + 3 + 8 + 3 + 14
+# = 2342.
+# 2026-12-10 overnight watch: run-outcomes-history known-state (+1,
+# test_check_push_tree), build-apps token-step lock (+1,
+# test_r4c_workflow_seams), tripwire poll-error tolerance and gh
+# stderr surfacing (+2, test_hq_e_tripwire) -- floor 2342 + 4 = 2346.
+# 2026-12-10 overnight watch: APKMirror variant-row versionCode
+# extraction for bare-numeric versionNames (+3, test_apkmirror)
+# -- floor 2346 + 3 = 2349.
+# 2026-12-10 overnight watch: declared patched-output package/
+# versionCode rewrites (YouTube GmsCore rename) (+4,
+# test_apk_identity) -- floor 2349 + 4 = 2353.
+# 2026-12-10 overnight watch: read-only gh rate-limit wait-out
+# (+3, test_draft_release_contract) and Gboard Jason default
+# rename declaration (+1, test_apk_identity) -- floor 2353 + 4
+# = 2357.
+MINIMUM_DISCOVERED_TESTS = 2357
 
 
 def main() -> int:

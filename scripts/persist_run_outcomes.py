@@ -126,8 +126,8 @@ def _read_history(path: Path) -> list[dict]:
             continue
         try:
             value = json.loads(line)
-        except json.JSONDecodeError:
-            print(f"::warning::run-outcomes-history: dropping corrupt line: {line[:80]!r}", file=sys.stderr); continue
+        except json.JSONDecodeError as error:
+            print(f"::warning::run-outcomes-history: dropping corrupt line ({error}): {line[:80]!r}", file=sys.stderr); continue
         if isinstance(value, dict):
             records.append(value)
     return records
