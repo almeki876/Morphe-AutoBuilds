@@ -440,7 +440,20 @@ class VirusTotalClient:
                 if remaining <= 0:
                     break
                 time.sleep(min(delay, remaining))
-            response = self.request("GET", f"{API_BASE}/analyses/{encoded_id}")
+            response = self.request(
+                "GET", f"{API_BASE}/analyses/{encoded_id}", expected=(200, 404)
+            )
+            if response.status_code == 404:
+                # VirusTotal can answer NotFoundError for a just-started
+                # analysis (observed 2026-12-11: claude upload polled
+                # ~6 min after upload still 404, blocking the whole
+                # release).  Treat it as not-yet-visible and keep
+                # polling; the deadline below still fails closed.
+                print(
+                    f"VirusTotal analysis for {filename}: not found yet; waiting...",
+                    flush=True,
+                )
+                continue
             attributes = response.json().get("data", {}).get("attributes", {})
             status = attributes.get("status")
             if status == "completed":

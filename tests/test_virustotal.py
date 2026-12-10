@@ -525,6 +525,33 @@ class GlobalDeadlineTests(unittest.TestCase):
             client.wait_for_analysis("analysis-1", "test.apk")
         self.assertEqual(client.calls, [])
 
+    def test_wait_for_analysis_tolerates_not_found_until_visible(self):
+        # 2026-12-11 live failure: a just-uploaded analysis answered
+        # NotFoundError on poll and blocked the whole release.  A 404
+        # is not-yet-visible, not a verdict; polling continues and
+        # the deadline still fails closed.
+        client = FakeClient(
+            [
+                FakeResponse(404, {"error": {"code": "NotFoundError"}}),
+                FakeResponse(
+                    200,
+                    {
+                        "data": {
+                            "attributes": {
+                                "status": "completed",
+                                "date": int(time.time()),
+                                "stats": {"malicious": 0, "undetected": 11},
+                                "results": {},
+                            }
+                        }
+                    },
+                ),
+            ]
+        )
+        stats, engines, date = client.wait_for_analysis("analysis-1", "test.apk")
+        self.assertEqual(stats["malicious"], 0)
+        self.assertEqual(len(client.calls), 2)
+
     def test_request_past_global_deadline_is_refused(self):
         import time as time_module
 

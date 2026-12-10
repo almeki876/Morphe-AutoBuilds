@@ -103,7 +103,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-11 overnight watch: bundle-default rename/versionCode
 # declarations (lavinhoque33/rookie/ajstrick81) (+1,
 # test_apk_identity) -- floor 2367 + 1 = 2368.
-MINIMUM_DISCOVERED_TESTS = 2368
+# 2026-12-11 overnight watch: VirusTotal analysis NotFound poll
+# tolerance (+1, test_virustotal) -- floor 2368 + 1 = 2369.
+MINIMUM_DISCOVERED_TESTS = 2369
 
 
 def main() -> int:
