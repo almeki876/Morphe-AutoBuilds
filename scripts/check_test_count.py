@@ -83,7 +83,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # (+3, test_draft_release_contract) and Gboard Jason default
 # rename declaration (+1, test_apk_identity) -- floor 2353 + 4
 # = 2357.
-MINIMUM_DISCOVERED_TESTS = 2357
+# 2026-12-10 overnight watch: Morphe YouTube default versionCode
+# declaration (+1, test_apk_identity) -- floor 2357 + 1 = 2358.
+MINIMUM_DISCOVERED_TESTS = 2358
 
 
 def main() -> int:

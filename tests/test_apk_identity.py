@@ -582,6 +582,31 @@ class DeclaredOutputIdentityTests(unittest.TestCase):
         )
         self.assertEqual(codes, set())
 
+    def test_morphe_youtube_default_version_code_declared(self) -> None:
+        from src.__main__ import PatchConfig, _declared_output_identity
+
+        for package in (
+            "com.google.android.youtube",
+            "com.google.android.apps.youtube.music",
+        ):
+            packages, codes = _declared_output_identity(
+                package, "morphe", PatchConfig(app_name="x", source="morphe")
+            )
+            self.assertEqual(codes, {"2147483647"})
+        # Not declared for other sources or other Morphe apps.
+        _, codes = _declared_output_identity(
+            "com.google.android.youtube",
+            "revanced-anddea",
+            PatchConfig(app_name="youtube", source="revanced-anddea"),
+        )
+        self.assertEqual(codes, set())
+        _, codes = _declared_output_identity(
+            "com.google.android.gm",
+            "morphe",
+            PatchConfig(app_name="gmail", source="morphe"),
+        )
+        self.assertEqual(codes, set())
+
     def test_declared_version_code_rejected_with_other_name(self) -> None:
         with self.assertRaises(ApkIdentityError):
             self._validate(

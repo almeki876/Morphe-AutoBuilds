@@ -198,6 +198,15 @@ def _declared_output_identity(
             codes.add(str(value).strip())
     if source == "morphe" and package.startswith("com.google."):
         packages.add("app.morphe." + package.removeprefix("com.google."))
+    if source == "morphe" and package in (
+        "com.google.android.youtube",
+        "com.google.android.apps.youtube.music",
+    ):
+        # Morphe's bundle rewrites versionCode to INT_MAX by default
+        # for YouTube / YouTube Music (Change version code, no
+        # configured option): observed live 2026-12-10 (front split
+        # rerun 48568849291, both Morphe legs).
+        codes.add("2147483647")
     if source == "jason" and package == "com.google.android.inputmethod.latin":
         # Jason's Gboard bundle renames by default (Package Rename
         # patch, no configured option): dev.jason.<stock> observed
