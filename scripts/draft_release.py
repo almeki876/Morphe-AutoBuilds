@@ -651,6 +651,19 @@ class ReleaseInfoError(RuntimeError):
     """A release lookup failed for a reason other than "not found"."""
 
 
+# In-process tag -> numeric id cache.  Release ids are immutable, so
+# caching the RESOLUTION is safe; isDraft/assets are still fetched
+# fresh by id on every release_info call (the HQ-H-29 published-
+# release upload guard depends on that freshness).  Without this,
+# every release_info/upload_asset call in a leg re-ran the by-tag
+# 404 probe plus a fully paginated releases list: ~28 API calls per
+# upload leg, ~3,700 per split run, which exhausted the hourly
+# installation quota mid-run; legs then slept in rate-limit retry
+# until the 30-minute job timeout cancelled them (2026-12-11 front
+# run 48649207823, three APK uploads lost).
+_RELEASE_ID_CACHE: dict[tuple[str, str], str] = {}
+
+
 def _list_release_records(repository: str) -> list[dict]:
     """{id, tag_name, draft} for every release, via the releases LIST.
 
@@ -702,6 +715,7 @@ def find_release_record(tag: str, repository: str) -> dict | None:
     """
     for record in _list_release_records(repository):
         if str(record.get("tag_name") or "") == tag:
+            _RELEASE_ID_CACHE[(repository, tag)] = str(record["id"])
             return record
     return None
 
@@ -721,6 +735,11 @@ def release_info(tag: str, repository: str) -> dict | None:
     releases list; a draft found there is fetched by its numeric id
     and returned in the view's shape (plus the ``id``).
     """
+    cached_id = _RELEASE_ID_CACHE.get((repository, tag))
+    if cached_id is not None:
+        # Resolution already done in this process: one fresh by-id
+        # fetch instead of the by-tag 404 probe + paginated list.
+        return _release_info_by_id(tag, repository, cached_id)
     result = run_readonly(
         [
             "gh", "release", "view", tag,
@@ -737,37 +756,40 @@ def release_info(tag: str, repository: str) -> dict | None:
         record = find_release_record(tag, repository)
         if record is None:
             return None
-        release_id = record["id"]
-        by_id = run_readonly(
-            ["gh", "api", f"repos/{repository}/releases/{release_id}"],
-        )
-        if by_id.returncode != 0:
-            by_id_detail = (by_id.stderr or by_id.stdout or "").strip()
-            raise ReleaseInfoError(
-                f"Release {tag} in {repository} appears in the "
-                f"release list as id {release_id} but fetching it by "
-                f"id failed: {by_id_detail}"
-            )
-        payload = json.loads(by_id.stdout)
-        return {
-            "isDraft": bool(payload.get("draft")),
-            "tagName": str(payload.get("tag_name") or tag),
-            "id": release_id,
-            "assets": [
-                # Keep the view's asset fields consumers read (archive
-                # pruning needs createdAt, footprint accounting size):
-                # a name-only fallback would silently disable pruning
-                # whenever this path served a draft.
-                {
-                    "name": str(asset.get("name") or ""),
-                    "size": int(asset.get("size") or 0),
-                    "createdAt": str(asset.get("created_at") or ""),
-                }
-                for asset in payload.get("assets") or []
-                if isinstance(asset, dict)
-            ],
-        }
+        return _release_info_by_id(tag, repository, str(record["id"]))
     return json.loads(result.stdout)
+
+
+def _release_info_by_id(tag: str, repository: str, release_id: str) -> dict:
+    """Fresh release view fetched by numeric id (drafts included)."""
+    by_id = run_readonly(
+        ["gh", "api", f"repos/{repository}/releases/{release_id}"],
+    )
+    if by_id.returncode != 0:
+        by_id_detail = (by_id.stderr or by_id.stdout or "").strip()
+        raise ReleaseInfoError(
+            f"Release {tag} in {repository} resolved to id "
+            f"{release_id} but fetching it by id failed: {by_id_detail}"
+        )
+    payload = json.loads(by_id.stdout)
+    return {
+        "isDraft": bool(payload.get("draft")),
+        "tagName": str(payload.get("tag_name") or tag),
+        "id": int(release_id) if release_id.isdigit() else release_id,
+        "assets": [
+            # Keep the view's asset fields consumers read (archive
+            # pruning needs createdAt, footprint accounting size):
+            # a name-only fallback would silently disable pruning
+            # whenever this path served a draft.
+            {
+                "name": str(asset.get("name") or ""),
+                "size": int(asset.get("size") or 0),
+                "createdAt": str(asset.get("created_at") or ""),
+            }
+            for asset in payload.get("assets") or []
+            if isinstance(asset, dict)
+        ],
+    }
 
 
 def _release_id(tag: str, repository: str) -> str:
@@ -778,6 +800,9 @@ def _release_id(tag: str, repository: str) -> str:
     is absent from the list too does resolution fail, and the error
     carries both lookups' output.
     """
+    cached_id = _RELEASE_ID_CACHE.get((repository, tag))
+    if cached_id is not None:
+        return cached_id
     id_result = run_readonly(
         [
             "gh", "api", f"repos/{repository}/releases/tags/{tag}",
@@ -786,6 +811,7 @@ def _release_id(tag: str, repository: str) -> str:
     )
     release_id = (id_result.stdout or "").strip()
     if id_result.returncode == 0 and release_id.isdigit():
+        _RELEASE_ID_CACHE[(repository, tag)] = release_id
         return release_id
     tag_detail = (id_result.stderr or id_result.stdout or "").strip()
     record = find_release_record(tag, repository)
@@ -1013,14 +1039,27 @@ def _upload_timeout(path: Path) -> float:
     The flat 300 s default defeated the retry loop for large APKs:
     a stall past 300 s raised TimeoutExpired OUTSIDE the retry
     conditions and killed the leg with zero of its 5 attempts used.
-    The timeout therefore scales with file size (floor 300 s, cap
-    1800 s), and TimeoutExpired is a retryable failure below.
+    The timeout therefore scales with file size (floor 300 s), and
+    TimeoutExpired is a retryable failure below.  The cap is 600 s,
+    not 1800 s: under ~12-way parallel draft uploads the upload
+    call itself hangs with no progress (2026-12-11 front run
+    48649207823: one Upload APK step burned the job's whole
+    30-minute budget in a single attempt, so no retry ever ran and
+    the leg was cancelled).  A hung attempt must die early enough
+    for the retry loop — and the total deadline below — to work.
     """
     try:
         size_mb = path.stat().st_size / (1024 * 1024)
     except OSError:
         size_mb = 0.0
-    return max(300.0, min(1800.0, 300.0 + size_mb * 5.0))
+    return max(300.0, min(600.0, 300.0 + size_mb * 5.0))
+
+
+# Total wall-clock budget for one file's upload attempts + backoff.
+# Bounded well inside the 30-minute upload job timeout so a leg
+# fails (and is excluded/reported) instead of being cancelled
+# mid-upload with its status already recorded as success.
+UPLOAD_TOTAL_BUDGET_SECONDS = 900.0
 
 
 def _upload_file(tag: str, repository: str, path: Path) -> None:
@@ -1028,8 +1067,12 @@ def _upload_file(tag: str, repository: str, path: Path) -> None:
     last_error: subprocess.CompletedProcess[str] | None = None
     last_timeout = False
     attempt = 0
+    deadline = time.monotonic() + UPLOAD_TOTAL_BUDGET_SECONDS
     while True:
         attempt += 1
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
         try:
             result = run(
                 [
@@ -1038,7 +1081,7 @@ def _upload_file(tag: str, repository: str, path: Path) -> None:
                     "--clobber",
                 ],
                 check=False,
-                timeout=_upload_timeout(path),
+                timeout=min(_upload_timeout(path), remaining),
             )
         except subprocess.TimeoutExpired:
             # HQ-H-31: a timed-out upload is a transient failure,
@@ -1062,14 +1105,20 @@ def _upload_file(tag: str, repository: str, path: Path) -> None:
         limit = 10 if rate_limited else UPLOAD_ATTEMPTS
         if attempt >= limit:
             break
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
         if rate_limited:
-            _rate_limit_sleep(attempt)
+            # Bounded by the total deadline: sleeping out an hourly
+            # quota inside a 30-minute job only converts a failed
+            # leg into a cancelled one.
+            time.sleep(min(remaining, 60.0 * 2 ** (attempt - 1)) + random.uniform(0, 30))
         else:
             # Exponential backoff with jitter: with ~94 matrix jobs
             # uploading transfer assets to one draft release, transient
             # (secondary) rate limits clear in tens of seconds, so the
             # old ~15 s linear window was the weakest link (HQ-2).
-            time.sleep(min(60, 5 * 2 ** attempt) + random.uniform(0, 5))
+            time.sleep(min(remaining, min(60, 5 * 2 ** attempt) + random.uniform(0, 5)))
     if last_timeout:
         raise RuntimeError(
             f"Failed to upload release asset {path.name} to {tag}: "

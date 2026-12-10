@@ -293,7 +293,16 @@ def _archive() -> None:
         print("No job log files found; nothing to archive.")
         return
 
-    bundle_names: set[str] = set()
+    # One ensure for both bundles, and NO per-leg pruning: every
+    # leg used to re-ensure the draft twice, then list the archive's
+    # full asset set and race the other legs' prunes — pure API
+    # churn against the hourly installation quota, multiplied by
+    # ~92 legs per split run until legs slept in rate-limit retry
+    # and the job timeout cancelled real uploads (2026-12-11 front
+    # run 48649207823).  Pruning runs once per run via --prune
+    # (report-build-failures job).
+    # No run_owner: this draft is shared by every run on purpose.
+    draft_release.ensure_draft(ARCHIVE_TAG, repository, title=ARCHIVE_TITLE)
     with tempfile.TemporaryDirectory(prefix="morphe-log-archive-") as tmp:
         if files:
             bundle_name = f"job-logs-{run_id}-{attempt}-{app}-{source}.tar.gz"
@@ -301,10 +310,7 @@ def _archive() -> None:
             with tarfile.open(bundle, "w:gz") as tar:
                 for path in files:
                     _add_redacted(tar, Path(tmp) / "redacted-logs", path)
-            # No run_owner: this draft is shared by every run on purpose.
-            draft_release.ensure_draft(ARCHIVE_TAG, repository, title=ARCHIVE_TITLE)
             draft_release.upload_asset(ARCHIVE_TAG, repository, bundle)
-            bundle_names.add(bundle_name)
             print(f"Archived {len(files)} log file(s) as {bundle_name} on {ARCHIVE_TAG}.")
         if reports:
             # E7-O1: a SEPARATE bundle so pruning can tier the
@@ -318,40 +324,40 @@ def _archive() -> None:
             with tarfile.open(bundle, "w:gz") as tar:
                 for path in reports:
                     _add_redacted(tar, Path(tmp) / "redacted-reports", path)
-            draft_release.ensure_draft(ARCHIVE_TAG, repository, title=ARCHIVE_TITLE)
             draft_release.upload_asset(ARCHIVE_TAG, repository, bundle)
-            bundle_names.add(report_bundle_name)
             print(
                 f"Archived {len(reports)} report file(s) as "
                 f"{report_bundle_name} on {ARCHIVE_TAG}."
             )
 
-    # Pruning is separate best-effort housekeeping inside the
-    # best-effort archive: a prune failure must not hide that the
-    # upload itself succeeded.
-    try:
-        info = draft_release.release_info(ARCHIVE_TAG, repository) or {}
-        assets = info.get("assets") or []
-        doomed = assets_to_prune(
-            assets, now=datetime.now(timezone.utc), keep=bundle_names
-        )
-        if doomed:
-            draft_release.delete_assets(ARCHIVE_TAG, repository, doomed)
-            print(f"Pruned {len(doomed)} expired job-log bundle(s).")
-        # W2-46: the archive footprint is accounted in the run
-        # record (asset sizes come from the release view).
-        total = sum(int(asset.get("size") or 0) for asset in assets)
-        print(
-            f"Job-log archive footprint: {len(assets)} asset(s), "
-            f"{total} byte(s) before pruning."
-        )
-    except Exception as exc:  # noqa: BLE001 - housekeeping
-        print(f"::warning::Job-log archive pruning skipped: {exc}")
+
+def prune_archive() -> None:
+    """Prune expired archive bundles once (not per leg; see _archive)."""
+    repository = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if not repository:
+        raise RuntimeError("GITHUB_REPOSITORY is required")
+    info = draft_release.release_info(ARCHIVE_TAG, repository) or {}
+    assets = info.get("assets") or []
+    doomed = assets_to_prune(assets, now=datetime.now(timezone.utc), keep=set())
+    if doomed:
+        draft_release.delete_assets(ARCHIVE_TAG, repository, doomed)
+        print(f"Pruned {len(doomed)} expired job-log bundle(s).")
+    # W2-46: the archive footprint is accounted in the run record
+    # (asset sizes come from the release view).
+    total = sum(int(asset.get("size") or 0) for asset in assets)
+    print(
+        f"Job-log archive footprint: {len(assets)} asset(s), "
+        f"{total} byte(s) before pruning."
+    )
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
     try:
-        _archive()
+        if "--prune" in args:
+            prune_archive()
+        else:
+            _archive()
     except Exception as exc:  # noqa: BLE001 - evidence must never fail a build
         print(f"::warning::Job log archival skipped: {exc}")
     return 0

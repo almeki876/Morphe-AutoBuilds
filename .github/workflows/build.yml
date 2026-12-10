@@ -1104,9 +1104,14 @@ jobs:
       contents: write
     # fail-fast: false mirrors build-apps: one leg's upload failure
     # must not cancel the remaining legs' uploads.
+    # max-parallel 4, not 12: every leg uploads several assets to
+    # the SAME draft release, and at 12-way parallelism the upload
+    # calls themselves hang under secondary rate limiting — 10 legs
+    # cancelled in one window on 2026-12-11 (front 48649207823),
+    # each burning its 30-minute job budget in a single hung call.
     strategy:
       fail-fast: false
-      max-parallel: 12
+      max-parallel: 4
       matrix:
         include: ${{ fromJson(needs.prepare-matrix.outputs.matrix) }}
 
@@ -1291,6 +1296,20 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           FINAL_VT_RESULT: ${{ needs.scan-final-apks.result }}
         run: python3 scripts/report_build_failure.py --scan-result "${{ needs.scan-final-apks.result }}"
+
+      # Archive pruning runs ONCE per run here, not in every leg:
+      # per-leg pruning listed the archive's full asset set ~92
+      # times per split run and helped exhaust the installation API
+      # quota until real uploads were cancelled by job timeouts
+      # (2026-12-11 front run 48649207823).
+      - name: Prune Job Log Archive
+        if: always()
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/archive_job_logs.py --prune
 
   report-partial-patch-failures:
     name: Report Partial Patch Failures
@@ -1602,6 +1621,10 @@ jobs:
       }}
     permissions:
       contents: write
+      # For the upload-incomplete issue below: missing legs are
+      # named in an issue and excluded, never a reason to fail
+      # the release (さき, 2026-12-11).
+      issues: write
     outputs:
       skip_release: ${{ steps.check-apks.outputs.skip_release }}
 
@@ -1684,6 +1707,26 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/check_release_assets.py
+
+      # Missing legs never fail the release: they are excluded by
+      # the check above, named here in an issue for re-run, and
+      # publication proceeds with the rest.
+      - name: Open Issue for Upload-Incomplete Legs
+        if: steps.check-apks.outputs.upload_incomplete_pairs != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PAIRS: ${{ steps.check-apks.outputs.upload_incomplete_pairs }}
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue create --repo "$GH_REPO" \
+            --title "Upload-incomplete legs excluded from release $RELEASE_TAG: $PAIRS" \
+            --body "These legs built successfully but their APK upload never completed, so they were excluded from release $RELEASE_TAG and must be re-run: $PAIRS
+
+          Run: $RUN_URL" \
+            || echo "::warning::Could not open the upload-incomplete issue for: $PAIRS"
 
       - name: Add VirusTotal Report to Job Summary
         if: always() && hashFiles('virustotal_base_results.md') != ''

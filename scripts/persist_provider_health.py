@@ -123,7 +123,11 @@ def main() -> int:
         if not apply_records(records):
             print("Provider health state already current on main.")
             return 0
-        _git("add", "--", str(HEALTH_FILE))
+        # -f: provider-health*.json is gitignored and the state file
+        # is not tracked yet, so a plain add exits 1 ("paths are
+        # ignored") and the fallback persist dies (2026-12-11 front
+        # run 48649207823).
+        _git("add", "-f", "--", str(HEALTH_FILE))
         _git(
             "commit",
             "-m",

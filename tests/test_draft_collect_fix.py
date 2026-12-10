@@ -96,6 +96,12 @@ class DraftGh:
 
 
 class DraftResolutionTests(unittest.TestCase):
+    def setUp(self) -> None:
+        draft_release._RELEASE_ID_CACHE.clear()
+
+    def tearDown(self) -> None:
+        draft_release._RELEASE_ID_CACHE.clear()
+
     def test_release_info_resolves_draft_despite_by_tag_404(self) -> None:
         gh = DraftGh()
         with mock.patch.object(draft_release, "run", side_effect=gh):

@@ -200,6 +200,12 @@ class CreateReleaseDeletionSetTests(unittest.TestCase):
 class EnsureDraftOwnershipTests(unittest.TestCase):
     """W1-28: run-id binding on the shared transfer draft."""
 
+    def setUp(self) -> None:
+        draft_release._RELEASE_ID_CACHE.clear()
+
+    def tearDown(self) -> None:
+        draft_release._RELEASE_ID_CACHE.clear()
+
     def _run_fake(self, info: dict | None, body: str = ""):
         created: list[list[str]] = []
 

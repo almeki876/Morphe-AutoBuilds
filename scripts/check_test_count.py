@@ -119,7 +119,12 @@ ROOT = Path(__file__).resolve().parents[1]
 # (+1, test_hq_e2_tripwire_archive) -- floor 2392 + 1 = 2393.
 # 2026-12-11 overnight watch: provider-health-state.json gitignore
 # negation pin (+1, test_r3_remediation) -- floor 2393 + 1 = 2394.
-MINIMUM_DISCOVERED_TESTS = 2394
+# 2026-12-11 upload-incomplete publication fix: draft-asset proof,
+# leg exclusion/downgrade, release-id resolution cache, archive
+# churn removal, bounded upload deadline/parallelism, provider-
+# health force-add (+8, test_upload_incomplete_release) -- floor
+# 2394 + 8 = 2402.
+MINIMUM_DISCOVERED_TESTS = 2402
 
 
 def main() -> int:

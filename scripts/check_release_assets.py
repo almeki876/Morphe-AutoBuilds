@@ -209,6 +209,90 @@ def expected_output_apks(report_root: Path = REPORT_ROOT) -> set[str]:
     return names
 
 
+def draft_asset_names() -> set[str] | None:
+    """Asset names on this tag's draft release, or None if unknown.
+
+    Distinguishes the two ways a successfully-built APK can be
+    missing from release-apks: its upload leg never completed (the
+    APK is absent from the draft too — e.g. the upload job was
+    cancelled by a timeout after its status bundle uploaded,
+    2026-12-11 front run 48649207823) versus collect losing an APK
+    that IS on the draft.  Only the first may be excluded; the
+    second stays fail-closed.  None (no tag/repository configured,
+    lookup failed, release not a draft) means "cannot prove", and
+    the caller must fail closed.
+    """
+    tag = os.environ.get("RELEASE_TAG", "").strip()
+    repository = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if not tag or not repository:
+        return None
+    try:
+        info = release_info(tag, repository)
+    except Exception as error:  # noqa: BLE001 - absence of proof is not proof
+        print(f"check_release_assets: draft lookup failed for {tag}: {error}", file=sys.stderr)
+        return None
+    if not info or not info.get("isDraft"):
+        return None
+    return {
+        github_asset_name(str(asset.get("name") or ""))
+        for asset in info.get("assets") or []
+    }
+
+
+def successful_pair_outputs(
+    reports: dict[tuple[str, str], dict],
+) -> dict[tuple[str, str], set[str]]:
+    """(app, source) -> canonical output APK asset names, success only."""
+    outputs: dict[tuple[str, str], set[str]] = {}
+    for pair, payload in reports.items():
+        if str(payload.get("status") or "") != "success":
+            continue
+        if (
+            payload.get("lifecycle_status") == "success_partial"
+            or payload.get("fully_applied") is False
+        ):
+            continue
+        names = {
+            github_asset_name(Path(item).name)
+            for item in payload.get("output_apks") or []
+            if isinstance(item, str) and item
+        }
+        if names:
+            outputs[pair] = names
+    return outputs
+
+
+def downgrade_upload_incomplete_reports(
+    pairs: set[tuple[str, str]],
+    report_root: Path = REPORT_ROOT,
+) -> None:
+    """Rewrite upload-incomplete pairs' reports to status=failure.
+
+    The build succeeded but its APK never reached the draft, so the
+    pair must not be recorded downstream (metadata, persist state)
+    as a shipped success.  The original outcome stays visible via
+    error_category=upload_incomplete.
+    """
+    if not report_root.is_dir():
+        return
+    for path in sorted(report_root.glob("*.json")):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(payload, dict):
+            continue
+        pair = (str(payload.get("app_name") or ""), str(payload.get("source") or ""))
+        if pair not in pairs:
+            continue
+        payload["status"] = "failure"
+        payload["error_category"] = "upload_incomplete"
+        path.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+
 def expected_matrix() -> list | None:
     """The parsed EXPECTED_MATRIX, or None when unset (outside release CI).
 
@@ -353,7 +437,76 @@ def main() -> int:
         expected_assets = {github_asset_name(name) for name in expected}
         actual_assets = {github_asset_name(name) for name in apks}
         missing = sorted(expected_assets - actual_assets)
-        if missing:
+        if missing and not stripped_recovery:
+            # An APK absent from the draft as well means its upload
+            # leg never completed (cancelled/timed out after the
+            # status bundle uploaded): exclude that leg loudly and
+            # publish the rest, instead of refusing the whole
+            # release (2026-12-11 front run 48649207823: three legs
+            # lost to the Archive Job Logs timeout).  An APK that
+            # IS on the draft but missing here was lost by collect
+            # and stays fail-closed, as does any leg only partially
+            # uploaded, and any case where the draft cannot be
+            # inspected to prove which happened.
+            draft_names = draft_asset_names()
+            lost_in_collect = (
+                sorted(set(missing) & draft_names)
+                if draft_names is not None
+                else missing
+            )
+            if lost_in_collect:
+                print(
+                    "::error::APK(s) recorded as built successfully are "
+                    "missing from release-apks: " + ", ".join(missing)
+                )
+                write_output("skip_release", "true")
+                return 1
+            pair_outputs = successful_pair_outputs(reports)
+            incomplete_pairs = {
+                pair
+                for pair, names in pair_outputs.items()
+                if names & set(missing)
+            }
+            partial_pairs = sorted(
+                f"{app} ({source})"
+                for app, source in incomplete_pairs
+                if pair_outputs[(app, source)] & actual_assets
+            )
+            if partial_pairs:
+                print(
+                    "::error::Build leg(s) only partially uploaded; "
+                    "refusing to ship a partial leg: "
+                    + ", ".join(partial_pairs)
+                )
+                write_output("skip_release", "true")
+                return 1
+            downgrade_upload_incomplete_reports(incomplete_pairs)
+            excluded = sorted(
+                f"{app} ({source})" for app, source in incomplete_pairs
+            )
+            print(
+                "::warning::Upload-incomplete leg(s) excluded from "
+                "this release (built successfully but the APK never "
+                "reached the draft; re-run them): "
+                + ", ".join(excluded)
+                + " — missing APK(s): "
+                + ", ".join(missing)
+            )
+            summary = os.getenv("GITHUB_STEP_SUMMARY")
+            if summary:
+                with Path(summary).open("a", encoding="utf-8") as handle:
+                    handle.write(
+                        "## Upload-incomplete legs excluded\n\n"
+                        "These legs built successfully but their APK "
+                        "upload never completed, so they are NOT in "
+                        "this release and must be re-run:\n\n"
+                        + "".join(f"- {pair}\n" for pair in excluded)
+                    )
+            write_output(
+                "upload_incomplete_pairs", ",".join(excluded)
+            )
+            expected_assets -= set(missing)
+        elif missing:
             print(
                 "::error::APK(s) recorded as built successfully are "
                 "missing from release-apks: " + ", ".join(missing)
