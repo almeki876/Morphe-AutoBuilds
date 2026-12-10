@@ -117,7 +117,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # test_shelved_items_fix) -- floor 2376 + 16 = 2392.
 # 2026-12-11 overnight watch: Archive Job Logs step time-box pin
 # (+1, test_hq_e2_tripwire_archive) -- floor 2392 + 1 = 2393.
-MINIMUM_DISCOVERED_TESTS = 2393
+# 2026-12-11 overnight watch: provider-health-state.json gitignore
+# negation pin (+1, test_r3_remediation) -- floor 2393 + 1 = 2394.
+MINIMUM_DISCOVERED_TESTS = 2394
 
 
 def main() -> int:

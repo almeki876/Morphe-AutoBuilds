@@ -37,6 +37,7 @@ release_notes.md
 build_status.md
 apk-version-health.md
 provider-health*.json
+!provider-health-state.json
 provider-health*.md
 build-tool-health.log
 health-issue.md

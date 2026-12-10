@@ -457,6 +457,18 @@ class ProviderHealthFallbackTests(unittest.TestCase):
             finally:
                 os.chdir(old)
 
+    def test_health_state_file_is_not_gitignored(self) -> None:
+        # 2026-12-11 front run: persist fallback died at
+        # `git add -- provider-health-state.json` (exit 1) because
+        # .gitignore's provider-health*.json swallowed the state file
+        # both persist paths commit to main. It must stay addable.
+        root = Path(__file__).resolve().parent.parent
+        result = subprocess.run(
+            ["git", "check-ignore", "-q", "provider-health-state.json"],
+            cwd=root,
+        )
+        self.assertEqual(result.returncode, 1)
+
     def test_workflow_fallback_job_is_gated_and_serialized(self) -> None:
         import yaml
 
