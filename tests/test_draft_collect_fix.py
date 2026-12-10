@@ -20,6 +20,7 @@ list) and pin the new contract:
 from __future__ import annotations
 
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -153,6 +154,33 @@ class CollectFailLoudTests(unittest.TestCase):
                 )
             self.assertEqual(len(collected["base-inputs"]), 1)
             self.assertEqual(len(collected["download-results"]), 1)
+
+    def test_collect_rejects_payload_kind_as_group(self) -> None:
+        # 2026-12-11 front run 48623970430: create-release collect
+        # asked for the KIND "download-status" instead of the GROUP
+        # "download-results", restored zero download records, and
+        # the release check then refused the download-failed leg.
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(
+                ValueError, "download-results"
+            ):
+                draft_release.collect_assets(
+                    TAG, REPO, Path(directory),
+                    only={"apks", "download-status"},
+                )
+
+    def test_workflow_collect_only_names_valid_groups(self) -> None:
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github" / "workflows" / "build.yml"
+        ).read_text(encoding="utf-8")
+        only_lists = re.findall(
+            r"draft_release collect [^\n]*--only ([a-z0-9,-]+)", workflow
+        )
+        self.assertTrue(only_lists)
+        for only_list in only_lists:
+            for group in only_list.split(","):
+                self.assertIn(group, draft_release.GROUPS)
 
     def test_collect_raises_when_release_missing(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

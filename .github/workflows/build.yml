@@ -1628,7 +1628,7 @@ jobs:
         # so the VT gate and the persist-inputs snapshot below get
         # each leg's manifest.json without re-downloading ~8 GB of
         # base APKs that finalization itself never reads.
-        run: python3 -m scripts.draft_release collect --root . --only apks,build-results,vt-chunks,base-manifests,download-status
+        run: python3 -m scripts.draft_release collect --root . --only apks,build-results,vt-chunks,base-manifests,download-results
 
       - name: Collect All APKs
         timeout-minutes: 30

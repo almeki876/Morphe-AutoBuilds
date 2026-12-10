@@ -1633,6 +1633,34 @@ def collect_assets(
     never restored under a pair filter.
     """
     dirs = LAYOUTS[layout]
+    if only is not None:
+        # Fail closed on a misspelled group (2026-12-11 front run
+        # 48623970430): the create-release collect asked for
+        # "download-status" -- a payload KIND, not the
+        # "download-results" GROUP -- so no download records were
+        # restored and check_release_assets refused the release for
+        # the download-failed threads leg.  An unknown name must
+        # never silently restore nothing.
+        unknown = sorted(set(only) - set(GROUPS))
+        if unknown:
+            hints = ", ".join(
+                f"{name!r} is a payload kind; its collect group is "
+                f"{KIND_GROUPS[name]!r}"
+                if name in KIND_GROUPS
+                else repr(name)
+                for name in unknown
+            )
+            raise ValueError(
+                f"collect --only names unknown group(s): {hints}. "
+                f"Valid groups: {', '.join(GROUPS)}."
+            )
+        unavailable = sorted(set(only) - set(dirs))
+        if unavailable:
+            raise ValueError(
+                f"collect --only group(s) {', '.join(unavailable)} "
+                f"are not available in layout {layout!r} "
+                f"(available: {', '.join(sorted(dirs))})."
+            )
     wanted = {
         group for group in GROUPS if group in dirs and (only is None or group in only)
     }
