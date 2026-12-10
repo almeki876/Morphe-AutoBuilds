@@ -126,7 +126,7 @@ class ReleaseInfoDistinctionTests(unittest.TestCase):
             draft_release,
             "run",
             return_value=self._run_result(1, "API rate limit exceeded"),
-        ):
+        ), mock.patch.object(draft_release.time, "sleep"):
             with self.assertRaises(draft_release.ReleaseInfoError):
                 draft_release.release_info("t", "o/r")
 

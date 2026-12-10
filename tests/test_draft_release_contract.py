@@ -167,7 +167,9 @@ class ReleaseInfoContractTests(unittest.TestCase):
             stdout="",
             stderr="HTTP 403: API rate limit exceeded",
         )
-        with mock.patch.object(draft_release, "run", return_value=completed):
+        with mock.patch.object(
+            draft_release, "run", return_value=completed
+        ), mock.patch.object(draft_release.time, "sleep"):
             with self.assertRaises(draft_release.ReleaseInfoError) as ctx:
                 draft_release.release_info(
                     "2026.12.09.1102", "OkiAir914/Morphe-AutoBuilds"
