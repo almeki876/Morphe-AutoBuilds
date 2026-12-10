@@ -191,6 +191,34 @@ class ContainerIdentityTests(unittest.TestCase):
                     ],
                 )
 
+    def test_base_module_declaring_split_base_resolves(self) -> None:
+        # Bundle-built bases can declare split='base'; that is the
+        # base module, not a config split (2026-12-11 brave/claude).
+        with tempfile.TemporaryDirectory() as directory:
+            identity = self._read(
+                Path(directory),
+                {"base.apk": b"base", "config.ja.apk": b"ja"},
+                [
+                    ApkIdentity(
+                        "com.example.app", "1.0", "1", split_name="base"
+                    ),
+                    ApkIdentity(
+                        "com.example.app", "", "1", split_name="config.ja"
+                    ),
+                ],
+            )
+        self.assertEqual(identity.version_name, "1.0")
+
+    def test_named_module_requirement_matches_module_name(self) -> None:
+        # Brave: requiredSplitTypes chrome__module is satisfied by
+        # the split named 'chrome', not a 'module' category.
+        satisfied = apk_identity._required_split_satisfied
+        self.assertTrue(satisfied("chrome__module", ["chrome", "config.ja"]))
+        self.assertTrue(satisfied("chrome__module", ["chrome__module"]))
+        self.assertFalse(satisfied("chrome__module", ["config.ja"]))
+        self.assertTrue(satisfied("base__abi", ["config.arm64_v8a"]))
+        self.assertFalse(satisfied("base__abi", ["config.ja"]))
+
     def test_container_mixing_packages_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

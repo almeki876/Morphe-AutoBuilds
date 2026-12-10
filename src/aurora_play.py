@@ -486,9 +486,15 @@ def _gplaydl_target_suffix(candidate: VersionCandidate | None) -> str:
 _GPLAYDL_OUTPUT_TOKENS = frozenset({"base", "config", "split"})
 
 
-def _is_gplaydl_output(path: Path) -> bool:
+def _is_gplaydl_output(path: Path, package: str = "") -> bool:
     tokens = re.split(r"[^a-z0-9]+", path.stem.lower())
-    return any(token in _GPLAYDL_OUTPUT_TOKENS for token in tokens)
+    if any(token in _GPLAYDL_OUTPUT_TOKENS for token in tokens):
+        return True
+    # gplaydl also names payloads after the package itself
+    # (``<package>-<code>.apk`` base, ``<package>-<code>-chrome.apk``
+    # feature module); the token-only filter silently dropped those,
+    # packaging split sets with no base module (2026-12-11).
+    return bool(package) and path.stem.lower().startswith(package.lower())
 
 
 def _require_intact_apk(path: Path, package: str) -> None:
@@ -521,7 +527,7 @@ def _collect_linked_download(
     apk_files = [
         path
         for path in downloads.rglob("*.apk")
-        if path.is_file() and path.stat().st_size > 0 and _is_gplaydl_output(path)
+        if path.is_file() and path.stat().st_size > 0 and _is_gplaydl_output(path, package)
     ]
     if not apk_files:
         tail = "\n".join((result.stdout or "").splitlines()[-20:])
@@ -531,6 +537,12 @@ def _collect_linked_download(
         )
     for path in apk_files:
         _require_intact_apk(path, package)
+    logging.info(
+        "gplaydl collected %d APK file(s) for %s: %s",
+        len(apk_files),
+        package,
+        ", ".join(sorted(path.name for path in apk_files)),
+    )
     return _package_apks(apk_files, package, output_dir)
 
 

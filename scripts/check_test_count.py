@@ -91,7 +91,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-11 overnight watch: read-only gh GitHub-5xx/garbled
 # response retry (+2, test_draft_release_contract) -- floor
 # 2360 + 2 = 2362.
-MINIMUM_DISCOVERED_TESTS = 2362
+# 2026-12-11 overnight watch: split='base' base module + named
+# required-module (chrome__module) matching (+2, test_w1b_gates)
+# and package-named gplaydl payload collection (+1,
+# test_aurora_play) -- floor 2362 + 3 = 2365.
+MINIMUM_DISCOVERED_TESTS = 2365
 
 
 def main() -> int:

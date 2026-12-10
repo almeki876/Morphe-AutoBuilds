@@ -430,6 +430,42 @@ def _split_covers_category(split_name: str | None, category: str) -> bool:
     return any(part == category or part.startswith(category) for part in parts)
 
 
+def _is_base_identity(identity: ApkIdentity) -> bool:
+    """Whether a module is the container's base module.
+
+    Most base modules carry no ``split=`` attribute, but bundle-built
+    bases can declare ``split='base'`` (the AAB base module name).
+    Treating that as a config split rejected healthy Play containers
+    as "no base module" (brave/claude/inshot/viber, 2026-12-11).
+    """
+    return identity.split_name is None or (
+        _normalised_split_name(identity.split_name) == "base"
+    )
+
+
+def _required_split_satisfied(token: str, split_names: list[str]) -> bool:
+    """Whether any nested module satisfies a requiredSplitTypes token.
+
+    ``base__abi``/``base__density``/``base__locale`` are category
+    requirements. Any other ``<name>__<kind>`` token (Brave's
+    ``chrome__module``) names a feature module: it is satisfied by a
+    split actually named ``<name>`` (or the full token), not by a
+    split covering a ``module`` category -- the old category reading
+    rejected every Brave container from every provider.
+    """
+    if "__" in token:
+        name, category = token.rsplit("__", 1)
+        if category in ("abi", "density", "locale"):
+            return any(
+                _split_covers_category(split, category) for split in split_names
+            )
+        wanted = {_normalised_split_name(name), _normalised_split_name(token)}
+        return any(
+            _normalised_split_name(split) in wanted for split in split_names
+        )
+    return any(_split_covers_category(split, token) for split in split_names)
+
+
 def parse_badging(output: str) -> ApkIdentity:
     match = _PACKAGE_RE.search(output)
     if not match:
@@ -518,7 +554,7 @@ def read_identity(path: Path) -> ApkIdentity:
                         error_indexes.add(index)
                         continue
                     identities.append((index, identity))
-                    if identity.split_name is None and base_manifest is None:
+                    if _is_base_identity(identity) and base_manifest is None:
                         # Audit D8: the required-split check must read
                         # the CHOSEN BASE's manifest — the old loop
                         # kept scanning until ANY module's manifest
@@ -597,7 +633,7 @@ def _container_identity(
     contain a module for every split category the base manifest marks
     required via ``android:requiredSplitTypes``.
     """
-    bases = [identity for _, identity in identities if identity.split_name is None]
+    bases = [identity for _, identity in identities if _is_base_identity(identity)]
     if not bases:
         raise ApkIdentityError(
             f"split container has no base module: {path} "
@@ -652,14 +688,11 @@ def _container_identity(
             if identity.split_name
         ]
         for token in required:
-            category = token.rsplit("__", 1)[-1] if "__" in token else token
-            if category and not any(
-                _split_covers_category(name, category) for name in split_names
-            ):
+            if token and not _required_split_satisfied(token, split_names):
                 raise ApkIdentityError(
                     f"split container is missing a required split: {path}: "
                     f"base manifest requires {token!r} but no nested module "
-                    f"covers the {category!r} category"
+                    f"satisfies it (nested splits: {split_names!r})"
                 )
     return base
 
@@ -694,7 +727,7 @@ def validate_identity(
     if expected_signing_cert_sha256:
         verify_signing_cert(path, expected_signing_cert_sha256)
     identity = read_identity(path)
-    if identity.split_name:
+    if identity.split_name and not _is_base_identity(identity):
         # W1-03: a lone split module is not an installable app. Letting
         # it through lets a base-less download satisfy the identity gate
         # with a resource-only module's package name.

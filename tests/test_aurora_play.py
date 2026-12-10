@@ -752,6 +752,36 @@ class AuroraRealisticPayloadTests(unittest.TestCase):
 
         self.assertEqual(contents, {"com.example.app-google-play.apk": fresh_body})
 
+    def test_package_named_payloads_are_collected(self) -> None:
+        # gplaydl names some payloads after the package
+        # (<package>-<code>.apk base, -chrome.apk feature module);
+        # dropping them packaged a base-less split set.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            downloads = root / "downloads"
+            downloads.mkdir()
+            output = root / "output"
+            output.mkdir()
+            base_body = _large_body(b"BASE", 10_000)
+            chrome_body = _large_body(b"CHROME", 11_000)
+            (downloads / "com.example.app-123.apk").write_bytes(base_body)
+            (downloads / "com.example.app-123-chrome.apk").write_bytes(
+                chrome_body
+            )
+            (downloads / "stale-from-prior-attempt.apk").write_bytes(
+                _large_body(b"STALE", 10_000)
+            )
+            result = aurora_play._collect_linked_download(
+                downloads,
+                "com.example.app",
+                output,
+                mock.Mock(returncode=0, stdout="ok"),
+            )
+            contents = _packaged_contents(result)
+        self.assertEqual(
+            set(contents.values()), {base_body, chrome_body}
+        )
+
     def test_duplicate_split_basenames_across_dirs_are_both_packaged(
         self,
     ) -> None:
