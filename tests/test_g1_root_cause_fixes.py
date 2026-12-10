@@ -250,11 +250,22 @@ class BaseCacheDeterminismTests(unittest.TestCase):
             with mock.patch.object(apk_cache, "CACHE_DIR", cache_dir), mock.patch.object(
                 apk_cache, "inspect_japanese_resources", return_value=present
             ):
-                restored = apk_cache.restore(
-                    "com.example.app", "1.0", "myapp", arch="arm64-v8a"
-                )
+                # R7-D-6: restore() copies the winner into the CWD as
+                # cached-<app>-v<version>.apk — run it inside a temp
+                # working directory so the suite stops writing that
+                # file into the repository tree.
+                work = root / "work"
+                work.mkdir()
+                old_cwd = Path.cwd()
+                os.chdir(work)
+                try:
+                    restored = apk_cache.restore(
+                        "com.example.app", "1.0", "myapp", arch="arm64-v8a"
+                    )
+                finally:
+                    os.chdir(old_cwd)
             self.assertIsNotNone(restored)
-            with zipfile.ZipFile(restored) as archive:
+            with zipfile.ZipFile(work / restored) as archive:
                 self.assertEqual(
                     archive.read("AndroidManifest.xml"), payloads[earlier]
                 )

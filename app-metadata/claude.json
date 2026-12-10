@@ -1,4 +1,1 @@
-{
-  "package": "com.anthropic.claude",
-  "source_policy": "google-play-only"
-}
+{"package":"com.anthropic.claude","signing_cert_sha256":"305a1e8a432e5ec0c612b2465359c3b88e3c95d6253599ac6088562b818b64a0","source_policy":"google-play-only"}

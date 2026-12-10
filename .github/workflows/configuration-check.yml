@@ -18,7 +18,7 @@ concurrency:
 jobs:
   validate:
     name: Validate repository
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
@@ -82,4 +82,22 @@ jobs:
           assert not errors, errors"
 
       - name: Run Unit Tests
-        run: python3 -m unittest discover tests
+        env:
+          # Pin the workflow-input variables the code branches on to
+          # empty ("unset") so the runner environment cannot change
+          # test outcomes; tests/__init__.py pins the full ambient
+          # set in-process as well (R2-D-2).
+          FINAL_VT_SCAN: ""
+          EXPECTED_MATRIX: ""
+          MATRIX: ""
+          RELEASE_TAG: ""
+          RESOLVED_SOURCES: ""
+          RUN_URL: ""
+          SOURCE_TAGS_JSON: ""
+        # `-t .` makes discovery import the tests as the `tests`
+        # package, so tests/__init__.py runs first and pins the
+        # ambient environment in-process (R2-D-2).
+        run: python3 -m unittest discover tests -t .
+
+      - name: Check Test Count Floor
+        run: python3 scripts/check_test_count.py

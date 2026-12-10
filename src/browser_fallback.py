@@ -924,30 +924,55 @@ def merge_apk_bundle(bundle: Path, output: Path) -> Path:
     (:func:`_normalize_apk_bundle`) and the build pipeline
     (``src.__main__._merge_bundle_with_apkeditor``).
     """
-    from src import apk_validation, downloader
+    from src import apk_validation, downloader, run_budget
 
+    # Audit A-Min-R2: the merge intersects with the run budget —
+    # timeout is min(180 s default, remaining budget); an exhausted
+    # budget refuses to start instead of running unbounded.
+    def _merge_timeout() -> float:
+        remaining = run_budget.run_remaining()
+        if remaining is None:
+            return 180
+        if remaining <= 0:
+            raise BrowserFallbackError(
+                "download run budget exhausted; refusing to start APKEditor merge"
+            )
+        return min(180, remaining)
+
+    _merge_timeout()  # refuse early when the budget is already gone
     editor = downloader.download_apkeditor()
+    # Audit A-Min-R3: the fetch above also consumed budget (it is
+    # capped by the same budget, but its duration shifts the merge's
+    # effective deadline).  Recompute the remaining budget AFTER the
+    # fetch so the merge timeout is anchored at merge start.
+    timeout = _merge_timeout()
     output.parent.mkdir(parents=True, exist_ok=True)
     output.unlink(missing_ok=True)
-    result = subprocess.run(
-        [
-            "java",
-            "-jar",
-            str(editor),
-            "m",
-            "-i",
-            str(bundle),
-            "-o",
-            str(output),
-            "-f",
-            "-validate-modules",
-        ],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        timeout=180,
-        check=False,
-    )
+    try:
+        result = subprocess.run(
+            [
+                "java",
+                "-jar",
+                str(editor),
+                "m",
+                "-i",
+                str(bundle),
+                "-o",
+                str(output),
+                "-f",
+                "-validate-modules",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        output.unlink(missing_ok=True)
+        raise BrowserFallbackError(
+            f"APKEditor merge timed out after {timeout:g}s"
+        ) from None
     if result.returncode != 0 or not output.is_file():
         output.unlink(missing_ok=True)
         raise BrowserFallbackError(

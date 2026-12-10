@@ -1,0 +1,41 @@
+Package Groups (1)
+Package Group 0 id=0x7f packageCount=1 name=jp.naver.line.android
+  Package 0 id=0x7f name=jp.naver.line.android
+    type 0 configCount=1 entryCount=204
+      spec resource 0x7f010000 jp.naver.line.android:anim/abc_fade_in: flags=0x00000000
+      spec resource 0x7f010001 jp.naver.line.android:anim/abc_fade_out: flags=0x00000000
+      spec resource 0x7f010002 jp.naver.line.android:anim/abc_grow_fade_in_from_bottom: flags=0x00000000
+      spec resource 0x7f010003 jp.naver.line.android:anim/abc_popup_enter: flags=0x00000000
+      spec resource 0x7f010004 jp.naver.line.android:anim/abc_popup_exit: flags=0x00000000
+      spec resource 0x7f010005 jp.naver.line.android:anim/abc_shrink_fade_out_from_bottom: flags=0x00000000
+      spec resource 0x7f010006 jp.naver.line.android:anim/abc_slide_in_bottom: flags=0x00000000
+      spec resource 0x7f010007 jp.naver.line.android:anim/abc_slide_in_top: flags=0x00000000
+      spec resource 0x7f010008 jp.naver.line.android:anim/abc_slide_out_bottom: flags=0x00000000
+      spec resource 0x7f010009 jp.naver.line.android:anim/abc_slide_out_top: flags=0x00000000
+      spec resource 0x7f01000a jp.naver.line.android:anim/abc_tooltip_enter: flags=0x00000000
+      spec resource 0x7f01000b jp.naver.line.android:anim/abc_tooltip_exit: flags=0x00000000
+      spec resource 0x7f01000c jp.naver.line.android:anim/ad_video_action_button_fade_in: flags=0x00000000
+      spec resource 0x7f01000d jp.naver.line.android:anim/album_grow_from_top: flags=0x00000000
+      spec resource 0x7f01000e jp.naver.line.android:anim/album_nothing: flags=0x00000000
+      spec resource 0x7f01000f jp.naver.line.android:anim/album_shrink_from_bottom: flags=0x00000000
+      spec resource 0x7f010010 jp.naver.line.android:anim/beacon_layer_icon_jumping: flags=0x00000000
+      spec resource 0x7f010011 jp.naver.line.android:anim/birthday_fast_slide_out_down: flags=0x00000000
+      spec resource 0x7f010012 jp.naver.line.android:anim/birthday_hold: flags=0x00000000
+      spec resource 0x7f010013 jp.naver.line.android:anim/bottom_sheet_page_slide_down: flags=0x00000000
+      spec resource 0x7f010014 jp.naver.line.android:anim/bottom_sheet_page_slide_up: flags=0x00000000
+        resource 0x7f03000a jp.naver.line.android:array/exo_controls_playback_speeds: <bag>
+      config fa flags=0x01 [sparse]:
+        resource 0x7f03000a jp.naver.line.android:array/exo_controls_playback_speeds: <bag>
+      config ja flags=0x01 [sparse]:
+        resource 0x7f03000a jp.naver.line.android:array/exo_controls_playback_speeds: <bag>
+      config ka flags=0x01 [sparse]:
+        resource 0x7f03000a jp.naver.line.android:array/exo_controls_playback_speeds: <bag>
+      config pa flags=0x01 [sparse]:
+        resource 0x7f03000a jp.naver.line.android:array/exo_controls_playback_speeds: <bag>
+      config ta flags=0x01 [sparse]:
+        resource 0x7f03000a jp.naver.line.android:array/exo_controls_playback_speeds: <bag>
+      config nb flags=0x01 [sparse]:
+        resource 0x7f03000a jp.naver.line.android:array/exo_controls_playback_speeds: <bag>
+      config be flags=0x01 [sparse]:
+      config (default):
+      config (default):

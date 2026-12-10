@@ -72,7 +72,11 @@ class CacheAndBrandingContractTests(unittest.TestCase):
                 self.assertIsNotNone(staged_without_japanese)
 
             with patch("src.apk_cache._contains_japanese", return_value=True):
-                with patch.dict(os.environ, {"BASE_APK_CACHE_DIR": temp}, clear=False):
+                # R7-D-6: CACHE_DIR is bound at import time, so setting
+                # the env var here never redirected anything — stage()
+                # wrote into the tree's real base-apk-cache-out/.
+                # Patch the module attribute, as the block above does.
+                with patch.object(apk_cache, "CACHE_DIR", Path(temp) / "cache"):
                     staged = apk_cache.stage(
                         apk, "com.example.app", "1.0", "apkmirror"
                     )

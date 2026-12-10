@@ -39,7 +39,7 @@ from scripts import (
     update_patch_bundle_cache,
     virustotal_gate,
 )
-from scripts.virustotal_report import derive_verdict
+from scripts.virustotal_report import derive_verdict, is_passing_verdict
 
 
 # ---------------------------------------------------------------------------
@@ -66,14 +66,19 @@ class DeriveVerdictTests(unittest.TestCase):
             "clean",
         )
 
-    def test_single_low_confidence_detection_stays_clean(self) -> None:
+    def test_single_low_confidence_detection_is_tolerated_not_plain_clean(self) -> None:
+        # RC7-01: the tolerated state is a distinct passing verdict,
+        # never plain "clean".
         self.assertEqual(
             derive_verdict(
                 malicious=1, suspicious=0, harmless=30, undetected=40,
                 engines={"MaxSecure": {"category": "malicious"}},
             ),
-            "clean",
+            "clean-tolerated",
         )
+        self.assertTrue(is_passing_verdict("clean-tolerated"))
+        self.assertTrue(is_passing_verdict("clean"))
+        self.assertFalse(is_passing_verdict("unsafe"))
 
     def test_major_engine_detection_is_unsafe(self) -> None:
         self.assertEqual(
@@ -100,6 +105,37 @@ class DeriveVerdictTests(unittest.TestCase):
                 engines={},
             ),
             "unsafe",
+        )
+
+    def test_mostly_failed_engines_is_unknown(self) -> None:
+        # C5-06: undetected=2 with ~60 engine failures is not
+        # evidence of cleanliness — too few engines completed.
+        self.assertEqual(
+            derive_verdict(
+                malicious=0, suspicious=0, harmless=0, undetected=2,
+                engines={}, failure=60,
+            ),
+            "unknown",
+        )
+
+    def test_few_completed_engines_is_unknown(self) -> None:
+        self.assertEqual(
+            derive_verdict(
+                malicious=0, suspicious=0, harmless=0, undetected=3,
+                engines={},
+            ),
+            "unknown",
+        )
+
+    def test_failures_beside_many_completed_stay_clean(self) -> None:
+        # The floor counts completed verdicts only: 70 completed
+        # with 5 failures is still a conclusive clean.
+        self.assertEqual(
+            derive_verdict(
+                malicious=0, suspicious=0, harmless=30, undetected=40,
+                engines={}, failure=5,
+            ),
+            "clean",
         )
 
 
@@ -383,6 +419,11 @@ class CreateReleaseSafetyTests(unittest.TestCase):
         }
         with mock.patch.object(
             create_release.draft_release, "release_info", return_value=info
+        ), mock.patch.object(
+            # C8-02/D-1: mock the asset listing as well; unmocked it
+            # invokes the real `gh` with real retry sleeps.
+            create_release.draft_release, "list_asset_names",
+            return_value=["App.apk", "ci-transfer-download-status-x"],
         ):
             with self.assertRaisesRegex(RuntimeError, "Transfer asset"):
                 create_release.verify_ready_to_publish(
@@ -396,6 +437,9 @@ class CreateReleaseSafetyTests(unittest.TestCase):
         }
         with mock.patch.object(
             create_release.draft_release, "release_info", return_value=info
+        ), mock.patch.object(
+            create_release.draft_release, "list_asset_names",
+            return_value=["App.apk", "Withheld.apk"],
         ):
             with self.assertRaisesRegex(RuntimeError, "outside the"):
                 create_release.verify_ready_to_publish(
@@ -404,6 +448,9 @@ class CreateReleaseSafetyTests(unittest.TestCase):
         info = {"isDraft": True, "assets": [{"name": "Other.txt"}]}
         with mock.patch.object(
             create_release.draft_release, "release_info", return_value=info
+        ), mock.patch.object(
+            create_release.draft_release, "list_asset_names",
+            return_value=["Other.txt"],
         ):
             with self.assertRaisesRegex(RuntimeError, "missing from the"):
                 create_release.verify_ready_to_publish(
@@ -457,6 +504,11 @@ class CreateReleaseSafetyTests(unittest.TestCase):
                     create_release.draft_release,
                     "release_info",
                     return_value=info,
+                ),
+                mock.patch.object(
+                    create_release.draft_release,
+                    "list_asset_names",
+                    return_value=["App.apk"],
                 ),
                 mock.patch.object(create_release.draft_release, "delete_asset") as delete,
                 mock.patch.object(create_release.draft_release, "publish_draft") as publish,

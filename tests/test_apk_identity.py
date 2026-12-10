@@ -244,6 +244,29 @@ class SigningCertTests(unittest.TestCase):
             with self.assertRaises(ApkIdentityError):
                 verify_signing_cert(Path("bundle.apks"), self.CERT)
 
+    def test_co_signed_module_is_rejected(self) -> None:
+        # R7-B-11: the signer set must match the pin EXACTLY. A module
+        # co-signed by the pinned signer plus an unknown signer is a
+        # different signing identity, not the pinned one.
+        with mock.patch(
+            "src.apk_identity.read_signing_certs",
+            return_value=[{self.CERT, self.OTHER}],
+        ):
+            with self.assertRaises(ApkIdentityError) as ctx:
+                verify_signing_cert(Path("app.apk"), self.CERT)
+        self.assertEqual(ctx.exception.code, "APK_SIGNER_MISMATCH")
+
+    def test_co_signed_module_in_container_is_rejected(self) -> None:
+        # R7-B-11: the exact-set rule applies per module, so one
+        # co-signed module rejects the whole container even when every
+        # other module is singly pinned.
+        with mock.patch(
+            "src.apk_identity.read_signing_certs",
+            return_value=[{self.CERT}, {self.CERT, self.OTHER}],
+        ):
+            with self.assertRaises(ApkIdentityError):
+                verify_signing_cert(Path("bundle.apks"), self.CERT)
+
     def test_malformed_pin_fails_closed(self) -> None:
         with self.assertRaises(ApkIdentityError):
             verify_signing_cert(Path("app.apk"), "not-a-digest")
@@ -283,7 +306,7 @@ class SigningCertTests(unittest.TestCase):
 class ApkSignerPrintCertsParsingTests(unittest.TestCase):
     """RC-D E5: recorded `apksigner verify --print-certs` output fed
     through the REAL parsing path (read_signing_certs ->
-    _certs_from_apksigner -> _CERT_DIGEST_RE).
+    _certs_from_apksigner -> _signer_certs_from_apksigner_output).
 
     The pre-existing SigningCertTests mock read_signing_certs itself,
     so the parser was only exercised on files that do not exist.
@@ -291,12 +314,20 @@ class ApkSignerPrintCertsParsingTests(unittest.TestCase):
     are mocked; the file is real and the output below is recorded in
     the genuine apksigner format (Signer #N blocks, SHA-256/SHA-1/MD5
     digest lines, colon-separated UPPERCASE hex).
+
+    R7-B-11: the recorded output also covers the Source Stamp signer
+    lines, which real apksigner emits alongside the signer lines
+    (``Source Stamp Signer certificate ...`` on build-tools 36.0.0,
+    ``Source Stamp Signer: certificate ...`` on 37.0.0, where the
+    signers themselves are ``V2 Signer:`` / ``V3.0 Signer:`` lines).
+    The stamp digest must never enter the per-module signer set.
     tests/test_apksigner_integration.py covers the complementary
     fake-executable seam.
     """
 
     SHA256_A = "aa" * 32
     SHA256_B = "bb" * 32
+    SHA256_STAMP = "ee" * 32
     SHA1_A = "11" * 20
     SHA1_B = "22" * 20
 
@@ -380,6 +411,111 @@ class ApkSignerPrintCertsParsingTests(unittest.TestCase):
                     "apksigner could not verify.*DOES NOT VERIFY",
                 ):
                     read_signing_certs(apk)
+
+    def _verify_with_fake_apksigner(self, result, path: Path, pin: str):
+        with mock.patch.object(
+            apk_identity, "find_apksigner", return_value="/sdk/build-tools/apksigner"
+        ), mock.patch.object(apk_identity.subprocess, "run", return_value=result):
+            return verify_signing_cert(path, pin)
+
+    def test_source_stamp_digest_is_excluded_36_shape(self) -> None:
+        # R7-B-11: build-tools 36.0.0 spells the stamp
+        # ``Source Stamp Signer certificate SHA-256 digest:``. Its
+        # digest must not pollute the signer set.
+        output = "\n".join(
+            [
+                "Signer #1 certificate DN: CN=Example Publisher, O=Example Inc",
+                f"Signer #1 certificate SHA-256 digest: {self._colon(self.SHA256_A)}",
+                f"Signer #1 certificate SHA-1 digest: {self._colon(self.SHA1_A)}",
+                "Source Stamp Signer certificate DN: CN=Android, OU=Android, O=Google Inc.",
+                f"Source Stamp Signer certificate SHA-256 digest: {self._colon(self.SHA256_STAMP)}",
+                f"Source Stamp Signer certificate SHA-1 digest: {self._colon(self.SHA1_B)}",
+                "",
+            ]
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            apk = Path(directory) / "app.apk"
+            apk.write_bytes(b"real file, parsed for real")
+            result = mock.Mock(returncode=0, stdout=output, stderr="")
+            cert_sets, _calls = self._read_with_fake_apksigner(result, apk)
+        self.assertEqual(cert_sets, [{self.SHA256_A}])
+        self.assertNotIn(self.SHA256_STAMP, cert_sets[0])
+
+    def test_source_stamp_digest_is_excluded_37_shape(self) -> None:
+        # R7-B-11: build-tools 37.0.0 spells the signers ``V3.0
+        # Signer: certificate ...`` and the stamp
+        # ``Source Stamp Signer: certificate ...`` (colon after
+        # Signer). Both spellings are recorded verbatim from real
+        # apksigner runs against a stamped APK.
+        output = "\n".join(
+            [
+                "V3.0 Signer: certificate DN: CN=Example Publisher, O=Example Inc",
+                f"V3.0 Signer: certificate SHA-256 digest: {self.SHA256_A}",
+                f"V3.0 Signer: certificate SHA-1 digest: {self.SHA1_A}",
+                "Source Stamp Signer: certificate DN: CN=Android, OU=Android, O=Google Inc.",
+                f"Source Stamp Signer: certificate SHA-256 digest: {self.SHA256_STAMP}",
+                f"Source Stamp Signer: certificate SHA-1 digest: {self.SHA1_B}",
+                "",
+            ]
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            apk = Path(directory) / "app.apk"
+            apk.write_bytes(b"real file, parsed for real")
+            result = mock.Mock(returncode=0, stdout=output, stderr="")
+            cert_sets, _calls = self._read_with_fake_apksigner(result, apk)
+        self.assertEqual(cert_sets, [{self.SHA256_A}])
+        self.assertNotIn(self.SHA256_STAMP, cert_sets[0])
+
+    def test_source_stamp_for_other_cert_does_not_pass_or_fail_pin(self) -> None:
+        # R7-B-11: a stamp digest equal to nothing pinned must neither
+        # satisfy the pin (it is not a signer) nor reject a correctly
+        # signed module (it is not in the signer set at all).
+        output = "\n".join(
+            [
+                "Signer #1 certificate DN: CN=Example Publisher, O=Example Inc",
+                f"Signer #1 certificate SHA-256 digest: {self._colon(self.SHA256_A)}",
+                "Source Stamp Signer certificate DN: CN=Android, OU=Android, O=Google Inc.",
+                f"Source Stamp Signer certificate SHA-256 digest: {self._colon(self.SHA256_STAMP)}",
+                "",
+            ]
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            apk = Path(directory) / "app.apk"
+            apk.write_bytes(b"real file, parsed for real")
+            result = mock.Mock(returncode=0, stdout=output, stderr="")
+            # The pinned signer passes even though the stamp carries a
+            # different digest.
+            self._verify_with_fake_apksigner(result, apk, self.SHA256_A)
+            # And the stamp digest itself is not a signer: pinning it
+            # must fail, not pass on the back of the stamp line.
+            with self.assertRaises(ApkIdentityError):
+                self._verify_with_fake_apksigner(result, apk, self.SHA256_STAMP)
+
+    def test_co_signed_module_rejected_via_recorded_output(self) -> None:
+        # R7-B-11: two Signer lines (pinned + extra) plus a stamp line
+        # is a co-signed module; the exact-set rule rejects it even
+        # though the pinned signer is present.
+        output = "\n".join(
+            [
+                "Signer #1 certificate DN: CN=Example Publisher, O=Example Inc",
+                f"Signer #1 certificate SHA-256 digest: {self._colon(self.SHA256_A)}",
+                "Signer #2 certificate DN: CN=Other Publisher, O=Other Inc",
+                f"Signer #2 certificate SHA-256 digest: {self._colon(self.SHA256_B)}",
+                "Source Stamp Signer certificate DN: CN=Android, OU=Android, O=Google Inc.",
+                f"Source Stamp Signer certificate SHA-256 digest: {self._colon(self.SHA256_STAMP)}",
+                "",
+            ]
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            apk = Path(directory) / "app.apk"
+            apk.write_bytes(b"real file, parsed for real")
+            result = mock.Mock(returncode=0, stdout=output, stderr="")
+            cert_sets, _calls = self._read_with_fake_apksigner(result, apk)
+            self.assertEqual(cert_sets, [{self.SHA256_A, self.SHA256_B}])
+            self.assertNotIn(self.SHA256_STAMP, cert_sets[0])
+            with self.assertRaises(ApkIdentityError) as ctx:
+                self._verify_with_fake_apksigner(result, apk, self.SHA256_A)
+        self.assertEqual(ctx.exception.code, "APK_SIGNER_MISMATCH")
 
 
 if __name__ == "__main__":

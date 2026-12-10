@@ -1,4 +1,5 @@
 {
   "package": "com.intsig.camscanner",
-  "source_policy": "provider-chain"
+  "source_policy": "provider-chain",
+  "signing_cert_sha256": "7fb4c4f789b7258fc63d300a8e94f393a6a8ec2f29d86dd0cafd1f36347ea23f"
 }

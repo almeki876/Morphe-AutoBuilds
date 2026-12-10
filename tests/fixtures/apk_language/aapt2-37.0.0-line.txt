@@ -1,0 +1,55 @@
+Binary APK
+Package name=jp.naver.line.android id=7f
+  type anim id=01 entryCount=204
+    resource 0x7f010000 anim/abc_fade_in
+      () (file) res/anim/abc_fade_in.xml type=XML
+    resource 0x7f010001 anim/abc_fade_out
+      () (file) res/anim/abc_fade_out.xml type=XML
+    resource 0x7f010002 anim/abc_grow_fade_in_from_bottom
+      () (file) res/anim/abc_grow_fade_in_from_bottom.xml type=XML
+    resource 0x7f010003 anim/abc_popup_enter
+      () (file) res/anim/abc_popup_enter.xml type=XML
+    resource 0x7f010004 anim/abc_popup_exit
+      () (file) res/anim/abc_popup_exit.xml type=XML
+    resource 0x7f010005 anim/abc_shrink_fade_out_from_bottom
+      () (file) res/anim/abc_shrink_fade_out_from_bottom.xml type=XML
+    resource 0x7f010006 anim/abc_slide_in_bottom
+      () (file) res/anim/abc_slide_in_bottom.xml type=XML
+    resource 0x7f010007 anim/abc_slide_in_top
+      () (file) res/anim/abc_slide_in_top.xml type=XML
+    resource 0x7f010008 anim/abc_slide_out_bottom
+      () (file) res/anim/abc_slide_out_bottom.xml type=XML
+    resource 0x7f010009 anim/abc_slide_out_top
+      () (file) res/anim/abc_slide_out_top.xml type=XML
+    resource 0x7f01000a anim/abc_tooltip_enter
+      () (file) res/anim/abc_tooltip_enter.xml type=XML
+         "۱٫۲۵ برابر", "۱٫۵ برابر", "۲ برابر"]
+      (ja) (array) size=7
+      () 3.000000dp
+      (ja) 0.000000dp
+      () 15.000000sp
+      (ja) 14.000000sp
+      () 16.000000sp
+      (ja) 15.000000sp
+      () 0.000000dp
+      (ja) 1.000000dp
+      () 0.000000dp
+      (ja) 1.000000dp
+      () 24.000000dp
+      (ja) 0.000000dp
+      () 41.000000dp
+      (ja) 48.000000dp
+      () 11.000000sp
+      (ja) 12.000000sp
+      () 12.000000sp
+      (ja) 13.000000sp
+         "1.25x", "1.5x", "2x"]
+      (ko) (array) size=7
+        other="Nilai panggilan ini %d bintang dari lima bintang"
+      (ko) (plurals) size=1
+        other="Kirim %1$s item"
+      (ko) (plurals) size=1
+         "1,25x", "1,5x", "2x"]
+      (en-rGB) (array) size=7
+        other="Avancer rapidement de %d secondes"
+      (en-rGB) (plurals) size=2

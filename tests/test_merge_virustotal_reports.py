@@ -5,9 +5,39 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import tempfile
+import time
 import unittest
 
 from scripts.merge_virustotal_reports import load_chunk_results, merge_reports
+
+
+def _cache_entry(sha: str, file: str = "app.apk", **overrides) -> dict:
+    """A full, fresh, verdict-consistent cache entry (C3-05/C5-13).
+
+    The merge validates cache entries with the scanner loader's
+    rules, so stubs like {"sha256": sha} no longer survive.
+    """
+    entry = {
+        "file": file,
+        "sha256": sha,
+        "size": 100,
+        "analysis_id": "",
+        "malicious": 0,
+        "suspicious": 0,
+        "harmless": 10,
+        "undetected": 60,
+        "timeout": 0,
+        "failure": 0,
+        "unsupported": 0,
+        "verdict": "clean",
+        "method": "hash lookup",
+        "engines": {},
+        "permalink": f"https://www.virustotal.com/gui/file/{sha}",
+        "last_analysis_date": int(time.time()),
+        "reanalyzed": False,
+    }
+    entry.update(overrides)
+    return entry
 
 
 class MergeVirusTotalReportsTests(unittest.TestCase):
@@ -60,7 +90,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
             "cache": {
                 "version": 1,
                 "results": {
-                    sha1: {"sha256": sha1}
+                    sha1: _cache_entry(sha1, "app1.apk")
                 }
             }
         }
@@ -90,7 +120,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
             "cache": {
                 "version": 1,
                 "results": {
-                    sha2: {"sha256": sha2}
+                    sha2: _cache_entry(sha2, "app2.apk")
                 }
             }
         }
@@ -160,7 +190,9 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
                 "failures": [],
                 "cache": {
                     "version": 1,
-                    "results": {shared_sha: {"sha256": shared_sha}},
+                    "results": {
+                        shared_sha: _cache_entry(shared_sha, file_name)
+                    },
                 },
             }
 
@@ -197,6 +229,39 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
             [("youtube-music", "morphe"), ("youtube-music", "revanced-anddea")],
         )
         self.assertEqual(exclusions, [])
+
+    def test_invalid_and_expired_cache_entries_are_dropped(self) -> None:
+        # C3-05/C5-13: the merge applies the scanner loader's
+        # validation — incomplete stubs, key mismatches,
+        # verdict-inconsistent and expired entries must not be
+        # perpetuated into the published cache.
+        good_sha = "c" * 64
+        stub_sha = "d" * 64
+        expired_sha = "e" * 64
+        chunk = {
+            "results": [],
+            "failures": [],
+            "cache": {
+                "version": 1,
+                "results": {
+                    good_sha: _cache_entry(good_sha),
+                    stub_sha: {"sha256": stub_sha},
+                    expired_sha: _cache_entry(
+                        expired_sha,
+                        last_analysis_date=int(time.time()) - 200 * 86400,
+                    ),
+                },
+            },
+        }
+        sub = self.root / "sub1"
+        sub.mkdir()
+        (sub / "report.json").write_text(json.dumps(chunk), encoding="utf-8")
+
+        _results, _failures, cache = load_chunk_results(self.root)
+        self.assertIn(good_sha, cache)
+        self.assertNotIn(stub_sha, cache)
+        self.assertNotIn(expired_sha, cache)
+
 
 
 DEDUP_SHA = (

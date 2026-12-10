@@ -36,7 +36,7 @@ class DirectDownloadMarkdownTests(unittest.TestCase):
         self.assertEqual(parsed.source, "morphe")
         self.assertEqual(parsed.version, "21.04.223")
 
-    def test_render_is_minimal_and_uses_architecture_as_link_text(self):
+    def test_render_is_minimal_and_labels_links_with_the_app_name(self):
         release = {
             "tag_name": "build-2026-08-24",
             "published_at": "2026-08-24T00:00:00Z",
@@ -71,8 +71,12 @@ class DirectDownloadMarkdownTests(unittest.TestCase):
         self.assertIn("# Direct APK Download Links", output)
         self.assertIn("## Morphe", output)
         self.assertIn("### YouTube", output)
-        self.assertIn("[universal](https://example.invalid/youtube-universal.apk)", output)
-        self.assertIn("[arm64-v8a](https://example.invalid/youtube-arm64.apk)", output)
+        # W3-05: link text names the app and the architecture, and
+        # an index links to each app section.
+        self.assertIn("[YouTube (universal)](https://example.invalid/youtube-universal.apk)", output)
+        self.assertIn("[YouTube (arm64-v8a)](https://example.invalid/youtube-arm64.apk)", output)
+        self.assertIn("## Index", output)
+        self.assertIn("[YouTube](#youtube)", output)
         self.assertNotIn("⬇️", output)
         self.assertNotIn("Version:", output)
         self.assertNotIn("youtube-universal-morphe-v21.04.223.apk", output)
@@ -106,7 +110,8 @@ class DirectDownloadMarkdownTests(unittest.TestCase):
         )
         self.assertIn("- 最終更新日時: 2026-08-24 09:00 JST", output)
         self.assertIn("分からない場合は、通常は `arm64-v8a`", output)
-        self.assertIn("[arm64-v8a](https://example.invalid/youtube.apk)", output)
+        self.assertIn("[YouTube (arm64-v8a)](https://example.invalid/youtube.apk)", output)
+        self.assertIn("## 索引", output)
 
     def test_render_matches_obtainium_patch_config_order(self):
         release = {

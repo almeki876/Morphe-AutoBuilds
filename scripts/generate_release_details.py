@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -27,7 +28,17 @@ from pathlib import Path
 from urllib.parse import quote
 
 from scripts import virustotal_gate
-from scripts.release_notes import APP_LABELS, SOURCE_LABELS, _source_url
+from scripts.release_notes import (
+    APP_LABELS,
+    SOURCE_LABELS,
+    _source_url,
+    _vt_verdict_lines,
+)
+from scripts.virustotal_report import (
+    TOLERATED_VERDICT,
+    is_passing_verdict,
+    tolerated_engines,
+)
 
 
 GBOARD_SOURCES = ("jason", "adobo", "morning-entree")
@@ -53,6 +64,7 @@ def _args() -> argparse.Namespace:
     parser.add_argument("--download-results", type=Path, default=Path("details-input/download"))
     parser.add_argument("--base-inputs", type=Path, default=Path("details-input/base"))
     parser.add_argument("--virustotal", type=Path, default=Path("virustotal_base_results.json"))
+    parser.add_argument("--virustotal-final", type=Path, default=Path("virustotal_final_results.json"))
     parser.add_argument("--virustotal-exclusions", type=Path, default=virustotal_gate.DEFAULT_EXCLUSIONS_PATH)
     parser.add_argument("--output-root", type=Path, default=Path("release-details"))
     parser.add_argument("--release-notes", type=Path, default=Path("release-notes-details.md"))
@@ -290,7 +302,7 @@ def _render_patch_page(app: str, report: dict, config: list[dict]) -> str:
 def _render_origin_page(app: str, origin: dict | None) -> str:
     lines = [f"# {_label_app(app)} — APK取得元", ""]
     if not origin:
-        lines.append("このReleaseではAPK originメタデータを取得できませんでした。")
+        lines.append("このReleaseではAPKの入手元情報を取得できませんでした。")
         return "\n".join(lines) + "\n"
     cached = bool(origin.get("cached"))
     lines.extend(
@@ -329,7 +341,30 @@ def _render_origin_page(app: str, origin: dict | None) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _render_vt_page(app: str, results: list[dict], vt: dict) -> str:
+def _vt_verdict_display(item: dict) -> str:
+    """Per-file verdict text for release-details pages (RC7-01).
+
+    A tolerated low-confidence detection renders as its distinct
+    state, never as plain "Clean" — the row already shows
+    Malicious: 1, and the verdict column must agree with it.
+    """
+    verdict = str(item.get("verdict") or "")
+    if verdict == TOLERATED_VERDICT:
+        engines = tolerated_engines(
+            item.get("engines") if isinstance(item.get("engines"), dict) else {}
+        )
+        names = ", ".join(engines) if engines else "low-confidence engine"
+        return f"Clean — 1 low-confidence detection tolerated ({names})"
+    if verdict == "clean":
+        return "Clean"
+    return verdict or "unknown"
+
+
+def _render_vt_page(app: str, results: list[dict], vt: dict | None = None) -> str:
+    # NOTE (R7-C + U4): vt is accepted for call compatibility —
+    # RC7-01 callers pass the raw VT payload — but the telemetry
+    # section moved to the developer page (U4), so vt is unused
+    # in this body.
     lines = [
         f"# {_label_app(app)} — VirusTotal",
         "",
@@ -339,14 +374,35 @@ def _render_vt_page(app: str, results: list[dict], vt: dict) -> str:
     if not results:
         lines.append("このアプリに対応するVirusTotal結果を見つけられませんでした。")
         return "\n".join(lines) + "\n"
-    clean = all(str(item.get("verdict")) == "clean" for item in results)
+    all_clean = all(str(item.get("verdict")) == "clean" for item in results)
+    all_passing = all(
+        is_passing_verdict(str(item.get("verdict"))) for item in results
+    )
+    if all_clean:
+        summary = "✅ Clean"
+    elif all_passing:
+        tolerated = sorted(
+            {
+                engine
+                for item in results
+                for engine in tolerated_engines(
+                    item.get("engines")
+                    if isinstance(item.get("engines"), dict)
+                    else {}
+                )
+            }
+        )
+        names = ", ".join(tolerated) if tolerated else "low-confidence engine"
+        summary = f"✅ Clean — 1 low-confidence detection tolerated ({names})"
+    else:
+        summary = "⚠️ Review required"
     lines.extend(
         [
-            f"- **結果:** {'✅ Clean' if clean else '⚠️ Review required'}",
+            f"- **結果:** {summary}",
             f"- **スキャン対象:** {len(results)} file(s)",
             "",
-            "| File | SHA-256 | Malicious | Suspicious | Method | VirusTotal |",
-            "| --- | --- | ---: | ---: | --- | --- |",
+            "| File | SHA-256 | Malicious | Suspicious | Verdict | Method | VirusTotal |",
+            "| --- | --- | ---: | ---: | --- | --- | --- |",
         ]
     )
     for item in results:
@@ -355,6 +411,7 @@ def _render_vt_page(app: str, results: list[dict], vt: dict) -> str:
         lines.append(
             f"| `{_safe(item.get('file'))}` | `{_safe(item.get('sha256'))}` | "
             f"{int(item.get('malicious') or 0)} | {int(item.get('suspicious') or 0)} | "
+            f"{_safe(_vt_verdict_display(item))} | "
             f"`{_safe(item.get('method'))}` | {vt_link} |"
         )
         engines = item.get("engines") or {}
@@ -374,23 +431,18 @@ def _render_vt_page(app: str, results: list[dict], vt: dict) -> str:
                 lines.append(
                     f"- **{_safe(name)}**: `{_safe(detail.get('category'))}` — {_safe(detail.get('result'))}"
                 )
-    telemetry = vt.get("telemetry") if isinstance(vt, dict) else None
-    if isinstance(telemetry, dict):
-        lines.extend(
-            [
-                "",
-                "## Scanner telemetry",
-                "",
-                f"- Persistent cache hits: `{_safe(telemetry.get('cache_hits'))}`",
-                f"- New hashes: `{_safe(telemetry.get('new_hashes'))}`",
-                f"- Analyses started: `{_safe(telemetry.get('analyses_started'))}`",
-            ]
-        )
     return "\n".join(lines) + "\n"
 
 
 def _render_build_page(app: str, report: dict, run_url: str) -> str:
     source = str(report.get("source") or "")
+    required = report.get("required_patches_satisfied")
+    if required is True:
+        required_text = "すべて適用済み"
+    elif required is False:
+        required_text = "一部未適用"
+    else:
+        required_text = "未確認"
     lines = [
         f"# {_label_app(app)} — ビルド詳細",
         "",
@@ -399,7 +451,7 @@ def _render_build_page(app: str, report: dict, run_url: str) -> str:
         f"- **Patch source:** {_source_display(app, source)}",
         f"- **Applying count:** `{_safe(report.get('applying_count'))}`",
         f"- **Applied count:** `{len(report.get('applied_patches') or [])}`",
-        f"- **Required satisfied:** `{_safe(report.get('required_patches_satisfied'))}`",
+        f"- **必須パッチ:** {required_text}",
     ]
     if app == "gboard":
         lines.extend(
@@ -417,7 +469,9 @@ def _render_build_page(app: str, report: dict, run_url: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _render_developer_index(app: str, run_url: str) -> str:
+def _render_developer_index(
+    app: str, run_url: str, telemetry: dict | None = None
+) -> str:
     lines = [
         f"# {_label_app(app)} — Developer diagnostics",
         "",
@@ -437,6 +491,20 @@ def _render_developer_index(app: str, run_url: str) -> str:
                 "> リポジトリには診断用メタデータ/サニタイズ済みstatus抜粋だけを蓄積し、完全なActionsログはGitHub Actions側で確認します。",
             ]
         )
+    # Scanner telemetry used to sit on the user-facing scan page; it is
+    # pipeline internals, so it lives here with the other diagnostics
+    # (E7-U4).  The values are unchanged — only the page moved.
+    if isinstance(telemetry, dict):
+        lines.extend(
+            [
+                "",
+                "## Scanner telemetry (developer)",
+                "",
+                f"- Persistent cache hits: `{_safe(telemetry.get('cache_hits'))}`",
+                f"- New hashes: `{_safe(telemetry.get('new_hashes'))}`",
+                f"- Analyses started: `{_safe(telemetry.get('analyses_started'))}`",
+            ]
+        )
     return "\n".join(lines) + "\n"
 
 
@@ -448,17 +516,44 @@ def _render_variant_index(
 ) -> str:
     source = str(report.get("source") or "")
     cached = bool(origin and origin.get("cached"))
-    vt_clean = bool(vt_results) and all(
+    vt_all_clean = bool(vt_results) and all(
         str(item.get("verdict")) == "clean" for item in vt_results
     )
+    origin_label = _safe(
+        (origin or {}).get("provider_label") or (origin or {}).get("provider")
+    )
+    origin_cell = (
+        f"{origin_label}（保存済みのAPKを再利用）" if cached else origin_label
+    )
+    vt_all_passing = bool(vt_results) and all(
+        is_passing_verdict(str(item.get("verdict"))) for item in vt_results
+    )
+    if vt_all_clean:
+        vt_line = "✅ Clean"
+    elif vt_all_passing:
+        tolerated = sorted(
+            {
+                engine
+                for item in vt_results
+                for engine in tolerated_engines(
+                    item.get("engines")
+                    if isinstance(item.get("engines"), dict)
+                    else {}
+                )
+            }
+        )
+        names = ", ".join(tolerated) if tolerated else "low-confidence engine"
+        vt_line = f"✅ Clean — 1 low-confidence detection tolerated ({names})"
+    else:
+        vt_line = "詳細を確認"
     return "\n".join(
         [
             f"# {_label_app(app)} — {_source_display(app, source)}",
             "",
             f"- **Version:** `{_safe(report.get('version'))}`",
             f"- **Applied patches:** {len(report.get('applied_patches') or [])}",
-            f"- **APK origin:** {_safe((origin or {}).get('provider_label') or (origin or {}).get('provider'))}{' (cache restore)' if cached else ''}",
-            f"- **VirusTotal:** {'✅ Clean' if vt_clean else '詳細を確認'}",
+            f"- **入手元:** {origin_cell}",
+            f"- **VirusTotal:** {vt_line}",
             "",
             "## Details",
             "",
@@ -473,7 +568,12 @@ def _render_variant_index(
     ) + "\n"
 
 
-def _render_app_index(app: str, variants: list[dict]) -> str:
+def _render_app_index(
+    app: str,
+    variants: list[dict],
+    previous: dict[tuple[str, str], str] | None = None,
+) -> str:
+    previous = previous or {}
     lines = [
         f"# {_label_app(app)}",
         "",
@@ -481,14 +581,17 @@ def _render_app_index(app: str, variants: list[dict]) -> str:
         "",
         f"**構成数:** {len(variants)}",
         "",
-        "| Patch source / variant | Version | Applied patches |",
-        "| --- | --- | ---: |",
+        "| Patch source / variant | Version | 前回 | Applied patches |",
+        "| --- | --- | --- | ---: |",
     ]
     for report in variants:
         source = str(report.get("source") or "")
+        old = previous.get((app, source))
+        old_cell = f"`{_safe(old)}`" if old else "—"
         lines.append(
             f"| [{_source_display(app, source)}](variants/{source}/README.md) | "
-            f"`{_safe(report.get('version'))}` | {len(report.get('applied_patches') or [])} |"
+            f"`{_safe(report.get('version'))}` | {old_cell} | "
+            f"{len(report.get('applied_patches') or [])} |"
         )
     lines.extend(["", "[← Release index](../../README.md)"])
     return "\n".join(lines) + "\n"
@@ -522,13 +625,19 @@ def _write_variant(
         _render_origin_page(app, origin), encoding="utf-8"
     )
     (variant_dir / "virustotal.md").write_text(
-        _render_vt_page(app, vt_results, vt), encoding="utf-8"
+        _render_vt_page(app, vt_results), encoding="utf-8"
     )
     (variant_dir / "build.md").write_text(
         _render_build_page(app, report, run_url), encoding="utf-8"
     )
+    telemetry = vt.get("telemetry") if isinstance(vt, dict) else None
     (dev_dir / "README.md").write_text(
-        _render_developer_index(app, run_url), encoding="utf-8"
+        _render_developer_index(
+            app,
+            run_url,
+            telemetry if isinstance(telemetry, dict) else None,
+        ),
+        encoding="utf-8",
     )
     clean_report = {key: value for key, value in report.items() if key != "_path"}
     (dev_dir / "build-report.json").write_text(
@@ -551,14 +660,79 @@ def _write_variant(
     )
 
 
+def _final_scan_coverage(path: Path, tag: str) -> str:
+    """``"scanned"`` when this release's final APKs were VT-scanned.
+
+    Reads the final-scan report the scan-final-apks job published on
+    the release (restored by the rebuild collect alongside the base
+    report).  A report whose provenance names a *different* release
+    tag is not evidence for this release (W2-31/W3-08); anything else
+    — missing, unreadable, not an object — means the final scan did
+    not run or left no record, and the pages must say so instead of
+    letting "Included" imply the patched APKs were scanned.
+    """
+    payload = _read_json(path)
+    if not isinstance(payload, dict):
+        return "not-scanned"
+    provenance = payload.get("provenance")
+    if isinstance(provenance, dict):
+        recorded_tag = str(provenance.get("release_tag") or "")
+        if recorded_tag and recorded_tag != tag:
+            return "not-scanned"
+    return "scanned"
+
+
+def _coverage_notes_lines(coverage: str) -> list[str]:
+    lines = [
+        "",
+        "## VirusTotal coverage",
+        "",
+        "Every app listed above passed the VirusTotal gate on its "
+        "unpatched base APK.",
+    ]
+    if coverage == "scanned":
+        lines.append(
+            "The final (patched) APKs in this release were also "
+            "scanned with VirusTotal before publication, and any app "
+            "whose final APK did not return a clean verdict was "
+            "withheld."
+        )
+    else:
+        lines.append(
+            "The final (patched) APKs in this release were **not** "
+            "scanned with VirusTotal; only their base APKs were "
+            "scanned. Inclusion in this release does not mean the "
+            "patched APK itself was scanned."
+        )
+    return lines
+
+
+def _coverage_index_lines(coverage: str) -> list[str]:
+    lines = [
+        "",
+        "## VirusTotal スキャン範囲",
+        "",
+        "収録アプリはすべて、未加工のベースAPKに対する VirusTotal ゲートを通過しています。",
+    ]
+    if coverage == "scanned":
+        lines.append(
+            "このリリースでは、パッチ適用後の最終APKも公開前に VirusTotal でスキャンされており、クリーンな判定が得られなかったアプリは除外されています。"
+        )
+    else:
+        lines.append(
+            "このリリースでは、パッチ適用後の最終APKに対する VirusTotal スキャンは行われていません（記録がありません）。スキャン対象はベースAPKのみです。収録されていること自体は、パッチ適用後APKがスキャン済みであることを意味しません。"
+        )
+    return lines
+
+
 def _exclusion_notes_lines(exclusions: list[dict]) -> list[str]:
     lines = [
         "",
         "## Excluded by VirusTotal scan",
         "",
         "The apps below were built successfully but withheld from this "
-        "release because the VirusTotal scan of their base APK did not "
-        "return a clean verdict.",
+        "release because a VirusTotal scan — of the base APK or of the "
+        "final patched APK — did not return a clean verdict.",
         "",
         "| App | Patch source | Verdict | Malicious | Suspicious | VirusTotal |",
         "| --- | --- | --- | ---: | ---: | --- |",
@@ -576,6 +750,70 @@ def _exclusion_notes_lines(exclusions: list[dict]) -> list[str]:
             f"{int(item.get('suspicious') or 0)} | {vt_link} |"
         )
     return lines
+
+
+_TAG_RE = re.compile(r"^\d{4}\.\d{2}\.\d{2}\.\d{4}$")
+
+
+def _previous_versions(output_root: Path, tag: str) -> dict[tuple[str, str], str]:
+    """Versions shipped by the newest earlier release (W3-02).
+
+    Reads the previous release's archived per-variant
+    ``developer/build-report.json`` files under ``output_root``.
+    Tags are minute-granular timestamps, so lexicographic order is
+    chronological.  Returns ``{(app, source): version}``; empty when
+    there is no earlier release in the archive.
+    """
+    if not output_root.is_dir():
+        return {}
+    earlier = sorted(
+        entry.name
+        for entry in output_root.iterdir()
+        if entry.is_dir() and _TAG_RE.match(entry.name) and entry.name < tag
+    )
+    if not earlier:
+        return {}
+    previous_dir = output_root / earlier[-1]
+    versions: dict[tuple[str, str], str] = {}
+    apps_dir = previous_dir / "apps"
+    if not apps_dir.is_dir():
+        return versions
+    for report_path in sorted(apps_dir.glob("*/variants/*/developer/build-report.json")):
+        try:
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(report, dict):
+            continue
+        app = str(report.get("app_name") or "")
+        source = str(report.get("source") or "")
+        version = str(report.get("version") or "")
+        if app and source and version:
+            versions[(app, source)] = version
+    return versions
+
+
+def _version_transition(
+    variants: list[dict], previous: dict[tuple[str, str], str]
+) -> str:
+    """``prev -> cur`` cell content for one app's variants (W3-02).
+
+    Falls back to the plain current version when the app/variant
+    has no previous release or the version did not change.
+    """
+    parts: list[str] = []
+    for report in variants:
+        key = (
+            str(report.get("app_name") or ""),
+            str(report.get("source") or ""),
+        )
+        current = f"`{_safe(report.get('version'))}`"
+        old = previous.get(key)
+        if old and old != str(report.get("version") or ""):
+            parts.append(f"`{_safe(old)}` → {current}")
+        else:
+            parts.append(current)
+    return ", ".join(dict.fromkeys(parts))
 
 
 def generate(args: argparse.Namespace) -> tuple[Path, Path]:
@@ -605,6 +843,10 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
     ]
     origins = _load_origins(args.base_inputs)
     vt = _load_vt(args.virustotal)
+    final_coverage = _final_scan_coverage(
+        getattr(args, "virustotal_final", Path("virustotal_final_results.json")),
+        args.tag,
+    )
     config = _load_patch_config()
 
     by_app: dict[str, list[dict]] = defaultdict(list)
@@ -612,6 +854,8 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
         by_app[str(report.get("app_name"))].append(report)
     for variants in by_app.values():
         variants.sort(key=lambda report: str(report.get("source") or ""))
+
+    previous_versions = _previous_versions(args.output_root, args.tag)
 
     release_dir = args.output_root / args.tag
     apps_dir = release_dir / "apps"
@@ -628,7 +872,8 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
         app_dir = apps_dir / app
         app_dir.mkdir(parents=True, exist_ok=True)
         (app_dir / "README.md").write_text(
-            _render_app_index(app, variants), encoding="utf-8"
+            _render_app_index(app, variants, previous_versions),
+            encoding="utf-8",
         )
         for report in variants:
             _write_variant(
@@ -662,13 +907,7 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
     )
     for app in sorted(by_app, key=lambda value: _label_app(value).casefold()):
         variants = by_app[app]
-        # Order-preserving dedupe: variants of one app frequently share
-        # a version, and repeating it adds noise, not information.
-        versions = ", ".join(
-            dict.fromkeys(
-                f"`{_safe(report.get('version'))}`" for report in variants
-            )
-        )
+        versions = _version_transition(variants, previous_versions)
         sources = ", ".join(
             _source_display(app, str(report.get("source") or ""))
             for report in variants
@@ -695,7 +934,7 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
                 "",
                 "## VirusTotal により除外されたアプリ",
                 "",
-                "以下のアプリはビルドに成功しましたが、ベースAPKのVirusTotalスキャンでクリーンな判定が得られなかったため、このReleaseには含まれていません。",
+                "以下のアプリはビルドに成功しましたが、ベースAPKまたは最終（パッチ適用後）APKのVirusTotalスキャンでクリーンな判定が得られなかったため、このReleaseには含まれていません。",
                 "",
                 "| App | Patch source | Verdict | Malicious | Suspicious |",
                 "| --- | --- | --- | ---: | ---: |",
@@ -710,6 +949,7 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
                 f"{int(item.get('malicious') or 0)} | "
                 f"{int(item.get('suspicious') or 0)} |"
             )
+    index_lines.extend(_coverage_index_lines(final_coverage))
     (release_dir / "README.md").write_text(
         "\n".join(index_lines) + "\n", encoding="utf-8"
     )
@@ -727,11 +967,7 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
     ]
     for app in sorted(by_app, key=lambda value: _label_app(value).casefold()):
         variants = by_app[app]
-        versions = ", ".join(
-            dict.fromkeys(
-                f"`{_safe(report.get('version'))}`" for report in variants
-            )
-        )
+        versions = _version_transition(variants, previous_versions)
         sources = ", ".join(
             _source_display(app, str(report.get("source") or ""))
             for report in variants
@@ -743,6 +979,29 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
         notes.append(
             f"| [{_label_app(app)}]({app_url}) | {versions} | {_safe(sources)} |"
         )
+    notes.extend(_coverage_notes_lines(final_coverage))
+    # Per-app verdicts (E7-U5): the release body used to state scan
+    # coverage only; each shipped variant now gets one verdict line
+    # with a link to its virustotal.md.  The final report is read
+    # from the workspace when the workflow downloaded it; without it
+    # the lines fall back to the base scan.
+    final_payload = virustotal_gate.load_report(
+        getattr(args, "virustotal_final", Path("virustotal_final_results.json"))
+    )
+    verdict_pairs = [
+        (app, str(report.get("source") or ""))
+        for app in sorted(by_app, key=lambda value: _label_app(value).casefold())
+        for report in by_app[app]
+    ]
+    notes.extend(
+        _vt_verdict_lines(
+            verdict_pairs,
+            tag=args.tag,
+            repository=args.repository,
+            base_payload=vt,
+            final_payload=final_payload,
+        )
+    )
     if exclusions:
         notes.extend(_exclusion_notes_lines(exclusions))
     notes.extend(["", f"[Release details / 詳細]({release_index_url})"])

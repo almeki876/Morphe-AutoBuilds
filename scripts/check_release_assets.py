@@ -16,13 +16,66 @@ from pathlib import Path
 # sys.path) — so try the package import first and fall back to the
 # plain-module import.
 try:
-    from scripts.draft_release import github_asset_name
+    from scripts.draft_release import github_asset_name, release_info
 except ImportError:  # plain-script run
-    from draft_release import github_asset_name  # type: ignore[no-redef]
+    from draft_release import github_asset_name, release_info  # type: ignore[no-redef]
 
 
 REPORT_ROOT = Path("build-results")
+DOWNLOAD_ROOT = Path("download-results")
 RELEASE_DIR = Path("release-apks")
+
+
+def load_download_records(
+    download_root: Path = DOWNLOAD_ROOT,
+) -> dict[tuple[str, str], str]:
+    """(app, source) -> download status, from collected download records.
+
+    The download leg records its outcome for EVERY pair (success or
+    failure) as ``{app}-{source}-download.txt`` with ``app=`` /
+    ``source=`` / ``status=`` fields, and those records are collected
+    alongside the build results.
+    """
+    records: dict[tuple[str, str], str] = {}
+    if not download_root.is_dir():
+        return records
+    for path in sorted(download_root.rglob("*.txt")):
+        fields: dict[str, str] = {}
+        try:
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            if line.startswith("traceback_or_error_tail"):
+                break
+            key, sep, value = line.partition("=")
+            if sep and key in ("app", "source", "status"):
+                fields[key] = value.strip()
+        app = fields.get("app") or ""
+        source = fields.get("source") or ""
+        if app and source:
+            records[(app, source)] = fields.get("status") or "unknown"
+    return records
+
+
+def published_release_exists() -> bool:
+    """True when this tag's release is already published (audit A-C4).
+
+    The resume scenario: a re-run of the create-release job after the
+    release published.  Collect then restores nothing (transfer
+    assets were deleted at finalization), so the total==0 branch must
+    distinguish "nothing was built" from "already published" and let
+    the Create Release step run its resume path.
+    """
+    tag = os.environ.get("RELEASE_TAG", "").strip()
+    repository = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if not tag or not repository:
+        return False
+    try:
+        info = release_info(tag, repository)
+    except Exception:  # noqa: BLE001 - absence of proof is not proof
+        return False
+    return bool(info and not info.get("isDraft"))
 
 
 def write_output(name: str, value: str) -> None:
@@ -31,6 +84,42 @@ def write_output(name: str, value: str) -> None:
         raise RuntimeError("GITHUB_OUTPUT is required")
     with Path(output).open("a", encoding="utf-8") as handle:
         handle.write(f"{name}={value}\n")
+
+
+def load_build_reports(
+    report_root: Path = REPORT_ROOT,
+) -> tuple[dict[tuple[str, str], dict], list[str]]:
+    """Parse every build report, keyed by its (app, source) pair.
+
+    Returns ``(reports, corrupt)``: ``reports`` maps each identified
+    pair to its payload, and ``corrupt`` lists the report files that
+    could not be read, parsed, or attributed to a pair.  Corrupt
+    reports are DATA, not skips (C4-04): a report lost to corruption
+    used to vanish silently here, taking its pair's expected outputs
+    with it, so a pair whose report AND APK were both lost in collect
+    disappeared from every set this script compares and the release
+    proceeded green.
+    """
+    reports: dict[tuple[str, str], dict] = {}
+    corrupt: list[str] = []
+    if not report_root.is_dir():
+        return reports, corrupt
+    for path in sorted(report_root.glob("*.json")):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            corrupt.append(path.name)
+            continue
+        if not isinstance(payload, dict):
+            corrupt.append(path.name)
+            continue
+        app = str(payload.get("app_name") or "")
+        source = str(payload.get("source") or "")
+        if not app or not source:
+            corrupt.append(path.name)
+            continue
+        reports[(app, source)] = payload
+    return reports, corrupt
 
 
 def expected_output_apks(report_root: Path = REPORT_ROOT) -> set[str]:
@@ -83,12 +172,36 @@ def main() -> int:
     total = len(apks)
     print(f"Total APKs built: {total}")
     if total == 0:
+        if published_release_exists():
+            # Resume (audit A-C4): the release for this tag is
+            # already published; finalization's remaining work is
+            # the resume path inside create_release, not a rebuild.
+            print(
+                "Release is already published; routing to the "
+                "resume path in create_release."
+            )
+            write_output("skip_release", "false")
+            write_output("resumed", "true")
+            return 0
         print("::error::No APK artifacts were produced. Refusing to report a successful release job.")
         write_output("skip_release", "true")
         return 1
 
     expected = expected_output_apks()
     matrix = expected_matrix()
+    reports, corrupt_reports = load_build_reports(REPORT_ROOT)
+    if corrupt_reports:
+        # A build report that cannot be read or attributed is a
+        # failed validation, not a skipped file (C4-04): its pair's
+        # outcome is unknown, so no set comparison below can be
+        # trusted to notice what the pair produced or lost.
+        print(
+            "::error::Build report(s) could not be read or "
+            "attributed to an (app, source) pair: "
+            + ", ".join(corrupt_reports)
+        )
+        write_output("skip_release", "true")
+        return 1
     if not matrix:
         # Fail closed (RC-C R-A6): without EXPECTED_MATRIX the whole
         # missing/unexpected validation below is skipped and the step
@@ -113,6 +226,44 @@ def main() -> int:
             f"{len(matrix)} build pair(s) but no successful build "
             "reports were found; refusing to validate release assets "
             "without them."
+        )
+        write_output("skip_release", "true")
+        return 1
+
+    # Enumerate the matrix pairs themselves (C4-04): every pair the
+    # run was supposed to build must have a build report.  A pair
+    # whose report was lost in collect previously vanished from both
+    # the expected and the actual set — its APK could be lost with it
+    # and every gate stayed green.  (Pairs whose report exists but
+    # records failure are legitimate: they built nothing, and any APK
+    # claiming their name is caught by the unexpected check below.)
+    matrix_pairs = {
+        (str(item.get("app_name") or ""), str(item.get("source") or ""))
+        for item in matrix
+        if isinstance(item, dict)
+    }
+    # Audit M-1: a pair whose DOWNLOAD failed is a known, recorded
+    # outcome — its leg exits before the build steps, so it produces
+    # a download-status record but no build report by design.  Count
+    # it as reported; the loud failure is reserved for pairs whose
+    # download succeeded (or whose outcome is recorded nowhere),
+    # which is the report-lost-in-collect case C4-04 targets.
+    download_records = load_download_records()
+    unreported = sorted(
+        f"{app} ({source})"
+        for app, source in matrix_pairs
+        if app
+        and source
+        and (app, source) not in reports
+        and download_records.get((app, source), "success") == "success"
+    )
+    if unreported:
+        print(
+            "::error::No build report was collected for "
+            f"{len(unreported)} EXPECTED_MATRIX pair(s): "
+            + ", ".join(unreported)
+            + ". Refusing to validate a release whose build outcomes "
+            "are partially unknown."
         )
         write_output("skip_release", "true")
         return 1

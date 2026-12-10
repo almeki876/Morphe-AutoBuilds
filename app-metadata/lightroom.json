@@ -2,5 +2,6 @@
   "package": "com.adobe.lrmobile",
   "excluded_providers": [
     "apkpure"
-  ]
+  ],
+  "signing_cert_sha256": "a51dccb1a7a0da2c24f51c334da578c71e1fc51282983d1dc78a793876e64e7f"
 }

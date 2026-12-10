@@ -152,6 +152,9 @@ class CollectAttributionTests(unittest.TestCase):
             with mock.patch.object(
                 draft_release, "list_asset_names", return_value=list(contents)
             ), mock.patch.object(
+                draft_release, "release_info",
+                return_value={"isDraft": True, "assets": []},
+            ), mock.patch.object(
                 draft_release, "download_asset", side_effect=fake_download
             ):
                 draft_release.collect_assets("2026.12.09.1210", "OkiAir914/Morphe-AutoBuilds", root)
@@ -247,6 +250,7 @@ class CheckReleaseAssetsMainTests(unittest.TestCase):
             env["EXPECTED_MATRIX"] = json.dumps(matrix)
         stdout = io.StringIO()
         real_expected = check_release_assets.expected_output_apks
+        real_load = check_release_assets.load_build_reports
         with (
             # NOTE: expected_output_apks' report_root default was bound
             # at definition time, so patching REPORT_ROOT alone would
@@ -255,6 +259,13 @@ class CheckReleaseAssetsMainTests(unittest.TestCase):
                 check_release_assets,
                 "expected_output_apks",
                 lambda: real_expected(report_root),
+            ),
+            # Same binding for the pair-enumeration loader (C4-04):
+            # main() must see THIS fixture's reports, not ./build-results.
+            mock.patch.object(
+                check_release_assets,
+                "load_build_reports",
+                lambda _root=None: real_load(report_root),
             ),
             mock.patch.object(check_release_assets, "RELEASE_DIR", release_dir),
             mock.patch.dict(os.environ, env, clear=True),

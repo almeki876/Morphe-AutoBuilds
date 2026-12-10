@@ -15,6 +15,7 @@ BUILD_JOB_ORDER = [
     "prepare-matrix",
     "prepare-release-tag",
     "ensure-draft-release",
+    "download-apps",
     "build-apps",
     "report-build-failures",
     "report-partial-patch-failures",
@@ -22,6 +23,7 @@ BUILD_JOB_ORDER = [
     "scan-final-apks",
     "create-release",
     "persist-successful-state",
+    "persist-provider-health",
     "close-resolved-issues",
     "handle-build-failure",
 ]
@@ -46,17 +48,25 @@ class VirusTotalPipelineWorkflowTests(unittest.TestCase):
         workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
 
         build_section = _build_job_block(workflow, "build-apps")
+        download_section = _build_job_block(workflow, "download-apps")
         release_section = _build_job_block(workflow, "create-release")
 
         self.assertIn(
             "needs: [download-tools, prepare-matrix, prepare-release-tag, ensure-draft-release]",
+            download_section,
+        )
+        self.assertIn(
+            "needs: [download-tools, prepare-matrix, prepare-release-tag, ensure-draft-release, download-apps]",
             build_section,
         )
-        self.assertNotIn("scan-base-apks", build_section.split("steps:", 1)[0])
-        self.assertIn("Start Concurrent VirusTotal Base APK Scan", build_section)
-        self.assertIn("Wait for Concurrent VirusTotal Scan", build_section)
+        self.assertNotIn("scan-base-apks", download_section.split("steps:", 1)[0])
+        # AC-01: the base scan runs in the download legs, in parallel
+        # with nothing else in that leg; the release still waits for
+        # the build legs and the final scan.
+        self.assertIn("Start Concurrent VirusTotal Base APK Scan", download_section)
+        self.assertIn("Wait for Concurrent VirusTotal Scan", download_section)
         self.assertIn(
-            "needs: [download-tools, prepare-matrix, prepare-release-tag, build-apps, scan-final-apks]",
+            "needs: [download-tools, prepare-matrix, prepare-release-tag, build-apps, upload-build-outputs, scan-final-apks]",
             release_section,
         )
         self.assertIn("needs.build-apps.result != 'skipped'", release_section)

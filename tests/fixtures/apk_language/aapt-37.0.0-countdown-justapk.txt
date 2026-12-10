@@ -1,0 +1,99 @@
+Package Groups (1)
+Package Group 0 id=0x7f packageCount=1 name=me.gira.widget.countdown
+  Package 0 id=0x7f name=me.gira.widget.countdown
+    type 0 configCount=1 entryCount=52
+      spec resource 0x7f010000 me.gira.widget.countdown:anim/abc_fade_in: flags=0x00000000
+      spec resource 0x7f010001 me.gira.widget.countdown:anim/abc_fade_out: flags=0x00000000
+      spec resource 0x7f010002 me.gira.widget.countdown:anim/abc_grow_fade_in_from_bottom: flags=0x00000000
+      spec resource 0x7f010003 me.gira.widget.countdown:anim/abc_popup_enter: flags=0x00000000
+      spec resource 0x7f010004 me.gira.widget.countdown:anim/abc_popup_exit: flags=0x00000000
+      spec resource 0x7f010005 me.gira.widget.countdown:anim/abc_shrink_fade_out_from_bottom: flags=0x00000000
+      spec resource 0x7f010006 me.gira.widget.countdown:anim/abc_slide_in_bottom: flags=0x00000000
+      spec resource 0x7f010007 me.gira.widget.countdown:anim/abc_slide_in_top: flags=0x00000000
+      spec resource 0x7f010008 me.gira.widget.countdown:anim/abc_slide_out_bottom: flags=0x00000000
+      spec resource 0x7f010009 me.gira.widget.countdown:anim/abc_slide_out_top: flags=0x00000000
+      spec resource 0x7f01000a me.gira.widget.countdown:anim/abc_tooltip_enter: flags=0x00000000
+      spec resource 0x7f01000b me.gira.widget.countdown:anim/abc_tooltip_exit: flags=0x00000000
+      spec resource 0x7f01000c me.gira.widget.countdown:anim/applovin_slide_down_animation: flags=0x00000000
+      spec resource 0x7f01000d me.gira.widget.countdown:anim/applovin_slide_up_animation: flags=0x00000000
+      spec resource 0x7f01000e me.gira.widget.countdown:anim/btn_checkbox_to_checked_box_inner_merged_animation: flags=0x00000000
+      spec resource 0x7f01000f me.gira.widget.countdown:anim/btn_checkbox_to_checked_box_outer_merged_animation: flags=0x00000000
+      config (default):
+      config (default):
+      config (default):
+      config (default):
+      config (default):
+      config sw360dp:
+      config night:
+      config port:
+      config (default):
+      config watch:
+      config night:
+      config v31:
+      config v34:
+      config (default):
+      config h720dp:
+      config sw360dp:
+      config sw600dp:
+      config watch:
+      config small:
+      config large:
+      config xlarge:
+      config v28:
+      config w360dp-port:
+      config w400dp-port:
+      config h320dp-port:
+      config h550dp-port:
+      config land:
+      config w320dp-land:
+      config w600dp-land:
+      config h360dp-land:
+      config h480dp-land:
+      config (default):
+      config watch:
+      config night:
+      config ldrtl:
+      config hdpi:
+      config anydpi:
+      config nodpi:
+      config (default):
+      config (default):
+      config (default):
+      config sw600dp:
+      config large:
+      config land:
+      config large-land:
+      config (default):
+      config (default):
+      config sw600dp:
+      config watch:
+      config land:
+      config (default):
+      config mdpi:
+      config hdpi:
+      config xhdpi:
+      config xxhdpi:
+      config xxxhdpi:
+      config anydpi:
+      config (default):
+      config (default):
+      config (default):
+      config (default):
+      config sw600dp:
+      config watch:
+      config night:
+      config large:
+      config v27:
+      config v28:
+      config v29:
+      config v30:
+      config v31:
+      config v33:
+      config night-v33:
+      config v36:
+      config land:
+      config land-v27:
+      config (default):
+      config v31:
+      spec resource 0x7f0a0054 me.gira.widget.countdown:id/adjacent: flags=0x00000000
+        resource 0x7f0a0054 me.gira.widget.countdown:id/adjacent: t=0x12 d=0x00000000 (s=0x0008 r=0x00)

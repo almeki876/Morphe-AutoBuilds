@@ -1,4 +1,5 @@
 {
   "package": "net.dinglisch.android.taskerm",
+  "signing_cert_sha256": "973fe25b9be28fb7436d49582b04277767c852539be31783d134a55621b6636d",
   "source_policy": "provider-chain"
 }

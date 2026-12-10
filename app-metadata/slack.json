@@ -1,4 +1,5 @@
 {
   "package": "com.Slack",
+  "signing_cert_sha256": "33533619756e8701a82e7887565b152dc348188711ebb5c48d073b2c942f7e41",
   "source_policy": "provider-chain"
 }

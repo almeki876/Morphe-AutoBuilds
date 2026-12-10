@@ -1,8 +1,8 @@
 """Ephemeral self-hosted gplaydl-dispenser for CI.
 
 When ``GPLAY_EMAIL`` and ``GPLAY_AAS_TOKEN`` are available, this module starts
-an isolated PostgreSQL container and a locally-built copy of the current
-``rehmatworks/gplaydl-dispenser``. The upstream purchase/delivery logic remains
+an isolated PostgreSQL container and a locally-built copy of the pinned
+``rehmatworks/gplaydl-dispenser`` commit (``DEFAULT_UPSTREAM_REF``). The upstream purchase/delivery logic remains
 owned by gplaydl; only the dispenser's token-mint market metadata is made
 configurable before it is built.
 
@@ -53,11 +53,28 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from src.redaction import redact_secrets
+
 log = logging.getLogger(__name__)
 
 UPSTREAM_REPOSITORY = "https://github.com/rehmatworks/gplaydl-dispenser.git"
-DEFAULT_UPSTREAM_REF = "main"
-POSTGRES_IMAGE = "postgres:18-alpine"
+# Pinned to an exact commit (audit C5-11/C10-05): the dispenser is
+# handed live GPLAY_EMAIL/GPLAY_AAS_TOKEN credentials, so building it
+# from the floating "main" branch was an unpinned code-execution path.
+# The pinned commit's HEAD is verified after checkout (fail closed).
+# Bump procedure: set this to the new upstream HEAD only after the
+# patch_upstream_market anchors are re-checked against it.
+DEFAULT_UPSTREAM_REF = "d109d48610d782cb18f0d427a470c1123775eb47"
+# Digest-pinned (audit AC-03): the digest is the OCI index digest of
+# the 18-alpine tag, verified by two routes on 2026-12-09 -- the
+# registry-1.docker.io manifest request's Docker-Content-Digest header
+# and the Docker Hub API's tag digest field agreed
+# (sha256:4239b4ee...).  Bump procedure: re-fetch by both routes and
+# only update when they agree.
+POSTGRES_IMAGE = (
+    "postgres:18-alpine"
+    "@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411"
+)
 POSTGRES_PORT = 5466
 DISPENSER_PORT = 18080
 
@@ -88,12 +105,13 @@ def _max_attempts() -> int:
 
 
 def _redact(text: str) -> str:
-    """Mask credentials and ephemeral secrets before text reaches a log."""
-    text = re.sub(r"aas_et/[\w\-./+=]+", "aas_et/***", text)
-    for secret in _known_secrets:
-        if secret:
-            text = text.replace(secret, "***")
-    return text
+    """Mask credentials and ephemeral secrets before text reaches a log.
+
+    Delegates to the shared redaction helper (src/redaction.py, audit
+    AC-04) so every reporting path masks the same credential shapes;
+    the dispenser's minted secrets are passed as exact values.
+    """
+    return redact_secrets(text, _known_secrets)
 
 
 def _strict_replace(text: str, old: str, new: str, label: str) -> str:
@@ -422,10 +440,80 @@ def _workdir() -> Path:
     return _runtime_root
 
 
+_COMMIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
+def _clone_upstream(repository: str, upstream_ref: str, checkout: Path) -> None:
+    """Clone upstream and, for a commit-SHA ref, verify HEAD matches it.
+
+    A bare SHA cannot be passed to ``git clone --branch``; clone the
+    default branch shallowly, fetch the exact commit (GitHub serves
+    reachable SHAs), check it out detached, and then verify
+    ``rev-parse HEAD`` -- a clone that silently landed on different
+    bytes than the pin must fail closed, never build (C5-11).
+    """
+    clone_timeout = _env_int("GPLAYDL_DISPENSER_CLONE_TIMEOUT", 180)
+    if _COMMIT_SHA_RE.match(upstream_ref):
+        _must_run(
+            ["git", "clone", "--depth", "1", repository, str(checkout)],
+            label="clone upstream gplaydl-dispenser",
+            timeout=clone_timeout,
+        )
+        _must_run(
+            ["git", "-C", str(checkout), "fetch", "--depth", "1", "origin", upstream_ref],
+            label="fetch pinned gplaydl-dispenser commit",
+            timeout=clone_timeout,
+        )
+        _must_run(
+            ["git", "-C", str(checkout), "checkout", "--detach", upstream_ref],
+            label="checkout pinned gplaydl-dispenser commit",
+            timeout=60,
+        )
+        head = _must_run(
+            ["git", "-C", str(checkout), "rev-parse", "HEAD"],
+            label="verify pinned gplaydl-dispenser commit",
+            timeout=30,
+        ).strip()
+        if head != upstream_ref:
+            raise RuntimeError(
+                f"gplaydl-dispenser checkout HEAD {head} does not match "
+                f"pinned commit {upstream_ref}; refusing to build"
+            )
+    else:
+        _must_run(
+            ["git", "clone", "--depth", "1", "--branch", upstream_ref, repository, str(checkout)],
+            label="clone upstream gplaydl-dispenser",
+            timeout=clone_timeout,
+        )
+
+
 def _prepare(root: Path) -> None:
     """Clone, patch, build and pull images. Idempotent and network-heavy."""
     upstream_ref = os.getenv("GPLAYDL_DISPENSER_REF", DEFAULT_UPSTREAM_REF).strip() or DEFAULT_UPSTREAM_REF
     repository = os.getenv("GPLAYDL_DISPENSER_REPOSITORY", UPSTREAM_REPOSITORY).strip() or UPSTREAM_REPOSITORY
+    if upstream_ref != DEFAULT_UPSTREAM_REF or repository != UPSTREAM_REPOSITORY:
+        # Audit M-6: the commit pin is the supply-chain anchor for
+        # this checkout.  Environment overrides are a legitimate
+        # local-debugging escape hatch, but they must never be
+        # silent — an overridden ref/repository bypasses the pin.
+        log.warning(
+            "⚠️  gplaydl-dispenser source override in effect: "
+            "repository=%s ref=%s (pinned default is %s@%s). "
+            "The commit pin does NOT cover this build.",
+            repository,
+            upstream_ref,
+            UPSTREAM_REPOSITORY,
+            DEFAULT_UPSTREAM_REF,
+        )
+    if not _COMMIT_SHA_RE.match(upstream_ref):
+        # Non-SHA refs take the --branch clone path, whose bytes are
+        # whatever the branch points at when cloned; there is no
+        # expected HEAD to verify against, so say so loudly.
+        log.warning(
+            "⚠️  gplaydl-dispenser ref %r is not a commit SHA; the "
+            "checkout cannot be verified against an expected HEAD.",
+            upstream_ref,
+        )
     checkout = root / "upstream"
     binary = root / "gplaydl-dispenser"
     marker = root / ".prepared"
@@ -439,11 +527,7 @@ def _prepare(root: Path) -> None:
         binary.unlink(missing_ok=True)
 
         log.info("🧰 Preparing local gplaydl dispenser from upstream %s", upstream_ref)
-        _must_run(
-            ["git", "clone", "--depth", "1", "--branch", upstream_ref, repository, str(checkout)],
-            label="clone upstream gplaydl-dispenser",
-            timeout=_env_int("GPLAYDL_DISPENSER_CLONE_TIMEOUT", 180),
-        )
+        _clone_upstream(repository, upstream_ref, checkout)
         patch_upstream_market(checkout)
 
         # The API is all CI needs. Satisfy go:embed without building the React UI.

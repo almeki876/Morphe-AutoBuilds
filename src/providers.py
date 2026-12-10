@@ -38,7 +38,12 @@ IDENTITY_RESOLUTION_PRIORITY = (
 )
 
 PRIMARY_PROVIDER_KEY = "primary"
-APP_METADATA_DIR = Path("app-metadata")
+# Resolve the metadata directory from this module's location (the
+# repository root is src/'s parent), not from the process CWD
+# (audit B observation): CI steps and ad-hoc tooling invoke the
+# download code from varying working directories, and a CWD-relative
+# path silently read a different -- or empty -- metadata set there.
+APP_METADATA_DIR = Path(__file__).resolve().parent.parent / "app-metadata"
 DEFAULT_SOURCE_POLICY = "provider-chain"
 SOURCE_POLICIES = frozenset(
     {DEFAULT_SOURCE_POLICY, "google-play-first", "google-play-only"}
@@ -153,6 +158,33 @@ def source_policy(app_name: str) -> str:
     return str(metadata.get("source_policy", DEFAULT_SOURCE_POLICY))
 
 
+def google_play_enabled(app_name: str) -> bool:
+    """Return whether Google Play may be used for this app.
+
+    A7-04: the policy used to live as a hardcoded package set in
+    ``src/aurora_play.py`` (``GITHUB_ONLY_PACKAGES``), invisible to
+    config and validation.  It now lives in app metadata:
+    ``"google_play_enabled": false``.  Defaults to ``True``.
+    """
+    return bool(load_app_metadata(app_name).get("google_play_enabled", True))
+
+
+def app_name_for_package(package: str) -> str | None:
+    """Return the app whose metadata declares this package ID, if any."""
+    if not package:
+        return None
+    if not APP_METADATA_DIR.is_dir():
+        return None
+    for path in sorted(APP_METADATA_DIR.glob("*.json")):
+        try:
+            metadata = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(metadata, dict) and metadata.get("package") == package:
+            return path.stem
+    return None
+
+
 def google_play_only(app_name: str) -> bool:
     """Return whether non-Play APK origins are forbidden for this app."""
     return source_policy(app_name) == "google-play-only"
@@ -200,6 +232,15 @@ def signing_cert_sha256(app_name: str) -> str | None:
     against it fail-closed (see ``apk_identity.verify_signing_cert``);
     apps without a pin skip the check until their certificate is
     recorded from a verified copy.
+
+    Population status (2026-12-10): the mechanism is live for 22 apps
+    whose certificates were confirmed by two independent download
+    routes (see fix-3E report): aliexpress, bitwarden, camscanner,
+    castplugin-musicolet, chatgpt, claude, discord,
+    ffmpeg-media-encoder, file-manager, inshot, lightroom, poweramp,
+    proton-vpn, slack, smartnews, tasker, timetree, viber,
+    video-to-mp3, yahoo-transit, yuucho-ninsho, yuucho-tsucho.
+    All other apps remain unpinned pending two-route verification.
     """
     cert = load_app_metadata(app_name).get("signing_cert_sha256")
     if isinstance(cert, str) and cert.strip():

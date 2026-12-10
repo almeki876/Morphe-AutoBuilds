@@ -1,5 +1,6 @@
 {
   "package": "com.alphainventor.filemanager",
+  "signing_cert_sha256": "95cc44ed264818e2ac6c883f61496fa4c83d32a1c8fa59cae324b25868afc8c2",
   "source_policy": "provider-chain",
   "excluded_providers": [
     "apkmirror",

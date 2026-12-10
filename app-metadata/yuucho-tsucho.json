@@ -2,5 +2,8 @@
   "package": "jp.japanpost.jp_bank.bankbookapp",
   "source_policy": "google-play-first",
   "egress_policy": "japan-first",
-  "excluded_providers": ["uptodown"]
+  "excluded_providers": [
+    "uptodown"
+  ],
+  "signing_cert_sha256": "91bca3cde7f5ae1bcc7eec94ad1d4d351a1401dc53c288d77bb209ae9647011c"
 }

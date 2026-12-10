@@ -1,4 +1,5 @@
 {
   "package": "com.silentlexx.ffmpeggui",
-  "source_policy": "provider-chain"
+  "source_policy": "provider-chain",
+  "signing_cert_sha256": "5731c55da26d125360d9399299c45c105bf7d6e7bd486f7674c9b62ed88a5cfd"
 }

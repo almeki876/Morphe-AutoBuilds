@@ -108,5 +108,48 @@ class GetDownloadLinkTest(unittest.TestCase):
         self.assertEqual(len(detect.call_args_list), 1)
 
 
+class AssetExcludeTests(unittest.TestCase):
+    """R7-D-2: the real ``asset_exclude`` key (apps/github/nova.json
+    sets ``".TV."``) had no fixture at all — removing the exclude
+    condition from ``_matching_asset`` kept the whole suite green
+    (mutation M07).  These fixtures pin both selection loops."""
+
+    NOVA_CONFIG = {
+        "user": "matchadaisuke",
+        "repo": "nova-apk",
+        "tag": "latest",
+        "asset_pattern": "nova-*.apk",
+        "asset_exclude": ".TV.",
+        "package": "com.teslacoilsw.launcher",
+        "version": "",
+    }
+
+    def test_exclude_skips_tv_asset_listed_first(self) -> None:
+        release = _release("v9.0", "nova-9.0.TV.apk", "nova-9.0.apk")
+        asset = github._matching_asset(release, self.NOVA_CONFIG, "nova", "9.0")
+        self.assertIsNotNone(asset)
+        assert asset is not None
+        self.assertEqual(asset["name"], "nova-9.0.apk")
+
+    def test_exclude_with_only_tv_asset_returns_none(self) -> None:
+        release = _release("v9.0", "nova-9.0.TV.apk")
+        self.assertIsNone(
+            github._matching_asset(release, self.NOVA_CONFIG, "nova", "9.0")
+        )
+
+    def test_exclude_applies_in_wildcard_fallback_loop(self) -> None:
+        # The fallback loop is reachable for names the first loop's
+        # case-sensitive fnmatch rejects (e.g. an uppercase ".APK"
+        # extension); the exclude must hold there too.
+        config = {**self.NOVA_CONFIG, "asset_pattern": "*.apk"}
+        release = _release("v9.0", "nova-9.0.TV.APK")
+        self.assertIsNone(github._matching_asset(release, config, "nova", "9.0"))
+        release = _release("v9.0", "nova-9.0.TV.APK", "nova-9.0.APK")
+        asset = github._matching_asset(release, config, "nova", "9.0")
+        self.assertIsNotNone(asset)
+        assert asset is not None
+        self.assertEqual(asset["name"], "nova-9.0.APK")
+
+
 if __name__ == "__main__":
     unittest.main()

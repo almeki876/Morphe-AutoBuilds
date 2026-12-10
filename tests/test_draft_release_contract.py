@@ -240,6 +240,36 @@ class ReleaseCreatedAtTests(unittest.TestCase):
             draft_release.is_stale_run_draft(release, "2026.12.09.1200", now=NOW)
         )
 
+    def test_exactly_24h_boundary(self) -> None:
+        # R7-D-10: every pre-existing age fixture was ~4 days old or
+        # corrupt, so the exact 24h rail was unpinned.  The rule is
+        # "at least 24 hours old" (>= MIN_STALE_DRAFT_AGE): exactly
+        # 24h is stale, one minute younger is not.
+        def release_at(age: timedelta) -> dict:
+            created = NOW - age
+            return {
+                "tagName": "2026.12.08.1200",
+                "isDraft": True,
+                "name": "",
+                "createdAt": created.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            }
+
+        self.assertTrue(
+            draft_release.is_stale_run_draft(
+                release_at(timedelta(hours=24)), "2026.12.09.1200", now=NOW
+            )
+        )
+        self.assertTrue(
+            draft_release.is_stale_run_draft(
+                release_at(timedelta(hours=24, minutes=1)), "2026.12.09.1200", now=NOW
+            )
+        )
+        self.assertFalse(
+            draft_release.is_stale_run_draft(
+                release_at(timedelta(hours=23, minutes=59)), "2026.12.09.1200", now=NOW
+            )
+        )
+
     def test_naive_old_timestamp_is_stale(self) -> None:
         release = {
             "tagName": "2026.12.05.1217",
@@ -309,6 +339,9 @@ class ApkOwnerCollisionTests(unittest.TestCase):
             root = Path(directory)
             with mock.patch.object(
                 draft_release, "list_asset_names", return_value=list(contents)
+            ), mock.patch.object(
+                draft_release, "release_info",
+                return_value={"isDraft": True, "assets": []},
             ), mock.patch.object(
                 draft_release, "download_asset", side_effect=fake_download
             ):

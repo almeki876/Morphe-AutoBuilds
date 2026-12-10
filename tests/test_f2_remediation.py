@@ -247,9 +247,12 @@ class DraftReleaseRemediationTests(unittest.TestCase):
 
 
 class CreateReleaseClobberTests(unittest.TestCase):
-    def test_kept_apk_reuploaded_even_when_already_on_draft(self) -> None:
-        # AO-SCR-08: SHA256SUMS is computed from local bytes, so the
-        # draft's same-name asset must be replaced with those bytes.
+    def test_kept_apk_reuploaded_when_draft_copy_is_stale(self) -> None:
+        # AO-SCR-08 + W2-40: SHA256SUMS is computed from local
+        # bytes, so a same-name draft asset holding DIFFERENT bytes
+        # (digest mismatch, mocked below) must be replaced with the
+        # local bytes.  Keep-in-place applies only on a proven
+        # digest match (covered by test_r2c_remediation).
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             release_dir = root / "release-apks"
@@ -300,6 +303,21 @@ class CreateReleaseClobberTests(unittest.TestCase):
                     create_release.draft_release,
                     "release_info",
                     return_value=info,
+                ),
+                # C8-02/D-1: list_asset_names must be mocked too —
+                # unmocked it shells out to the real `gh` and burns
+                # real retry sleeps (5s + 10s per call).
+                mock.patch.object(
+                    create_release.draft_release,
+                    "list_asset_names",
+                    return_value=["App.apk"],
+                ),
+                # W2-40: the stored digest describes other bytes, so
+                # the kept APK must still be re-uploaded.
+                mock.patch.object(
+                    create_release.draft_release,
+                    "list_asset_records",
+                    return_value=[("App.apk", "sha256:" + "0" * 64)],
                 ),
                 mock.patch.object(
                     create_release.draft_release, "upload_asset"

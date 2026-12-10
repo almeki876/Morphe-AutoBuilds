@@ -73,6 +73,50 @@ def load_last_tags() -> dict:
     return {}
 
 
+def compare_recorded_version(prev_raw: object, cur) -> str:
+    """Compare a recorded ``apk_<app>`` value against a new candidate.
+
+    Returns one of ``"updated"``, ``"unchanged"``, ``"downgrade"``.
+
+    Audit R7-B-06 / A7-02 (W2-11): detection must compare the (name,
+    code) pair, not the name alone.  A code-only hotfix re-release
+    (same name, higher code) is an update; a lower code is a
+    downgrade — a mirror rollback or stale listing — and must never
+    dispatch as UPDATED.  Legacy recorded values carry no code
+    (bare name); with the same name they compare unchanged so the
+    migration to code-bearing records does not trigger a one-time
+    full-matrix rebuild — the persist writer re-anchors to the
+    code-bearing form on the next successful build of the app.
+    """
+    from src.versioning import canonical_version, parse_candidate
+
+    prev_text = str(prev_raw or "").strip()
+    if not prev_text:
+        return "updated"
+    prev = parse_candidate(prev_text)
+    if prev is None:
+        return "updated"
+    prev_name = canonical_version(prev.name)
+    cur_name = canonical_version(cur.name)
+    prev_code = _code_as_int(prev.code)
+    cur_code = _code_as_int(cur.code)
+    if prev_code is not None and cur_code is not None and cur_code < prev_code:
+        return "downgrade"
+    if cur_name != prev_name:
+        return "updated"
+    if prev_code is not None and cur_code is not None and cur_code > prev_code:
+        return "updated"
+    return "unchanged"
+
+
+def _code_as_int(code: object) -> int | None:
+    """Parse a versionCode to int; None when absent or non-numeric."""
+    if code is None:
+        return None
+    text = str(code).strip()
+    return int(text) if text.isdigit() else None
+
+
 def load_version_pinned() -> set:
     raw = os.environ.get("VERSION_PINNED_APPS", "[]") or "[]"
     try:
@@ -119,13 +163,14 @@ def main() -> int:
             apps.append(name)
 
     from src import google_play_metadata, providers, utils
-    from src.versioning import canonical_version
+    from src.versioning import classify_release_change, parse_candidate
 
     any_apk_updated = False
     apk_updated_apps: list[str] = []
     resolution_failures: dict[str, list[str]] = {}
     unchecked: list[str] = []
     results: dict[str, bool] = {}          # app -> updated?
+    downgrades: dict[str, str] = {}        # app -> "recorded -> resolved"
     state = {"play_failures": 0, "play_disabled": False, "play_reason": ""}
     PlayUnavailableError = google_play_metadata.PlayUnavailableError
 
@@ -160,7 +205,11 @@ def main() -> int:
                 )
                 state["play_failures"] = 0      # Google Play 自体は応答している
                 if identity is not None:
-                    cur = canonical_version(identity.name)
+                    # A7-02: keep the full identity (name AND code).
+                    # The old code kept only the name here, so a
+                    # versionName-preserving hotfix that only raised the
+                    # versionCode was never detected as an update.
+                    cur = identity
                     print(f"PLAY: {app}: current={identity.name} versionCode={identity.code}")
                 else:
                     errors.append("google-play: returned no current identity")
@@ -187,7 +236,14 @@ def main() -> int:
                         continue
                     ver = providers.MODULES[platform].get_latest_version(app, config)
                     if ver:
-                        cur = canonical_version(ver)
+                        # Mirror versions are name strings, but a code
+                        # may be embedded (e.g. "88600 (8.8.6)"); keep
+                        # whatever parse_candidate recovers.
+                        candidate = parse_candidate(ver)
+                        if candidate is None:
+                            errors.append(f"{platform}: unparseable version {ver!r}")
+                            continue
+                        cur = candidate
                         break
                     errors.append(f"{platform}: returned no version")
                 except Exception as error:
@@ -212,26 +268,42 @@ def main() -> int:
                 results[app] = False
                 continue
 
-            prev = last.get(f"apk_{app}", "")
-            if cur != prev:
-                print(f"UPDATED: {app} APK updated: {prev!r} -> {cur!r}")
+            # A7-02 / B R7-B-06: compare the (name, code) pair, not
+            # the name string alone.  A code-only hotfix is an update;
+            # a rollback is never dispatched as one.
+            prev_text = last.get(f"apk_{app}", "")
+            prev = parse_candidate(prev_text) if prev_text else None
+            decision = classify_release_change(prev, cur)
+            if decision == "updated":
+                print(f"UPDATED: {app} APK updated: {prev_text!r} -> {cur.describe()!r}")
                 any_apk_updated = True
                 apk_updated_apps.append(app)
                 results[app] = True
+            elif decision == "downgrade":
+                # Not an update: a rollback must not dispatch a build
+                # of an older base.  Warn loudly and leave the recorded
+                # state untouched for a human to confirm.
+                print(
+                    f"::warning::DOWNGRADE: {app} resolved version "
+                    f"{cur.describe()!r} is older than recorded "
+                    f"{prev_text!r}; not dispatching a build"
+                )
+                downgrades[app] = f"{prev_text} -> {cur.describe()}"
+                results[app] = False
             else:
-                print(f"UNCHANGED: {app} APK unchanged: {cur}")
+                print(f"UNCHANGED: {app} APK unchanged: {cur.describe()}")
                 results[app] = False
     finally:
         write_outputs(apps, results, unchecked, any_apk_updated, apk_updated_apps,
                       resolution_failures,
                       (state["play_reason"] or True) if state["play_disabled"] else False,
-                      new_apps)
+                      new_apps, downgrades)
 
     return 1 if resolution_failures else 0
 
 
 def write_outputs(apps, results, unchecked, any_apk_updated, apk_updated_apps,
-                  resolution_failures, play_disabled, new_apps=()):
+                  resolution_failures, play_disabled, new_apps=(), downgrades=None):
     github_output = os.environ.get("GITHUB_OUTPUT")
     # updated_apps は build.yml の matrix 選択に使われる。APK 更新に加え、まだ
     # 公開されていない新規ターゲットも含める（apk_updated_apps は純粋な APK 更新のまま）。
@@ -243,9 +315,12 @@ def write_outputs(apps, results, unchecked, any_apk_updated, apk_updated_apps,
         # 既存の dispatch ステップがこの値で起動するため、新規ターゲットも true にする
         f"any_apk_updated={str(any_apk_updated or bool(new_apps)).lower()}",
         f"apk_updated_apps={json.dumps(apk_updated_apps)}",
+        # R7-B-06 alias: same downgrade set under B's output name.
+        f"apk_downgraded_apps={json.dumps(sorted((downgrades or {}).keys()))}",
         f"updated_apps={','.join(build_apps)}",
         f"apk_version_health_ok={str(not resolution_failures).lower()}",
         f"apk_version_failed_apps={json.dumps(sorted(resolution_failures))}",
+        f"apk_version_downgrades={json.dumps(sorted((downgrades or {}).keys()))}",
     ]
     if github_output:
         with open(github_output, "a", encoding="utf-8") as f:
@@ -268,6 +343,16 @@ def write_outputs(apps, results, unchecked, any_apk_updated, apk_updated_apps,
         ]
     if unchecked:
         report += [f"> ⚠️ 締め切り超過で未確認: {len(unchecked)} 件（{', '.join(unchecked)}）", ""]
+    if downgrades:
+        # A rollback is not dispatched as an update; a human must
+        # confirm whether the recorded anchor should move backwards.
+        report += [
+            "> ⚠️ 巻き戻しを検出（更新として扱わず、ビルドは起動しません）:",
+            "",
+        ]
+        for app, transition in sorted(downgrades.items()):
+            report.append(f"- **{app}**: `{transition}`")
+        report.append("")
     if resolution_failures:
         report.append(
             "The following apps had no working Google Play or mirror version source. "

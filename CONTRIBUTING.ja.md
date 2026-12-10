@@ -30,11 +30,14 @@ Morphe AutoBuilds の改善にご協力いただきありがとうございま�
 Python 3.11 を使い、固定された依存パッケージをインストールしてください。
 
 ```bash
-python3 -m pip install -r requirements.txt
+python3 -m pip install --require-hashes -r requirements.txt
 python3 scripts/validate_repository.py
 python3 -m compileall -q src scripts
-python3 -m unittest discover tests
+python3 -m unittest discover tests -t .
+python3 scripts/check_test_count.py
 ```
+
+`-t .` が重要です。これによりテストが `tests` パッケージとして読み込まれ、`tests/__init__.py` が最初に実行されて、本番コードが参照する CI 環境変数が固定されます。
 
 GitHub Actions を変更した場合は、`.github/workflows/` に対して [actionlint](https://github.com/rhysd/actionlint) も実行し、変更した Issue フォームの YAML も検証してください。Pull Request では `Repository Validation` workflow が設定チェックと unit test を実行します。
 

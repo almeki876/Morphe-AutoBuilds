@@ -6,7 +6,6 @@ from dataclasses import dataclass
 from enum import Enum
 import os
 import re
-import shutil
 import subprocess
 import tempfile
 import zipfile
@@ -47,32 +46,21 @@ _LOCALE_CONFIG_RE = re.compile(
 )
 
 
-def _build_tools_dirs() -> list[Path]:
-    roots = [
-        Path(value)
-        for name in ("ANDROID_HOME", "ANDROID_SDK_ROOT")
-        if (value := os.getenv(name))
-    ]
-    roots.append(Path("/usr/local/lib/android/sdk"))
-    directories: list[Path] = []
-    for root in roots:
-        build_tools = root / "build-tools"
-        if build_tools.is_dir():
-            directories.extend(
-                sorted(
-                    (path for path in build_tools.iterdir() if path.is_dir()),
-                    reverse=True,
-                )
-            )
-    return directories
-
-
 def _find_aapt() -> str | None:
-    for name in ("aapt2", "aapt"):
-        if found := shutil.which(name):
-            return found
+    """Locate aapt/aapt2 in the pinned build-tools version only (RC9-01).
+
+    Same rule as apk_identity.find_aapt: the pinned version only, no
+    PATH lookup and no highest-version scan — the tool the Japanese
+    gate reads resources with must be the exact pinned build-tools
+    version.  The import is lazy (inside the function) so this
+    module never pulls in apk_identity at import time.  Returns
+    ``None`` when the pinned directory holds neither binary (the
+    call site falls back to UNVERIFIED, never to a floating tool).
+    """
+    from src import apk_identity
+
     names = ("aapt2.exe", "aapt.exe") if os.name == "nt" else ("aapt2", "aapt")
-    for directory in _build_tools_dirs():
+    for directory in apk_identity.pinned_build_tools_dirs():
         for name in names:
             candidate = directory / name
             if candidate.is_file():
@@ -80,10 +68,18 @@ def _find_aapt() -> str | None:
     return None
 
 
-def _resource_path_evidence(names: list[str]) -> str | None:
+def _resource_entry_evidence(names: list[str]) -> str | None:
+    """Japanese evidence from actual resource entries only.
+
+    This never treats a split module's *filename* as evidence:
+    W1-03 -- a ``config.ja.apk`` entry name in a container must not
+    certify Japanese resources for a set whose ja module is corrupt
+    or whose resource table lacks Japanese. (The predecessor helper
+    that did match filenames was removed in audit fix D3.)
+    """
     for raw_name in names:
         name = raw_name.replace("\\", "/")
-        if _RESOURCE_PATH_RE.search(name) or _JA_SPLIT_RE.search(name):
+        if _RESOURCE_PATH_RE.search(name):
             return name
     return None
 
@@ -107,6 +103,26 @@ def _locale_config_evidence(archive: zipfile.ZipFile) -> str | None:
     return None
 
 
+_AAPT2_VALUE_CONFIG_RE = re.compile(r"^\(([^)]*)\)")
+
+
+def _config_is_japanese(config: str) -> bool:
+    """Whether an aapt config string carries the Japanese locale.
+
+    Config strings name the locale first: ``ja``, ``ja-rJP``,
+    ``ja-port`` (legacy) or ``b+ja+JP`` (BCP 47). Only an exact ``ja``
+    language token counts -- density/version qualifiers and resource
+    names that merely contain "ja" never reach this helper.
+    """
+    normalized = config.strip().lower().replace("_", "-")
+    if not normalized:
+        return False
+    if normalized.startswith("b+"):
+        parts = normalized[2:].split("+")
+        return bool(parts) and parts[0] == "ja"
+    return normalized.split("-", 1)[0] == "ja"
+
+
 def _aapt_resource_status(path: Path, aapt: str) -> JapaneseResourceInspection:
     try:
         result = subprocess.run(
@@ -116,6 +132,15 @@ def _aapt_resource_status(path: Path, aapt: str) -> JapaneseResourceInspection:
             encoding="utf-8",
             errors="replace",
             check=False,
+            # A hung aapt must not stall the inspection indefinitely;
+            # real dumps complete in tens of seconds even for the
+            # largest APKs (C2-09).
+            timeout=300,
+        )
+    except subprocess.TimeoutExpired:
+        return JapaneseResourceInspection(
+            JapaneseResourceStatus.UNVERIFIED,
+            "aapt timed out after 300s",
         )
     except OSError as error:
         return JapaneseResourceInspection(
@@ -138,6 +163,19 @@ def _aapt_resource_status(path: Path, aapt: str) -> JapaneseResourceInspection:
             return JapaneseResourceInspection(
                 JapaneseResourceStatus.PRESENT, "aapt locale declaration", line.strip()
             )
+        # aapt2 never prints "config ja" headers: it prefixes every
+        # value with its configuration, e.g. ``(ja) "..."`` or
+        # ``(ja) (array) size=7``. Only the first parenthesised token
+        # on the line is a configuration; later parentheses belong to
+        # the value. (C2-01: the header-only parser above made every
+        # aapt2 inspection fall through to ABSENT.)
+        if match := _AAPT2_VALUE_CONFIG_RE.match(normalized):
+            if _config_is_japanese(match.group(1)):
+                return JapaneseResourceInspection(
+                    JapaneseResourceStatus.PRESENT,
+                    "aapt resource configuration",
+                    line.strip(),
+                )
     return JapaneseResourceInspection(
         JapaneseResourceStatus.ABSENT,
         "aapt completed but no Japanese resource configuration was found",
@@ -147,7 +185,13 @@ def _aapt_resource_status(path: Path, aapt: str) -> JapaneseResourceInspection:
 def _inspect_plain_apk(path: Path, aapt: str | None) -> JapaneseResourceInspection:
     try:
         with zipfile.ZipFile(path) as archive:
-            evidence = _resource_path_evidence(
+            # Audit D3 (A-gates): real resource entries and locale config
+            # only. The predecessor helper also matched split
+            # *filenames* among the entries, so a plain APK merely
+            # containing an assets/config.ja.apk blob was certified
+            # Japanese-present without any resource ever being read --
+            # including on the signed deliverable's verification path.
+            evidence = _resource_entry_evidence(
                 archive.namelist()
             ) or _locale_config_evidence(archive)
     except (OSError, zipfile.BadZipFile) as error:
@@ -177,7 +221,10 @@ def inspect_japanese_resources(path: Path) -> JapaneseResourceInspection:
     try:
         with zipfile.ZipFile(path) as archive:
             names = archive.namelist()
-            evidence = _resource_path_evidence(names)
+            # W1-03: only real resource entries count at the container
+            # level. A ja-named split filename is evaluated per module
+            # below, never as a standalone verdict for the whole set.
+            evidence = _resource_entry_evidence(names)
             nested = [
                 (name, archive.read(name))
                 for name in names
@@ -191,7 +238,7 @@ def inspect_japanese_resources(path: Path) -> JapaneseResourceInspection:
     if evidence:
         return JapaneseResourceInspection(
             JapaneseResourceStatus.PRESENT,
-            "Japanese resource path or language split was found",
+            "Japanese resource path was found",
             evidence,
         )
     if not nested:
@@ -211,21 +258,44 @@ def inspect_japanese_resources(path: Path) -> JapaneseResourceInspection:
             # container verdict even when a resource-bearing split was
             # inspected and found ABSENT. Skip such modules unless their
             # own entries carry Japanese evidence.
+            #
+            # W1-03: a ja module WITH a resource table is judged by
+            # aapt like any other module -- its name must not override
+            # an ABSENT verdict -- and a ja module that cannot even be
+            # opened is UNVERIFIED, never silently PRESENT via its
+            # name. Audit D2 extends this to ja modules with no
+            # resource table: no table means no Japanese resources, so
+            # they are skipped like any other resource-less module.
+            is_ja_split = bool(_JA_SPLIT_RE.search(name.replace("\\", "/")))
             try:
                 with zipfile.ZipFile(candidate) as module:
                     module_names = module.namelist()
             except (OSError, zipfile.BadZipFile):
                 module_names = None
             if module_names is not None:
-                module_evidence = _resource_path_evidence(module_names)
+                module_evidence = _resource_entry_evidence(module_names)
                 if module_evidence:
                     return JapaneseResourceInspection(
                         JapaneseResourceStatus.PRESENT,
-                        "Japanese resource path or language split was found",
+                        "Japanese resource path was found",
                         f"{name}: {module_evidence}",
                     )
                 if "resources.arsc" not in module_names:
+                    # Audit D2 (A-gates): a module with no resource table
+                    # contains no Japanese resources by definition --
+                    # even a ja-NAMED one. The filename is not evidence
+                    # (W1-03); a truncated/emptied ja split must not
+                    # certify the container. It contributes no evidence
+                    # either way, exactly like any resource-less split.
                     continue
+            elif is_ja_split:
+                results.append(
+                    JapaneseResourceInspection(
+                        JapaneseResourceStatus.UNVERIFIED,
+                        f"Japanese split module could not be read: {name}",
+                    )
+                )
+                continue
             result = _inspect_plain_apk(candidate, aapt)
             if result.status is JapaneseResourceStatus.PRESENT:
                 return JapaneseResourceInspection(

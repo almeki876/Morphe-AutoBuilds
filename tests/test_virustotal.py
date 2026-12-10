@@ -11,6 +11,7 @@ from scripts.virustotal import (
     MAX_UPLOAD_SIZE,
     SMALL_UPLOAD_LIMIT,
     HashLookup,
+    VirusTotalAnalysisTimeout,
     VirusTotalClient,
     VirusTotalError,
 )
@@ -155,10 +156,17 @@ class VirusTotalTests(unittest.TestCase):
         self.assertIsInstance(completed_date, int)
         self.assertEqual([call[0] for call in client.calls], ["GET", "POST", "GET"])
 
-    def test_stale_clean_hash_is_not_reanalyzed(self):
+    def test_stale_clean_hash_is_reanalyzed(self):
+        # C5-01: the expiry applies uniformly — a stale CLEAN verdict
+        # expires exactly like a stale malicious one.  The old
+        # verdict-conditional rule let a stale "clean" be trusted
+        # forever while only detections were refreshed.
         old_date = int(time.time()) - 91 * 86400
         client = FakeClient(
-            [clean_report(old_date)],
+            [
+                clean_report(old_date),
+                FakeResponse(200, {"data": {"id": "analysis-clean"}}),
+            ],
             max_analysis_age_days=90,
         )
 
@@ -167,15 +175,19 @@ class VirusTotalTests(unittest.TestCase):
                 Path(stream.name), "c" * 64
             )
 
-        self.assertIsNone(analysis_id)
+        self.assertEqual(analysis_id, "analysis-clean")
         self.assertEqual(stats["malicious"], 0)
         self.assertEqual(engines, {})
-        self.assertEqual(method, "hash lookup")
-        self.assertFalse(reanalyzed)
+        self.assertEqual(method, "reanalyzed")
+        self.assertTrue(reanalyzed)
         self.assertEqual(date, old_date)
-        self.assertEqual([call[0] for call in client.calls], ["GET"])
+        self.assertEqual([call[0] for call in client.calls], ["GET", "POST"])
 
-    def test_timeout_can_fall_back_to_old_result(self):
+    def test_timeout_cannot_fall_back_to_old_result(self):
+        # Audit D2: the "stale fallback" deterministically republished
+        # an expired verdict when reanalysis timed out.  It was
+        # removed: a timed-out reanalysis of a stale entry is a scan
+        # FAILURE (fail closed), never the old verdict.
         client = FakeClient(
             [
                 report(int(time.time()) - 91 * 86400),
@@ -186,12 +198,8 @@ class VirusTotalTests(unittest.TestCase):
         )
         with tempfile.NamedTemporaryFile(suffix=".apk") as stream:
             with patch("scripts.virustotal.sha256_file", return_value="b" * 64):
-                result = client.scan(Path(stream.name))
-
-        self.assertEqual(result.method, "stale fallback")
-        self.assertFalse(result.reanalyzed)
-        self.assertEqual(result.malicious, 1)
-        self.assertEqual(result.verdict, "clean")
+                with self.assertRaises(VirusTotalError):
+                    client.scan(Path(stream.name))
 
     def test_adaptive_rate_limiter_speeds_up_only_after_success_window(self):
         client = VirusTotalClient(
@@ -306,8 +314,9 @@ class LargeUploadUrlTests(unittest.TestCase):
 
 class StalenessBoundaryTests(unittest.TestCase):
     """RC-D D3: staleness was tested only at extremes (now vs 91 days,
-    malicious-only).  Production rule: reanalyze only when malicious > 0
-    AND (date missing OR age strictly greater than max_age)."""
+    malicious-only).  Production rule (C5-01): reanalyze when the date
+    is missing OR the age is strictly greater than max_age, regardless
+    of the stored verdict — clean verdicts expire too."""
 
     def _start(self, client: FakeClient, payload: FakeResponse):
         with tempfile.NamedTemporaryFile(suffix=".apk") as stream:
@@ -355,7 +364,8 @@ class StalenessBoundaryTests(unittest.TestCase):
         self.assertEqual(analysis_id, "re-2")
         self.assertTrue(reanalyzed)
 
-    def test_suspicious_only_old_result_is_not_reanalyzed(self) -> None:
+    def test_suspicious_only_old_result_is_reanalyzed(self) -> None:
+        # C5-01: suspicious-only results expire under the same rule.
         old = int(time.time()) - 91 * 86400
         payload = FakeResponse(
             200,
@@ -373,11 +383,55 @@ class StalenessBoundaryTests(unittest.TestCase):
                 }
             },
         )
-        client = FakeClient([payload], max_analysis_age_days=90)
+        client = FakeClient(
+            [payload, FakeResponse(200, {"data": {"id": "re-3"}})],
+            max_analysis_age_days=90,
+        )
         analysis_id, _s, _e, method, _d, reanalyzed = self._start(client, payload)
+        self.assertEqual(analysis_id, "re-3")
+        self.assertEqual(method, "reanalyzed")
+        self.assertTrue(reanalyzed)
+
+    def test_clean_exactly_at_max_age_is_not_stale(self) -> None:
+        now = 1_800_000_000
+        date = now - 90 * 86400
+        client = FakeClient([clean_report(date)], max_analysis_age_days=90)
+        with patch("scripts.virustotal.time.time", return_value=now):
+            analysis_id, _s, _e, method, _d, reanalyzed = self._start(
+                client, clean_report(date)
+            )
         self.assertIsNone(analysis_id)
         self.assertEqual(method, "hash lookup")
         self.assertFalse(reanalyzed)
+        self.assertEqual([c[0] for c in client.calls], ["GET"])
+
+    def test_clean_one_second_past_max_age_is_stale(self) -> None:
+        now = 1_800_000_000
+        date = now - 90 * 86400 - 1
+        client = FakeClient(
+            [clean_report(date), FakeResponse(200, {"data": {"id": "re-4"}})],
+            max_analysis_age_days=90,
+        )
+        with patch("scripts.virustotal.time.time", return_value=now):
+            analysis_id, _s, _e, method, _d, reanalyzed = self._start(
+                client, clean_report(date)
+            )
+        self.assertEqual(analysis_id, "re-4")
+        self.assertEqual(method, "reanalyzed")
+        self.assertTrue(reanalyzed)
+        self.assertEqual([c[0] for c in client.calls], ["GET", "POST"])
+
+    def test_clean_missing_date_is_stale(self) -> None:
+        client = FakeClient(
+            [clean_report(None), FakeResponse(200, {"data": {"id": "re-5"}})],
+            max_analysis_age_days=90,
+        )
+        analysis_id, _s, _e, method, _d, reanalyzed = self._start(
+            client, clean_report(None)
+        )
+        self.assertEqual(analysis_id, "re-5")
+        self.assertEqual(method, "reanalyzed")
+        self.assertTrue(reanalyzed)
 
 
 class FullStatsShapeTests(unittest.TestCase):
@@ -452,6 +506,45 @@ class FullStatsShapeTests(unittest.TestCase):
             path = Path(stream.name)
             with self.assertRaises(VirusTotalError):
                 client.scan_lookup(path, client.lookup_hash(path, "e" * 64))
+
+
+class GlobalDeadlineTests(unittest.TestCase):
+    """C5-08: the client honours a global scan deadline, and the
+    adaptive rate limiter cannot push the request interval past a
+    hard cap (one 429 used to be able to stall a job for ~27 hours).
+    """
+
+    def test_wait_for_analysis_past_global_deadline_makes_no_requests(self):
+        import time as time_module
+
+        client = FakeClient(
+            [],
+            global_deadline=time_module.monotonic() - 1,
+        )
+        with self.assertRaises(VirusTotalAnalysisTimeout):
+            client.wait_for_analysis("analysis-1", "test.apk")
+        self.assertEqual(client.calls, [])
+
+    def test_request_past_global_deadline_is_refused(self):
+        import time as time_module
+
+        # The real client's request() checks the deadline before any
+        # session use, so no network is touched here.
+        client = VirusTotalClient(
+            "test-key",
+            request_interval=0,
+            poll_interval=0,
+            max_retries=0,
+            analysis_timeout=120,
+            global_deadline=time_module.monotonic() - 1,
+        )
+        with self.assertRaises(VirusTotalError):
+            client.request("GET", f"{API_BASE}/files/{'a' * 64}")
+
+    def test_rate_limit_interval_is_capped(self):
+        client = FakeClient([])
+        client._observe_rate_limit(100000.0)
+        self.assertEqual(client._current_request_interval, 600.0)
 
 
 if __name__ == "__main__":

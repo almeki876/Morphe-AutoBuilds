@@ -99,6 +99,17 @@ class VersionCandidate:
             return f"{self.code} ({self.name})"
         return self.name
 
+    def name_matches(self, name: str) -> bool:
+        """Name-only comparison, for identity RESOLUTION contexts.
+
+        Resolution exists to replace an unverified code (e.g. the
+        patch CLI's raw claim) with a verified one for the same
+        version name, so comparing codes there would defeat it.
+        Validation of downloaded bytes must use :meth:`matches`,
+        never this.
+        """
+        return str(name).strip() in self.aliases("")
+
     def matches(self, name: str, code: str | None = None) -> bool:
         """Return whether a provider result is the same release identity."""
         normalized_name = str(name).strip()
@@ -111,27 +122,45 @@ class VersionCandidate:
         if self.code is not None and not normalized_name:
             return normalized_code == self.code
 
-        # A numeric-only patch CLI value is ambiguous in practice: some patch
-        # sources emit Android versionCode (for example Nova's ``88600``), while
-        # others emit a numeric versionName (Sleep as Android's ``20260616``).
-        # Both are exact manifest identifiers, so accept an exact match against
-        # either field instead of assuming every numeric CLI value is a code.
+        # A numeric-only candidate whose name IS its code (a resolved
+        # bare-numeric CLI value, e.g. Nova's ``88600``) is ambiguous in
+        # practice: some patch sources emit Android versionCode, while
+        # others emit a numeric versionName (Sleep as Android's
+        # ``20260616``).  When the candidate's actual code is known, the
+        # code decides (audit B2-01): a differing known code must not be
+        # waved through on the name alone.  Only when the actual code is
+        # unknown does the exact name match carry the comparison.
         if self.code is not None and self.name == self.code:
-            return normalized_code == self.code or normalized_name == self.name
+            if normalized_code is not None:
+                return normalized_code == self.code
+            return normalized_name == self.name
 
         if normalized_name in self.aliases(""):
             if self.code is None:
                 return True
-            # ``raw`` marks identities parsed from patch CLI output. Real build
-            # logs show that the leading numeric component in forms such as
-            # ``931240252 (5.161.0.931240252)`` and
-            # ``2607250000 (7.22.5.2607250000)`` is not necessarily the APK's
-            # manifest versionCode. In that case the exact versionName is the
-            # empirically verified release identity. Explicit/configured
-            # version codes (raw=None) remain strict below.
-            if self.raw is not None:
+            # Audit B-01/A-C1: a versionCode is the APK's immutable release
+            # identifier. When both the expected code and the candidate's
+            # actual code are known, the comparison is mandatory regardless
+            # of how the expected candidate was produced (``raw`` patch CLI
+            # output included): sibling builds that share a versionName but
+            # carry different versionCodes (phone vs TV) must not pass on
+            # the name alone. ``raw`` now only records provenance; it never
+            # relaxes identity matching. When the actual code is unknown
+            # (None) the strict comparison below fails closed.
+            if normalized_code == self.code:
                 return True
-            return normalized_code == self.code
+            # No exception (audit A-C1-R): an earlier revision let a
+            # candidate parsed from a raw display string pass when its
+            # code merely appeared as a dotted component of its name.
+            # That exception lived in the wrong layer — it made this
+            # comparison depend on provenance and let an asserted code
+            # mismatch slip through whenever the string shape matched.
+            # Display fragments are now neutralised at parse time (see
+            # parse_candidate): a fragment that is part of the version
+            # NAME never becomes an asserted code in the first place,
+            # so any code present here is a real claim and a mismatch
+            # (or an unknown actual code) fails closed.
+            return False
 
         # GitHub release tags can omit a semantically empty trailing component
         # that the APK manifest includes (AdGuard v4.14 vs versionName 4.14.0).
@@ -244,22 +273,40 @@ def parse_candidate(line: str) -> VersionCandidate | None:
 
     match = _CODE_AND_NAME_RE.match(value)
     if match:
-        return VersionCandidate(
-            name=match.group("name").strip(),
-            code=match.group("code"),
-            raw=line,
-        )
+        name = match.group("name").strip()
+        code = match.group("code")
+        if code in name.split("."):
+            # Display fragment, not a versionCode claim (audit A-C1-R):
+            # some patch CLIs print "<fragment> (<name>)" where the
+            # fragment is the name's own trailing dotted component —
+            # Google News prints "931240252 (5.161.0.931240252)" whose
+            # manifest versionCode is an unrelated 2022244226, and
+            # CamScanner likewise.  Asserting the fragment as the code
+            # would make identity matching reject the genuine APK, so
+            # the candidate stays code-less here and resolution may
+            # attach the real code later.  A fragment that is NOT a
+            # name component (e.g. "2508 (6.106.7)") is a real code
+            # claim and is kept as-is.
+            return VersionCandidate(name=name, raw=line)
+        return VersionCandidate(name=name, code=code, raw=line)
 
     match = _NAME_AND_CODE_RE.match(value)
     if match:
-        return VersionCandidate(
-            name=match.group("name").strip(),
-            code=match.group("code"),
-            raw=line,
-        )
+        name = match.group("name").strip()
+        code = match.group("code")
+        if code in name.split("."):
+            # Same display-fragment rule as above, mirrored form.
+            return VersionCandidate(name=name, raw=line)
+        return VersionCandidate(name=name, code=code, raw=line)
 
     if value.isdigit():
-        return VersionCandidate(name=value, code=value, raw=line)
+        # Bare numeric line (audit B2-01): the value may be a
+        # versionCode (Nova's ``88600``) or a numeric versionName
+        # (Sleep's ``20260616``); parsing cannot tell which, so it must
+        # not assert the value as the code.  Resolution attaches the
+        # real manifest code from provider metadata, and only then does
+        # matches() compare codes.
+        return VersionCandidate(name=value, raw=line)
     if re.match(r"^\d", value):
         return VersionCandidate(name=value, raw=line)
 
@@ -317,6 +364,46 @@ def canonical_version(value: object) -> str:
     text = str(value).strip()
     candidate = parse_candidate(text)
     return candidate.canonical if candidate else text
+
+
+def classify_release_change(
+    prev: VersionCandidate | None, cur: VersionCandidate
+) -> str:
+    """Compare a recorded release identity against a newly resolved one.
+
+    Returns ``"updated"``, ``"unchanged"`` or ``"downgrade"``.  This is
+    the single shared contract for update detection (A7-02 / B R7-B-06):
+    the name AND the code decide together, so a versionName-preserving
+    hotfix that only raises the versionCode is detected, and a rollback
+    is never reported as an update.
+
+    - No previous record: ``"updated"`` (first sighting).
+    - Names differ: ``"updated"``, unless both codes are known and the
+      new code is lower — a rollback to an older release under a
+      different name is a ``"downgrade"``.
+    - Same name, both codes known: the codes decide (higher →
+      ``"updated"``, equal → ``"unchanged"``, lower → ``"downgrade"``).
+    - Same name, previous code unknown (a legacy name-only record):
+      ``"unchanged"`` — the old record cannot prove a code change, and
+      treating the migration as an update would rebuild every app once
+      for no reason.  The caller records the code-qualified value, so
+      the next code change is detected.
+    - Same name, current code unknown (a name-only source): ``"unchanged"``
+      — a name-only source cannot evidence a code change.
+    """
+    if prev is None:
+        return "updated"
+    if prev.name != cur.name:
+        if prev.code and cur.code and int(cur.code) < int(prev.code):
+            return "downgrade"
+        return "updated"
+    if prev.code and cur.code:
+        if int(cur.code) > int(prev.code):
+            return "updated"
+        if int(cur.code) < int(prev.code):
+            return "downgrade"
+        return "unchanged"
+    return "unchanged"
 
 
 def pinned_candidate(config: dict) -> VersionCandidate | None:

@@ -1,3 +1,4 @@
+import tempfile
 import threading
 import types
 import zipfile
@@ -9,60 +10,65 @@ from src import browser_fallback
 from src.versioning import VersionCandidate
 
 
-def test_challenge_detection_rejects_interactive_pages():
-    assert browser_fallback._challenge_present(
-        "Just a moment...",
-        "<html><script src='/cdn-cgi/challenge-platform/x'></script></html>",
-    )
-    assert not browser_fallback._challenge_present(
-        "Older versions",
-        "<html><body>11.4.5</body></html>",
-    )
-
-
-def test_signed_uptodown_token_is_converted_to_redacted_cdn_path():
-    url = browser_fallback._safe_download_url(
-        "abcdefghijklmnopqrstuvwxyz0123456789",
-        "https://example.en.uptodown.com/android/download",
-    )
-    assert url == "https://dw.uptodown.com/dwn/abcdefghijklmnopqrstuvwxyz0123456789"
-
-
-def test_browser_discovery_still_uses_hardened_apk_downloader(tmp_path):
-    spec = browser_fallback.BrowserDownload(
-        url="https://dw.uptodown.com/dwn/token",
-        headers={"Referer": "https://example.en.uptodown.com/android/download"},
-        source="browser-uptodown",
-    )
-    # The fake must be a structurally valid APK: download_candidate passes
-    # it through _normalize_apk_bundle, which rejects anything that is
-    # neither a valid APK archive nor a ZIP bundle (a bare "PK\x03\x04"
-    # prefix is neither).
-    downloaded = tmp_path / "input.apk"
-    with zipfile.ZipFile(downloaded, "w") as archive:
-        archive.writestr("AndroidManifest.xml", b"manifest")
-        archive.writestr("classes.dex", b"dex")
-
-    with patch.object(browser_fallback, "resolve_uptodown_download", return_value=spec), patch(
-        "src.downloader.download_resource", return_value=downloaded
-    ) as download_resource:
-        result = browser_fallback.download_candidate(
-            "lightroom",
-            "com.adobe.lrmobile",
-            VersionCandidate(name="11.4.5"),
+# The three tests in this class (and QuitBrowserTests below) were
+# module-level plain functions; converted to TestCase methods
+# (D-2/C8-03) so unittest discovery — the CI gate — collects them.
+# Assertions are unchanged; the pytest `tmp_path` fixture is replaced
+# by an equivalent TemporaryDirectory.
+class BrowserFallbackFunctionTests(TestCase):
+    def test_challenge_detection_rejects_interactive_pages(self):
+        assert browser_fallback._challenge_present(
+            "Just a moment...",
+            "<html><script src='/cdn-cgi/challenge-platform/x'></script></html>",
+        )
+        assert not browser_fallback._challenge_present(
+            "Older versions",
+            "<html><body>11.4.5</body></html>",
         )
 
-    assert result == downloaded
-    # Deliberately validate_apk=False: browser downloads may arrive as
-    # split bundles (XAPK/APKM/APKS), which validate_apk would reject
-    # outright (see src/downloader.py _reject_apk_without_arch). Validation
-    # instead happens in _normalize_apk_bundle, which asserts the archive
-    # is a valid APK or merges + validates the bundle.
-    download_resource.assert_called_once_with(
-        spec.url,
-        headers=spec.headers,
-        validate_apk=False,
-    )
+    def test_signed_uptodown_token_is_converted_to_redacted_cdn_path(self):
+        url = browser_fallback._safe_download_url(
+            "abcdefghijklmnopqrstuvwxyz0123456789",
+            "https://example.en.uptodown.com/android/download",
+        )
+        assert url == "https://dw.uptodown.com/dwn/abcdefghijklmnopqrstuvwxyz0123456789"
+
+    def test_browser_discovery_still_uses_hardened_apk_downloader(self):
+        spec = browser_fallback.BrowserDownload(
+            url="https://dw.uptodown.com/dwn/token",
+            headers={"Referer": "https://example.en.uptodown.com/android/download"},
+            source="browser-uptodown",
+        )
+        # The fake must be a structurally valid APK: download_candidate passes
+        # it through _normalize_apk_bundle, which rejects anything that is
+        # neither a valid APK archive nor a ZIP bundle (a bare "PK\x03\x04"
+        # prefix is neither).
+        with tempfile.TemporaryDirectory() as directory:
+            downloaded = Path(directory) / "input.apk"
+            with zipfile.ZipFile(downloaded, "w") as archive:
+                archive.writestr("AndroidManifest.xml", b"manifest")
+                archive.writestr("classes.dex", b"dex")
+
+            with patch.object(browser_fallback, "resolve_uptodown_download", return_value=spec), patch(
+                "src.downloader.download_resource", return_value=downloaded
+            ) as download_resource:
+                result = browser_fallback.download_candidate(
+                    "lightroom",
+                    "com.adobe.lrmobile",
+                    VersionCandidate(name="11.4.5"),
+                )
+
+            assert result == downloaded
+            # Deliberately validate_apk=False: browser downloads may arrive as
+            # split bundles (XAPK/APKM/APKS), which validate_apk would reject
+            # outright (see src/downloader.py _reject_apk_without_arch). Validation
+            # instead happens in _normalize_apk_bundle, which asserts the archive
+            # is a valid APK or merges + validates the bundle.
+            download_resource.assert_called_once_with(
+                spec.url,
+                headers=spec.headers,
+                validate_apk=False,
+            )
 
 
 class _FakeBrowser:
@@ -244,35 +250,32 @@ class _FastJoinThread(threading.Thread):
 _FAST_THREADING = types.SimpleNamespace(Thread=_FastJoinThread)
 
 
-def test_quit_browser_none_is_a_noop():
-    assert browser_fallback._quit_browser(None) is None
+class QuitBrowserTests(TestCase):
+    def test_quit_browser_none_is_a_noop(self):
+        assert browser_fallback._quit_browser(None) is None
 
-
-def test_quit_browser_cooperative_quit_needs_no_kill():
-    browser = Mock()
-    browser_fallback._quit_browser(browser)
-    browser.quit.assert_called_once_with()
-    browser.service.process.kill.assert_not_called()
-
-
-def test_quit_browser_swallows_quit_errors():
-    browser = Mock()
-    browser.quit.side_effect = RuntimeError("driver already gone")
-    assert browser_fallback._quit_browser(browser) is None
-    browser.service.process.kill.assert_not_called()
-
-
-def test_quit_browser_kills_hung_driver_process():
-    browser = Mock()
-    browser.quit.side_effect = lambda: threading.Event().wait(30)
-    with patch.object(browser_fallback, "threading", _FAST_THREADING):
+    def test_quit_browser_cooperative_quit_needs_no_kill(self):
+        browser = Mock()
         browser_fallback._quit_browser(browser)
-    browser.service.process.kill.assert_called_once_with()
+        browser.quit.assert_called_once_with()
+        browser.service.process.kill.assert_not_called()
 
-
-def test_quit_browser_hung_without_process_does_not_raise():
-    browser = Mock()
-    browser.quit.side_effect = lambda: threading.Event().wait(30)
-    browser.service = None
-    with patch.object(browser_fallback, "threading", _FAST_THREADING):
+    def test_quit_browser_swallows_quit_errors(self):
+        browser = Mock()
+        browser.quit.side_effect = RuntimeError("driver already gone")
         assert browser_fallback._quit_browser(browser) is None
+        browser.service.process.kill.assert_not_called()
+
+    def test_quit_browser_kills_hung_driver_process(self):
+        browser = Mock()
+        browser.quit.side_effect = lambda: threading.Event().wait(30)
+        with patch.object(browser_fallback, "threading", _FAST_THREADING):
+            browser_fallback._quit_browser(browser)
+        browser.service.process.kill.assert_called_once_with()
+
+    def test_quit_browser_hung_without_process_does_not_raise(self):
+        browser = Mock()
+        browser.quit.side_effect = lambda: threading.Event().wait(30)
+        browser.service = None
+        with patch.object(browser_fallback, "threading", _FAST_THREADING):
+            assert browser_fallback._quit_browser(browser) is None

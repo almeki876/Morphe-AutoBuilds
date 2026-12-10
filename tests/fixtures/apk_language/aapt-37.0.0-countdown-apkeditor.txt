@@ -1,0 +1,29 @@
+Package Groups (1)
+Package Group 0 id=0x7f packageCount=1 name=me.gira.widget.countdown
+  Package 0 id=0x7f name=me.gira.widget.countdown
+    type 0 configCount=1 entryCount=52
+      spec resource 0x7f010000 me.gira.widget.countdown:anim/abc_fade_in: flags=0x00000000
+      spec resource 0x7f010001 me.gira.widget.countdown:anim/abc_fade_out: flags=0x00000000
+      spec resource 0x7f010002 me.gira.widget.countdown:anim/abc_grow_fade_in_from_bottom: flags=0x00000000
+      spec resource 0x7f010003 me.gira.widget.countdown:anim/abc_popup_enter: flags=0x00000000
+      spec resource 0x7f010004 me.gira.widget.countdown:anim/abc_popup_exit: flags=0x00000000
+      spec resource 0x7f010005 me.gira.widget.countdown:anim/abc_shrink_fade_out_from_bottom: flags=0x00000000
+      spec resource 0x7f010006 me.gira.widget.countdown:anim/abc_slide_in_bottom: flags=0x00000000
+      spec resource 0x7f010007 me.gira.widget.countdown:anim/abc_slide_in_top: flags=0x00000000
+      spec resource 0x7f010008 me.gira.widget.countdown:anim/abc_slide_out_bottom: flags=0x00000000
+      spec resource 0x7f010009 me.gira.widget.countdown:anim/abc_slide_out_top: flags=0x00000000
+      spec resource 0x7f01000a me.gira.widget.countdown:anim/abc_tooltip_enter: flags=0x00000000
+      spec resource 0x7f01000b me.gira.widget.countdown:anim/abc_tooltip_exit: flags=0x00000000
+      spec resource 0x7f01000c me.gira.widget.countdown:anim/applovin_slide_down_animation: flags=0x00000000
+      spec resource 0x7f01000d me.gira.widget.countdown:anim/applovin_slide_up_animation: flags=0x00000000
+      spec resource 0x7f01000e me.gira.widget.countdown:anim/btn_checkbox_to_checked_box_inner_merged_animation: flags=0x00000000
+      spec resource 0x7f01000f me.gira.widget.countdown:anim/btn_checkbox_to_checked_box_outer_merged_animation: flags=0x00000000
+        resource 0x7f110000 me.gira.widget.countdown:plurals/fui_error_weak_password: <bag>
+        resource 0x7f110001 me.gira.widget.countdown:plurals/mtrl_badge_content_description: <bag>
+      config ja:
+        resource 0x7f110000 me.gira.widget.countdown:plurals/fui_error_weak_password: <bag>
+        resource 0x7f110001 me.gira.widget.countdown:plurals/mtrl_badge_content_description: <bag>
+      config ko:
+        resource 0x7f110000 me.gira.widget.countdown:plurals/fui_error_weak_password: <bag>
+        resource 0x7f110001 me.gira.widget.countdown:plurals/mtrl_badge_content_description: <bag>
+      config pt:

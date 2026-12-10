@@ -30,11 +30,14 @@ Attach only small, relevant screenshots or log excerpts. Drag them into the issu
 Use Python 3.11 and install the pinned project dependencies:
 
 ```bash
-python3 -m pip install -r requirements.txt
+python3 -m pip install --require-hashes -r requirements.txt
 python3 scripts/validate_repository.py
 python3 -m compileall -q src scripts
-python3 -m unittest discover tests
+python3 -m unittest discover tests -t .
+python3 scripts/check_test_count.py
 ```
+
+The `-t .` matters: it makes discovery import the tests as the `tests` package, so `tests/__init__.py` runs first and pins the ambient CI environment variables that production code branches on.
 
 For GitHub Actions changes, also run [actionlint](https://github.com/rhysd/actionlint) against `.github/workflows/` and validate any changed issue form YAML. The `Repository Validation` workflow runs the repository configuration checks and unit tests on pull requests.
 

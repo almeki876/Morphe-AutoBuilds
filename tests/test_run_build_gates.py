@@ -187,8 +187,10 @@ class RunBuildGateTests(unittest.TestCase):
                 ],
             )
             self.assertTrue((root / result).is_file())
-            # Identity gate ran pre-merge (container) and post-merge.
-            self.assertEqual(len(harness.identity_kwargs), 2)
+            # Identity gate ran pre-merge (container) and post-merge,
+            # plus the W1-27 re-verification of the patched output and
+            # of the signed deliverable.
+            self.assertEqual(len(harness.identity_kwargs), 4)
 
     def test_japanese_policy_is_single_sourced(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -244,7 +246,94 @@ class RunBuildGateTests(unittest.TestCase):
                     mock.patch.object(build_main.provenance, "record", return_value=None),
                 ],
             )
-            self.assertEqual(order, ["gate", "stage"])
+            # Staging still happens only after the input identity gate;
+            # the two later "gate" entries are the W1-27 output/signed
+            # identity re-verifications, which run after staging.
+            self.assertEqual(order, ["gate", "stage", "gate", "gate"])
+
+    def test_pre_downloaded_gate_candidate_carries_version_code(self) -> None:
+        # W1-05: the pre-downloaded path must gate on versionCode too,
+        # using the code the download leg recorded in the manifest.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            harness = _Harness(root, _SUCCESS)
+            candidates: list = []
+
+            def identity(path, package, candidate=None, **kwargs):
+                candidates.append(candidate)
+                return ApkIdentity(package, "1.0", "456")
+
+            env = self._preloaded(root)
+            env["PRE_DOWNLOADED_VERSION_CODE"] = "456"
+            result = self._run(
+                harness,
+                env,
+                extra_patches=[
+                    mock.patch.object(
+                        apk_identity, "validate_identity", side_effect=identity
+                    )
+                ],
+            )
+            self.assertTrue((root / result).is_file())
+            self.assertTrue(candidates)
+            self.assertEqual(candidates[0].name, "1.0")
+            self.assertEqual(candidates[0].code, "456")
+            # Strict candidate: no patch-CLI ``raw`` relaxation.
+            self.assertIsNone(candidates[0].raw)
+
+    def test_abi_unavailable_is_classified_for_universal_retry(self) -> None:
+        # W1-26: an ABI-availability failure must NOT surface as
+        # APK_VALIDATION_FAILED (main() treats that category as
+        # arch-independent and skips the universal retry).
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            harness = _Harness(root, _SUCCESS)
+            with self.assertRaises(build_main.BuildFailure) as caught:
+                self._run(
+                    harness,
+                    self._preloaded(root),
+                    extra_patches=[
+                        mock.patch.object(
+                            apk_validation,
+                            "validate_required_abi",
+                            side_effect=apk_validation.AbiMismatchError(
+                                "no native libraries for requested ABI"
+                            ),
+                        )
+                    ],
+                )
+            self.assertEqual(caught.exception.category, "APK_ABI_UNAVAILABLE")
+            self.assertFalse(harness.patch_called)
+
+    def test_output_identity_mismatch_fails_before_signing(self) -> None:
+        # W1-27: if the patched output no longer matches the gated
+        # identity, the build fails instead of signing the wrong APK.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            harness = _Harness(root, _SUCCESS)
+            calls: list[Path] = []
+
+            def identity(path, package, candidate=None, **kwargs):
+                calls.append(Path(path))
+                if len(calls) >= 2:
+                    raise ApkIdentityError("output is a different app")
+                return ApkIdentity(package, "1.0", "1")
+
+            with self.assertRaises(build_main.BuildFailure) as caught:
+                self._run(
+                    harness,
+                    self._preloaded(root),
+                    extra_patches=[
+                        mock.patch.object(
+                            apk_identity, "validate_identity", side_effect=identity
+                        )
+                    ],
+                )
+            self.assertEqual(caught.exception.category, "APK_VALIDATION_FAILED")
+            self.assertIn("patched output identity mismatch", caught.exception.message)
+            self.assertTrue(harness.patch_called)
+            signed = root / "myapp-arm64-v8a-mysource-v1.0.apk"
+            self.assertFalse(signed.exists())
 
     def test_fallback_chain_gate_rejection_never_stages(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

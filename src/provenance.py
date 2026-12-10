@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import atexit
 import hashlib
 import json
 import logging
@@ -10,6 +9,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
+from src.atomic_write import write_text_atomic
 from src.cache_contract import CACHE_CONTRACT_TAG
 from src.providers import source_details
 
@@ -19,12 +19,71 @@ SHARED_ORIGIN_PATH = Path("base-apk-input") / "origin.json"
 _PENDING_ENTRIES: list[dict] = []
 
 
-def _read_entries() -> list[dict]:
+def _quarantine_corrupt_file() -> None:
+    """Rename a corrupt/unreadable ``apk-sources.json`` aside (R7-B-12).
+
+    The next ``record()`` rewrites the aggregate from an empty read;
+    without this step the previous entries would be silently
+    destroyed with no trace.  The quarantine name carries a UTC
+    timestamp so the original bytes stay recoverable.
+    """
+    if not METADATA_PATH.exists():
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")
+    target = METADATA_PATH.with_name(f"{METADATA_PATH.name}.corrupt-{stamp}")
     try:
-        data = json.loads(METADATA_PATH.read_text(encoding="utf-8"))
-        return [item for item in data if isinstance(item, dict)]
-    except (OSError, json.JSONDecodeError, TypeError):
+        METADATA_PATH.replace(target)
+    except OSError as error:
+        logging.warning(
+            "Could not quarantine corrupt APK provenance %s: %s",
+            METADATA_PATH,
+            error,
+        )
+    else:
+        logging.warning(
+            "Quarantined corrupt APK provenance %s as %s", METADATA_PATH, target
+        )
+
+
+def _read_entries() -> list[dict]:
+    # R7-B-12: a missing file is the normal first-run case and stays
+    # silent; a present-but-corrupt file must be LOUD and quarantined
+    # before any rewrite, so the next record() never silently bases a
+    # full rewrite on an empty read.
+    try:
+        raw = METADATA_PATH.read_text(encoding="utf-8")
+    except FileNotFoundError:
         return []
+    except OSError as error:
+        logging.warning(
+            "Could not read APK provenance %s (%s); quarantining the "
+            "unreadable file and starting from an empty entry list",
+            METADATA_PATH,
+            error,
+        )
+        _quarantine_corrupt_file()
+        return []
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as error:
+        logging.warning(
+            "APK provenance %s is corrupt JSON (%s); quarantining it "
+            "and starting from an empty entry list",
+            METADATA_PATH,
+            error,
+        )
+        _quarantine_corrupt_file()
+        return []
+    if not isinstance(data, list):
+        logging.warning(
+            "APK provenance %s is corrupt (top-level JSON is %s, not a "
+            "list); quarantining it and starting from an empty entry list",
+            METADATA_PATH,
+            type(data).__name__,
+        )
+        _quarantine_corrupt_file()
+        return []
+    return [item for item in data if isinstance(item, dict)]
 
 
 def _write_entries(entries: list[dict]) -> None:
@@ -126,9 +185,8 @@ def _write_cache_origin(package: str, version: str, entry: dict) -> None:
             if not parsed or parsed[0] != package or parsed[1] != version:
                 continue
             sidecar = asset.with_name(asset.name + ".origin.json")
-            sidecar.write_text(
-                json.dumps(entry, ensure_ascii=False, indent=2) + "\n",
-                encoding="utf-8",
+            write_text_atomic(
+                sidecar, json.dumps(entry, ensure_ascii=False, indent=2) + "\n"
             )
     except Exception as error:
         logging.warning("Could not persist APK cache origin sidecar: %s", error)
@@ -138,9 +196,9 @@ def _write_shared_origin(entry: dict) -> None:
     """Persist provenance next to the shared base APK artifact."""
     try:
         SHARED_ORIGIN_PATH.parent.mkdir(parents=True, exist_ok=True)
-        SHARED_ORIGIN_PATH.write_text(
+        write_text_atomic(
+            SHARED_ORIGIN_PATH,
             json.dumps(entry, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
         )
     except OSError as error:
         logging.warning("Could not persist shared APK origin metadata: %s", error)
@@ -157,14 +215,24 @@ def _merge_entry(entries: list[dict], entry: dict) -> list[dict]:
     return retained
 
 
-def _flush_pending_entries() -> None:
+def flush_pending_entries() -> None:
     """Reassert provenance after download orchestration finishes.
 
-    Older download orchestration rewrites ``apk-sources.json`` after the
-    provider has already recorded provenance.  Keeping a pending copy and
-    flushing it at interpreter shutdown guarantees the artifact uploaded by the
-    workflow still contains the download-time provenance.  The dedicated
-    ``base-apk-input/origin.json`` remains the immutable per-download copy.
+    The one live rewriter is ``scripts/download_apks.py::main``: after
+    ``_download()`` records provenance it rewrites ``apk-sources.json``
+    itself, stripping every entry for the (app, source, arch) triple
+    — including the entry just recorded — so that only the current
+    version's entry survives.  ``record()`` keeps a pending copy of
+    each entry in-process, and ``main()`` calls this flush explicitly
+    right after its rewrite (the orchestration boundary).
+
+    This used to be registered with ``atexit`` instead, which never
+    fires on SIGTERM/SIGKILL — a timeout kill after the rewrite left
+    the provenance silently stripped (R7-B-12).  ``record()`` itself
+    already persists synchronously, so the pending list is only a
+    same-process re-assertion buffer, never the persistence mechanism.
+    The dedicated ``base-apk-input/origin.json`` remains the immutable
+    per-download copy.
     """
     if not _PENDING_ENTRIES:
         return
@@ -177,7 +245,8 @@ def _flush_pending_entries() -> None:
         logging.warning("Could not finalize APK provenance metadata: %s", error)
 
 
-atexit.register(_flush_pending_entries)
+# Backwards-compatible alias (the flush used to be a private helper).
+_flush_pending_entries = flush_pending_entries
 
 
 def record(

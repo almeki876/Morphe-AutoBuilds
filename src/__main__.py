@@ -67,6 +67,7 @@ from pathlib import Path
 from sys import exit
 from typing import Any, Callable
 
+from src import versioning
 from src.versioning import VersionCandidate, canonical_version
 from src import (
     apk_cache,
@@ -77,7 +78,9 @@ from src import (
     downloader,
     manifest_split_fix,
     provenance,
+    provider_breaker,
     providers,
+    run_budget,
     utils,
 )
 
@@ -1178,6 +1181,88 @@ def _strip_libs(apk: Path, arch: str) -> None:
         temporary.unlink(missing_ok=True)
 
 
+_PUBLIC_KEYSTORE_CERT_SHA256: str | None = None
+_PUBLIC_KEYSTORE_CERT_RESOLVED = False
+
+
+def _public_keystore_cert_sha256() -> str | None:
+    """SHA-256 digest of the public keystore's signing certificate.
+
+    Read from the keystore itself with keytool (which ships with the
+    same JDK apksigner runs on), never hardcoded: if the keystore is
+    ever replaced, the post-sign check follows it. Returns None when
+    keytool is unavailable, in which case only ``apksigner verify``
+    can run.
+    """
+    global _PUBLIC_KEYSTORE_CERT_SHA256, _PUBLIC_KEYSTORE_CERT_RESOLVED
+    if _PUBLIC_KEYSTORE_CERT_RESOLVED:
+        return _PUBLIC_KEYSTORE_CERT_SHA256
+    _PUBLIC_KEYSTORE_CERT_RESOLVED = True
+    keytool = shutil.which("keytool")
+    if not keytool:
+        return None
+    try:
+        result = subprocess.run(
+            [
+                keytool, "-list", "-v",
+                "-keystore", "keystore/public.jks",
+                "-alias", "public",
+                "-storepass", "public",
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=120,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    match = re.search(r"SHA256:\s*([0-9A-Fa-f:]+)", result.stdout or "")
+    if match:
+        _PUBLIC_KEYSTORE_CERT_SHA256 = match.group(1).replace(":", "").lower()
+    return _PUBLIC_KEYSTORE_CERT_SHA256
+
+
+def _verify_signed_output(signed: Path) -> None:
+    """Audit B-07: verify the signature immediately after signing.
+
+    A broken signature or a signature from the wrong key previously
+    sailed through structural validation and only failed on users'
+    devices at install time. ``apksigner verify`` must pass, and the
+    signer certificate must be the public keystore's own certificate.
+    """
+    apksigner = utils.find_apksigner()
+    if not apksigner:
+        raise BuildFailure(
+            "APK_VALIDATION_FAILED", "apksigner not found for post-sign verification"
+        )
+    try:
+        utils.run_process(
+            [str(apksigner), "verify", "--verbose", str(signed)], stream=True
+        )
+    except Exception as error:
+        raise BuildFailure(
+            "APK_VALIDATION_FAILED",
+            f"apksigner verify failed for signed APK {signed}: {error}",
+        ) from error
+    expected = _public_keystore_cert_sha256()
+    if expected is None:
+        logging.warning(
+            "keytool unavailable; signed APK %s verified structurally "
+            "but its signer certificate could not be compared to the "
+            "public keystore",
+            signed,
+        )
+        return
+    try:
+        apk_identity.verify_signing_cert(signed, expected)
+    except apk_identity.ApkIdentityError as error:
+        raise BuildFailure(
+            "APK_VALIDATION_FAILED", f"signed APK signer mismatch: {error}"
+        ) from error
+
+
 def _sign_apk(unsigned: Path, signed: Path, app_name: str) -> None:
     """Sign an APK with apksigner. Retries with --min-sdk-version 21 on failure."""
     apksigner = utils.find_apksigner()
@@ -1197,16 +1282,17 @@ def _sign_apk(unsigned: Path, signed: Path, app_name: str) -> None:
 
     try:
         utils.run_process(base_cmd, stream=True)
-        return
     except Exception as exc:
         logging.warning("Signing attempt 1 failed (%s); retrying with --min-sdk-version 21…", exc)
-
-    try:
-        utils.run_process(base_cmd[:3] + ["--min-sdk-version", "21"] + base_cmd[3:], stream=True)
-        return
-    except Exception as exc2:
-        logging.error("❌ FATAL: Both signing attempts failed for '%s': %s", app_name, exc2)
-        exit(1)
+        try:
+            utils.run_process(base_cmd[:3] + ["--min-sdk-version", "21"] + base_cmd[3:], stream=True)
+        except Exception as exc2:
+            logging.error("❌ FATAL: Both signing attempts failed for '%s': %s", app_name, exc2)
+            exit(1)
+    # Verification failure is not a signing failure: retrying with a
+    # different min-sdk cannot fix a bad signature, so verify once,
+    # after a sign attempt has succeeded.
+    _verify_signed_output(signed)
 
 
 def _align_apk(apk: Path) -> None:
@@ -1364,6 +1450,15 @@ def _write_build_report(
         "patch_source": source_name,
         "source_name": source_name,
         "version": version,
+        # RC7-02: the Android build-tools version the signing and
+        # verification tools were resolved from, so a build's record
+        # names the exact tool that signed it.
+        "build_tools_version": apk_identity.PINNED_BUILD_TOOLS_VERSION,
+        # RC8-01: the resolved Temurin JDK build that ran apksigner
+        # and keytool for this build (JDK_VERSION env, from the
+        # Setup Java step's version output). None on local runs
+        # where the env is not set.
+        "jdk_version": os.environ.get("JDK_VERSION") or None,
         "status": status,
         "lifecycle_status": lifecycle_status,
         "requested_patches": requested_patches,
@@ -1571,6 +1666,7 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         exit(1)
     preloaded_apk = getenv("PRE_DOWNLOADED_APK")
     platform_reasons: list[str] = []
+    platform_codes: list[str] = []
     # One Japanese-resources policy for every acquisition path below,
     # from the single source in the app metadata.
     require_japanese = providers.require_japanese(app_name)
@@ -1595,7 +1691,18 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             str(bundle),
         )
 
-        for platform in providers.download_priority(app_name):
+        # Anchor the shared download run budget before the first
+        # platform chain starts, so the per-platform chains and the
+        # fallback chain below divide one budget (C1-03 / C7-01)
+        # instead of each restarting a full one.
+        run_budget.begin_download_run()
+
+        # W2-01: skip circuit-open providers and record each
+        # attempt's outcome for the cross-run health state.
+        chain, _skipped = provider_breaker.filter_chain(
+            providers.download_priority(app_name)
+        )
+        for platform in chain:
             result = downloader.download_platform(
                 app_name,
                 platform,
@@ -1606,6 +1713,7 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
                 require_japanese=require_japanese,
             )
             input_apk, version = result
+            provider_breaker.record_outcome(platform, bool(input_apk))
             if input_apk:
                 logging.info("✅ APK obtained from %s", platform)
                 break
@@ -1614,6 +1722,12 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             reason = getattr(result, "reason", None)
             if reason:
                 platform_reasons.append(f"{platform}: {reason}")
+                platform_codes.append(
+                    getattr(result, "code", None) or "APK_DOWNLOAD_FAILED"
+                )
+        provider_breaker.flush_outcomes(
+            Path(provider_breaker.OUTCOMES_DIRNAME), app_name, source
+        )
 
     if input_apk is None and not preloaded_apk:
         fallback_version = next(
@@ -1642,9 +1756,19 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
                 arch=arch,
             )
             version = fallback_version
-            if not apk_cache.is_valid_apk_archive(input_apk):
+            if not apk_cache.is_valid_apk_archive(
+                input_apk, require_japanese=False
+            ):
                 input_apk.unlink(missing_ok=True)
                 raise ValueError("fallback chain returned HTML or a corrupt APK archive")
+            if not apk_cache.is_valid_apk_archive(input_apk):
+                # Structurally valid, but the Japanese-resources
+                # requirement failed; name that cause instead of
+                # blaming a corrupt archive (harness run 2).
+                input_apk.unlink(missing_ok=True)
+                raise ValueError(
+                    "fallback chain APK lacks the required Japanese resources"
+                )
             # Do NOT stage into the shared base-APK cache yet: the
             # cache's own validation is structural only, and this file
             # has not passed the identity/signer gate below. Staging
@@ -1669,6 +1793,16 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
                 type(error).__name__,
                 error,
             )
+            # The rejected file was unlinked above; clear the path so
+            # the ABI/identity gates below do not run against a
+            # deleted file and misreport the cause (harness run 2:
+            # "could not inspect native ABIs" for a gate rejection).
+            # Carry the reason into the final failure message.
+            platform_reasons.append(
+                f"fallback-chain: {type(error).__name__}: {error}"
+            )
+            platform_codes.append("APK_DOWNLOAD_FAILED")
+            input_apk = None
 
     if input_apk is None:
         message = (
@@ -1676,18 +1810,15 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         )
         if platform_reasons:
             message += ": " + "; ".join(platform_reasons)
-        # Unify classification: when every provider failed on identity
-        # grounds (package/version/signer), this is a validation
-        # failure, not a download failure -- the universal retry in
-        # main() cannot fix it and must not re-download identically.
-        identity_markers = (
-            "signing certificate",
-            "package mismatch",
-            "version mismatch",
-        )
-        if platform_reasons and all(
-            any(marker in reason for marker in identity_markers)
-            for reason in platform_reasons
+        # Unify classification (W2-65): when every provider failed
+        # with an identity-class structured code (the payload was
+        # judged: package/version/signer/language), this is a
+        # validation failure, not a download failure -- the
+        # universal retry in main() cannot fix it and must not
+        # re-download identically.  Classification reads the codes
+        # only; the prose reasons are for humans.
+        if platform_codes and all(
+            code in downloader.IDENTITY_ERROR_CODES for code in platform_codes
         ):
             raise BuildFailure("APK_VALIDATION_FAILED", message)
         raise BuildFailure("APK_DOWNLOAD_FAILED", message)
@@ -1698,6 +1829,65 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         if input_apk is not None and input_apk.name.startswith("cached-"):
             apk_cache.evict(package, version or "")
 
+    def _gate_candidate() -> VersionCandidate | None:
+        # W1-05: the identity gates below must verify versionCode as
+        # well as the version name. A name-only candidate lets a
+        # sibling build sharing the versionName (phone vs TV) pass.
+        # Mirrors download_apks._expected_candidate: an explicit code
+        # is used as-is; otherwise the code dynamically discovered
+        # during this run's resolution is attached strictly (raw
+        # dropped). The pre-downloaded path takes the code the download
+        # leg recorded from the file's own manifest.
+        if not version:
+            return None
+        if preloaded_apk:
+            preloaded_code = getenv("PRE_DOWNLOADED_VERSION_CODE")
+            if preloaded_code:
+                # Audit D10 (A-gates): a malformed recorded code must fail
+                # as a gate failure, not as a bare ValueError escaping the
+                # identity error handling.
+                if not preloaded_code.strip().isdigit():
+                    raise BuildFailure(
+                        "APK_VALIDATION_FAILED",
+                        "PRE_DOWNLOADED_VERSION_CODE is not numeric: "
+                        f"{preloaded_code!r}",
+                    )
+                return VersionCandidate(name=version, code=preloaded_code.strip())
+            logging.warning(
+                "Identity gate for %s: no PRE_DOWNLOADED_VERSION_CODE was "
+                "recorded; validating %s on the versionName alone",
+                app_name,
+                version,
+            )
+            return VersionCandidate(name=version)
+        match = next(
+            (c for c in compatible_versions if c.canonical == version),
+            None,
+        )
+        if match is None:
+            logging.warning(
+                "Identity gate for %s: no compatible candidate matches %s; "
+                "validating on the versionName alone",
+                app_name,
+                version,
+            )
+            return VersionCandidate(name=version)
+        if match.code:
+            # Audit A-C1/B-01: never return a candidate carrying the patch
+            # CLI ``raw`` form to a gate; rebuild it as an exact
+            # (name, code) identity so the versionCode is always compared.
+            return VersionCandidate(name=match.name, code=match.code)
+        discovered = versioning.discovered_version_code(package, version)
+        if discovered:
+            return VersionCandidate(name=match.name, code=discovered)
+        logging.warning(
+            "Identity gate for %s: no versionCode is known for %s; "
+            "validating on the versionName alone",
+            app_name,
+            version,
+        )
+        return match
+
     # ABI gate for every acquisition path above (pre-downloaded input,
     # provider downloads, and the fallback chain). The nested-ABI check
     # inspects split-bundle modules as well as plain APKs, so an input whose
@@ -1705,6 +1895,12 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
     # here instead of slipping through to the patcher.
     try:
         accepted_abis = apk_validation.validate_required_abi(input_apk, arch)
+    except apk_validation.AbiMismatchError as error:
+        # W1-26: ABI unavailability is not a validation failure -- the
+        # universal retry in main() must be allowed to fire, and it
+        # skips only APK_VALIDATION_FAILED/APK_TOO_LARGE.
+        _evict_if_cache_restored()
+        raise BuildFailure("APK_ABI_UNAVAILABLE", str(error)) from error
     except apk_validation.ApkValidationError as error:
         _evict_if_cache_restored()
         raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
@@ -1729,7 +1925,7 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         apk_identity.validate_identity(
             input_apk,
             package,
-            VersionCandidate(name=version) if version else None,
+            _gate_candidate(),
             require_japanese=require_japanese,
             expected_signing_cert_sha256=providers.signing_cert_sha256(app_name),
         )
@@ -1803,7 +1999,7 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             apk_identity.validate_identity(
                 input_apk,
                 package,
-                VersionCandidate(name=version) if version else None,
+                _gate_candidate(),
                 require_japanese=require_japanese,
                 expected_signing_cert_sha256=providers.signing_cert_sha256(
                     app_name
@@ -1820,6 +2016,8 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
                 expected_abi=arch,
                 validate_app_requirements=True,
             )
+        except apk_validation.AbiMismatchError as error:
+            raise BuildFailure("APK_ABI_UNAVAILABLE", str(error)) from error
         except apk_validation.ApkValidationError as error:
             raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
         logging.info(
@@ -1833,6 +2031,8 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         # nested check sees the modules the CLI will merge).
         try:
             bundle_abis = apk_validation.validate_required_abi(input_apk, arch)
+        except apk_validation.AbiMismatchError as error:
+            raise BuildFailure("APK_ABI_UNAVAILABLE", str(error)) from error
         except apk_validation.ApkValidationError as error:
             raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
         logging.info(
@@ -1883,6 +2083,12 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
     safe_name = _safe_artifact_part(app_name)
     result_file = Path(f".patch-result-{safe_name}-{arch}.json").resolve()
     result_file.unlink(missing_ok=True)
+    # A7-06: unlink the patch output itself before the CLI runs, at
+    # the same level of defence as result_file above.  A CLI that
+    # exits successfully without writing must then be caught by the
+    # output_apk.exists() check below, instead of a stale file from
+    # an earlier invocation passing as this run's output.
+    output_apk.unlink(missing_ok=True)
     # Per-run scratch space (--temporary-files-path): a concurrent or later CLI
     # invocation can never purge another run's working files.
     scratch_dir = Path(f".morphe-tmp-{safe_name}-{arch}").resolve()
@@ -1955,7 +2161,34 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             apk_validation.validate_entries_preserved(
                 input_profile, output_apk, expected_abi=arch
             )
+        except apk_validation.AbiMismatchError as error:
+            # Audit D7: a pure ABI loss is APK_ABI_UNAVAILABLE so the
+            # universal retry can fire; catching only the parent class
+            # here made validate_entries_preserved's AbiMismatchError
+            # branch dead on every output-side path.
+            raise BuildFailure(
+                "APK_ABI_UNAVAILABLE", f"{stage}: {error}"
+            ) from error
         except apk_validation.ApkValidationError as error:
+            raise BuildFailure(
+                "APK_VALIDATION_FAILED", f"{stage}: {error}"
+            ) from error
+
+    def _verify_output_identity(stage: str, apk_path: Path) -> None:
+        # W1-27: structural validation proves the output is *an* APK;
+        # only an identity check proves it is still the gated app at
+        # the gated version. A merge/patch mix-up that produced a valid
+        # APK of something else would otherwise be signed and shipped.
+        # No signer pin here: signing replaces the original certificate
+        # with the pipeline's own key.
+        try:
+            apk_identity.validate_identity(
+                apk_path,
+                package,
+                _gate_candidate(),
+                require_japanese=require_japanese,
+            )
+        except apk_identity.ApkIdentityError as error:
             raise BuildFailure(
                 "APK_VALIDATION_FAILED", f"{stage}: {error}"
             ) from error
@@ -2026,6 +2259,8 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
 
         try:
             output_abis = apk_validation.validate_apk(output_apk, expected_abi=arch)
+        except apk_validation.AbiMismatchError as error:
+            raise BuildFailure("APK_ABI_UNAVAILABLE", str(error)) from error
         except apk_validation.ApkValidationError as error:
             raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
         _check_entries_preserved("patched output lost content versus the patch input")
@@ -2040,12 +2275,18 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         _strip_libs(output_apk, arch)
         try:
             output_abis = apk_validation.validate_apk(output_apk, expected_abi=arch)
+        except apk_validation.AbiMismatchError as error:
+            raise BuildFailure(
+                "APK_ABI_UNAVAILABLE",
+                f"architecture filtering removed the target ABI: {error}",
+            ) from error
         except apk_validation.ApkValidationError as error:
             raise BuildFailure(
                 "APK_VALIDATION_FAILED",
                 f"architecture filtering invalidated patched APK: {error}",
             ) from error
         _check_entries_preserved("architecture filtering lost content versus the patch input")
+        _verify_output_identity("patched output identity mismatch", output_apk)
         logging.info(
             "Validated architecture-filtered APK (ABIs: %s)",
             ", ".join(sorted(output_abis)) or "none",
@@ -2118,8 +2359,11 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
 
         try:
             apk_validation.validate_apk(signed_apk, expected_abi=arch)
+        except apk_validation.AbiMismatchError as error:
+            raise BuildFailure("APK_ABI_UNAVAILABLE", str(error)) from error
         except apk_validation.ApkValidationError as error:
             raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
+        _verify_output_identity("signed output identity mismatch", signed_apk)
         try:
             leftover_split_markers = manifest_split_fix.required_split_attributes(signed_apk)
         except manifest_split_fix.ManifestSplitFixError as error:

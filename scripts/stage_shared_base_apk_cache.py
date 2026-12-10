@@ -78,6 +78,7 @@ def main() -> int:
         return 0
 
     staged_count = 0
+    staged_bytes = 0
     seen: set[tuple[str, str, str]] = set()
     manifests = sorted(INPUT_ROOT.rglob("manifest.json")) if INPUT_ROOT.exists() else []
     for manifest_path in manifests:
@@ -99,7 +100,21 @@ def main() -> int:
         if not package or input_apk is None:
             logging.warning("Refusing durable cache promotion without a valid artifact for %s/%s", app, source)
             continue
-        key = (package, version, str(input_apk.resolve()))
+        # A7-01: the download manifest records the arch the file was
+        # fetched for; pass it through so the staged asset is keyed
+        # with its arch.  Without it every promoted asset landed as
+        # arch-unknown and _usable_candidate (RC-C C-A9) refused it
+        # for any specific-arch request — the promotion leg only ever
+        # served universal requests.  A missing arch keeps the old
+        # arch-unknown behaviour and is logged.
+        arch = str(manifest.get("arch") or "").strip() or None
+        if arch is None:
+            logging.warning(
+                "Staging %s %s without an arch (manifest %s has none); "
+                "restores for specific arches will refuse it",
+                app, version, manifest_path,
+            )
+        key = (package, version, arch or "", str(input_apk.resolve()))
         if key in seen:
             continue
         seen.add(key)
@@ -109,11 +124,20 @@ def main() -> int:
         # promoted into the durable cache (HQ-4 R-1).
         require_japanese = providers.require_japanese(app)
         try:
+            # W1-08: verify the signer pin at cache promotion too, so
+            # a wrongly-signed artifact never enters the durable cache
+            # through the staging leg. Kwarg only when a pin is set.
+            signer_pin = providers.signing_cert_sha256(app)
             apk_identity.validate_identity(
                 input_apk,
                 package,
                 VersionCandidate(name=version),
                 require_japanese=require_japanese,
+                **(
+                    {"expected_signing_cert_sha256": signer_pin}
+                    if signer_pin
+                    else {}
+                ),
             )
         except apk_identity.ApkIdentityError as error:
             logging.warning("Refusing durable cache promotion for %s %s: %s", app, version, error)
@@ -124,12 +148,20 @@ def main() -> int:
             version,
             provider,
             require_japanese=require_japanese,
+            arch=arch,
         )
         if staged is not None:
             _copy_origin_sidecar(manifest_path, staged)
             staged_count += 1
+            try:
+                staged_bytes += staged.stat().st_size
+            except OSError:
+                staged_bytes += input_apk.stat().st_size
 
+    # W2-46: size accounting for the staging leg, so cache growth
+    # is visible in the run record rather than only in a census.
     logging.info("Staged %d verified Base APK cache candidate(s) from shared artifacts", staged_count)
+    logging.info("Staged Base APK cache bytes this run: %d", staged_bytes)
     return 0
 
 

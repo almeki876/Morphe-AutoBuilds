@@ -1,4 +1,5 @@
 {
   "package": "com.viber.voip",
+  "signing_cert_sha256": "6e9857865c0d4568e02ef76dc838ed282a3d24b12c7027b3926190d99b42fe09",
   "excluded_providers": ["uptodown"]
 }

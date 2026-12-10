@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import asdict, dataclass, fields, replace
+from dataclasses import asdict, dataclass, replace
 import json
 import os
 from pathlib import Path
@@ -29,12 +29,15 @@ from scripts.virustotal import (
     markdown_report,
     sha256_file,
 )
-from scripts.virustotal_report import derive_verdict
+from scripts.virustotal_report import (
+    cache_max_age_seconds,
+    is_passing_verdict,
+    parse_cache_entry,
+)
 
 CACHE_VERSION = 1
 CACHE_ASSET_NAME = "virustotal-cache-v1.json"
 CACHE_ENGINE_CATEGORIES = frozenset({"malicious", "suspicious"})
-SCAN_RESULT_FIELDS = {field.name for field in fields(ScanResult)}
 
 
 @dataclass
@@ -132,18 +135,35 @@ def parse_args() -> argparse.Namespace:
         action=argparse.BooleanOptionalAction,
         default=True,
         help=(
-            "Exit non-zero when a scanned APK is unsafe or a scan fails "
-            "(default: the base scan fails the run). With "
-            "--no-fail-on-unsafe the scanner still writes the full "
-            "JSON/Markdown reports but exits 0, so the per-pair gate in "
-            "create-release can withhold the unsafe APKs instead of "
-            "failing the whole run. A missing API key still exits 2."
+            "Exit non-zero when a scanned APK is unsafe (default: the "
+            "base scan fails the run). With --no-fail-on-unsafe the "
+            "scanner still writes the full JSON/Markdown reports but "
+            "exits 0, so the per-pair gate in create-release can "
+            "withhold the unsafe APKs instead of failing the whole "
+            "run. A missing API key still exits 2."
+        ),
+    )
+    parser.add_argument(
+        "--fail-on-failure",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help=(
+            "Exit 2 when any APK could not be conclusively scanned "
+            "(default). This is independent of --fail-on-unsafe: "
+            "softening unsafe verdicts for the per-pair gate must not "
+            "also soften scanner failures (C5-04) — a VirusTotal "
+            "outage must fail the job, not turn it green and collapse "
+            "the defence-in-depth to the gate alone. Pass "
+            "--no-fail-on-failure only when the gate is known to "
+            "withhold every failed pair."
         ),
     )
     return parser.parse_args()
 
 
-def _client(api_key: str) -> InstrumentedVirusTotalClient:
+def _client(
+    api_key: str, *, global_deadline: float | None = None
+) -> InstrumentedVirusTotalClient:
     initial_interval = float(os.environ.get("VT_REQUEST_INTERVAL_SECONDS", "8"))
     return InstrumentedVirusTotalClient(
         api_key,
@@ -155,6 +175,7 @@ def _client(api_key: str) -> InstrumentedVirusTotalClient:
         analysis_timeout=float(os.environ.get("VT_ANALYSIS_TIMEOUT_SECONDS", "2700")),
         max_retries=int(os.environ.get("VT_MAX_RETRIES", "6")),
         max_analysis_age_days=float(os.environ.get("VT_MAX_ANALYSIS_AGE_DAYS", "90")),
+        global_deadline=global_deadline,
     )
 
 
@@ -171,17 +192,15 @@ def _atomic_write_json(path: Path, payload: object) -> None:
 def _cache_max_age_seconds() -> float:
     """How old a cached analysis may be before it stops being trusted.
 
-    Mirrors the client's ``VT_MAX_ANALYSIS_AGE_DAYS`` (default 90 days).
-    The freshness policy used to apply only to live lookups — and there
+    Delegates to the single shared definition in
+    ``scripts.virustotal_report`` so the loader, the report merge and
+    the cache export all enforce the same freshness limit.  The
+    freshness policy used to apply only to live lookups — and there
     only to results already marked malicious — so a hash once cached
     "clean" was served forever, and a cached "unsafe" withheld its app
     from every future release even after a retraction.
     """
-    try:
-        days = float(os.environ.get("VT_MAX_ANALYSIS_AGE_DAYS", "90"))
-    except ValueError:
-        days = 90.0
-    return max(0.0, days) * 86400
+    return cache_max_age_seconds()
 
 
 def _parse_cache_payload(payload: object) -> dict[str, ScanResult]:
@@ -192,50 +211,29 @@ def _parse_cache_payload(payload: object) -> dict[str, ScanResult]:
         return {}
 
     cache: dict[str, ScanResult] = {}
-    dropped_expired = 0
-    dropped_inconsistent = 0
+    dropped = 0
     max_age = _cache_max_age_seconds()
     now = time.time()
     for sha256, raw in raw_results.items():
-        if not isinstance(sha256, str) or not isinstance(raw, dict):
+        if not isinstance(sha256, str):
             continue
-        try:
-            normalized = {key: raw[key] for key in SCAN_RESULT_FIELDS}
-            result = ScanResult(**normalized)
-        except (KeyError, TypeError, ValueError):
-            continue
-        if result.sha256 != sha256:
-            continue
-        # Never trust a stored verdict verbatim: recompute it from the
-        # counts and engine results with the one shared rule.  An entry
-        # whose stored string disagrees with its own numbers is corrupt
-        # or tampered with; quarantining it forces a fresh lookup.
-        derived = derive_verdict(
-            malicious=result.malicious,
-            suspicious=result.suspicious,
-            harmless=result.harmless,
-            undetected=result.undetected,
-            engines=result.engines,
+        # Never trust a stored entry verbatim (shared validation in
+        # parse_cache_entry): an entry that is incomplete, keyed
+        # under a different hash, whose stored verdict disagrees
+        # with its own counts, or that is past the freshness limit
+        # is corrupt, tampered with or stale; dropping it forces a
+        # fresh lookup.
+        result = parse_cache_entry(
+            sha256, raw, now=now, max_age_seconds=max_age
         )
-        if derived != result.verdict:
-            dropped_inconsistent += 1
-            continue
-        date = result.last_analysis_date
-        if not isinstance(date, (int, float)) or now - float(date) > max_age:
-            dropped_expired += 1
+        if result is None:
+            dropped += 1
             continue
         cache[sha256] = result
-    if dropped_inconsistent:
+    if dropped:
         print(
-            f"::warning::Dropped {dropped_inconsistent} VirusTotal cache "
-            "entry(ies) whose stored verdict disagrees with their scan counts.",
-            flush=True,
-        )
-    if dropped_expired:
-        print(
-            f"::warning::Dropped {dropped_expired} VirusTotal cache "
-            "entry(ies) older than the freshness limit (or with no "
-            "analysis date); they will be looked up again.",
+            f"::warning::Dropped {dropped} invalid or expired "
+            "VirusTotal cache entry(ies); they will be looked up again.",
             flush=True,
         )
     return cache
@@ -282,8 +280,19 @@ def _release_cache_url(repository: str) -> str:
     return f"https://github.com/{repository}/releases/latest/download/{CACHE_ASSET_NAME}"
 
 
+def _analysis_date(result: ScanResult) -> float:
+    date = result.last_analysis_date
+    return float(date) if isinstance(date, (int, float)) else float("-inf")
+
+
 def _restore_release_cache(cache: dict[str, ScanResult]) -> int:
-    """Merge a portable cache from the latest Release, preferring local entries."""
+    """Merge a portable cache from the latest Release, freshest wins.
+
+    This is the same freshness policy the report merge applies
+    (C5-13): the restore used to keep any local entry over the
+    release one, so an 80-day-old local "clean" beat a 5-day-old
+    "unsafe" re-analysis for up to 90 days.
+    """
     if os.environ.get("VT_RELEASE_CACHE", "true").casefold() == "false":
         return 0
     repository = os.environ.get("GITHUB_REPOSITORY", "").strip()
@@ -308,7 +317,8 @@ def _restore_release_cache(cache: dict[str, ScanResult]) -> int:
     release_cache = _parse_cache_payload(payload)
     added = 0
     for sha256, result in release_cache.items():
-        if sha256 not in cache:
+        existing = cache.get(sha256)
+        if existing is None or _analysis_date(result) > _analysis_date(existing):
             cache[sha256] = result
             added += 1
     if added:
@@ -348,7 +358,7 @@ def _report_result(apk: Path, result: ScanResult) -> None:
             f"update={details.get('engine_update') or 'unknown'}",
             flush=True,
         )
-    if result.verdict != "clean" and not detected:
+    if not is_passing_verdict(result.verdict) and not detected:
         print(
             f"::warning::{apk.name}: VirusTotal reported detections, but engine-level details were not returned by the API.",
             flush=True,
@@ -362,6 +372,7 @@ def _scan_all(
     cache_path: Path,
     on_progress: Callable[[list[ScanResult], list[str]], None] | None = None,
     telemetry: ScanTelemetry | None = None,
+    deadline: float | None = None,
 ) -> tuple[list[ScanResult], list[str]]:
     results: list[ScanResult] = []
     failures: list[str] = []
@@ -440,8 +451,14 @@ def _scan_all(
         lookup = client.lookup_hash(apk, digest)
         return digest, apk, client.prepare_lookup(apk, lookup)
 
+    def deadline_exceeded() -> bool:
+        return deadline is not None and time.monotonic() >= deadline
+
+    outstanding = {digest for digest, _ in misses}
+
     print("Starting all required VirusTotal lookups/uploads before analysis polling.", flush=True)
-    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="vt-start") as pool:
+    pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="vt-start")
+    try:
         pending = {pool.submit(prepare_unique, item): item for item in misses}
         for future in as_completed(pending):
             digest, representative = pending[future]
@@ -457,6 +474,30 @@ def _scan_all(
                     prepared.append((digest, representative, lookup))
             except (VirusTotalError, OSError, ValueError) as error:
                 fail_hash(digest, error)
+            outstanding.discard(digest)
+            if deadline_exceeded():
+                break
+    finally:
+        # Audit D3: on deadline, do not let the executor's shutdown
+        # wait for every in-flight future — that made the deadline
+        # stop result processing but not wall-clock time.
+        pool.shutdown(wait=not deadline_exceeded(), cancel_futures=True)
+
+    if deadline_exceeded():
+        # Global deadline (C5-08): convert everything still
+        # unresolved into scan failures instead of letting the job
+        # be killed later, which would lose even the completed
+        # verdicts.  Already-prepared analyses are not polled.
+        error = VirusTotalError(
+            "VirusTotal global scan deadline exceeded; the analysis "
+            "did not complete within the scan's time budget."
+        )
+        for digest in sorted(outstanding):
+            fail_hash(digest, error)
+        outstanding.clear()
+        for digest, _representative, _lookup in prepared:
+            fail_hash(digest, error)
+        prepared = []
 
     if prepared:
         print(f"Polling {len(prepared)} started VirusTotal analysis/analyses in parallel.", flush=True)
@@ -465,7 +506,9 @@ def _scan_all(
         digest, apk, lookup = item
         return digest, apk, client.finish_lookup(apk, lookup)
 
-    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="vt-poll") as pool:
+    poll_outstanding = {digest for digest, _rep, _lookup in prepared}
+    pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="vt-poll")
+    try:
         pending = {pool.submit(finish_unique, item): item for item in prepared}
         for future in as_completed(pending):
             digest, representative, _lookup = pending[future]
@@ -474,6 +517,20 @@ def _scan_all(
                 accept_result(digest, representative, scanned)
             except (VirusTotalError, OSError, ValueError) as error:
                 fail_hash(digest, error)
+            poll_outstanding.discard(digest)
+            if deadline_exceeded():
+                break
+    finally:
+        pool.shutdown(wait=not deadline_exceeded(), cancel_futures=True)
+
+    if deadline_exceeded():
+        error = VirusTotalError(
+            "VirusTotal global scan deadline exceeded; the analysis "
+            "did not complete within the scan's time budget."
+        )
+        for digest in sorted(poll_outstanding):
+            fail_hash(digest, error)
+        poll_outstanding.clear()
 
     results.sort(key=lambda result: result.file)
     failures.sort()
@@ -496,6 +553,20 @@ def _write_reports(
         "results": [asdict(result) for result in results],
         "failures": failures,
     }
+    # Provenance (C5-05): record which run produced this report so
+    # the release gate can refuse a stale report left on a draft by
+    # a different run (minute-granular tags can collide).
+    provenance: dict[str, str] = {}
+    for key, env_name in (
+        ("run_id", "GITHUB_RUN_ID"),
+        ("run_attempt", "GITHUB_RUN_ATTEMPT"),
+        ("release_tag", "RELEASE_TAG"),
+    ):
+        value = os.environ.get(env_name, "").strip()
+        if value:
+            provenance[key] = value
+    if provenance:
+        payload["provenance"] = provenance
     if telemetry is not None:
         payload["telemetry"] = asdict(telemetry)
     if client_metrics is not None:
@@ -573,7 +644,28 @@ def main() -> int:
         print("::warning::No APK files were produced; skipping VirusTotal scanning because the build failure is reported separately.")
         return 0
 
-    client = _client(api_key)
+    # Global scan budget (C5-08): VT_SCAN_BUDGET_SECONDS bounds the
+    # whole scan so its worst case fits the CI job's timeout instead
+    # of being killed at the limit and losing every verdict.
+    raw_budget = os.environ.get("VT_SCAN_BUDGET_SECONDS", "0")
+    try:
+        budget = float(raw_budget)
+    except ValueError:
+        # Audit D8: a set-but-unparsable budget silently disabled the
+        # deadline entirely.  Fail loudly instead.
+        print(
+            f"::error::VT_SCAN_BUDGET_SECONDS is set but not a number: {raw_budget!r}",
+            file=sys.stderr,
+        )
+        return 2
+    deadline = started + budget if budget > 0 else None
+    if deadline is not None:
+        print(
+            f"VirusTotal scan budget: {budget:.0f}s (global deadline applies).",
+            flush=True,
+        )
+
+    client = _client(api_key, global_deadline=deadline)
 
     def save_progress(current_results: list[ScanResult], current_failures: list[str]) -> None:
         _write_reports(
@@ -594,6 +686,7 @@ def main() -> int:
         args.cache,
         on_progress=save_progress,
         telemetry=telemetry,
+        deadline=deadline,
     )
     telemetry.elapsed_seconds = time.monotonic() - started
     _save_cache(args.cache, cache)
@@ -610,19 +703,33 @@ def main() -> int:
     )
     _write_github_summary(telemetry, client_metrics)
 
-    unsafe = [result for result in results if result.verdict != "clean"]
+    # RC7-01: a tolerated low-confidence detection is a passing
+    # verdict, not an unsafe one — it must not trip --fail-on-unsafe
+    # (the release is allowed) nor be silently counted as clean.
+    unsafe = [
+        result for result in results if not is_passing_verdict(result.verdict)
+    ]
+    # Audit D1: the two exit conditions are independent and BOTH must
+    # be evaluated.  The old flow returned 0 immediately when failures
+    # were tolerated via --no-fail-on-failure, never reaching the
+    # unsafe check — so --no-fail-on-failure silently disabled
+    # --fail-on-unsafe too, the opposite of the documented contract.
     if failures:
-        if args.fail_on_unsafe:
+        if args.fail_on_failure:
+            # Failures are not softened by --no-fail-on-unsafe
+            # (C5-04): the reports are written above, and the job
+            # fails so a VirusTotal outage cannot masquerade as a
+            # completed scan.
             print(f"::error::{len(failures)} APK(s) could not be conclusively scanned. Release blocked.", file=sys.stderr)
             return 2
-        # The reports are written; the per-pair gate in create-release
-        # withholds the failed pairs instead of failing the run.
+        # Only with an explicit --no-fail-on-failure: the reports are
+        # written; the per-pair gate in create-release withholds the
+        # failed pairs instead of failing the run.
         print(
             f"::warning::{len(failures)} APK(s) could not be conclusively "
             "scanned; the release gate will withhold them.",
             flush=True,
         )
-        return 0
     if unsafe:
         if args.fail_on_unsafe:
             print(f"::error::VirusTotal flagged {len(unsafe)} APK(s). Release blocked.", file=sys.stderr)
@@ -632,6 +739,7 @@ def main() -> int:
             "release gate will withhold them.",
             flush=True,
         )
+    if failures or unsafe:
         return 0
     print(f"VirusTotal scan passed for all {len(results)} APK(s) in {telemetry.elapsed_seconds:.1f}s.")
     return 0

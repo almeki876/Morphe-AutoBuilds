@@ -18,6 +18,7 @@ Morphe AutoBuilds は、Android アプリへコミュニティ製パッチを適
 - **[APK直リンク一覧](./Morphe-AutoBuilds-Direct-Download.ja.md)** ([English](./Morphe-AutoBuilds-Direct-Download.md)) — アプリ・パッチソース・アーキテクチャごとの最新版へ直接アクセス
 - **[Obtainium / ObtainX 用リンク一覧](./Morphe-AutoBuilds-Obtainium.md)** ([日本語ガイド](./Morphe-AutoBuilds-Obtainium.ja.md)) — 対応アプリを更新管理アプリへ登録
 - **[Obtainium 一括インポート](./obtainium-apps.json)** — 全組み合わせを Obtainium / ObtainX へ一度に登録するファイル。ソース別ファイルは [obtainium/](./obtainium/) にあります
+- **[アプリの状態](./Morphe-AutoBuilds-App-Status.ja.md)** ([English](./Morphe-AutoBuilds-App-Status.md)) — アプリ・パッチソースごとの最終ビルドのバージョンと最終成功リリース
 
 直リンク一覧には、古いリリースのものも含め、アプリごとに判明している最新版を載せています。登録済みの全組み合わせは Obtainium 用リンク一覧で確認できます。
 
@@ -40,7 +41,9 @@ Morphe AutoBuilds は、Android アプリへコミュニティ製パッチを適
 
 ## 安全性について
 
-公開前に、取得した**未加工の元 APK**を VirusTotal で確認します。検査を完了できない場合は、そのビルドを正常なリリースとして公開しません。
+公開前に、収録する全アプリの**未加工の元 APK（ベースAPK）**を VirusTotal で確認します。ベースAPKの検査を完了できないアプリは、正常なリリースとして公開されません。
+
+最終スキャンが有効な場合（既定では有効）、**パッチ適用後の最終APK**も公開前に VirusTotal で確認し、クリーンな判定が得られなかったアプリは公開されません。最終スキャンは緊急時に無効化できますが、各リリースのノートには最終APKをスキャンしたかどうかを明記します。つまり、リリースに収録されていること自体は、そのパッチ適用後APKがスキャン済みであることを意味せず、ベースAPKの検査を通過したことを意味します。
 
 ただし、VirusTotal の結果や自動検査だけで完全な安全性を保証することはできません。インストール前にリリース内容を確認し、必要に応じて自身でも検査してください。
 

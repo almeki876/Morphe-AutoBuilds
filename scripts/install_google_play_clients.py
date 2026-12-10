@@ -43,20 +43,36 @@ def sha256_file(path: Path) -> str:
 
 def install_client(client: Client, bin_dir: Path) -> Path:
     target = bin_dir / client.name
-    subprocess.run(["curl", "-fsSL", client.url, "-o", str(target)], check=True)
-    actual = sha256_file(target)
-    if actual != client.sha256:
-        target.unlink(missing_ok=True)
-        raise RuntimeError(
-            f"checksum mismatch for {client.name}: expected {client.sha256}, got {actual}"
-        )
+    bin_dir.mkdir(parents=True, exist_ok=True)
+    # Digest-aware (E7-L3): the binaries are checksum-pinned, so a
+    # target that already matches its pin needs no re-download — the
+    # ~90 downloads per full run become version checks only. The
+    # version check still runs as a liveness proof. A present but
+    # mismatched binary is removed before re-downloading, and a
+    # post-download mismatch still deletes the file and raises
+    # (fail-closed, unchanged).
+    if target.is_file() and sha256_file(target) == client.sha256:
+        print(f"{client.name} already present with matching digest; skipping download.")
+    else:
+        if target.is_file():
+            target.unlink()
+        subprocess.run(["curl", "-fsSL", client.url, "-o", str(target)], check=True)
+        actual = sha256_file(target)
+        if actual != client.sha256:
+            target.unlink(missing_ok=True)
+            raise RuntimeError(
+                f"checksum mismatch for {client.name}: expected {client.sha256}, got {actual}"
+            )
     target.chmod(0o755)
     subprocess.run([str(target), *client.version_args], check=True)
     return target
 
 
 def main() -> int:
-    bin_dir = Path.home() / ".local" / "bin"
+    # Repo-local tools/bin (E7-L3): the binaries ride the shared
+    # tools/ cache (download-tools saves tools/; matrix legs restore
+    # it), so a warm cache means no download anywhere in the run.
+    bin_dir = Path(__file__).resolve().parent.parent / "tools" / "bin"
     bin_dir.mkdir(parents=True, exist_ok=True)
     for client in CLIENTS:
         install_client(client, bin_dir)

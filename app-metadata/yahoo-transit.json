@@ -1,5 +1,6 @@
 {
   "package": "jp.co.yahoo.android.apps.transit",
+  "signing_cert_sha256": "c0d9fe65ae0c2d761da830418cf3b68f6d23c349d912bcaba9c2b1174d99cf04",
   "source_policy": "google-play-first",
   "egress_policy": "japan-first",
   "excluded_providers": [

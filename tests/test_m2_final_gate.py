@@ -22,6 +22,7 @@ All gh/draft interaction is mocked; no network, no real ``gh``.
 """
 
 import contextlib
+import hashlib
 import json
 import os
 import sys
@@ -56,6 +57,20 @@ def _scan_item(filename, *, malicious=0, suspicious=0, verdict="clean", sha=None
     }
 
 
+def _apk_bytes(name: str) -> bytes:
+    """Distinct deterministic bytes per final APK (C5-02 fixtures).
+
+    The final gate attributes scan results by SHA-256 of the actual
+    bytes, so the fixture must write real, distinct content and the
+    payloads must carry the matching digests.
+    """
+    return f"final-apk-bytes:{name}".encode()
+
+
+def _content_sha(name: str) -> str:
+    return hashlib.sha256(_apk_bytes(name)).hexdigest()
+
+
 def _base_payload() -> dict:
     """Both pairs clean at the base scan, so only the final gate can bite."""
     return {
@@ -81,9 +96,9 @@ def _fixture(root: Path) -> dict[str, Path]:
     ):
         artifact = artifact_root / f"apk-{app}-{source}"
         artifact.mkdir(parents=True)
-        (artifact / apk_name).write_bytes(b"apk")
+        (artifact / apk_name).write_bytes(_apk_bytes(apk_name))
         release_dir.mkdir(parents=True, exist_ok=True)
-        (release_dir / apk_name).write_bytes(b"apk")
+        (release_dir / apk_name).write_bytes(_apk_bytes(apk_name))
         report_root.mkdir(parents=True, exist_ok=True)
         (report_root / f"{app}-{source}.json").write_text(
             json.dumps(
@@ -117,7 +132,13 @@ class _DraftHarness:
         final_results_text: str | None = None,
         final_results_present: bool = True,
     ) -> None:
-        self.remote = {"YouTube.apk", "Gboard.apk"}
+        # The consolidated base report joins the APKs: the workflow
+        # uploads it to the draft before create-release runs.
+        self.remote = {
+            "YouTube.apk", "Gboard.apk",
+            "virustotal_base_results.json",
+            "virustotal_base_results.md",
+        }
         if final_results_present:
             self.remote |= {
                 "virustotal_final_results.json",
@@ -218,6 +239,27 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
                 side_effect=harness.list_asset_names,
             )
         )
+        by_name = {
+            path.name: path
+            for path in paths.values()
+            if isinstance(path, Path)
+        }
+        stack.enter_context(
+            mock.patch.object(
+                create_release.draft_release,
+                "list_asset_records",
+                side_effect=lambda _tag, _repo: [
+                    (
+                        name,
+                        "sha256:"
+                        + hashlib.sha256(by_name[name].read_bytes()).hexdigest()
+                        if name in by_name and by_name[name].is_file()
+                        else None,
+                    )
+                    for name in sorted(harness.remote)
+                ],
+            )
+        )
         stack.enter_context(
             mock.patch.object(
                 create_release.draft_release,
@@ -268,9 +310,9 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
                     "YouTube.apk",
                     malicious=3,
                     verdict="malicious",
-                    sha="c" * 64,
+                    sha=_content_sha("YouTube.apk"),
                 ),
-                _scan_item("Gboard.apk", sha="d" * 64),
+                _scan_item("Gboard.apk", sha=_content_sha("Gboard.apk")),
             ]
         )
         with tempfile.TemporaryDirectory() as directory:
@@ -304,7 +346,7 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
 
     def test_pair_with_no_final_scan_entry_is_withheld(self) -> None:
         # Only Gboard was scanned; youtube has no final entry at all.
-        final = _final_payload([_scan_item("Gboard.apk", sha="d" * 64)])
+        final = _final_payload([_scan_item("Gboard.apk", sha=_content_sha("Gboard.apk"))])
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             harness = _DraftHarness(final_results_text=json.dumps(final))
@@ -334,6 +376,63 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
             mocks["publish"].assert_called_once()
             recorded = virustotal_gate.load_exclusions(paths["exclusions"])
             self.assertEqual(recorded, [])
+
+    # -- C5-05: the final scan must not be skippable silently --------
+
+    def test_enabled_scan_with_missing_report_raises(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            harness = _DraftHarness(final_results_present=False)
+            paths, mocks, stack = self._patched(root, harness)
+            try:
+                with mock.patch.dict(os.environ, {"FINAL_VT_SCAN": "true"}):
+                    with self.assertRaises(RuntimeError):
+                        create_release.create_release("2026-test", "owner/repo")
+            finally:
+                stack.close()
+            mocks["publish"].assert_not_called()
+
+    def test_disabled_scan_with_present_report_raises(self) -> None:
+        final = _final_payload(
+            [_scan_item("YouTube.apk", sha=_content_sha("YouTube.apk"))]
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            harness = _DraftHarness(final_results_text=json.dumps(final))
+            paths, mocks, stack = self._patched(root, harness)
+            try:
+                with mock.patch.dict(os.environ, {"FINAL_VT_SCAN": "false"}):
+                    with self.assertRaises(RuntimeError):
+                        create_release.create_release("2026-test", "owner/repo")
+            finally:
+                stack.close()
+            mocks["publish"].assert_not_called()
+
+    def test_disabled_scan_publishes_and_notes_the_disablement(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            harness = _DraftHarness(final_results_present=False)
+            with mock.patch.dict(os.environ, {"FINAL_VT_SCAN": "false"}):
+                paths, mocks = self._finalize(root, harness)
+            mocks["publish"].assert_called_once()
+            notes = paths["notes"].read_text(encoding="utf-8")
+            self.assertIn("disabled", notes)
+
+    def test_provenance_tag_mismatch_raises(self) -> None:
+        final = _final_payload(
+            [_scan_item("YouTube.apk", sha=_content_sha("YouTube.apk"))]
+        )
+        final["provenance"] = {"release_tag": "1999-other", "run_id": ""}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            harness = _DraftHarness(final_results_text=json.dumps(final))
+            paths, mocks, stack = self._patched(root, harness)
+            try:
+                with self.assertRaises(virustotal_gate.FinalReportError):
+                    create_release.create_release("2026-test", "owner/repo")
+            finally:
+                stack.close()
+            mocks["publish"].assert_not_called()
 
     def test_corrupt_final_report_raises_before_deletion(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -397,8 +496,8 @@ class ComputeFinalExclusionsTests(unittest.TestCase):
             paths = _fixture(Path(directory))
             payload = _final_payload(
                 [
-                    _scan_item("YouTube.apk", sha="c" * 64),
-                    _scan_item("Gboard.apk", sha="d" * 64),
+                    _scan_item("YouTube.apk", sha=_content_sha("YouTube.apk")),
+                    _scan_item("Gboard.apk", sha=_content_sha("Gboard.apk")),
                 ]
             )
             exclusions = virustotal_gate.compute_final_exclusions(
@@ -419,9 +518,9 @@ class ComputeFinalExclusionsTests(unittest.TestCase):
                         "YouTube.apk",
                         malicious=3,
                         verdict="clean",
-                        sha="c" * 64,
+                        sha=_content_sha("YouTube.apk"),
                     ),
-                    _scan_item("Gboard.apk", sha="d" * 64),
+                    _scan_item("Gboard.apk", sha=_content_sha("Gboard.apk")),
                 ]
             )
             exclusions = virustotal_gate.compute_final_exclusions(
@@ -438,7 +537,7 @@ class ComputeFinalExclusionsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             paths = _fixture(Path(directory))
             payload = _final_payload(
-                [_scan_item("Gboard.apk", sha="d" * 64)],
+                [_scan_item("Gboard.apk", sha=_content_sha("Gboard.apk"))],
                 failures=["YouTube.apk: analysis timed out"],
             )
             exclusions = virustotal_gate.compute_final_exclusions(
@@ -458,8 +557,8 @@ class ComputeFinalExclusionsTests(unittest.TestCase):
             paths = _fixture(Path(directory))
             payload = _final_payload(
                 [
-                    _scan_item("YouTube.apk", sha="c" * 64),
-                    _scan_item("Gboard.apk", sha="d" * 64),
+                    _scan_item("YouTube.apk", sha=_content_sha("YouTube.apk")),
+                    _scan_item("Gboard.apk", sha=_content_sha("Gboard.apk")),
                 ],
                 failures=["Twitch.apk: upload failed"],
             )
@@ -475,8 +574,8 @@ class ComputeFinalExclusionsTests(unittest.TestCase):
             paths = _fixture(Path(directory))
             payload = _final_payload(
                 [
-                    _scan_item("YouTube.apk", sha="c" * 64),
-                    _scan_item("Gboard.apk", sha="d" * 64),
+                    _scan_item("YouTube.apk", sha=_content_sha("YouTube.apk")),
+                    _scan_item("Gboard.apk", sha=_content_sha("Gboard.apk")),
                 ]
             )
             exclusions = virustotal_gate.compute_final_exclusions(
@@ -486,6 +585,55 @@ class ComputeFinalExclusionsTests(unittest.TestCase):
             )
             self.assertEqual(len(exclusions), 1)
             self.assertEqual(exclusions[0].verdict, "unknown")
+
+    # -- C5-02: attribution is by SHA-256, worst verdict wins --------
+
+    def test_entry_with_wrong_sha_does_not_count(self) -> None:
+        # A clean entry naming the file but carrying a different
+        # hash (e.g. a same-name replacement) must not publish it.
+        with tempfile.TemporaryDirectory() as directory:
+            paths = _fixture(Path(directory))
+            payload = _final_payload(
+                [
+                    _scan_item("YouTube.apk", sha="e" * 64),
+                    _scan_item("Gboard.apk", sha=_content_sha("Gboard.apk")),
+                ]
+            )
+            exclusions = virustotal_gate.compute_final_exclusions(
+                payload,
+                [("youtube", "morphe"), ("gboard", "jason")],
+                artifact_root=paths["artifact_root"],
+            )
+            self.assertEqual(len(exclusions), 1)
+            self.assertEqual(exclusions[0].app_name, "youtube")
+            self.assertIn("SHA-256", exclusions[0].reason)
+
+    def test_duplicate_entries_worst_verdict_wins(self) -> None:
+        # Two hash-verified entries for one file: clean first,
+        # malicious second.  First-entry-wins would publish it.
+        with tempfile.TemporaryDirectory() as directory:
+            paths = _fixture(Path(directory))
+            payload = _final_payload(
+                [
+                    _scan_item("YouTube.apk", sha=_content_sha("YouTube.apk")),
+                    _scan_item(
+                        "YouTube.apk",
+                        malicious=3,
+                        verdict="malicious",
+                        sha=_content_sha("YouTube.apk"),
+                    ),
+                    _scan_item("Gboard.apk", sha=_content_sha("Gboard.apk")),
+                ]
+            )
+            exclusions = virustotal_gate.compute_final_exclusions(
+                payload,
+                [("youtube", "morphe"), ("gboard", "jason")],
+                artifact_root=paths["artifact_root"],
+            )
+            self.assertEqual(
+                [(item.app_name, item.verdict) for item in exclusions],
+                [("youtube", "malicious")],
+            )
 
 
 class LoadFinalReportTests(unittest.TestCase):
@@ -616,9 +764,9 @@ class EnforceFinalGateTests(unittest.TestCase):
                         "YouTube.apk",
                         malicious=3,
                         verdict="malicious",
-                        sha="c" * 64,
+                        sha=_content_sha("YouTube.apk"),
                     ),
-                    _scan_item("Gboard.apk", sha="d" * 64),
+                    _scan_item("Gboard.apk", sha=_content_sha("Gboard.apk")),
                 ]
             )
             merged = virustotal_gate.enforce_final_gate(
@@ -747,7 +895,10 @@ class ScanFailOnUnsafeTests(unittest.TestCase):
             )
             self.assertEqual(code, 2)
 
-    def test_no_fail_on_unsafe_exits_0_on_scan_failures(self) -> None:
+    def test_no_fail_on_unsafe_still_exits_2_on_scan_failures(self) -> None:
+        # C5-04: --no-fail-on-unsafe softens unsafe VERDICTS only.
+        # Scan failures exit 2 unless --no-fail-on-failure is also
+        # given — a VirusTotal outage must not turn the job green.
         with tempfile.TemporaryDirectory() as directory:
             code = self._run_main(
                 directory,
@@ -755,13 +906,23 @@ class ScanFailOnUnsafeTests(unittest.TestCase):
                 results=[],
                 failures=["App.apk: analysis timed out"],
             )
-            self.assertEqual(code, 0)
+            self.assertEqual(code, 2)
             report = json.loads(
                 (Path(directory) / "out.json").read_text(encoding="utf-8")
             )
             self.assertEqual(
                 report["failures"], ["App.apk: analysis timed out"]
             )
+
+    def test_no_fail_on_failure_exits_0_on_scan_failures(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            code = self._run_main(
+                directory,
+                extra_args=["--no-fail-on-unsafe", "--no-fail-on-failure"],
+                results=[],
+                failures=["App.apk: analysis timed out"],
+            )
+            self.assertEqual(code, 0)
 
     def test_missing_api_key_still_exits_2(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -794,6 +955,16 @@ class ScanFailOnUnsafeTests(unittest.TestCase):
         ):
             self.assertIs(
                 scan_virustotal.parse_args().fail_on_unsafe, False
+            )
+
+    def test_parse_args_default_is_fail_on_failure(self) -> None:
+        with mock.patch.object(sys, "argv", ["scan_virustotal"]):
+            self.assertIs(scan_virustotal.parse_args().fail_on_failure, True)
+        with mock.patch.object(
+            sys, "argv", ["scan_virustotal", "--no-fail-on-failure"]
+        ):
+            self.assertIs(
+                scan_virustotal.parse_args().fail_on_failure, False
             )
 
 

@@ -1,5 +1,6 @@
 {
   "package": "ch.protonvpn.android",
   "source_policy": "google-play-first",
-  "egress_policy": "japan-first"
+  "egress_policy": "japan-first",
+  "signing_cert_sha256": "dcc9439ec1a6c6a8d0203f3423ee42bcc8b970628e53cb73a0393f398dd5b853"
 }

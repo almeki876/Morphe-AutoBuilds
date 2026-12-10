@@ -14,164 +14,190 @@
 
 分からない場合は、通常は `arm64-v8a`、用意されていなければ `universal` を選んでください。
 
+## 索引
+
+- [YouTube](#youtube), [YouTube Music](#youtube-music)
+- [YouTube](#youtube)
+- [YouTube](#youtube)
+- [Proton VPN](#proton-vpn)
+- [Proton Mail](#proton-mail), [Musicolet](#musicolet), [Musicolet Cast Plugin](#musicolet-cast-plugin)
+- [Tasker](#tasker)
+- [Crunchyroll](#crunchyroll)
+- [Adobe Photoshop Mix](#adobe-photoshop-mix)
+- [Poweramp](#poweramp)
+- [Prime Video (Android TV)](#prime-video-android-tv)
+- [Audio Editor](#audio-editor)
+- [Gboard](#gboard)
+- [Prime Video (Android TV)](#prime-video-android-tv)
+- [Poweramp](#poweramp)
+- [LINE](#line)
+- [Brave](#brave), [Brave Beta](#brave-beta), [Brave Nightly](#brave-nightly)
+- [Bitwarden](#bitwarden)
+- [Discord](#discord)
+- [Claude](#claude)
+- [Yahoo! Transit](#yahoo-transit)
+- [File Manager](#file-manager)
+- [TimeTree](#timetree)
+- [FFmpeg Media Encoder](#ffmpeg-media-encoder), [Video to MP3](#video-to-mp3)
+
 ## [Morphe](https://github.com/MorpheApp/morphe-patches)
 
 ### YouTube
 
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/youtube-arm64-v8a-morphe-v21.23.492.apk)
+[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/youtube-arm64-v8a-morphe-v21.23.492.apk)
 
 ### YouTube Music
 
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/youtube-music-arm64-v8a-morphe-v9.35.54.apk)
+[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/youtube-music-arm64-v8a-morphe-v9.35.54.apk)
 
 ## [Anddea](https://github.com/anddea/revanced-patches)
 
 ### YouTube
 
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/youtube-arm64-v8a-revanced-anddea-v21.13.164.apk)
+[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/youtube-arm64-v8a-revanced-anddea-v21.13.164.apk)
 
 ## [lavinhoque33](https://github.com/lavinhoque33/revanced-patches)
 
 ### YouTube
 
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/youtube-arm64-v8a-lavinhoque33-v21.13.164.apk)
+[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/youtube-arm64-v8a-lavinhoque33-v21.13.164.apk)
 
 ## [rushiranpise](https://github.com/rushiranpise/morphe-patches)
 
-### Proton Vpn
+### Proton VPN
 
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1110/proton-vpn-arm64-v8a-rushiranpise-v5.19.78.0.apk)
+[Proton VPN (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1110/proton-vpn-arm64-v8a-rushiranpise-v5.19.78.0.apk)
 
 ## [hxreborn](https://github.com/hxreborn/morphe-patches)
 
 ### Proton Mail
 
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/proton-mail-arm64-v8a-hxreborn-v7.12.11.apk)
+[Proton Mail (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/proton-mail-arm64-v8a-hxreborn-v7.12.11.apk)
 
 ### Musicolet
 
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/musicolet-arm64-v8a-hxreborn-v6.14.1.build540.apk)
+[Musicolet (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/musicolet-arm64-v8a-hxreborn-v6.14.1.build540.apk)
 
 ### Musicolet Cast Plugin
 
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/castplugin-musicolet-arm64-v8a-hxreborn-v1.9.apk)
+[Musicolet Cast Plugin (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/castplugin-musicolet-arm64-v8a-hxreborn-v1.9.apk)
 
-## [nekogryphou](https://github.com/NekoGryphou/gryphous-morphe-patches)
+## [heval99](https://github.com/heval99/Heval-Morphe-Patches)
+
+### Tasker
+
+[Tasker (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/tasker-arm64-v8a-heval-v6.6.18.apk)
+
+## [NekoGryphou](https://github.com/NekoGryphou/gryphous-morphe-patches)
 
 ### Crunchyroll
 
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/crunchyroll-arm64-v8a-nekogryphou-v3.125.0.apk)
+[Crunchyroll (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/crunchyroll-arm64-v8a-nekogryphou-v3.125.0.apk)
 
 ## [RookieEnough](https://github.com/RookieEnough/De-Vanced)
 
-### Photoshop Mix
+### Adobe Photoshop Mix
 
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/photoshop-mix-arm64-v8a-rookie-v2.6.3.apk)
+[Adobe Photoshop Mix (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/photoshop-mix-arm64-v8a-rookie-v2.6.3.apk)
 
 ## [arandomhooman](https://github.com/arandomhooman/hoomans-morphe-patches)
 
 ### Poweramp
 
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1110/poweramp-arm64-v8a-hoomans-vbuild-1025-bundle-play.apk)
+[Poweramp (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1110/poweramp-arm64-v8a-hoomans-vbuild-1025-bundle-play.apk)
 
 ## [ajstrick81](https://github.com/ajstrick81/morphe-androidtv-patches)
 
-### Prime Video Android TV
+### Prime Video (Android TV)
 
-[armeabi-v7a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/prime-video-android-tv-armeabi-v7a-ajstrick81-v6.24.7%2Bv16.0.0.332-allAbis.apk)
-
-## [jasonwu1994](https://github.com/jasonwu1994/Gboard-patches)
-
-### Gboard
-
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk)
-
-## [ajstrick81 (Clone)](https://github.com/ajstrick81/morphe-androidtv-patches)
-
-### Prime Video Android TV
-
-[armeabi-v7a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/prime-video-android-tv-armeabi-v7a-ajstrick81-clone-v6.24.7%2Bv16.0.0.332-allAbis.apk)
-
-## [mwbra130](https://github.com/mwbra130/Retro-Bowl-College)
-
-### Poweramp
-
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1110/poweramp-arm64-v8a-mwbra130-vbuild-1031-bundle-play.apk)
-
-## [andrewliang25](https://github.com/andrewliang25/morphe-patches)
-
-### Line
-
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1110/line-arm64-v8a-andrewliang25-v26.19.2.apk)
-
-## [dh6k](https://github.com/dh6k/morphe-patches)
-
-### Brave
-
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/brave-arm64-v8a-dh6k-v1.100.62.apk)
-
-### Brave Beta
-
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/brave-beta-arm64-v8a-dh6k-v1.102.61.apk)
-
-### Brave Nightly
-
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/brave-nightly-arm64-v8a-dh6k-v1.103.5.apk)
-
-## [zimza1abim](https://github.com/zimza1abim/kanye-morphe-patches)
-
-### Bitwarden
-
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/bitwarden-arm64-v8a-zimza1abim-v2026.11.1.apk)
-
-## [venus](https://github.com/VenusIsJaded/Venus-Patches)
-
-### Discord
-
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.09.1247/discord-arm64-v8a-venus-v351.11.-.Stable.apk)
-
-## [proteus](https://github.com/ineednotitle/Proteus-Patches)
-
-### Claude
-
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/claude-arm64-v8a-proteus-v1.261023.20.apk)
-
-## [ayufa](https://github.com/Ayufa/ayufa-patches)
-
-### Yahoo! Transit
-
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/yahoo-transit-arm64-v8a-ayufa-v8.5.8.apk)
-
-## [dieroboter](https://github.com/dieroboter/morphe-patches)
-
-### File Manager
-
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/file-manager-arm64-v8a-dieroboter-v3.8.5.apk)
-
-## [rico](https://github.com/Rico957/timetree-ads-patch)
-
-### TimeTree
-
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/timetree-arm64-v8a-rico-v15.38.0.apk)
+[Prime Video (Android TV) (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/prime-video-android-tv-armeabi-v7a-ajstrick81-v6.24.7%2Bv16.0.0.332-allAbis.apk)
 
 ## [mightymichs](https://github.com/mich111discord/MightyMichs-Patches)
 
 ### Audio Editor
 
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/audio-editor-arm64-v8a-mightymichs-v2.01.65.1014.apk)
+[Audio Editor (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/audio-editor-arm64-v8a-mightymichs-v2.01.65.1014.apk)
 
-## [heval](https://github.com/heval99/Heval-Morphe-Patches)
+## [jasonwu1994](https://github.com/jasonwu1994/Gboard-patches)
 
-### Tasker
+### Gboard
 
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/tasker-arm64-v8a-heval-v6.6.18.apk)
+[Gboard (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk)
+
+## [ajstrick81 (Clone)](https://github.com/ajstrick81/morphe-androidtv-patches)
+
+### Prime Video (Android TV)
+
+[Prime Video (Android TV) (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/prime-video-android-tv-armeabi-v7a-ajstrick81-clone-v6.24.7%2Bv16.0.0.332-allAbis.apk)
+
+## [mwbra130](https://github.com/mwbra130/Retro-Bowl-College)
+
+### Poweramp
+
+[Poweramp (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1110/poweramp-arm64-v8a-mwbra130-vbuild-1031-bundle-play.apk)
+
+## [andrewliang25](https://github.com/andrewliang25/morphe-patches)
+
+### LINE
+
+[LINE (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1110/line-arm64-v8a-andrewliang25-v26.19.2.apk)
+
+## [dh6k](https://github.com/dh6k/morphe-patches)
+
+### Brave
+
+[Brave (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/brave-arm64-v8a-dh6k-v1.100.62.apk)
+
+### Brave Beta
+
+[Brave Beta (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/brave-beta-arm64-v8a-dh6k-v1.102.61.apk)
+
+### Brave Nightly
+
+[Brave Nightly (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/brave-nightly-arm64-v8a-dh6k-v1.103.5.apk)
+
+## [zimza1abim](https://github.com/zimza1abim/kanye-morphe-patches)
+
+### Bitwarden
+
+[Bitwarden (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/bitwarden-arm64-v8a-zimza1abim-v2026.11.1.apk)
+
+## [venus](https://github.com/VenusIsJaded/Venus-Patches)
+
+### Discord
+
+[Discord (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.09.1247/discord-arm64-v8a-venus-v351.11.-.Stable.apk)
+
+## [proteus](https://github.com/ineednotitle/Proteus-Patches)
+
+### Claude
+
+[Claude (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/claude-arm64-v8a-proteus-v1.261023.20.apk)
+
+## [ayufa](https://github.com/Ayufa/ayufa-patches)
+
+### Yahoo! Transit
+
+[Yahoo! Transit (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/yahoo-transit-arm64-v8a-ayufa-v8.5.8.apk)
+
+## [dieroboter](https://github.com/dieroboter/morphe-patches)
+
+### File Manager
+
+[File Manager (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/file-manager-arm64-v8a-dieroboter-v3.8.5.apk)
+
+## [rico](https://github.com/Rico957/timetree-ads-patch)
+
+### TimeTree
+
+[TimeTree (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/timetree-arm64-v8a-rico-v15.38.0.apk)
 
 ## [shuhaibnc](https://github.com/shuhaibnc/morphe-patches)
 
 ### FFmpeg Media Encoder
 
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/ffmpeg-media-encoder-arm64-v8a-shuhaibnc-v6.1.3_1.apk)
+[FFmpeg Media Encoder (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/ffmpeg-media-encoder-arm64-v8a-shuhaibnc-v6.1.3_1.apk)
 
 ### Video to MP3
 
-[arm64-v8a](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/video-to-mp3-arm64-v8a-shuhaibnc-v2.2.7.1.apk)
+[Video to MP3 (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.08.1337/video-to-mp3-arm64-v8a-shuhaibnc-v2.2.7.1.apk)

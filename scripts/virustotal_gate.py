@@ -9,7 +9,9 @@ This module is the single place that turns the merged VirusTotal report
 (``virustotal_base_results.json``) into a per-app publish decision:
 
 * an app/source pair is publishable only when every scanned base APK file
-  for that pair has verdict ``clean`` and no scan failure was recorded for
+  for that pair has a passing verdict (``clean`` or ``clean-tolerated`` —
+  RC7-01: a single tolerated low-confidence detection still ships, but
+  under its distinct verdict) and no scan failure was recorded for
   the pair;
 * anything else (malicious, suspicious, any other non-clean verdict, a
   recorded scan failure, or no result at all) excludes exactly that pair
@@ -25,13 +27,20 @@ whose Python setup does not install third-party dependencies.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import re
+import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Iterable, Mapping
 
-from scripts.virustotal_report import derive_verdict
+from scripts.virustotal_report import (
+    cache_max_age_seconds,
+    derive_verdict,
+    is_passing_verdict,
+)
 
 
 EXCLUSIONS_VERSION = 1
@@ -60,6 +69,29 @@ def file_matches_pair(filename: str, app_name: str, source: str) -> bool:
     )
 
 
+# Final (patched) APK files are named "{app}-{arch}-{source}-v{version}.apk"
+# (the release-asset name in src/__main__.py), so unlike base files they
+# carry no "{app}-{source}-" prefix to match on.  This pattern is the
+# same shape as ASSET_RE in scripts/generate_direct_download_md.py — a
+# test keeps the two in sync — and attributes a final-scan result to
+# its (app, source) pair for display (the release body's per-app
+# verdicts).  It is NOT a gate decision: the final gate attributes by
+# exact file name + SHA-256 (compute_final_exclusions).
+FINAL_APK_RE = re.compile(
+    r"^(?P<app>.+?)-(?P<arch>universal|arm64-v8a|armeabi-v7a|x86_64|x86)-"
+    r"(?P<source>.+?)-v(?P<version>.+)\.apk$",
+    re.IGNORECASE,
+)
+
+
+def final_file_pair(filename: str) -> tuple[str, str] | None:
+    """(app, source) for a final-APK file name, or None when unparsable."""
+    match = FINAL_APK_RE.match(filename)
+    if not match:
+        return None
+    return (match.group("app"), match.group("source"))
+
+
 def _count(item: dict[str, Any], key: str) -> int:
     try:
         return int(item.get(key) or 0)
@@ -67,7 +99,14 @@ def _count(item: dict[str, Any], key: str) -> int:
         return 0
 
 
-_COUNT_KEYS = ("malicious", "suspicious", "harmless", "undetected")
+_COUNT_KEYS = (
+    "malicious",
+    "suspicious",
+    "harmless",
+    "undetected",
+    "failure",
+    "timeout",
+)
 
 
 def _counts_parseable(item: dict[str, Any]) -> bool:
@@ -91,7 +130,17 @@ def _counts_parseable(item: dict[str, Any]) -> bool:
 
 
 def _effective_verdict(item: dict[str, Any]) -> str:
-    """A report item's verdict, recomputed — never the stored string."""
+    """A report item's verdict, recomputed — never the stored string.
+
+    Audit D2 note: freshness is enforced where results ENTER the
+    pipeline — the scanner reanalyzes stale entries and its former
+    "stale fallback" (returning the old verdict on reanalysis
+    timeout) was removed in favour of a fail-closed error; the cache
+    loader and the report merge both drop expired entries.  The gate
+    deliberately does not re-apply a second freshness rule: a
+    report's verdicts must not change with the wall clock between
+    merge and gate.
+    """
     if not _counts_parseable(item):
         return "unknown"
     engines = item.get("engines")
@@ -101,6 +150,8 @@ def _effective_verdict(item: dict[str, Any]) -> str:
         harmless=_count(item, "harmless"),
         undetected=_count(item, "undetected"),
         engines=engines if isinstance(engines, dict) else {},
+        failure=_count(item, "failure"),
+        timeout=_count(item, "timeout"),
     )
 
 
@@ -108,9 +159,11 @@ def _descriptive_verdict(item: dict[str, Any]) -> str:
     """The verdict recorded for a withheld pair, in report vocabulary.
 
     The gate decision itself uses :func:`derive_verdict`'s
-    clean/unsafe/unknown, but the exclusions file and the release notes
-    distinguish *why* a pair was unsafe, so map an unsafe item back to
-    "malicious"/"suspicious" from its counts.
+    clean/clean-tolerated/unsafe/unknown, but the exclusions file and
+    the release notes distinguish *why* a pair was unsafe, so map an
+    unsafe item back to "malicious"/"suspicious" from its counts.
+    (A clean-tolerated item passes the gate and never reaches this
+    function as a non-clean item.)
     """
     derived = _effective_verdict(item)
     if derived == "unsafe":
@@ -167,11 +220,96 @@ def load_report(path: Path) -> dict[str, Any] | None:
     return payload if isinstance(payload, dict) else None
 
 
+def expected_base_files(
+    base_inputs_root: Path,
+) -> dict[tuple[str, str], list[str]]:
+    """Expected base-APK file names per pair, from base-input manifests.
+
+    Each download job writes a ``manifest.json`` (app_name, source,
+    arch, version, path) next to its base file, and the manifests are
+    collected into the release job.  Enumerating them gives the base
+    gate the pair's *complete* expected file set (C5-03): without it
+    the gate only sees the files the scanner happened to report, so
+    one clean file could mask a second file that was never scanned.
+    Pairs with no manifest are absent from the result and fall back
+    to the report-only matching in :func:`compute_exclusions`.
+    """
+    found: dict[tuple[str, str], list[str]] = {}
+    if not base_inputs_root.is_dir():
+        return found
+    for path in sorted(base_inputs_root.rglob("manifest.json")):
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            print(
+                f"::warning::Skipping unreadable base-input manifest "
+                f"{path}: {error}",
+                flush=True,
+            )
+            continue
+        if not isinstance(manifest, dict):
+            continue
+        app_name = str(manifest.get("app_name") or "")
+        source = str(manifest.get("source") or "")
+        name = Path(str(manifest.get("path") or "")).name
+        if not app_name or not source or not name:
+            continue
+        names = found.setdefault((app_name, source), [])
+        if name not in names:
+            names.append(name)
+    return found
+
+
+def expected_base_hashes(
+    base_inputs_root: Path,
+) -> dict[tuple[str, str], dict[str, str]]:
+    """Expected base-APK SHA-256 digests per pair, from the manifests.
+
+    Audit B-04: the base gate's pair attribution used to be
+    name-based only.  Manifests that record ``sha256`` (written by
+    the download leg) let the gate require that a scan entry's
+    recorded hash equals the hash of the file that was downloaded.
+    Manifests without a hash simply contribute nothing here.
+    """
+    hashes: dict[tuple[str, str], dict[str, str]] = {}
+    if not base_inputs_root.is_dir():
+        return hashes
+    for path in sorted(base_inputs_root.rglob("manifest.json")):
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(manifest, dict):
+            continue
+        app_name = str(manifest.get("app_name") or "")
+        source = str(manifest.get("source") or "")
+        name = Path(str(manifest.get("path") or "")).name
+        sha256 = str(manifest.get("sha256") or "").casefold()
+        if not app_name or not source or not name:
+            continue
+        if len(sha256) != 64 or any(
+            char not in "0123456789abcdef" for char in sha256
+        ):
+            continue
+        hashes.setdefault((app_name, source), {})[name] = sha256
+    return hashes
+
+
 def compute_exclusions(
     payload: dict[str, Any],
     pairs: Iterable[tuple[str, str]],
+    *,
+    expected_files: Mapping[tuple[str, str], Iterable[str]] | None = None,
+    expected_hashes: Mapping[tuple[str, str], Mapping[str, str]] | None = None,
 ) -> list[Exclusion]:
-    """Decide which of ``pairs`` must be withheld, given a merged VT report."""
+    """Decide which of ``pairs`` must be withheld, given a merged VT report.
+
+    When ``expected_files`` enumerates a pair's base files (see
+    :func:`expected_base_files`), every expected file must have its
+    own clean scan entry: a file with no entry and no recorded
+    failure withholds the pair (C5-03).  Pairs absent from
+    ``expected_files`` keep the report-only behaviour.
+    """
     results = payload.get("results")
     if not isinstance(results, list):
         results = []
@@ -195,7 +333,43 @@ def compute_exclusions(
             if isinstance(item, str)
             and file_matches_pair(item, app_name, source)
         ]
-        if not matched and not matched_failures:
+        unscanned: list[str] = []
+        hash_mismatched: list[str] = []
+        if expected_files is not None:
+            pair_hashes = (
+                expected_hashes.get((app_name, source)) or {}
+                if expected_hashes is not None
+                else {}
+            )
+            for name in expected_files.get((app_name, source)) or []:
+                name = str(name)
+                # Audit D9: the existence check is restricted to this
+                # pair's own matched results (same file_matches_pair
+                # machinery), not to any result in the whole report.
+                entries = [
+                    item
+                    for item in matched
+                    if str(item.get("file") or "") == name
+                ]
+                has_entry = bool(entries)
+                has_failure = any(
+                    isinstance(item, str)
+                    and _failure_names_file(item, name)
+                    for item in failures
+                )
+                if not has_entry and not has_failure:
+                    unscanned.append(name)
+                # Audit B-04: when the manifest recorded the file's
+                # hash, at least one entry for it must carry that
+                # exact hash; a same-named entry for different bytes
+                # is not scan evidence for this file.
+                want_hash = pair_hashes.get(name)
+                if want_hash and entries and not any(
+                    str(item.get("sha256") or "").casefold() == want_hash
+                    for item in entries
+                ):
+                    hash_mismatched.append(name)
+        if not matched and not matched_failures and not unscanned:
             exclusions.append(
                 Exclusion(
                     app_name=app_name,
@@ -210,9 +384,9 @@ def compute_exclusions(
             continue
 
         non_clean = [
-            item for item in matched if _effective_verdict(item) != "clean"
+            item for item in matched if not is_passing_verdict(_effective_verdict(item))
         ]
-        if non_clean or matched_failures:
+        if non_clean or matched_failures or unscanned or hash_mismatched:
             verdict = (
                 _descriptive_verdict(non_clean[0]) if non_clean else "unknown"
             )
@@ -226,6 +400,17 @@ def compute_exclusions(
                 reasons.append(
                     "The VirusTotal scan could not be completed for this "
                     "app's base APK."
+                )
+            if unscanned:
+                reasons.append(
+                    "No VirusTotal scan result was recorded for "
+                    f"{', '.join(unscanned)}."
+                )
+            if hash_mismatched:
+                reasons.append(
+                    "The VirusTotal scan result for "
+                    f"{', '.join(hash_mismatched)} does not match the "
+                    "SHA-256 recorded for the downloaded base file."
                 )
             exclusions.append(
                 Exclusion(
@@ -319,6 +504,37 @@ def _failure_names_file(failure: str, filename: str) -> bool:
     return failure == filename or failure.startswith(f"{filename}:")
 
 
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _final_apk_hashes(
+    artifact_root: Path, app_name: str, source: str
+) -> dict[str, str | None]:
+    """SHA-256 of each final APK of a pair, keyed by file name.
+
+    The value is ``None`` when two files in the pair's artifact tree
+    share a basename but differ in bytes: the scanner identifies
+    results by basename too, so such a name cannot be attributed to
+    one set of bytes and must not be trusted (C5-02).
+    """
+    artifact = artifact_root / f"apk-{app_name}-{source}"
+    hashes: dict[str, str | None] = {}
+    if not artifact.is_dir():
+        return hashes
+    for path in sorted(artifact.rglob("*.apk")):
+        digest = _sha256_file(path)
+        if path.name in hashes and hashes[path.name] != digest:
+            hashes[path.name] = None
+        else:
+            hashes[path.name] = digest
+    return hashes
+
+
 def compute_final_exclusions(
     payload: dict[str, Any],
     pairs: Iterable[tuple[str, str]],
@@ -336,6 +552,14 @@ def compute_final_exclusions(
     of its files has no final-scan entry at all (fail closed).  A pair
     with no final APK in the artifact tree at all is withheld too:
     its final files cannot be verified.
+
+    Attribution is by SHA-256, not by name alone (C5-02): an entry
+    only counts for a file when its recorded ``sha256`` equals the
+    hash of the bytes actually in the artifact tree, so a same-name
+    replacement cannot inherit a clean verdict.  When the report
+    holds several entries for one file, the worst verdict wins —
+    the old first-entry-wins collapse could let a clean duplicate
+    mask a malicious one.
     """
     results = payload.get("results")
     if not isinstance(results, list):
@@ -343,10 +567,10 @@ def compute_final_exclusions(
     failures = payload.get("failures")
     if not isinstance(failures, list):
         failures = []
-    by_file: dict[str, dict[str, Any]] = {}
+    by_file: dict[str, list[dict[str, Any]]] = {}
     for item in results:
         if isinstance(item, dict) and str(item.get("file") or ""):
-            by_file.setdefault(str(item.get("file")), item)
+            by_file.setdefault(str(item.get("file")), []).append(item)
 
     exclusions: list[Exclusion] = []
     for app_name, source in pairs:
@@ -364,7 +588,7 @@ def compute_final_exclusions(
                 )
             )
             continue
-        matched = [by_file[name] for name in expected if name in by_file]
+        actual_hashes = _final_apk_hashes(artifact_root, app_name, source)
         matched_failures = [
             failure
             for failure in failures
@@ -373,19 +597,49 @@ def compute_final_exclusions(
                 _failure_names_file(failure, name) for name in expected
             )
         ]
-        unscanned = [
-            name
-            for name in expected
-            if name not in by_file
-            and not any(
+
+        def failure_named(name: str) -> bool:
+            return any(
                 _failure_names_file(failure, name)
                 for failure in matched_failures
             )
-        ]
+
+        matched: list[dict[str, Any]] = []
+        unscanned: list[str] = []
+        mismatched: list[str] = []
+        for name in expected:
+            actual = actual_hashes.get(name)
+            candidates = [
+                item
+                for item in by_file.get(name, [])
+                if actual is not None
+                and str(item.get("sha256") or "") == actual
+            ]
+            if candidates:
+                # Worst verdict wins among hash-verified duplicates.
+                non_clean_candidates = [
+                    item
+                    for item in candidates
+                    if not is_passing_verdict(_effective_verdict(item))
+                ]
+                matched.append(
+                    non_clean_candidates[0]
+                    if non_clean_candidates
+                    else candidates[0]
+                )
+            elif failure_named(name):
+                continue
+            elif by_file.get(name) or actual is None:
+                # Entries exist but none matches the actual bytes
+                # (or the name is ambiguous in the tree): the scan
+                # evidence cannot be trusted for this file.
+                mismatched.append(name)
+            else:
+                unscanned.append(name)
         non_clean = [
-            item for item in matched if _effective_verdict(item) != "clean"
+            item for item in matched if not is_passing_verdict(_effective_verdict(item))
         ]
-        if non_clean or matched_failures or unscanned:
+        if non_clean or matched_failures or unscanned or mismatched:
             verdict = (
                 _descriptive_verdict(non_clean[0]) if non_clean else "unknown"
             )
@@ -404,6 +658,13 @@ def compute_final_exclusions(
                 reasons.append(
                     "No final VirusTotal scan result was recorded for "
                     f"{', '.join(unscanned)}."
+                )
+            if mismatched:
+                reasons.append(
+                    "The final VirusTotal scan result for "
+                    f"{', '.join(mismatched)} does not match the "
+                    "APK's SHA-256, so it cannot be trusted for "
+                    "this file."
                 )
             exclusions.append(
                 Exclusion(
@@ -741,6 +1002,26 @@ def enforce_final_gate(
     return merged
 
 
+def _provenance_mismatch(payload: dict[str, Any], release_tag: str) -> bool:
+    """True when a report's provenance contradicts this run/release.
+
+    Only contradictions count: a missing provenance (older report
+    shape) or an unset local run id cannot be checked and does not
+    block — the final-APK gate applies the strict rule.
+    """
+    provenance = payload.get("provenance")
+    if not isinstance(provenance, dict):
+        return False
+    recorded_tag = str(provenance.get("release_tag") or "")
+    if recorded_tag and release_tag and recorded_tag != release_tag:
+        return True
+    recorded_run = str(provenance.get("run_id") or "")
+    current_run = os.environ.get("GITHUB_RUN_ID", "").strip()
+    if recorded_run and current_run and recorded_run != current_run:
+        return True
+    return False
+
+
 def enforce_release_gate(
     *,
     vt_report: Path,
@@ -750,6 +1031,7 @@ def enforce_release_gate(
     exclusions_path: Path = DEFAULT_EXCLUSIONS_PATH,
     release_tag: str = "",
     pairs: list[tuple[str, str]] | None = None,
+    base_inputs_root: Path | None = None,
 ) -> list[Exclusion]:
     """Apply the gate: prune non-publishable APKs from ``release_dir``.
 
@@ -757,14 +1039,61 @@ def enforce_release_gate(
     this runs, so calling it from both the release-notes step and the
     create-release step is idempotent.  When the merged report is missing,
     every built pair is treated as unscanned and withheld (fail closed).
+
+    When ``base_inputs_root`` is given, the gate also enumerates each
+    pair's expected base files from the collected base-input
+    manifests, so a base file that never produced a scan entry
+    withholds its pair instead of being masked by a sibling's clean
+    result (C5-03).
     """
     if pairs is None:
         pairs = _gate_pairs(artifact_root, report_root)
     payload = load_report(vt_report)
     if payload is None:
         exclusions = unknown_exclusions(pairs)
+    elif _provenance_mismatch(payload, release_tag):
+        # Audit D4: the base report now carries chunk provenance
+        # (stamped by merge_virustotal_reports).  A report tied to a
+        # different run or tag must not drive publish decisions.
+        print(
+            "::error::Base VirusTotal report provenance does not "
+            "match this run/release; withholding every pair",
+            flush=True,
+        )
+        exclusions = unknown_exclusions(pairs)
     else:
-        exclusions = compute_exclusions(payload, pairs)
+        expected = (
+            expected_base_files(base_inputs_root)
+            if base_inputs_root is not None
+            else None
+        )
+        if (
+            base_inputs_root is not None
+            and base_inputs_root.is_dir()
+            and not expected
+            and pairs
+        ):
+            # Audit D7: the collected base-inputs root EXISTS but no
+            # manifest could be enumerated from it — that is a broken
+            # collect step, not "pairs have no expected files".  Fail
+            # closed instead of silently degrading to
+            # report-only matching.
+            print(
+                "::error::Base-input manifests were expected under "
+                f"{base_inputs_root} but none could be read; "
+                "withholding every pair",
+                flush=True,
+            )
+            exclusions = unknown_exclusions(pairs)
+        else:
+            hashes = (
+                expected_base_hashes(base_inputs_root)
+                if base_inputs_root is not None
+                else None
+            )
+            exclusions = compute_exclusions(
+                payload, pairs, expected_files=expected, expected_hashes=hashes
+            )
     return apply_exclusions(
         exclusions,
         artifact_root=artifact_root,

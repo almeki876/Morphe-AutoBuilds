@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import importlib.util
 import json
@@ -76,6 +77,27 @@ def resolve_all(environ: dict[str, str]) -> dict[str, str]:
                 except Exception:
                     cached_bundle_tags = {}
             cached_tag = str(cached_bundle_tags.get(name) or "").strip()
+            if cached_tag and cached_tag.casefold() in MOVING_SELECTORS:
+                # The cached-tag fallback must enforce the same ban the
+                # front door applies to supplied tags (W1-10/C3-02):
+                # a moving selector recorded here would poison the
+                # tools cache key and the recorded source_tags.
+                print(
+                    f"WARNING: skipping source '{name}': upstream release "
+                    f"could not be resolved ({error}) and the cached bundle "
+                    f"tag '{cached_tag}' is a moving selector, not a "
+                    "resolved release tag",
+                    file=sys.stderr,
+                )
+                unresolved_sources[name] = {
+                    "source": name,
+                    "reasons": [
+                        f"Upstream release could not be resolved: {error}; "
+                        f"cached bundle tag '{cached_tag}' is a moving "
+                        "selector and cannot be used as a pin"
+                    ],
+                }
+                continue
             if cached_tag:
                 print(
                     f"INFO: source '{name}' upstream resolution failed ({error}); "
@@ -176,10 +198,46 @@ def key_material(resolved: dict[str, str], pins: dict[str, str]) -> dict:
     return {**resolved, "__tools__": pins}
 
 
+def pinned_build_tools_version() -> str:
+    """The pinned Android build-tools version (RC7-02).
+
+    Read by AST from ``src/apk_identity.py`` — never imported: this
+    script runs in the download-tools job *before* the dependencies
+    step installs them, and importing ``src`` would pull in
+    ``curl_cffi`` (batch N).  A missing or non-string constant fails
+    the run instead of silently recording nothing.
+    """
+    source = (
+        Path(__file__).resolve().parent.parent
+        / "src"
+        / "apk_identity.py"
+    ).read_text(encoding="utf-8")
+    for node in ast.walk(ast.parse(source)):
+        if (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+            and node.targets[0].id == "PINNED_BUILD_TOOLS_VERSION"
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+            and node.value.value.strip()
+        ):
+            return node.value.value.strip()
+    raise RuntimeError(
+        "src/apk_identity.py does not define PINNED_BUILD_TOOLS_VERSION"
+    )
+
+
 def main() -> int:
     resolved = resolve_all(dict(os.environ))
     pins = tool_pins()
     key = cache_key(os.getenv("CONFIG_HASH", ""), key_material(resolved, pins))
+    # RC7-02: the pinned build-tools version joins the run record
+    # (step summary + tool_versions output) AFTER the key is computed.
+    # It is a record, not cache-key material: the tools cache holds
+    # downloaded patch tools, while build-tools comes from the runner
+    # image — recording it must not bust the tools cache.
+    pins["build-tools"] = pinned_build_tools_version()
     output = os.getenv("GITHUB_OUTPUT")
     if not output:
         raise RuntimeError("GITHUB_OUTPUT is required")

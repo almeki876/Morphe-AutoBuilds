@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -13,7 +14,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src import apk_cache, apk_identity, apk_validation, aurora_play, browser_fallback, downloader, google_play_metadata, play_version_resolver, providers, utils, versioning
+from src import apk_cache, apk_identity, apk_validation, aurora_play, browser_fallback, downloader, google_play_metadata, play_version_resolver, provider_breaker, providers, run_budget, utils, versioning
+from src.atomic_write import write_text_atomic
 from src.versioning import VersionCandidate, pinned_candidate
 
 
@@ -39,6 +41,14 @@ def _find_tools(source: str) -> tuple[list[Path], Path, Path]:
     return files, cli, bundle
 
 
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def _expected_candidate(
     app_name: str,
     platform: str,
@@ -51,7 +61,11 @@ def _expected_candidate(
     )
     if candidate is not None:
         if candidate.code:
-            return candidate
+            # Audit B-01/A-C1: never hand a gate a candidate still carrying
+            # the patch CLI ``raw`` form. Reconstruct it as an exact
+            # (name, code) identity so validation always compares the
+            # versionCode as well as the versionName.
+            return VersionCandidate(name=candidate.name, code=candidate.code)
         # An exact versionCode makes validation compare the code as well
         # as the name: sibling builds that share a versionName (e.g.
         # phone vs TV) must not pass on the name alone. The code is
@@ -259,11 +273,18 @@ def _validate_downloaded_identity(
     require_japanese: bool = True,
     arch: str | None = None,
 ) -> apk_identity.ApkIdentity:
+    # W1-08: apply the metadata signer pin at this download/staging
+    # leg too -- previously only the build leg (downloader.py) and the
+    # final gate checked it, so a wrongly-signed file could be staged
+    # into the durable cache before anyone verified it. The kwarg is
+    # passed only when a pin is configured (historical call shape).
+    signer_pin = providers.signing_cert_sha256(app_name)
     identity = apk_identity.validate_identity(
         input_apk,
         package,
         candidate,
         require_japanese=require_japanese,
+        **({"expected_signing_cert_sha256": signer_pin} if signer_pin else {}),
     )
     apk_validation.validate_required_entries(
         input_apk, providers.required_apk_entries(app_name)
@@ -311,6 +332,12 @@ def _restore_cached_candidate(
     candidates: list[VersionCandidate],
 ) -> tuple[Path, str] | None:
     """Restore an exact compatible APK before any provider network request."""
+    # W1-06: restore and re-validation must use the same Japanese policy
+    # as the fresh path (providers.require_japanese). This leg used the
+    # unrelated google_play_only flag, so for most apps the restore-side
+    # gate silently ran with require_japanese=False while fresh
+    # downloads were gated strictly.
+    require_japanese = providers.require_japanese(app_name)
     for candidate in candidates:
         version = candidate.canonical
         if not version:
@@ -321,13 +348,20 @@ def _restore_cached_candidate(
             package,
             version,
             app_name,
-            require_japanese=providers.google_play_only(app_name),
+            require_japanese=require_japanese,
             arch=arch,
         )
         if cached is None:
             continue
         try:
-            _validate_downloaded_identity(app_name, cached, package, candidate, arch=arch)
+            _validate_downloaded_identity(
+                app_name,
+                cached,
+                package,
+                candidate,
+                require_japanese=require_japanese,
+                arch=arch,
+            )
         except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
             logging.warning(
                 "APK cache returned an identity mismatch for %s %s: %s",
@@ -336,6 +370,9 @@ def _restore_cached_candidate(
                 error,
             )
             cached.unlink(missing_ok=True)
+            # W1-06: also evict the remote asset, not just the local
+            # file, so the rejected entry is not restored again.
+            apk_cache.evict(package, version)
             continue
         _record_cached_download(app_name, package, arch, cached, version)
         logging.info(
@@ -504,6 +541,8 @@ def _download(
 
     identity_errors: list[str] = []
     platform_errors: list[str] = []
+    identity_error_codes: list[str] = []
+    platform_error_codes: list[str] = []
 
     def _error_suffix() -> str:
         parts: list[str] = []
@@ -514,7 +553,13 @@ def _download(
         return (" " + ". ".join(parts)) if parts else ""
 
     def try_providers() -> tuple[Path, str] | None:
-        for platform in providers.download_priority(app_name):
+        # W2-01: circuit-open providers (dead in recent runs/passes)
+        # are skipped so the chain does not re-walk their full
+        # failure path; the breaker can only skip, never succeed.
+        chain, _skipped = provider_breaker.filter_chain(
+            providers.download_priority(app_name)
+        )
+        for platform in chain:
             cache_before = _cache_snapshot()
             result = downloader.download_platform(
                 app_name,
@@ -527,6 +572,7 @@ def _download(
             )
             input_apk, version = result
             if not input_apk:
+                provider_breaker.record_outcome(platform, False)
                 # A bare (None, None) used to erase why this platform
                 # produced nothing; carry the reason into the final error.
                 reason = getattr(result, "reason", None)
@@ -534,6 +580,9 @@ def _download(
                     entry = f"{platform}: {reason}"
                     if entry not in platform_errors:
                         platform_errors.append(entry)
+                result_code = getattr(result, "code", None)
+                if result_code:
+                    platform_error_codes.append(result_code)
                 continue
             version = str(version)
             try:
@@ -552,13 +601,18 @@ def _download(
                     arch=arch,
                 )
             except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
+                # The provider delivered bytes that are not the
+                # genuine APK: a provider failure for health purposes.
+                provider_breaker.record_outcome(platform, False)
                 identity_errors.append(f"{platform}: {error}")
+                identity_error_codes.append(getattr(error, "code", "APK_VALIDATION_FAILED"))
                 logging.error("❌ %s: rejecting mislabeled APK for %s: %s", platform, app_name, error)
                 input_apk.unlink(missing_ok=True)
                 downloader.remove_apk_origin(app_name, arch)
                 for staged in _new_cache_entries(cache_before):
                     staged.unlink(missing_ok=True)
                 continue
+            provider_breaker.record_outcome(platform, True)
             return input_apk, version
         return None
 
@@ -612,12 +666,22 @@ def _download(
             try:
                 # AO2-X-05: thread the per-app arch through so v7a/TV
                 # Google-Play-only apps do not fetch the arm64 build.
+                # W1-08: verify the signer inside the Play legs as
+                # well, not only in the post-download gate below. The
+                # kwarg is passed only when a pin is configured, so
+                # unpinned apps keep the historical call shape.
+                play_signer = providers.signing_cert_sha256(app_name)
                 play_input = aurora_play.download_candidate(
                     package,
                     play_candidate,
                     Path("."),
                     require_japanese=require_japanese,
                     arch=arch,
+                    **(
+                        {"expected_signing_cert_sha256": play_signer}
+                        if play_signer
+                        else {}
+                    ),
                 )
                 if not apk_cache.is_valid_apk_archive(
                     play_input, require_japanese=require_japanese
@@ -647,6 +711,7 @@ def _download(
                 if play_input is not None:
                     play_input.unlink(missing_ok=True)
                 identity_errors.append(f"aurora-google-play: {error}")
+                identity_error_codes.append(getattr(error, "code", "APK_VALIDATION_FAILED"))
                 if play_only:
                     raise RuntimeError(
                         f"Google Play-only source failed identity validation for {app_name}: {error}"
@@ -669,6 +734,7 @@ def _download(
                 # warning line; record it so the final exception shows that
                 # the Play rescue route was tried and why it failed.
                 identity_errors.append(f"aurora-google-play: {error}")
+                identity_error_codes.append(getattr(error, "code", "APK_VALIDATION_FAILED"))
                 logging.warning(
                     "⚠️  Google Play rescue download failed for %s (%s): %s: %s; "
                     "trying next candidate or fallback downloaders",
@@ -715,6 +781,13 @@ def _download(
         (candidate for candidate in candidates if candidate.canonical == version),
         VersionCandidate(name=version),
     )
+    if fallback_candidate.code:
+        # Audit B-01/A-C1: drop the patch CLI ``raw`` form before this
+        # candidate reaches an identity gate (see _expected_candidate).
+        fallback_candidate = VersionCandidate(
+            name=fallback_candidate.name,
+            code=fallback_candidate.code,
+        )
     discovered_code = versioning.discovered_version_code(package, version)
     if not fallback_candidate.code and discovered_code:
         # Live-confirmed versionCode: exact identity, no ``raw`` relaxation
@@ -736,7 +809,15 @@ def _download(
     ):
         input_apk: Path | None = None
         try:
-            input_apk = fallback_downloader(package, version, Path("."))
+            # These tools were called with no shared budget: justapk had
+            # no timeout at all and apkeep's own default (1800s) exceeds
+            # the download phase. Run each under the common attempt/run
+            # budget seam (C1-03 leg 2); a TimeoutError lands in the
+            # generic handler below like any other fallback failure.
+            input_apk = downloader.call_with_budget(
+                lambda: fallback_downloader(package, version, Path(".")),
+                f"{fallback_name} fallback for {app_name}",
+            )
             if not apk_cache.is_valid_apk_archive(
                 input_apk, require_japanese=require_japanese
             ):
@@ -754,6 +835,7 @@ def _download(
             if input_apk is not None:
                 input_apk.unlink(missing_ok=True)
             identity_errors.append(f"{fallback_name}: {error}")
+            identity_error_codes.append(getattr(error, "code", "APK_VALIDATION_FAILED"))
             fallback_errors.append(f"{fallback_name}: {error}")
             logging.warning("⚠️  %s fallback returned a mismatched APK for %s: %s", fallback_name, app_name, error)
             continue
@@ -789,11 +871,14 @@ def _download(
     browser_name = "browser"
     browser_input: Path | None = None
     try:
-        browser_input, browser_name = _download_browser_candidate(
-            app_name,
-            package,
-            fallback_candidate,
-            Path("."),
+        browser_input, browser_name = downloader.call_with_budget(
+            lambda: _download_browser_candidate(
+                app_name,
+                package,
+                fallback_candidate,
+                Path("."),
+            ),
+            f"browser fallback for {app_name}",
         )
         if not apk_cache.is_valid_apk_archive(
             browser_input, require_japanese=require_japanese
@@ -830,6 +915,7 @@ def _download(
         if browser_input is not None:
             browser_input.unlink(missing_ok=True)
         identity_errors.append(f"{browser_name}: {error}")
+        identity_error_codes.append(getattr(error, "code", "APK_VALIDATION_FAILED"))
         fallback_errors.append(f"{browser_name}: {error}")
         logging.warning("⚠️  %s returned a mismatched APK for %s: %s", browser_name, app_name, error)
     except Exception as error:
@@ -876,7 +962,32 @@ def _download(
         finally:
             os.environ.pop("MORPHE_TAILSCALE_PROVIDER_RETRY", None)
 
-    raise RuntimeError(f"all APK fallbacks failed for {app_name}: {detail}")
+    # W2-65: aggregate the structured codes gathered along the way
+    # and emit the verdict as a machine-readable marker (consumed by
+    # record_download_status.py) instead of leaving classification
+    # to prose scraping of this message.
+    if identity_errors and not platform_errors:
+        final_code = (
+            identity_error_codes[-1]
+            if identity_error_codes
+            else "APK_VALIDATION_FAILED"
+        )
+    elif (
+        platform_error_codes
+        and not identity_errors
+        and len(set(platform_error_codes)) == 1
+    ):
+        final_code = platform_error_codes[0]
+    elif identity_errors and all(
+        code in downloader.IDENTITY_ERROR_CODES for code in platform_error_codes
+    ):
+        final_code = "APK_VALIDATION_FAILED"
+    else:
+        final_code = "APK_DOWNLOAD_FAILED"
+    logging.error("❌ download_error_code=%s", final_code)
+    failure = RuntimeError(f"all APK fallbacks failed for {app_name}: {detail}")
+    failure.code = final_code  # type: ignore[attr-defined]
+    raise failure
 
 
 def _configured_arch(app_name: str, source: str) -> str:
@@ -900,7 +1011,19 @@ def main() -> None:
     app_name = os.environ["APP_NAME"]
     source = os.environ["SOURCE"]
     arch = os.environ.get("ARCH") or _configured_arch(app_name, source)
-    input_apk, version = _download(app_name, source, arch)
+    # One budget for this entire download invocation, shared by every
+    # platform chain, the Play path, the fallback tools and the
+    # recursive Tailscale retry (C1-03 / C7-01).
+    run_budget.begin_download_run()
+    try:
+        input_apk, version = _download(app_name, source, arch)
+    finally:
+        # W2-01: persist this pass's provider outcomes for the
+        # persist job's cross-run merge (and for the next pass in
+        # this workspace), whatever the download outcome was.
+        provider_breaker.flush_outcomes(
+            Path(provider_breaker.OUTCOMES_DIRNAME), app_name, source
+        )
     output_dir = Path("base-apk-input")
     output_dir.mkdir(parents=True, exist_ok=True)
     target = output_dir / f"{app_name}-{source}-{arch}{input_apk.suffix.lower()}"
@@ -921,9 +1044,42 @@ def main() -> None:
         and item.get("patch_source") == source
         and item.get("architecture") == arch
     )]
-    metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    manifest = {"app_name": app_name, "source": source, "arch": arch, "version": version, "path": str(target)}
-    (output_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    write_text_atomic(
+        metadata_path, json.dumps(metadata, ensure_ascii=False, indent=2) + "\n"
+    )
+    # R7-B-12: the rewrite above strips the entry provenance.record()
+    # wrote during _download() (it drops every entry for this app /
+    # source / arch so only the current version survives).  Re-assert
+    # it HERE, explicitly, instead of relying on an atexit flush —
+    # atexit never fires on SIGTERM/SIGKILL, so a timeout kill after
+    # the rewrite used to leave the provenance silently stripped.
+    from src import provenance
+
+    provenance.flush_pending_entries()
+    # W1-05: record the downloaded file's own versionCode alongside the
+    # version name so the build leg's identity gate can verify the code
+    # too, instead of trusting the provider-reported name alone.
+    version_code: str | None = None
+    try:
+        version_code = apk_identity.read_identity(target).version_code
+    except Exception as error:  # identity is re-verified downstream anyway
+        logging.warning("could not read versionCode for manifest: %s", error)
+    manifest = {
+        "app_name": app_name,
+        "source": source,
+        "arch": arch,
+        "version": version,
+        "version_code": version_code,
+        "path": str(target),
+        # Audit B-04: record the base file's SHA-256 so the release
+        # gate can bind scan results to the actual bytes, not just to
+        # a file name (the final gate already does this; the base
+        # gate was name-only).
+        "sha256": _sha256_file(target),
+    }
+    write_text_atomic(
+        output_dir / "manifest.json", json.dumps(manifest, indent=2) + "\n"
+    )
     logging.info("Downloaded %s v%s from the provider chain into %s", app_name, version, target)
 
 

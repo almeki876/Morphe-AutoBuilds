@@ -4,11 +4,18 @@ from __future__ import annotations
 
 import os
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from src.atomic_write import write_text_atomic
 
 ERROR_LINE_MARKERS = ("❌", "error", "exception", "traceback", "failed", "fatal")
 _VERSION_RE = re.compile(r"compatible version\s+([^\s]+)")
 _FINAL_ERROR_RE = re.compile(r"^(?:ERROR|FATAL|SEVERE)[:\s]+(.+)$")
+_CODE_MARKER_RE = re.compile(r"download_error_code=([A-Z][A-Z0-9_]*)")
+_CATEGORY_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 
 
 def error_lines(path: Path, limit: int = 60) -> list[str]:
@@ -68,6 +75,25 @@ def failure_fields(path: Path) -> dict[str, str]:
     return fields
 
 
+def failure_category(path: Path) -> str:
+    """Structured error code for a failed download (W2-65 full scope).
+
+    download_apks.py aggregates the per-provider structured codes
+    and logs a ``download_error_code=<CODE>`` marker with its final
+    verdict; the LAST marker in the combined log is the outermost
+    (post-retry) verdict.  Without a marker -- older logs, or a
+    failure before the chain ran -- the blanket download code
+    applies.
+    """
+    if path.is_file():
+        matches = _CODE_MARKER_RE.findall(
+            path.read_text(encoding="utf-8", errors="replace")
+        )
+        if matches and _CATEGORY_RE.match(matches[-1]):
+            return matches[-1]
+    return "APK_DOWNLOAD_FAILED"
+
+
 def tail_text(path: Path, lines: int) -> str:
     if not path.is_file():
         return "Download step did not start."
@@ -91,6 +117,14 @@ def main() -> int:
         f"source_name={source_name}",
         "phase=Download",
         f"status={status}",
+        # Structured error code (W2-65): the aggregated per-provider
+        # code download_apks.py computed, read from its marker in
+        # the combined log (blanket APK_DOWNLOAD_FAILED fallback).
+        *(
+            [f"category={failure_category(Path('download.log'))}"]
+            if status == "failure"
+            else []
+        ),
         f"run={run_url}",
     ]
     if status == "failure":
@@ -107,7 +141,7 @@ def main() -> int:
         fields.extend(["", "error_lines<<EOF", *errors, "EOF"])
     fields.append("")
     body = "\n".join(fields)
-    path.write_text(body, encoding="utf-8")
+    write_text_atomic(path, body)
 
     summary = os.getenv("GITHUB_STEP_SUMMARY")
     if summary:

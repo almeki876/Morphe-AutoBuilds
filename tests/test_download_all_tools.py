@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import sys
@@ -8,6 +9,15 @@ from pathlib import Path
 from unittest import mock
 
 from scripts import download_all_tools
+
+_BUNDLE_BYTES = b"bundle-bytes"
+_BUNDLE_DIGEST = "sha256:" + hashlib.sha256(_BUNDLE_BYTES).hexdigest()
+
+
+def _write_download(url, dest, **kwargs):
+    """Fake download_asset that actually writes the expected bytes."""
+    Path(dest).write_bytes(_BUNDLE_BYTES)
+    return True
 
 
 class DownloadAllToolsTests(unittest.TestCase):
@@ -64,6 +74,11 @@ class DownloadAllToolsTests(unittest.TestCase):
                             {
                                 "name": "revanced-patches.mpp",
                                 "browser_download_url": "https://example.invalid/bundle",
+                                # W1-20: patch bundles require a published
+                                # strong digest now; the fixture carries
+                                # the API digest of the bytes the fake
+                                # download writes.
+                                "digest": _BUNDLE_DIGEST,
                             }
                         ],
                     },
@@ -74,7 +89,7 @@ class DownloadAllToolsTests(unittest.TestCase):
             fake_src.tool_manifest.tool_for_repo = lambda user, repo: None
             fake_src.utils = types.ModuleType("src.utils")
             fake_src.utils.detect_github_release = detect_release
-            download = mock.Mock(return_value=True)
+            download = mock.Mock(side_effect=_write_download)
 
             with (
                 mock.patch.dict(
@@ -195,11 +210,17 @@ class DownloadAllToolsTests(unittest.TestCase):
                     "tag_name": "v1.0.0",
                     "assets": [{"name": "cli.jar", "browser_download_url": "https://example.com/cli.jar"}]
                     if repo == "morphe-cli"
-                    else [{"name": "patches.mpp", "browser_download_url": "https://example.com/patches.mpp"}],
+                    else [{
+                        "name": "patches.mpp",
+                        "browser_download_url": "https://example.com/patches.mpp",
+                        # W1-20: patch bundles require a published
+                        # strong digest (see _write_download).
+                        "digest": _BUNDLE_DIGEST,
+                    }],
                 }
 
             fake_src.utils.detect_github_release = mock_detect
-            fake_download = mock.Mock(return_value=True)
+            fake_download = mock.Mock(side_effect=_write_download)
 
             with (
                 mock.patch.dict(

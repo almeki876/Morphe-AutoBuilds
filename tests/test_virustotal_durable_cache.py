@@ -17,9 +17,10 @@ from scripts.scan_virustotal import (
     _load_cache,
     _parse_cache_payload,
     _restore_release_cache,
+    _scan_all,
     _write_reports,
 )
-from scripts.virustotal import ScanResult
+from scripts.virustotal import HashLookup, ScanResult
 
 
 def result(name: str, sha256: str, method: str = "hash lookup") -> ScanResult:
@@ -69,14 +70,46 @@ class VirusTotalDurableCacheTests(unittest.TestCase):
         self.assertEqual(set(parsed), {digest})
         self.assertEqual(parsed[digest].verdict, "clean")
 
-    def test_release_cache_only_fills_missing_entries(self) -> None:
+    def test_fresher_release_entry_replaces_stale_local(self) -> None:
+        # C5-13: restore uses the same freshest-wins policy as the
+        # report merge.  Local-preference let an 80-day-old local
+        # "clean" beat a 5-day-old "unsafe" re-analysis for up to
+        # 90 days.
+        sha = "a" * 64
+        now = int(time.time())
+        local = dc_replace(
+            result("local.apk", sha, method="local"),
+            last_analysis_date=now - 10 * 86400,
+        )
+        remote = dc_replace(
+            result("remote.apk", sha, method="remote"),
+            last_analysis_date=now - 1 * 86400,
+        )
+        cache = {sha: local}
+        payload = _cache_payload({sha: remote})
+
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}, clear=False):
+            with patch("scripts.scan_virustotal.urlopen", return_value=FakeResponse(payload)):
+                _restore_release_cache(cache)
+
+        self.assertEqual(cache[sha].method, "remote")
+        self.assertEqual(cache[sha].last_analysis_date, now - 1 * 86400)
+
+    def test_fresher_local_entry_is_kept_and_missing_filled(self) -> None:
         local_sha = "a" * 64
         remote_sha = "b" * 64
-        local = result("local.apk", local_sha, method="local")
-        conflicting_remote = result("remote-copy.apk", local_sha, method="remote")
+        now = int(time.time())
+        local = dc_replace(
+            result("local.apk", local_sha, method="local"),
+            last_analysis_date=now - 1 * 86400,
+        )
+        stale_remote = dc_replace(
+            result("remote-copy.apk", local_sha, method="remote"),
+            last_analysis_date=now - 10 * 86400,
+        )
         remote = result("remote.apk", remote_sha, method="remote")
         cache = {local_sha: local}
-        payload = _cache_payload({local_sha: conflicting_remote, remote_sha: remote})
+        payload = _cache_payload({local_sha: stale_remote, remote_sha: remote})
 
         with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}, clear=False):
             with patch("scripts.scan_virustotal.urlopen", return_value=FakeResponse(payload)):
@@ -85,6 +118,45 @@ class VirusTotalDurableCacheTests(unittest.TestCase):
         self.assertEqual(added, 1)
         self.assertIs(cache[local_sha], local)
         self.assertEqual(cache[remote_sha].method, "remote")
+
+    def test_scan_all_past_deadline_fails_everything_without_polling(self) -> None:
+        # C5-08: with the global deadline already exceeded, every
+        # cache miss becomes a deadline failure and no analysis is
+        # polled — the scan reports failure instead of hanging until
+        # the CI job is killed.
+        class StubClient:
+            def __init__(self) -> None:
+                self.finished: list[str] = []
+
+            def lookup_hash(self, _path, sha256):
+                return HashLookup(sha256, "analysis-1", {}, {}, "uploaded", None, True)
+
+            def prepare_lookup(self, _path, lookup):
+                return lookup
+
+            def finish_lookup(self, path, _lookup):
+                self.finished.append(path.name)
+                raise AssertionError("must not poll past the deadline")
+
+        client = StubClient()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            apks = []
+            for name in ("one.apk", "two.apk"):
+                apk = root / name
+                apk.write_bytes(f"bytes:{name}".encode())
+                apks.append(apk)
+            results, failures = _scan_all(
+                client,
+                apks,
+                {},
+                root / "cache.json",
+                deadline=time.monotonic() - 1,
+            )
+        self.assertEqual(results, [])
+        self.assertEqual(len(failures), 2)
+        self.assertTrue(all("deadline" in failure for failure in failures))
+        self.assertEqual(client.finished, [])
 
     def test_invalid_release_cache_is_ignored(self) -> None:
         cache = {}
@@ -159,7 +231,7 @@ class DurableCacheDropRuleTests(unittest.TestCase):
             "overblocked.apk",
             sha,
             malicious=1,
-            verdict="unsafe",  # counts derive clean (low-confidence only)
+            verdict="unsafe",  # counts derive clean-tolerated (low-confidence only)
             engines={"MaxSecure": {"category": "malicious", "result": "Y"}},
         )
         self.assertEqual(_parse_cache_payload(self._payload({sha: entry})), {})

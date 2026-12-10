@@ -29,6 +29,12 @@ API_BASE = "https://www.virustotal.com/api/v3"
 SMALL_UPLOAD_LIMIT = 32 * 1024 * 1024
 MAX_UPLOAD_SIZE = 650 * 1024 * 1024
 RETRYABLE_STATUS_CODES = {408, 424, 429, 500, 502, 503, 504}
+# Upper bound for the request interval a 429 response may impose
+# (C5-08): an unbounded Retry-After could pin the interval at an
+# hour or more, so one rate-limited response would stall the whole
+# scan past its job budget.  Requests made sooner than VirusTotal
+# asked simply risk another 429, which re-observes the backoff.
+MAX_RATE_LIMIT_INTERVAL = 600.0
 
 
 class VirusTotalError(RuntimeError):
@@ -71,6 +77,7 @@ class VirusTotalClient:
         min_request_interval: float | None = None,
         rate_success_window: int = 8,
         initial_poll_delay: float = 20,
+        global_deadline: float | None = None,
     ) -> None:
         self.headers = {"x-apikey": api_key, "accept": "application/json"}
         self.request_interval = max(0.0, request_interval)
@@ -85,6 +92,11 @@ class VirusTotalClient:
         self.max_retries = max(0, max_retries)
         self.max_analysis_age_seconds = max(0.0, max_analysis_age_days) * 86400
         self.rate_success_window = max(1, rate_success_window)
+        # Monotonic timestamp bounding the whole scan (C5-08): the
+        # per-analysis timeout alone allows a worst case far beyond
+        # the CI job's timeout, so callers pass the job budget here
+        # and every phase (retries, polls) honours what remains.
+        self.global_deadline = global_deadline
 
         self._local = threading.local()
         self._last_request = 0.0
@@ -105,13 +117,25 @@ class VirusTotalClient:
             return self._current_request_interval
 
     def _rate_limit(self) -> None:
+        # Audit D3: reserve the next request slot under the lock, then
+        # sleep OUTSIDE it.  The old code slept while holding the lock
+        # (up to the 600 s capped interval), serialising every worker
+        # behind one sleeper and ignoring the global deadline for the
+        # whole sleep.
         with self._rate_limit_lock:
-            delay = self._current_request_interval - (
-                time.monotonic() - self._last_request
-            )
+            now = time.monotonic()
+            delay = self._current_request_interval - (now - self._last_request)
+            if delay > 0:
+                self._last_request = now + delay
+            else:
+                self._last_request = now
+                delay = 0.0
+        if delay > 0:
+            remaining = self._remaining_budget()
+            if remaining is not None:
+                delay = min(delay, max(remaining, 0.0))
             if delay > 0:
                 time.sleep(delay)
-            self._last_request = time.monotonic()
 
     def _observe_success(self) -> None:
         with self._rate_limit_lock:
@@ -135,10 +159,13 @@ class VirusTotalClient:
         with self._rate_limit_lock:
             self._successful_requests = 0
             old_interval = self._current_request_interval
-            self._current_request_interval = max(
-                self.request_interval,
-                old_interval * 2,
-                retry_after,
+            self._current_request_interval = min(
+                max(
+                    self.request_interval,
+                    old_interval * 2,
+                    retry_after,
+                ),
+                MAX_RATE_LIMIT_INTERVAL,
             )
             print(
                 "::warning::VirusTotal rate limit reached; request interval "
@@ -156,6 +183,20 @@ class VirusTotalClient:
         except (ValueError, AttributeError):
             return f"HTTP {response.status_code}: {response.text[:300]}"
 
+    def _remaining_budget(self) -> float | None:
+        """Seconds left before the global scan deadline, if one is set."""
+        if self.global_deadline is None:
+            return None
+        return self.global_deadline - time.monotonic()
+
+    def _check_global_deadline(self) -> None:
+        remaining = self._remaining_budget()
+        if remaining is not None and remaining <= 0:
+            raise VirusTotalError(
+                "VirusTotal global scan deadline exceeded; the scan "
+                "did not finish within its time budget."
+            )
+
     def request(
         self,
         method: str,
@@ -166,11 +207,16 @@ class VirusTotalClient:
     ) -> requests.Response:
         last_error = "unknown error"
         for attempt in range(self.max_retries + 1):
+            self._check_global_deadline()
             self._rate_limit()
             response: requests.Response | None = None
             multipart: CurlMime | None = None
             try:
-                kwargs = {"headers": self.headers, "timeout": 180}
+                request_timeout = 180.0
+                remaining = self._remaining_budget()
+                if remaining is not None:
+                    request_timeout = min(request_timeout, max(remaining, 0.1))
+                kwargs = {"headers": self.headers, "timeout": request_timeout}
                 if file_path is not None:
                     multipart = CurlMime()
                     multipart.addpart(
@@ -211,6 +257,16 @@ class VirusTotalClient:
                 raise VirusTotalError(f"{method} {url} failed: {last_error}")
 
             delay = max(retry_after, min(120.0, 15.0 * (2**attempt)))
+            remaining = self._remaining_budget()
+            if remaining is not None:
+                if remaining <= 0:
+                    raise VirusTotalError(
+                        "VirusTotal global scan deadline exceeded; "
+                        f"abandoning retry of {method} {url}."
+                    )
+                # Never sleep past the deadline: the retry is worth
+                # attempting only with whatever budget remains.
+                delay = min(delay, remaining)
             print(
                 f"::warning::VirusTotal request failed ({last_error}); "
                 f"retrying in {delay:.0f}s",
@@ -293,14 +349,19 @@ class VirusTotalClient:
         last_analysis_date = (
             int(raw_date) if isinstance(raw_date, (int, float)) else None
         )
-        malware_detected = stats.get("malicious", 0) > 0
-        is_stale = malware_detected and (
+        # The freshness rule applies to every verdict (C5-01): a clean
+        # result older than the limit is just as untrustworthy as a
+        # malicious one, because engine signatures change over time.
+        # It used to fire only when malware was already detected, so
+        # an ancient "clean" was conclusive forever.
+        is_stale = (
             last_analysis_date is None
             or time.time() - last_analysis_date > self.max_analysis_age_seconds
         )
         if is_stale:
             print(
-                f"Existing VirusTotal result for {path.name} is older than "
+                f"Existing VirusTotal result for {path.name} has no "
+                "analysis date or is older than "
                 f"{self.max_analysis_age_seconds / 86400:.0f} days; "
                 "requesting a fresh analysis.",
                 flush=True,
@@ -364,6 +425,11 @@ class VirusTotalClient:
         filename: str,
     ) -> tuple[dict[str, int], dict[str, dict[str, object]], int | None]:
         deadline = time.monotonic() + self.analysis_timeout
+        if self.global_deadline is not None:
+            # The job budget wins over the per-analysis timeout
+            # (C5-08): polling past it only gets the job killed,
+            # losing every verdict collected so far.
+            deadline = min(deadline, self.global_deadline)
         encoded_id = quote(analysis_id, safe="")
         first_poll = True
         while time.monotonic() < deadline:
@@ -421,16 +487,20 @@ class VirusTotalClient:
                 )
                 last_analysis_date = completed_date or int(time.time())
             except VirusTotalAnalysisTimeout as error:
-                if method == "reanalyzed" and stats:
-                    print(
-                        f"::warning::VirusTotal analysis for {path.name} is still "
-                        f"in progress; using the previous result temporarily: {error}",
-                        flush=True,
-                    )
-                    method = "stale fallback"
-                    reanalyzed = False
-                else:
-                    raise
+                # Audit D2: the old "stale fallback" returned the
+                # previous result whenever a reanalysis timed out —
+                # but reanalysis is only ever requested when the
+                # previous result was missing or STALE (C5-01), so the
+                # fallback deterministically resurrected exactly the
+                # stale verdict the freshness rule exists to distrust,
+                # and nothing downstream re-checked its date.  A
+                # timed-out reanalysis is a scan failure (fail-closed:
+                # the pair is withheld), never a verdict.
+                raise VirusTotalError(
+                    f"VirusTotal reanalysis for {path.name} did not "
+                    f"complete; the previous result is stale and must "
+                    f"not be reused: {error}"
+                ) from error
 
         malicious = stats.get("malicious", 0)
         suspicious = stats.get("suspicious", 0)
@@ -467,6 +537,9 @@ class VirusTotalClient:
             harmless=stats.get("harmless", 0),
             undetected=stats.get("undetected", 0),
             engines=engines,
+            failure=stats.get("failure", 0),
+            timeout=stats.get("timeout", 0)
+            + stats.get("confirmed-timeout", 0),
         )
         return ScanResult(
             file=path.name,

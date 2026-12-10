@@ -66,8 +66,123 @@ def _read_pool_string(data: bytes, pool_offset: int, index: int) -> str:
     return data[pos : pos + first * 2].decode("utf-16-le", "replace")
 
 
+def split_attribute_values(manifest: bytes) -> dict[str, str]:
+    """Parse wrapper: structural corruption surfaces as ManifestSplitFixError.
+
+    Audit D8: truncated data made the pool/attribute readers raise
+    bare ``struct.error``/``IndexError``, which escaped callers as
+    uncategorised crashes instead of a clean gate failure.
+    """
+    try:
+        return _split_attribute_values_impl(manifest)
+    except ManifestSplitFixError:
+        raise
+    except (struct.error, IndexError, OverflowError) as error:
+        raise ManifestSplitFixError(
+            f"manifest is malformed: {error}"
+        ) from error
+
+
+def _split_attribute_values_impl(manifest: bytes) -> dict[str, str]:
+    """Return the split-marker attribute values on the ``<manifest>`` root.
+
+    Only the attributes in :data:`SPLIT_ATTRIBUTES` are reported, and
+    only when their value is a plain string (the form aapt/bundletool
+    emit for ``requiredSplitTypes``/``splitTypes``). Returns an empty
+    dict when the root element carries none of them. Raises
+    :class:`ManifestSplitFixError` on a malformed manifest, mirroring
+    :func:`strip_split_attributes`.
+    """
+    if len(manifest) < 16:
+        raise ManifestSplitFixError("manifest is too small to be binary XML")
+    magic, _, total = struct.unpack_from("<HHI", manifest, 0)
+    if magic != _RES_XML or total != len(manifest):
+        raise ManifestSplitFixError("manifest is not well-formed binary XML")
+
+    pool_offset: int | None = None
+    offset = 8
+    while offset + 8 <= len(manifest):
+        chunk_type, _, chunk_size = struct.unpack_from("<HHI", manifest, offset)
+        if chunk_size < 8 or offset + chunk_size > len(manifest):
+            raise ManifestSplitFixError("corrupt chunk size in manifest")
+        if chunk_type == _RES_STRING_POOL:
+            pool_offset = offset
+        elif chunk_type == _START_ELEMENT:
+            if pool_offset is None:
+                raise ManifestSplitFixError("string pool missing before first element")
+            (name_index,) = struct.unpack_from("<I", manifest, offset + _ELEMENT_HEADER + 4)
+            if _read_pool_string(manifest, pool_offset, name_index) != "manifest":
+                return {}
+            return _read_root_values(manifest, pool_offset, offset, chunk_size)
+        offset += chunk_size
+    return {}
+
+
+def _read_root_values(
+    manifest: bytes, pool_offset: int, offset: int, chunk_size: int
+) -> dict[str, str]:
+    base = offset + _ELEMENT_HEADER
+    (_, _, attr_start, attr_size, attr_count, _, _, _) = struct.unpack_from(
+        "<IIHHHHHH", manifest, base
+    )
+    if attr_size != _ATTR_SIZE or attr_start != _ELEMENT_FIXED:
+        raise ManifestSplitFixError("unexpected attribute layout on <manifest>")
+    attrs_at = base + attr_start
+    if attrs_at + attr_count * _ATTR_SIZE > offset + chunk_size:
+        raise ManifestSplitFixError("attributes overrun the <manifest> chunk")
+
+    values: dict[str, str] = {}
+    for i in range(attr_count):
+        raw = manifest[attrs_at + i * _ATTR_SIZE : attrs_at + (i + 1) * _ATTR_SIZE]
+        (attr_name,) = struct.unpack_from("<I", raw, 4)
+        if attr_name == _NO_INDEX:
+            continue
+        text = _read_pool_string(manifest, pool_offset, attr_name)
+        if text not in SPLIT_ATTRIBUTES:
+            continue
+        # Attribute layout: ns(4) name(4) rawValue(4) then the typed
+        # value -- size(2) zero(1) type(1) data(4). Prefer the raw
+        # string-pool value; fall back to a string-typed value.
+        (raw_value,) = struct.unpack_from("<I", raw, 8)
+        value: str | None = None
+        if raw_value != _NO_INDEX:
+            value = _read_pool_string(manifest, pool_offset, raw_value)
+        elif raw[15] == 0x03:  # Res_value TYPE_STRING
+            (data,) = struct.unpack_from("<I", raw, 16)
+            if data != _NO_INDEX:
+                value = _read_pool_string(manifest, pool_offset, data)
+        if value is not None:
+            values[text] = value
+    return values
+
+
+def required_split_types(manifest: bytes) -> list[str]:
+    """Split-type tokens the base module declares as required.
+
+    Reads ``android:requiredSplitTypes`` (for example
+    ``"base__abi,base__density"``) off the ``<manifest>`` element.
+    """
+    raw = split_attribute_values(manifest).get("requiredSplitTypes", "")
+    return [token.strip() for token in raw.split(",") if token.strip()]
+
+
 def strip_split_attributes(manifest: bytes) -> tuple[bytes, list[str]]:
-    """Return ``(new_manifest, removed_attribute_names)``; unchanged if none."""
+    """Return ``(new_manifest, removed_attribute_names)``; unchanged if none.
+
+    Structural corruption is normalised to ManifestSplitFixError
+    (audit D8), like :func:`split_attribute_values`.
+    """
+    try:
+        return _strip_split_attributes_impl(manifest)
+    except ManifestSplitFixError:
+        raise
+    except (struct.error, IndexError, OverflowError) as error:
+        raise ManifestSplitFixError(
+            f"manifest is malformed: {error}"
+        ) from error
+
+
+def _strip_split_attributes_impl(manifest: bytes) -> tuple[bytes, list[str]]:
     if len(manifest) < 16:
         raise ManifestSplitFixError("manifest is too small to be binary XML")
     magic, _, total = struct.unpack_from("<HHI", manifest, 0)

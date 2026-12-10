@@ -1,12 +1,23 @@
-"""Durable cache in a hidden draft Release for patch bundles (.mpp, .rvp, .jar)."""
+"""Durable cache in a hidden draft Release for patch bundles (.mpp, .rvp, .jar).
+
+Note (audit m-7): manifest verification proves "the restored bytes
+match the manifest asset recorded at upload time". The manifest is
+itself an asset in the same release with the same write access, so
+this detects accidental corruption and single-asset tampering — it
+is integrity checking, not authentication of the bundle's origin.
+"""
 
 from __future__ import annotations
 
 import base64
+import hashlib
+import json
 import logging
 import mimetypes
 import os
+import re
 import subprocess
+import tempfile
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -26,6 +37,24 @@ CACHE_RELEASE_NAME = "Automated patch bundle cache"
 CACHE_RELEASE_MSG = (
     "Workflow-managed patch bundle cache. This draft release is "
     "intentionally hidden and must not be published manually."
+)
+MANIFEST_FILENAME = "cache-manifest.json"
+
+# Values that name a moving target rather than a release.  A cached
+# bundle recorded under one of these is not a pin: it must never be
+# selected as a source's current tag (mirrors
+# scripts/resolve_build_tools.py MOVING_SELECTORS).
+MOVING_SELECTORS = {"latest", "main", "master", "head", "develop", "trunk"}
+
+_PRERELEASE_MARKERS = (
+    "dev",
+    "alpha",
+    "beta",
+    "rc",
+    "pre",
+    "preview",
+    "snapshot",
+    "nightly",
 )
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
@@ -92,6 +121,290 @@ def make_asset_name(source: str, tag: str, filename: str) -> str:
     return f"{source}--b64_{_encode_component(tag)}--b64_{_encode_component(filename)}"
 
 
+_DECORATION_TOKENS = (
+    "arm64_v8a",
+    "armeabi_v7a",
+    "armeabi",
+    "arm64",
+    "arm",
+    "x86_64",
+    "x86",
+    "release",
+)
+
+_PRERELEASE_TOKEN_RE = re.compile(
+    r"(?:" + "|".join(_PRERELEASE_MARKERS) + r")\d*"
+)
+
+
+def _clean_suffix_tokens(segment: str) -> list[str]:
+    """Tokenise a tag suffix on separator boundaries (audit m-1).
+
+    Mirrors ``scripts/save_successful_state.py``: separators fold to
+    single boundaries, decoration tokens (ABI spellings, "release")
+    are removed as whole tokens only, so their digits never decide
+    the ordering and substrings of ordinary words are untouched.
+    """
+    folded = re.sub(r"[-.+]", "_", segment.casefold())
+    for token in _DECORATION_TOKENS:
+        folded = re.sub(rf"(?<![a-z0-9]){token}(?![a-z0-9])", " ", folded)
+    return [part for part in re.split(r"[_\s]+", folded) if part]
+
+
+def tag_order_key(tag: str) -> tuple:
+    """Deterministic ordering for cached bundle tags (W1-10/C3-02/C2-14).
+
+    The newest release wins: numeric components compare numerically, a
+    prerelease sorts *below* the release with the same core version, and
+    moving selectors (``latest`` …) sort below every real tag so they can
+    never be picked as a source's current tag.  Mirrors the version
+    ordering in ``scripts/save_successful_state.py`` (same core
+    extraction with digit-run fallback, token-boundary prerelease and
+    decoration handling, ``+`` build metadata ignored for digits, and
+    zero-padded cores so ``1.2`` and ``1.2.0`` compare equal) — audit
+    m-1: the previous copy lacked the decoration stripping, so a
+    decorated tag (``1.21.0-release-arm64-v8a``) outranked the plain
+    release tag.
+    """
+    text = str(tag).strip()
+    if text.casefold() in MOVING_SELECTORS:
+        return (0, (), 0, (), 0, text)
+    core_match = re.match(r"[vV]?(\d+(?:\.\d+)*)", text)
+    if core_match:
+        core = tuple(int(part) for part in core_match.group(1).split("."))
+        rest = text[core_match.end():]
+    else:
+        core = tuple(int(part) for part in re.findall(r"\d+", text))
+        rest = ""
+    core = core + (0,) * max(0, 8 - len(core))
+    all_tokens = _clean_suffix_tokens(rest)
+    main_tokens = _clean_suffix_tokens(rest.split("+", 1)[0])
+    is_prerelease = any(
+        _PRERELEASE_TOKEN_RE.fullmatch(token) for token in all_tokens
+    )
+    suffix_numbers = tuple(
+        int(digits)
+        for token in main_tokens
+        for digits in re.findall(r"\d+", token)
+    )
+    return (1, core, 0 if is_prerelease else 1, suffix_numbers, -len(text), text)
+
+
+def _ordered_cached_tags(tags: Any) -> list[str]:
+    """All selectable cached tags, newest first (deterministic).
+
+    Moving selectors are excluded: a moving selector is not a pin and
+    must never be recorded as a source's resolved tag (W1-10).  Tags
+    are stripped before the moving-selector test (audit m-2): a padded
+    ``" latest "`` must not leak through as a selectable tag.
+    """
+    real = []
+    seen: set[str] = set()
+    for tag in tags:
+        stripped = str(tag).strip()
+        if stripped and stripped.casefold() not in MOVING_SELECTORS and stripped not in seen:
+            seen.add(stripped)
+            real.append(stripped)
+    return sorted(real, key=tag_order_key, reverse=True)
+
+
+def select_cached_tag(tags: Any) -> str | None:
+    """Pick the deterministic current tag from a set of cached tags.
+
+    Returns None for an empty set or when only moving selectors are
+    present (W1-10).
+    """
+    ordered = _ordered_cached_tags(tags)
+    return ordered[0] if ordered else None
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _is_safe_cache_filename(name: Any) -> bool:
+    """Whether a cache filename is a plain flat file name (audit M1).
+
+    Cacheable tool files are flat by construction (the producer only
+    ever applies the manifest to ``iterdir()`` names), so anything
+    absolute, containing a path separator, or equal to ``.``/``..``
+    is not a filename but a traversal attempt.  Manifest entries and
+    cache asset names are untrusted until verified -- the names
+    carrying the bytes must be treated as untrusted too.
+    """
+    return (
+        isinstance(name, str)
+        and bool(name)
+        and name not in (".", "..")
+        and "/" not in name
+        and "\\" not in name
+        and "\x00" not in name
+        and not Path(name).is_absolute()
+    )
+
+
+def _parse_manifest(raw: bytes, source_name: str, tag: str) -> dict[str, tuple[str, int]] | None:
+    """Validate a cache-manifest.json payload for (source, tag).
+
+    Returns ``{filename: (sha256, size)}`` or None when the manifest is
+    missing, corrupt, or describes a different source/tag (W1-09).
+    """
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    if data.get("source") != source_name or data.get("tag") != tag:
+        return None
+    files = data.get("files")
+    if not isinstance(files, list) or not files:
+        return None
+    expected: dict[str, tuple[str, int]] = {}
+    for entry in files:
+        if not isinstance(entry, dict):
+            return None
+        name = entry.get("file")
+        sha256 = entry.get("sha256")
+        size = entry.get("size")
+        if (
+            not _is_safe_cache_filename(name)
+            or not isinstance(sha256, str)
+            or len(sha256) != 64
+            or any(char not in "0123456789abcdef" for char in sha256.casefold())
+            # bool is an int subclass: ``size: true`` must not pass as 1.
+            or isinstance(size, bool)
+            or not isinstance(size, int)
+            or size < 0
+            # Audit m-3: duplicate entries must not silently collapse;
+            # the manifest's file count is part of its claim.
+            or name in expected
+        ):
+            return None
+        expected[name] = (sha256.casefold(), size)
+    return expected
+
+
+def _verify_and_install(
+    staged: dict[str, Path],
+    source_name: str,
+    tag: str,
+    dest_dir: Path,
+) -> list[str]:
+    """Verify a staged single-tag bundle against its manifest and install it.
+
+    ``staged`` maps original filename -> downloaded file for exactly one
+    tag.  Fail-closed (W1-09): without a valid manifest, with any file
+    missing/extra, or with any size/sha256 mismatch, nothing is
+    installed and an empty list is returned — unverified bytes must
+    never reach ``tools/<source>/``.
+    """
+    manifest_path = staged.get(MANIFEST_FILENAME)
+    if manifest_path is None:
+        logging.error(
+            "  ❌ Cached bundle for %s@%s has no %s; refusing to restore "
+            "unverified bytes",
+            source_name,
+            tag,
+            MANIFEST_FILENAME,
+        )
+        return []
+    try:
+        raw = manifest_path.read_bytes()
+    except OSError as e:
+        logging.error("  ❌ Could not read cached manifest for %s@%s: %s", source_name, tag, e)
+        return []
+    expected = _parse_manifest(raw, source_name, tag)
+    if expected is None:
+        logging.error(
+            "  ❌ Cached manifest for %s@%s is missing/corrupt or describes "
+            "a different bundle; refusing to restore",
+            source_name,
+            tag,
+        )
+        return []
+
+    candidates = {name: path for name, path in staged.items() if name != MANIFEST_FILENAME}
+    if set(candidates) != set(expected):
+        logging.error(
+            "  ❌ Cached bundle for %s@%s is incomplete or has extra files "
+            "(manifest: %s; downloaded: %s); refusing to restore",
+            source_name,
+            tag,
+            sorted(expected),
+            sorted(candidates),
+        )
+        return []
+
+    for name, path in sorted(candidates.items()):
+        want_sha256, want_size = expected[name]
+        try:
+            actual_size = path.stat().st_size
+            actual_sha256 = _sha256_file(path)
+        except OSError as e:
+            logging.error("  ❌ Could not inspect restored %s: %s", name, e)
+            return []
+        if actual_size != want_size or actual_sha256 != want_sha256:
+            logging.error(
+                "  ❌ Cached file %s for %s@%s failed sha256/size verification; "
+                "refusing to restore the bundle",
+                name,
+                source_name,
+                tag,
+            )
+            return []
+
+    # Audit m-4: remove stale cacheable files from the destination
+    # that are not part of the verified set, so an old bundle file
+    # cannot sit next to the freshly verified set and be picked up
+    # downstream.  Only cacheable tool files are touched.
+    try:
+        for existing in dest_dir.iterdir():
+            if (
+                existing.is_file()
+                and existing.name not in candidates
+                and existing.name != MANIFEST_FILENAME
+                and is_cacheable_tool_file(existing.name)
+            ):
+                logging.info(
+                    "  🧹 Removing stale cached file %s from %s (not in "
+                    "verified bundle for %s@%s)",
+                    existing.name,
+                    dest_dir,
+                    source_name,
+                    tag,
+                )
+                existing.unlink()
+    except OSError as e:
+        logging.warning("  ⚠️ Could not sweep stale files in %s: %s", dest_dir, e)
+
+    restored: list[str] = []
+    for name, path in sorted(candidates.items()):
+        target = dest_dir / name
+        try:
+            path.replace(target)
+        except OSError as e:
+            # Honest partial-state reporting: files already in
+            # ``restored`` ARE installed; callers must not read the
+            # result as "nothing was restored".
+            logging.error(
+                "  ❌ Install of %s failed midway (%s); %d file(s) were "
+                "already installed: %s",
+                name,
+                e,
+                len(restored),
+                restored,
+            )
+            raise
+        restored.append(name)
+        logging.info("  ⚡ Restored %s from draft release cache -> %s", name, target)
+    return restored
+
+
 def _get_github(token: str | None = None) -> Any:
     tok = (token or os.environ.get("GITHUB_TOKEN", "")).strip()
     if not tok or Github is None:
@@ -127,9 +440,37 @@ def find_cache_release(repo: Any, create: bool = False) -> Any:
 
 
 def get_cached_bundle_tags(repository: str | None = None, token: str | None = None) -> dict[str, str]:
-    """Return `{source_name: tag}` for all sources present in the draft cache release."""
+    """Return `{source_name: tag}` for all sources present in the draft cache release.
+
+    The tag per source is chosen deterministically with
+    :func:`select_cached_tag` (newest release; moving selectors are
+    never reported) instead of whichever asset the listing happened to
+    return last (W1-10/C3-02/C2-14).
+    """
     repo_slug = (repository or os.environ.get("GITHUB_REPOSITORY", "")).strip()
     tok = (token or os.environ.get("GITHUB_TOKEN", "")).strip()
+
+    def _collapse(asset_names: Any) -> dict[str, str]:
+        tags_by_source: dict[str, set[str]] = defaultdict(set)
+        for asset_name in asset_names:
+            parsed = parse_asset_name(str(asset_name).strip())
+            if parsed:
+                source, tag, filename = parsed
+                # Audit M2: the manifest asset alone is not evidence
+                # that a bundle exists at a tag.  A manifest-only tag
+                # (producible by the producer backfill) must not be
+                # selected/reported while a complete older bundle
+                # exists; it still serves verification once its tag is
+                # selected via a real bundle asset.
+                if filename == MANIFEST_FILENAME:
+                    continue
+                tags_by_source[source].add(tag)
+        collapsed: dict[str, str] = {}
+        for source, tags in tags_by_source.items():
+            selected = select_cached_tag(tags)
+            if selected is not None:
+                collapsed[source] = selected
+        return collapsed
 
     # Try gh CLI first if available (fast and runner-native)
     if repo_slug:
@@ -145,13 +486,7 @@ def get_cached_bundle_tags(repository: str | None = None, token: str | None = No
             ]
             result = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
             if result.returncode == 0 and result.stdout:
-                cached_tags: dict[str, str] = {}
-                for line in result.stdout.splitlines():
-                    parsed = parse_asset_name(line.strip())
-                    if parsed:
-                        source, tag, _ = parsed
-                        cached_tags[source] = tag
-                return cached_tags
+                return _collapse(result.stdout.splitlines())
         except Exception as e:
             logging.debug("gh release view failed: %s", e)
 
@@ -162,13 +497,7 @@ def get_cached_bundle_tags(repository: str | None = None, token: str | None = No
             repo = gh.get_repo(repo_slug)
             rel = find_cache_release(repo, create=False)
             if rel:
-                cached_tags = {}
-                for asset in rel.get_assets():
-                    parsed = parse_asset_name(asset.name)
-                    if parsed:
-                        source, tag, _ = parsed
-                        cached_tags[source] = tag
-                return cached_tags
+                return _collapse(asset.name for asset in rel.get_assets())
         except Exception as e:
             logging.warning("PyGithub get_cached_bundle_tags failed: %s", e)
 
@@ -181,10 +510,18 @@ def restore_cached_bundle(
     repository: str | None = None,
     token: str | None = None,
 ) -> list[str]:
-    """Restore all cached tool/patch files for source_name from the draft release."""
+    """Restore the cached tool/patch files for source_name from the draft release.
+
+    Candidate tags are tried newest-first, and a tag is installed only
+    after every file verifies against the sha256 manifest recorded at
+    upload time (W1-09/C3-01): a mixed-tag download, a missing/corrupt
+    manifest, or a single mismatched byte rejects that tag — never the
+    bytes, which are not installed — and the restore falls back to the
+    next older tag instead of failing outright (audit A-M8-R).  Only
+    when no cached tag verifies does the restore return empty.
+    """
     repo_slug = (repository or os.environ.get("GITHUB_REPOSITORY", "")).strip()
     tok = (token or os.environ.get("GITHUB_TOKEN", "")).strip()
-    restored: list[str] = []
 
     dest_dir.mkdir(parents=True, exist_ok=True)
 
@@ -194,77 +531,166 @@ def restore_cached_bundle(
             env = dict(os.environ)
             if tok:
                 env["GH_TOKEN"] = tok
-            # RC-D E4: snapshot what already sits in dest_dir so the
-            # post-download glob can tell files this gh invocation
-            # actually delivered from stale asset-named files left by
-            # earlier runs -- the glob alone adopted those as part of
-            # the current bundle.
-            pre_existing: dict[str, tuple[int, int]] = {}
-            for existing in dest_dir.glob(f"{source_name}--*"):
-                try:
-                    stat_result = existing.stat()
-                except OSError:
-                    continue
-                pre_existing[existing.name] = (
-                    stat_result.st_size,
-                    stat_result.st_mtime_ns,
-                )
-            cmd = [
-                "gh", "release", "download", CACHE_TAG,
-                "--repo", repo_slug,
-                "--pattern", f"{source_name}--*",
-                "--dir", str(dest_dir),
-                "--clobber",
-            ]
-            result = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
-            if result.returncode == 0:
-                for downloaded in dest_dir.glob(f"{source_name}--*"):
-                    try:
-                        stat_result = downloaded.stat()
-                    except OSError:
-                        continue
-                    if pre_existing.get(downloaded.name) == (
-                        stat_result.st_size,
-                        stat_result.st_mtime_ns,
-                    ):
-                        continue
-                    parsed = parse_asset_name(downloaded.name)
-                    if parsed:
-                        _, _, orig_filename = parsed
-                        target = dest_dir / orig_filename
-                        downloaded.replace(target)
-                        restored.append(orig_filename)
-                        logging.info("  ⚡ Restored %s from draft release cache -> %s", orig_filename, target)
-                if restored:
-                    return restored
+            with tempfile.TemporaryDirectory(
+                prefix=".restore-", dir=dest_dir
+            ) as staging:
+                staging_dir = Path(staging)
+                cmd = [
+                    "gh", "release", "download", CACHE_TAG,
+                    "--repo", repo_slug,
+                    "--pattern", f"{source_name}--*",
+                    "--dir", str(staging_dir),
+                    "--clobber",
+                ]
+                result = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
+                if result.returncode == 0:
+                    staged_by_tag: dict[str, dict[str, Path]] = defaultdict(dict)
+                    for downloaded in sorted(staging_dir.glob(f"{source_name}--*")):
+                        parsed = parse_asset_name(downloaded.name)
+                        if not parsed or parsed[0] != source_name:
+                            continue
+                        _, tag, orig_filename = parsed
+                        if not _is_safe_cache_filename(orig_filename):
+                            logging.error(
+                                "  ❌ Cached asset for %s has an unsafe "
+                                "filename %r; refusing to restore",
+                                source_name,
+                                orig_filename,
+                            )
+                            continue
+                        staged_by_tag[tag][orig_filename] = downloaded
+                    candidates = _ordered_cached_tags(
+                        tag
+                        for tag, files in staged_by_tag.items()
+                        if any(fn != MANIFEST_FILENAME for fn in files)
+                    )
+                    # Audit A-M8-R: a bundle that fails verification
+                    # (corrupt bytes, bad manifest) must not hard-fail
+                    # the restore while an older cached tag verifies —
+                    # walk the tags newest-first and install the first
+                    # one that passes.
+                    for selected in candidates:
+                        installed = _verify_and_install(
+                            staged_by_tag[selected], source_name, selected, dest_dir
+                        )
+                        if installed:
+                            return installed
+                        logging.warning(
+                            "  ⚠️ Cached bundle for %s@%s failed verification; "
+                            "trying the next cached tag",
+                            source_name,
+                            selected,
+                        )
+                    if candidates:
+                        return []
+                    if staged_by_tag:
+                        logging.error(
+                            "  ❌ Cached bundle for %s exists only under moving "
+                            "selector tag(s) %s; refusing to restore",
+                            source_name,
+                            sorted(staged_by_tag),
+                        )
+                        return []
         except Exception as e:
             logging.debug("gh release download fallback error: %s", e)
 
-    # PyGithub fallback
+    # PyGithub fallback: download into a staging dir with .part+rename so
+    # an interrupted transfer can never leave truncated bytes at the
+    # trusted filename (C3-01), then run the same manifest verification.
     gh = _get_github(tok)
     if gh and repo_slug:
         try:
             repo = gh.get_repo(repo_slug)
             rel = find_cache_release(repo, create=False)
             if rel:
+                assets_by_tag: dict[str, list[tuple[Any, str]]] = defaultdict(list)
                 for asset in rel.get_assets():
                     parsed = parse_asset_name(asset.name)
                     if not parsed or parsed[0] != source_name:
                         continue
-                    _, _, orig_filename = parsed
-                    target = dest_dir / orig_filename
-                    # Use curl to download the asset
-                    headers = ["-H", "Accept: application/octet-stream"]
-                    if tok:
-                        headers.extend(["-H", f"Authorization: token {tok}"])
-                    cmd = ["curl", "-fsSL", "--retry", "3", *headers, asset.url, "-o", str(target)]
-                    if subprocess.run(cmd, capture_output=True, check=False).returncode == 0:
-                        restored.append(orig_filename)
-                        logging.info("  ⚡ Downloaded %s from draft release -> %s", orig_filename, target)
+                    _, tag, orig_filename = parsed
+                    assets_by_tag[tag].append((asset, orig_filename))
+                # Audit M1: validate every selected-tag filename
+                # BEFORE any download writes to disk.  The old code
+                # built the curl output path from the raw asset name
+                # first, so a traversal/absolute name wrote attacker
+                # bytes to an arbitrary path before verification could
+                # refuse.  An unsafe name anywhere in the cache fails
+                # the restore closed.
+                if any(
+                    not _is_safe_cache_filename(orig_filename)
+                    for entries in assets_by_tag.values()
+                    for _, orig_filename in entries
+                ):
+                    logging.error(
+                        "  ❌ Cached bundle for %s contains an unsafe "
+                        "filename; refusing to restore",
+                        source_name,
+                    )
+                    return []
+                candidates = _ordered_cached_tags(
+                    tag
+                    for tag, entries in assets_by_tag.items()
+                    if any(fn != MANIFEST_FILENAME for _, fn in entries)
+                )
+                if not candidates:
+                    if assets_by_tag:
+                        logging.error(
+                            "  ❌ Cached bundle for %s exists only under moving "
+                            "selector tag(s) %s; refusing to restore",
+                            source_name,
+                            sorted(assets_by_tag),
+                        )
+                    return []
+                # Audit A-M8-R: same newest-first fallback as the gh
+                # path — a tag whose download or verification fails
+                # does not end the restore while an older tag remains.
+                for selected in candidates:
+                    with tempfile.TemporaryDirectory(
+                        prefix=".restore-", dir=dest_dir
+                    ) as staging:
+                        staging_dir = Path(staging)
+                        staged: dict[str, Path] = {}
+                        download_failed = False
+                        for asset, orig_filename in assets_by_tag[selected]:
+                            part_path = staging_dir / f"{orig_filename}.part"
+                            headers = ["-H", "Accept: application/octet-stream"]
+                            config = ""
+                            if tok:
+                                # AC-06: credentials via stdin config, never argv.
+                                headers.extend(["--config", "-"])
+                                config = f'header = "Authorization: token {tok}"\n'
+                            cmd = ["curl", "-fsSL", "--retry", "3", *headers, asset.url, "-o", str(part_path)]
+                            if subprocess.run(cmd, capture_output=True, check=False, input=config.encode()).returncode != 0:
+                                logging.error(
+                                    "  ❌ Failed to download cached file %s for %s@%s",
+                                    orig_filename,
+                                    source_name,
+                                    selected,
+                                )
+                                download_failed = True
+                                break
+                            final_path = staging_dir / orig_filename
+                            part_path.replace(final_path)
+                            staged[orig_filename] = final_path
+                        if download_failed:
+                            continue
+                        installed = _verify_and_install(
+                            staged, source_name, selected, dest_dir
+                        )
+                        if installed:
+                            return installed
+                        logging.warning(
+                            "  ⚠️ Cached bundle for %s@%s failed verification; "
+                            "trying the next cached tag",
+                            source_name,
+                            selected,
+                        )
+                return []
         except Exception as e:
             logging.warning("PyGithub restore_cached_bundle failed: %s", e)
 
-    return restored
+    return []
 
 
 def upload_with_retry(release: Any, path: Path, asset_name: str) -> bool:

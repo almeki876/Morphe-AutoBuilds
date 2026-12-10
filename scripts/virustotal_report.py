@@ -9,8 +9,9 @@ The client module re-exports these names, so existing importers keep working.
 
 from __future__ import annotations
 
+import os
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from typing import Any, Mapping
 
 
@@ -20,6 +21,53 @@ from typing import Any, Mapping
 # importing the scan client (which pulls in ``curl_cffi``).  The client
 # imports these names back, so there is exactly one definition.
 LOW_CONFIDENCE_ENGINES = {"MaxSecure", "Gridinsoft"}
+# Distinct verdict for the single low-confidence detection the
+# pipeline tolerates (RC7-01 / C5-07).  It used to collapse to plain
+# "clean", so a report row read "Malicious: 1" next to Result
+# "No detections" — a self-contradiction.  The tolerated state is a
+# *passing* verdict (the release is allowed), but it must never
+# render as "clean" or "No detections" anywhere.
+TOLERATED_VERDICT = "clean-tolerated"
+PASSING_VERDICTS = frozenset({"clean", TOLERATED_VERDICT})
+
+
+def is_passing_verdict(value: object) -> bool:
+    """True for verdicts that let a file ship: plain clean, or clean
+    with one tolerated low-confidence detection."""
+    return str(value) in PASSING_VERDICTS
+
+
+def tolerated_engines(engines: Mapping[str, Any] | None) -> list[str]:
+    """Low-confidence engines behind a tolerated detection, sorted.
+
+    Empty for a plain-clean result and for anything that is not a
+    single low-confidence detection.
+    """
+    detected = sorted(
+        engine
+        for engine, details in (engines or {}).items()
+        if isinstance(details, dict)
+        and details.get("category") in {"malicious", "suspicious"}
+        and engine in LOW_CONFIDENCE_ENGINES
+    )
+    return detected
+
+
+def verdict_label(result: "ScanResult") -> str:
+    """The Result-column label for one scan result (RC7-01).
+
+    Never "No detections" when a detection was tolerated: the row
+    already shows Malicious: 1, and the label must agree with it.
+    """
+    if result.verdict == TOLERATED_VERDICT:
+        engines = tolerated_engines(result.engines)
+        names = ", ".join(engines) if engines else "low-confidence engine"
+        return f"1 low-confidence detection tolerated ({names})"
+    if result.verdict == "clean":
+        return "No detections"
+    return "Blocked"
+
+
 MAJOR_ENGINES = {
     "Google",
     "Microsoft",
@@ -30,6 +78,13 @@ MAJOR_ENGINES = {
 }
 
 
+# An analysis is only conclusive when at least this many engines
+# completed a verdict.  VirusTotal runs ~70 engines per file; an
+# analysis where most engines failed and only a couple returned
+# "undetected" must not derive "clean" (C5-06).
+MIN_COMPLETED_ENGINES = 10
+
+
 def derive_verdict(
     *,
     malicious: int,
@@ -37,17 +92,27 @@ def derive_verdict(
     harmless: int,
     undetected: int,
     engines: Mapping[str, Any] | None,
+    failure: int = 0,
+    timeout: int = 0,
 ) -> str:
     """Recompute a verdict from raw counts and engine results.
 
     This is the single verdict rule for the whole pipeline (the scan
     client uses it for live results; the cache loader, the report merge
     and the release gate use it so a stored ``verdict`` string is never
-    trusted on its own).  Returns ``"unknown"`` when no engine completed
-    a verdict at all, ``"clean"`` when nothing but at most one
-    low-confidence detection fired, and ``"unsafe"`` otherwise.
+    trusted on its own).  Returns ``"unknown"`` when too few engines
+    completed a verdict, or when more engines failed/timed out than
+    completed (audit D5: an analysis with 10 completions and 60
+    failures is mostly missing evidence — the completed-count floor
+    alone made it "clean"), ``"clean"`` when nothing fired,
+    ``"clean-tolerated"`` when exactly one low-confidence detection
+    fired (RC7-01 — a passing verdict that must never render as
+    plain "clean"), and ``"unsafe"`` otherwise.
     """
-    if malicious + suspicious + harmless + undetected == 0:
+    completed = malicious + suspicious + harmless + undetected
+    if completed < MIN_COMPLETED_ENGINES:
+        return "unknown"
+    if failure + timeout > completed:
         return "unknown"
     detected = {
         engine
@@ -68,7 +133,16 @@ def derive_verdict(
     )
     if major_detection:
         return "unsafe"
-    if suspicious == 0 and (malicious == 0 or only_low_confidence_malicious):
+    # RC7-01: a tolerated detection is NOT plain "clean".  It returns
+    # the distinct TOLERATED_VERDICT so every consumer — the report
+    # label, the release-details verdict columns, the gate — sees the
+    # tolerance instead of a bare clean.  Old cached entries that
+    # stored "clean" for this shape now fail validation and are
+    # re-scanned rather than trusted (fail-safe: the re-derived
+    # verdict differs from the stored one).
+    if only_low_confidence_malicious:
+        return TOLERATED_VERDICT
+    if suspicious == 0 and malicious == 0:
         return "clean"
     return "unsafe"
 
@@ -94,6 +168,100 @@ class ScanResult:
     reanalyzed: bool
 
 
+_SCAN_RESULT_FIELDS = {field.name for field in fields(ScanResult)}
+
+
+def cache_max_age_seconds() -> float:
+    """How old a cached analysis may be before it stops being trusted.
+
+    Mirrors the client's ``VT_MAX_ANALYSIS_AGE_DAYS`` (default 90
+    days).  This is the single freshness limit for every cache
+    consumer — the scanner's loader, the report merge and the cache
+    export all apply it, so an entry one leg would drop cannot be
+    perpetuated by another (C5-13).
+    """
+    try:
+        days = float(os.environ.get("VT_MAX_ANALYSIS_AGE_DAYS", "90"))
+    except ValueError:
+        days = 90.0
+    return max(0.0, days) * 86400
+
+
+def parse_cache_entry(
+    sha256: str,
+    raw: Any,
+    *,
+    now: float,
+    max_age_seconds: float,
+) -> ScanResult | None:
+    """Validate one portable-cache entry; return it or ``None``.
+
+    This is the single validation rule for cache entries, shared by
+    the scanner's loader, the report merge and the cache export
+    (C3-05/C5-13 — the merge/export legs used to accept entries the
+    loader would drop).  An entry is valid only when it is a complete
+    ScanResult-shaped dict, its ``sha256`` agrees with the key it is
+    stored under, its stored verdict recomputes exactly from its own
+    counts via :func:`derive_verdict`, and its analysis date is
+    present and within the freshness limit.
+    """
+    if not isinstance(raw, dict):
+        return None
+    # Audit D6: validate field types explicitly BEFORE deriving
+    # anything.  The old code let a list-valued ``engines`` through to
+    # derive_verdict, whose .items() raised an uncaught AttributeError
+    # and aborted the whole scan/merge/export on one malformed entry.
+    count_keys = (
+        "malicious", "suspicious", "harmless", "undetected",
+        "timeout", "failure", "unsupported", "size",
+    )
+    for key in count_keys:
+        value = raw.get(key)
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            return None
+    engines = raw.get("engines")
+    if not isinstance(engines, dict) or any(
+        not isinstance(details, dict) for details in engines.values()
+    ):
+        return None
+    date = raw.get("last_analysis_date")
+    # A future-dated entry never expires under an age check and, under
+    # freshest-wins restore rules, beats every real re-analysis
+    # forever.  Reject future dates (beyond a small clock skew),
+    # negative dates, and non-numeric dates.
+    if (
+        isinstance(date, bool)
+        or not isinstance(date, (int, float))
+        or not 0 <= float(date) <= now + 300
+        or now - float(date) > max_age_seconds
+    ):
+        return None
+    try:
+        result = ScanResult(
+            **{key: raw[key] for key in _SCAN_RESULT_FIELDS}
+        )
+    except (KeyError, TypeError, ValueError):
+        return None
+    if result.sha256 != sha256:
+        return None
+    try:
+        derived = derive_verdict(
+            malicious=result.malicious,
+            suspicious=result.suspicious,
+            harmless=result.harmless,
+            undetected=result.undetected,
+            engines=result.engines,
+            failure=result.failure,
+            timeout=result.timeout,
+        )
+    except Exception:
+        # Backstop: a validator must never raise on untrusted input.
+        return None
+    if derived != result.verdict:
+        return None
+    return result
+
+
 
 
 def markdown_report(results: list[ScanResult]) -> str:
@@ -111,7 +279,7 @@ def markdown_report(results: list[ScanResult]) -> str:
         "| --- | --- | --- | --- | --- | ---: | ---: | ---: | --- |",
     ]
     for result in results:
-        label = "No detections" if result.verdict == "clean" else "Blocked"
+        label = verdict_label(result)
         escaped_file = result.file.replace("|", r"\|")
         lines.append(
             f"| {escaped_file} | "

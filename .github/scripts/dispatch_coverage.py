@@ -2,7 +2,10 @@
 """Decide whether a live build run already covers a requested build.
 
 Used by operations.yml (check-upstream) as its duplicate-dispatch
-guard. build.yml carries its dispatch inputs in its run name:
+guard, and by build-all-apps.yml (with ``--all``) to coalesce
+duplicate full builds (C7-07): a request for a full build is covered
+only by a live run that is itself a full build. build.yml carries
+its dispatch inputs in its run name:
 
     Build and Release APKs [sources=<csv> apps=<csv> apks=<json> all=<bool>]
 
@@ -65,6 +68,10 @@ def parse_run_inputs(display_title: str) -> dict | None:
 def run_covers(run_inputs: dict | None, requested: dict) -> bool:
     if run_inputs is None:
         return False
+    if requested.get("all"):
+        # A full-build request is covered only by a live full build;
+        # a narrower run must never suppress it (AO-WF-05).
+        return bool(run_inputs["all"])
     if run_inputs["all"]:
         return True
     return (
@@ -94,6 +101,7 @@ def _requested_from_args(args: argparse.Namespace) -> dict | None:
         "sources": _csv(args.sources),
         "apps": _csv(args.apps),
         "apks": {str(app) for app in apks},
+        "all": bool(args.all),
     }
 
 
@@ -104,6 +112,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sources", default="", help="requested updated_sources (csv)")
     parser.add_argument("--apps", default="", help="requested updated_apps (csv)")
     parser.add_argument("--apks", default="[]", help="requested apk_updated_apps (JSON array)")
+    parser.add_argument("--all", action="store_true",
+                        help="the request is a full build (build_all_sources=true)")
     args = parser.parse_args(argv)
 
     requested = _requested_from_args(args)

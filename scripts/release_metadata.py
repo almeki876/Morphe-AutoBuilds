@@ -21,7 +21,6 @@ SOURCE_LABELS = {
     "ajstrick81": "ajstrick81",
     "ajstrick81-clone": "ajstrick81 (Clone)",
     "andrewliang25": "andrewliang25",
-    "hoo-dles": "hoo-dles",
     "semicoloncolonel": "semicoloncolonel",
     "amfakh": "amfakh",
     "gindoki19": "ginDoki19",

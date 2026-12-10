@@ -6,12 +6,13 @@ import logging
 import mimetypes
 import os
 import time
-from collections import defaultdict
 from pathlib import Path
 
 from github import Auth, Github
 from github.GithubException import GithubException
 
+from scripts.save_successful_state import _version_order_key
+from src import cache_policy
 from src.apk_cache import (
     CACHE_TAG,
     find_release,
@@ -46,6 +47,43 @@ def _origin_sidecar(path: Path) -> Path:
     return path.with_name(path.name + ".origin.json")
 
 
+def orphan_sidecars(asset_names: set[str]) -> list[str]:
+    """Origin sidecars whose APK is absent from the release (W2-26).
+
+    Sidecars are grouped and pruned only via their APK; once the APK
+    is gone the sidecar was structurally exempt from every prune and
+    stayed forever.  An orphan is provably dead weight, so it can be
+    pruned on sight.
+    """
+    return sorted(
+        name
+        for name in asset_names
+        if name.endswith(".origin.json")
+        and name[: -len(".origin.json")] not in asset_names
+    )
+
+
+def unaccounted_assets(assets) -> list[tuple[str, int]]:
+    """(name, size) of release assets the cache policy cannot see.
+
+    Assets whose names do not parse as cache assets (and are not
+    origin sidecars) belong to no version group, so the prune never
+    touches them (W2-26).  They are NOT deleted automatically —
+    their semantics are unknown — but they are now accounted and
+    logged on every run instead of being invisible.
+    """
+    unaccounted: list[tuple[str, int]] = []
+    for asset in assets:
+        name = str(getattr(asset, "name", "") or "")
+        if not name or name.endswith(".origin.json"):
+            continue
+        if parse_asset_name(name) is not None:
+            continue
+        size = getattr(asset, "size", 0)
+        unaccounted.append((name, size if isinstance(size, int) and size >= 0 else 0))
+    return sorted(unaccounted)
+
+
 def _upload_candidates() -> list[Path]:
     """Return validated APK cache assets plus their optional origin sidecars."""
     candidates: list[Path] = []
@@ -61,7 +99,30 @@ def _upload_candidates() -> list[Path]:
     return candidates
 
 
+def newest_by_owner(groups) -> dict[str, cache_policy.VersionGroup]:
+    """Newest group per owner (R7-B-09).
+
+    Newest means newest by version order, not by upload timestamp —
+    a re-staged old version must not become the protected "newest"
+    set.  ``group.order`` (max asset timestamp) is only the tiebreak
+    within equal versions.
+    """
+    newest: dict[str, cache_policy.VersionGroup] = {}
+    for group in groups:
+        current = newest.get(group.owner)
+        if current is None or cache_policy.group_sort_key(
+            group
+        ) > cache_policy.group_sort_key(current):
+            newest[group.owner] = group
+    return newest
+
+
 def main() -> None:
+    if not cache_policy.validate_cache_tag(CACHE_TAG):
+        raise ValueError(
+            f"base APK cache tag {CACHE_TAG!r} violates the cache "
+            "key naming standard (W2-46)"
+        )
     token = os.environ["GITHUB_TOKEN"]
     repository = os.environ["GITHUB_REPOSITORY"]
     repo = Github(auth=Auth.Token(token)).get_repo(repository)
@@ -87,37 +148,100 @@ def main() -> None:
         upload_with_retry(release, path)
         logging.info("Uploaded APK cache asset: %s", path.name)
 
-    # Bound storage growth without manual cleanup. Keep the most recently
-    # uploaded versions for each package; origin sidecars follow their APK.
+    # Bound storage growth under the shared cache policy (W2-46):
+    # per-package version groups are pruned by
+    # cache_policy.plan_version_prune — the newest version of each
+    # package is protected as its newest complete set, versions
+    # beyond the keep cap go oldest-first, and the optional total
+    # size cap (BASE_APK_CACHE_MAX_BYTES) evicts further superseded
+    # versions.  Origin sidecars follow their APK.
+    #
+    # "Newest" is a VERSION-order statement, not a clock statement
+    # (R7-B-09 / C3-14): a group's rank is
+    # ``(_version_order_key(version), newest asset timestamp)`` —
+    # the version order key decides, the upload timestamp only
+    # breaks ties between spellings of the same version.  Ranking by
+    # timestamp alone (the pre-R7 behaviour) let a re-staged old
+    # build outrank — and be protected over — the true newest
+    # version.
     assets = list(release.get_assets())
     asset_by_name = {asset.name: asset for asset in assets}
-    by_package: dict[str, list] = defaultdict(list)
+
+    def _asset_size(asset) -> int:
+        size = getattr(asset, "size", 0)
+        return size if isinstance(size, int) and size >= 0 else 0
+
+    accounting = cache_policy.account_sizes(
+        [(asset.name, _asset_size(asset)) for asset in assets],
+        lambda name: (parse_asset_name(name) or (None,))[0],
+    )
+    logging.info(
+        "Base APK cache footprint before prune: %d asset(s), %d byte(s)",
+        accounting["count"],
+        accounting["total_bytes"],
+    )
+
+    # W2-26: orphan sidecars (their APK is gone) are pruned on
+    # sight; unparseable assets are accounted loudly — they remain
+    # exempt from automatic deletion, but no longer invisible.
+    for name in orphan_sidecars(set(asset_by_name)):
+        asset_by_name[name].delete_asset()
+        del asset_by_name[name]
+        logging.info("Pruned orphan origin sidecar: %s", name)
+    assets = [asset for name, asset in asset_by_name.items()]
+    unaccounted = unaccounted_assets(assets)
+    if unaccounted:
+        logging.warning(
+            "Base APK cache holds %d unaccounted asset(s), %d byte(s), "
+            "outside every prune group: %s",
+            len(unaccounted),
+            sum(size for _, size in unaccounted),
+            ", ".join(name for name, _ in unaccounted),
+        )
+
+    grouped: dict[tuple[str, str], cache_policy.VersionGroup] = {}
     for asset in assets:
         if asset.name.endswith(".origin.json"):
             continue
         parsed = parse_asset_name(asset.name)
-        if parsed:
-            by_package[parsed[0]].append((asset, parsed[1]))
-
-    for package, entries in by_package.items():
-        versions: dict[str, list] = defaultdict(list)
-        for asset, version in entries:
-            versions[version].append(asset)
-        ordered = sorted(
-            versions.items(),
-            key=lambda item: max(
-                asset.created_at or asset.updated_at for asset in item[1]
-            ),
-            reverse=True,
+        if not parsed:
+            continue
+        package, version = parsed[0], parsed[1]
+        group = grouped.setdefault(
+            (package, version),
+            cache_policy.VersionGroup(owner=package, version=version, order=0.0),
         )
-        for version, old_assets in ordered[KEEP_PER_PACKAGE:]:
-            for asset in old_assets:
-                sidecar = asset_by_name.get(asset.name + ".origin.json")
-                if sidecar is not None:
-                    sidecar.delete_asset()
-                    logging.info("Pruned old cache origin: %s %s", package, version)
-                asset.delete_asset()
-                logging.info("Pruned old cache: %s %s", package, version)
+        stamp = asset.created_at or asset.updated_at
+        if stamp is not None:
+            # group.order is the timestamp tiebreak inside group_sort_key
+            # (R7-B-09); the version order dominates there.
+            group.order = max(group.order, stamp.timestamp())
+        group.names.append(asset.name)
+        group.size += _asset_size(asset)
+        sidecar = asset_by_name.get(asset.name + ".origin.json")
+        if sidecar is not None and sidecar.name not in group.names:
+            group.names.append(sidecar.name)
+            group.size += _asset_size(sidecar)
+    newest_by_package = newest_by_owner(grouped.values())
+    for group in newest_by_package.values():
+        # The newest set is the restore path's best candidate; the
+        # policy never evicts it (W1-11 alignment).
+        group.complete = True
+
+    policy = cache_policy.CACHE_DRAFTS["base-apk"]
+    doomed = cache_policy.plan_version_prune(
+        list(grouped.values()),
+        keep_versions=KEEP_PER_PACKAGE,
+        max_total_bytes=policy.max_bytes(),
+    )
+    for name in doomed:
+        asset = asset_by_name.get(name)
+        if asset is None:
+            continue
+        asset.delete_asset()
+        logging.info("Pruned cache asset under policy: %s", name)
+    if doomed:
+        logging.info("Pruned %d base APK cache asset(s) under policy", len(doomed))
 
 
 if __name__ == "__main__":

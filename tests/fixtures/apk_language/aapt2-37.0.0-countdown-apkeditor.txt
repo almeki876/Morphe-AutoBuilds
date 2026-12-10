@@ -1,0 +1,36 @@
+Binary APK
+Package name=me.gira.widget.countdown id=7f
+  type anim id=01 entryCount=52
+    resource 0x7f010000 anim/abc_fade_in
+      () (file) res/anim/abc_fade_in.xml type=XML
+    resource 0x7f010001 anim/abc_fade_out
+      () (file) res/anim/abc_fade_out.xml type=XML
+    resource 0x7f010002 anim/abc_grow_fade_in_from_bottom
+      () (file) res/anim/abc_grow_fade_in_from_bottom.xml type=XML
+    resource 0x7f010003 anim/abc_popup_enter
+      () (file) res/anim/abc_popup_enter.xml type=XML
+    resource 0x7f010004 anim/abc_popup_exit
+      () (file) res/anim/abc_popup_exit.xml type=XML
+    resource 0x7f010005 anim/abc_shrink_fade_out_from_bottom
+      () (file) res/anim/abc_shrink_fade_out_from_bottom.xml type=XML
+    resource 0x7f010006 anim/abc_slide_in_bottom
+      () (file) res/anim/abc_slide_in_bottom.xml type=XML
+    resource 0x7f010007 anim/abc_slide_in_top
+      () (file) res/anim/abc_slide_in_top.xml type=XML
+    resource 0x7f010008 anim/abc_slide_out_bottom
+        other="Password not strong enough. Use at least %1$d characters and a mix of letters and numbers"
+      (ja) (plurals) size=2
+        other="%d new notifications"
+      (ja) (plurals) size=2
+      () "Navigate home"
+      (ja) "ホームに戻る"
+      () "Navigate up"
+      (ja) "前に戻る"
+      () "More options"
+      (ja) "その他のオプション"
+      () "Done"
+      (ja) "完了"
+      () "See all"
+      (ja) "すべて表示"
+      () "Choose an app"
+      (ja) "アプリの選択"

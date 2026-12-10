@@ -85,6 +85,27 @@ class UsableCandidateArchTests(unittest.TestCase):
             )
         )
 
+    def test_arch_unknown_asset_without_libs_is_not_usable_for_specific_target(self) -> None:
+        # R7-D-8: the legacy fixture below carries arm64 libs, so the
+        # payload-ABI check rejects it even if the arch-unknown
+        # fail-closed branch is removed (mutation M11 went
+        # undetected).  An arch-unknown asset with NO native libs has
+        # no payload evidence either way — only the fail-closed
+        # branch itself can reject it for a specific-arch request.
+        path = _write_asset(
+            self.directory,
+            apk_cache.delivery_profile("apkpure"),
+            libs=(),
+        )
+        self.assertFalse(
+            apk_cache._usable_candidate(
+                path, require_japanese=False, arch="armeabi-v7a"
+            )
+        )
+        self.assertTrue(
+            apk_cache._usable_candidate(path, require_japanese=False)
+        )
+
     def test_legacy_asset_without_arch_is_not_usable_for_specific_target(self) -> None:
         # RC-C C-A9 (supersedes the AO-X-17 deferral): an arch-unknown
         # legacy asset must not serve a specific-arch request — the ABI

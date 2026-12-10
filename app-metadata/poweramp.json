@@ -1,4 +1,5 @@
 {
   "package": "com.maxmpz.audioplayer",
-  "source_policy": "provider-chain"
+  "source_policy": "provider-chain",
+  "signing_cert_sha256": "f6355bdd54f8cedd64f9f6e9813bb0b55a2ac24b82b461e99f86db336ee64255"
 }

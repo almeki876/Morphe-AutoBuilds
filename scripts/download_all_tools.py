@@ -72,10 +72,14 @@ def download_asset(url: str, dest: pathlib.Path, retries: int = 3, token: str = 
             os.close(fd)
             part_file = pathlib.Path(part_name)
             cmd = ["curl", "-fsSL", "--retry", "3", "--retry-delay", "5"]
+            config = ""
             if token:
-                cmd += ["-H", f"Authorization: token {token}"]
+                # AC-06: credentials travel via curl's stdin config,
+                # never in argv (visible in the process list).
+                cmd += ["--config", "-"]
+                config = f'header = "Authorization: token {token}"\n'
             cmd += [url, "-o", str(part_file)]
-            result = subprocess.run(cmd, capture_output=True, text=True)
+            result = subprocess.run(cmd, capture_output=True, text=True, input=config)
             if result.returncode == 0 and part_file.stat().st_size > 0:
                 part_file.replace(dest)
                 logging.info(f"  ✅ {dest.name} ({dest.stat().st_size:,} bytes)")
@@ -105,12 +109,14 @@ def hash_file(path: pathlib.Path, algorithm: str) -> str:
 
 
 # Checksum sidecar files published next to a release asset, mapped to the
-# digest algorithm they carry: "<asset>.sha256" and friends.
+# digest algorithm they carry: "<asset>.sha256" and friends.  MD5 is not
+# an accepted digest anywhere (W1-20/C5-12): a collision makes the
+# "verified" label false, so .md5 sidecars and MD5SUMS files are ignored
+# rather than treated as verification.
 CHECKSUM_SUFFIX_ALGORITHMS = {
     ".sha256": "sha256",
     ".sha256sum": "sha256",
     ".sha512": "sha512",
-    ".md5": "md5",
 }
 
 # Aggregate checksum files that list one "<digest>  <filename>" line per asset.
@@ -122,11 +128,32 @@ AGGREGATE_CHECKSUM_NAMES = {
     "sha256sums.txt",
     "sha512sums",
     "sha512sums.txt",
-    "md5sums",
-    "md5sums.txt",
 }
 
-_ALGORITHM_BY_DIGEST_LENGTH = {32: "md5", 64: "sha256", 128: "sha512"}
+_ALGORITHM_BY_DIGEST_LENGTH = {64: "sha256", 128: "sha512"}
+
+# Digest algorithms strong enough to call an asset verified.
+_STRONG_DIGEST_ALGORITHMS = {"sha256", "sha512"}
+
+
+def unverified_patch_assets(
+    wanted_names: list[str],
+    expected_digests: dict[str, tuple[str, str]],
+) -> list[str]:
+    """Wanted patch-bundle assets with no strong published digest.
+
+    Patch bundles are executable patch code applied to every APK, so
+    for the release path an asset without a sha256/sha512 digest
+    (release sidecar, aggregate checksum file, or the GitHub API
+    digest) is not "used with a warning" — it is refused (W1-20/C5-12,
+    C10-04).
+    """
+    return [
+        name
+        for name in wanted_names
+        if expected_digests.get(name, (None, None))[0]
+        not in _STRONG_DIGEST_ALGORITHMS
+    ]
 
 
 def _parse_checksum_lines(text: str) -> list[tuple[str, str]]:
@@ -484,6 +511,12 @@ def main() -> int:
 
     failed_sources: dict[str, dict] = {}
     succeeded_sources: dict[str, str] = {}
+    # W2-44: every source names the same CLI repo pinned to the same
+    # tag, so release metadata and the identical ~48.8 MB CLI jar were
+    # fetched 43x per run.  Cache release metadata per (repo, tag)
+    # and share verified asset downloads across sources within a run.
+    release_cache: dict[tuple, dict] = {}
+    shared_assets: dict[str, pathlib.Path] = {}
     try:
         source_tags = json.loads(os.environ.get("SOURCE_TAGS_JSON", "{}"))
     except json.JSONDecodeError as error:
@@ -550,9 +583,15 @@ def main() -> int:
                         )
                     tag = cli_pin.version
 
+            release_key = (
+                user, repo, tag, bool(repo_info.get("gitlab")), not is_cli_repo,
+            )
             try:
-                if repo_info.get("gitlab"):
+                if release_key in release_cache:
+                    release = release_cache[release_key]
+                elif repo_info.get("gitlab"):
                     release = utils.detect_gitlab_release(user, repo, tag)
+                    release_cache[release_key] = release
                 else:
                     # CLI: GitHub's "releases/latest" (stable only, as the Morphe
                     # documentation directs).  Patch bundles keep following the
@@ -563,6 +602,7 @@ def main() -> int:
                         tag,
                         include_prereleases=not is_cli_repo,
                     )
+                    release_cache[release_key] = release
             except Exception as e:
                 logging.warning(
                     f"  ⚠️  Could not fetch release for {user}/{repo}: {e}; "
@@ -654,25 +694,55 @@ def main() -> int:
 
             # Integrity: when the release publishes a checksum for an asset
             # (sidecar file, aggregate checksum file, or the GitHub API
-            # digest), the downloaded bytes must match it.  Assets without
-            # any published checksum are used with a warning, matching the
-            # reality that most upstream sources publish none.
+            # digest), the downloaded bytes must match it.  For the CLI
+            # repo, assets without any published checksum are used with a
+            # warning; patch bundles are refused instead (W1-20 below).
             expected_digests = expected_asset_digests(
                 all_assets,
                 [str(asset["name"]) for asset in wanted_assets],
                 dest_dir,
             )
-            if is_cli_repo:
-                manifest_error = apply_tool_manifest(
-                    expected_digests,
+            # Apply any in-repo manifest pin covering this repo.  For
+            # the CLI repo this is the original W1-19 behaviour; audit
+            # M4 extends it to patch sources: GitLab publishes no asset
+            # digests at all, so the one GitLab patch source (paresh)
+            # is pinned in tools-manifest.json like a tool.  An
+            # upstream release changes the asset name, which is not in
+            # the pin, so the source fails closed until the pin is
+            # bumped — it can no longer fail on EVERY run just for
+            # being hosted on GitLab, and it can never slip through
+            # unverified either.
+            manifest_error = apply_tool_manifest(
+                expected_digests,
+                [str(asset["name"]) for asset in wanted_assets],
+                user,
+                repo,
+            )
+            if manifest_error:
+                logging.error(f"  ❌ {manifest_error}")
+                source_failed = True
+                source_failure_reasons.append(manifest_error)
+                break
+
+            if not is_cli_repo:
+                # Patch bundles are executable code: refuse any asset
+                # the release does not publish a strong digest for,
+                # instead of using it with a warning (W1-20/C5-12).
+                unverified = unverified_patch_assets(
                     [str(asset["name"]) for asset in wanted_assets],
-                    user,
-                    repo,
+                    expected_digests,
                 )
-                if manifest_error:
-                    logging.error(f"  ❌ {manifest_error}")
+                if unverified:
+                    logging.error(
+                        f"  ❌ Patch asset(s) {unverified} for "
+                        f"{user}/{repo}@{tag} publish no sha256/sha512 "
+                        "digest; refusing unverified patch bundle(s)"
+                    )
                     source_failed = True
-                    source_failure_reasons.append(manifest_error)
+                    source_failure_reasons.append(
+                        "no strong digest published for patch asset(s): "
+                        + ", ".join(unverified)
+                    )
                     break
 
             matched_any = False
@@ -698,21 +768,49 @@ def main() -> int:
                     )
                     dest_file.unlink(missing_ok=True)
 
-                logging.info(f"  ⬇️  {aname}")
-                if not download_asset(asset["browser_download_url"], dest_file):
-                    source_failed = True
-                    source_failure_reasons.append(f"failed to download asset {aname}")
-                    break
+                # W2-44: an identical asset (same download URL) that
+                # was already fetched and verified earlier in this
+                # run is reused instead of downloaded again.  The
+                # reuse is a hardlink when possible so the tools
+                # cache also stores the shared bytes only once; the
+                # destination still passes the checksum verification
+                # below before it is registered as shared.
+                download_url = str(asset["browser_download_url"])
+                shared_from = shared_assets.get(download_url)
+                if (
+                    shared_from is not None
+                    and shared_from.is_file()
+                    and (
+                        expected is None
+                        or verify_asset_checksum(shared_from, expected)
+                    )
+                ):
+                    try:
+                        os.link(shared_from, dest_file)
+                    except OSError:
+                        shutil.copy2(shared_from, dest_file)
+                    logging.info(
+                        f"  ♻️  {aname}: reusing identical asset already "
+                        f"downloaded this run ({shared_from})"
+                    )
+                else:
+                    logging.info(f"  ⬇️  {aname}")
+                    if not download_asset(download_url, dest_file):
+                        source_failed = True
+                        source_failure_reasons.append(f"failed to download asset {aname}")
+                        break
 
                 if expected is None:
                     logging.warning(
                         f"  ⚠️  no checksum published for {aname}; "
                         "its integrity cannot be verified"
                     )
+                    shared_assets.setdefault(download_url, dest_file)
                 elif verify_asset_checksum(dest_file, expected):
                     logging.info(
                         f"  🔒 {aname} checksum verified ({expected[0]})"
                     )
+                    shared_assets.setdefault(download_url, dest_file)
                 else:
                     # One corrupted transfer must not exclude a whole
                     # source: download the asset once more and re-verify.
@@ -735,6 +833,7 @@ def main() -> int:
                             f"  🔒 {aname} checksum verified "
                             f"({expected[0]}) after re-download"
                         )
+                        shared_assets.setdefault(download_url, dest_file)
                         continue
                     dest_file.unlink(missing_ok=True)
                     logging.error(

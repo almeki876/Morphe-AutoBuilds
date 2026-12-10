@@ -111,7 +111,7 @@ class TailscaleFallbackWorkflowTests(unittest.TestCase):
 class TailscaleFallbackParsedChainTests(unittest.TestCase):
     """A2: the full production chain, asserted on parsed YAML.
 
-    Production order/gating (build-apps):
+    Production order/gating (download-apps since the AC-01 split):
     primary -> tailscale-fallback (connect) -> select-tailscale-exit-node
     -> verify-japan-egress -> download-apk-japan
     -> download-apk-provider-rescue -> download-apk (resolver, which
@@ -121,7 +121,7 @@ class TailscaleFallbackParsedChainTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         doc = yaml.safe_load(WORKFLOW)
-        steps = doc["jobs"]["build-apps"]["steps"]
+        steps = doc["jobs"]["download-apps"]["steps"]
         cls.order = [step.get("id") for step in steps]
         cls.by_id = {step.get("id"): step for step in steps if step.get("id")}
 

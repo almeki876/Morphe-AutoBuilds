@@ -18,6 +18,7 @@ Choose the option that best fits how you update apps:
 - **[Direct APK links](./Morphe-AutoBuilds-Direct-Download.md)** ([日本語](./Morphe-AutoBuilds-Direct-Download.ja.md)) — the newest known APK for each app, grouped by patch source, app, and architecture
 - **[Obtainium / ObtainX links](./Morphe-AutoBuilds-Obtainium.md)** ([日本語ガイド](./Morphe-AutoBuilds-Obtainium.ja.md)) — links for registering supported app/source combinations in an update manager
 - **[Obtainium bulk import](./obtainium-apps.json)** — one file that registers every combination at once in Obtainium or ObtainX; per-source files are in [obtainium/](./obtainium/)
+- **[Per-app status](./Morphe-AutoBuilds-App-Status.md)** ([日本語](./Morphe-AutoBuilds-App-Status.ja.md)) — last built version and last successful release for every app/source combination
 
 The direct-download list keeps the newest known APK for every app, even when it comes from an older release. The Obtainium list covers every registered combination.
 
@@ -38,7 +39,9 @@ See the [Direct APK links](./Morphe-AutoBuilds-Direct-Download.md) for the combi
 
 ## Safety
 
-Before release, the project checks the **unmodified base APK** with VirusTotal. A build is not treated as a valid release if the required scan cannot be completed.
+Before release, the project checks the **unmodified base APK** of every included app with VirusTotal. An app whose base APK cannot be scanned conclusively is not treated as a valid release and is withheld.
+
+When the final scan is enabled (the default), the **final patched APKs** are also checked with VirusTotal before publication, and an app whose final APK does not return a clean verdict is withheld. The final scan can be disabled for emergency runs; each release's notes state whether its final patched APKs were scanned. Inclusion in a release therefore does not, by itself, mean the patched APK was scanned — only that its base APK passed.
 
 VirusTotal and automated validation cannot guarantee absolute safety. Review release information and perform your own verification when appropriate.
 

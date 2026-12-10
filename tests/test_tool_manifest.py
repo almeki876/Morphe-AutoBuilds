@@ -96,8 +96,16 @@ class VerifyToolFileTests(unittest.TestCase):
         self.assertEqual(asset.name, "tool.jar")
 
     def test_digest_mismatch_fails_closed(self) -> None:
+        # R7-D-9: the tamper must be the SAME length as the pinned
+        # payload — the previous fixture (b"tampered bytes!", 15
+        # bytes vs the pinned 17) was rejected by the size check
+        # before the digest branch was ever reached, so disabling
+        # the SHA-256 comparison went undetected (mutation M13).
+        tampered = bytes(byte ^ 0x01 for byte in self.data)
+        self.assertEqual(len(tampered), len(self.data))
+        self.assertNotEqual(tampered, self.data)
         with self.assertRaises(tool_manifest.ToolManifestError):
-            tool_manifest.verify_tool_file(self.pin, self._file(b"tampered bytes!"))
+            tool_manifest.verify_tool_file(self.pin, self._file(tampered))
 
     def test_size_mismatch_fails_closed(self) -> None:
         with self.assertRaises(tool_manifest.ToolManifestError):

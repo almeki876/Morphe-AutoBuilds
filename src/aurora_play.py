@@ -38,6 +38,8 @@ from src import (
     google_play_metadata,
     local_gplaydl_dispenser,
     play_version_resolver,
+    providers,
+    run_budget,
 )
 from src import DEFAULT_GPLAYDL_LOCALES
 from src.versioning import VersionCandidate
@@ -51,7 +53,6 @@ APKEEP_GOOGLE_PLAY_OPTIONS = (
     "device=px_9a,locale=ja_JP,timezone=Asia/Tokyo,split_apk=true"
 )
 
-GITHUB_ONLY_PACKAGES = frozenset({"com.adguard.android"})
 _COMMAND_CAPS = {
     "version": 8.0,
     "playfetch": 45.0,
@@ -73,7 +74,17 @@ class GooglePlayTimeout(RuntimeError):
 
 
 def google_play_enabled(package: str) -> bool:
-    return package not in GITHUB_ONLY_PACKAGES
+    """Return whether Google Play may be used for this package.
+
+    A7-04: the policy is no longer a hardcoded package set here; it
+    lives in app metadata (``"google_play_enabled": false``) and is
+    read through ``src.providers``.  A package with no metadata entry
+    keeps the historical default (enabled).
+    """
+    app_name = providers.app_name_for_package(package)
+    if app_name is None:
+        return True
+    return providers.google_play_enabled(app_name)
 
 
 def _env_seconds(name: str, default: float) -> float:
@@ -176,6 +187,13 @@ def _run_transfer(
     file-count, or mtime change resets the idle timer. There is deliberately no
     fixed total transfer deadline; a slow but continuously progressing APK is
     allowed to finish. The workflow job timeout remains the outer safety net.
+
+    One absolute bound does apply: when a download run budget is active
+    (``src/run_budget.py``, anchored by the download entry point), an
+    exhausted budget stops the transfer like any other chain -- without
+    it, a trickling Play transfer was the one path that could consume
+    the entire job while every sibling path was budget-bound (C1-03
+    leg 3). With no run budget active the behaviour above is unchanged.
     """
     kind = _command_kind(command)
     start_timeout = _env_seconds(
@@ -226,6 +244,12 @@ def _run_transfer(
                 )
                 snapshot = current
 
+            remaining = run_budget.run_remaining()
+            if remaining is not None and remaining <= 0:
+                _stop_process(process)
+                raise GooglePlayTimeout(
+                    f"{kind} transfer aborted: download run budget exhausted"
+                )
             if not payload_started and now - started_at >= start_timeout:
                 _stop_process(process)
                 raise GooglePlayTimeout(
@@ -563,6 +587,7 @@ def _download_with_playfetch_google_play(
     output_dir: Path,
     *,
     require_japanese: bool = True,
+    expected_signing_cert_sha256: str | None = None,
 ) -> Path:
     executable = shutil.which(OFFICIAL_PLAYFETCH_COMMAND)
     if not executable:
@@ -615,12 +640,21 @@ def _download_with_playfetch_google_play(
             )
         apk_files = _verified_playfetch_files(downloads / "manifest.json", package)
         packaged = _package_apks(apk_files, package, output_dir)
+        # W1-08: signer pin kwargs are only passed when a pin is set, so
+        # unpinned apps keep the historical call shape.
+        signer_kwargs = (
+            {"expected_signing_cert_sha256": expected_signing_cert_sha256}
+            if expected_signing_cert_sha256
+            else {}
+        )
         try:
             if require_japanese:
-                identity = apk_identity.validate_identity(packaged, package, None)
+                identity = apk_identity.validate_identity(
+                    packaged, package, None, **signer_kwargs
+                )
             else:
                 identity = apk_identity.validate_identity(
-                    packaged, package, None, require_japanese=False
+                    packaged, package, None, require_japanese=False, **signer_kwargs
                 )
         except Exception:
             packaged.unlink(missing_ok=True)
@@ -641,6 +675,7 @@ def _download_with_apkeep_google_play(
     output_dir: Path,
     *,
     require_japanese: bool = True,
+    expected_signing_cert_sha256: str | None = None,
 ) -> Path:
     executable = shutil.which(OFFICIAL_APKEEP_COMMAND)
     if not executable:
@@ -691,12 +726,19 @@ def _download_with_apkeep_google_play(
             detail = _secret_safe_text(tail).strip() or "no APK output"
             raise RuntimeError(f"apkeep Google Play fallback produced no usable APKs: {detail}")
         packaged = _package_apks(apk_files, package, output_dir)
+        signer_kwargs = (
+            {"expected_signing_cert_sha256": expected_signing_cert_sha256}
+            if expected_signing_cert_sha256
+            else {}
+        )
         try:
             if require_japanese:
-                identity = apk_identity.validate_identity(packaged, package, None)
+                identity = apk_identity.validate_identity(
+                    packaged, package, None, **signer_kwargs
+                )
             else:
                 identity = apk_identity.validate_identity(
-                    packaged, package, None, require_japanese=False
+                    packaged, package, None, require_japanese=False, **signer_kwargs
                 )
         except Exception:
             packaged.unlink(missing_ok=True)
@@ -793,13 +835,21 @@ def _validate_current_fallback(
     label: str,
     *,
     require_japanese: bool = True,
+    expected_signing_cert_sha256: str | None = None,
 ) -> Path:
+    signer_kwargs = (
+        {"expected_signing_cert_sha256": expected_signing_cert_sha256}
+        if expected_signing_cert_sha256
+        else {}
+    )
     try:
         if require_japanese:
-            identity = apk_identity.validate_identity(path, package, candidate)
+            identity = apk_identity.validate_identity(
+                path, package, candidate, **signer_kwargs
+            )
         else:
             identity = apk_identity.validate_identity(
-                path, package, candidate, require_japanese=False
+                path, package, candidate, require_japanese=False, **signer_kwargs
             )
     except Exception:
         path.unlink(missing_ok=True)
@@ -815,6 +865,26 @@ def _validate_current_fallback(
     return path
 
 
+def _verify_signer_pin(path: Path, expected_signing_cert_sha256: str | None) -> Path:
+    """Verify ONLY the signer certificate of a downloaded file.
+
+    Audit M-3: the exact-code gplaydl legs returned their results
+    without consulting the metadata signer pin at all.  Full identity
+    validation of those legs already happens in the production
+    caller (scripts/download_apks.py re-validates name/code), so this
+    leg-level check is scoped to the one thing that was dropped:
+    the signing certificate.  No pin configured -> no-op.
+    """
+    if not expected_signing_cert_sha256:
+        return path
+    try:
+        apk_identity.verify_signing_cert(path, expected_signing_cert_sha256)
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
+    return path
+
+
 def download_candidate(
     package: str,
     candidate: VersionCandidate | None,
@@ -822,6 +892,7 @@ def download_candidate(
     *,
     require_japanese: bool = True,
     arch: str | None = None,
+    expected_signing_cert_sha256: str | None = None,
 ) -> Path:
     """Download ``candidate`` from Google Play.
 
@@ -912,6 +983,14 @@ def download_candidate(
     output_dir.mkdir(parents=True, exist_ok=True)
     errors: list[tuple[str, Exception]] = []
     japanese_options = {} if require_japanese else {"require_japanese": False}
+    # W1-08: thread the metadata signer pin into every Play leg's
+    # identity validation; empty when unpinned (historical call shape).
+    signer_options = (
+        {"expected_signing_cert_sha256": expected_signing_cert_sha256}
+        if expected_signing_cert_sha256
+        else {}
+    )
+    gate_options = {**japanese_options, **signer_options}
 
     try:
         if current_probe_block_reason is not None:
@@ -925,9 +1004,12 @@ def download_candidate(
                 package,
                 play_candidate,
                 "fast-gplaydl",
-                **japanese_options,
+                **gate_options,
             )
-        return fast_result
+        # Audit M-3: exact-code results bypass _validate_current_
+        # fallback (identity is re-validated by the caller), but the
+        # signer pin must still be consulted on this leg.
+        return _verify_signer_pin(fast_result, expected_signing_cert_sha256)
     except Exception as error:
         errors.append(("gplaydl", error))
         logging.warning(
@@ -939,7 +1021,7 @@ def download_candidate(
     if play_candidate is None:
         try:
             return _download_with_playfetch_google_play(
-                package, output_dir, **japanese_options
+                package, output_dir, **gate_options
             )
         except Exception as error:
             errors.append(("playfetch", error))
@@ -950,7 +1032,7 @@ def download_candidate(
             )
         try:
             return _download_with_apkeep_google_play(
-                package, output_dir, **japanese_options
+                package, output_dir, **gate_options
             )
         except Exception as error:
             errors.append(("apkeep", error))
@@ -960,7 +1042,18 @@ def download_candidate(
                 _secret_safe_text(str(error)),
             )
         try:
-            return _download_with_linked_gplaydl(package, None, output_dir, arch=arch)
+            linked_result = _download_with_linked_gplaydl(
+                package, None, output_dir, arch=arch
+            )
+            # Audit A-M24-R: this current-release leg previously
+            # returned its bytes with no signer-pin check anywhere —
+            # playfetch/apkeep enforce the pin inside their own
+            # validate_identity calls, and the candidate branches
+            # above route through _validate_current_fallback /
+            # _verify_signer_pin, but the no-candidate linked leg did
+            # neither.  Verify the pin here so every Play leg in this
+            # function is pinned when a pin is configured.
+            return _verify_signer_pin(linked_result, expected_signing_cert_sha256)
         except Exception as error:
             errors.append(("fresh-profile-gplaydl", error))
     else:
@@ -987,14 +1080,14 @@ def download_candidate(
         if not probes_blocked:
             try:
                 current = _download_with_playfetch_google_play(
-                    package, output_dir, **japanese_options
+                    package, output_dir, **gate_options
                 )
                 return _validate_current_fallback(
                     current,
                     package,
                     play_candidate,
                     "playfetch",
-                    **japanese_options,
+                    **gate_options,
                 )
             except Exception as error:
                 errors.append(("playfetch-current-probe", error))
@@ -1005,14 +1098,14 @@ def download_candidate(
                 )
             try:
                 current = _download_with_apkeep_google_play(
-                    package, output_dir, **japanese_options
+                    package, output_dir, **gate_options
                 )
                 return _validate_current_fallback(
                     current,
                     package,
                     play_candidate,
                     "apkeep",
-                    **japanese_options,
+                    **gate_options,
                 )
             except Exception as error:
                 errors.append(("apkeep-current-probe", error))
@@ -1026,9 +1119,13 @@ def download_candidate(
                     package,
                     play_candidate,
                     "linked-gplaydl",
-                    **japanese_options,
+                    **gate_options,
                 )
-            return linked_result
+            # Audit M-3: see the fast leg — signer pin check for the
+            # exact-code branch.
+            return _verify_signer_pin(
+                linked_result, expected_signing_cert_sha256
+            )
         except Exception as error:
             errors.append(("fresh-profile-gplaydl", error))
 
@@ -1043,6 +1140,15 @@ def download_current(
     output_dir: Path | None = None,
     *,
     arch: str | None = None,
+    expected_signing_cert_sha256: str | None = None,
 ) -> Path:
     # AO2-X-05: same per-app arch threading as download_candidate.
-    return download_candidate(package, None, output_dir, arch=arch)
+    # Audit M-3: forward the signer pin as well — this entry point
+    # previously could never enforce one.
+    return download_candidate(
+        package,
+        None,
+        output_dir,
+        arch=arch,
+        expected_signing_cert_sha256=expected_signing_cert_sha256,
+    )

@@ -1,4 +1,5 @@
 {
   "package": "com.alibaba.aliexpresshd",
+  "signing_cert_sha256": "4fc3b267393ea2351c4716b37e6910517f197eb479bc43d9c9a5a46d49dd700e",
   "merge_split_bundles_with_apkeditor": true
 }

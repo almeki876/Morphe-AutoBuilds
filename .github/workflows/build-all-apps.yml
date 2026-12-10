@@ -11,7 +11,16 @@ permissions:
 jobs:
   trigger-build-all:
     name: Start Full App Build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    # The job is a single dispatch step that takes under a minute;
+    # the 360-minute GitHub default must never apply to it.
+    timeout-minutes: 10
+    # Coalesce trigger runs themselves (C7-07): two trigger runs in
+    # flight at once could both pass the coverage check below before
+    # either dispatch lands, and queue duplicate full builds.
+    concurrency:
+      group: build-all-apps
+      cancel-in-progress: false
     # Manual runs always dispatch a full build. A push dispatches one
     # when the head commit message CONTAINS "BuildAllApps" — the
     # behavior documented in SETUP.md and SETUP.ja.md (restored per
@@ -22,22 +31,48 @@ jobs:
     # build.
     if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'BuildAllApps') }}
     steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
       - name: Dispatch Build Workflow for All Apps
         id: dispatch
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
         run: |
-          # No existence-only early exit (AO-WF-05): an unrelated or
-          # narrower build already running must not silently discard a
-          # requested full build. build.yml serializes runs in its
-          # build-and-release concurrency group with queue: max, so
-          # this dispatch waits its turn instead of being dropped.
+          # Duplicate full-build coalescing (C7-07 / W2-43): when a
+          # live build run is itself a full build (all=true —
+          # in progress, queued, or pending in the build-and-release
+          # concurrency group), it already builds everything this
+          # dispatch would; a second dispatch only queues an identical
+          # ~860-minute run behind it (observed 2026-12-09 with runs
+          # 48248636136 + 48260644828). The AO-WF-05 rule still holds
+          # for narrower runs: an unrelated or partial build never
+          # suppresses a requested full build — only a full build
+          # covers a full-build request.
+          gh run list --workflow build.yml --repo "$REPOSITORY" --limit 50 \
+            --json databaseId,status,displayTitle > active-runs.json
+          if covering=$(python3 .github/scripts/dispatch_coverage.py --runs active-runs.json --all); then
+            echo "::warning::Full build run $covering already covers this request; skipping duplicate dispatch."
+            echo "dispatched=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           gh workflow run build.yml \
             --repo "$REPOSITORY" \
             --ref main \
             -f build_all_sources=true
           echo "dispatched=true" >> "$GITHUB_OUTPUT"
+
+      - name: Summarize Skipped Dispatch
+        if: ${{ steps.dispatch.outputs.dispatched == 'false' }}
+        run: |
+          {
+            echo "## Full App Build Skipped (Already Covered)"
+            echo
+            echo "A live \`build.yml\` run is already building all apps, so no duplicate full build was dispatched."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Summarize Dispatched Build
         if: ${{ steps.dispatch.outputs.dispatched == 'true' }}

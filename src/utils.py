@@ -1,8 +1,10 @@
 import re
 import logging
 import os
+import signal
 import random
 import shutil
+import threading
 import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -304,55 +306,65 @@ def find_latest_patch_bundle(
     return max(candidates, key=version_key)
 
 def find_apksigner() -> str | None:
-    executable = shutil.which("apksigner") or shutil.which("apksigner.bat")
-    if executable:
-        return executable
+    """Locate apksigner in the pinned build-tools version only (RC7-02).
 
-    sdk_roots = [
-        Path(value)
-        for name in ("ANDROID_HOME", "ANDROID_SDK_ROOT")
-        if (value := os.getenv(name))
-    ]
-    sdk_roots.append(Path("/usr/local/lib/android/sdk"))
+    No PATH lookup and no highest-version scan: the tool that signs
+    and verifies releases must be the exact pinned build-tools
+    version (``src.apk_identity.PINNED_BUILD_TOOLS_VERSION``), so a
+    runner-image update can never silently swap it.  Returns ``None``
+    when the pinned directory holds no apksigner.
+    """
+    from src import apk_identity
+
     executable_names = ("apksigner.bat", "apksigner.exe", "apksigner")
-    for sdk_root in sdk_roots:
-        build_tools_dir = sdk_root / "build-tools"
-        if not build_tools_dir.is_dir():
-            continue
-        for version_dir in sorted(build_tools_dir.iterdir(), reverse=True):
-            for name in executable_names:
-                apksigner_path = version_dir / name
-                if apksigner_path.is_file():
-                    return str(apksigner_path)
+    for version_dir in apk_identity.pinned_build_tools_dirs():
+        for name in executable_names:
+            apksigner_path = version_dir / name
+            if apksigner_path.is_file():
+                return str(apksigner_path)
 
-    logging.error("No apksigner found on PATH or in Android SDK build-tools")
+    logging.error(
+        "No apksigner found in pinned Android SDK build-tools %s",
+        apk_identity.PINNED_BUILD_TOOLS_VERSION,
+    )
     return None
 
 
 def find_zipalign() -> str | None:
-    executable = shutil.which("zipalign") or shutil.which("zipalign.exe")
-    if executable:
-        return executable
+    """Locate zipalign in the pinned build-tools version only (RC7-02).
 
-    sdk_roots = [
-        Path(value)
-        for name in ("ANDROID_HOME", "ANDROID_SDK_ROOT")
-        if (value := os.getenv(name))
-    ]
-    sdk_roots.append(Path("/usr/local/lib/android/sdk"))
+    Same rule as :func:`find_apksigner`: the pinned version only, no
+    PATH lookup, no highest-version scan.
+    """
+    from src import apk_identity
+
     executable_names = ("zipalign.exe", "zipalign")
-    for sdk_root in sdk_roots:
-        build_tools_dir = sdk_root / "build-tools"
-        if not build_tools_dir.is_dir():
-            continue
-        for version_dir in sorted(build_tools_dir.iterdir(), reverse=True):
-            for name in executable_names:
-                zipalign_path = version_dir / name
-                if zipalign_path.is_file():
-                    return str(zipalign_path)
+    for version_dir in apk_identity.pinned_build_tools_dirs():
+        for name in executable_names:
+            zipalign_path = version_dir / name
+            if zipalign_path.is_file():
+                return str(zipalign_path)
 
-    logging.error("No zipalign found on PATH or in Android SDK build-tools")
+    logging.error(
+        "No zipalign found in pinned Android SDK build-tools %s",
+        apk_identity.PINNED_BUILD_TOOLS_VERSION,
+    )
     return None
+
+def _default_process_timeout() -> float:
+    """Default wall-clock bound for one CLI launch (``CLI_PROCESS_TIMEOUT``).
+
+    900 s is deliberately generous -- legitimate patch runs on large
+    APKs take minutes, not quarters of an hour -- while still ensuring
+    a *hung* tool is killed and classified long before it can consume
+    a whole 60-minute job (C2-09 / C10-08).  ``0`` disables the bound.
+    """
+    try:
+        value = float(os.getenv("CLI_PROCESS_TIMEOUT", "").strip() or 900.0)
+    except ValueError:
+        return 900.0
+    return value if value >= 0 else 900.0
+
 
 def run_process(
     command: List[str],
@@ -363,7 +375,10 @@ def run_process(
     check: bool = True,
     shell: bool = False,
     on_output: Optional[Callable[[str], None]] = None,
+    timeout: Optional[float] = None,
 ) -> Optional[str]:
+    if timeout is None:
+        timeout = _default_process_timeout()
     if not shell:
         # Single seam for every CLI launch: bundles that embed slf4j classes
         # missing from the CLI need a supplemental class-path entry (cli_launch).
@@ -376,10 +391,54 @@ def run_process(
         text=True,
         encoding="utf-8",
         errors="replace",
-        shell=shell
+        shell=shell,
+        # Audit A-budget M-2: run the child in its own session so the
+        # watchdog can kill the whole process GROUP. Killing only the
+        # direct child left grandchildren running -- and a grandchild
+        # inheriting the stdout pipe kept the reader blocked on
+        # readline forever, defeating the timeout entirely.
+        start_new_session=True,
     )
 
     output_lines = []
+    timed_out = False
+    watchdog: Optional[threading.Timer] = None
+    if timeout and timeout > 0:
+        # The read loop below blocks on readline, so the deadline is
+        # enforced by a watchdog that kills the child; the loop then
+        # sees EOF and the timed_out flag converts the outcome into a
+        # classifiable TimeoutExpired instead of a bare kill code.
+        def _expire() -> None:
+            nonlocal timed_out
+            delivered = False
+            try:
+                if hasattr(os, "killpg"):
+                    os.killpg(process.pid, signal.SIGKILL)
+                else:  # pragma: no cover - non-POSIX fallback
+                    process.kill()
+                delivered = True
+            except OSError:
+                # The process may already have exited in the race
+                # window; only a delivered kill marks the run timed out.
+                delivered = process.poll() is None
+                if delivered:
+                    try:
+                        process.kill()
+                    except OSError:
+                        pass
+            if delivered:
+                timed_out = True
+            # Unblock the reader even if a stray grandchild survived
+            # and still holds the pipe: closing our end forces EOF.
+            try:
+                if process.stdout is not None:
+                    process.stdout.close()
+            except (OSError, ValueError):
+                pass
+
+        watchdog = threading.Timer(timeout, _expire)
+        watchdog.daemon = True
+        watchdog.start()
 
     try:
         for line in iter(process.stdout.readline, ''):
@@ -393,6 +452,9 @@ def run_process(
         process.stdout.close()
         return_code = process.wait()
 
+        if timed_out:
+            raise subprocess.TimeoutExpired(command, timeout)
+
         if check and return_code != 0:
             raise subprocess.CalledProcessError(return_code, command)
 
@@ -401,7 +463,7 @@ def run_process(
     except FileNotFoundError:
         console_output.safe_print(f"Command not found: {command[0]}", flush=True)
         exit(1)
-    except subprocess.CalledProcessError:
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         # A failed child process is a diagnosis, not a generic crash: the
         # caller needs the exit code and the command to classify the
         # failure. Converting it to a bare exit(1) here destroyed both
@@ -410,6 +472,9 @@ def run_process(
     except Exception as e:
         console_output.safe_print(f"Error while running command: {e}", flush=True)
         exit(1)
+    finally:
+        if watchdog is not None:
+            watchdog.cancel()
 
 _PRERELEASE_RANKS = (
     ("alpha", 0),

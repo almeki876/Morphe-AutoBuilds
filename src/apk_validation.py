@@ -15,7 +15,45 @@ from pathlib import Path
 
 
 class ApkValidationError(ValueError):
-    """Raised when an APK cannot be safely passed to or from the patcher."""
+    """Raised when an APK cannot be safely passed to or from the patcher.
+
+    Carries a structured ``code`` (W2-65) like ApkIdentityError.
+    """
+
+    def __init__(self, message: str, *, code: str = "APK_VALIDATION_FAILED") -> None:
+        super().__init__(message)
+        self.code = code
+
+
+class AbiMismatchError(ApkValidationError):
+    """The APK is structurally sound but lacks the requested ABI's libs.
+
+    W1-26: this is an *availability* failure, not a corruption failure --
+    another provider or the universal build may carry the ABI, so
+    callers classify it separately (APK_ABI_UNAVAILABLE) and the
+    universal retry is allowed to fire. Plain
+    :class:`ApkValidationError` stays reserved for structural problems
+    where retrying the same bytes elsewhere is pointless.
+    """
+
+    def __init__(self, message: str, *, code: str = "APK_ABI_UNAVAILABLE") -> None:
+        super().__init__(message, code=code)
+
+
+def abi_satisfied(abis: set[str] | frozenset, expected_abi: str | None) -> bool:
+    """Whether ``abis`` satisfies an ABI requirement.
+
+    Mirrors the library filter (``_strip_libs`` in ``src/__main__.py``),
+    which keeps ``lib/armeabi/`` when targeting ``armeabi-v7a``: legacy
+    ``armeabi`` libraries satisfy an ``armeabi-v7a`` requirement. An
+    unset/``universal`` requirement, or an APK with no native libraries
+    at all, always passes.
+    """
+    if not expected_abi or expected_abi == "universal" or not abis:
+        return True
+    if expected_abi in abis:
+        return True
+    return expected_abi == "armeabi-v7a" and "armeabi" in abis
 
 
 _ABI_PATH_RE = re.compile(r"^lib/([^/]+)/")
@@ -186,7 +224,7 @@ def apk_abis(path: Path) -> set[str]:
                                 abis.add(match.group(1))
     except (OSError, zipfile.BadZipFile) as error:
         raise ApkValidationError(
-            f"could not inspect native ABIs in APK: {path}"
+            f"could not inspect native ABIs in APK: {path} ({error})"
         ) from error
     return abis
 
@@ -202,8 +240,8 @@ def validate_required_abi(path: Path, expected_abi: str | None) -> set[str]:
     so the caller can discard it and fall back to the next provider.
     """
     abis = apk_abis(path)
-    if expected_abi and expected_abi != "universal" and abis and expected_abi not in abis:
-        raise ApkValidationError(
+    if not abi_satisfied(abis, expected_abi):
+        raise AbiMismatchError(
             f"APK has no native libraries for requested ABI {expected_abi}; "
             f"found: {', '.join(sorted(abis))}"
         )
@@ -241,8 +279,8 @@ def validate_apk(
         for name in names
         if (match := _ABI_PATH_RE.match(name))
     }
-    if expected_abi and expected_abi != "universal" and abis and expected_abi not in abis:
-        raise ApkValidationError(
+    if not abi_satisfied(abis, expected_abi):
+        raise AbiMismatchError(
             f"APK has no native libraries for requested ABI {expected_abi}; "
             f"found: {', '.join(sorted(abis))}"
         )
@@ -331,19 +369,33 @@ def validate_entries_preserved(
         )
     if baseline.has_resources and not profile.has_resources:
         losses.append("resources.arsc present in input is missing from output")
-    if (
+    # An output that lost the ABI entirely is a loss even though
+    # ``abi_satisfied`` passes empty ABI sets (that rule is for
+    # requirement checks on standalone APKs, not for preservation);
+    # an output retaining only legacy armeabi libs satisfies an
+    # armeabi-v7a baseline, mirroring ``_strip_libs``.
+    # Audit D6: the baseline side must use the same equivalence --
+    # a baseline carrying only legacy ``armeabi`` satisfies an
+    # ``armeabi-v7a`` expectation, so losing every native library IS
+    # a loss for it too; the old literal membership test exempted
+    # exactly those baselines.
+    abi_loss = bool(
         expected_abi
         and expected_abi != "universal"
-        and expected_abi in baseline.abis
-        and expected_abi not in profile.abis
-    ):
+        and baseline.abis
+        and abi_satisfied(baseline.abis, expected_abi)
+        and not (profile.abis and abi_satisfied(profile.abis, expected_abi))
+    )
+    if abi_loss:
         losses.append(
             f"native libraries for {expected_abi} present in input are missing from output"
         )
     if losses:
-        raise ApkValidationError(
-            f"APK content regression in {path}: " + "; ".join(losses)
-        )
+        message = f"APK content regression in {path}: " + "; ".join(losses)
+        if abi_loss and len(losses) == 1:
+            # A pure ABI loss is an availability failure (W1-26).
+            raise AbiMismatchError(message)
+        raise ApkValidationError(message)
     return profile
 
 

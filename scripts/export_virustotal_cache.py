@@ -10,7 +10,10 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import time
 from typing import Any
+
+from scripts.virustotal_report import cache_max_age_seconds, parse_cache_entry
 
 
 CACHE_VERSION = 1
@@ -23,7 +26,29 @@ def portable_cache(payload: dict[str, Any]) -> dict[str, Any]:
     results = cache.get("results")
     if not isinstance(results, dict):
         raise ValueError("VirusTotal portable cache has no results map")
-    return cache
+    # Apply the scanner loader's per-entry validation (C3-05/C5-13):
+    # the export is re-uploaded as the next release's cache asset, so
+    # exporting entries the loader would drop — incomplete, keyed
+    # under a different hash, verdict-inconsistent or expired —
+    # would perpetuate evidence no run actually validated.
+    validated: dict[str, Any] = {}
+    dropped = 0
+    now = time.time()
+    max_age = cache_max_age_seconds()
+    for sha256, entry in results.items():
+        if not isinstance(sha256, str) or parse_cache_entry(
+            sha256, entry, now=now, max_age_seconds=max_age
+        ) is None:
+            dropped += 1
+            continue
+        validated[sha256] = entry
+    if dropped:
+        print(
+            f"::warning::Dropped {dropped} invalid or expired "
+            "VirusTotal cache entry(ies) during export.",
+            flush=True,
+        )
+    return {"version": CACHE_VERSION, "results": validated}
 
 
 def export_cache(report_path: Path, output_path: Path) -> int:

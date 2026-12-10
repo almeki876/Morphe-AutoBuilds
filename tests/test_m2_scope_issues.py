@@ -243,6 +243,10 @@ class ScanFailureModeTests(unittest.TestCase):
 
     @patch("scripts.report_build_failure.subprocess.run")
     def test_scan_failure_dedup_comments_existing_issue(self, run) -> None:
+        # W2-69/C9-07 F1 contract: a recurrence now refreshes the
+        # existing issue's title/body (gh issue edit) and then
+        # comments; comment-only updates kept the first occurrence's
+        # facts forever.
         existing = [
             {
                 "number": 7,
@@ -252,14 +256,18 @@ class ScanFailureModeTests(unittest.TestCase):
         ]
         run.side_effect = [
             self._gh_list(existing),
+            subprocess.CompletedProcess(["gh", "issue", "edit"], 0, stdout="", stderr=""),
             subprocess.CompletedProcess(["gh", "issue", "comment"], 0, stdout="", stderr=""),
         ]
         code, text, _ = self._run_main(
             ["--scan-result", "failure", "--run-url", self.RUN_URL, "--directory", "."]
         )
         self.assertEqual(code, 0)
-        self.assertEqual(run.call_count, 2)
-        comment = run.call_args_list[1].args[0]
+        self.assertEqual(run.call_count, 3)
+        edit = run.call_args_list[1].args[0]
+        self.assertEqual(edit[:3], ["gh", "issue", "edit"])
+        self.assertEqual(edit[3], "7")
+        comment = run.call_args_list[2].args[0]
         self.assertEqual(comment[:3], ["gh", "issue", "comment"])
         self.assertEqual(comment[3], "7")
         self.assertIn("Updated existing issue #7", text)

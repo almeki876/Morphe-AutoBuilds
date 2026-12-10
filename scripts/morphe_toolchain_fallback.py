@@ -8,10 +8,17 @@ successful and lets the caller retry once with it.
 The known-good tags live in ``last-tags.json``.  ``save_successful_state.py``
 advances them only after a complete run succeeds without using this fallback,
 so this is a moving safety anchor rather than a permanent version pin.
+
+Downloaded (and cached) known-good assets are integrity-verified
+before activation -- against ``tools-manifest.json`` when the anchor
+tag is the pinned one, otherwise against the SHA-256 digests recorded
+with the anchor -- and verification failure aborts the fallback
+instead of executing unverified bytes (C5-10 / C10-07).
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -71,12 +78,123 @@ def known_good_tags(state_path: Path = STATE_FILE) -> tuple[str, str]:
     return cli_tag, patch_tag
 
 
-def _tag_from_files(paths: list[Path]) -> str:
+def known_good_digests(state_path: Path = STATE_FILE) -> dict[str, str]:
+    """Digests recorded for the *current* anchor pair, keyed by role.
+
+    ``save_successful_state.py`` stores them in
+    ``morphe_toolchain_digests`` together with the tags they belong
+    to; digests recorded for a different pair are ignored, and anchors
+    recorded before digest recording existed yield ``{}``.  A missing
+    digest means "cannot verify" (fail closed), never "verification
+    not required".
+    """
+    try:
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    if not isinstance(state, dict):
+        return {}
+    recorded = state.get("morphe_toolchain_digests")
+    if not isinstance(recorded, dict):
+        return {}
+    try:
+        cli_tag, patch_tag = known_good_tags(state_path)
+    except RuntimeError:
+        return {}
+    if recorded.get("cli_tag") != cli_tag or recorded.get("patch_tag") != patch_tag:
+        return {}
+    digests: dict[str, str] = {}
+    for role, key in (("cli", "cli_sha256"), ("patch", "patch_sha256")):
+        value = str(recorded.get(key) or "").strip().lower()
+        if re.fullmatch(r"[0-9a-f]{64}", value):
+            digests[role] = value
+    return digests
+
+
+def _verification_error(
+    path: Path,
+    *,
+    role: str,
+    pin,
+    tag: str,
+    digests: dict[str, str],
+) -> str | None:
+    """None when ``path`` is verified known-good bytes, else the reason.
+
+    Strongest anchor first: the tools manifest when it pins this
+    exact tag (the manifest is reviewed in-repo), then the digest
+    recorded when this anchor pair succeeded.  Anything else would
+    execute unverified bytes in the privileged build job -- the hole
+    C5-10 / C10-07 describes.
+    """
+    from src import tool_manifest
+
+    if pin is not None and tag == pin.version:
+        try:
+            tool_manifest.verify_tool_file(pin, path)
+            return None
+        except Exception as error:
+            return str(error)
+    expected = digests.get(role)
+    if expected:
+        actual = tool_manifest.sha256_file(path)
+        if actual == expected:
+            return None
+        return (
+            f"SHA-256 mismatch for known-good {role} asset {path.name}: "
+            f"anchor records {expected}, file has {actual}"
+        )
+    return (
+        f"known-good {role} asset {path.name} (tag {tag}) cannot be "
+        "verified: it is not the tools-manifest pin"
+        + (f" ({pin.version})" if pin is not None else "")
+        + " and last-tags.json records no digest for this anchor pair"
+    )
+
+
+def _tag_file(paths: list[Path]) -> Path | None:
     for path in sorted(paths, key=lambda item: item.name):
-        match = _TOOL_VERSION_RE.search(path.name)
-        if match:
-            return f"v{match.group(1)}"
-    return ""
+        if _TOOL_VERSION_RE.search(path.name):
+            return path
+    return None
+
+
+def _tag_from_files(paths: list[Path]) -> str:
+    path = _tag_file(paths)
+    if path is None:
+        return ""
+    match = _TOOL_VERSION_RE.search(path.name)
+    return f"v{match.group(1)}" if match else ""
+
+
+def _primary_tool_files(
+    directory: Path = PRIMARY_TOOLS_DIR,
+) -> tuple[Path | None, Path | None]:
+    """The exact (CLI jar, patch bundle) files the recorded tags name."""
+    if not directory.is_dir():
+        return None, None
+    cli_file = _tag_file(
+        [
+            path
+            for path in directory.iterdir()
+            if path.is_file()
+            and path.suffix == ".jar"
+            and "sources" not in path.name.casefold()
+            and "javadoc" not in path.name.casefold()
+        ]
+    )
+    patch_file = _tag_file(
+        [path for path in directory.iterdir() if path.is_file() and path.suffix == ".mpp"]
+    )
+    return cli_file, patch_file
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def primary_toolchain_tags(
@@ -139,6 +257,18 @@ def annotate_primary_success(
             "toolchain_primary_patch_tag": patch_tag,
         }
     )
+    # Record the exact bytes that succeeded alongside the tags: when
+    # this pair later becomes the known-good anchor, the fallback can
+    # verify re-downloaded assets against these digests even after the
+    # tools manifest pin has moved on (C5-10).
+    cli_file, patch_file = _primary_tool_files(tools_dir)
+    if cli_file is not None and patch_file is not None:
+        report.update(
+            {
+                "toolchain_primary_cli_sha256": _sha256(cli_file),
+                "toolchain_primary_patch_sha256": _sha256(patch_file),
+            }
+        )
     _write_report(report_path, report)
 
 
@@ -162,7 +292,34 @@ def _release_assets(release: dict, *, cli: bool) -> list[dict]:
     return selected
 
 
-def _valid_cached_known_good(directory: Path, cli_tag: str, patch_tag: str) -> bool:
+def _pin_for_repository(repository: str):
+    """Manifest pin covering a "user/repo" string, or None.
+
+    Audit M-5: a repo with no pin returns None, but an UNREADABLE or
+    INVALID tools manifest must not be swallowed into the same None —
+    that silently downgraded cached known-good verification to
+    recorded-digest-only.  Propagate manifest errors so the failure
+    is as loud here as on the fresh-download path.
+    """
+    from src import tool_manifest
+
+    if "/" not in repository:
+        return None
+    user, repo = repository.split("/", 1)
+    try:
+        return tool_manifest.tool_for_repo(user, repo)
+    except tool_manifest.ToolManifestError:
+        raise
+    except Exception:
+        return None
+
+
+def _valid_cached_known_good(
+    directory: Path,
+    cli_tag: str,
+    patch_tag: str,
+    state_path: Path = STATE_FILE,
+) -> bool:
     metadata_path = directory / METADATA_FILE
     if not metadata_path.is_file():
         return False
@@ -170,11 +327,37 @@ def _valid_cached_known_good(directory: Path, cli_tag: str, patch_tag: str) -> b
         metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return False
-    return (
-        metadata.get("cli_tag") == cli_tag
-        and metadata.get("patch_tag") == patch_tag
-        and any(path.suffix == ".jar" for path in directory.iterdir() if path.is_file())
-        and any(path.suffix == ".mpp" for path in directory.iterdir() if path.is_file())
+    if metadata.get("cli_tag") != cli_tag or metadata.get("patch_tag") != patch_tag:
+        return False
+    jars = [
+        path
+        for path in directory.iterdir()
+        if path.is_file() and path.suffix == ".jar"
+    ]
+    bundles = [
+        path
+        for path in directory.iterdir()
+        if path.is_file() and path.suffix == ".mpp"
+    ]
+    if not jars or not bundles:
+        return False
+    # Tag match + file existence used to be enough: a tampered or
+    # truncated cached jar was trusted on every later retry. Re-verify
+    # the bytes against the same anchors a fresh download must pass
+    # (C5-10: "re-hash the JAR in _valid_cached_known_good").
+    digests = known_good_digests(state_path)
+    cli_pin = _pin_for_repository(str(metadata.get("cli_repository") or ""))
+    patch_pin = _pin_for_repository(str(metadata.get("patch_repository") or ""))
+    return all(
+        _verification_error(path, role="cli", pin=cli_pin, tag=cli_tag, digests=digests)
+        is None
+        for path in jars
+    ) and all(
+        _verification_error(
+            path, role="patch", pin=patch_pin, tag=patch_tag, digests=digests
+        )
+        is None
+        for path in bundles
     )
 
 
@@ -186,7 +369,9 @@ def prepare_known_good_tools(
 ) -> dict[str, str]:
     """Download the recorded known-good Morphe CLI and patch bundle on demand."""
     cli_tag, patch_tag = known_good_tags(state_path)
-    if destination.is_dir() and _valid_cached_known_good(destination, cli_tag, patch_tag):
+    if destination.is_dir() and _valid_cached_known_good(
+        destination, cli_tag, patch_tag, state_path
+    ):
         return json.loads((destination / METADATA_FILE).read_text(encoding="utf-8"))
 
     repositories = json.loads(source_path.read_text(encoding="utf-8"))
@@ -213,12 +398,38 @@ def prepare_known_good_tools(
     if not patch_assets:
         raise RuntimeError(f"known-good Morphe patch release {patch_tag} has no .mpp asset")
 
+    # Verify every downloaded asset before it can be activated: the
+    # CLI jar and the patch bundle both end up executed/applied in the
+    # privileged build job, and this path used to trust whatever the
+    # recorded tag currently served (C5-10 / C10-07).
+    from src import tool_manifest
+
+    digests = known_good_digests(state_path)
+    cli_pin = tool_manifest.tool_for_repo(
+        str(cli_repo["user"]), str(cli_repo["repo"])
+    )
+    patch_pin = tool_manifest.tool_for_repo(
+        str(patch_repo["user"]), str(patch_repo["repo"])
+    )
+
     shutil.rmtree(destination, ignore_errors=True)
     destination.mkdir(parents=True, exist_ok=True)
-    for asset in cli_assets + patch_assets:
-        target = destination / str(asset["name"])
-        if not download_asset(str(asset["browser_download_url"]), target):
-            raise RuntimeError(f"failed to download known-good Morphe asset {asset['name']}")
+    for assets, role, pin, tag in (
+        (cli_assets, "cli", cli_pin, cli_tag),
+        (patch_assets, "patch", patch_pin, patch_tag),
+    ):
+        for asset in assets:
+            target = destination / str(asset["name"])
+            if not download_asset(str(asset["browser_download_url"]), target):
+                raise RuntimeError(
+                    f"failed to download known-good Morphe asset {asset['name']}"
+                )
+            error = _verification_error(
+                target, role=role, pin=pin, tag=tag, digests=digests
+            )
+            if error is not None:
+                target.unlink(missing_ok=True)
+                raise RuntimeError(error)
 
     metadata = {
         "cli_tag": cli_tag,

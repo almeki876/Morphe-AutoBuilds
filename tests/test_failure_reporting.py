@@ -180,6 +180,16 @@ class FailureReportingTests(unittest.TestCase):
             with (
                 patch.object(sys, "argv", argv),
                 patch.object(report_build_failure, "DRY_RUN", False),
+                # D-1: main() lists open issues via the real `gh`;
+                # mock it like the snapshot test above (an empty
+                # issue list — the same state the old code degraded
+                # to when `gh` failed).
+                patch(
+                    "scripts.report_build_failure.subprocess.run",
+                    return_value=subprocess.CompletedProcess(
+                        [], 0, stdout="[]", stderr=""
+                    ),
+                ),
                 redirect_stdout(output),
             ):
                 report_build_failure.main()

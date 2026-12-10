@@ -8,7 +8,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -69,6 +73,9 @@ APP_METADATA_KEYS = {
     # Consumed by src.providers.require_japanese() (AO-SRC-03): the
     # single-sourced Japanese-resources policy for the identity gate.
     "require_japanese",
+    # Consumed by src.providers.google_play_enabled() (A7-04): whether
+    # Google Play may be used for this app (default true).
+    "google_play_enabled",
 }
 PATCH_CONFIG_KEYS = {"_comment", "patch_list"}
 PATCH_ENTRY_KEYS = {
@@ -253,6 +260,13 @@ def _validate_app_metadata(validation: Validation) -> None:
                 f"{relative}: egress_policy must be one of "
                 + ", ".join(sorted(EGRESS_POLICIES))
             )
+        # A7-04: the Google Play opt-out lives in metadata now; a
+        # non-boolean value would silently read as truthy/falsy through
+        # bool(), so reject it here instead of at download time.
+        if "google_play_enabled" in data and not isinstance(
+            data["google_play_enabled"], bool
+        ):
+            validation.error(f"{relative}: google_play_enabled must be a boolean")
         # An excluded provider must not keep a live config file: the file
         # is never read, so it only misleads maintainers into editing a
         # route that cannot run.
@@ -490,6 +504,61 @@ def _validate_provider_configs(validation: Validation) -> None:
                 )
 
 
+def _safe_artifact_part(value: str) -> str:
+    """Mirror src.__main__._safe_artifact_part for collision checks.
+
+    Kept as a local copy on purpose: validate_repository.py must stay
+    importable without the build's heavy module graph.
+    """
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", value).strip("-") or "unknown"
+
+
+def _validate_deliverable_names(
+    patch_pairs: set[tuple[str, str]],
+    validation: Validation,
+) -> None:
+    """A7-07: sanitized deliverable APK names must be unique.
+
+    ``_deliverable_apk_name`` collapses every non-alphanumeric run to
+    a single ``-``, so two distinct (app, arch, source) triples can
+    sanitize to the same filename (e.g. sources ``foo-bar`` and
+    ``foo_bar``) and one run's signed APK would silently overwrite the
+    other's.  Check the full triple with a fixed placeholder version:
+    the version part varies per release and cannot cause a config
+    collision, while the app/arch/source parts are config.
+    """
+    data = _load_json(ROOT / "arch-config.json", validation)
+    arches_by_pair: dict[tuple[str, str], list[str]] = {}
+    if isinstance(data, list):
+        for entry in data:
+            if not isinstance(entry, dict):
+                continue
+            pair = (entry.get("app_name"), entry.get("source"))
+            if not all(isinstance(value, str) and value for value in pair):
+                continue
+            arches = entry.get("arches", entry.get("arch"))
+            if isinstance(arches, str):
+                arches = [arches]
+            if isinstance(arches, list) and arches:
+                arches_by_pair[pair] = [str(arch) for arch in arches]
+    seen: dict[str, tuple[str, str, str]] = {}
+    for app, source in sorted(patch_pairs):
+        for arch in arches_by_pair.get((app, source), ["universal"]):
+            name = (
+                f"{_safe_artifact_part(app)}-{_safe_artifact_part(arch)}-"
+                f"{_safe_artifact_part(source)}-v0.apk"
+            )
+            previous = seen.get(name)
+            if previous is not None:
+                validation.error(
+                    "deliverable APK name collision after sanitization: "
+                    f"{previous[0]}/{previous[1]}/{previous[2]} and "
+                    f"{app}/{source}/{arch} both produce {name!r}"
+                )
+            else:
+                seen[name] = (app, source, arch)
+
+
 def _validate_sources(validation: Validation) -> None:
     for path in sorted((ROOT / "sources").glob("*.json")):
         data = _load_json(path, validation)
@@ -564,6 +633,143 @@ def _validate_workflows(validation: Validation) -> None:
                 validation.error(f"{relative}: missing dispatched workflow {target}")
 
 
+# A job that never installs project dependencies runs its scripts with
+# the bare runner Python.  Any script it runs must therefore import
+# with the standard library only: a top-level ``from src import ...``
+# dies at import time because src/__init__.py pulls in curl_cffi /
+# PyGithub (R9-B-01 — archive_job_logs.py failed exactly this way in
+# the upload-build-outputs job, and persist_provider_health.py had
+# the same defect).  This check probes every such script with a bare
+# interpreter (``python -S`` blocks site-packages, so no installed
+# project dependency can leak in) and fails the build if one stops
+# importing bare.
+_NO_DEPS_SCRIPT_RE = re.compile(
+    r"\bpython3\s+(?:-m\s+)?"
+    r"(?P<target>(?:\.pristine/)?(?:scripts|src|\.github/scripts)(?:[./][A-Za-z0-9_.-]+)+)"
+)
+_JOB_HEADER_RE = re.compile(r"^  ([A-Za-z0-9][A-Za-z0-9_-]*):\s*(?:#.*)?$", re.M)
+_NODEPS_PROBE_CODE = (
+    "import importlib.util, sys\n"
+    "from pathlib import Path\n"
+    "path = Path(sys.argv[1]).resolve()\n"
+    "sys.path.insert(0, sys.argv[2])\n"
+    "spec = importlib.util.spec_from_file_location('_morphe_nodeps_probe', path)\n"
+    "module = importlib.util.module_from_spec(spec)\n"
+    "sys.modules[spec.name] = module\n"
+    "spec.loader.exec_module(module)\n"
+)
+
+
+def _no_deps_jobs(text: str) -> dict[str, str]:
+    """Job name -> body for the jobs in one workflow file."""
+    jobs: dict[str, str] = {}
+    jobs_at = text.find("\njobs:")
+    if jobs_at < 0:
+        return jobs
+    headers = list(_JOB_HEADER_RE.finditer(text))
+    for index, header in enumerate(headers):
+        if header.start() < jobs_at:
+            continue
+        end = (
+            headers[index + 1].start()
+            if index + 1 < len(headers)
+            else len(text)
+        )
+        jobs[header.group(1)] = text[header.start():end]
+    return jobs
+
+
+def _probe_no_deps_import(script: Path) -> str | None:
+    """None when the script imports bare; else the failure's last line.
+
+    The probe runs with the repo root as cwd and GITHUB_OUTPUT
+    pointed at a scratch file: a few legacy scripts do their work at
+    import time (prepare_matrix.py reads my-patch-config.json and
+    writes the matrix to GITHUB_OUTPUT on import), so a bare temp
+    directory would fail them for reasons unrelated to imports.  The
+    question this probe answers is narrowly "does the import itself
+    succeed without project dependencies" — so only import errors
+    count as failures; any other exception is the script's runtime
+    behavior, not an import-dependency defect.
+    """
+    with tempfile.TemporaryDirectory(prefix="morphe-nodeps-probe-") as directory:
+        output_file = Path(directory) / "github-output"
+        output_file.touch()
+        env = dict(os.environ)
+        env["GITHUB_OUTPUT"] = str(output_file)
+        try:
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-S",
+                    "-c",
+                    _NODEPS_PROBE_CODE,
+                    str(script),
+                    str(ROOT),
+                ],
+                cwd=str(ROOT),
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+        except subprocess.TimeoutExpired:
+            return "import timed out after 30s"
+        if result.returncode == 0:
+            return None
+        tail = (result.stderr or "").strip().splitlines()
+        last = tail[-1] if tail else f"exit {result.returncode}"
+        if "ModuleNotFoundError" in last or "ImportError" in last:
+            return last
+        return None
+
+
+def _validate_no_deps_scripts(validation: Validation) -> None:
+    """Every script a no-deps job runs must import under bare Python."""
+    workflow_root = ROOT / ".github" / "workflows"
+    if not workflow_root.is_dir():
+        return
+    workflows = sorted((*workflow_root.glob("*.yml"), *workflow_root.glob("*.yaml")))
+    probed: dict[str, str | None] = {}
+    for workflow in workflows:
+        try:
+            text = workflow.read_text(encoding="utf-8")
+        except OSError:
+            continue  # _validate_workflows already reports unreadable files
+        relative = workflow.relative_to(ROOT)
+        for job_name, body in _no_deps_jobs(text).items():
+            # A job installs dependencies when any setup step says so
+            # (the action defaults to 'true' when the key is absent)
+            # or when a step runs `pip install` itself (check-upstream
+            # installs mid-job, so its later scripts are covered).
+            if re.search(
+                r"install-dependencies:\s*['\"]?true['\"]?", body
+            ) or "pip install" in body:
+                continue
+            has_false_setup = bool(
+                re.search(
+                    r"install-dependencies:\s*['\"]?false['\"]?", body
+                )
+            )
+            if "setup-python-project" in body and not has_false_setup:
+                continue  # default-'true' setup installs dependencies
+            for match in _NO_DEPS_SCRIPT_RE.finditer(body):
+                target = match.group("target").removeprefix(".pristine/")
+                script = _workflow_script_path(target)
+                if not (ROOT / script).is_file():
+                    continue  # _validate_workflows reports the missing file
+                key = str(script)
+                if key not in probed:
+                    probed[key] = _probe_no_deps_import(ROOT / script)
+                error = probed[key]
+                if error is not None:
+                    validation.error(
+                        f"{relative}: no-deps job {job_name} runs {script}, "
+                        "which does not import under a bare stdlib-only "
+                        f"Python: {error}"
+                    )
+
+
 def _validate_docs(validation: Validation) -> None:
     """User-facing docs and catalogs must not link to the retired repo."""
     paths = sorted(ROOT.glob("*.md"))
@@ -591,11 +797,13 @@ def validate() -> Validation:
     packages = _configured_packages(result)
     patch_pairs = _validate_patch_config(packages, result)
     _validate_arch_config(patch_pairs, result)
+    _validate_deliverable_names(patch_pairs, result)
     _validate_app_metadata(result)
     _validate_provider_configs(result)
     _validate_sources(result)
     _validate_state(result)
     _validate_workflows(result)
+    _validate_no_deps_scripts(result)
     _validate_docs(result)
     return result
 

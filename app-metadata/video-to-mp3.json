@@ -1,4 +1,5 @@
 {
   "package": "mp3videoconverter.videotomp3.videotomp3converter",
-  "source_policy": "provider-chain"
+  "source_policy": "provider-chain",
+  "signing_cert_sha256": "0920a10484a7528eb20e8662b91c01f7263cbf725a06dc507c99e3267eb38d74"
 }

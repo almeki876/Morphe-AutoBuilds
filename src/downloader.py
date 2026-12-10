@@ -10,7 +10,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
-from src import apk_cache, apk_identity, apk_validation, provenance, providers, utils
+from src import apk_cache, apk_identity, apk_validation, provenance, providers, run_budget, utils
 from src.downloads import normalize_download
 from src.versioning import (
     VersionCandidate,
@@ -47,6 +47,14 @@ APK_ARCHIVE_SUFFIXES = {".apk", ".apkm", ".apks", ".xapk"}
 #   making progress may overrun it, exactly as on the Play path, with
 #   the workflow job timeout as the outer safety net.
 #
+# Above both sits the run budget (``src/run_budget.py``,
+# ``DOWNLOAD_RUN_TIMEOUT``, default 1200s): ONE deadline shared by
+# every platform chain, the fallback chain, the direct-url path and
+# the Play transfer in a single download run.  Each chain's effective
+# budget is its own cap intersected with whatever run budget remains
+# when the chain starts, so the per-platform budgets can no longer
+# stack into a multiple of the job cap (C1-03 / C7-01).
+#
 # Attempts run on a daemon thread and are abandoned when their budget is
 # exhausted (the same mechanism as play_version_resolver._call_with_timeout):
 # a timed-out attempt cannot be killed, but the chain is never blocked past
@@ -57,6 +65,8 @@ def _env_seconds(name: str, default: float) -> float:
     try:
         value = float(os.getenv(name, "").strip() or default)
     except ValueError:
+        return default
+    if value != value or value in (float("inf"), float("-inf")):
         return default
     return value if value >= 0 else default
 
@@ -170,8 +180,18 @@ def _call_with_progress_timeout(
     ``timeout`` bounds two windows: the time before payload progress is
     first observed (link resolution, request setup) and any later stall
     with no progress. While the payload keeps growing the call may run
-    arbitrarily long. ``timeout <= 0`` disables the bound. Abandoned
-    calls raise TimeoutError naming the exhausted window.
+    arbitrarily long. ``timeout <= 0`` disables the stall bound.
+    Abandoned calls raise TimeoutError naming the exhausted window.
+
+    Independently of the stall bound, the shared run budget
+    (``src/run_budget.py``) is an absolute deadline (audit A-C3): the
+    watcher polls :func:`run_budget.run_remaining` and aborts the call
+    the moment the budget is exhausted, even if the transfer is still
+    making progress. When the stall bound is disabled but a run budget
+    is active, the remaining budget becomes the (generous) stall
+    window so the budget poll still runs; only when both are disabled
+    does the call run unbounded, which is the operator's explicit
+    configuration, never a side effect of exhaustion.
 
     Growth alone is not proof of a healthy transfer (RC-C/C3): for
     downloads that expose their expected total (the download_resource
@@ -181,7 +201,14 @@ def _call_with_progress_timeout(
     only the part file's own bytes enter the projection.
     """
     if timeout <= 0:
-        return fn()
+        remaining = run_budget.run_remaining()
+        if remaining is None:
+            return fn()
+        if remaining <= 0:
+            raise TimeoutError(
+                f"{what} not started: download run budget exhausted"
+            )
+        timeout = remaining
 
     root = progress_dir if progress_dir is not None else Path(".")
     box: dict = {}
@@ -230,6 +257,14 @@ def _call_with_progress_timeout(
         if not thread.is_alive():
             break
         now = time.monotonic()
+        # Audit A-C3: the run budget is an absolute deadline for
+        # in-progress transfers too, not just a cap consulted when an
+        # attempt starts (mirrors aurora_play._run_transfer).
+        remaining = run_budget.run_remaining()
+        if remaining is not None and remaining <= 0:
+            raise TimeoutError(
+                f"{what} aborted: download run budget exhausted"
+            )
         current = _progress_snapshot(root)
         if current != snapshot:
             snapshot = current
@@ -299,13 +334,67 @@ _MIN_ATTEMPT_SECONDS = 0.25
 
 
 def _effective_attempt_timeout(chain_remaining: float | None) -> float:
-    """Combine the per-attempt bound with the remaining chain budget."""
+    """Combine the per-attempt bound with the remaining chain budget.
+
+    Audit A-C2: an exhausted budget (``chain_remaining <= 0``) must
+    never flow into the ``timeout <= 0`` "disabled" sentinel of the
+    call wrappers -- that inverted the bound, running the heaviest
+    fallback paths completely unbounded exactly when the budget was
+    spent. Exhaustion raises TimeoutError instead, which every caller
+    already records as an ordinary attempt failure. A non-positive
+    return value therefore only ever means the operator disabled the
+    per-attempt cap while budget remains.
+    """
     attempt = _attempt_timeout()
     if chain_remaining is None:
-        return attempt
+        # Callers without a chain context still answer to the run
+        # budget: intersect with its remainder (and refuse outright
+        # when it is spent).
+        chain_remaining = run_budget.run_remaining()
+        if chain_remaining is None:
+            return attempt
+    if chain_remaining <= 0:
+        raise TimeoutError(
+            "download budget exhausted; refusing to start another attempt"
+        )
     if attempt <= 0:
         return chain_remaining
     return min(attempt, chain_remaining)
+
+
+def _effective_chain_timeout() -> float:
+    """Chain budget for a chain starting now, capped by the run budget.
+
+    The configured per-chain cap (``DOWNLOAD_TOTAL_TIMEOUT``) restarts
+    at every platform; intersecting it with the run budget's remainder
+    is what turns N platform chains into one shared budget (C1-03).
+    """
+    chain = _chain_timeout()
+    remaining = run_budget.run_remaining()
+    if remaining is None:
+        return chain
+    # Audit A-C2: keep an exhausted remainder negative instead of
+    # clamping it to 0.0 (the "no chain budget" value). The chain
+    # loops treat any non-zero chain budget as active, so a negative
+    # remainder makes them stop before the first attempt rather than
+    # starting attempts with no budget at all.
+    if chain <= 0:
+        return remaining
+    return min(chain, remaining)
+
+
+def call_with_budget(fn, what: str):
+    """Run one attempt under the attempt budget intersected with the run budget.
+
+    Public seam for callers outside this module (scripts/download_apks.py
+    drives its final fallback tools directly); the timeout is recorded
+    by the caller like any other attempt failure.
+    """
+    return _call_with_timeout(
+        fn,
+        _effective_attempt_timeout(run_budget.run_remaining()),
+        what,
+    )
 
 
 def _header_value(headers, name: str) -> str | None:
@@ -779,6 +868,57 @@ def download_from_bundle(bundle_info: dict) -> tuple[list[Path], str]:
         logging.warning(f"Could not download ReVanced CLI: {e}")
     return downloaded_files, name
 
+# Structured failure codes (W2-65): the identity-class codes mean
+# the payload itself was judged and rejected (wrong package /
+# version / signer / language) -- re-downloading the same bytes
+# cannot help, and callers must not classify them as download
+# failures.  Everything else is a transfer/resolution failure.
+IDENTITY_ERROR_CODES = frozenset(
+    {
+        "APK_PACKAGE_MISMATCH",
+        "APK_VERSION_MISMATCH",
+        "APK_SIGNER_MISMATCH",
+        "APK_JAPANESE_MISSING",
+        "APK_VALIDATION_FAILED",
+    }
+)
+
+
+def error_code_of(error: BaseException) -> str:
+    """Structured code for an exception (W2-65).
+
+    Exceptions raised by the identity/validation layer carry their
+    own ``code``; the rest are classified by type, never by message
+    prose.
+    """
+    code = getattr(error, "code", None)
+    if isinstance(code, str) and code:
+        return code
+    if isinstance(error, utils.BotProtectionError):
+        return "PROVIDER_BOT_PROTECTION"
+    if isinstance(error, TimeoutError):
+        return "DOWNLOAD_TIMEOUT"
+    return "APK_DOWNLOAD_FAILED"
+
+
+def aggregate_error_code(codes: list[str]) -> str:
+    """Collapse per-attempt codes into one platform result code.
+
+    All-identity failures keep the identity verdict (the uniform
+    code, or APK_VALIDATION_FAILED when several identity codes
+    mix); a uniform transfer code is kept as-is; anything mixed is
+    a download failure.
+    """
+    if not codes:
+        return "APK_DOWNLOAD_FAILED"
+    unique = set(codes)
+    if len(unique) == 1:
+        return codes[0]
+    if unique <= IDENTITY_ERROR_CODES:
+        return "APK_VALIDATION_FAILED"
+    return "APK_DOWNLOAD_FAILED"
+
+
 class DownloadResult(tuple):
     """(filepath, version) pair returned by download_platform.
 
@@ -787,6 +927,10 @@ class DownloadResult(tuple):
     (None on success). Callers that only unpack the pair are unaffected;
     callers that diagnose failures can read the reason instead of getting
     a bare (None, None) with the cause lost.
+
+    Also carries ``code``: the structured error category (W2-65),
+    aggregated from the per-attempt exception codes via
+    :func:`aggregate_error_code`.  None on success.
     """
 
     def __new__(
@@ -794,11 +938,13 @@ class DownloadResult(tuple):
         filepath: Path | None,
         version: str | None,
         reason: str | None = None,
+        code: str | None = None,
     ) -> "DownloadResult":
         self = super().__new__(cls, (filepath, version))
         self.filepath = filepath
         self.version = version
         self.reason = reason
+        self.code = code
         return self
 
 
@@ -815,7 +961,9 @@ def download_platform(
         config = providers.load_config(app_name, platform)
         if config is None:
             logging.info(f"⏭️  {platform}: no config for {app_name}, skipping")
-            return DownloadResult(None, None, f"no config for {app_name}")
+            return DownloadResult(
+                None, None, f"no config for {app_name}", code="NO_PROVIDER_CONFIG"
+            )
 
         if arch:
             config['arch'] = arch
@@ -844,7 +992,9 @@ def download_platform(
             )
             apk_validation.validate_required_abi(filepath, required_abi)
 
-        def _restore_cached(version: str) -> Path | None:
+        def _restore_cached(
+            version: str, candidate: VersionCandidate | None = None
+        ) -> Path | None:
             cached = apk_cache.restore(
                 config.get("package", ""),
                 version,
@@ -863,7 +1013,15 @@ def download_platform(
                 # re-gated at all). On rejection the staged asset is
                 # evicted so the poisoned entry cannot be restored
                 # again on the next build.
-                _gate_downloaded(cached, VersionCandidate(name=version))
+                # W1-06: gate with the caller's full candidate (name AND
+                # code) when one exists -- a name-only candidate here made
+                # the cache-restore gate weaker than the fresh path, so a
+                # same-name/wrong-code asset passed restore and failed
+                # only downstream (or, for direct consumers, never).
+                _gate_downloaded(
+                    cached,
+                    candidate if candidate is not None else VersionCandidate(name=version),
+                )
             except Exception as error:
                 logging.warning(
                     "⚠️  %s: discarding cached %s: %s",
@@ -935,7 +1093,10 @@ def download_platform(
                 # supplies the real version and the gate runs against it.
                 package = config.get("package")
                 if cache_enabled and package and version:
-                    cached = _restore_cached(version)
+                    cached = _restore_cached(
+                        version,
+                        version_candidates[0] if version_candidates else None,
+                    )
                     if cached:
                         provenance.record(
                             app_name,
@@ -954,8 +1115,13 @@ def download_platform(
                         validate_apk=True,
                         require_japanese=require_japanese,
                     ),
-                    _attempt_timeout(),
+                    _effective_attempt_timeout(run_budget.run_remaining()),
                     f"{platform} direct_url download for {app_name}",
+                    # download_resource writes its part files into the
+                    # working directory; that IS this leg's download
+                    # directory (audit A-C3: pass it explicitly instead
+                    # of relying on the default).
+                    progress_dir=Path("."),
                 )
                 if not apk_cache.is_valid_apk_archive(
                     filepath, require_japanese=require_japanese
@@ -1010,6 +1176,7 @@ def download_platform(
                     None,
                     None,
                     f"direct_url download failed: {type(e).__name__}: {e}",
+                    code=error_code_of(e),
                 )
 
         pinned = pinned_candidate(config)
@@ -1040,6 +1207,7 @@ def download_platform(
                         None,
                         None,
                         f"get_latest_version failed: {type(e).__name__}: {e}",
+                        code=error_code_of(e),
                     )
         elif version_candidates is not None:
             # The caller got these candidates from the patch bundle. They are
@@ -1078,12 +1246,16 @@ def download_platform(
                     None,
                     None,
                     f"get_latest_version failed: {type(e).__name__}: {e}",
+                    code=error_code_of(e),
                 )
 
         if not candidates:
             logging.error(f"❌ {platform}: could not resolve any version for {app_name}")
             return DownloadResult(
-                None, None, f"could not resolve any version for {app_name}"
+                None,
+                None,
+                f"could not resolve any version for {app_name}",
+                code="VERSION_RESOLUTION_FAILED",
             )
 
         def _fetch_candidate(
@@ -1190,7 +1362,8 @@ def download_platform(
         candidate_limit = max(1, int(os.getenv("APK_VERSION_CANDIDATES", "5")))
         attempted: set[tuple[str, str | None]] = set()
         candidate_errors: list[str] = []
-        chain_timeout = _chain_timeout()
+        candidate_codes: list[str] = []
+        chain_timeout = _effective_chain_timeout()
         chain_start = time.monotonic()
         for candidate in candidates[:candidate_limit]:
             candidate_key = (candidate.name, candidate.code)
@@ -1206,7 +1379,7 @@ def download_platform(
             )
 
             if cache_enabled:
-                cached = _restore_cached(version)
+                cached = _restore_cached(version, candidate)
                 if cached:
                     provenance.record(
                         app_name,
@@ -1220,9 +1393,10 @@ def download_platform(
                     return DownloadResult(cached, version)
 
             chain_remaining: float | None = None
-            if chain_timeout > 0:
+            if chain_timeout != 0:
                 chain_remaining = chain_timeout - (time.monotonic() - chain_start)
                 if chain_remaining < _MIN_ATTEMPT_SECONDS:
+                    candidate_codes.append("DOWNLOAD_TIMEOUT")
                     candidate_errors.append(
                         f"chain budget exhausted after "
                         f"{time.monotonic() - chain_start:.1f}s; "
@@ -1243,6 +1417,10 @@ def download_platform(
                     lambda: _fetch_candidate(candidate, version),
                     _effective_attempt_timeout(chain_remaining),
                     f"{platform} candidate {version} for {app_name}",
+                    # _fetch_candidate downloads via download_resource,
+                    # whose part files land in the working directory:
+                    # this leg's download directory (audit A-C3).
+                    progress_dir=Path("."),
                 )
                 logging.info(
                     "⏱️  %s: candidate %s for %s succeeded in %.1fs",
@@ -1254,6 +1432,7 @@ def download_platform(
                 return result
             except Exception as error:
                 attempt_elapsed = time.monotonic() - attempt_start
+                candidate_codes.append(error_code_of(error))
                 candidate_errors.append(
                     f"{version} ({attempt_elapsed:.1f}s): "
                     f"{type(error).__name__}: {error}"
@@ -1291,12 +1470,15 @@ def download_platform(
         )
         if candidate_errors:
             reason += ": " + "; ".join(candidate_errors[-3:])
-        return DownloadResult(None, None, reason)
+        return DownloadResult(
+            None, None, reason, code=aggregate_error_code(candidate_codes)
+        )
 
     except Exception as e:
         logging.error(f"❌ {platform}: unexpected error for {app_name}: {type(e).__name__}: {e}")
         return DownloadResult(
-            None, None, f"unexpected error: {type(e).__name__}: {e}"
+            None, None, f"unexpected error: {type(e).__name__}: {e}",
+            code=error_code_of(e),
         )
 
 def download_apkeditor() -> Path:
@@ -1313,7 +1495,16 @@ def download_apkeditor() -> Path:
     for asset in release["assets"]:
         if asset["name"] not in pin.assets:
             continue
-        path = download_resource(asset["browser_download_url"])
+        # Audit A-Min-R2: the APKEditor fetch answers to the run
+        # budget like every other download in this module — timeout
+        # is min(per-attempt cap, remaining budget), and an exhausted
+        # budget refuses to start (TimeoutError from
+        # _effective_attempt_timeout).
+        path = _call_with_timeout(
+            lambda: download_resource(asset["browser_download_url"]),
+            _effective_attempt_timeout(run_budget.run_remaining()),
+            f"APKEditor {pin.version} download",
+        )
         try:
             tool_manifest.verify_tool_file(pin, path, asset_name=asset["name"])
         except Exception:
@@ -1341,10 +1532,23 @@ def download_with_justapk(
     archive is ABI-checked after the fact and a variant that lacks the
     requested ABI is rejected, so the caller's fallback chain moves on
     instead of accepting the wrong variant.
+
+    justapk's own XAPK auto-conversion is disabled: it merges splits
+    at the file level and drops every config split's
+    ``resources.arsc`` ("can't merge resource tables without aapt2"),
+    silently destroying all locale/density resources. Split bundles
+    are instead merged by :func:`_normalize_justapk_bundle` through
+    the APKEditor merge shared with the browser download path.
     """
     from justapk import APKDownloader
 
-    downloader = APKDownloader()
+    # Mirror the defensive style of the arch forwarding below: only
+    # pass auto_convert_xapk if the installed release accepts it.
+    init_parameters = inspect.signature(APKDownloader.__init__).parameters
+    if "auto_convert_xapk" in init_parameters:
+        downloader = APKDownloader(auto_convert_xapk=False)
+    else:
+        downloader = APKDownloader()
     kwargs: dict = {
         "version": version,
         "output_dir": output_dir or Path("."),
@@ -1355,13 +1559,36 @@ def download_with_justapk(
         if "arch" in parameters:
             kwargs["arch"] = arch
             arch_forwarded = True
-    result = downloader.download(package, **kwargs)
+    # justapk manages its own transfer with no timeout of its own; run
+    # it under the same attempt/run budget seam as every other path so
+    # a stalled justapk cannot outlive the download run (C1-03 leg 2).
+    result = _call_with_timeout(
+        lambda: downloader.download(package, **kwargs),
+        _effective_attempt_timeout(run_budget.run_remaining()),
+        f"justapk download of {package} {version}",
+    )
     filepath = Path(result.path)
     if not filepath.is_file() or filepath.stat().st_size <= 0:
         raise IOError(f"justapk returned an invalid APK path: {filepath}")
+    filepath = _normalize_justapk_bundle(filepath)
     if arch and not arch_forwarded:
         _reject_apk_without_arch(filepath, arch)
     return filepath
+
+
+def _normalize_justapk_bundle(filepath: Path) -> Path:
+    """Merge a split bundle returned by justapk into a standalone APK.
+
+    Delegates to the browser path's bundle normalization, which merges
+    with APKEditor (resource tables preserved) and returns plain APKs
+    untouched. Only bundle-suffixed files are candidates; a plain
+    ``.apk`` result is returned as-is.
+    """
+    if filepath.suffix.casefold() not in APK_ARCHIVE_SUFFIXES - {".apk"}:
+        return filepath
+    from src import browser_fallback
+
+    return browser_fallback._normalize_apk_bundle(filepath)
 
 
 def _reject_apk_without_arch(filepath: Path, arch: str) -> None:
@@ -1429,6 +1656,18 @@ def download_with_apkeep(
             apkeep_timeout = 1800.0
     except ValueError:
         apkeep_timeout = 1800.0
+    # The standalone default (1800s) is longer than the entire download
+    # phase may spend: when an attempt/run budget is active it caps
+    # apkeep as well (C1-03). Audit A-C2/M-1: an exhausted budget must
+    # refuse to start (the _effective_attempt_timeout raise), never
+    # silently disengage the cap and restore the 1800s default; and
+    # when a run budget is active the cap applies unconditionally.
+    remaining = run_budget.run_remaining()
+    budget_bound = _effective_attempt_timeout(remaining)
+    if remaining is not None:
+        apkeep_timeout = min(apkeep_timeout, budget_bound)
+    elif budget_bound > 0:
+        apkeep_timeout = min(apkeep_timeout, budget_bound)
     subprocess.run(
         [executable, "-a", f"{package}@{version}", str(output_dir)],
         check=True,
@@ -1523,11 +1762,11 @@ def download_with_fallback_chain(
             lambda: download_from_fdroid_archive(package, version, output_dir),
         ),
     )
-    chain_timeout = _chain_timeout()
+    chain_timeout = _effective_chain_timeout()
     chain_start = time.monotonic()
     for provider, attempt in attempts:
         chain_remaining: float | None = None
-        if chain_timeout > 0:
+        if chain_timeout != 0:
             chain_remaining = chain_timeout - (time.monotonic() - chain_start)
             if chain_remaining < _MIN_ATTEMPT_SECONDS:
                 errors.append(

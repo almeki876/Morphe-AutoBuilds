@@ -23,11 +23,14 @@ if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
 STATE_FILE = Path("last-tags.json")
+PROVIDER_HEALTH_FILE = Path("provider-health-state.json")
 DIRECT_DOWNLOAD_FILE = Path("Morphe-AutoBuilds-Direct-Download.md")
 DIRECT_DOWNLOAD_JA_FILE = Path("Morphe-AutoBuilds-Direct-Download.ja.md")
 OBTAINIUM_FILE = Path("Morphe-AutoBuilds-Obtainium.md")
 OBTAINIUM_IMPORT_FILE = Path("obtainium-apps.json")
 OBTAINIUM_IMPORT_DIR = Path("obtainium")
+APP_STATUS_FILE = Path("Morphe-AutoBuilds-App-Status.md")
+APP_STATUS_JA_FILE = Path("Morphe-AutoBuilds-App-Status.ja.md")
 BUILD_RESULTS_DIR = Path("build-results")
 def _github_headers() -> dict[str, str]:
     return {
@@ -105,6 +108,20 @@ def _refresh_obtainium_catalog(path: Path = OBTAINIUM_FILE) -> None:
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(content, encoding="utf-8")
     print("Refreshed Obtainium / ObtainX catalog and bulk-import JSON.")
+
+
+def _refresh_app_status_catalog() -> None:
+    """Regenerate the per-app status pages (W3-13) in the same pass.
+
+    The pages render from the just-merged state file and the
+    committed release-details archive, so they advance in the same
+    transaction as the catalogs instead of lagging a workflow behind.
+    """
+    from scripts.generate_app_status_md import render_files
+
+    for relative, content in render_files().items():
+        Path(relative).write_text(content, encoding="utf-8")
+    print("Refreshed per-app status pages.")
 
 
 def _read_state(path: Path = STATE_FILE) -> dict:
@@ -214,6 +231,25 @@ def advance_successful_source_tags(
         raw_value = resolved_tags.get(source)
         value = str(raw_value or "").strip()
         if value and value not in {"latest", "unknown"} and not value.startswith("{"):
+            existing = state.get(source)
+            if (
+                existing is not None
+                and _is_version_like(existing)
+                and _is_version_like(value)
+                and _version_order_key(value)
+                < _version_order_key(str(existing))
+            ):
+                # Audit R7-B-07: a rewound resolved tag (upstream
+                # revert, stale SOURCE_TAGS_JSON, pinned manual run)
+                # must not silently rewind the recorded anchor —
+                # the old tag would resurrect ghost rebuilds and a
+                # superseded toolchain fallback.
+                print(
+                    f"::warning::Resolved patch tag {value!r} for source "
+                    f"{source} is older than the recorded {existing!r}; "
+                    "keeping the recorded tag."
+                )
+                continue
             state[source] = value
         else:
             print(
@@ -222,14 +258,195 @@ def advance_successful_source_tags(
             )
 
 
-def _version_order_key(value: str) -> tuple[tuple[int, ...], str]:
-    """Order canonical version names by their numeric components.
+# Markers that make a version a prerelease of its core version.  A
+# prerelease must sort *below* the release with the same core: the old
+# key folded every digit run into one tuple, so "2.0.3-rc0" compared
+# newer than "2.0.3" and the monotonicity guard below refused to record
+# the final release — sd-maid-se and disney-plus were rebuilt forever
+# (W1-12/C3-08/C2-13).
+_PRERELEASE_MARKERS = (
+    "dev",
+    "alpha",
+    "beta",
+    "rc",
+    "pre",
+    "preview",
+    "snapshot",
+    "nightly",
+)
 
-    Version names are vendor-shaped ("build-1031-bundle-play", "21.13.164"),
-    so compare the integer runs in order and fall back to the raw string.
+# Tokens that decorate a version name without changing the version:
+# ABI spellings and the word "release".  Their digits must not decide
+# the ordering (C2-13: "1.21.0-release-arm64-v8a" outranked "1.21.0"
+# purely via the 64/8 in the ABI suffix).  Spellings are the canonical
+# underscored forms; separators in the analysed suffix are folded to
+# "_" before matching, and matching is on token boundaries only
+# (audit m-1: "arm" must not be stripped out of "armageddon").
+_VERSION_DECORATIONS = (
+    "arm64_v8a",
+    "armeabi_v7a",
+    "armeabi",
+    "arm64",
+    "arm",
+    "x86_64",
+    "x86",
+    "release",
+)
+
+_PRERELEASE_TOKEN_RE = re.compile(
+    r"(?:" + "|".join(_PRERELEASE_MARKERS) + r")\d*"
+)
+
+
+def _clean_suffix_tokens(segment: str) -> list[str]:
+    """Tokenise a version suffix on separator boundaries.
+
+    Separators (``-._+`` and whitespace) fold to single boundaries,
+    decoration tokens (ABI spellings, "release") are removed when
+    they appear as whole tokens, and the remaining tokens keep their
+    original order.
     """
-    numbers = tuple(int(part) for part in re.findall(r"\d+", value))
-    return numbers, value
+    folded = re.sub(r"[-.+]", "_", segment.casefold())
+    for token in _VERSION_DECORATIONS:
+        folded = re.sub(rf"(?<![a-z0-9]){token}(?![a-z0-9])", " ", folded)
+    return [part for part in re.split(r"[_\s]+", folded) if part]
+
+
+def _suffix_analysis(rest: str) -> tuple[bool, tuple[int, ...]]:
+    """Return ``(is_prerelease, suffix_numbers)`` for a version suffix.
+
+    Prerelease detection is token-based (audit m-1): a marker must be
+    a whole token (optionally followed by digits), so "rc" inside
+    "archive"/"source" and "pre" inside "premium" do not make a
+    release a prerelease.  Build metadata after ``+`` still counts
+    for prerelease detection — ``26.16.0+rc2-2026.09.08`` IS a
+    prerelease of 26.16.0 — but its digits never affect the ordering
+    (SemVer build metadata; audit m-2: ``1.2.3+456`` must not outrank
+    ``1.2.3``).
+    """
+    all_tokens = _clean_suffix_tokens(rest)
+    main_tokens = _clean_suffix_tokens(rest.split("+", 1)[0])
+    is_prerelease = any(
+        _PRERELEASE_TOKEN_RE.fullmatch(token) for token in all_tokens
+    )
+    suffix_numbers = tuple(
+        int(digits) for token in main_tokens for digits in re.findall(r"\d+", token)
+    )
+    return is_prerelease, suffix_numbers
+
+
+def _pad_core(core: tuple[int, ...]) -> tuple[int, ...]:
+    """Pad a version core with trailing zeros to a fixed width.
+
+    ``1.2`` and ``1.2.0`` are the same version; unpadded tuple
+    comparison sorted the shorter spelling below the longer one.
+    """
+    return core + (0,) * max(0, 8 - len(core))
+
+
+def _version_order_key(value: str) -> tuple:
+    """Order canonical version names for the state monotonicity guard.
+
+    The leading dotted-numeric core compares numerically.  Everything
+    after the core is a suffix: a suffix carrying a prerelease marker
+    (rc/beta/dev/…) sorts below the bare release with the same core,
+    other suffix digits (build numbers, dates) break ties within the
+    same prerelease class, decoration tokens (ABI spellings) contribute
+    nothing, and the raw string is only the final tiebreak — with the
+    shorter (canonical) spelling preferred over a decorated one.
+
+    Audit M-3: when a vendor version has no leading dotted core at
+    all (``build-1031-bundle-play``), fall back to the pre-W1
+    semantics — every digit run in the string forms the core — instead
+    of an empty core that sorted below every dotted version and kept
+    the stale anchor forever.
+
+    A7-02: recorded values may be code-qualified (``"88600 (8.8.6)"``);
+    the order key is computed on the version NAME part, so a code-only
+    hotfix does not outrank a newer name and the monotonicity guard
+    still compares releases, not versionCodes.
+    """
+    from src.versioning import parse_candidate
+
+    text = str(value).strip()
+    parsed = parse_candidate(text)
+    if parsed is not None:
+        text = parsed.name
+    core_match = re.match(r"[vV]?(\d+(?:\.\d+)*)", text)
+    if core_match:
+        core = tuple(int(part) for part in core_match.group(1).split("."))
+        rest = text[core_match.end():]
+    else:
+        core = tuple(int(part) for part in re.findall(r"\d+", text))
+        rest = ""
+    is_prerelease, suffix_numbers = _suffix_analysis(rest)
+    return (
+        _pad_core(core),
+        0 if is_prerelease else 1,
+        suffix_numbers,
+        -len(text),
+        text,
+    )
+
+
+_VERSION_LIKE_RE = re.compile(r"^[vV]?\d+(\.\d+)*([-.].*)?$")
+
+
+def _is_version_like(value: object) -> bool:
+    """Whether a state value orders as a version (not a hash or word).
+
+    Audit R7-B-07: the monotonic guard may only judge values that
+    actually carry version order — dotted numeric tags (``2.6.3``,
+    ``2026.12.09.1247``) or ``v``-prefixed ones.  Hashes and words
+    (``main``, ``latest``, a 40-hex commit) have no order; comparing
+    them by digit runs would be arbitrary, so they stay on the old
+    unconditional-assignment path and are documented as such.
+    """
+    return isinstance(value, str) and bool(_VERSION_LIKE_RE.match(value.strip()))
+
+
+def _describe_built_version(version: str, code: object) -> str:
+    """Record a built APK as ``code (name)`` when its code is known.
+
+    Audit R7-B-06 / A7-02: the recorded ``apk_<app>`` anchor is what
+    check_apk_versions.py compares against, so it must carry the
+    versionCode — otherwise a code-only hotfix re-release is
+    invisible to update detection.  The manifest has carried
+    version_code since W1-05; a missing or non-numeric code falls
+    back to the bare canonical name.
+    """
+    from src.versioning import VersionCandidate, canonical_version
+
+    name = canonical_version(version)
+    code_text = str(code).strip() if code is not None else ""
+    if not code_text.isdigit():
+        return name
+    try:
+        return VersionCandidate(name=name, code=code_text).describe()
+    except ValueError:
+        return name
+
+
+def _morphe_pair_would_rewind(
+    state: dict, pair: tuple[str, str]
+) -> bool:
+    """Whether a proven Morphe pair would rewind the recorded anchor.
+
+    The CLI/patch pair is proven — and consumed by the fallback —
+    as one unit, so the guard judges the pair as a whole: if either
+    element is version-like and older than the recorded value, the
+    whole pair stays put (Audit R7-B-07).
+    """
+    for key, new in (("morphe_cli", pair[0]), ("morphe", pair[1])):
+        old = state.get(key)
+        if (
+            old is not None
+            and _is_version_like(old)
+            and _is_version_like(new)
+            and _version_order_key(new) < _version_order_key(str(old))
+        ):
+            return True
+    return False
 
 
 def withheld_pairs(
@@ -297,7 +514,7 @@ def successful_apk_versions(
     versions in one run is a genuine anomaly and keeps the previous
     record instead.
     """
-    from src.versioning import canonical_version
+    from src.versioning import VersionCandidate, canonical_version, parse_candidate
 
     versions_by_target: dict[tuple[str, str], set[str]] = {}
     if not root.is_dir():
@@ -327,8 +544,14 @@ def successful_apk_versions(
         if not version:
             print(f"::warning::APK input manifest has no version: {path}")
             continue
+        # A7-02: record the code-qualified identity ("code (name)")
+        # when the manifest carries the downloaded file's own
+        # versionCode, so the next check_apk_versions run can detect a
+        # versionName-preserving hotfix.  Without a code the bare name
+        # is recorded exactly as before.
+        version_code = str(manifest.get("version_code") or "").strip() or None
         versions_by_target.setdefault((app, source), set()).add(
-            canonical_version(version)
+            _describe_built_version(version, manifest.get("version_code"))
         )
 
     versions_by_app: dict[str, dict[str, str]] = {}
@@ -422,6 +645,42 @@ def _morphe_proven_primary_tags(
     return next(iter(cli_tags)), next(iter(patch_tags))
 
 
+def _morphe_proven_primary_digests(
+    root: Path = BUILD_RESULTS_DIR,
+) -> tuple[str, str] | None:
+    """Return the SHA-256 pair of the proven primary toolchain, if recorded.
+
+    Mirrors :func:`_morphe_proven_primary_tags`: every Morphe report
+    must be a fallback-free success and all reports must agree on one
+    digest pair.  The digests let the toolchain fallback verify a
+    re-downloaded known-good pair even after the tools-manifest pin
+    has advanced past it (C5-10).  Reports from before digest
+    recording existed yield None and the anchor advances without
+    digests, exactly as before.
+    """
+    reports = _morphe_reports(root)
+    if not reports or any(report.get("toolchain_fallback_used") is True for report in reports):
+        return None
+
+    cli_digests: set[str] = set()
+    patch_digests: set[str] = set()
+    for report in reports:
+        if report.get("status") != "success":
+            return None
+        cli_digest = str(report.get("toolchain_primary_cli_sha256") or "").strip().lower()
+        patch_digest = str(report.get("toolchain_primary_patch_sha256") or "").strip().lower()
+        if not re.fullmatch(r"[0-9a-f]{64}", cli_digest):
+            return None
+        if not re.fullmatch(r"[0-9a-f]{64}", patch_digest):
+            return None
+        cli_digests.add(cli_digest)
+        patch_digests.add(patch_digest)
+
+    if len(cli_digests) != 1 or len(patch_digests) != 1:
+        return None
+    return next(iter(cli_digests)), next(iter(patch_digests))
+
+
 def _merge_concurrent_state(baseline: dict, desired: dict, fresh: dict) -> dict:
     """Apply only this run's state changes on top of the newest remote state.
 
@@ -437,7 +696,8 @@ def _merge_concurrent_state(baseline: dict, desired: dict, fresh: dict) -> dict:
         if before == after:
             continue
         fresh_value = fresh.get(key, object())
-        if fresh_value != before and fresh_value != after:
+        both_moved = fresh_value != before and fresh_value != after
+        if both_moved:
             # Both sides moved the same key during this run.  This
             # run's successful build stays authoritative, but the
             # overwrite must not be silent (S-04): name the key and
@@ -448,10 +708,89 @@ def _merge_concurrent_state(baseline: dict, desired: dict, fresh: dict) -> dict:
                 f"recorded {after!r}; keeping this run's value."
             )
         if key in desired:
-            merged[key] = desired[key]
+            if (
+                both_moved
+                and isinstance(fresh_value, str)
+                and isinstance(after, str)
+                and (
+                    key.startswith("apk_")
+                    or (
+                        _is_version_like(fresh_value)
+                        and _is_version_like(after)
+                    )
+                )
+            ):
+                # Audit B-03 (C2-03), extended by R7-B-07: recorded
+                # versions are monotonic anchors.  Blindly keeping
+                # this run's value rewound the anchor when a
+                # concurrent writer had already advanced it further;
+                # keep the maximum by version order instead.  The
+                # max-merge used to cover apk_* keys only; it now
+                # covers every key whose two competing values both
+                # order as versions (source tags, morphe/morphe_cli).
+                # apk_* keeps its old behavior verbatim, including
+                # for non-version-like values.
+                winner = max((fresh_value, after), key=_version_order_key)
+                if winner != after:
+                    print(
+                        f"::warning::State key {key!r}: the remote "
+                        f"value {fresh_value!r} is newer than this "
+                        f"run's {after!r} by version order; keeping "
+                        "the newer value."
+                    )
+                merged[key] = winner
+            else:
+                merged[key] = desired[key]
         else:
             merged.pop(key, None)
     return merged
+
+
+def _advance_provider_health() -> bool:
+    """Merge this run's provider outcomes into the health state (W2-01).
+
+    Outcomes arrive via the persist snapshot
+    (``persist-inputs/provider-outcomes``) or, for a local run, the
+    workspace ``provider-outcomes`` directory — the first candidate
+    that exists is authoritative.  Returns True when the committed
+    health file changed.  A corrupt health file fails closed via
+    ``provider_breaker.load_state``, like the state file above.
+    """
+    from src import provider_breaker
+
+    records: list[dict] = []
+    for directory in (
+        Path("persist-inputs") / "provider-outcomes",
+        Path("provider-outcomes"),
+    ):
+        if not directory.is_dir():
+            continue
+        for path in sorted(directory.glob("*.json")):
+            try:
+                loaded = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as error:
+                print(f"::warning::Could not read provider outcomes {path}: {error}")
+                continue
+            if isinstance(loaded, list):
+                records.extend(item for item in loaded if isinstance(item, dict))
+        break
+    if not records:
+        return False
+    before = (
+        PROVIDER_HEALTH_FILE.read_text(encoding="utf-8")
+        if PROVIDER_HEALTH_FILE.is_file()
+        else ""
+    )
+    state = provider_breaker.load_state(PROVIDER_HEALTH_FILE)
+    provider_breaker.apply_outcome_records(state, records)
+    provider_breaker.save_state(state, PROVIDER_HEALTH_FILE)
+    changed = before != PROVIDER_HEALTH_FILE.read_text(encoding="utf-8")
+    if changed:
+        print(
+            "Advanced provider health state from "
+            f"{len(records)} recorded outcome(s)."
+        )
+    return changed
 
 
 def _git(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
@@ -487,17 +826,25 @@ def _publish_success_outputs_to_main(
         fresh = _read_state()
         merged = _merge_concurrent_state(baseline, desired, fresh)
         _write_state(merged)
+        # The reset above reverted the health file to main's
+        # version; re-apply this run's outcomes (the outcomes
+        # directory is untracked and survives the reset).
+        _advance_provider_health()
         _refresh_direct_download_catalog()
         _refresh_obtainium_catalog()
+        _refresh_app_status_catalog()
         _git(
             "add",
             "--",
             str(STATE_FILE),
+            str(PROVIDER_HEALTH_FILE),
             str(DIRECT_DOWNLOAD_FILE),
             str(DIRECT_DOWNLOAD_JA_FILE),
             str(OBTAINIUM_FILE),
             str(OBTAINIUM_IMPORT_FILE),
             str(OBTAINIUM_IMPORT_DIR),
+            str(APP_STATUS_FILE),
+            str(APP_STATUS_JA_FILE),
         )
 
         staged = _git(
@@ -506,6 +853,7 @@ def _publish_success_outputs_to_main(
             "--quiet",
             "--",
             str(STATE_FILE),
+            str(PROVIDER_HEALTH_FILE),
             str(DIRECT_DOWNLOAD_FILE),
             str(DIRECT_DOWNLOAD_JA_FILE),
             str(OBTAINIUM_FILE),
@@ -561,11 +909,48 @@ def main() -> None:
             "one matrix build required fallback in this run."
         )
     elif morphe_proven_tags:
-        state["morphe_cli"], state["morphe"] = morphe_proven_tags
-        print(
-            "Advanced Morphe last-known-good toolchain to the exact pair proven "
-            f"by this run: CLI={morphe_proven_tags[0]} patches={morphe_proven_tags[1]}."
-        )
+        if _morphe_pair_would_rewind(state, morphe_proven_tags):
+            # Audit R7-B-07: the pair is the fallback's anchor; a
+            # proven-but-older pair (stale reports, pinned manual
+            # run) must not rewind it — and the digests bound to the
+            # recorded pair stay untouched with it.
+            print(
+                "::warning::Proven Morphe toolchain pair "
+                f"CLI={morphe_proven_tags[0]} patches={morphe_proven_tags[1]} "
+                "is older than the recorded pair; keeping the recorded "
+                "pair so the fallback anchor never rewinds."
+            )
+        else:
+            state["morphe_cli"], state["morphe"] = morphe_proven_tags
+            print(
+                "Advanced Morphe last-known-good toolchain to the exact pair proven "
+                f"by this run: CLI={morphe_proven_tags[0]} patches={morphe_proven_tags[1]}."
+            )
+            # Keep the anchor's digests bound to the pair they belong to:
+            # replace the recorded pair wholesale, or drop it when this
+            # run recorded no digests, so stale digests can never be
+            # mistaken for the new pair's (C5-10).
+            proven_digests = _morphe_proven_primary_digests()
+            if proven_digests:
+                state["morphe_toolchain_digests"] = {
+                    "cli_tag": morphe_proven_tags[0],
+                    "patch_tag": morphe_proven_tags[1],
+                    "cli_sha256": proven_digests[0],
+                    "patch_sha256": proven_digests[1],
+                }
+            else:
+                # Audit m-6: only drop the recorded digests when the pair
+                # actually changed.  Re-proving the SAME pair with
+                # digest-less reports (mixed tooling during a rollout)
+                # must not silently disarm the fallback's verification
+                # anchor.
+                existing_digests = state.get("morphe_toolchain_digests")
+                if not (
+                    isinstance(existing_digests, dict)
+                    and existing_digests.get("cli_tag") == morphe_proven_tags[0]
+                    and existing_digests.get("patch_tag") == morphe_proven_tags[1]
+                ):
+                    state.pop("morphe_toolchain_digests", None)
     else:
         print(
             "Morphe build reports did not contain one consistent proven primary "
@@ -617,6 +1002,7 @@ def main() -> None:
         state[key] = version
     _write_state(state)
     desired = _read_state()
+    _advance_provider_health()
 
     # This job runs only after create-release succeeds. Publishing the direct
     # catalog here guarantees that a successful Release and its links advance

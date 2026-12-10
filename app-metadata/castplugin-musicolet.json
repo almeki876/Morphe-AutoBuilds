@@ -1,4 +1,5 @@
 {
   "package": "in.krosbits.castplugin",
+  "signing_cert_sha256": "8a4d4121f541e3644c1fd1e5c3502eb4bea49792cafd26e600d413cd1f10851f",
   "source_policy": "provider-chain"
 }

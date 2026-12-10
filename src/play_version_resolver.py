@@ -391,7 +391,7 @@ def resolve_candidate(package: str, candidate: VersionCandidate | None) -> Versi
                 _Attempt(provider_name, "malformed", "result is not a VersionCandidate")
             )
             return None
-        if not current.matches(resolved.name, resolved.code):
+        if not current.name_matches(resolved.name):
             attempts.append(
                 _Attempt(provider_name, "mismatch", f"returned {resolved.describe()}")
             )
@@ -479,7 +479,7 @@ def resolve_candidate(package: str, candidate: VersionCandidate | None) -> Versi
             other = proposed[0]
             if not isinstance(other, VersionCandidate) or not other.code:
                 continue
-            if other.code != winner.code and current.matches(other.name, other.code):
+            if other.code != winner.code and current.name_matches(other.name):
                 logging.warning(
                     "⚠️  versionCode disagreement for %s %s: %s reports %s, "
                     "%s reports %s; using %s by registry priority "
@@ -700,7 +700,7 @@ def resolve_candidate(package: str, candidate: VersionCandidate | None) -> Versi
                 and isinstance(proposed[0], VersionCandidate)
             ):
                 resolved = proposed[0]
-                if not current.matches(resolved.name, resolved.code):
+                if not current.name_matches(resolved.name):
                     attempts.append(
                         _Attempt(
                             "google-play-metadata",

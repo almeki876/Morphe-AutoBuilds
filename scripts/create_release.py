@@ -19,10 +19,16 @@ finalizes that draft:
 5. the draft's final state is re-verified, then the draft is published
    with the generated title and notes.
 
-A published release with this tag is never modified: if the tag's
-release exists and is not a draft, this fails loudly (minute-granular
-tags can collide between runs; silently overwriting a published release
-destroyed one before).
+A published release with this tag is never overwritten: if the tag's
+release exists and is not a draft, finalization RESUMES instead (see
+resume_published_release) — it verifies the published release is the
+complete product of finalization, re-reports the VT exclusions
+(R7-B-02: a run killed after publish but before reporting left those
+issues unfiled), and lets the run's persist step proceed.  It never
+re-publishes the release or alters its content assets; the single
+exception is deleting ci-transfer-* debris that was uploaded after
+publishing (minute-granular tags can collide between runs; silently
+overwriting a published release destroyed one before).
 """
 
 from __future__ import annotations
@@ -63,8 +69,11 @@ KNOWN_EXTRA_ASSETS = {
 }
 
 
-def run(command: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(command, check=check, text=True)
+def run(command: list[str], *, check: bool = True, timeout: float = 300) -> subprocess.CompletedProcess[str]:
+    # Bounded (E7-L2): same rationale as draft_release.run — a
+    # stalled `gh` call must not burn the whole 300-minute
+    # create-release job.
+    return subprocess.run(command, check=check, text=True, timeout=timeout)
 
 
 def write_sha256sums(apks: list[Path], output: Path = SHA256SUMS) -> Path:
@@ -83,8 +92,82 @@ def write_sha256sums(apks: list[Path], output: Path = SHA256SUMS) -> Path:
     return output
 
 
+def verify_remote_integrity(
+    tag: str, repository: str, files: dict[str, Path]
+) -> None:
+    """Prove the integrity assets on the draft match the local bytes.
+
+    SHA256SUMS, the VirusTotal cache, the gate's exclusions file and
+    the consolidated base report are the release's integrity record.
+    Nothing else in the publish path compares bytes after upload: a
+    corrupted-but-"successful" upload would publish digests that do
+    not describe the shipped files — or a release with no SHA256SUMS
+    at all (C4-12).  Every listed asset must be present on the draft,
+    and the digest GitHub stored for it (the REST assets endpoint's
+    ``sha256:`` field, the same source update_tool_manifest.py treats
+    as authoritative) must equal the local file's SHA-256.  A missing
+    asset, a missing digest, or a mismatch all fail closed.
+    """
+    records = dict(draft_release.list_asset_records(tag, repository))
+    for name, path in sorted(files.items()):
+        if name not in records:
+            raise RuntimeError(
+                f"Integrity asset {name} is missing from draft "
+                f"release {tag}; refusing to publish without it."
+            )
+        remote_digest = records[name]
+        local_digest = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+        if remote_digest != local_digest:
+            raise RuntimeError(
+                f"Integrity asset {name} on draft release {tag} has "
+                f"stored digest {remote_digest or '<none>'} but the "
+                f"local file hashes to {local_digest}; the upload "
+                "does not match the bytes that were verified locally. "
+                "Refusing to publish."
+            )
+
+
+def sync_kept_apks(
+    tag: str, repository: str, apks: list[Path]
+) -> tuple[list[str], list[str]]:
+    """Bring the draft's kept APK assets in line with the local bytes.
+
+    W2-40 (remainder of the AO-SCR-08 fix): finalization used to
+    re-upload every kept APK unconditionally with ``--clobber`` —
+    at full-build scale that is ~90 large uploads duplicating what
+    the build jobs had already uploaded minutes earlier.  A kept
+    APK whose stored digest (the REST assets endpoint's ``sha256:``
+    field, via ``list_asset_records``) already equals the local
+    file's SHA-256 is kept in place; only a missing, digest-less or
+    mismatching asset is (re-)uploaded.  The AO-SCR-08 invariant is
+    unchanged — the published bytes are the local bytes SHA256SUMS
+    was computed from — because an asset is skipped only on a proven
+    digest match, and ``list_asset_records`` fails closed when the
+    digest listing itself is unavailable.
+
+    Returns ``(kept_in_place, uploaded)`` asset names.
+    """
+    records = dict(draft_release.list_asset_records(tag, repository))
+    kept_in_place: list[str] = []
+    uploaded: list[str] = []
+    for path in apks:
+        stored_name = draft_release.github_asset_name(path.name)
+        local_digest = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+        if records.get(stored_name) == local_digest:
+            kept_in_place.append(path.name)
+            print(f"Kept APK asset already on draft (digest match): {path.name}")
+            continue
+        draft_release.upload_asset(tag, repository, path)
+        uploaded.append(path.name)
+        print(f"Uploaded APK asset to draft: {path.name}")
+    return kept_in_place, uploaded
+
+
 def verify_ready_to_publish(
-    tag: str, repository: str, keep_names: set[str]
+    tag: str,
+    repository: str,
+    keep_names: set[str],
+    integrity_files: dict[str, Path] | None = None,
 ) -> None:
     """Re-read the draft immediately before publishing (RC-02/R-05).
 
@@ -93,7 +176,9 @@ def verify_ready_to_publish(
     that no transfer asset survived cleanup (including ones whose
     names do not parse, which the remover skips), that no withheld or
     otherwise unexpected APK is attached, and that every APK we mean
-    to ship is actually there.
+    to ship is actually there.  When ``integrity_files`` is given,
+    each of those assets must additionally be present on the draft
+    with a stored digest matching the local file (C4-12).
     """
     info = draft_release.release_info(tag, repository)
     if info is None:
@@ -141,6 +226,15 @@ def verify_ready_to_publish(
             "APK asset(s) approved for release are missing from the "
             f"draft: {', '.join(missing)}. Refusing to publish."
         )
+    if integrity_files:
+        missing_integrity = sorted(set(integrity_files) - names)
+        if missing_integrity:
+            raise RuntimeError(
+                "Integrity asset(s) are missing from the draft and "
+                f"the release would publish without them: "
+                f"{', '.join(missing_integrity)}. Refusing to publish."
+            )
+        verify_remote_integrity(tag, repository, integrity_files)
     extras = sorted(names - keep_stored - KNOWN_EXTRA_ASSETS)
     if extras:
         # Not a warning (RC-C R-A1): this is the last check before
@@ -185,6 +279,12 @@ def snapshot_persist_inputs() -> Path:
     if EXCLUSIONS_PATH.is_file():
         PERSIST_INPUTS_DIR.mkdir(parents=True, exist_ok=True)
         shutil.copy2(EXCLUSIONS_PATH, PERSIST_INPUTS_DIR / EXCLUSIONS_PATH.name)
+    # W2-01: the collected per-leg provider outcomes ride the same
+    # snapshot so the persist job can merge them into the committed
+    # provider-health state.
+    outcomes_dir = Path("provider-outcomes")
+    if outcomes_dir.is_dir():
+        shutil.copytree(outcomes_dir, PERSIST_INPUTS_DIR / "provider-outcomes")
     return PERSIST_INPUTS_DIR
 
 
@@ -220,7 +320,35 @@ def _report_exclusions() -> None:
             body_file.unlink()
 
 
-def _load_final_scan(tag: str, repository: str) -> dict[str, Any] | None:
+def _final_scan_enabled() -> bool | None:
+    """The workflow's ``final_vt_scan`` input, as a tri-state.
+
+    ``True``/``False`` when FINAL_VT_SCAN is set explicitly; ``None``
+    when it is unset (older callers), in which case the historical
+    asset-presence behaviour applies.
+    """
+    raw = os.environ.get("FINAL_VT_SCAN", "").strip().lower()
+    if raw == "true":
+        return True
+    if raw == "false":
+        return False
+    if raw:
+        # Audit m-5: an unrecognised value used to fall through to
+        # the historical asset-presence behaviour — a fail-open for a
+        # mistyped workflow input.  Fail loudly instead.
+        raise RuntimeError(
+            f"FINAL_VT_SCAN has an unrecognised value {raw!r}; "
+            "expected 'true' or 'false'."
+        )
+    return None
+
+
+def _load_final_scan(
+    tag: str,
+    repository: str,
+    *,
+    scan_enabled: bool | None = None,
+) -> dict[str, Any] | None:
     """Return the parsed final-scan report, or None when the scan was disabled.
 
     Presence is read from the draft itself via the cross-checked asset
@@ -232,19 +360,275 @@ def _load_final_scan(tag: str, repository: str) -> dict[str, Any] | None:
     is downloaded from the draft (the authoritative copy) and parsed
     strictly here, BEFORE the base gate prunes anything: a corrupt
     final report must fail before any deletion, local or remote.
+
+    The scan must not be skippable silently (C5-05): when the
+    workflow says the scan was enabled but the asset is missing, that
+    is an error, not a skip; when the scan was disabled but a report
+    is present, the report is stale evidence from another context and
+    also an error.  A present report must carry provenance tying it
+    to this release tag and this workflow run — release tags are
+    minute-granular, so a leftover report from a different run with
+    the same tag must not be trusted.
     """
     names = draft_release.list_asset_names(tag, repository)
     if VT_FINAL_REPORT.name not in names:
+        if scan_enabled:
+            raise RuntimeError(
+                "Final VirusTotal scan was enabled but "
+                f"{VT_FINAL_REPORT.name} is not on draft {tag}; "
+                "refusing to publish without the final scan's report."
+            )
         print(
             "Final VirusTotal scan did not run for this release; "
             "skipping the final-APK gate (the base-APK gate still applies).",
             flush=True,
         )
         return None
+    if scan_enabled is False:
+        raise RuntimeError(
+            f"{VT_FINAL_REPORT.name} is present on draft {tag} although "
+            "the final VirusTotal scan was disabled for this run; "
+            "refusing to trust a stale final-scan report."
+        )
     draft_release.download_asset(
         tag, repository, VT_FINAL_REPORT.name, VT_FINAL_REPORT
     )
-    return virustotal_gate.load_final_report(VT_FINAL_REPORT)
+    payload = virustotal_gate.load_final_report(VT_FINAL_REPORT)
+    provenance = payload.get("provenance")
+    if scan_enabled:
+        # Audit D4/B-06/m-5: when the scan was enabled, provenance is
+        # REQUIRED — the old code checked fields only when a provenance
+        # dict happened to be present and each value non-empty, so a
+        # provenance-less report (a shape the producer itself can emit
+        # when env vars are unset) was trusted unconditionally.
+        if not isinstance(provenance, dict):
+            raise virustotal_gate.FinalReportError(
+                "Final VirusTotal report carries no provenance; "
+                "refusing to trust a report that cannot be tied to "
+                "this release and run."
+            )
+        recorded_tag = str(provenance.get("release_tag") or "")
+        if recorded_tag != tag:
+            raise virustotal_gate.FinalReportError(
+                "Final VirusTotal report provenance names release tag "
+                f"{recorded_tag!r}, not {tag!r}; refusing to use a "
+                "report produced for a different release."
+            )
+        recorded_run = str(provenance.get("run_id") or "")
+        current_run = os.environ.get("GITHUB_RUN_ID", "").strip()
+        if current_run and recorded_run != current_run:
+            raise virustotal_gate.FinalReportError(
+                "Final VirusTotal report provenance names workflow run "
+                f"{recorded_run!r}, not the current run {current_run!r}; "
+                "refusing to use a report produced by a different run."
+            )
+        recorded_attempt = str(provenance.get("run_attempt") or "")
+        current_attempt = os.environ.get("GITHUB_RUN_ATTEMPT", "").strip()
+        if (
+            recorded_attempt
+            and current_attempt
+            and recorded_attempt != current_attempt
+        ):
+            raise virustotal_gate.FinalReportError(
+                "Final VirusTotal report provenance names run attempt "
+                f"{recorded_attempt!r}, not the current attempt "
+                f"{current_attempt!r}."
+            )
+    elif isinstance(provenance, dict):
+        recorded_tag = str(provenance.get("release_tag") or "")
+        if recorded_tag and recorded_tag != tag:
+            raise virustotal_gate.FinalReportError(
+                "Final VirusTotal report provenance names release tag "
+                f"{recorded_tag!r}, not {tag!r}; refusing to use a "
+                "report produced for a different release."
+            )
+        recorded_run = str(provenance.get("run_id") or "")
+        current_run = os.environ.get("GITHUB_RUN_ID", "").strip()
+        if recorded_run and current_run and recorded_run != current_run:
+            raise virustotal_gate.FinalReportError(
+                "Final VirusTotal report provenance names workflow run "
+                f"{recorded_run!r}, not the current run {current_run!r}; "
+                "refusing to use a report produced by a different run."
+            )
+    return payload
+
+
+def _verify_published_apk_digests(
+    tag: str, repository: str, apk_names: set[str]
+) -> None:
+    """Cross-check a published release's APKs against its SHA256SUMS.
+
+    The SHA256SUMS asset is downloaded from the release itself and
+    parsed strictly: it must list exactly the attached APK set, and
+    each APK's stored digest (the REST ``sha256:`` record, the same
+    source verify_remote_integrity trusts) must equal the listed
+    digest.  Any gap means the published bytes are not the verified
+    bytes.
+    """
+    import tempfile
+
+    with tempfile.TemporaryDirectory(prefix="resume-sums-") as directory:
+        sums_path = Path(directory) / SHA256SUMS.name
+        draft_release.download_asset(tag, repository, SHA256SUMS.name, sums_path)
+        listed: dict[str, str] = {}
+        for line in sums_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            parts = line.split(None, 1)
+            if len(parts) != 2:
+                raise RuntimeError(
+                    f"SHA256SUMS on release {tag} has a malformed line: {line!r}"
+                )
+            digest, name = parts
+            listed[name.lstrip("*")] = digest.casefold()
+    stored_listed = {
+        draft_release.github_asset_name(name): digest
+        for name, digest in listed.items()
+    }
+    if set(stored_listed) != apk_names:
+        raise RuntimeError(
+            f"SHA256SUMS on release {tag} lists "
+            f"{sorted(stored_listed)} but the release carries "
+            f"{sorted(apk_names)}; the published set does not match "
+            "its integrity record. Refusing to resume; investigate "
+            "manually."
+        )
+    records = dict(draft_release.list_asset_records(tag, repository))
+    for name, digest in sorted(stored_listed.items()):
+        remote = records.get(name)
+        if remote != f"sha256:{digest}":
+            raise RuntimeError(
+                f"APK {name} on release {tag} has stored digest "
+                f"{remote or '<none>'} but SHA256SUMS claims "
+                f"sha256:{digest}; the published bytes are not the "
+                "verified bytes. Refusing to resume."
+            )
+
+
+def _resume_snapshot_persist_inputs(tag: str, repository: str) -> None:
+    """Assemble the persist snapshot for a resumed run (audit M-2).
+
+    A re-run's workspace is fresh: collect restored nothing (the
+    transfer assets were deleted at finalization), so the plain
+    snapshot would be empty and persistence would silently depend on
+    the original attempt's cache entry.  Assemble what exists
+    locally, then recover the exclusions file — the one input the
+    persist gate cannot reconstruct — from the published release
+    itself.  If no build results are available from any source, say
+    so loudly: the persist job will then rely on the original
+    attempt's cache snapshot, and if that is gone too, its own gate
+    fails by name rather than advancing state blindly.
+    """
+    snapshot = snapshot_persist_inputs()
+    exclusions_copy = snapshot / EXCLUSIONS_PATH.name
+    if not exclusions_copy.is_file():
+        snapshot.mkdir(parents=True, exist_ok=True)
+        try:
+            draft_release.download_asset(
+                tag, repository, EXCLUSIONS_PATH.name, exclusions_copy
+            )
+            print(
+                "Recovered the exclusions file from the published "
+                "release into the persist snapshot."
+            )
+        except Exception as error:  # noqa: BLE001 - reported, not fatal here
+            print(
+                "::warning::Could not recover the exclusions file "
+                f"from release {tag}: {error}"
+            )
+    if os.getenv("GITHUB_ACTIONS", "").lower() == "true":
+        results_dir = snapshot / "build-results"
+        if not (results_dir.is_dir() and any(results_dir.glob("*.json"))):
+            print(
+                "::warning::No build results are available in this "
+                "re-run's workspace; state persistence for this run "
+                "depends on the original attempt's persist-inputs "
+                "cache entry. If that entry no longer exists, advance "
+                "the state manually — it will NOT be guessed."
+            )
+
+
+def resume_published_release(tag: str, repository: str) -> None:
+    """Finish a run whose release already published (C4-07/C3-10).
+
+    ``publish_draft`` is the last destructive step of finalization;
+    if the job failed after it (summary step, runner loss), the old
+    code refused every re-run with "already exists and is published",
+    so the persist job — gated on this job's success — could never
+    execute for that run, and the published release's state never
+    advanced.  Recovery required a brand-new full workflow run.
+
+    A re-run now verifies that the published release is exactly what
+    finalization would have produced, to the SAME integrity standard
+    as the publish gate (audit B-05/M-2): the SHA256SUMS / VT-cache /
+    exclusions / base-report integrity assets are all attached, the
+    SHA256SUMS file downloaded from the release lists exactly the
+    attached APK set, and every listed APK's stored digest (REST)
+    equals the digest SHA256SUMS claims for it.  It then removes any
+    transfer debris uploaded after publishing, re-assembles the
+    persist snapshot (recovering the exclusions file from the
+    published release when the fresh workspace has none), re-reports
+    the VT exclusions from the recovered file (R7-B-02), and returns
+    success so the persist job can proceed for the SAME run.
+    A published release that fails these checks is not a finalized
+    release: it fails loudly, naming what is wrong, and is never
+    overwritten.
+    """
+    names = set(draft_release.list_asset_names(tag, repository))
+    debris = sorted(
+        name for name in names if name.startswith(draft_release.TRANSFER_PREFIX)
+    )
+    if debris:
+        draft_release.delete_assets(tag, repository, debris)
+        for name in debris:
+            print(f"Removed post-publish transfer asset from {tag}: {name}")
+            names.discard(name)
+    required = {
+        SHA256SUMS.name,
+        VT_CACHE.name,
+        EXCLUSIONS_PATH.name,
+        VT_REPORT.name,
+        "virustotal_base_results.md",
+    }
+    missing = sorted(required - names)
+    if missing:
+        raise RuntimeError(
+            f"Release {tag} is published but incomplete: integrity "
+            f"asset(s) {', '.join(missing)} are missing, so it cannot "
+            "be a finalized release. Refusing to overwrite it; "
+            "investigate manually."
+        )
+    apk_names = {name for name in names if name.endswith(".apk")}
+    if not apk_names:
+        raise RuntimeError(
+            f"Release {tag} is published but carries no APK assets; "
+            "refusing to treat it as a finalized release."
+        )
+    _verify_published_apk_digests(tag, repository, apk_names)
+    _resume_snapshot_persist_inputs(tag, repository)
+    # R7-B-02: a run killed after publish but before reporting never
+    # filed the VT-exclusion issues, and this path used to return
+    # without reporting them.  The recovered exclusions file lives
+    # in the persist snapshot, not the working directory, so make it
+    # visible to _report_exclusions() first.  Best-effort like the
+    # normal path: reporting must never fail the resume.
+    try:
+        snapshot_exclusions = PERSIST_INPUTS_DIR / EXCLUSIONS_PATH.name
+        if not EXCLUSIONS_PATH.is_file() and snapshot_exclusions.is_file():
+            shutil.copy2(snapshot_exclusions, EXCLUSIONS_PATH)
+        _report_exclusions()
+    except Exception as error:  # noqa: BLE001 - best-effort reporting
+        print(
+            "::warning::Could not report VirusTotal exclusions on "
+            f"resume: {error}"
+        )
+    print(
+        f"Release {tag} was already published and passed integrity "
+        "verification; resuming so state persistence can run for "
+        "this run."
+    )
+    print(f"Release URL: https://github.com/{repository}/releases/tag/{tag}")
 
 
 def create_release(tag: str, repository: str) -> None:
@@ -258,19 +642,25 @@ def create_release(tag: str, repository: str) -> None:
             "create it before build jobs upload their APKs."
         )
     if not info.get("isDraft"):
-        raise RuntimeError(
-            f"Release {tag} already exists and is published; refusing to "
-            "overwrite it. Re-run the workflow so a fresh tag is generated."
-        )
-    remote_assets = {
-        str(asset.get("name") or "") for asset in info.get("assets") or []
-    }
+        resume_published_release(tag, repository)
+        return
+    # The asset set for the withheld-APK deletion below comes from
+    # the cross-checked listing, NOT from the release view captured
+    # here: the view is capped (GraphQL first:100), so a deletion set
+    # built from it silently skipped every withheld APK past the cap
+    # (C4-11).  list_asset_names raises on an inconsistent listing,
+    # so this is also the earliest full-scale sanity check.
+    remote_assets = set(draft_release.list_asset_names(tag, repository))
 
     # The final scan's own record (AO2-01/AO2-X-02): whether the
     # final-APK scan ran is decided from the draft, and a corrupt
     # final report fails here — before the base gate prunes anything
-    # and before any draft asset is deleted.
-    final_payload = _load_final_scan(tag, repository)
+    # and before any draft asset is deleted.  An enabled scan with a
+    # missing report is an error, not a skip (C5-05).
+    scan_enabled = _final_scan_enabled()
+    final_payload = _load_final_scan(
+        tag, repository, scan_enabled=scan_enabled
+    )
 
     # VirusTotal gate: withhold every app whose base APK did not come back
     # clean (or could not be conclusively scanned) before anything is
@@ -284,6 +674,7 @@ def create_release(tag: str, repository: str) -> None:
         release_dir=RELEASE_DIR,
         exclusions_path=EXCLUSIONS_PATH,
         release_tag=tag,
+        base_inputs_root=BASE_INPUTS_DIR,
     )
     if final_payload is not None:
         # Final gate: withhold every app whose final (patched) APK did
@@ -352,6 +743,16 @@ def create_release(tag: str, repository: str) -> None:
             "Release notes release_notes.md are missing or empty; "
             "refusing to finalize a release without them."
         )
+    if final_payload is None and scan_enabled is False:
+        # The final scan was explicitly disabled for this run: record
+        # that in the published notes (C5-05) so the absence of a
+        # final verdict is visible to readers instead of silent.
+        with RELEASE_NOTES.open("a", encoding="utf-8") as notes:
+            notes.write(
+                "\n> Note: The final (patched) APK VirusTotal scan was "
+                "disabled for this release; only the base-APK "
+                "VirusTotal gate was applied.\n"
+            )
     count = export_cache(VT_REPORT, VT_CACHE)
     if not VT_CACHE.is_file() or VT_CACHE.stat().st_size == 0:
         raise RuntimeError("VirusTotal portable cache export was empty")
@@ -392,24 +793,28 @@ def create_release(tag: str, repository: str) -> None:
         draft_release.github_asset_name(path.name)
         for path in ARTIFACT_ROOT.rglob("*.apk")
     } if ARTIFACT_ROOT.is_dir() else set()
-    for name in sorted((collected_stored | remote_assets) - keep_stored):
+    withheld_names = [
+        name
+        for name in sorted((collected_stored | remote_assets) - keep_stored)
         if (
             name.endswith(".apk")
             and name in remote_assets
             and not draft_release.is_transfer_asset(name)
-        ):
-            draft_release.delete_asset(tag, repository, name)
+        )
+    ]
+    if withheld_names:
+        draft_release.delete_assets(tag, repository, withheld_names)
+        for name in withheld_names:
             print(f"Removed withheld APK asset from draft: {name}")
 
-    # Re-upload every kept APK unconditionally (AO-SCR-08).
-    # upload_asset uses --clobber, so this replaces any same-name asset
-    # already on the draft with the LOCAL bytes.  SHA256SUMS above was
-    # computed from those local bytes; if a stale same-name asset with
-    # different bytes were left in place, the published digests would
-    # not match the files users actually download.
-    for path in apks:
-        draft_release.upload_asset(tag, repository, path)
-        print(f"Uploaded APK asset to draft: {path.name}")
+    # Sync every kept APK with the draft (AO-SCR-08, keep-in-place
+    # per W2-40): assets already holding the local bytes (proven by
+    # stored digest) stay untouched; anything else is replaced by an
+    # upload of the LOCAL bytes.  SHA256SUMS above was computed from
+    # those local bytes; if a stale same-name asset with different
+    # bytes were left in place, the published digests would not
+    # match the files users actually download.
+    sync_kept_apks(tag, repository, apks)
 
     # The persist snapshot is assembled before the destructive
     # cleanup and publish (E-ARCH-5): from here on, any failure
@@ -420,7 +825,19 @@ def create_release(tag: str, repository: str) -> None:
     if removed:
         print(f"Removed {len(removed)} transfer asset(s) from the draft")
 
-    verify_ready_to_publish(tag, repository, keep_names)
+    # The integrity record this release publishes (C4-12): all four
+    # files were produced and uploaded above, so the final check can
+    # require them on the draft with digests matching the local bytes.
+    integrity_files = {
+        VT_CACHE.name: VT_CACHE,
+        SHA256SUMS.name: SHA256SUMS,
+        EXCLUSIONS_PATH.name: EXCLUSIONS_PATH,
+    }
+    if VT_REPORT.is_file():
+        integrity_files[VT_REPORT.name] = VT_REPORT
+    verify_ready_to_publish(
+        tag, repository, keep_names, integrity_files=integrity_files
+    )
 
     draft_release.publish_draft(
         tag, repository, title=title, notes_file=RELEASE_NOTES

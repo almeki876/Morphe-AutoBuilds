@@ -17,13 +17,20 @@ class OpenIssueRegressionTests(unittest.TestCase):
         candidate = VersionCandidate(name="4.14", code="42218017")
         self.assertFalse(candidate.matches("4.14.0", "42218018"))
 
-    def test_numeric_cli_version_is_treated_as_version_code(self) -> None:
+    def test_numeric_cli_version_code_is_attached_by_resolution(self) -> None:
+        # Audit B2-01: a bare numeric CLI value is ambiguous (it may
+        # be a versionCode or a numeric versionName), so parse must NOT
+        # assert it as the code.  Resolution attaches the real code;
+        # only the resolved candidate compares codes, and a differing
+        # known code then fails even on an exact name match.
         candidate = parse_candidate("88600 (1 patch)")
         self.assertIsNotNone(candidate)
         assert candidate is not None
-        self.assertEqual(candidate.code, "88600")
-        self.assertTrue(candidate.matches("8.8.6", "88600"))
-        self.assertFalse(candidate.matches("8.8.9", "88900"))
+        self.assertIsNone(candidate.code)
+        resolved = VersionCandidate(name=candidate.name, code="88600")
+        self.assertTrue(resolved.matches("8.8.6", "88600"))
+        self.assertFalse(resolved.matches("8.8.9", "88900"))
+        self.assertFalse(resolved.matches("88600", "88601"))
 
     def test_nova_code_prefixed_manifest_name_matches_exact_candidate(self) -> None:
         candidate = parse_candidate("88600 (8.8.6)")
@@ -85,15 +92,22 @@ class OpenIssueRegressionTests(unittest.TestCase):
 
     def test_configured_version_code_pin_supplies_exact_identity(self) -> None:
         # Windscribe 4.3.2360 exists as a phone build (2360) and a TV build
-        # (2361); the bundle targets only 2360, so the provider configs pin
-        # that exact identity for code-less patch candidates.
-        with mock.patch(
-            "scripts.download_apks.providers.load_config",
-            return_value={
-                "package": "com.windscribe.vpn",
-                "version": "4.3.2360",
-                "version_code": "2360",
-            },
+        # (2361); the bundle targets only 2360.  Production resolves the
+        # exact code from live provider metadata at runtime
+        # (download_apks._expected_candidate: never a hardcoded config
+        # pin — R7-D-1 removed the stale comment that claimed otherwise),
+        # so this test mocks the resolver itself instead of letting it
+        # reach a real provider.
+        with (
+            mock.patch.dict(versioning._DISCOVERED_VERSION_CODES, {}, clear=True),
+            mock.patch(
+                "scripts.download_apks.providers.configured_package",
+                return_value="com.windscribe.vpn",
+            ),
+            mock.patch(
+                "scripts.download_apks.play_version_resolver.resolve_version_code",
+                return_value="2360",
+            ) as resolve,
         ):
             selected = download_apks._expected_candidate(
                 "windscribe-vpn",
@@ -101,9 +115,40 @@ class OpenIssueRegressionTests(unittest.TestCase):
                 "4.3.2360",
                 [VersionCandidate(name="4.3.2360", raw="4.3.2360")],
             )
+        resolve.assert_called_once()
         self.assertEqual(selected, VersionCandidate(name="4.3.2360", code="2360"))
         self.assertTrue(selected.matches("4.3.2360", "2360"))
         self.assertFalse(selected.matches("4.3.2360", "2361"))
+
+    def test_unresolvable_version_code_falls_back_to_name_only_identity(self) -> None:
+        # R7-D-1: the resolver's failure branch must also be pinned by
+        # fixture — when dynamic resolution fails, _expected_candidate
+        # validates on the versionName alone instead of failing the
+        # download (the sibling-code rejection above only applies once
+        # a code was actually resolved).
+        with (
+            mock.patch.dict(versioning._DISCOVERED_VERSION_CODES, {}, clear=True),
+            mock.patch(
+                "scripts.download_apks.providers.configured_package",
+                return_value="com.windscribe.vpn",
+            ),
+            mock.patch(
+                "scripts.download_apks.play_version_resolver.resolve_version_code",
+                side_effect=download_apks.play_version_resolver.VersionCodeResolutionError(
+                    "no provider could resolve a versionCode"
+                ),
+            ),
+        ):
+            selected = download_apks._expected_candidate(
+                "windscribe-vpn",
+                "apkpure",
+                "4.3.2360",
+                [VersionCandidate(name="4.3.2360", raw="4.3.2360")],
+            )
+        self.assertIsNotNone(selected)
+        assert selected is not None
+        self.assertIsNone(selected.code)
+        self.assertTrue(selected.matches("4.3.2360", "2361"))
 
     def test_patch_candidate_code_beats_stale_provider_pin(self) -> None:
         candidate = VersionCandidate(

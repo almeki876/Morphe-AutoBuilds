@@ -2,5 +2,8 @@
   "package": "jp.japanpost.jp_bank.FIDOapp",
   "source_policy": "google-play-first",
   "egress_policy": "japan-first",
-  "excluded_providers": ["uptodown"]
+  "excluded_providers": [
+    "uptodown"
+  ],
+  "signing_cert_sha256": "3b0ca8280dd4c9e631290d1622689a120483866ad2f73d6d531bd6c252d13921"
 }

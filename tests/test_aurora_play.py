@@ -426,6 +426,13 @@ class AuroraPlayTests(unittest.TestCase):
                     )
 
 
+    @mock.patch("src.aurora_play.google_play_metadata.current_release_identity_detailed", return_value=None)
+    @mock.patch(
+        "src.aurora_play.play_version_resolver.resolve_candidate",
+        side_effect=aurora_play.play_version_resolver.VersionCodeResolutionError(
+            "no provider could resolve a versionCode"
+        ),
+    )
     @mock.patch("src.aurora_play.apk_identity.validate_identity")
     @mock.patch("src.aurora_play._download_with_playfetch_google_play")
     @mock.patch("src.aurora_play._download_with_fast_gplaydl")
@@ -434,6 +441,8 @@ class AuroraPlayTests(unittest.TestCase):
         fast: mock.Mock,
         playfetch: mock.Mock,
         validate: mock.Mock,
+        resolve_candidate: mock.Mock,
+        current_identity: mock.Mock,
     ) -> None:
         fast.side_effect = RuntimeError("fast gplaydl failed")
         with tempfile.TemporaryDirectory() as directory:

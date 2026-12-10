@@ -7,8 +7,9 @@ from pathlib import Path
 class SharedBaseApkArtifactTests(unittest.TestCase):
     def test_download_uploads_original_apk_only_once(self) -> None:
         workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
-        build_section = workflow.split("  build-apps:\n", 1)[1].split(
-            "  report-build-failures:\n", 1
+        # AC-01: the upload lives in the download-apps legs.
+        build_section = workflow.split("  download-apps:\n", 1)[1].split(
+            "  build-apps:\n", 1
         )[0]
 
         self.assertIn("draft_release upload --kind base-input", build_section)
@@ -17,8 +18,8 @@ class SharedBaseApkArtifactTests(unittest.TestCase):
 
     def test_build_and_vt_reuse_shared_input_artifact(self) -> None:
         workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
-        build_section = workflow.split("  build-apps:\n", 1)[1].split(
-            "  report-build-failures:\n", 1
+        build_section = workflow.split("  download-apps:\n", 1)[1].split(
+            "  build-apps:\n", 1
         )[0]
         release_section = workflow.split("  create-release:\n", 1)[1].split(
             "  persist-successful-state:\n", 1
@@ -36,7 +37,10 @@ class SharedBaseApkArtifactTests(unittest.TestCase):
             "  create-release:\n", 1
         )[0]
 
-        self.assertIn("needs: [prepare-release-tag, build-apps]", cache_section)
+        self.assertIn(
+            "needs: [prepare-release-tag, build-apps, upload-build-outputs]",
+            cache_section,
+        )
         self.assertIn("draft_release collect --root . --only base-inputs,build-results", cache_section)
         self.assertNotIn("actions/download-artifact", cache_section)
         self.assertIn("python3 -m scripts.stage_shared_base_apk_cache", cache_section)

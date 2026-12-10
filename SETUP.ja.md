@@ -33,7 +33,20 @@ Actions画面では、通常ビルド、全アプリの手動ビルド、CI、�
 | `Repository Validation` (`configuration-check.yml`) | main系ブランチへのpushとPull Requestで、設定とテストを自動検証します。 |
 | `Repository Operations` (`operations.yml`) | 定期メンテナンス、または選択した保守作業を実行します。 |
 
-全アプリをビルドするときは `Build All Apps` を実行してください。保守作業の選択メニューには統合していません。なお、`main` へのコミットのメッセージにキーワード `BuildAllApps` が含まれている場合も、全アプリビルドが自動で起動します。
+全アプリをビルドするときは `Build All Apps` を実行してください。保守作業の選択メニューには統合していません。なお、`main` へのコミットのメッセージにキーワード `BuildAllApps` が含まれている場合も、全アプリビルドが自動で起動します。メッセージに `[skip ci]` が含まれている場合は、この自動起動は行われません。ビルドWorkflow自身のコミットにはすでに `[skip ci]` が付いているため、全アプリビルドが起動することはありません。
+
+### `Build and Release APKs`（`build.yml`）の手動入力
+
+手動で `build.yml` を実行するとき（**Actions → Build and Release APKs → Run workflow**）、次の入力で実行内容を制御できます。スケジュール実行や `check-upstream` からの実行では、自動で値が入ります。
+
+| 入力 | 既定値 | 効果 |
+| --- | --- | --- |
+| `verify_mode` | `full` | `full` は通常のビルドと公開。`download-probe` は `updated_apps` のbase APKが取得できるかだけを確認し、パッチ・VirusTotal検査・公開・状態更新は行いません。 |
+| `final_vt_scan` | `true` | `true` は公開前にパッチ適用後の最終APKをVirusTotalで検査し、失敗または未完了なら公開を止めます。`false` は最終検査を省略します（緊急時のみ）。 |
+| `build_all_sources` | `false` | `true` は `my-patch-config.json` の有効なアプリ・パッチソースをすべてビルドします。 |
+| `updated_sources` | （空） | 差分ビルドするパッチソースをカンマ区切りで指定します。 |
+| `updated_apps` | （空） | base APKが更新されたアプリをカンマ区切りで指定します。指定したアプリだけをビルドします。 |
+| `apk_updated_apps` | `[]` | APKが更新されたアプリをJSON配列で指定します。`updated_apps` と同じく、実行範囲をそのアプリに絞ります。 |
 
 手動で保守作業を行う場合は **Repository Operations → Run workflow** を開き、`task` から選びます。
 
@@ -42,12 +55,13 @@ Actions画面では、通常ビルド、全アプリの手動ビルド、CI、�
 | `check-upstream` | パッチとAPKの更新を確認し、更新があればビルドを開始します。2日に1回（03:17 UTC）自動実行されます。 |
 | `provider-health` | APK取得元とビルドツールを検査します。手動実行のみです。 |
 | `refresh-download-links` | APK直リンク一覧の英語版・日本語版を再生成します。手動実行のみで、ビルド成功時にも更新されます。 |
+| `verify-download-links` | 一覧のダウンロードリンクを検証し、解決できなくなったものを修復します。下記のスケジュールで自動実行され、手動でも実行できます。 |
 | `diagnose-google-play` | 指定したpackageと任意のversion codeでGoogle Play取得を診断します。 |
 | `verify-japan-egress` | Tailscale接続を確認し、外向きIPが日本であることを検証します。 |
 | `rebuild-release-details` | 公開済みReleaseに保存された転送用アセットを使って詳細を再生成します。`release_tag` と `run_id` が必要です。 |
 | `register-google-play` | gplaydl用Googleアカウントを登録します。`expected_email` が必要です。 |
 
-全アプリビルドは `Build All Apps` から実行し、保守・診断用の `Repository Operations` とは分けています。自動実行されるのは `check-upstream` だけで、診断やアカウント登録は必要な場合だけ実行してください。
+全アプリビルドは `Build All Apps` から実行し、保守・診断用の `Repository Operations` とは分けています。スケジュール実行では `check-upstream` に加えて、固定ツール版の自動追随（`update-tool-manifest`、選択式タスクではありません）と `verify-download-links` も一緒に動きます。それ以外のタスクは手動実行のみで、診断やアカウント登録は必要な場合だけ実行してください。
 
 ## ドラフトReleaseによるアセット転送
 
@@ -73,7 +87,7 @@ Repository Secrets:
 
 | 名前 | 用途 |
 | --- | --- |
-| `PAT` | 非公開patch sourceの読み取り、Google Play登録時のsecret更新 |
+| `PAT` | 非公開patch sourceの読み取り、Google Play登録時のsecret更新、バックアップリポジトリへのキャッシュとコードの書き込み |
 | `VIRUSTOTAL_API_KEY` | 未加工base APKのVirusTotal検査 |
 | `GPLAYDL_API_KEY` | gplaydl Google Play取得 |
 | `GPLAY_EMAIL` | 登録済みGoogle Playアカウント |
@@ -87,6 +101,7 @@ Repository Variables:
 | --- | --- |
 | `TS_EXIT_NODE` | 日本にあるTailscale exit node |
 | `GPLAYDL_PREFERRED_PROFILE` | 優先device profile（未指定なら自動） |
+| `AURORA_DISPENSER_URL` | gplaydl経路で使うGoogle Play dispenserのURL。未指定ならdispenser経路を使わない |
 
 Secret値はログ・Issue・コミットへ書かないでください。
 
@@ -106,6 +121,10 @@ Google Play取得は `src/aurora_play.py` が担当します。versionCodeがあ
 4. 必要な場合のみfresh device/profileを使うgplaydl
 
 各外部コマンドには個別timeoutとGoogle Play全体の時間予算があり、失敗した経路へ無期限に待機しません。
+
+### Google Play dispenser（`AURORA_DISPENSER_URL`）
+
+`AURORA_DISPENSER_URL` は、gplaydl経路で使うGoogle Play dispenserのURLを保持するリポジトリ変数です。**Settings → Secrets and variables → Actions → Variables** で設定します。設定されている場合、ビルドはgplaydlへ `--dispenser` 付きでURLを渡します。未設定の場合、gplaydlは `--dispenser` なしで動き、dispenser経路を使わずに上記の他のGoogle Play経路へ進みます。
 
 ## APKダウンロードのフォールバック
 
@@ -168,7 +187,7 @@ Actions cacheに加え、成功したVT結果はRelease assetにも永続化し�
 最低限、PR前に次を実行します。
 
 ```bash
-pip install -r requirements.txt
+pip install --require-hashes -r requirements.txt
 python3 scripts/validate_repository.py
 python3 -m compileall -q src scripts
 python3 -m unittest discover tests
@@ -203,9 +222,37 @@ python3 scripts/probe_apk_sources.py \
 
 ## 自動更新と状態保存
 
-`Repository Operations` の `check-upstream` が2日に1回、patch sourceとAPK更新を確認し、変更対象だけ `build.yml` をdispatchします。スケジュールは `03:17 UTC`（日本時間12:17）の単一cronで、それ以外の保守タスクは手動実行のみです。
+`Repository Operations` の `check-upstream` が2日に1回、patch sourceとAPK更新を確認し、変更対象だけ `build.yml` をdispatchします。スケジュールは `03:17 UTC`（日本時間12:17）の単一cronで、同じスケジュール実行で固定ツール版の自動追随とダウンロードリンクの検証も行われます。それ以外の保守タスクは手動実行のみです。
 
 成功したビルド状態は `last-tags.json` に保存します。mainへ別workflowが同時pushしてもnon-fast-forwardで失敗しにくいよう、state保存処理は最新mainへこのrunの変更だけを再適用してpushします。force pushは使用しません。
+
+プロバイダの健全性は `provider-health-state.json` に併せて保存します。各ダウンロードレッグがプロバイダごとの試行結果を記録し、状態保存処理がそれらをサーキットブレーカーの状態へ統合します。連続3回失敗したプロバイダ（`PROVIDER_BREAKER_THRESHOLD` で変更可）はクールダウン中（`PROVIDER_BREAKER_COOLDOWN_SECONDS`、既定1時間）スキップされ、その後1回だけ試行されます。ブレーカーはスキップのみを行い、ダウンロード自体の成否は常に実ファイルで決まります。全プロバイダが遮断状態でも、チェーン全体は試行されます。
+
+### キャッシュドラフトのポリシー
+
+永続キャッシュとして、公開されないドラフトReleaseを3つ使用します。ポリシーは `src/cache_policy.py` に集約されています。
+
+| ドラフトタグ | 内容 | 上限 |
+|---|---|---|
+| `base-apk-cache-v4-ja-jp-px9a-split` | 原本APK | パッケージごとに最新10版（`BASE_APK_CACHE_KEEP`）。任意の総量上限 `BASE_APK_CACHE_MAX_BYTES` |
+| `patch-bundle-cache-v1` | パッチバンドル | ソースごとに最新の完全なバンドル |
+| `job-log-archive-v1` | ジョブログの証拠バンドル | 14日間の保持 |
+
+全てのキャッシュタグは `<name>-v<N>[-<qualifier>...]` という命名規格に従います。削除処理はパッケージ・ソースごとの最新の完全な版を決して削除せず、staging/update の各スクリプトは実行ごとにキャッシュ総バイト数を記録します。
+
+### バックアップと復元
+
+定期実行では `scripts/backup_cache_drafts.py` も動き、上記のキャッシュドラフト2件（ジョブログは除く）とコード自体を、別アカウント `OkiAir914` の非公開リポジトリ `Morphe-AutoBuilds` へ複製します。
+
+- 各キャッシュドラフトはバックアップ先の同名ドラフトへ複製されます。名前・SHA-256・サイズを先に比べ、変わった資産だけを送り、ホーム側で消えた資産はバックアップ側からも消します。
+- 現在の `main` のコミットは、バックアップ先の `almeki-main` ブランチへ push されます。fast-forward のみで、force push はしません。
+
+バックアップの失敗はジョブの警告にとどめ、実行自体は失敗にしません。認証は、ホーム側が workflow のトークン、バックアップ側が `PAT` シークレット（`BACKUP_REPO_TOKEN` として渡されます）です。
+
+主アカウントを失った場合の復元は、次の順で行います。
+
+1. キャッシュ: 新しいホームリポジトリのチェックアウトから `GH_TOKEN=<新しいホームのトークン> BACKUP_REPO_TOKEN=<バックアップ側のトークン> python3 scripts/backup_cache_drafts.py --repo <新しいホーム> --restore` を実行すると、両キャッシュドラフトがバックアップ側から戻ります。復元は人が実行する作業のため、失敗時は意図的に非ゼロで終了します。
+2. コード: バックアップリポジトリを clone し、`almeki-main` をチェックアウトして、`origin` を新しいホームへ向け直し、`main` として push します。
 
 ## Release
 

@@ -1,4 +1,5 @@
 {
   "package": "works.jubilee.timetree",
-  "source_policy": "google-play-first"
+  "source_policy": "google-play-first",
+  "signing_cert_sha256": "681779932eebdd0f4b690db609738e6f30dbb44cfabb48b82d6f0862fee9036b"
 }

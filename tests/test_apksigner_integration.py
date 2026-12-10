@@ -22,6 +22,7 @@ from src.apk_identity import ApkIdentityError
 
 CERT_A = "ab" * 32
 CERT_B = "cd" * 32
+CERT_STAMP = "ee" * 32
 
 _FAKE_APKSIGNER = """#!/usr/bin/env python3
 import sys
@@ -38,14 +39,23 @@ if b"OTHER-CERT" in data:
 colon = ":".join(digest[i:i + 2] for i in range(0, 64, 2))
 print("Signer #1 certificate SHA-256 digest: " + colon)
 print("Signer #1 certificate SHA-1 digest: 00:11:22")
+if b"CO-SIGNED" in data:
+    other = ":".join("%s"[i:i + 2] for i in range(0, 64, 2))
+    print("Signer #2 certificate SHA-256 digest: " + other)
+# R7-B-11: real apksigner prints a Source Stamp signer line for
+# stamped APKs; its digest must never enter the per-module signer set.
+stamp = ":".join("%s"[i:i + 2] for i in range(0, 64, 2))
+print("Source Stamp Signer certificate SHA-256 digest: " + stamp)
 sys.exit(0)
-""" % (CERT_A, CERT_B)
+""" % (CERT_A, CERT_B, CERT_B, CERT_STAMP)
 
 
 class ApkSignerIntegrationTests(unittest.TestCase):
     def _install_fake_sdk(self, directory: str) -> Path:
         sdk = Path(directory) / "sdk"
-        tools = sdk / "build-tools" / "35.0.0"
+        # RC7-02: the fixture must use the pinned build-tools version;
+        # any other version directory is invisible to the resolver now.
+        tools = sdk / "build-tools" / "36.0.0"
         tools.mkdir(parents=True)
         script = tools / "apksigner"
         script.write_text(_FAKE_APKSIGNER, encoding="utf-8")
@@ -106,6 +116,44 @@ class ApkSignerIntegrationTests(unittest.TestCase):
                 with self.assertRaises(ApkIdentityError):
                     apk_identity.verify_signing_cert(container, CERT_A)
 
+    def test_source_stamp_digest_does_not_pollute_signer_set(self) -> None:
+        # R7-B-11: the fake apksigner always prints a Source Stamp
+        # signer line; the signer set must hold only the APK signer.
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = self._install_fake_sdk(directory)
+            apk = Path(directory) / "app.apk"
+            apk.write_bytes(b"signed-by-a")
+            with self._patched_env(sdk), mock.patch(
+                "src.apk_identity.shutil.which", return_value=None
+            ):
+                self.assertEqual(
+                    apk_identity.read_signing_certs(apk), [{CERT_A}]
+                )
+                # The stamp digest is not a signer: pinning it fails.
+                with self.assertRaises(ApkIdentityError):
+                    apk_identity.verify_signing_cert(apk, CERT_STAMP)
+                # And the pinned signer still passes with the stamp
+                # line present.
+                apk_identity.verify_signing_cert(apk, CERT_A)
+
+    def test_co_signed_module_is_rejected(self) -> None:
+        # R7-B-11: a module signed by the pinned signer plus an extra
+        # signer fails the exact-set match.
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = self._install_fake_sdk(directory)
+            apk = Path(directory) / "app.apk"
+            apk.write_bytes(b"CO-SIGNED payload")
+            with self._patched_env(sdk), mock.patch(
+                "src.apk_identity.shutil.which", return_value=None
+            ):
+                self.assertEqual(
+                    apk_identity.read_signing_certs(apk),
+                    [{CERT_A, CERT_B}],
+                )
+                with self.assertRaises(ApkIdentityError) as ctx:
+                    apk_identity.verify_signing_cert(apk, CERT_A)
+        self.assertEqual(ctx.exception.code, "APK_SIGNER_MISMATCH")
+
     def test_missing_apksigner_is_an_identity_error(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             empty_sdk = Path(directory) / "empty-sdk"
@@ -114,9 +162,11 @@ class ApkSignerIntegrationTests(unittest.TestCase):
             apk.write_bytes(b"signed-by-a")
             with self._patched_env(empty_sdk), mock.patch(
                 "src.apk_identity.shutil.which", return_value=None
-            ), mock.patch.object(
-                apk_identity, "_build_tools_dirs", return_value=[]
             ):
+                # R9-X: the empty SDK alone makes the pinned lookup
+                # fail closed; the old _build_tools_dirs mock is gone
+                # with the RC9-01 aapt rewrite (find_apksigner reads
+                # pinned_build_tools_dirs, never _build_tools_dirs).
                 with self.assertRaisesRegex(
                     ApkIdentityError, "apksigner was not found"
                 ):

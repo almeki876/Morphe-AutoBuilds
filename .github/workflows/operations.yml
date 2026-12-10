@@ -24,6 +24,7 @@ on:
           - verify-japan-egress
           - rebuild-release-details
           - register-google-play
+          - backup-repository
       package:
         description: Package name(s) for Google Play diagnosis
         required: false
@@ -72,7 +73,7 @@ jobs:
         (github.event_name == 'schedule' && github.event.schedule == '17 3 */2 * *') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream')
       }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
       actions: write
@@ -101,19 +102,26 @@ jobs:
 
       - name: Decide Check Depth
         id: depth
+        env:
+          ANY_UPDATED: ${{ steps.all_sources.outputs.any_updated }}
         run: |
-          # Every run executes the full (heavy) chain: tool download,
-          # pinned-app detection, Tailscale egress, per-app version
-          # resolution — roughly half this job's 20-35 min.  When this
-          # job ran daily, scheduled runs alternated heavy/light by
-          # day-of-year parity to halve the load.  The schedule is now
-          # every two days, which provides the same spacing on its own;
-          # worse, day-of-year parity against a day-of-month */2 cron
-          # degenerates into month-long all-light stretches in which
-          # base-APK updates would go undetected.  So the heavy chain
-          # now runs on every scheduled run, at the same effective
-          # cadence (about once every two days) as before.
-          heavy=true
+          # The heavy chain (tool download, pinned-app detection,
+          # Tailscale egress, per-app version resolution — roughly
+          # half this job's 20-35 min) runs when the cheap source
+          # check above found updates, or on every second run by
+          # RUN-NUMBER parity.  Run-number parity — NOT day parity:
+          # day-of-year parity against a day-of-month */2 cron
+          # degenerated into month-long all-light stretches.  A light
+          # run still runs the cheap source check and still dispatches
+          # a build when a source moved; only APK-only updates wait
+          # for the next heavy run, at most one cycle later.
+          if [ "$ANY_UPDATED" = "true" ]; then
+            heavy=true
+          elif [ $((GITHUB_RUN_NUMBER % 2)) -eq 0 ]; then
+            heavy=true
+          else
+            heavy=false
+          fi
           echo "heavy=$heavy" >> "$GITHUB_OUTPUT"
           echo "Check depth: heavy=$heavy"
 
@@ -151,6 +159,12 @@ jobs:
         with:
           path: tools/
           key: ${{ steps.tool-cache-key.outputs.cache-key }}
+          # Prefix restore (E7-L4): the key is
+          # build-tools-<config-hash>-<digest20> (resolve_build_tools.py
+          # cache_key). A stale entry is re-validated by digest via
+          # src/tool_manifest.py, so a partial restore is safe.
+          restore-keys: |
+            build-tools-
 
       - name: Setup Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
@@ -175,7 +189,7 @@ jobs:
           SOURCE_TAGS_JSON: ${{ steps.tool-cache-key.outputs.resolved_tags }}
           TOOLS_CACHE_HIT: ${{ steps.ops-tools-cache.outputs.cache-hit }}
         run: |
-          python3 -m pip install -r requirements.txt --quiet
+          python3 -m pip install --require-hashes -r requirements.txt --quiet
           if [ "$TOOLS_CACHE_HIT" = "true" ]; then
             echo "Build tools restored from the shared tools cache; skipping download."
           else
@@ -367,7 +381,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           title="Automated upstream check failed"
-          printf '# Automated Upstream Check Failure\n\nThe upstream check run failed; see the stage summary in the run log.\n\nWorkflow run: %s\n' "$RUN_URL" > upstream-failure-issue.md
+          printf '# Automated Upstream Check Failure\n\n## 概要\n\n上流（パッチソース／APK）の更新チェックが失敗しました。新しい更新は検出されていない可能性があります。\n\n- **対応が必要か:** 通常は不要です。次回の定期実行（2日に1回）で自動的に再試行されます。\n- **次に起きること:** 再試行に成功すると、このIssueは自動的にクローズされます。失敗が続く場合は、重複して起票せずこのIssueが更新されます。\n- **詳しく知りたい場合:** 失敗した工程は実行ログのステージサマリーを参照してください。\n\nThe upstream check run failed; see the stage summary in the run log.\n\nWorkflow run: %s\n' "$RUN_URL" > upstream-failure-issue.md
           # Same label guard as build.yml (A2-F03): the "bug" label
           # is defined nowhere else, and a labeled create against a
           # missing label fails — losing the failure report itself.
@@ -406,7 +420,7 @@ jobs:
       group: main-branch-push
       cancel-in-progress: false
       queue: max
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: write
@@ -418,6 +432,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Python
         uses: ./.github/actions/setup-python-project
@@ -458,6 +473,8 @@ jobs:
       - name: Commit Verified Tool Manifest Bump
         id: tool-manifest-commit
         if: ${{ steps.tool-manifest-update.outcome == 'success' && steps.tool-manifest-update.outputs.present == 'true' && steps.tool-manifest-update.outputs.exit_code == '3' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if git diff --quiet -- tools-manifest.json; then
             echo "bumped=false" >> "$GITHUB_OUTPUT"
@@ -467,6 +484,8 @@ jobs:
           echo "bumped=true" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # AC-08: one-shot credential helper; token lives only in this step's env.
+          git config --local credential.helper '!f() { test "$1" = get && { echo username=x-access-token; echo "password=$GH_TOKEN"; }; }; f'
           git add tools-manifest.json
           git commit -m "chore: bump pinned tool versions (digest verified via two routes) [skip ci]"
           git pull --rebase origin main
@@ -487,7 +506,10 @@ jobs:
             echo "- Verified bump committed: ${BUMPED:-false}"
             echo
             echo '```'
-            tail -n 50 update-tool-manifest.log 2>/dev/null || echo "(no update log captured)"
+            # RC7-03: every log excerpt that leaves for a public surface
+            # passes through src/redaction.py first (the same invariant
+            # build.yml:1914 established for failure logs).
+            { tail -n 50 update-tool-manifest.log 2>/dev/null || echo "(no update log captured)"; } | python3 src/redaction.py
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -507,7 +529,10 @@ jobs:
             echo "Workflow run: $RUN_URL"
             echo
             echo '```'
-            tail -n 80 update-tool-manifest.log 2>/dev/null || echo "(no update log captured)"
+            # RC7-03: same redaction invariant as the step summary
+            # above — a public Issue body must never carry an
+            # unfiltered log tail.
+            { tail -n 80 update-tool-manifest.log 2>/dev/null || echo "(no update log captured)"; } | python3 src/redaction.py
             echo '```'
           } > tool-manifest-issue.md
           gh label create bug --color "d73a4a" --description "Automated failure reports" --force >/dev/null 2>&1 || true
@@ -526,7 +551,7 @@ jobs:
       ${{
         (github.event_name == 'workflow_dispatch' && inputs.task == 'provider-health')
       }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: read
@@ -566,6 +591,19 @@ jobs:
           python3 scripts/provider_health.py
           --target-successes 2
           --max-providers 6
+
+      # RC9-02: provider-health.md carries raw per-provider error
+      # strings into the step summary and the public health issue
+      # below, and GitHub's log masking does not apply there — so it
+      # passes through the same src/redaction.py filter as the
+      # tool-manifest tails (RC7-03) before anything publishes it.
+      - name: Redact Provider Health Report
+        if: always()
+        run: |
+          if [ -f provider-health.md ]; then
+            python3 src/redaction.py < provider-health.md > provider-health.redacted.md
+            mv provider-health.redacted.md provider-health.md
+          fi
 
       - name: Publish Health Summary
         if: always()
@@ -631,7 +669,7 @@ jobs:
       group: main-branch-push
       cancel-in-progress: false
       queue: max
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: write
@@ -643,6 +681,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Python
         uses: ./.github/actions/setup-python-project
@@ -667,16 +706,23 @@ jobs:
       - name: Generate Obtainium Catalog and Import Files
         run: python3 scripts/generate_obtainium_md.py --json
 
+      - name: Generate App Status Pages
+        run: python3 scripts/generate_app_status_md.py
+
       - name: Commit Catalogs When Changed
         id: commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          files="Morphe-AutoBuilds-Direct-Download.md Morphe-AutoBuilds-Direct-Download.ja.md Morphe-AutoBuilds-Obtainium.md obtainium-apps.json obtainium"
+          files="Morphe-AutoBuilds-Direct-Download.md Morphe-AutoBuilds-Direct-Download.ja.md Morphe-AutoBuilds-Obtainium.md obtainium-apps.json obtainium Morphe-AutoBuilds-App-Status.md Morphe-AutoBuilds-App-Status.ja.md"
           if [ -z "$(git status --porcelain -- $files)" ]; then
             echo "Download catalogs are already current."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # AC-08: one-shot credential helper; token lives only in this step's env.
+          git config --local credential.helper '!f() { test "$1" = get && { echo username=x-access-token; echo "password=$GH_TOKEN"; }; }; f'
           git add -- $files
           git commit -m "docs: update bilingual direct APK links [skip ci]"
           git pull --rebase origin main
@@ -723,7 +769,7 @@ jobs:
       group: main-branch-push
       cancel-in-progress: false
       queue: max
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: write
@@ -735,6 +781,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Python
         uses: ./.github/actions/setup-python-project
@@ -761,6 +808,8 @@ jobs:
 
       - name: Commit Repairs When Changed
         id: commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           files="Morphe-AutoBuilds-Direct-Download.md Morphe-AutoBuilds-Direct-Download.ja.md Morphe-AutoBuilds-Obtainium.md obtainium-apps.json obtainium"
           if [ -z "$(git status --porcelain -- $files)" ]; then
@@ -769,6 +818,8 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # AC-08: one-shot credential helper; token lives only in this step's env.
+          git config --local credential.helper '!f() { test "$1" = get && { echo username=x-access-token; echo "password=$GH_TOKEN"; }; }; f'
           git add -- $files
           git commit -m "docs: repair download links [skip ci]"
           git pull --rebase origin main
@@ -791,6 +842,13 @@ jobs:
             echo
             echo "Run: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           } >> verify-problems.md
+          # RC9-02: the report carries raw provider error strings
+          # into a public issue — redact before publishing (same
+          # invariant as the tool-manifest tails, RC7-03).
+          if [ -f verify-problems.md ]; then
+            python3 src/redaction.py < verify-problems.md > verify-problems.redacted.md
+            mv verify-problems.redacted.md verify-problems.md
+          fi
           issue=$(gh issue list --state open --search "$title in:title" --json number,title \
             --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
           if [ -n "$issue" ]; then
@@ -798,6 +856,25 @@ jobs:
           elif ! gh issue create --title "$title" --body-file verify-problems.md --label "bug"; then
             gh label create bug --force || true
             gh issue create --title "$title" --body-file verify-problems.md
+          fi
+
+      - name: Close Recovered Download-Link Issue
+        # Mirror of the provider-health job's "Close Recovered Health
+        # Issue" step (E7-U7): a clean verification means the catalogs
+        # are good again, so a problems issue left open by an earlier
+        # fire must not keep signalling failure.  The push-failed guard
+        # matters: when the commit step could not publish the repairs,
+        # the Open step above files the issue and this step must not
+        # close it in the same run.
+        if: ${{ steps.verify.outputs.code == '0' && steps.commit.outcome != 'failure' && steps.commit.outputs.push_failed != 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="Download-link verification found problems"
+          issue=$(gh issue list --state open --search "$title in:title" --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+          if [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "Recovered automatically in run ${{ github.run_id }}."
           fi
 
       - name: Fail When Problems Remain
@@ -809,7 +886,7 @@ jobs:
   diagnose-google-play:
     name: Diagnose Google Play Downloads
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.task == 'diagnose-google-play' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: read
@@ -842,7 +919,7 @@ jobs:
   verify-japan-egress:
     name: Verify Japan Network Route
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.task == 'verify-japan-egress' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -884,7 +961,7 @@ jobs:
       group: main-branch-push
       cancel-in-progress: false
       queue: max
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       actions: read
@@ -896,6 +973,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Python
         uses: ./.github/actions/setup-python-project
@@ -910,6 +988,10 @@ jobs:
           REPOSITORY: ${{ github.repository }}
         run: |
           test -n "$RELEASE_TAG" || { echo "::error::release_tag is required"; exit 1; }
+          # AC-07: the tag becomes a filesystem path below
+          # (release-details/$RELEASE_TAG, git add), so validate its
+          # format -- not just the release's existence -- before use.
+          [[ "$RELEASE_TAG" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.[0-9]{4}$ ]] || { echo "::error::release_tag must match YYYY.MM.DD.HHMM"; exit 1; }
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::run_id must be numeric"; exit 1; }
           gh release view "$RELEASE_TAG" --repo "$REPOSITORY" >/dev/null
           # E-ARCH-2 (workflow leg): the details layout is collected
@@ -963,10 +1045,13 @@ jobs:
 
       - name: Commit Repaired Detail Pages
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # AC-08: one-shot credential helper; token lives only in this step's env.
+          git config --local credential.helper '!f() { test "$1" = get && { echo username=x-access-token; echo "password=$GH_TOKEN"; }; }; f'
           git add -- "release-details/$RELEASE_TAG"
           if git diff --cached --quiet; then
             echo "Release details are already current."
@@ -985,7 +1070,7 @@ jobs:
   register-google-play:
     name: Register Google Play Account
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.task == 'register-google-play' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     permissions:
       contents: read
@@ -1017,11 +1102,27 @@ jobs:
           cache: false
 
       - name: Install Cloudflare Quick Tunnel Client
+        # Pinned by version + SHA-256 (audit C10-05/C5-11): this job
+        # holds secrets.PAT, so the previous floating "latest"
+        # download was an unpinned code-execution path into the most
+        # privileged job in the repo.  The URL and digest are
+        # single-sourced from tools-manifest.json (audit AC-09 --
+        # literal copies here drifted); bump the manifest instead,
+        # verifying the new digest by two routes (GitHub API asset
+        # digest + local sha256sum) per rc-F.md.
         run: |
+          read -r CLOUDFLARED_URL CLOUDFLARED_SHA256 < <(
+            python3 -c "
+          import json
+          asset = json.load(open('tools-manifest.json'))['tools']['cloudflared']['assets']['cloudflared-linux-amd64']
+          print(asset['url'], asset['sha256'])
+          ")
+          test -n "$CLOUDFLARED_URL" && test -n "$CLOUDFLARED_SHA256" || { echo "::error::cloudflared entry missing from tools-manifest.json"; exit 1; }
           mkdir -p "$HOME/.local/bin"
           curl -fsSL \
-            https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 \
+            "$CLOUDFLARED_URL" \
             -o "$HOME/.local/bin/cloudflared"
+          echo "$CLOUDFLARED_SHA256  $HOME/.local/bin/cloudflared" | sha256sum -c -
           chmod +x "$HOME/.local/bin/cloudflared"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/cloudflared" --version
@@ -1032,3 +1133,44 @@ jobs:
           GPLAYDL_REGISTRATION_WAIT_MINUTES: ${{ inputs.wait_minutes }}
           GPLAY_SECRET_ADMIN_TOKEN: ${{ secrets.PAT }}
         run: python3 -m scripts.register_google_play_secrets
+
+  backup-repository:
+    name: Back Up Caches and Code
+    # R7-B-04: mirror the two cache drafts and the code itself to
+    # the private backup repository on the other account
+    # (OkiAir914/Morphe-AutoBuilds), so an account loss cannot take
+    # the caches or the history with it.  Runs only on the
+    # every-two-days schedule (or by manual dispatch) — never in the
+    # build hot path — and the script is fail-soft: a backup failure
+    # warns and still exits 0.
+    if: >-
+      ${{
+        (github.event_name == 'schedule' && github.event.schedule == '17 3 */2 * *') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'backup-repository')
+      }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Full history: the code mirror pushes HEAD to the backup
+          # repo, which needs the reachable objects, not a shallow
+          # snapshot.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: ./.github/actions/setup-python-project
+        with:
+          # The backup script is stdlib-only.
+          install-dependencies: 'false'
+
+      - name: Mirror Cache Drafts and Code to Backup Repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BACKUP_REPO_TOKEN: ${{ secrets.PAT }}
+        run: python3 scripts/backup_cache_drafts.py

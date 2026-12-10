@@ -37,7 +37,20 @@ The Actions page keeps the main build, a one-click full build, validation, and m
 | `Repository Validation` (`configuration-check.yml`) | Runs automatically for pushes to the main branches and pull requests. |
 | `Repository Operations` (`operations.yml`) | Runs scheduled maintenance or a selected manual maintenance task. |
 
-Use `Build All Apps` when you want to rebuild everything; it does not share the maintenance task selector. A full build also starts automatically when the commit message of a commit pushed to `main` contains the keyword `BuildAllApps`.
+Use `Build All Apps` when you want to rebuild everything; it does not share the maintenance task selector. A full build also starts automatically when the commit message of a commit pushed to `main` contains the keyword `BuildAllApps`. A `[skip ci]` in the push message vetoes that trigger; the build workflow's own commits already carry `[skip ci]`, so they never start a full build.
+
+### Dispatch inputs for `Build and Release APKs` (`build.yml`)
+
+When you run `build.yml` by hand (**Actions → Build and Release APKs → Run workflow**), these inputs control what the run does. A scheduled or dispatched run from `check-upstream` fills them in for you.
+
+| Input | Default | Effect |
+| --- | --- | --- |
+| `verify_mode` | `full` | `full` runs the normal build and release. `download-probe` only checks whether the base APKs of `updated_apps` can be downloaded; it does no patching, VirusTotal scan, release, or state updates. |
+| `final_vt_scan` | `true` | `true` scans the final patched APKs with VirusTotal before release; a failed or incomplete scan blocks the release. `false` skips the final scan, for emergency use only. |
+| `build_all_sources` | `false` | `true` builds every enabled app/source entry in `my-patch-config.json`. |
+| `updated_sources` | (empty) | Comma-separated patch sources to build incrementally. |
+| `updated_apps` | (empty) | Comma-separated apps whose base APK was updated; only those apps are built. |
+| `apk_updated_apps` | `[]` | JSON array of apps whose APK was updated; scopes the run to those apps, like `updated_apps`. |
 
 Select **Repository Operations → Run workflow** and choose one task from the `task` menu:
 
@@ -46,12 +59,13 @@ Select **Repository Operations → Run workflow** and choose one task from the `
 | `check-upstream` | Checks patch and APK updates; starts a build when changes are found. Runs automatically once every two days (03:17 UTC). |
 | `provider-health` | Checks APK providers and build tools. Manual only. |
 | `refresh-download-links` | Regenerates the English and Japanese APK catalogs. Manual only; successful build-state updates also refresh both catalogs. |
+| `verify-download-links` | Verifies the catalog download links and repairs the ones that no longer resolve. Runs automatically on the schedule below; can also be dispatched manually. |
 | `diagnose-google-play` | Diagnoses Google Play downloads for the supplied packages and optional version code. |
 | `verify-japan-egress` | Checks the Tailscale connection and confirms the outbound IP is in Japan. |
 | `rebuild-release-details` | Regenerates details for an existing Release from the transfer assets stored on that Release. Requires `release_tag` and `run_id`. |
 | `register-google-play` | Registers the Google account used by gplaydl. Requires `expected_email`. |
 
-Keep the full-build entry point separate from maintenance operations. Only `check-upstream` runs on a schedule; use manual diagnostic or account-registration tasks only when needed.
+Keep the full-build entry point separate from maintenance operations. The scheduled run performs three jobs together: `check-upstream`, the automatic pinned-tool version tracking (`update-tool-manifest`, not a selectable task), and `verify-download-links`. Every other task runs only when dispatched manually; use manual diagnostic or account-registration tasks only when needed.
 
 ## Asset transfer via draft releases
 
@@ -77,7 +91,7 @@ Add these under the repository's **Settings → Secrets and variables → Action
 
 | Secret | Purpose |
 | --- | --- |
-| `PAT` | Reads private patch sources and updates secrets during Google Play account registration |
+| `PAT` | Reads private patch sources, updates secrets during Google Play account registration, and writes the cache/code backup to the backup repository |
 | `VIRUSTOTAL_API_KEY` | Scans the original, unpatched APK |
 | `GPLAYDL_API_KEY` | Downloads apps from Google Play with gplaydl |
 | `GPLAY_EMAIL` | Email address of the registered Google Play account |
@@ -91,6 +105,7 @@ Add these under the repository's **Settings → Secrets and variables → Action
 | --- | --- |
 | `TS_EXIT_NODE` | Tailscale exit node in Japan |
 | `GPLAYDL_PREFERRED_PROFILE` | Preferred Google Play device profile; auto-selected if unset |
+| `AURORA_DISPENSER_URL` | Google Play dispenser URL for the gplaydl route; the dispenser route is skipped when unset |
 
 Never put secret values in logs, issues, or commits. If a secret is exposed, replace it immediately.
 
@@ -108,6 +123,10 @@ Before requesting an exact Google Play version, the build resolves and checks th
 4. gplaydl with a fresh device profile, when needed
 
 Each command has a timeout, and the whole Google Play attempt has a time budget. A failed download path should not wait indefinitely.
+
+### Google Play dispenser (`AURORA_DISPENSER_URL`)
+
+`AURORA_DISPENSER_URL` is a repository variable holding the URL of the Google Play dispenser used by the gplaydl route. Set it under **Settings → Secrets and variables → Actions → Variables**. When it is set, the build passes the URL to gplaydl with `--dispenser`; when it is unset, gplaydl runs without `--dispenser`, so the dispenser route is skipped and the build falls back to the other Google Play routes above.
 
 ## APK download fallback
 
@@ -168,7 +187,7 @@ Do not continue using the temporary URL after registration.
 Before opening a pull request, run:
 
 ```bash
-pip install -r requirements.txt
+pip install --require-hashes -r requirements.txt
 python3 scripts/validate_repository.py
 python3 -m compileall -q src scripts
 python3 -m unittest discover tests
@@ -201,9 +220,37 @@ Without `--download-dir`, the script checks only the first bytes from the resolv
 
 ## Scheduled updates and saved state
 
-The `check-upstream` task in `Repository Operations` checks patch sources and APK updates once every two days. It dispatches `build.yml` only for changed targets. The schedule is a single cron, `03:17 UTC` (12:17 Japan time); every other operations task runs only when dispatched manually.
+The `check-upstream` task in `Repository Operations` checks patch sources and APK updates once every two days. It dispatches `build.yml` only for changed targets. The schedule is a single cron, `03:17 UTC` (12:17 Japan time). The same scheduled run also performs the automatic pinned-tool version tracking and the download-link verification described above; every other operations task runs only when dispatched manually.
 
 Successful build state is saved in `last-tags.json`. If another workflow pushes to `main` at the same time, the state-saving script reapplies only this run's changes to the latest `main` before pushing. It does not force-push.
+
+Provider health is saved alongside it in `provider-health-state.json`: download legs record each provider attempt, and the persist step merges those outcomes into a circuit-breaker state. A provider with 3 consecutive failures (configurable via `PROVIDER_BREAKER_THRESHOLD`) is skipped for a cooldown (`PROVIDER_BREAKER_COOLDOWN_SECONDS`, default 1 hour), then probed once. The breaker only ever skips providers — downloads still succeed or fail on their own bytes, and if every provider were circuit-open the full chain would still be attempted.
+
+### Cache draft policy
+
+Three never-published draft releases act as durable caches. Their policy lives in `src/cache_policy.py`:
+
+| Draft tag | Contents | Bound |
+|---|---|---|
+| `base-apk-cache-v4-ja-jp-px9a-split` | Original APK inputs | Newest 10 versions per package (`BASE_APK_CACHE_KEEP`); optional total cap `BASE_APK_CACHE_MAX_BYTES` |
+| `patch-bundle-cache-v1` | Patch bundle files | Newest complete bundle per source |
+| `job-log-archive-v1` | Job log evidence bundles | 14-day age retention |
+
+Every cache tag follows the naming standard `<name>-v<N>[-<qualifier>...]`. Pruning never deletes the newest complete version of a package or source, and the staging/update scripts log the total cached bytes on every run.
+
+### Backup and restore
+
+Every scheduled run also runs `scripts/backup_cache_drafts.py`, which mirrors the two cache drafts above (not the job-log archive) and the code itself to the private `Morphe-AutoBuilds` repository on a different account (`OkiAir914`):
+
+- Each cache draft is mirrored to a same-named draft in the backup repository. Names, SHA-256 digests and sizes are compared first, so only changed assets move; assets that disappeared at home are removed from the mirror.
+- The current `main` commit is pushed to the `almeki-main` branch of the backup repository — fast-forward only, never forced.
+
+The backup is fail-soft: a failure only warns in the job log and never fails the run. It authenticates to the home repository with the workflow token and to the backup repository with the `PAT` secret (passed in as `BACKUP_REPO_TOKEN`).
+
+If the primary account is ever lost, restore in this order:
+
+1. Caches: from a checkout of the new home repository, run `GH_TOKEN=<new home token> BACKUP_REPO_TOKEN=<backup account token> python3 scripts/backup_cache_drafts.py --repo <new home repository> --restore`. Both cache drafts are mirrored back from the backup repository. Restore failures exit non-zero on purpose — this step is run by a person, not by a schedule.
+2. Code: clone the backup repository, check out `almeki-main`, re-point `origin` at the new home repository, and push it as `main`.
 
 ## Releases and partial failures
 

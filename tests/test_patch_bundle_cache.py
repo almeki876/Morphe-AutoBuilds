@@ -1,4 +1,5 @@
 import fnmatch
+import hashlib
 import json
 import tempfile
 import unittest
@@ -9,6 +10,39 @@ from src import patch_bundle_cache
 from scripts import update_patch_bundle_cache
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _remote_with_manifest(
+    source: str, tag: str, files: dict[str, bytes]
+) -> dict[str, bytes]:
+    """Remote cache assets for one bundle, including its S-07 manifest.
+
+    W1-09: restore verifies fail-closed against the manifest, so the
+    fake remotes in these tests must carry one — a manifest-less remote
+    is the unrestorable case now, not the happy path.
+    """
+    remote = {
+        patch_bundle_cache.make_asset_name(source, tag, name): data
+        for name, data in files.items()
+    }
+    manifest = {
+        "source": source,
+        "tag": tag,
+        "files": [
+            {
+                "file": name,
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "size": len(data),
+            }
+            for name, data in sorted(files.items())
+        ],
+    }
+    remote[
+        patch_bundle_cache.make_asset_name(
+            source, tag, patch_bundle_cache.MANIFEST_FILENAME
+        )
+    ] = json.dumps(manifest).encode("utf-8")
+    return remote
 
 
 class _FakeGhReleaseDownload:
@@ -72,11 +106,9 @@ class PatchBundleCacheTests(unittest.TestCase):
         # simulates a real download: it is the ONLY writer of asset
         # files, it honours --pattern against a remote asset set, and
         # the exact argv/env production passes is asserted.
-        remote = {
-            patch_bundle_cache.make_asset_name(
-                "morphe", "v2.4.0", "patches.mpp"
-            ): b"fake mpp content",
-        }
+        remote = _remote_with_manifest(
+            "morphe", "v2.4.0", {"patches.mpp": b"fake mpp content"}
+        )
         gh = _FakeGhReleaseDownload(remote)
         with tempfile.TemporaryDirectory() as tmp:
             dest_dir = Path(tmp)
@@ -91,6 +123,10 @@ class PatchBundleCacheTests(unittest.TestCase):
             )
             self.assertEqual(len(gh.calls), 1)
             cmd, kwargs = gh.calls[0]
+            # W1-09: the download now lands in a staging directory
+            # inside dest_dir (verified there, then installed), so
+            # --dir is a child of dest_dir rather than dest_dir itself.
+            download_dir = cmd[cmd.index("--dir") + 1]
             self.assertEqual(
                 cmd,
                 [
@@ -98,10 +134,11 @@ class PatchBundleCacheTests(unittest.TestCase):
                     patch_bundle_cache.CACHE_TAG,
                     "--repo", "owner/repo",
                     "--pattern", "morphe--*",
-                    "--dir", str(dest_dir),
+                    "--dir", download_dir,
                     "--clobber",
                 ],
             )
+            self.assertEqual(Path(download_dir).parent, dest_dir)
             self.assertEqual(kwargs["env"]["GH_TOKEN"], "test-token")
 
     def test_update_cache_prunes_older_tags_and_uploads_new(self) -> None:
@@ -197,11 +234,15 @@ class RestoreViaGhRealismTests(unittest.TestCase):
         return restored, gh
 
     def test_multi_asset_restore(self) -> None:
-        remote = {
-            patch_bundle_cache.make_asset_name("morphe", "v2.4.0", "patches.mpp"): b"mpp",
-            patch_bundle_cache.make_asset_name("morphe", "v2.4.0", "patches-list.json"): b"[]",
-            patch_bundle_cache.make_asset_name("morphe", "v2.4.0", "morphe-cli.jar"): b"jar",
-        }
+        remote = _remote_with_manifest(
+            "morphe",
+            "v2.4.0",
+            {
+                "patches.mpp": b"mpp",
+                "patches-list.json": b"[]",
+                "morphe-cli.jar": b"jar",
+            },
+        )
         with tempfile.TemporaryDirectory() as tmp:
             dest_dir = Path(tmp)
             restored, gh = self._restore(remote, "morphe", dest_dir)
@@ -222,8 +263,8 @@ class RestoreViaGhRealismTests(unittest.TestCase):
         # pattern and the post-download glob are both f"{source}--*",
         # so neither source may receive the other's bundle.
         remote = {
-            patch_bundle_cache.make_asset_name("morphe", "v1", "a.mpp"): b"a",
-            patch_bundle_cache.make_asset_name("morphe-extended", "v1", "b.mpp"): b"b",
+            **_remote_with_manifest("morphe", "v1", {"a.mpp": b"a"}),
+            **_remote_with_manifest("morphe-extended", "v1", {"b.mpp": b"b"}),
         }
         with tempfile.TemporaryDirectory() as tmp:
             dest_dir = Path(tmp)
@@ -237,9 +278,7 @@ class RestoreViaGhRealismTests(unittest.TestCase):
             self.assertFalse((dest_dir / "a.mpp").exists())
 
     def test_unrelated_stale_file_is_not_part_of_the_bundle(self) -> None:
-        remote = {
-            patch_bundle_cache.make_asset_name("morphe", "v2.4.0", "patches.mpp"): b"new",
-        }
+        remote = _remote_with_manifest("morphe", "v2.4.0", {"patches.mpp": b"new"})
         with tempfile.TemporaryDirectory() as tmp:
             dest_dir = Path(tmp)
             (dest_dir / "leftover.txt").write_bytes(b"stale")
@@ -255,9 +294,7 @@ class RestoreViaGhRealismTests(unittest.TestCase):
         # earlier run/tag is therefore silently "restored" as part of
         # the current bundle. Correct contract: only files the gh
         # invocation actually downloaded may be restored.
-        remote = {
-            patch_bundle_cache.make_asset_name("morphe", "v2.4.0", "patches.mpp"): b"new",
-        }
+        remote = _remote_with_manifest("morphe", "v2.4.0", {"patches.mpp": b"new"})
         with tempfile.TemporaryDirectory() as tmp:
             dest_dir = Path(tmp)
             stale = dest_dir / patch_bundle_cache.make_asset_name(
@@ -309,8 +346,15 @@ class ScopeAwareGateTests(unittest.TestCase):
             "ajstrick81", "v1.63.1", "patches-v1.mpp"
         )
         cached.delete_asset = mock.Mock()
+        # R7-B-03: a bundle without a manifest is uncovered, so the
+        # fixture's covered source must carry its manifest asset.
+        cached_manifest = mock.Mock()
+        cached_manifest.name = patch_bundle_cache.make_asset_name(
+            "ajstrick81", "v1.63.1", patch_bundle_cache.MANIFEST_FILENAME
+        )
+        cached_manifest.delete_asset = mock.Mock()
         fake_release = mock.Mock()
-        fake_release.get_assets.return_value = [cached]
+        fake_release.get_assets.return_value = [cached, cached_manifest]
         fake_release.tag_name = patch_bundle_cache.CACHE_TAG
         fake_repo = mock.Mock()
         fake_repo.get_releases.return_value = [fake_release]
@@ -474,6 +518,312 @@ class ScopeAwareGateTests(unittest.TestCase):
         )
         self.assertEqual([entry["source"] for entry in known], ["dead"])
         self.assertIn("403", known[0]["reason"])
+
+
+class R7B2ManifestlessDeadlockTests(unittest.TestCase):
+    """R7-B-03: manifest-less legacy bundle — gate, legacy backfill, restore.
+
+    The deadlock: restore refuses a manifest-less bundle fail-closed,
+    the gate used to count bundle-file presence as coverage, and the
+    normal backfill can only write manifests for files uploaded or
+    comparison-verified this run — so a dead-upstream source whose
+    bytes never appear locally could never get a manifest.
+    """
+
+    _PATCH_LIST = [
+        {"app_name": "some-app", "source": "legacy-src", "disable": []},
+    ]
+
+    def _run_main(self, tmp: Path, download_map: dict[str, bytes] | None):
+        """Drive main() with a manifest-less cached bundle, no local bytes.
+
+        ``download_map`` maps cached asset names to the bytes the legacy
+        backfill's download returns (None = download fails).  Returns
+        ``(result, failures_path, uploads)`` where ``uploads`` maps
+        uploaded asset names to the bytes passed to upload_with_retry.
+        """
+        patch_config = tmp / "my-patch-config.json"
+        patch_config.write_text(
+            json.dumps({"patch_list": self._PATCH_LIST}), encoding="utf-8"
+        )
+        tools_dir = tmp / "tools"
+        tools_dir.mkdir(parents=True)
+
+        bundle_asset = mock.Mock()
+        bundle_asset.name = patch_bundle_cache.make_asset_name(
+            "legacy-src", "v9.9.9", "patches.mpp"
+        )
+        bundle_asset.url = "https://api.github.com/repos/owner/repo/releases/assets/1"
+        bundle_asset.delete_asset = mock.Mock()
+        cli_asset = mock.Mock()
+        cli_asset.name = patch_bundle_cache.make_asset_name(
+            "legacy-src", "v9.9.9", "legacy-cli.jar"
+        )
+        cli_asset.url = "https://api.github.com/repos/owner/repo/releases/assets/2"
+        cli_asset.delete_asset = mock.Mock()
+        assets = [bundle_asset, cli_asset]
+
+        fake_release = mock.Mock()
+        fake_release.get_assets.return_value = assets
+        fake_release.tag_name = patch_bundle_cache.CACHE_TAG
+        fake_repo = mock.Mock()
+        fake_repo.get_releases.return_value = [fake_release]
+        fake_gh = mock.Mock()
+        fake_gh.get_repo.return_value = fake_repo
+
+        uploads: dict[str, bytes] = {}
+
+        def fake_upload(release, path, name):
+            uploads[name] = Path(path).read_bytes()
+            return True
+
+        failures = tmp / "cache-population-failures.json"
+        download_calls: list[str] = []
+
+        def fake_download(asset, token):
+            download_calls.append(asset.name)
+            if download_map is None:
+                return None
+            return download_map.get(asset.name)
+
+        with (
+            mock.patch.object(update_patch_bundle_cache, "TOOLS_DIR", tools_dir),
+            mock.patch.object(update_patch_bundle_cache, "_get_github", return_value=fake_gh),
+            mock.patch.object(
+                update_patch_bundle_cache, "upload_with_retry", side_effect=fake_upload
+            ),
+            mock.patch.object(
+                update_patch_bundle_cache,
+                "configured_sources",
+                return_value=["legacy-src"],
+            ),
+            mock.patch.object(
+                update_patch_bundle_cache, "_read_last_tags", return_value={}
+            ),
+            mock.patch.object(update_patch_bundle_cache, "FAILURES_FILE", failures),
+            mock.patch.object(
+                update_patch_bundle_cache,
+                "TOOL_FAILURES_FILE",
+                tmp / "tool-download-failures.json",
+            ),
+            mock.patch.object(
+                update_patch_bundle_cache, "PATCH_CONFIG_FILE", patch_config
+            ),
+            mock.patch.object(
+                update_patch_bundle_cache,
+                "_download_asset_bytes",
+                side_effect=fake_download,
+            ),
+            mock.patch.dict(
+                "os.environ",
+                {
+                    "GITHUB_TOKEN": "test_token",
+                    "GITHUB_REPOSITORY": "owner/repo",
+                    "SOURCE_TAGS_JSON": json.dumps({"legacy-src": "v9.9.9"}),
+                    "UPDATED_APPS": "some-app",
+                },
+                clear=False,
+            ),
+        ):
+            result = update_patch_bundle_cache.main()
+        return result, failures, uploads, assets, download_calls
+
+    def test_find_uncovered_sources_names_manifest_less_tag(self) -> None:
+        covered = {"legacy-src": {"v9.9.9"}}
+        tags = {"legacy-src": "v9.9.9"}
+        # Bundle files but no manifest: uncovered, named as such.
+        missing = update_patch_bundle_cache.find_uncovered_sources(
+            ["legacy-src"], covered, tags, {}
+        )
+        self.assertEqual(
+            missing,
+            [{"source": "legacy-src", "tag": "v9.9.9", "reason": "no-manifest"}],
+        )
+        # With the manifest present the same tag is covered.
+        missing = update_patch_bundle_cache.find_uncovered_sources(
+            ["legacy-src"], covered, tags, {"legacy-src": {"v9.9.9"}}
+        )
+        self.assertEqual(missing, [])
+        # No bundle at all is a different reason, not a manifest one.
+        missing = update_patch_bundle_cache.find_uncovered_sources(
+            ["legacy-src"], {}, tags, {}
+        )
+        self.assertEqual(missing[0]["reason"], "no-bundle")
+
+    def test_gate_reports_manifest_less_tag_uncovered_by_name(self) -> None:
+        # The legacy backfill cannot download the cached bytes, so the
+        # tag stays manifest-less and the gate must fail naming it.
+        with tempfile.TemporaryDirectory() as tmp:
+            result, failures, uploads, assets, _ = self._run_main(Path(tmp), None)
+            self.assertEqual(result, 1)
+            payload = json.loads(failures.read_text(encoding="utf-8"))
+            self.assertEqual(
+                payload["missing_sources"],
+                [{"source": "legacy-src", "tag": "v9.9.9", "reason": "no-manifest"}],
+            )
+            self.assertEqual(uploads, {})
+            for asset in assets:
+                asset.delete_asset.assert_not_called()
+
+    def test_legacy_backfill_heals_manifest_less_tag_as_first_run_trust(self) -> None:
+        bundle_name = patch_bundle_cache.make_asset_name(
+            "legacy-src", "v9.9.9", "patches.mpp"
+        )
+        cli_name = patch_bundle_cache.make_asset_name(
+            "legacy-src", "v9.9.9", "legacy-cli.jar"
+        )
+        bundle_bytes = b"legacy bundle bytes, only copy in the draft"
+        cli_bytes = b"legacy cli bytes"
+        with tempfile.TemporaryDirectory() as tmp:
+            result, failures, uploads, _assets, _ = self._run_main(
+                Path(tmp),
+                {bundle_name: bundle_bytes, cli_name: cli_bytes},
+            )
+            self.assertEqual(result, 0)
+            self.assertFalse(failures.exists())
+            manifest_name = patch_bundle_cache.make_asset_name(
+                "legacy-src", "v9.9.9", patch_bundle_cache.MANIFEST_FILENAME
+            )
+            self.assertEqual(sorted(uploads), [manifest_name])
+            manifest = json.loads(uploads[manifest_name].decode("utf-8"))
+            self.assertEqual(manifest["source"], "legacy-src")
+            self.assertEqual(manifest["tag"], "v9.9.9")
+            # The manifest is explicitly marked first-run trust: the
+            # draft bytes are the only copy, verified against nothing.
+            self.assertIs(manifest.get("first_run_trust"), True)
+            # …and its hashes assert exactly the downloaded cached bytes.
+            self.assertEqual(
+                {
+                    entry["file"]: entry["sha256"]
+                    for entry in manifest["files"]
+                },
+                {
+                    "legacy-cli.jar": hashlib.sha256(cli_bytes).hexdigest(),
+                    "patches.mpp": hashlib.sha256(bundle_bytes).hexdigest(),
+                },
+            )
+            self.assertEqual(
+                {
+                    entry["file"]: entry["size"]
+                    for entry in manifest["files"]
+                },
+                {"legacy-cli.jar": len(cli_bytes), "patches.mpp": len(bundle_bytes)},
+            )
+
+    def test_legacy_backfill_skips_tag_when_a_download_fails(self) -> None:
+        # A partial download must never produce a manifest describing a
+        # subset — restore would refuse it as incomplete, and the gate
+        # must still report the tag uncovered.
+        bundle_name = patch_bundle_cache.make_asset_name(
+            "legacy-src", "v9.9.9", "patches.mpp"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            result, failures, uploads, _, _ = self._run_main(
+                Path(tmp), {bundle_name: b"only the bundle downloads"}
+            )
+            self.assertEqual(result, 1)
+            self.assertEqual(uploads, {})
+            payload = json.loads(failures.read_text(encoding="utf-8"))
+            self.assertEqual(
+                [entry["reason"] for entry in payload["missing_sources"]],
+                ["no-manifest"],
+            )
+
+    def test_normal_path_manifest_is_not_first_run_trust(self) -> None:
+        # M6 is not weakened: a manifest for files uploaded this run
+        # (local bytes exist) carries no first-run-trust marking, and
+        # the legacy downloader is never invoked for it.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tools_dir = root / "tools"
+            source_dir = tools_dir / "legacy-src"
+            source_dir.mkdir(parents=True)
+            (source_dir / "patches.mpp").write_bytes(b"fresh local bytes")
+            patch_config = root / "my-patch-config.json"
+            patch_config.write_text(
+                json.dumps({"patch_list": self._PATCH_LIST}), encoding="utf-8"
+            )
+            fake_release = mock.Mock()
+            fake_release.get_assets.return_value = []
+            fake_release.tag_name = patch_bundle_cache.CACHE_TAG
+            fake_repo = mock.Mock()
+            fake_repo.get_releases.return_value = [fake_release]
+            fake_gh = mock.Mock()
+            fake_gh.get_repo.return_value = fake_repo
+            uploads: dict[str, bytes] = {}
+
+            def fake_upload(release, path, name):
+                uploads[name] = Path(path).read_bytes()
+                return True
+
+            failures = root / "cache-population-failures.json"
+            with (
+                mock.patch.object(update_patch_bundle_cache, "TOOLS_DIR", tools_dir),
+                mock.patch.object(update_patch_bundle_cache, "_get_github", return_value=fake_gh),
+                mock.patch.object(
+                    update_patch_bundle_cache, "upload_with_retry", side_effect=fake_upload
+                ),
+                mock.patch.object(
+                    update_patch_bundle_cache,
+                    "configured_sources",
+                    return_value=["legacy-src"],
+                ),
+                mock.patch.object(
+                    update_patch_bundle_cache, "_read_last_tags", return_value={}
+                ),
+                mock.patch.object(update_patch_bundle_cache, "FAILURES_FILE", failures),
+                mock.patch.object(
+                    update_patch_bundle_cache,
+                    "TOOL_FAILURES_FILE",
+                    root / "tool-download-failures.json",
+                ),
+                mock.patch.object(
+                    update_patch_bundle_cache, "PATCH_CONFIG_FILE", patch_config
+                ),
+                mock.patch.object(
+                    update_patch_bundle_cache, "_download_asset_bytes"
+                ) as fake_download,
+                mock.patch.dict(
+                    "os.environ",
+                    {
+                        "GITHUB_TOKEN": "test_token",
+                        "GITHUB_REPOSITORY": "owner/repo",
+                        "SOURCE_TAGS_JSON": json.dumps({"legacy-src": "v9.9.9"}),
+                        "UPDATED_APPS": "some-app",
+                    },
+                    clear=False,
+                ),
+            ):
+                result = update_patch_bundle_cache.main()
+            self.assertEqual(result, 0)
+            fake_download.assert_not_called()
+            manifest_name = patch_bundle_cache.make_asset_name(
+                "legacy-src", "v9.9.9", patch_bundle_cache.MANIFEST_FILENAME
+            )
+            manifest = json.loads(uploads[manifest_name].decode("utf-8"))
+            self.assertNotIn("first_run_trust", manifest)
+            self.assertEqual(
+                manifest["files"][0]["sha256"],
+                hashlib.sha256(b"fresh local bytes").hexdigest(),
+            )
+
+    def test_restore_still_refuses_manifest_less_bundle(self) -> None:
+        # Leg (a) is untouched: a manifest-less bundle is never
+        # installed, even though the gate now heals it elsewhere.
+        remote = {
+            patch_bundle_cache.make_asset_name(
+                "legacy-src", "v9.9.9", "patches.mpp"
+            ): b"legacy bundle bytes",
+        }
+        gh = _FakeGhReleaseDownload(remote)
+        with tempfile.TemporaryDirectory() as tmp:
+            dest_dir = Path(tmp)
+            with mock.patch("subprocess.run", gh):
+                restored = patch_bundle_cache.restore_cached_bundle(
+                    "legacy-src", dest_dir, repository="owner/repo", token="t"
+                )
+            self.assertEqual(restored, [])
+            self.assertFalse((dest_dir / "patches.mpp").exists())
 
 
 if __name__ == "__main__":

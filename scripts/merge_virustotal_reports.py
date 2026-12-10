@@ -7,13 +7,20 @@ from dataclasses import asdict, fields
 import json
 from pathlib import Path
 import sys
+import time
 from typing import Any
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
-from scripts.virustotal_report import ScanResult, derive_verdict, markdown_report
+from scripts.virustotal_report import (
+    ScanResult,
+    cache_max_age_seconds,
+    derive_verdict,
+    markdown_report,
+    parse_cache_entry,
+)
 
 CACHE_VERSION = 1
 SCAN_RESULT_FIELDS = {field.name for field in fields(ScanResult)}
@@ -117,7 +124,23 @@ def load_chunk_results(directory: Path) -> tuple[list[dict[str, Any]], list[str]
             cache_results = cache_data.get("results")
             if isinstance(cache_results, dict):
                 for sha, entry in cache_results.items():
-                    if not isinstance(entry, dict):
+                    # Apply the scanner loader's validation
+                    # (C3-05/C5-13): the merge used to keep any
+                    # internally-shaped entry, so entries the loader
+                    # itself would drop — incomplete, keyed under a
+                    # different hash, verdict-inconsistent or expired
+                    # — were perpetuated into the published cache.
+                    if not isinstance(sha, str) or parse_cache_entry(
+                        sha,
+                        entry,
+                        now=time.time(),
+                        max_age_seconds=cache_max_age_seconds(),
+                    ) is None:
+                        print(
+                            f"::warning::Dropping invalid or expired "
+                            f"VirusTotal cache entry {sha!r} from {path}.",
+                            flush=True,
+                        )
                         continue
                     existing = combined_cache.get(sha)
                     if existing is None or _analysis_date(entry) >= _analysis_date(existing):
@@ -163,10 +186,53 @@ def dict_to_scan_result(raw: dict[str, Any]) -> ScanResult | None:
             harmless=int(kwargs["harmless"]),
             undetected=int(kwargs["undetected"]),
             engines=kwargs["engines"] if isinstance(kwargs["engines"], dict) else {},
+            failure=int(kwargs["failure"]),
+            timeout=int(kwargs["timeout"]),
         )
         return ScanResult(**kwargs)
     except (TypeError, ValueError, KeyError):
         return None
+
+
+def load_chunk_provenance(directory: Path) -> dict[str, Any] | None:
+    """Consensus provenance of the scan chunks (audit D4).
+
+    Each scanner chunk stamps the run that produced it.  The merged
+    base report previously discarded that, leaving the base leg with
+    no provenance at all.  When every chunk agrees on one
+    provenance, carry it into the merged payload; when chunks
+    disagree, omit it and warn — mixed provenance means chunks from
+    different runs were merged, which the operator must see.
+    """
+    if not directory.is_dir():
+        return None
+    seen: dict[tuple[str, str, str], dict[str, Any]] = {}
+    for path in sorted(directory.rglob("*.json")):
+        if not path.is_file() or path.name.startswith("."):
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        provenance = data.get("provenance")
+        if isinstance(provenance, dict) and provenance:
+            key = (
+                str(provenance.get("run_id") or ""),
+                str(provenance.get("run_attempt") or ""),
+                str(provenance.get("release_tag") or ""),
+            )
+            seen[key] = provenance
+    if len(seen) == 1:
+        return next(iter(seen.values()))
+    if len(seen) > 1:
+        print(
+            "::warning::VirusTotal chunks carry conflicting "
+            "provenance; the merged report will carry none.",
+            flush=True,
+        )
+    return None
 
 
 def merge_reports(
@@ -200,6 +266,9 @@ def merge_reports(
             "results": cache,
         },
     }
+    provenance = load_chunk_provenance(directory)
+    if provenance is not None:
+        payload["provenance"] = provenance
 
     _atomic_write_text(
         output_json,

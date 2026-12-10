@@ -1,0 +1,33 @@
+Binary APK
+Package name=me.gira.widget.countdown id=7f
+  type anim id=01 entryCount=52
+    resource 0x7f010000 anim/abc_fade_in
+      () (file) res/anim/abc_fade_in.xml type=XML
+    resource 0x7f010001 anim/abc_fade_out
+      () (file) res/anim/abc_fade_out.xml type=XML
+    resource 0x7f010002 anim/abc_grow_fade_in_from_bottom
+      () (file) res/anim/abc_grow_fade_in_from_bottom.xml type=XML
+    resource 0x7f010003 anim/abc_popup_enter
+      () (file) res/anim/abc_popup_enter.xml type=XML
+    resource 0x7f010004 anim/abc_popup_exit
+      () (file) res/anim/abc_popup_exit.xml type=XML
+    resource 0x7f010005 anim/abc_shrink_fade_out_from_bottom
+      () (file) res/anim/abc_shrink_fade_out_from_bottom.xml type=XML
+    resource 0x7f010006 anim/abc_slide_in_bottom
+      () (file) res/anim/abc_slide_in_bottom.xml type=XML
+    resource 0x7f010007 anim/abc_slide_in_top
+      () (file) res/anim/abc_slide_in_top.xml type=XML
+    resource 0x7f010008 anim/abc_slide_out_bottom
+    resource 0x7f0600cd color/m3_dynamic_dark_default_color_primary_text
+      (v31) (file) res/color-v31/m3_dynamic_dark_default_color_primary_text.xml type=XML
+    resource 0x7f0600ce color/m3_dynamic_dark_default_color_secondary_text
+      (v31) (file) res/color-v31/m3_dynamic_dark_default_color_secondary_text.xml type=XML
+    resource 0x7f0600cf color/m3_dynamic_dark_highlighted_text
+      (v31) (file) res/color-v31/m3_dynamic_dark_highlighted_text.xml type=XML
+      () true
+      (night) false
+      () true
+      (night) false
+        adjacent(0x7f0a0054)=0x00000002
+        adjacent(0x7f0a0054)=0x00000002
+        adjacent(0x7f0a0054)=0x00000002

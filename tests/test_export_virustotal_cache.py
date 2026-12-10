@@ -142,6 +142,33 @@ class ExportVirusTotalCacheTests(unittest.TestCase):
             self.assertEqual(parsed.suspicious, original.suspicious)
             self.assertEqual(parsed.last_analysis_date, original.last_analysis_date)
 
+    def test_invalid_and_expired_entries_are_filtered_out(self):
+        # C3-05/C5-13: the export is re-uploaded as the next release's
+        # cache asset, so it applies the loader's validation instead
+        # of perpetuating entries no loader would accept.
+        cache = _production_cache()
+        portable = _cache_payload(cache)
+        stale = _scan_result(
+            sha256="3" * 64, file="oldapp-morphe-arm64-v8a.apk",
+            malicious=0, suspicious=0,
+        )
+        stale_entry = asdict(stale)
+        stale_entry["last_analysis_date"] = int(time.time()) - 200 * 86400
+        portable["results"]["3" * 64] = stale_entry
+        portable["results"]["4" * 64] = {"sha256": "4" * 64}  # stub
+        payload = {"cache": portable}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            report = root / "report.json"
+            output = root / "cache.json"
+            report.write_text(json.dumps(payload), encoding="utf-8")
+
+            count = export_virustotal_cache.export_cache(report, output)
+            exported = json.loads(output.read_text(encoding="utf-8"))
+
+        self.assertEqual(count, 2)
+        self.assertEqual(set(exported["results"]), {SHA_CLEAN, SHA_UNSAFE})
+
     def test_rejects_missing_results_map(self):
         with self.assertRaisesRegex(ValueError, "results map"):
             export_virustotal_cache.portable_cache({"cache": {"version": 1}})

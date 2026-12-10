@@ -48,7 +48,9 @@ import re
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -63,16 +65,32 @@ UPLOAD_ATTEMPTS = 5
 ASSET_LIST_ATTEMPTS = 3
 VIEW_ASSET_LIMIT = 100
 
+# Ownership binding for the per-run transfer draft (C4-08/C3-15):
+# ensure_draft stamps the creating run's id into the draft body, and
+# a later run that generates the same minute-granular tag refuses to
+# adopt a draft stamped with a different run id instead of silently
+# inheriting the dead run's assets.  Since the stamp shipped, every
+# workflow-created draft carries one; audit B-06 therefore refuses
+# UNSTAMPED drafts too whenever a run owner is asserted (drafts made
+# outside the workflow are not transfer hubs).
+DRAFT_OWNER_MARKER = "Morphe-Run-Id:"
+
 # Payload kinds carried as transfer assets.
 KIND_BUILD_STATUS = "build-status"
 KIND_DOWNLOAD_STATUS = "download-status"
 KIND_VT_REPORT = "vt-report"
 KIND_BASE_INPUT = "base-input"
+KIND_BASE_MANIFEST = "base-manifest"
 KIND_APK_SOURCES = "apk-sources"
+KIND_PROVIDER_OUTCOMES = "provider-outcomes"
 
 
-def run(command: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(command, check=check, text=True, capture_output=True)
+def run(command: list[str], *, check: bool = True, timeout: float = 300) -> subprocess.CompletedProcess[str]:
+    # Bounded (E7-L2): a stalled `gh` call must not burn the whole
+    # 300-minute create-release job. 300s is far above any healthy
+    # `gh` call (API round-trips and small asset transfers); callers
+    # that move large assets can pass a larger timeout.
+    return subprocess.run(command, check=check, text=True, capture_output=True, timeout=timeout)
 
 
 def github_asset_name(name: str) -> str:
@@ -158,15 +176,8 @@ def release_info(tag: str, repository: str) -> dict | None:
     return json.loads(result.stdout)
 
 
-def _paginated_asset_names(tag: str, repository: str) -> list[str]:
-    """Every asset name on the release, via the paginated REST endpoint.
-
-    ``gh release view`` fetches the release in a single REST call and
-    never paginates the embedded assets array, so its listing is an
-    unverified completeness premise for drafts holding several
-    hundred assets (RC-A A1-F01).  The dedicated assets endpoint is
-    paginated; walking it is the cross-check.
-    """
+def _release_id(tag: str, repository: str) -> str:
+    """The numeric REST id of a release, resolved from its tag."""
     id_result = run(
         [
             "gh", "api", f"repos/{repository}/releases/tags/{tag}",
@@ -180,6 +191,19 @@ def _paginated_asset_names(tag: str, repository: str) -> list[str]:
             f"Could not resolve the numeric id of release {tag} in "
             f"{repository}: {(id_result.stderr or '').strip()}"
         )
+    return release_id
+
+
+def _paginated_asset_names(tag: str, repository: str) -> list[str]:
+    """Every asset name on the release, via the paginated REST endpoint.
+
+    ``gh release view`` fetches the release in a single REST call and
+    never paginates the embedded assets array, so its listing is an
+    unverified completeness premise for drafts holding several
+    hundred assets (RC-A A1-F01).  The dedicated assets endpoint is
+    paginated; walking it is the cross-check.
+    """
+    release_id = _release_id(tag, repository)
     result = run(
         [
             "gh", "api", "--paginate",
@@ -198,12 +222,117 @@ def _paginated_asset_names(tag: str, repository: str) -> list[str]:
     ]
 
 
-def ensure_draft(tag: str, repository: str, *, title: str) -> dict:
+def _paginated_asset_records(tag: str, repository: str) -> list[tuple[str, str]]:
+    """(name, digest) for every asset, via the paginated REST endpoint.
+
+    The REST asset objects carry the server-side ``sha256:`` digest
+    of the stored bytes; the ``gh release view`` asset objects do not
+    expose a digest at all.  The publish gate needs these digests to
+    prove an uploaded integrity asset was not corrupted in transit
+    (C4-12).  Assets predating the digest field report an empty
+    digest, which callers treat as "unverifiable", never as a match.
+    """
+    release_id = _release_id(tag, repository)
+    result = run(
+        [
+            "gh", "api", "--paginate",
+            f"repos/{repository}/releases/{release_id}/assets?per_page=100",
+            "--jq", '.[] | [.name, (.digest // "")] | @tsv',
+        ],
+        check=False,
+    )
+    if result.returncode != 0:
+        raise ReleaseInfoError(
+            f"Could not list asset digests of release {tag} in "
+            f"{repository}: {(result.stderr or '').strip()}"
+        )
+    records: list[tuple[str, str]] = []
+    for line in result.stdout.splitlines():
+        if not line.strip():
+            continue
+        name, _, digest = line.partition("\t")
+        records.append((name.strip(), digest.strip()))
+    return records
+
+
+def _paginated_asset_sizes(tag: str, repository: str) -> list[tuple[str, int]]:
+    """(name, size in bytes) for every asset, via the REST endpoint.
+
+    Size accounting for the stale-draft sweep (W2-26): until now the
+    sweep deleted forensic drafts without recording how much it
+    reclaimed, and nothing anywhere totalled draft storage.
+    """
+    release_id = _release_id(tag, repository)
+    result = run(
+        [
+            "gh", "api", "--paginate",
+            f"repos/{repository}/releases/{release_id}/assets?per_page=100",
+            "--jq", '.[] | [.name, (.size // 0)] | @tsv',
+        ],
+        check=False,
+    )
+    if result.returncode != 0:
+        raise ReleaseInfoError(
+            f"Could not list asset sizes of release {tag} in "
+            f"{repository}: {(result.stderr or '').strip()}"
+        )
+    records: list[tuple[str, int]] = []
+    for line in result.stdout.splitlines():
+        if not line.strip():
+            continue
+        name, _, size = line.partition("\t")
+        try:
+            records.append((name.strip(), int(size.strip() or 0)))
+        except ValueError:
+            records.append((name.strip(), 0))
+    return records
+
+
+def _draft_body(tag: str, repository: str) -> str:
+    """The release body text (where ensure_draft stamps ownership)."""
+    result = run(
+        [
+            "gh", "api", f"repos/{repository}/releases/tags/{tag}",
+            "--jq", ".body // \"\"",
+        ],
+        check=False,
+    )
+    if result.returncode != 0:
+        raise ReleaseInfoError(
+            f"Could not read the body of release {tag} in "
+            f"{repository}: {(result.stderr or '').strip()}"
+        )
+    return result.stdout or ""
+
+
+def _draft_owner(tag: str, repository: str) -> str | None:
+    """The run id stamped into the draft body, or None when unstamped."""
+    for line in _draft_body(tag, repository).splitlines():
+        line = line.strip()
+        if line.startswith(DRAFT_OWNER_MARKER):
+            return line[len(DRAFT_OWNER_MARKER):].strip() or None
+    return None
+
+
+def ensure_draft(
+    tag: str, repository: str, *, title: str, run_owner: str = ""
+) -> dict:
     """Create the per-run draft release, reusing an existing draft.
 
     Race safe: parallel callers may both observe "no release" and both try
     to create; the loser re-reads and reuses the winner's draft.  A
     published release with this tag is a hard error, never overwritten.
+
+    Ownership (C4-08/C3-15): tags are minute-granular wall-clock, so a
+    run dispatched in the same minute as a fast-failed run generates
+    the SAME tag.  When ``run_owner`` is given, the creating run
+    stamps it into the draft body, and reuse is refused when the
+    existing draft carries a DIFFERENT run's stamp — adopting it
+    would mix the dead run's APKs, build results and VT chunks into
+    this run's release, self-consistently and undetectably.  An
+    unstamped draft is refused as well (audit B-06): every draft the
+    workflow creates is stamped, so an unstamped one was created
+    outside the run discipline and is not adopted as a transfer hub.
     """
     for _ in range(3):
         info = release_info(tag, repository)
@@ -214,19 +343,53 @@ def ensure_draft(tag: str, repository: str, *, title: str) -> dict:
                     "refusing to reuse or overwrite it. Re-run the workflow "
                     "so a fresh tag is generated."
                 )
+            if run_owner:
+                owner = _draft_owner(tag, repository)
+                if owner is None:
+                    raise RuntimeError(
+                        f"Draft release {tag} carries no "
+                        f"{DRAFT_OWNER_MARKER} stamp; refusing to "
+                        "adopt an unstamped draft as this run's "
+                        "transfer hub."
+                    )
+                if owner != run_owner:
+                    raise RuntimeError(
+                        f"Draft release {tag} belongs to run {owner}, "
+                        f"not to this run ({run_owner}); refusing to "
+                        "adopt another run's transfer hub, whose assets "
+                        "would mix into this run's release. The stale "
+                        "draft sweep removes the leftover once it is "
+                        f"{MIN_STALE_DRAFT_AGE.days} day(s) old."
+                    )
             return info
-        created = run(
-            [
-                "gh", "release", "create", tag,
-                "--repo", repository,
-                "--draft",
-                "--title", title,
-                "--notes",
-                "Build in progress. Assets are uploaded here during the "
-                "run; transfer-only assets are removed before publishing.",
-            ],
-            check=False,
+        notes = (
+            "Build in progress. Assets are uploaded here during the "
+            "run; transfer-only assets are removed before publishing."
         )
+        if run_owner:
+            notes += f"\n\n{DRAFT_OWNER_MARKER} {run_owner}"
+        # A7-10: bind the tag to the commit that produced the shipped
+        # tree.  Without --target the tag points at whatever the
+        # default branch HEAD happens to be at creation time, which
+        # need not be the tree the artifacts were built from.  When no
+        # GITHUB_SHA is available (local operator use) the old
+        # behaviour is kept and logged.
+        target = os.getenv("GITHUB_SHA", "").strip()
+        create_command = [
+            "gh", "release", "create", tag,
+            "--repo", repository,
+            "--draft",
+            "--title", title,
+            "--notes", notes,
+        ]
+        if target:
+            create_command += ["--target", target]
+        else:
+            print(
+                "::warning::No GITHUB_SHA set; draft release "
+                f"{tag} is not bound to a build commit"
+            )
+        created = run(create_command, check=False)
         if created.returncode == 0:
             info = release_info(tag, repository)
             if info is not None:
@@ -288,6 +451,26 @@ def upload_asset(tag: str, repository: str, path: Path, *, asset_name: str | Non
         _upload_file(tag, repository, staged)
 
 
+def _delete_retry_delay(error: subprocess.CalledProcessError | None) -> float:
+    """Backoff before retrying a failed delete (W2-40).
+
+    A plain transient failure waits the historical 5 s.  A failure
+    whose output names a rate limit — GitHub's secondary limit is the
+    binding constraint on the publish-time delete burst — waits far
+    longer, honouring an explicit ``Retry-After`` value when gh
+    surfaces one, so the retry does not immediately re-trip the limit.
+    """
+    detail = ""
+    if error is not None:
+        detail = ((error.stderr or "") or (error.stdout or "")).lower()
+    match = re.search(r"retry[-\s]?after[:\s]+(\d+)", detail)
+    if match:
+        return min(300.0, max(5.0, float(match.group(1))))
+    if "rate limit" in detail or "abuse" in detail or "too many requests" in detail:
+        return 60.0 + random.uniform(0, 5)
+    return 5.0
+
+
 def delete_asset(tag: str, repository: str, asset_name: str) -> None:
     """Delete one asset from the release, by name.
 
@@ -300,9 +483,9 @@ def delete_asset(tag: str, repository: str, asset_name: str) -> None:
     exited 1, so the pre-publish transfer cleanup failed and the
     release stayed a draft.  ``gh release delete-asset`` does the
     lookup itself and deletes by name, so no id shape is involved.
-    One retry on a transient failure; a persistent failure raises
-    naming the asset, so the run stops before publishing with
-    transfer assets still attached.
+    One retry on a transient failure (rate-limit-aware backoff,
+    W2-40); a persistent failure raises naming the asset, so the run
+    stops before publishing with transfer assets still attached.
     """
     last_error: subprocess.CalledProcessError | None = None
     for attempt in range(1, 3):
@@ -318,7 +501,7 @@ def delete_asset(tag: str, repository: str, asset_name: str) -> None:
         except subprocess.CalledProcessError as exc:
             last_error = exc
             if attempt < 2:
-                time.sleep(5)
+                time.sleep(_delete_retry_delay(exc))
     detail = ""
     if last_error is not None:
         detail = ((last_error.stderr or "") or (last_error.stdout or "")).strip()
@@ -326,6 +509,91 @@ def delete_asset(tag: str, repository: str, asset_name: str) -> None:
         f"Failed to delete asset {asset_name} from release {tag}"
         + (f": {detail}" if detail else "")
     )
+
+
+# Publish-time deletion pacing (W2-40 / C7-04): finalization deletes
+# ~730 transfer + withheld assets.  Issued as a tight serial burst
+# they alone approach GitHub's secondary rate budget (~900 points/min
+# on one endpoint); issued fully parallel they would blow through it.
+# Deletions therefore run with a few workers but a shared pacer spaces
+# the START of every call, and chunk pauses keep the sustained rate
+# well under the budget while still finishing in minutes.
+DELETE_ASSETS_WORKERS = 3
+DELETE_ASSETS_MIN_INTERVAL = 0.6
+DELETE_ASSETS_CHUNK_SIZE = 50
+DELETE_ASSETS_CHUNK_PAUSE = 2.0
+
+
+class _StartPacer:
+    """Thread-safe spacing of call start times across workers."""
+
+    def __init__(self, min_interval: float) -> None:
+        self._min_interval = min_interval
+        self._lock = threading.Lock()
+        self._next_start = 0.0
+
+    def wait(self) -> None:
+        with self._lock:
+            now = time.monotonic()
+            start = max(now, self._next_start)
+            self._next_start = start + self._min_interval
+            delay = start - now
+        if delay > 0:
+            time.sleep(delay)
+
+
+def delete_assets(
+    tag: str,
+    repository: str,
+    names: list[str],
+    *,
+    workers: int = DELETE_ASSETS_WORKERS,
+    min_interval: float = DELETE_ASSETS_MIN_INTERVAL,
+    chunk_size: int = DELETE_ASSETS_CHUNK_SIZE,
+    chunk_pause: float = DELETE_ASSETS_CHUNK_PAUSE,
+) -> list[str]:
+    """Delete many assets with a bounded, paced burst (W2-40).
+
+    Unlike a serial loop that stops at the first failure, every name
+    is attempted; if any deletion ultimately fails, a RuntimeError
+    naming the failed assets is raised at the end — callers invoke
+    this before publishing, so the fail-before-publish contract of
+    ``delete_asset`` is preserved.  Returns the deleted names.
+    """
+    unique = sorted(set(names))
+    if not unique:
+        return []
+    pacer = _StartPacer(min_interval)
+    failures: dict[str, Exception] = {}
+
+    def _delete_one(name: str) -> None:
+        pacer.wait()
+        time.sleep(random.uniform(0, 0.25))
+        delete_asset(tag, repository, name)
+
+    for offset in range(0, len(unique), chunk_size):
+        chunk = unique[offset:offset + chunk_size]
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = {pool.submit(_delete_one, name): name for name in chunk}
+            for future in as_completed(futures):
+                try:
+                    future.result()
+                except Exception as exc:  # noqa: BLE001 - aggregated below
+                    failures[futures[future]] = exc
+        print(
+            f"Deleted {min(offset + chunk_size, len(unique)) - len(failures)}"
+            f"/{len(unique)} asset(s) from release {tag} so far."
+        )
+        if offset + chunk_size < len(unique) and chunk_pause > 0:
+            time.sleep(chunk_pause + random.uniform(0, 1))
+    if failures:
+        sample = ", ".join(sorted(failures)[:5])
+        raise RuntimeError(
+            f"Failed to delete {len(failures)} asset(s) from release "
+            f"{tag}: {sample}"
+            + (" ..." if len(failures) > 5 else "")
+        )
+    return unique
 
 
 def list_asset_names(tag: str, repository: str) -> list[str]:
@@ -345,6 +613,17 @@ def list_asset_names(tag: str, repository: str) -> list[str]:
     so a view listing of that size may be truncated and is refused;
     below the limit the view is complete by construction, so the view
     listing is used with a warning.
+
+    When the paginated listing succeeds, IT is authoritative — with
+    one consistency requirement (C4-01): below ``VIEW_ASSET_LIMIT``
+    the view is complete by construction, so any disagreement with
+    the paginated listing is a genuine inconsistency and raises.  At
+    or above the limit the view is truncated BY DESIGN, so demanding
+    equality made every full-scale build fail finalization; instead
+    the check requires that everything the view reports really exists
+    in the paginated listing (a view name missing there is a genuine
+    inconsistency and still raises), and the paginated listing is
+    returned.
     """
     info = release_info(tag, repository)
     if info is None:
@@ -379,6 +658,21 @@ def list_asset_names(tag: str, repository: str) -> list[str]:
         )
         return view_names
     if sorted(paginated) != sorted(view_names):
+        if len(view_names) >= VIEW_ASSET_LIMIT:
+            # The view listing hit its GraphQL cap and was truncated;
+            # equality with the paginated listing is impossible by
+            # construction (C4-01).  The paginated listing is
+            # authoritative provided everything the (truncated) view
+            # did report genuinely exists in it.
+            phantom = sorted(set(view_names) - set(paginated))
+            if not phantom:
+                return paginated
+            raise ReleaseInfoError(
+                f"Asset listing of release {tag} is inconsistent: "
+                f"gh release view reports {len(phantom)} asset(s) "
+                f"the paginated endpoint does not ({', '.join(phantom)}). "
+                "Refusing to act on a possibly incomplete listing."
+            )
         raise ReleaseInfoError(
             f"Asset listing of release {tag} is inconsistent: the "
             f"paginated endpoint reports {len(paginated)} asset(s) "
@@ -386,6 +680,41 @@ def list_asset_names(tag: str, repository: str) -> list[str]:
             "to act on a possibly incomplete listing."
         )
     return paginated
+
+
+def list_asset_records(
+    tag: str, repository: str
+) -> list[tuple[str, str | None]]:
+    """(name, ``sha256:`` digest or None) for every asset on the release.
+
+    Names come from ``list_asset_names`` — cross-checked and
+    authoritative — and digests from the paginated REST endpoint,
+    retried like the cross-check.  A persistent digest-listing
+    failure raises instead of degrading: the publish gate uses these
+    digests to verify integrity assets, and an unverifiable asset
+    must fail closed, never pass on a missing value (C4-12).  An
+    asset whose stored record carries no digest maps to None, which
+    callers likewise treat as unverifiable.
+    """
+    names = list_asset_names(tag, repository)
+    if not names:
+        return []
+    digests: dict[str, str] = {}
+    last_error: ReleaseInfoError | None = None
+    for attempt in range(1, ASSET_LIST_ATTEMPTS + 1):
+        try:
+            digests = dict(_paginated_asset_records(tag, repository))
+            break
+        except ReleaseInfoError as error:
+            last_error = error
+            if attempt < ASSET_LIST_ATTEMPTS:
+                time.sleep(5 * attempt)
+    else:
+        raise ReleaseInfoError(
+            f"Could not fetch asset digests for release {tag} "
+            f"({last_error}); refusing to treat its assets as verified."
+        )
+    return [(name, digests.get(name) or None) for name in names]
 
 
 def download_asset(tag: str, repository: str, asset_name: str, destination: Path) -> None:
@@ -427,6 +756,8 @@ LAYOUTS: dict[str, dict[str, str]] = {
         "download-results": "download-results",
         "vt-chunks": "vt-chunks",
         "base-inputs": "base-input-artifacts",
+        "base-manifests": "base-manifest-artifacts",
+        "provider-outcomes": "provider-outcomes",
     },
     # Layout used by operations.yml rebuild-release-details, whose
     # generator reads details-input/{build,download,base}.
@@ -437,7 +768,25 @@ LAYOUTS: dict[str, dict[str, str]] = {
     },
 }
 
-GROUPS = ("apks", "build-results", "download-results", "vt-chunks", "base-inputs")
+GROUPS = (
+    "apks",
+    "build-results",
+    "download-results",
+    "vt-chunks",
+    "base-inputs",
+    "base-manifests",
+    "provider-outcomes",
+)
+
+# E4-01: the details layout's only consumer of the base inputs is
+# generate_release_details._load_origins, which reads origin.json
+# (apk-sources.json arrives via a different transfer kind).  The
+# base-input payload also carries the base APK bytes themselves —
+# restoring them for a details rebuild downloads gigabytes to read
+# two small JSON files, the W2-41 pattern in a second location.
+# In the details layout, collect therefore restores only these
+# filenames from base-input assets.
+DETAILS_BASE_INPUT_FILES = frozenset({"origin.json", "manifest.json"})
 
 
 def collect_assets(
@@ -447,6 +796,7 @@ def collect_assets(
     *,
     only: set[str] | None = None,
     layout: str = "build",
+    pair: tuple[str, str] | None = None,
 ) -> dict[str, list[Path]]:
     """Download transfer + APK assets into a legacy artifact layout.
 
@@ -455,16 +805,62 @@ def collect_assets(
     status files.  In the build layout, status files are additionally
     merged into ``failure-results/`` (the old ``*-status-*`` merged
     download) and base inputs are mirrored into ``base-apk-inputs/``
-    (the persist job's second download location).  In the details
+    (the persist job's second download location).  The base-manifests
+    group (W2-41) carries only each leg's ``manifest.json`` and mirrors
+    into the same ``base-apk-inputs/`` location, so consumers that
+    need manifests only (the VT gate, the persist snapshot) never
+    download the base APKs themselves.  In the details
     layout, the consolidated ``virustotal_base_results.json`` asset is
     fetched to ``root`` as well.
+
+    ``pair`` (audit AC-01) restricts the restore to one (app, source)
+    matrix leg's transfer assets, so a per-leg consumer (the slim
+    build-apps job) downloads only its own base input instead of every
+    leg's.  Plain-named assets carry no pair in their name and are
+    never restored under a pair filter.
     """
     dirs = LAYOUTS[layout]
     wanted = {
         group for group in GROUPS if group in dirs and (only is None or group in only)
     }
     names = list_asset_names(tag, repository)
+    if pair is not None:
+        pair_app, pair_source = pair
+        names = [
+            name
+            for name in names
+            if (parsed_name := parse_transfer_asset_name(name)) is not None
+            and parsed_name[1] == pair_app
+            and parsed_name[2] == pair_source
+        ]
     collected: dict[str, list[Path]] = {group: [] for group in GROUPS}
+    if layout == "build":
+        # Resume path (C4-07/C3-10): when the release is already
+        # PUBLISHED, finalization completed in the earlier attempt —
+        # transfer assets were removed before publishing, so there is
+        # nothing to collect, and the draft-only invariants below
+        # (APKs imply their apk-sources payload) do not hold.  Return
+        # empty groups so a re-run can proceed to create_release's
+        # published-release resume instead of dying here.  A failed
+        # lookup degrades to the strict draft behavior below (with a
+        # warning): strict is always safe, just not resumable.
+        try:
+            info = release_info(tag, repository)
+        except ReleaseInfoError as error:
+            print(
+                f"::warning::Could not read release {tag} to check "
+                f"for the resume path: {error}. Continuing with the "
+                "strict draft checks.",
+                flush=True,
+            )
+            info = None
+        if info is not None and not info.get("isDraft"):
+            print(
+                f"::warning::Release {tag} is already published; "
+                "collect has nothing to restore for the resume path.",
+                flush=True,
+            )
+            return collected
     if "apks" in wanted:
         # Invariant of the build job: the apk-sources upload precedes the
         # build, and the APK upload requires a successful build, so a draft
@@ -557,12 +953,23 @@ def collect_assets(
                 KIND_DOWNLOAD_STATUS: "download-results",
                 KIND_VT_REPORT: "vt-chunks",
                 KIND_BASE_INPUT: "base-inputs",
+                KIND_BASE_MANIFEST: "base-manifests",
+                KIND_PROVIDER_OUTCOMES: "provider-outcomes",
             }.get(kind)
             if group is None or group not in wanted:
                 continue
+            if (
+                layout == "details"
+                and kind == KIND_BASE_INPUT
+                and filename not in DETAILS_BASE_INPUT_FILES
+            ):
+                # E4-01: skip the base APK bytes (see
+                # DETAILS_BASE_INPUT_FILES) — the details generator
+                # never opens them.
+                continue
             if group == "vt-chunks":
                 target = root / dirs[group] / f"{app}-{source}" / filename
-            elif group == "base-inputs":
+            elif group in ("base-inputs", "base-manifests"):
                 target = root / dirs[group] / f"base-input-{app}-{source}" / filename
             else:
                 target = root / dirs[group] / filename
@@ -574,7 +981,12 @@ def collect_assets(
                 merged.parent.mkdir(parents=True, exist_ok=True)
                 if target.is_file():
                     merged.write_bytes(target.read_bytes())
-            if layout == "build" and group == "base-inputs":
+            if layout == "build" and group in ("base-inputs", "base-manifests"):
+                # W2-41: base-manifests land in the same mirror the
+                # VT gate and the persist snapshot read
+                # (base-apk-inputs/<pair>/manifest.json) -- the
+                # manifest-only collect gives create-release exactly
+                # what it consumes without the ~8 GB of base APKs.
                 mirror = root / "base-apk-inputs" / f"base-input-{app}-{source}" / filename
                 mirror.parent.mkdir(parents=True, exist_ok=True)
                 if target.is_file():
@@ -605,6 +1017,16 @@ def collect_assets(
         download_asset(
             tag, repository, "virustotal_exclusions.json",
             root / "virustotal_exclusions.json",
+        )
+    if layout == "details" and "virustotal_final_results.json" in names:
+        # The generator states the release's final-APK scan coverage
+        # from this report (W2-31/W3-08): the scan-final-apks job
+        # published it as a plain asset, and without it a rebuild
+        # could not distinguish "final APKs scanned" from "not
+        # scanned" and would stay silent about the difference.
+        download_asset(
+            tag, repository, "virustotal_final_results.json",
+            root / "virustotal_final_results.json",
         )
     if layout == "details" and not collected["build-results"]:
         # A published release carries no ci-transfer-* assets —
@@ -795,13 +1217,17 @@ def _apk_owners(
 
 
 def remove_transfer_assets(tag: str, repository: str) -> list[str]:
-    """Delete every transfer-only asset from the release; return removed names."""
-    removed: list[str] = []
-    for name in list_asset_names(tag, repository):
-        if is_transfer_asset(name):
-            delete_asset(tag, repository, name)
-            removed.append(name)
-    return removed
+    """Delete every transfer-only asset from the release; return removed names.
+
+    The deletion goes through the paced bulk path (W2-40): at full
+    scale this is ~700 calls, the largest single mutation burst of
+    the publish flow.
+    """
+    names = [
+        name for name in list_asset_names(tag, repository)
+        if is_transfer_asset(name)
+    ]
+    return delete_assets(tag, repository, names)
 
 
 # Run tags are JST timestamps (scripts/generate_release_tag.py).  Only
@@ -910,19 +1336,42 @@ def cleanup_stale_drafts(
     match the run-tag pattern).
     """
     now = now or datetime.now(timezone.utc)
-    summary: dict[str, list[str]] = {"deleted": [], "failed": []}
+    summary: dict = {"deleted": [], "failed": [], "footprints": {}}
+    reclaimed_bytes = 0
     for release in list_releases(repository):
         if not is_stale_run_draft(release, current_tag, now=now):
             continue
         tag = str(release.get("tagName") or "")
+        # W2-26: account for what the sweep reclaims.  The footprint
+        # lookup is best-effort — accounting must never turn
+        # housekeeping into a failure.
+        try:
+            sizes = _paginated_asset_sizes(tag, repository)
+            footprint = {
+                "assets": len(sizes),
+                "bytes": sum(size for _, size in sizes),
+            }
+        except Exception as exc:  # noqa: BLE001 - housekeeping
+            print(f"::warning::Could not measure stale draft {tag}: {exc}")
+            footprint = None
         try:
             delete_release(tag, repository)
         except Exception as exc:  # noqa: BLE001 - housekeeping
             print(f"::warning::Could not delete stale draft {tag}: {exc}")
             summary["failed"].append(tag)
             continue
-        print(f"Deleted stale run draft: {tag}")
+        if footprint is not None:
+            summary["footprints"][tag] = footprint
+            reclaimed_bytes += footprint["bytes"]
+            print(
+                f"Deleted stale run draft: {tag} "
+                f"({footprint['assets']} asset(s), "
+                f"{footprint['bytes']} byte(s) reclaimed)"
+            )
+        else:
+            print(f"Deleted stale run draft: {tag}")
         summary["deleted"].append(tag)
+    summary["reclaimed_bytes"] = reclaimed_bytes
     return summary
 
 
@@ -968,6 +1417,14 @@ def main(argv: list[str] | None = None) -> int:
         help="Comma-separated groups to fetch (default: all): " + ",".join(GROUPS),
     )
     collect.add_argument("--layout", default="build", choices=sorted(LAYOUTS))
+    collect.add_argument(
+        "--app", default="",
+        help="Only restore this app's transfer assets (requires --source)",
+    )
+    collect.add_argument(
+        "--source", default="",
+        help="Only restore this source's transfer assets (requires --app)",
+    )
 
     cleanup = sub.add_parser("remove-transfer-assets", help="Delete transfer-only assets")
 
@@ -979,15 +1436,44 @@ def main(argv: list[str] | None = None) -> int:
     publish = sub.add_parser("publish", help="Publish the draft release")
     publish.add_argument("--title", required=True)
     publish.add_argument("--notes-file", required=True)
+    # A7-09: publishing bypasses every gate (integrity cross-check,
+    # VirusTotal gate) that the workflow enforces before publishing.
+    # The flag is required so a manual invocation cannot publish an
+    # unverified draft by habit or typo; the operator must state
+    # explicitly that the gates are being skipped.
+    publish.add_argument(
+        "--i-understand-gates-are-skipped",
+        action="store_true",
+        help="Required: acknowledge this publish skips all release gates",
+    )
 
     args = parser.parse_args(argv)
     tag, repository = _env_tag_repository()
 
     if args.command == "ensure":
         title = args.title or f"Morphe AutoBuilds {tag}"
-        ensure_draft(tag, repository, title=title)
+        ensure_draft(
+            tag, repository, title=title,
+            run_owner=os.getenv("GITHUB_RUN_ID", "").strip(),
+        )
         print(f"Draft release ready: {tag}")
     elif args.command == "upload":
+        # RC5-01: reject leading-dash basenames before uploading
+        # anything.  The workflow feeds this command shell globs
+        # (``upload *.apk``), and a workspace file named like
+        # ``--kind=build-status.apk`` would otherwise be consumed by
+        # argparse as an OPTION -- silently re-attributing another
+        # file's upload or corrupting its transfer name -- while a
+        # ``-x.apk`` aborts the whole leg with an opaque argparse
+        # error.  Call sites pass ``--`` before the glob so such a
+        # name arrives here as a path; fail the leg explicitly,
+        # naming the file, and upload nothing.
+        for raw in args.paths:
+            if Path(raw).name.startswith("-"):
+                parser.error(
+                    "refusing to upload a file whose name starts "
+                    f"with '-': {Path(raw).name!r}"
+                )
         for raw in args.paths:
             path = Path(raw)
             asset_name = (
@@ -999,8 +1485,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Uploaded asset: {asset_name}")
     elif args.command == "collect":
         only = {item.strip() for item in args.only.split(",") if item.strip()} or None
+        pair = None
+        if args.app or args.source:
+            if not (args.app and args.source):
+                parser.error("collect --app and --source must be given together")
+            pair = (args.app, args.source)
         collected = collect_assets(
-            tag, repository, Path(args.root), only=only, layout=args.layout
+            tag, repository, Path(args.root), only=only, layout=args.layout,
+            pair=pair,
         )
         for kind, paths in collected.items():
             print(f"{kind}: {len(paths)} file(s)")
@@ -1019,6 +1511,12 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:  # noqa: BLE001 - housekeeping
             print(f"::warning::Stale draft cleanup skipped: {exc}")
     elif args.command == "publish":
+        if not args.i_understand_gates_are_skipped:
+            parser.error(
+                "publish skips the integrity and VirusTotal gates; "
+                "re-run with --i-understand-gates-are-skipped to "
+                "acknowledge that explicitly"
+            )
         publish_draft(
             tag, repository, title=args.title, notes_file=Path(args.notes_file)
         )

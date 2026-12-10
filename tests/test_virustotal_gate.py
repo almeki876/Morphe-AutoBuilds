@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -102,6 +103,110 @@ class ComputeExclusionsTests(unittest.TestCase):
         )
         self.assertEqual(exclusions, [])
 
+    # -- C5-03: every expected base file needs its own verdict -------
+
+    def test_unscanned_expected_file_excludes_despite_clean_sibling(self) -> None:
+        payload = _vt_payload()
+        expected = {
+            ("gboard", "jason"): [
+                "gboard-jason-arm64-v8a.apk",
+                "gboard-jason-armeabi-v7a.apk",
+            ]
+        }
+        exclusions = virustotal_gate.compute_exclusions(
+            payload, [("gboard", "jason")], expected_files=expected
+        )
+        self.assertEqual(len(exclusions), 1)
+        self.assertEqual(exclusions[0].verdict, "unknown")
+        self.assertIn("gboard-jason-armeabi-v7a.apk", exclusions[0].reason)
+
+    def test_all_expected_files_clean_is_not_excluded(self) -> None:
+        payload = _vt_payload()
+        payload["results"].append(
+            {
+                "file": "gboard-jason-armeabi-v7a.apk",
+                "sha256": "c" * 64,
+                "verdict": "clean",
+                "malicious": 0,
+                "suspicious": 0,
+                "harmless": 25,
+                "undetected": 45,
+                "permalink": "https://www.virustotal.com/gui/file/ccc",
+                "engines": {},
+            }
+        )
+        expected = {
+            ("gboard", "jason"): [
+                "gboard-jason-arm64-v8a.apk",
+                "gboard-jason-armeabi-v7a.apk",
+            ]
+        }
+        exclusions = virustotal_gate.compute_exclusions(
+            payload, [("gboard", "jason")], expected_files=expected
+        )
+        self.assertEqual(exclusions, [])
+
+    def test_expected_file_with_recorded_failure_is_excluded(self) -> None:
+        payload = _vt_payload()
+        payload["failures"] = ["gboard-jason-armeabi-v7a.apk: timed out"]
+        expected = {
+            ("gboard", "jason"): [
+                "gboard-jason-arm64-v8a.apk",
+                "gboard-jason-armeabi-v7a.apk",
+            ]
+        }
+        exclusions = virustotal_gate.compute_exclusions(
+            payload, [("gboard", "jason")], expected_files=expected
+        )
+        self.assertEqual(len(exclusions), 1)
+
+    def test_pair_absent_from_expected_map_keeps_legacy_behaviour(self) -> None:
+        payload = _vt_payload()
+        expected = {("twitch", "morphe"): ["twitch-morphe-arm64-v8a.apk"]}
+        exclusions = virustotal_gate.compute_exclusions(
+            payload, [("gboard", "jason")], expected_files=expected
+        )
+        self.assertEqual(exclusions, [])
+
+
+class ExpectedBaseFilesTests(unittest.TestCase):
+    def test_manifests_are_enumerated_per_pair(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for index, (app, source, name) in enumerate(
+                (
+                    ("gboard", "jason", "gboard-jason-arm64-v8a.apk"),
+                    ("gboard", "jason", "gboard-jason-armeabi-v7a.apk"),
+                    ("youtube", "morphe", "youtube-morphe-arm64-v8a.apk"),
+                )
+            ):
+                sub = root / f"{app}-{source}-{index}"
+                sub.mkdir(parents=True)
+                (sub / "manifest.json").write_text(
+                    json.dumps(
+                        {
+                            "app_name": app,
+                            "source": source,
+                            "path": f"/downloads/{name}",
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+            found = virustotal_gate.expected_base_files(root)
+        self.assertEqual(
+            sorted(found[("gboard", "jason")]),
+            ["gboard-jason-arm64-v8a.apk", "gboard-jason-armeabi-v7a.apk"],
+        )
+        self.assertEqual(
+            found[("youtube", "morphe")], ["youtube-morphe-arm64-v8a.apk"]
+        )
+
+    def test_missing_root_yields_empty_map(self) -> None:
+        self.assertEqual(
+            virustotal_gate.expected_base_files(Path("/nonexistent-xyz")),
+            {},
+        )
+
 
 def _release_fixture(root: Path) -> dict[str, Path]:
     artifact_root = root / "all-apks"
@@ -186,8 +291,14 @@ class CreateReleaseGateTests(unittest.TestCase):
             notes = root / "release_notes.md"
             notes.write_text("notes", encoding="utf-8")
             # The draft's asset set must reflect deletions/uploads:
-            # finalization re-reads it before publishing.
-            remote = {"YouTube.apk", "Gboard.apk"}
+            # finalization re-reads it before publishing.  The
+            # consolidated base report is there too: the workflow
+            # uploads it to the draft before create-release runs.
+            remote = {
+                "YouTube.apk", "Gboard.apk",
+                "virustotal_base_results.json",
+                "virustotal_base_results.md",
+            }
 
             def fake_release_info(_tag, _repo):
                 return {
@@ -221,6 +332,29 @@ class CreateReleaseGateTests(unittest.TestCase):
                     create_release.draft_release,
                     "release_info",
                     side_effect=fake_release_info,
+                ),
+                mock.patch.object(
+                    create_release.draft_release,
+                    "list_asset_names",
+                    side_effect=lambda _tag, _repo: sorted(remote),
+                ),
+                mock.patch.object(
+                    create_release.draft_release,
+                    "list_asset_records",
+                    # Digests from the fixture files at call time:
+                    # SHA256SUMS is only written during the run (C4-12).
+                    side_effect=lambda _tag, _repo: [
+                        (
+                            path.name,
+                            "sha256:"
+                            + hashlib.sha256(path.read_bytes()).hexdigest(),
+                        )
+                        for path in (
+                            cache, root / "SHA256SUMS.txt",
+                            paths["exclusions"], paths["vt_report"],
+                        )
+                        if path.is_file()
+                    ],
                 ),
                 mock.patch.object(
                     create_release.draft_release, "delete_asset", side_effect=fake_delete
@@ -462,16 +596,18 @@ class DecisiveConfigurationTests(unittest.TestCase):
 
     def test_single_low_confidence_malicious_is_not_excluded(self) -> None:
         # (a) Exactly 1 malicious from a low-confidence engine only.
+        # RC7-01: it still ships, but under the distinct tolerated
+        # verdict — never plain "clean".
         for engine_name in ("MaxSecure", "Gridinsoft"):
             with self.subTest(engine=engine_name):
                 row = _production_row(
-                    verdict="clean",
+                    verdict="clean-tolerated",
                     malicious=1,
                     suspicious=0,
                     engines={engine_name: _engine("malicious")},
                 )
                 self.assertEqual(
-                    virustotal_gate._effective_verdict(row), "clean"
+                    virustotal_gate._effective_verdict(row), "clean-tolerated"
                 )
                 self.assertEqual(self._exclusions(row), [])
 

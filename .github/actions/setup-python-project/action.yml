@@ -4,9 +4,13 @@ description: Set up Python 3.11 and optionally install pinned project dependenci
 
 inputs:
   install-dependencies:
-    description: Install dependencies from requirements.txt.
+    description: Install dependencies from the requirements file.
     required: false
     default: 'true'
+  requirements-file:
+    description: Requirements file to install from. Report-only jobs use requirements-core.txt (E7-L3); everything else uses the full requirements.txt.
+    required: false
+    default: 'requirements.txt'
   quiet:
     description: Install dependencies with pip quiet output.
     required: false
@@ -24,9 +28,9 @@ runs:
     - name: Install Python dependencies
       if: inputs.install-dependencies == 'true' && inputs.quiet != 'true'
       shell: bash
-      run: python3 -m pip install -r requirements.txt
+      run: python3 -m pip install --require-hashes -r ${{ inputs.requirements-file }}
 
     - name: Install Python dependencies (quiet)
       if: inputs.install-dependencies == 'true' && inputs.quiet == 'true'
       shell: bash
-      run: python3 -m pip install -r requirements.txt -q
+      run: python3 -m pip install --require-hashes -r ${{ inputs.requirements-file }} -q

@@ -134,6 +134,10 @@ class CheckApkVersionsOutputTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "out.txt"
             os.chdir(tmp)
+            # R7-D-10: save/restore instead of pop() — destroying a
+            # pre-existing GITHUB_OUTPUT leaked into later tests in
+            # the same unittest process.
+            previous_output = os.environ.get("GITHUB_OUTPUT")
             os.environ["GITHUB_OUTPUT"] = str(out)
             try:
                 module.write_outputs(
@@ -142,7 +146,10 @@ class CheckApkVersionsOutputTests(unittest.TestCase):
                 )
             finally:
                 os.chdir(cwd)
-                os.environ.pop("GITHUB_OUTPUT", None)
+                if previous_output is None:
+                    os.environ.pop("GITHUB_OUTPUT", None)
+                else:
+                    os.environ["GITHUB_OUTPUT"] = previous_output
             values = dict(line.split("=", 1) for line in out.read_text(encoding="utf-8").splitlines() if "=" in line)
         self.assertEqual(values["any_apk_updated"], "true")
         self.assertEqual(values["apk_updated_apps"], '["brave"]')
@@ -154,12 +161,16 @@ class CheckApkVersionsOutputTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "out.txt"
             os.chdir(tmp)
+            previous_output = os.environ.get("GITHUB_OUTPUT")
             os.environ["GITHUB_OUTPUT"] = str(out)
             try:
                 module.write_outputs([], {}, [], False, [], {}, False, ["poweramp"])
             finally:
                 os.chdir(cwd)
-                os.environ.pop("GITHUB_OUTPUT", None)
+                if previous_output is None:
+                    os.environ.pop("GITHUB_OUTPUT", None)
+                else:
+                    os.environ["GITHUB_OUTPUT"] = previous_output
             values = dict(line.split("=", 1) for line in out.read_text(encoding="utf-8").splitlines() if "=" in line)
         self.assertEqual(values["any_apk_updated"], "true")
         self.assertEqual(values["apk_updated_apps"], "[]")

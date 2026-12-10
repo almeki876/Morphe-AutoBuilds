@@ -12,10 +12,73 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 DRY_RUN = False
+
+
+def _load_redact_secrets():
+    """Load src/redaction.py by path (this script deliberately does not
+    import the src package -- see _configured_package)."""
+    import importlib.util
+
+    path = Path(__file__).resolve().parent.parent / "src" / "redaction.py"
+    spec = importlib.util.spec_from_file_location("_morphe_redaction", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.redact_secrets
+
+
+redact_secrets = _load_redact_secrets()
+
+
+def _load_write_text_atomic():
+    """Load src/atomic_write.py by path (R7-B-10).
+
+    Same by-path pattern as _load_redact_secrets above: this script
+    deliberately does not import the ``src`` package.
+    """
+    import importlib.util
+
+    path = Path(__file__).resolve().parent.parent / "src" / "atomic_write.py"
+    spec = importlib.util.spec_from_file_location("_morphe_atomic_write", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.write_text_atomic
+
+
+write_text_atomic = _load_write_text_atomic()
 # Title of the generic workflow-failure issue (shared with the
 # handle-build-failure fallback in build.yml, which dedups on this
 # exact title — the two paths comment on one issue, never a second).
 SCAN_FAILURE_TITLE = "Automated APK build workflow failed"
+
+# The shared failure taxonomy (W2-65): the category codes produced by
+# src/__main__.py's BuildFailure, plus UNKNOWN for payloads recorded
+# before codes existed or carrying an unrecognized value.
+KNOWN_ERROR_CODES = frozenset({
+    "APK_DOWNLOAD_FAILED",
+    "APK_VALIDATION_FAILED",
+    "PATCH_APPLY_FAILED",
+    "REQUIRED_PATCH_FAILED",
+    "APK_TOO_LARGE",
+    "UNKNOWN",
+})
+
+
+def _error_code(status: dict[str, str], report: dict) -> str:
+    """Machine-readable failure code for a status/report pair.
+
+    Prefers the code recorded in the status payload (written by the
+    record_*_status scripts from the build report), then the build
+    report itself; anything missing or unrecognized is UNKNOWN.
+    """
+    for value in (
+        status.get("category"),
+        report.get("error_category"),
+        report.get("category"),
+    ):
+        code = str(value or "").strip().upper()
+        if code in KNOWN_ERROR_CODES:
+            return code
+    return "UNKNOWN"
 CONFIG_SOURCE_PRIORITY = (
     "apkmirror",
     "apkpure",
@@ -120,6 +183,28 @@ def _feature_failures(report: dict) -> list[dict]:
     return genuine
 
 
+def _feature_applied(report: dict, feature_name: str) -> bool:
+    """True when the report positively shows the feature was applied.
+
+    Used for cause-aware lifecycle decisions (W2-70/C9-08 A2): a
+    feature is resolved only when this run's build actually applied
+    it — absence from the failure list alone proves nothing, since
+    the feature may have been dropped or renamed upstream.  The
+    alias map resolves formally named features whose application
+    the CLI reports under an aggregate name.
+    """
+    applied = {
+        str(name).strip()
+        for name in (report.get("applied_patches") or [])
+        if str(name).strip()
+    }
+    if feature_name in applied:
+        return True
+    key = (str(report.get("app_name") or ""), str(report.get("source") or ""))
+    aggregate = _FEATURE_APPLIED_ALIASES.get(key, {}).get(feature_name)
+    return bool(aggregate and aggregate in applied)
+
+
 def _configured_package(app_name: str) -> str | None:
     """Return the package ID from the app configs without importing src."""
     config_paths = [
@@ -167,6 +252,16 @@ def _read_status(path: Path) -> dict[str, str]:
     values: dict[str, str] = {}
     text = path.read_text(encoding="utf-8", errors="replace")
     for line in text.splitlines():
+        if not line.strip():
+            break  # key=value header ends at the first blank line
+        if "<<EOF" in line:
+            # Everything past the first heredoc marker is free-form
+            # log text, not key=value fields (R7-B-08: a log tail
+            # containing "status=success"/"app=wrongapp" used to
+            # overwrite the real header last-wins).  This matches the
+            # other three status readers (save_successful_state,
+            # draft_release, prepare_release_assets — AO-SCR-05).
+            break
         if "=" in line and not line.startswith(
             ("traceback_or_error_tail", "error_lines")
         ):
@@ -185,6 +280,14 @@ def _read_status(path: Path) -> dict[str, str]:
         )
         if captured_errors:
             values["error_lines"] = captured_errors
+    # Audit AC-04: log excerpts are copied into public issue bodies,
+    # where GitHub's log masking does not apply.  Mask credential
+    # shapes at this single choke point so titles and bodies built
+    # from the status are safe; _publish redacts once more as a
+    # belt-and-braces measure for report-derived fields.
+    values["log"] = redact_secrets(values.get("log", ""))
+    if "error_lines" in values:
+        values["error_lines"] = redact_secrets(values["error_lines"])
     return values
 
 
@@ -342,6 +445,40 @@ def _find_build_failure_issue(
     return None
 
 
+_FEATURE_NAME_RE = re.compile(
+    r"^- \*\*Failed patch feature:\*\* `(.+?)`$", re.MULTILINE
+)
+
+
+def _find_feature_issue(
+    app: str, source_name: str, patch_name: str
+) -> str | None:
+    """Find the open feature-failure issue for (app, source, feature).
+
+    W2-69/C9-07 F2: feature dedup used to be an exact-title match,
+    and the title embedded the APK version, so every version bump
+    filed a duplicate.  Match on the structured body identity
+    instead (the same key the build-failure finder uses, plus the
+    feature name), which also adopts legacy versioned titles: the
+    recurrence path rewrites the title to the canonical
+    version-less form.
+    """
+    for item in _open_issues():
+        title = str(item.get("title") or "")
+        if not title.startswith("[Feature Failure]"):
+            continue
+        body = str(item.get("body") or "")
+        if not _same_target(body, app, source_name):
+            continue
+        match = _FEATURE_NAME_RE.search(body)
+        feature = match.group(1).strip() if match else ""
+        if not feature and " - " in title:
+            feature = title.rsplit(" - ", 1)[-1].strip()
+        if feature == patch_name:
+            return str(item["number"])
+    return None
+
+
 def _failure_summary(log: str, report: dict | None = None) -> str:
     # The build report's structured error summary is authoritative: it is
     # written by the build itself, while the status log tail is a truncated
@@ -370,6 +507,111 @@ def _failure_summary(log: str, report: dict | None = None) -> str:
     return "unspecified error"
 
 
+def _providers_tried(status: dict[str, str], report: dict) -> str:
+    """Provider names the download chain actually attempted (E7-O2).
+
+    ``download_apks.py`` aggregates the per-provider outcomes into
+    its final error as ``Provider errors: <platform>: <reason>; …``
+    (and ``Identity errors: <platform>: <reason>; …`` for providers
+    that delivered mislabeled bytes); that line survives in the
+    status payload's ``error_summary`` and in the log tail.  Only
+    names from those markers are reported — anything else would be
+    invented.  No marker means the attempts were not recorded.
+    """
+    text = "\n".join(
+        part
+        for part in (
+            str(status.get("error_summary") or ""),
+            str(status.get("log") or ""),
+            str(report.get("error_summary") or ""),
+        )
+        if part
+    )
+    providers: list[str] = []
+    for segment in re.findall(
+        r"(?:Provider|Identity) errors:\s*([^\n]*?)"
+        r"(?=\n?(?:Provider|Identity) errors:|\n|$)",
+        text,
+    ):
+        for entry in segment.split(";"):
+            name = entry.split(":", 1)[0].strip()
+            if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", name):
+                if name not in providers:
+                    providers.append(name)
+    return ", ".join(providers) if providers else "not recorded"
+
+
+_RUN_ID_RE = re.compile(r"/actions/runs/(\d+)")
+# One jobs listing per run id: the reporter files one issue per
+# failing leg of the same run, and the listing is identical for all
+# of them.  Only successful listings are cached; a failed lookup
+# falls back to the run URL and retries on the next leg.
+_JOBS_CACHE: dict[str, list[tuple[str, str]]] = {}
+
+
+def _resolve_job_url(status: dict[str, str], phase: str, source_name: str) -> str:
+    """Job-level link for this leg, or the run URL as fallback (E7-O2).
+
+    Resolves via ``gh api repos/{repo}/actions/runs/{run_id}/jobs``
+    matching the leg job name (``Download {app} with {source_name}``
+    for the Download phase, ``Build {app} with {source_name}``
+    otherwise — the names build.yml gives the matrix jobs).  On ANY
+    failure (no ``gh``, no match, dry-run, no run id) the run URL is
+    returned: the reporter must never fail over a link.
+    """
+    run_url = str(status.get("run") or "").strip()
+    if DRY_RUN:
+        return run_url or "unknown"
+    match = _RUN_ID_RE.search(run_url)
+    repository = (
+        os.environ.get("GITHUB_REPOSITORY", "").strip()
+        or os.environ.get("GH_REPO", "").strip()
+    )
+    if not match or not repository:
+        return run_url or "unknown"
+    run_id = match.group(1)
+    app = str(status.get("app") or "")
+    if str(phase).casefold() == "download":
+        job_name = f"Download {app} with {source_name}"
+    else:
+        job_name = f"Build {app} with {source_name}"
+    try:
+        if run_id not in _JOBS_CACHE:
+            result = subprocess.run(
+                [
+                    "gh", "api", "--paginate",
+                    f"repos/{repository}/actions/runs/{run_id}/jobs"
+                    "?per_page=100",
+                    "--jq", r'.jobs[] | "\(.name)\t\(.html_url)"',
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            jobs: list[tuple[str, str]] = []
+            for line in (result.stdout or "").splitlines():
+                if "\t" not in line:
+                    continue
+                name, url = line.split("\t", 1)
+                if name and url:
+                    jobs.append((name, url))
+            _JOBS_CACHE[run_id] = jobs
+        for name, url in _JOBS_CACHE[run_id]:
+            if name == job_name:
+                return url
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as error:
+        details = ""
+        if isinstance(error, subprocess.CalledProcessError):
+            details = (error.stderr or error.stdout or "").strip()
+        print(
+            "Warning: could not resolve the job-level link; "
+            f"falling back to the run URL: {details or error}",
+            file=sys.stderr,
+        )
+    return run_url or "unknown"
+
+
 def _same_target(body: str, app: str, source_name: str) -> bool:
     return (
         f"- **App:** `{app}`" in body
@@ -383,15 +625,35 @@ def _publish(
     existing_number: str | None = None,
     label: str | None = None,
 ) -> None:
+    # Audit AC-04: nothing leaves for a public issue unredacted.
+    title = redact_secrets(title)
+    body = redact_secrets(body)
     if DRY_RUN:
         print(f"\n--- DRY RUN: {title} ---\n{body}\n--- END DRY RUN ---")
         return
     body_path = Path("build-failure-issue.md")
-    body_path.write_text(body, encoding="utf-8")
+    write_text_atomic(body_path, body)
     existing = existing_number or _issue_number(title)
     if existing:
+        # W2-69/C9-07 F1: a recurrence used to be a comment only, so
+        # the title and body kept the FIRST occurrence's version,
+        # hypothesis, excerpt, and timestamp forever.  Refresh the
+        # title and body in place with the latest occurrence, then
+        # comment so watchers are notified of the recurrence.
         subprocess.run(
-            ["gh", "issue", "comment", existing, "--body-file", str(body_path)],
+            [
+                "gh", "issue", "edit", existing,
+                "--title", title, "--body-file", str(body_path),
+            ],
+            check=True,
+        )
+        subprocess.run(
+            [
+                "gh", "issue", "comment", existing,
+                "--body",
+                "This failure recurred; the issue title and body "
+                "have been refreshed with the latest occurrence.",
+            ],
             check=True,
         )
         print(f"Updated existing issue #{existing}: {title}")
@@ -536,12 +798,17 @@ def _manage_feature_lifecycle(
     if failures:
         for patch in failures:
             patch_name = str(patch.get("name") or "unknown")
-            version = report.get("version") or _version(
-                status, Path("."), app, str(report.get("source") or status.get("source"))
-            )
             source = str(report.get("source_name") or status.get("source"))
-            title = f"[Feature Failure] {app} - {source} - v{version} - {patch_name}"
-            _publish(title, _feature_body(report, status, patch))
+            # W2-69/C9-07 F2: the version is deliberately NOT in
+            # the title — it made every version bump a duplicate.
+            # The version lives in the body, which the recurrence
+            # path refreshes (F1).
+            title = f"[Feature Failure] {app} - {source} - {patch_name}"
+            _publish(
+                title,
+                _feature_body(report, status, patch),
+                existing_number=_find_feature_issue(app, source, patch_name),
+            )
         return
 
     # A report produced before alias normalization can carry fully_applied=false
@@ -559,6 +826,17 @@ def _manage_feature_lifecycle(
             f"with source {source_name}. Closing this resolved tracking issue."
         )
         _close_related("[Feature Failure]", app, source_name, message)
+    if report.get("fully_applied") is True:
+        # W2-70/C9-08 A3: this reporter-side path used to close
+        # [Build Failure] issues on the same signal as feature
+        # issues.  fully_applied is the strict signal (build success
+        # with no failed patches and no feature failures); anything
+        # weaker is left for the dedicated closer, which evaluates
+        # build reports against its own success criteria.
+        message = (
+            f"CI verified that all requested patches are applied for {app} "
+            f"with source {source_name}. Closing this resolved tracking issue."
+        )
         _close_related("[Build Failure]", app, source_name, message)
 
 
@@ -606,7 +884,7 @@ def _manage_partial_patch_failures(report_root: Path) -> int:
     return created
 
 
-def _body(status: dict[str, str], report_root: Path) -> str:
+def _body(status: dict[str, str], report_root: Path, commit_sha: str | None = None) -> str:
     app = status["app"]
     source = status["source"]
     phase = status.get("phase", "Build")
@@ -614,6 +892,16 @@ def _body(status: dict[str, str], report_root: Path) -> str:
     version = _version(status, report_root, app, source)
     report = _report(report_root, app, source)
     source_name = status.get("source_name") or report.get("source_name") or source
+    # E7-O2: structured diagnostic fields in the header — providers
+    # tried (Download phase only; the download chain records them),
+    # the job-level link (falls back to the run URL), and the commit
+    # SHA the run built from.
+    if str(phase).casefold() == "download":
+        providers_tried = _providers_tried(status, report)
+    else:
+        providers_tried = "not applicable"
+    job_url = _resolve_job_url(status, phase, str(source_name))
+    sha = (commit_sha or os.environ.get("GITHUB_SHA") or "").strip() or "unknown"
     log = _head_tail(
         status.get("log", "No raw log excerpt was captured."), 12000
     )
@@ -659,9 +947,21 @@ def _body(status: dict[str, str], report_root: Path) -> str:
 - **Package:** `{package}`
 - **Patch source:** `{source_name}`
 - **Phase:** `{phase}`
+- **Error code:** `{_error_code(status, report)}`
 - **Attempted APK version:** `{version}`
 - **Occurred at (UTC):** `{datetime.now(timezone.utc).isoformat()}`
 - **Workflow run:** {status.get('run', 'unknown')}
+- **Providers tried:** {providers_tried}
+- **Job:** {job_url}
+- **Commit:** `{sha}`
+
+## 概要
+
+`{app}`（パッチソース: {source_name}）の {phase} フェーズでビルドが失敗しました。
+
+- **対応が必要か:** 通常は不要です。次回の定期実行（2日に1回）で自動的に再試行されます。
+- **次に起きること:** 再試行に成功すると、このIssueは自動的にクローズされます。失敗が続く場合は、重複して起票せずこのIssueが更新されます。
+- **詳しく知りたい場合:** 原因の推定は下の「Hypothesis」、生ログは「Raw log excerpt」を参照してください。
 
 ## Hypothesis
 
@@ -706,6 +1006,13 @@ def _scan_failure_body(run_url: str) -> str:
     explicitly: no per-app build failure was recorded for this run.
     """
     return f"""# Automated APK Build Failure Report
+
+## 概要
+
+各アプリのビルドは成功しましたが、最終APKのVirusTotalスキャンが失敗したため、リリースは公開されませんでした。
+
+- **対応が必要か:** 通常は不要です。VirusTotal側の障害や一時的なエラーの場合は、次回の定期実行（2日に1回）で自動的に再試行されます。
+- **次に起きること:** 再試行に成功すると、このIssueは自動的にクローズされます。
 
 The final VirusTotal scan of the patched APKs failed, so the release was blocked even though no per-app build failure was recorded for this run.
 
@@ -784,6 +1091,13 @@ def main() -> int:
         help="URL of this workflow run, included in the scan-failure "
         "issue. Defaults to the RUN_URL environment variable.",
     )
+    parser.add_argument(
+        "--commit-sha",
+        default=None,
+        help="Commit SHA the run built from, rendered in failure "
+        "issue bodies. Defaults to the GITHUB_SHA environment "
+        "variable (build.yml passes it explicitly).",
+    )
     args = parser.parse_args()
     DRY_RUN = args.dry_run
     if args.partial_only:
@@ -822,7 +1136,11 @@ def main() -> int:
             existing = _find_build_failure_issue(
                 status["app"], source_name, status.get("phase", "Build")
             )
-            _publish(title, _body(status, args.report_root), existing)
+            _publish(
+                title,
+                _body(status, args.report_root, args.commit_sha),
+                existing,
+            )
         except subprocess.CalledProcessError as error:
             details = (error.stderr or error.stdout or str(error)).strip()
             print(

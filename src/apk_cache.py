@@ -24,6 +24,7 @@ from src.apk_language import (
 # single source of truth; previously this module's default
 # (base-apk-cache-v4-ja-verified), the workflow's v2 strings and the
 # contract tag named three different namespaces for the same state.
+from src.apk_validation import abi_satisfied
 from src.cache_contract import CACHE_CONTRACT_TAG
 
 CACHE_TAG = os.getenv("BASE_APK_CACHE_TAG", CACHE_CONTRACT_TAG)
@@ -267,7 +268,10 @@ def _usable_candidate(
     )
     if claimed_arch:
         payload_abis = _payload_abis(path)
-        if payload_abis and claimed_arch not in payload_abis:
+        # W1-26: share the gate's ABI rule (``abi_satisfied``) so legacy
+        # armeabi libraries satisfy an armeabi-v7a claim here too,
+        # instead of this check contradicting the downstream gate.
+        if payload_abis and not abi_satisfied(payload_abis, claimed_arch):
             logging.warning(
                 "APK cache skipped %s: payload ABIs %s contradict "
                 "claimed arch %s",

@@ -115,7 +115,9 @@ class VirusTotalCacheKeyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         build = _load("build.yml")
-        cls.build_apps = build["jobs"]["build-apps"]
+        # AC-01: the base scan (and its hash cache) moved to the
+        # download-apps legs.
+        cls.build_apps = build["jobs"]["download-apps"]
 
     def test_restore_key_includes_source(self) -> None:
         step = _step(self.build_apps, step_id="vt-cache-restore")
@@ -255,7 +257,7 @@ class M3bFinalScanGateWiringTests(unittest.TestCase):
     def test_base_scan_still_fails_on_unsafe(self) -> None:
         # The flag belongs ONLY on the final scan: the base scan must
         # keep failing the run on an unsafe base APK (default True).
-        build_apps = self.build["jobs"]["build-apps"]
+        build_apps = self.build["jobs"]["download-apps"]
         step = _step(
             build_apps, name="Start Concurrent VirusTotal Base APK Scan"
         )

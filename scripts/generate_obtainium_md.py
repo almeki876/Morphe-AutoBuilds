@@ -56,6 +56,30 @@ Open the button for the app and patch source you want on your Android device, th
 
 To register every combination at once, import [obtainium-apps.json](obtainium-apps.json) from this repository in Obtainium or ObtainX; per-source files are under [obtainium/](obtainium/).
 
+## How to import
+
+### Obtainium — one app at a time
+
+1. Install Obtainium on your Android device.
+2. Open this page on the device and tap the button for the app and patch source you want.
+3. Obtainium opens with the app pre-filled. Tap **Add** to register it.
+4. Open the registered app in Obtainium and tap **Get** to download and install the APK. Later updates for that app/source combination appear in Obtainium automatically.
+
+### Obtainium — every combination at once
+
+1. Download [obtainium-apps.json](obtainium-apps.json) to your device.
+2. In Obtainium, open **Settings → Import/Export**.
+3. Run the import action and select the downloaded `obtainium-apps.json`.
+4. Every combination is registered at once. Delete the entries you do not need.
+
+### ObtainX
+
+ObtainX reads the same import format as Obtainium, so both methods above work the same way:
+
+1. Install ObtainX on your Android device.
+2. For one app, open this page on the device, tap its button, and confirm the registration in ObtainX.
+3. For every combination at once, download [obtainium-apps.json](obtainium-apps.json) and import it from **Settings → Import/Export** in ObtainX. Per-source files are under [obtainium/](obtainium/).
+
 Check the [latest release](https://github.com/almeki876/Morphe-AutoBuilds/releases/latest) for the APK source, version, SHA-256 hash, and scan results for the original, unpatched APK.
 """
 
@@ -264,6 +288,32 @@ def _new_payload(template: dict, app: str, source: str, name: str, filt: str) ->
     return payload
 
 
+INDEX_BEGIN = "<!-- BEGIN GENERATED INDEX -->"
+INDEX_END = "<!-- END GENERATED INDEX -->"
+
+
+def _anchor(heading: str) -> str:
+    """GitHub's heading-anchor slug (W3-05)."""
+    slug = heading.strip().lower()
+    slug = re.sub(r"[^\w\- ]", "", slug, flags=re.UNICODE)
+    return slug.replace(" ", "-")
+
+
+def _strip_generated_index(header: str) -> str:
+    """Remove a previously generated index block from the header.
+
+    The index is regenerated on every render; without stripping,
+    re-rendering the committed catalog would stack copies (the
+    render must stay idempotent -- tests/test_generate_obtainium_md
+    enforces it).
+    """
+    begin = header.find(INDEX_BEGIN)
+    end = header.find(INDEX_END)
+    if begin == -1 or end == -1 or end < begin:
+        return header
+    return header[:begin].rstrip("\n") + "\n" + header[end + len(INDEX_END):].lstrip("\n")
+
+
 def render(
     existing_text: str | None,
     *,
@@ -291,6 +341,7 @@ def render(
         header, sections = DEFAULT_HEADER, []
     if not header.endswith("\n"):
         header += "\n"
+    header = _strip_generated_index(header)
 
     template_payload: dict | None = None
     for section in sections:
@@ -404,7 +455,24 @@ def render(
         section["entries"].insert(insert_at, entry)
         present.add((app, source))
 
-    lines = [header.rstrip("\n")]
+    index_lines = ["## Index", ""]
+    for section in sections:
+        if not section["entries"]:
+            continue
+        entries = ", ".join(
+            f"[{entry['name']}](#{_anchor(entry['name'])})"
+            for entry in section["entries"]
+        )
+        index_lines.append(f"- {entries}")
+    lines = [
+        header.rstrip("\n"),
+        "",
+        INDEX_BEGIN,
+        "",
+        *index_lines,
+        "",
+        INDEX_END,
+    ]
     for section in sections:
         if not section["entries"]:
             continue
@@ -420,7 +488,7 @@ def render(
             lines.append("")
             lines.append(
                 f'<a href="{entry["href"]}"><img src="{BADGE_URL}" '
-                'alt="Get it on Obtainium" width="180"></a>'
+                f'alt="Get {entry["name"]} on Obtainium" width="180"></a>'
             )
             lines.append("")
     return "\n".join(lines).rstrip() + "\n"

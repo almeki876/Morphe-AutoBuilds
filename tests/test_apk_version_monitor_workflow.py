@@ -77,7 +77,10 @@ class ApkVersionMonitorWorkflowTests(unittest.TestCase):
         self.assertIn("continue-on-error: true", verify)
 
     def test_full_requirements_are_installed_for_gplaydl_metadata(self) -> None:
-        self.assertIn("pip install -r requirements.txt --quiet", self.workflow)
+        self.assertIn(
+            "pip install --require-hashes -r requirements.txt --quiet",
+            self.workflow,
+        )
 
     def test_dispatch_command_ends_without_shell_line_continuation(self) -> None:
         trigger = self.workflow.split(

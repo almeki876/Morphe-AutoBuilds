@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 from scripts import download_apks
+from src import providers
 from src.versioning import VersionCandidate
 
 
@@ -25,6 +26,12 @@ class SmartDownloadRoutingTests(unittest.TestCase):
             self._metadata(directory, "example", source_policy="provider-chain")
             old = Path.cwd()
             os.chdir(directory)
+            metadata_dir = Path(directory) / "app-metadata"
+            patcher = mock.patch.object(
+                providers, "APP_METADATA_DIR", metadata_dir
+            )
+            patcher.start()
+            self.addCleanup(patcher.stop)
             try:
                 with mock.patch.object(download_apks, "_tailscale_fallback_active") as active:
                     download_apks._request_japan_first_handoff("example")
@@ -46,6 +53,12 @@ class SmartDownloadRoutingTests(unittest.TestCase):
             )
             old = Path.cwd()
             os.chdir(directory)
+            metadata_dir = Path(directory) / "app-metadata"
+            patcher = mock.patch.object(
+                providers, "APP_METADATA_DIR", metadata_dir
+            )
+            patcher.start()
+            self.addCleanup(patcher.stop)
             try:
                 with mock.patch.object(download_apks, "_tailscale_fallback_active", return_value=False):
                     with self.assertRaisesRegex(RuntimeError, "japan-first"):
@@ -67,6 +80,12 @@ class SmartDownloadRoutingTests(unittest.TestCase):
             )
             old = Path.cwd()
             os.chdir(directory)
+            metadata_dir = Path(directory) / "app-metadata"
+            patcher = mock.patch.object(
+                providers, "APP_METADATA_DIR", metadata_dir
+            )
+            patcher.start()
+            self.addCleanup(patcher.stop)
             try:
                 with mock.patch.object(download_apks, "_tailscale_fallback_active", return_value=True):
                     download_apks._request_japan_first_handoff("example")
@@ -77,7 +96,8 @@ class SmartDownloadRoutingTests(unittest.TestCase):
         candidate = VersionCandidate(name="1.2.3", code="123")
         cached = Path("cached-example-v1.2.3.apk")
         with mock.patch.object(download_apks.apk_cache, "restore", return_value=cached) as restore, \
-             mock.patch.object(download_apks, "_validate_downloaded_identity"), \
+             mock.patch.object(download_apks, "_validate_downloaded_identity") as gate, \
+             mock.patch.object(download_apks.providers, "require_japanese", return_value=True), \
              mock.patch.object(download_apks, "_record_cached_download"):
             result = download_apks._restore_cached_candidate(
                 "example", "example.package", "arm64-v8a", [candidate]
@@ -87,6 +107,49 @@ class SmartDownloadRoutingTests(unittest.TestCase):
         # arch-unknown legacy assets cannot restore as hits here.
         restore.assert_called_once()
         self.assertEqual(restore.call_args.kwargs.get("arch"), "arm64-v8a")
+        # R7-D-3: the identity gate itself must be exercised on the
+        # cache-hit path, with the candidate, the arch and the app's
+        # Japanese policy — mutation M08 (dropping this call) kept
+        # both suites green because the call was never asserted.
+        gate.assert_called_once_with(
+            "example",
+            cached,
+            "example.package",
+            candidate,
+            require_japanese=True,
+            arch="arm64-v8a",
+        )
+
+    def test_cache_hit_identity_mismatch_evicts_and_moves_on(self) -> None:
+        # R7-D-3: when the gate rejects a restored candidate, the
+        # local file is unlinked, the remote asset is evicted, and
+        # the next candidate is tried — none of which can happen if
+        # the gate call is removed (M08).
+        bad = VersionCandidate(name="1.2.3", code="123")
+        good = VersionCandidate(name="1.2.4", code="124")
+        bad_file = mock.Mock()
+        good_file = Path("cached-example-v1.2.4.apk")
+
+        def gate_side_effect(app, path, package, candidate, **kwargs):
+            if candidate is bad:
+                raise download_apks.apk_identity.ApkIdentityError("mismatch")
+
+        with mock.patch.object(
+            download_apks.apk_cache, "restore", side_effect=[bad_file, good_file]
+        ), mock.patch.object(
+            download_apks, "_validate_downloaded_identity", side_effect=gate_side_effect
+        ) as gate, mock.patch.object(
+            download_apks.apk_cache, "evict"
+        ) as evict, mock.patch.object(
+            download_apks.providers, "require_japanese", return_value=False
+        ), mock.patch.object(download_apks, "_record_cached_download"):
+            result = download_apks._restore_cached_candidate(
+                "example", "example.package", "arm64-v8a", [bad, good]
+            )
+        self.assertEqual(result, (good_file, "1.2.4"))
+        self.assertEqual(gate.call_count, 2)
+        bad_file.unlink.assert_called_once_with(missing_ok=True)
+        evict.assert_called_once_with("example.package", "1.2.3")
 
 
 if __name__ == "__main__":

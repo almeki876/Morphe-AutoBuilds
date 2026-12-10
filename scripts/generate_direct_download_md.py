@@ -10,6 +10,18 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+# The app/source display labels live in exactly one place:
+# scripts/release_notes.py (APP_LABELS / SOURCE_LABELS).  This module
+# used to mirror both tables, and the mirrors drifted (e.g. the
+# catalog rendered "Proton Vpn" from its slug fallback while the
+# release notes said "Proton VPN").  Import them instead; the repo
+# root goes on sys.path first so this also works when the file is run
+# as a plain script (``python3 scripts/generate_direct_download_md.py``,
+# where sys.path[0] is scripts/), mirroring generate_obtainium_md.py.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from scripts.release_notes import APP_LABELS, SOURCE_LABELS  # noqa: E402
+
 
 # Build assets are named ``{app}-{arch}-{source}-v{version}.apk``
 # (src/__main__.py), and no configured source slug contains a ``-v``
@@ -27,72 +39,6 @@ ASSET_RE = re.compile(
 
 RELEASES_URL = "https://github.com/almeki876/Morphe-AutoBuilds/releases"
 JST = timezone(timedelta(hours=9), name="JST")
-
-SOURCE_LABELS = {
-    "morphe": "Morphe",
-    "revanced-anddea": "Anddea",
-    "lavinhoque33": "lavinhoque33",
-    "rushiranpise": "rushiranpise",
-    "rushiranpise-universal": "rushiranpise universal",
-    "hoomans": "arandomhooman",
-    "mwbra130": "mwbra130",
-    "rookie": "RookieEnough",
-    "durgesh0505": "durgesh0505",
-    "icysymmetra": "icysymmetra",
-    "ajstrick81": "ajstrick81",
-    "ajstrick81-clone": "ajstrick81 (Clone)",
-    "andrewliang25": "andrewliang25",
-    "hoo-dles": "hoo-dles",
-    "semicoloncolonel": "semicoloncolonel",
-    "amfakh": "amfakh",
-    "gindoki19": "ginDoki19",
-    "docbt": "docbt",
-    "v4n1x": "V4n1X",
-    "rimixyz": "rimixyz",
-    "fluffy": "rabilrbl",
-    "quantro": "Quantro100",
-    "lain": "kiraio-moe",
-    "jason": "jasonwu1994",
-    "adobo": "jkennethcarino",
-    "morning-entree": "Entree3k",
-    "bholey": "BholeyKaBhakt",
-    "paresh": "Paresh-Maheshwari",
-    "dh6k": "dh6k",
-}
-
-# NOTE: scripts/release_notes.py keeps the canonical APP_LABELS table.
-# This module is executed as a plain script (operations.yml runs
-# ``python3 scripts/generate_direct_download_md.py``), where importing
-# ``scripts.release_notes`` is impossible (that module itself imports
-# the ``scripts`` package), so the labels needed here are mirrored.
-# Keep the shared entries in sync with release_notes.APP_LABELS.
-APP_LABELS = {
-    "youtube": "YouTube",
-    "youtube-music": "YouTube Music",
-    "google-photos": "Google Photos",
-    "google-news": "Google News",
-    "google-maps": "Google Maps",
-    "reddit": "Reddit",
-    "spotify": "Spotify",
-    "instagram": "Instagram",
-    "tiktok": "TikTok",
-    "twitter": "X (Twitter)",
-    "audio-editor": "Audio Editor",
-    "bitwarden": "Bitwarden",
-    "castplugin-musicolet": "Musicolet Cast Plugin",
-    "chatgpt": "ChatGPT",
-    "claude": "Claude",
-    "discord": "Discord",
-    "ffmpeg-media-encoder": "FFmpeg Media Encoder",
-    "slack": "Slack",
-    "smartnews": "SmartNews",
-    "tasker": "Tasker",
-    "timetree": "TimeTree",
-    "video-to-mp3": "Video to MP3",
-    "yahoo-transit": "Yahoo! Transit",
-    "yuucho-ninsho": "ゆうちょ認証",
-    "yuucho-tsucho": "ゆうちょ通帳",
-}
 
 ARCH_ORDER = {
     "universal": 0,
@@ -245,6 +191,15 @@ def source_metadata(root: Path = Path("sources")) -> dict[str, tuple[str, str | 
     return metadata
 
 
+def _github_anchor(heading: str) -> str:
+    """GitHub's heading-anchor slug (W3-05): lowercase, punctuation
+    dropped (word characters -- including Japanese -- and hyphens
+    kept), spaces become hyphens."""
+    slug = heading.strip().lower()
+    slug = re.sub(r"[^\w\- ]", "", slug, flags=re.UNICODE)
+    return slug.replace(" ", "-")
+
+
 def app_label(slug: str) -> str:
     if slug in APP_LABELS:
         return APP_LABELS[slug]
@@ -335,21 +290,47 @@ def render(
             source_order.append(source)
             app_order[source] = list(grouped[source])
 
+    ordered_apps_by_source: dict[str, list[str]] = {}
+    for source in source_order:
+        if source not in grouped:
+            continue
+        ordered = [app for app in app_order.get(source, []) if app in grouped[source]]
+        ordered.extend(app for app in grouped[source] if app not in ordered)
+        ordered_apps_by_source[source] = ordered
+
+    # W3-05: an index up front -- the catalogs grew past the point
+    # where scrolling to find one app is reasonable.
+    if parsed:
+        lines.append("## 索引" if japanese else "## Index")
+        lines.append("")
+        for source in source_order:
+            if source not in ordered_apps_by_source:
+                continue
+            entries = ", ".join(
+                f"[{app_label(app)}](#{_github_anchor(app_label(app))})"
+                for app in ordered_apps_by_source[source]
+            )
+            lines.append(f"- {entries}")
+        lines.append("")
+
     for source in source_order:
         if source not in grouped:
             continue
         label, source_url = metadata.get(source, (SOURCE_LABELS.get(source, source), None))
         lines.append(f"## [{label}]({source_url})" if source_url else f"## {label}")
         lines.append("")
-        ordered_apps = [app for app in app_order.get(source, []) if app in grouped[source]]
-        ordered_apps.extend(app for app in grouped[source] if app not in ordered_apps)
-        for app in ordered_apps:
+        for app in ordered_apps_by_source[source]:
             assets = sorted(
                 grouped[source][app],
                 key=lambda item: (ARCH_ORDER.get(item.arch, 99), item.arch),
             )
             lines.extend([f"### {app_label(app)}", ""])
-            links = [f"[{item.arch}]({item.url})" for item in assets]
+            # W3-05: the link text names the app, not just the arch --
+            # a bare [arm64-v8a] is meaningless out of context (search
+            # results, screen readers, copied links).
+            links = [
+                f"[{app_label(app)} ({item.arch})]({item.url})" for item in assets
+            ]
             lines.extend([" · ".join(links), ""])
 
     if not parsed:

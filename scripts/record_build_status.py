@@ -11,6 +11,26 @@ import zipfile
 from pathlib import Path
 
 
+def _load_write_text_atomic():
+    """Load src/atomic_write.py by path (R7-B-10).
+
+    This script runs from a pristine checkout in a job with no project
+    dependencies installed, so it deliberately does not import the
+    ``src`` package — ``src/__init__.py`` pulls in curl_cffi/PyGithub.
+    Same by-path pattern as report_build_failure's redaction loader.
+    """
+    import importlib.util
+
+    path = Path(__file__).resolve().parent.parent / "src" / "atomic_write.py"
+    spec = importlib.util.spec_from_file_location("_morphe_atomic_write", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.write_text_atomic
+
+
+write_text_atomic = _load_write_text_atomic()
+
+
 SKIP_RE = re.compile(
     r"Skipping disabled:\s*(?P<name>.+?)\s*\((?P<reason>[^)]*)\)",
     re.IGNORECASE,
@@ -326,12 +346,30 @@ def main() -> int:
         output_apks = recorded_apks
     else:
         output_apks = glob_apks
+    # Structured error code (W2-65): the src build report records the
+    # BuildFailure category as error_category; carrying it into the
+    # status payload lets reporters and run summaries aggregate by
+    # machine-readable code instead of scraping prose. An artifact
+    # contract failure has no src report category — it is an output
+    # validation failure by construction.
+    category = None
+    if report_payload is not None:
+        raw_category = (
+            report_payload.get("error_category") or report_payload.get("category")
+        )
+        if isinstance(raw_category, str) and re.fullmatch(
+            r"[A-Z][A-Z0-9_]*", raw_category.strip()
+        ):
+            category = raw_category.strip()
+    if contract_errors and category is None:
+        category = "APK_VALIDATION_FAILED"
     fields = [
         f"app={app}",
         f"source={source}",
         f"source_name={source_name}",
         "phase=Patch",
         f"status={status}",
+        *([f"category={category}"] if status == "failure" and category else []),
         f"run={run_url}",
         *[f"apk={name}" for name in output_apks],
     ]
@@ -343,7 +381,7 @@ def main() -> int:
     if errors:
         fields.extend(["", "error_lines<<EOF", *errors, "EOF"])
     status_body = "\n".join(fields) + "\n"
-    status_path.write_text(status_body, encoding="utf-8")
+    write_text_atomic(status_path, status_body)
 
     report: dict | None = None
     if report_payload is not None:
@@ -355,9 +393,9 @@ def main() -> int:
                 {"name": "Anddea custom icon artifact contract", "reason": error}
                 for error in contract_errors
             ]
-        (directory / f"{app}-{source}.json").write_text(
+        write_text_atomic(
+            directory / f"{app}-{source}.json",
             json.dumps(report, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
         )
 
     summary = os.getenv("GITHUB_STEP_SUMMARY")

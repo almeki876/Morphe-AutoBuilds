@@ -1,4 +1,5 @@
 {
   "package": "com.openai.chatgpt",
-  "source_policy": "provider-chain"
+  "source_policy": "provider-chain",
+  "signing_cert_sha256": "b24f4bfbb3cf293f938703b9d87027c1102cc36dc4fa206910e08927db40473c"
 }
