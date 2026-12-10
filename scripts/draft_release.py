@@ -242,20 +242,45 @@ def _is_rate_limit_detail(detail: str) -> bool:
     return "rate limit" in lowered or "secondary rate" in lowered
 
 
+def _is_transient_github_detail(detail: str) -> bool:
+    """GitHub-side 5xx / garbled-response failures worth a short retry.
+
+    Back split run 48571405526 (2026-12-10): four download legs had
+    already fetched and identity-verified their APKs, then died at
+    draft resolution because the releases read answered HTTP
+    502/503/504 -- or an HTML error page that gh reported as
+    ``invalid character 'o' in literal null``.  Those clear in
+    seconds to minutes, unlike the hourly rate-limit quota, so they
+    get a short backoff instead of failing the leg outright.
+    """
+    lowered = detail.lower()
+    if re.search(r"http 50[0234]\b", lowered):
+        return True
+    return (
+        "server error" in lowered
+        or "service unavailable" in lowered
+        or "couldn't respond to your request in time" in lowered
+        or ("invalid character" in lowered and "literal" in lowered)
+    )
+
+
 def _rate_limit_sleep(attempt: int) -> None:
     """Wait out an installation rate limit (hourly quota reset)."""
     time.sleep(min(900.0, 60.0 * 2 ** (attempt - 1)) + random.uniform(0, 30))
 
 
 def run_readonly(command: list[str], *, timeout: float = 300) -> subprocess.CompletedProcess[str]:
-    """Run a read-only gh call, waiting out installation rate limits."""
+    """Run a read-only gh call, waiting out rate limits and GitHub 5xx."""
     result = run(command, check=False, timeout=timeout)
     attempt = 1
     while result.returncode != 0 and attempt < READ_RATE_LIMIT_ATTEMPTS:
         detail = (result.stderr or result.stdout or "")
-        if not _is_rate_limit_detail(detail):
+        if _is_rate_limit_detail(detail):
+            _rate_limit_sleep(attempt)
+        elif _is_transient_github_detail(detail):
+            time.sleep(min(120.0, 10.0 * 2 ** (attempt - 1)) + random.uniform(0, 10))
+        else:
             break
-        _rate_limit_sleep(attempt)
         result = run(command, check=False, timeout=timeout)
         attempt += 1
     return result

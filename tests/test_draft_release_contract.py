@@ -385,6 +385,35 @@ class ReadonlyRateLimitRetryTests(unittest.TestCase):
         self.assertEqual(run_mock.call_count, 1)
         sleep_mock.assert_not_called()
 
+    def test_github_5xx_retried_until_success(self) -> None:
+        # Back split run 48571405526: draft resolution answered
+        # HTTP 504 after the APK was already verified.
+        unavailable = self._result(
+            1,
+            "HTTP 504: We couldn't respond to your request in time. "
+            "(https://api.github.com/repos/o/r/releases/tags/2026.12.11.0039)",
+        )
+        ok = self._result(0)
+        with mock.patch.object(
+            draft_release, "run", side_effect=[unavailable, ok]
+        ) as run_mock, mock.patch.object(draft_release.time, "sleep"):
+            result = draft_release.run_readonly(["gh", "api", "repos/o/r/releases"])
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(run_mock.call_count, 2)
+
+    def test_garbled_github_response_retried_until_success(self) -> None:
+        # Same run: an HTML error page reached gh's JSON parser.
+        garbled = self._result(
+            1, "invalid character 'o' in literal null (expecting 'u')"
+        )
+        ok = self._result(0)
+        with mock.patch.object(
+            draft_release, "run", side_effect=[garbled, garbled, ok]
+        ) as run_mock, mock.patch.object(draft_release.time, "sleep"):
+            result = draft_release.run_readonly(["gh", "api", "repos/o/r/releases"])
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(run_mock.call_count, 3)
+
     def test_rate_limit_gives_up_after_attempt_cap(self) -> None:
         limited = self._result(1, "API rate limit exceeded for installation")
         with mock.patch.object(

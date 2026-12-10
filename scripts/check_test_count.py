@@ -88,7 +88,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-10 overnight watch: asset download/upload rate-limit
 # wait-out (+2, test_build_workflow_scripts) -- floor 2358 + 2
 # = 2360.
-MINIMUM_DISCOVERED_TESTS = 2360
+# 2026-12-11 overnight watch: read-only gh GitHub-5xx/garbled
+# response retry (+2, test_draft_release_contract) -- floor
+# 2360 + 2 = 2362.
+MINIMUM_DISCOVERED_TESTS = 2362
 
 
 def main() -> int:
