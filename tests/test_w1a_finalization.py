@@ -203,7 +203,7 @@ class EnsureDraftOwnershipTests(unittest.TestCase):
     def _run_fake(self, info: dict | None, body: str = ""):
         created: list[list[str]] = []
 
-        def fake_run(command, check=True):
+        def fake_run(command, check=True, **_kwargs):
             if command[:3] == ["gh", "release", "view"]:
                 return mock.Mock(
                     returncode=0,
@@ -272,7 +272,7 @@ class EnsureDraftOwnershipTests(unittest.TestCase):
         info = _view_info([])
         calls = {"view": 0}
 
-        def fake_run(command, check=True):
+        def fake_run(command, check=True, **_kwargs):
             if command[:3] == ["gh", "release", "view"]:
                 calls["view"] += 1
                 if calls["view"] == 1:
