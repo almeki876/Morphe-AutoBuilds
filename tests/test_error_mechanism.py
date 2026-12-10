@@ -167,14 +167,22 @@ class TripwireSurfacingTests(unittest.TestCase):
             raise RuntimeError(API_ROOT_TEXT)
 
         logs: list[str] = []
+        # Poll errors now give up only after spanning
+        # MAX_POLL_ERROR_SECONDS (rate-limit window), so the fake
+        # clock must advance; a frozen clock would loop forever.
+        now = [0.0]
+
+        def advance(_seconds: float) -> None:
+            now[0] += 1000.0
+
         code = tw.monitor(
             "123",
             "owner/repo",
             gh_call=boom,
             poll_seconds=0.0,
             max_seconds=10_000.0,
-            sleep_fn=lambda _s: None,
-            clock_fn=lambda: 0.0,
+            sleep_fn=advance,
+            clock_fn=lambda: now[0],
             log=logs.append,
         )
         # The monitor's own failure is a non-zero (failed) outcome,
