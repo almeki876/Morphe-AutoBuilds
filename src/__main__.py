@@ -712,8 +712,14 @@ def _semantic_patch_failure(
 ) -> tuple[str, str, list[str]] | None:
     """Return a hard failure when CLI success does not mean full patch success."""
 
+    # The CLI matches patch names case-insensitively ("Save to watch
+    # later" applied as "Save to Watch later"), so the gate must too;
+    # exact-string comparison false-failed builds whose selected patch
+    # had in fact applied under the bundle's capitalization.
+    applied_lower = {name.casefold() for name in applied_patches}
+    failed_lower = {name.casefold() for name in failed_patches}
     required_failures = [
-        name for name in required_patches if name not in applied_patches
+        name for name in required_patches if name.casefold() not in applied_lower
     ]
     count_mismatch = (
         applying_count is not None and applying_count != len(applied_patches)
@@ -728,7 +734,8 @@ def _semantic_patch_failure(
     selected_missing = [
         name
         for name in dict.fromkeys(selected_patches or [])
-        if name not in applied_patches and name not in failed_patches
+        if name.casefold() not in applied_lower
+        and name.casefold() not in failed_lower
     ]
     if (
         not failed_patches

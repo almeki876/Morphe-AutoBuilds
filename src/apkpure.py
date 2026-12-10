@@ -566,25 +566,41 @@ def resolve_candidate_identities(
             requested = candidates[index]
             if source == "CMS archive" and requested.code is None:
                 # CMS rows carry no ABI metadata, so several codes for one
-                # release name cannot be told apart (phone vs TV builds).
-                # Picking the largest code can resolve a variant whose
-                # history row then trips the ABI fail-fast and kills the
-                # whole APKPure route; leave the candidate unresolved for
-                # a source that can discriminate instead.
-                cms_codes = {
-                    identity.code
-                    for identity, _is_arm64 in options
-                    if identity.code
-                    and requested.matches(identity.name, identity.code)
-                }
+                # release name cannot be told apart here (per-ABI or
+                # phone vs TV builds). Giving up left the candidate
+                # code-less, which disabled the exact-versionCode Google
+                # Play route entirely (threads 434.0.0.41.74, 2026-12-11).
+                # Instead resolve the smallest code as primary and carry
+                # the rest as alternate_codes: the Play exact route tries
+                # each sibling in ascending order and validates the
+                # downloaded APK against that code and the target arch,
+                # so a wrong-ABI sibling is rejected, never accepted.
+                cms_codes = sorted(
+                    {
+                        identity.code
+                        for identity, _is_arm64 in options
+                        if identity.code
+                        and requested.matches(identity.name, identity.code)
+                    },
+                    key=int,
+                )
                 if len(cms_codes) > 1:
+                    resolved[index] = VersionCandidate(
+                        name=requested.name,
+                        code=cms_codes[0],
+                        raw=requested.raw,
+                        alternate_codes=tuple(cms_codes[1:]),
+                    )
+                    remember_version_code(package, requested.name, cms_codes[0])
                     logging.info(
-                        "APKPure CMS archive lists %d versionCodes for %s; "
-                        "leaving the code unresolved (no ABI metadata to "
-                        "discriminate variants)",
+                        "APKPure CMS archive lists %d versionCodes for %s "
+                        "(no ABI metadata); trying %s first, alternates %s",
                         len(cms_codes),
                         requested.describe(),
+                        cms_codes[0],
+                        ", ".join(cms_codes[1:]),
                     )
+                    pending.discard(index)
                     continue
             identity = _select_identity(requested, options)
             if identity is None:

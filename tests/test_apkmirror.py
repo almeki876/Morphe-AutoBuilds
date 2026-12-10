@@ -525,10 +525,14 @@ class DisneyPlusReleaseUrlTests(unittest.TestCase):
         # under test is supplied directly.
         self.assertEqual(config["version"], "")
         url = apkmirror._configured_release_url("26.12.1+rc1-2026.07.15", config)
+        # The patch target is the Android TV build; APKMirror lists it
+        # under 'disney-android-tv', not the phone 'disney' listing
+        # (whose versionCodes are the phone scheme). Pointing at the
+        # phone listing made discovery search the wrong app page.
         self.assertEqual(
             url,
-            "https://www.apkmirror.com/apk/disney/disney/"
-            "disney-26-12-1rc1-2026-07-15-release/",
+            "https://www.apkmirror.com/apk/disney/disney-android-tv/"
+            "disney-android-tv-26-12-1rc1-2026-07-15-release/",
         )
 
     def test_version_slug_other_spellings_unchanged(self) -> None:

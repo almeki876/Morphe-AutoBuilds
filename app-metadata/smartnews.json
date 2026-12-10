@@ -2,5 +2,5 @@
   "package": "jp.gocro.smartnews.android",
   "source_policy": "google-play-first",
   "egress_policy": "japan-first",
-  "signing_cert_sha256": "40f82012f7b7512d011eb9678a59c194892c863657f43e7c171d181b6bf5c700"
+  "signing_cert_sha256": "867abbf06837d164a35e376c2e16f08381346e7f916b029ac53a45c36d744883"
 }

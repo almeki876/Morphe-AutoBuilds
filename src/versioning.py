@@ -59,10 +59,27 @@ class VersionCandidate:
     name: str
     code: str | None = None
     raw: str | None = None
+    # Sibling versionCodes for the same versionName that a provider
+    # listed without ABI metadata to discriminate them (APKPure CMS
+    # archive, threads 434.0.0.41.74: arm64/armeabi/x86_64 codes).
+    # These are NOT identity claims: matches()/matches_strict() keep
+    # comparing against ``code`` only. They exist so an exact-
+    # versionCode route (Google Play) can try each sibling in turn,
+    # validating the downloaded APK against that sibling's code and
+    # the target arch before accepting it.
+    alternate_codes: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         clean_name = self.name.strip()
         clean_code = self.code.strip() if self.code else None
+        alternates: list[str] = []
+        for value in self.alternate_codes:
+            cleaned = str(value).strip()
+            if not cleaned.isdigit():
+                raise ValueError(f"version code must be numeric: {value!r}")
+            if cleaned != clean_code and cleaned not in alternates:
+                alternates.append(cleaned)
+        object.__setattr__(self, "alternate_codes", tuple(alternates))
         if not clean_name:
             raise ValueError("version name must not be empty")
         if clean_code and not clean_code.isdigit():

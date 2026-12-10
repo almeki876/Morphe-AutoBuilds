@@ -30,6 +30,7 @@ import tempfile
 import threading
 import time
 import zipfile
+from collections.abc import Collection
 from pathlib import Path
 
 from src import (
@@ -671,7 +672,7 @@ def _download_with_playfetch_google_play(
     package: str,
     output_dir: Path,
     *,
-    expected_signing_cert_sha256: str | None = None,
+    expected_signing_cert_sha256: str | Collection[str] | None = None,
 ) -> Path:
     executable = shutil.which(OFFICIAL_PLAYFETCH_COMMAND)
     if not executable:
@@ -753,7 +754,7 @@ def _download_with_apkeep_google_play(
     package: str,
     output_dir: Path,
     *,
-    expected_signing_cert_sha256: str | None = None,
+    expected_signing_cert_sha256: str | Collection[str] | None = None,
 ) -> Path:
     executable = shutil.which(OFFICIAL_APKEEP_COMMAND)
     if not executable:
@@ -914,7 +915,7 @@ def _validate_current_fallback(
     candidate: VersionCandidate,
     label: str,
     *,
-    expected_signing_cert_sha256: str | None = None,
+    expected_signing_cert_sha256: str | Collection[str] | None = None,
 ) -> Path:
     signer_kwargs = (
         {"expected_signing_cert_sha256": expected_signing_cert_sha256}
@@ -939,7 +940,7 @@ def _validate_current_fallback(
     return path
 
 
-def _verify_signer_pin(path: Path, expected_signing_cert_sha256: str | None) -> Path:
+def _verify_signer_pin(path: Path, expected_signing_cert_sha256: str | Collection[str] | None) -> Path:
     """Verify ONLY the signer certificate of a downloaded file.
 
     Audit M-3: the exact-code gplaydl legs returned their results
@@ -965,7 +966,7 @@ def download_candidate(
     output_dir: Path | None = None,
     *,
     arch: str | None = None,
-    expected_signing_cert_sha256: str | None = None,
+    expected_signing_cert_sha256: str | Collection[str] | None = None,
 ) -> Path:
     """Download ``candidate`` from Google Play.
 
@@ -1214,7 +1215,7 @@ def download_current(
     output_dir: Path | None = None,
     *,
     arch: str | None = None,
-    expected_signing_cert_sha256: str | None = None,
+    expected_signing_cert_sha256: str | Collection[str] | None = None,
 ) -> Path:
     # AO2-X-05: same per-app arch threading as download_candidate.
     # Audit M-3: forward the signer pin as well — this entry point

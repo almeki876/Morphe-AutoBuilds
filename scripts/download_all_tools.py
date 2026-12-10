@@ -27,6 +27,12 @@ logging.basicConfig(
 PATCHES_LIST_FILES: dict[str, str] = {
     "revanced-anddea": "patches-list.json",
     "rushiranpise-universal": "patches-list.json",
+    # さき decision 2026-12-11: youtube/youtube-music Morphe selection
+    # is dynamic from the bundle's own patches-list.json. The former
+    # hand-written patches/youtube*-morphe.txt allowlists went stale
+    # against the floating bundle (13 renamed/merged/removed names,
+    # silently skipped by the CLI) and are deleted.
+    "morphe": "patches-list.json",
 }
 
 SOURCES_DIR = pathlib.Path("sources")

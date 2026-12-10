@@ -317,7 +317,9 @@ def read_signing_certs(path: Path) -> list[set[str]]:
         raise ApkIdentityError(f"APK input could not be extracted: {path}: {error}") from error
 
 
-def verify_signing_cert(path: Path, expected_sha256: str) -> None:
+def verify_signing_cert(
+    path: Path, expected_sha256: str | Collection[str]
+) -> None:
     """Fail closed unless every APK in ``path`` carries the expected signer.
 
     Patching discards the original signature, so the download is the only
@@ -328,21 +330,31 @@ def verify_signing_cert(path: Path, expected_sha256: str) -> None:
     download.
 
     The match is an EXACT set match per module (R7-B-11): the module's
-    signer set must equal ``{expected}``. A module co-signed by the
+    signer set must equal the pinned set. A module co-signed by the
     pinned signer plus any other signer is a different signing
-    identity and is rejected; membership alone is not enough.
+    identity and is rejected; membership alone is not enough. A pin
+    given as a collection covers a genuine APK Signature Scheme v3.1
+    key rotation, where the genuine file carries the old and new
+    signers together (yahoo-transit, LY Corporation): the set must
+    match exactly, so a subset (only the new key) and a superset
+    (both keys plus an extra signer) are both rejected.
     """
-    expected = normalize_cert_sha256(expected_sha256)
-    if len(expected) != 64:
+    raw_values = (
+        [expected_sha256]
+        if isinstance(expected_sha256, str)
+        else list(expected_sha256)
+    )
+    expected = {normalize_cert_sha256(value) for value in raw_values}
+    if not expected or any(len(value) != 64 for value in expected):
         raise ApkIdentityError(
             f"configured signing certificate is not a SHA-256 digest: {expected_sha256!r}"
         )
     for certs in read_signing_certs(path):
-        if certs != {expected}:
+        if certs != expected:
             actual = ", ".join(sorted(certs)) or "none"
             raise ApkIdentityError(
                 "APK signing certificate mismatch: expected "
-                f"{expected}, actual {actual} in {path}",
+                f"{', '.join(sorted(expected))}, actual {actual} in {path}",
                 code="APK_SIGNER_MISMATCH",
             )
 
@@ -711,7 +723,7 @@ def validate_identity(
     expected_package: str,
     expected_candidate: VersionCandidate | None = None,
     *,
-    expected_signing_cert_sha256: str | None = None,
+    expected_signing_cert_sha256: str | Collection[str] | None = None,
     allowed_package_names: Collection[str] = (),
     allowed_version_codes: Collection[str] = (),
 ) -> ApkIdentity:

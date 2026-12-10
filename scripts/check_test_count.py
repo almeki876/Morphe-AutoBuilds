@@ -111,7 +111,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-11 release-tail audit: partial-report status downgrade +
 # known-failure-set simulation + notes-step credential pin (+5,
 # test_release_path_tail) -- floor 2371 + 5 = 2376.
-MINIMUM_DISCOVERED_TESTS = 2376
+# 2026-12-11 shelved-items fixes: smartnews pin correction, yahoo
+# pin-set, disney TV slug, threads discovery/alternate codes/F-Droid
+# cache, YouTube Morphe dynamic selection (+16,
+# test_shelved_items_fix) -- floor 2376 + 16 = 2392.
+MINIMUM_DISCOVERED_TESTS = 2392
 
 
 def main() -> int:

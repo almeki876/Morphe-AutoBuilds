@@ -25,12 +25,12 @@
         },
         {
           "patch": "Theme",
-          "key": "darkThemeBackgroundColor",
+          "key": "darkThemeColor",
           "value": "@android:color/black"
         },
         {
           "patch": "Theme",
-          "key": "lightThemeBackgroundColor",
+          "key": "lightThemeColor",
           "value": "@android:color/white"
         }
       ],

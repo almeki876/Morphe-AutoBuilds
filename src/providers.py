@@ -140,12 +140,23 @@ def load_app_metadata(app_name: str) -> dict:
             f"invalid merge_split_bundles_with_apkeditor in {path}; expected a boolean"
         )
     cert = metadata.get("signing_cert_sha256")
+    # A pin is one digest, or a list of digests for a genuine key
+    # rotation (APK Signature Scheme v3.1): the genuine file then
+    # carries every listed signer at once, and verification requires
+    # the module's signer set to equal the pinned set exactly.
+    cert_values = cert if isinstance(cert, list) else [cert]
     if cert is not None and (
-        not isinstance(cert, str)
-        or len(_normalize_cert_sha256(cert)) != 64
+        not cert_values
+        or len(set(cert_values)) != len(cert_values)
+        or any(
+            not isinstance(value, str)
+            or len(_normalize_cert_sha256(value)) != 64
+            for value in cert_values
+        )
     ):
         raise ValueError(
-            f"invalid signing_cert_sha256 in {path}; expected a 64-digit hex SHA-256"
+            f"invalid signing_cert_sha256 in {path}; expected a 64-digit hex "
+            "SHA-256 or a list of distinct 64-digit hex SHA-256 digests"
         )
     require_japanese = metadata.get("require_japanese", True)
     if not isinstance(require_japanese, bool):
@@ -256,8 +267,8 @@ def _normalize_cert_sha256(value: str) -> str:
     return re.sub(r"[^0-9a-fA-F]", "", value).lower()
 
 
-def signing_cert_sha256(app_name: str) -> str | None:
-    """Return the pinned original signer certificate for an app, if any.
+def signing_cert_sha256(app_name: str) -> str | tuple[str, ...] | None:
+    """Return the pinned original signer certificate(s) for an app, if any.
 
     The value comes from ``signing_cert_sha256`` in the app metadata and
     is the SHA-256 digest of the certificate the genuine publisher signs
@@ -266,6 +277,12 @@ def signing_cert_sha256(app_name: str) -> str | None:
     against it fail-closed (see ``apk_identity.verify_signing_cert``);
     apps without a pin skip the check until their certificate is
     recorded from a verified copy.
+
+    A metadata list (genuine v3.1 key rotation, e.g. yahoo-transit:
+    old Yahoo Japan key for API 24-32 plus new LY Corporation key for
+    API 33+) is returned as a tuple; verification then requires the
+    module's signer set to equal that set exactly -- neither a subset
+    nor a superset passes.
 
     Population status (2026-12-10): the mechanism is live for 22 apps
     whose certificates were confirmed by two independent download
@@ -279,6 +296,13 @@ def signing_cert_sha256(app_name: str) -> str | None:
     cert = load_app_metadata(app_name).get("signing_cert_sha256")
     if isinstance(cert, str) and cert.strip():
         return _normalize_cert_sha256(cert)
+    if isinstance(cert, list):
+        values = tuple(
+            _normalize_cert_sha256(value)
+            for value in cert
+            if isinstance(value, str) and value.strip()
+        )
+        return values or None
     return None
 
 
@@ -477,6 +501,7 @@ def resolve_patch_candidates(
                     VersionCandidate(
                         name=candidate.name,
                         code=candidate.code,
+                        alternate_codes=candidate.alternate_codes,
                         # A versionCode confirmed by live provider metadata
                         # is an exact manifest identity, so drop the patch
                         # CLI ``raw`` relaxation for it: downstream identity

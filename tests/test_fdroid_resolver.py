@@ -53,6 +53,12 @@ class _FakeResponse:
 
 
 class FdroidResolverTests(unittest.TestCase):
+    def setUp(self) -> None:
+        # The resolver caches each index per process (failures
+        # included); tests must not see a previous test's payload.
+        fdroid_resolver._INDEX_CACHE.clear()
+        self.addCleanup(fdroid_resolver._INDEX_CACHE.clear)
+
     def _get(self, payloads: dict[str, object], calls: list[str]):
         def fake_get(url: str, **kwargs: object) -> _FakeResponse:
             calls.append(url)

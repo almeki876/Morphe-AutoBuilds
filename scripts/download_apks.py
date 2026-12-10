@@ -663,7 +663,20 @@ def _download(
         _request_japan_first_handoff(app_name)
 
     if play_enabled and not skip_play:
-        play_candidates_to_try = candidates if candidates else [None]
+        # A candidate may carry alternate_codes: sibling versionCodes a
+        # provider listed without ABI metadata (threads). Try each
+        # sibling as its own exact-versionCode candidate; the identity
+        # validation below (code + arch) rejects a wrong-ABI sibling
+        # and the loop moves on to the next code.
+        play_candidates_to_try = []
+        for candidate in candidates:
+            play_candidates_to_try.append(candidate)
+            for alternate in candidate.alternate_codes:
+                play_candidates_to_try.append(
+                    VersionCandidate(name=candidate.name, code=alternate)
+                )
+        if not play_candidates_to_try:
+            play_candidates_to_try = [None]
         for play_candidate in play_candidates_to_try:
             play_input: Path | None = None
             try:

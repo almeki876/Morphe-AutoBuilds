@@ -443,11 +443,16 @@ def _discover_release(version: str, app_name: str, config: dict) -> str | None:
     # title/version-code segments (for example Nova Launcher).
     for release_version in release_versions:
         configured_release = _configured_release_url(release_version, config)
-        if (
-            configured_release
-            and not config.get("release_prefix")
-            and not _DISCOVERY_BLOCKED
-        ):
+        # Deliberately NOT gated on _DISCOVERY_BLOCKED: that flag records
+        # that app/search discovery pages were bot-challenged, while this
+        # deterministic release-URL probe goes through _release_page,
+        # which is path-dependent and may still succeed (threads
+        # 434.0.0.41.74 exists at its deterministic URL but was never
+        # probed because identity-resolution discovery had tripped the
+        # block first, 2026-12-11). The probe validates full version and
+        # package on the returned page, so a challenged/wrong page is
+        # still rejected.
+        if configured_release and not config.get("release_prefix"):
             direct = _validated_release_url(
                 configured_release, clean_version, config
             )

@@ -10,7 +10,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
-from src import apk_cache, apk_identity, apk_validation, provenance, providers, run_budget, utils
+from src import apk_cache, apk_identity, apk_validation, fdroid_resolver, provenance, providers, run_budget, utils
 from src.downloads import normalize_download
 from src.versioning import (
     VersionCandidate,
@@ -1767,11 +1767,13 @@ def download_from_fdroid_archive(
     metadata (never from config) and fetch the APK file directly.
     """
     output_dir = output_dir or Path(".")
-    # cf_aware_get returns a plain response (no context manager protocol);
-    # every other call site uses it without `with`.
-    res = utils.cf_aware_get(FDROID_ARCHIVE_INDEX_URL)
-    res.raise_for_status()
-    index = res.json()
+    # Share the resolver's process-level index cache: identity
+    # resolution already fetched this index, and re-downloading tens
+    # of MB (60s timeout) for a package absent from F-Droid burned
+    # the download budget before later fallbacks could run.
+    index = fdroid_resolver._fetch_index(FDROID_ARCHIVE_INDEX_URL)
+    if index is None:
+        raise ValueError("F-Droid Archive index could not be fetched")
     package_entry = (index.get("packages") or {}).get(package)
     if not package_entry:
         raise ValueError(

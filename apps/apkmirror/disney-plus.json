@@ -1,9 +1,9 @@
 {
   "org": "disney",
-  "name": "disney",
+  "name": "disney-android-tv",
   "type": "BUNDLE",
-  "arch": "universal",
-  "dpi": "nodpi",
+  "arch": "arm64-v8a + armeabi-v7a",
+  "dpi": "320dpi",
   "package": "com.disney.disneyplus",
   "version": ""
 }

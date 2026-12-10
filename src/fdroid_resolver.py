@@ -31,6 +31,17 @@ ARCHIVE_INDEX_URL = "https://f-droid.org/archive/index-v2.json"
 TIMEOUT = 60
 
 
+# Process-level index cache, failures included. Identity resolution
+# runs once per candidate set, and a job may resolve several times
+# (provider chain, Japan-exit retry in a fresh process aside): without
+# caching, a package absent from F-Droid re-downloaded both indexes
+# (tens of MB, 60s timeout each) on every pass and burned the download
+# budget before the Japan-exit retry could run (threads/disney-plus,
+# 2026-12-11). One fetch per index per process is enough; the index
+# does not change during a job.
+_INDEX_CACHE: dict[str, dict | None] = {}
+
+
 def _fetch_index(url: str) -> dict | None:
     """Return one parsed F-Droid index document, or ``None`` on failure.
 
@@ -38,6 +49,20 @@ def _fetch_index(url: str) -> dict | None:
     context-manager protocol, so it must be used without ``with`` (the
     Archive download path in ``downloader`` documents the same pitfall).
     """
+    if url in _INDEX_CACHE:
+        return _INDEX_CACHE[url]
+    try:
+        result = _fetch_index_uncached(url)
+    except Exception as error:
+        # Cache the failure too: a timed-out index fetch must not be
+        # retried (another 60s) on every resolution pass in this job.
+        logging.info("F-Droid index fetch failed for %s: %s", url, error)
+        result = None
+    _INDEX_CACHE[url] = result
+    return result
+
+
+def _fetch_index_uncached(url: str) -> dict | None:
     response = utils.cf_aware_get(url, timeout=TIMEOUT, retries=2)
     if response.status_code != 200:
         logging.info(
