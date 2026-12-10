@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import importlib.util
 import json
@@ -35,7 +36,10 @@ class ResolveBuildToolsTests(unittest.TestCase):
                 raise RuntimeError("HTTP 403: Forbidden")
             return "v1.0.0"
 
-        with mock.patch.object(resolve_build_tools, "iter_sources", return_value=sources), mock.patch.object(
+        # HQ-POL: resolve_all() records unresolved sources into
+        # build-metadata/ relative to the CWD; run it inside a temp
+        # dir so the suite does not rewrite the tree's status files.
+        with tempfile.TemporaryDirectory() as directory, contextlib.chdir(directory), mock.patch.object(resolve_build_tools, "iter_sources", return_value=sources), mock.patch.object(
             resolve_build_tools, "resolve_source_tag", side_effect=fake_resolve
         ):
             result = resolve_build_tools.resolve_all({})
@@ -43,7 +47,7 @@ class ResolveBuildToolsTests(unittest.TestCase):
 
     def test_all_sources_unreachable_raises_runtime_error(self) -> None:
         sources = [{"name": "broken"}]
-        with mock.patch.object(resolve_build_tools, "iter_sources", return_value=sources), mock.patch.object(
+        with tempfile.TemporaryDirectory() as directory, contextlib.chdir(directory), mock.patch.object(resolve_build_tools, "iter_sources", return_value=sources), mock.patch.object(
             resolve_build_tools, "resolve_source_tag", side_effect=RuntimeError("blocked")
         ):
             with self.assertRaisesRegex(RuntimeError, "could not resolve patch tag for any source"):
@@ -459,7 +463,12 @@ class DraftReleaseTests(unittest.TestCase):
             path.write_text("{}", encoding="utf-8")
             with mock.patch.object(
                 draft_release, "run", side_effect=fake_run
-            ) as run, mock.patch.object(draft_release.time, "sleep"):
+            ) as run, mock.patch.object(draft_release.time, "sleep"), (
+                mock.patch.object(
+                    draft_release, "release_info",
+                    return_value={"isDraft": True, "assets": []},
+                )
+            ):
                 draft_release.upload_asset(
                     "2026-test", "owner/repo", path,
                     asset_name="ci-transfer-base-input--app--src--manifest.json",
@@ -482,7 +491,10 @@ class DraftReleaseTests(unittest.TestCase):
             path.write_bytes(b"apk")
             with mock.patch.object(
                 draft_release, "run", return_value=success
-            ) as run:
+            ) as run, mock.patch.object(
+                draft_release, "release_info",
+                return_value={"isDraft": True, "assets": []},
+            ):
                 draft_release.upload_asset("2026-test", "owner/repo", path)
         command = run.call_args.args[0]
         self.assertIn(str(path), command)
@@ -1007,6 +1019,14 @@ class CleanupStaleDraftsTests(unittest.TestCase):
         )
         sizes.start()
         self.addCleanup(sizes.stop)
+        # HQ-C-09: the sweep now reads each candidate's body back to
+        # check for the manual-publish marker; stub it unmarked so
+        # these tests spawn no real gh.
+        body = mock.patch.object(
+            draft_release, "_draft_body", return_value="Build in progress."
+        )
+        body.start()
+        self.addCleanup(body.stop)
 
     RELEASES = [
         # Stale leftover from a failed run: delete.
@@ -1131,7 +1151,12 @@ class CleanupStaleDraftsTests(unittest.TestCase):
         self.assertEqual(summary["failed"], ["2026.12.09.0956"])
         self.assertEqual(summary["deleted"], ["2026.12.09.1039"])
 
-    def test_cleanup_stale_cli_never_fails(self) -> None:
+    def test_cleanup_stale_cli_surfaces_failure(self) -> None:
+        # HQ-M-34 (reverses the old never-fails pin): a permanently
+        # failing sweep used to exit 0 behind a warning, so orphaned
+        # drafts piled up invisibly.  The CLI now reports ::error::
+        # and exits 1; the workflow step is continue-on-error, so
+        # the build itself stays green.
         with mock.patch.object(
             draft_release, "list_releases",
             side_effect=RuntimeError("gh missing"),
@@ -1139,16 +1164,19 @@ class CleanupStaleDraftsTests(unittest.TestCase):
             "os.environ",
             {"RELEASE_TAG": "2026.12.09.1102", "GITHUB_REPOSITORY": "o/r"},
         ):
-            self.assertEqual(draft_release.main(["cleanup-stale"]), 0)
+            self.assertEqual(draft_release.main(["cleanup-stale"]), 1)
 
-    def test_delete_release_keeps_git_tag(self) -> None:
+    def test_delete_release_cleans_up_git_tag(self) -> None:
+        # HQ-M-36 (reverses the old keeps-git-tag pin): leaving the
+        # tag ref behind let a same-minute re-run re-bind to the old
+        # commit.  The sweep deletes the ref with the release.
         with mock.patch.object(draft_release, "run") as run_mock:
             run_mock.return_value.stdout = ""
             draft_release.delete_release("2026.12.09.0956", "owner/repo")
         command = run_mock.call_args.args[0]
         self.assertEqual(command[:3], ["gh", "release", "delete"])
         self.assertIn("2026.12.09.0956", command)
-        self.assertNotIn("--cleanup-tag", command)
+        self.assertIn("--cleanup-tag", command)
 
 
 class RequireBuildResultsScriptTests(unittest.TestCase):
@@ -1333,6 +1361,9 @@ class ResumeReportsExclusionsTests(unittest.TestCase):
         "app.apk", "SHA256SUMS.txt",
         "virustotal-cache-v1.json", "virustotal_exclusions.json",
         "virustotal_base_results.json", "virustotal_base_results.md",
+        # HQ-H-34: resume now verifies to publish-gate strength, so
+        # a complete release includes the final VT report too.
+        "virustotal_final_results.json", "virustotal_final_results.md",
     ]
 
     EXCLUSIONS_PAYLOAD = {
@@ -1367,6 +1398,18 @@ class ResumeReportsExclusionsTests(unittest.TestCase):
             return snapshot
 
         def fake_download(_tag, _repo, name, dest):
+            if "resume-integrity" in str(dest):
+                # HQ-H-34 content check: the integrity assets must
+                # download and parse as JSON.  (The simulated
+                # recovery failure below applies only to the
+                # persist-snapshot recovery download.)
+                payload = (
+                    self.EXCLUSIONS_PAYLOAD
+                    if name == "virustotal_exclusions.json"
+                    else {}
+                )
+                Path(dest).write_text(json.dumps(payload), encoding="utf-8")
+                return
             if name == "virustotal_exclusions.json":
                 raise RuntimeError("asset not found")
             Path(dest).write_text(f"{'a' * 64}  app.apk\n", encoding="utf-8")

@@ -1,4 +1,12 @@
-"""Fail closed unless independent services confirm Japanese outbound traffic."""
+"""Fail closed unless independent services confirm Japanese outbound traffic.
+
+Probe endpoints are chosen for reliability from shared CI egress IPs:
+``speed.cloudflare.com/meta`` answers HTTP 403 to this check and the
+free ``ipapi.co`` tier answers HTTP 429 (both observed on every attempt
+in the 2026-12-10 run logs, while the Tailscale exit itself was in
+Japan), so the probes below use endpoints that respond to plain
+unauthenticated requests and are operated independently.
+"""
 
 from __future__ import annotations
 
@@ -6,6 +14,7 @@ import json
 import logging
 import time
 from collections.abc import Callable
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 
@@ -15,16 +24,53 @@ ATTEMPTS = 4
 RETRY_SECONDS = 5
 TIMEOUT_SECONDS = 10
 
+# One in-probe retry covers transient rate limiting / gateway errors so
+# a single flaky response cannot discard an otherwise healthy probe.
+PROBE_ATTEMPTS = 2
+_TRANSIENT_STATUSES = frozenset({429, 500, 502, 503, 504})
+_MAX_RETRY_DELAY = 10.0
+_DEFAULT_RETRY_DELAY = 2.0
+
+
+def _retry_delay(error: HTTPError) -> float:
+    raw = (error.headers.get("Retry-After") if error.headers else None) or ""
+    try:
+        return min(float(raw), _MAX_RETRY_DELAY)
+    except ValueError:
+        return _DEFAULT_RETRY_DELAY
+
 
 def _request(url: str) -> str:
-    request = Request(url, headers={"User-Agent": "Morphe-AutoBuilds/egress-check"})
-    with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
-        return response.read().decode("utf-8", errors="replace").strip()
+    for attempt in range(PROBE_ATTEMPTS):
+        request = Request(
+            url,
+            headers={
+                "User-Agent": "Morphe-AutoBuilds/egress-check",
+                "Accept": "*/*",
+            },
+        )
+        try:
+            with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+                return response.read().decode("utf-8", errors="replace").strip()
+        except HTTPError as error:
+            if error.code not in _TRANSIENT_STATUSES or attempt + 1 >= PROBE_ATTEMPTS:
+                raise
+            time.sleep(_retry_delay(error))
+        except URLError:
+            if attempt + 1 >= PROBE_ATTEMPTS:
+                raise
+            time.sleep(_DEFAULT_RETRY_DELAY)
+    raise AssertionError("unreachable")
 
 
 def _cloudflare_country() -> str:
-    payload = json.loads(_request("https://speed.cloudflare.com/meta"))
-    return str(payload.get("country", "")).strip().upper()
+    # www.cloudflare.com/cdn-cgi/trace is served by the same operator as
+    # speed.cloudflare.com but does not refuse this client with 403.
+    payload = _request("https://www.cloudflare.com/cdn-cgi/trace")
+    for line in payload.splitlines():
+        if line.startswith("loc="):
+            return line[len("loc=") :].strip().upper()
+    return ""
 
 
 def _country_is_country() -> str:
@@ -32,14 +78,21 @@ def _country_is_country() -> str:
     return str(payload.get("country", "")).strip().upper()
 
 
-def _ipapi_country() -> str:
-    return _request("https://ipapi.co/country/").strip().upper()
+def _geojs_country() -> str:
+    payload = json.loads(_request("https://get.geojs.io/v1/ip/country.json"))
+    return str(payload.get("country", "")).strip().upper()
+
+
+def _ipsb_country() -> str:
+    payload = json.loads(_request("https://api.ip.sb/geoip"))
+    return str(payload.get("country_code", "")).strip().upper()
 
 
 PROBES: tuple[tuple[str, Callable[[], str]], ...] = (
     ("cloudflare", _cloudflare_country),
     ("country.is", _country_is_country),
-    ("ipapi", _ipapi_country),
+    ("geojs", _geojs_country),
+    ("ip.sb", _ipsb_country),
 )
 
 

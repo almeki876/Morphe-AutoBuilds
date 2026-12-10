@@ -9,6 +9,7 @@ in the body as the fallback notification path.
 
 from __future__ import annotations
 
+import contextlib
 import subprocess
 import tempfile
 import unittest
@@ -300,6 +301,10 @@ class SharedCliDownloadTests(unittest.TestCase):
                 ),
                 mock.patch.object(download_all_tools, "download_asset", download),
                 mock.patch.dict(os.environ, {}, clear=False),
+                # HQ-POL: main() writes build-metadata/ relative to
+                # the CWD; run it inside the temp root so the suite
+                # does not rewrite the tree's tool-download status.
+                contextlib.chdir(root),
             ):
                 os.environ.pop("SOURCE_TAGS_JSON", None)
                 result = download_all_tools.main()

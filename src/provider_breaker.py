@@ -89,7 +89,69 @@ def state_path() -> Path:
 
 
 def empty_state() -> dict:
-    return {"version": STATE_VERSION, "providers": {}, "applied_outcomes": {}}
+    return {
+        "version": STATE_VERSION,
+        "providers": {},
+        "apps": {},
+        "applied_outcomes": {},
+    }
+
+
+def _app_entry(state: dict, app: str, provider: str) -> dict:
+    """Per-(app, provider) counters (HQ-PORD, FB-08).
+
+    Breaker/order accounting is keyed by (app, provider): one app's
+    failures on a provider must not demote that provider for other
+    apps.  ``gate_rejections`` counts self-inflicted (identity-gate)
+    rejections separately -- visible, but never used for demotion.
+    """
+    apps = state.setdefault("apps", {})
+    if not isinstance(apps, dict):
+        apps = {}
+        state["apps"] = apps
+    app_entry = apps.get(app)
+    if not isinstance(app_entry, dict):
+        app_entry = {}
+        apps[app] = app_entry
+    per_provider = app_entry.setdefault("providers", {})
+    entry = per_provider.get(provider)
+    if not isinstance(entry, dict):
+        entry = {}
+        per_provider[provider] = entry
+    entry.setdefault("successes", 0)
+    entry.setdefault("failures", 0)
+    entry.setdefault("consecutive_failures", 0)
+    entry.setdefault("gate_rejections", 0)
+    entry.setdefault("opened_at", None)
+    entry.setdefault("last_success_at", None)
+    entry.setdefault("last_outcome_at", None)
+    return entry
+
+
+def app_provider_stats(state: dict, app: str) -> dict[str, dict]:
+    """Recorded per-provider counters for one app ({} when none)."""
+    apps = state.get("apps")
+    if not isinstance(apps, dict):
+        return {}
+    app_entry = apps.get(app)
+    if not isinstance(app_entry, dict):
+        return {}
+    per_provider = app_entry.get("providers")
+    return per_provider if isinstance(per_provider, dict) else {}
+
+
+def last_successful_provider(state: dict, app: str) -> str | None:
+    """Provider with the newest recorded success for ``app``."""
+    best: tuple[datetime, str] | None = None
+    for provider, entry in app_provider_stats(state, app).items():
+        if not isinstance(entry, dict) or int(entry.get("successes", 0) or 0) <= 0:
+            continue
+        moment = _parse_time(entry.get("last_success_at")) or datetime.min.replace(
+            tzinfo=timezone.utc
+        )
+        if best is None or moment > best[0]:
+            best = (moment, provider)
+    return best[1] if best else None
 
 
 def load_state(path: Path | None = None) -> dict:
@@ -182,8 +244,15 @@ def apply_outcome(
     success: bool,
     *,
     now: datetime | None = None,
+    app: str | None = None,
 ) -> dict:
-    """Fold one attempt outcome into ``state`` (mutates and returns it)."""
+    """Fold one attempt outcome into ``state`` (mutates and returns it).
+
+    The global (provider-wide) entry is the safety net for genuine
+    provider outages.  When ``app`` is known the outcome is ALSO
+    folded into the per-(app, provider) counters that drive per-app
+    ordering and per-app circuit filtering (HQ-PORD, FB-08).
+    """
     moment = now or _utcnow()
     entry = _entry(state, provider)
     entry["last_outcome_at"] = moment.isoformat()
@@ -198,7 +267,33 @@ def apply_outcome(
             # Opens the circuit — or, for a failed half-open probe,
             # re-opens it for a fresh cooldown.
             entry["opened_at"] = moment.isoformat()
+    if app:
+        app_entry = _app_entry(state, app, provider)
+        app_entry["last_outcome_at"] = moment.isoformat()
+        if success:
+            app_entry["successes"] = int(app_entry.get("successes", 0)) + 1
+            app_entry["consecutive_failures"] = 0
+            app_entry["opened_at"] = None
+            app_entry["last_success_at"] = moment.isoformat()
+        else:
+            app_entry["failures"] = int(app_entry.get("failures", 0)) + 1
+            app_entry["consecutive_failures"] = (
+                int(app_entry.get("consecutive_failures", 0)) + 1
+            )
+            if app_entry["consecutive_failures"] >= threshold():
+                app_entry["opened_at"] = moment.isoformat()
     return state
+
+
+def record_gate_rejection(state: dict, app: str | None, provider: str) -> None:
+    """Count a self-inflicted gate rejection for visibility only.
+
+    Never touches any failure counter, consecutive-failure streak or
+    circuit timestamp, so it can never demote a provider (FB-08).
+    """
+    if app:
+        entry = _app_entry(state, app, provider)
+        entry["gate_rejections"] = int(entry.get("gate_rejections", 0)) + 1
 
 
 #: Causes for which a failure is NOT counted against the provider
@@ -210,7 +305,11 @@ SELF_INFLICTED_CAUSES = frozenset({"identity", "deterministic", "self"})
 
 
 def record_outcome(
-    provider: str, success: bool, *, cause: str | None = None
+    provider: str,
+    success: bool,
+    *,
+    cause: str | None = None,
+    app: str | None = None,
 ) -> None:
     """Record an attempt in the process state and the outcomes log.
 
@@ -219,9 +318,17 @@ def record_outcome(
     delivered bytes.  Such failures are logged in the outcomes file
     (with their cause, so the persist merge can see them) but are
     NOT folded into the breaker state: they are not provider
-    failures and must not open the provider's circuit.
+    failures and must not open the provider's circuit.  With ``app``
+    they are counted only in that app's ``gate_rejections`` tally.
+
+    ``app`` (HQ-PORD): when the caller knows which app the attempt
+    served, the outcome is additionally keyed (app, provider) so
+    per-app ordering/circuit decisions use this app's history only.
+    The record carries the app explicitly (flush_outcomes also
+    stamps the leg's app, which is the same value in practice).
     """
     if not success and cause in SELF_INFLICTED_CAUSES:
+        record_gate_rejection(current_state(), app, provider)
         _outcomes.append(
             {
                 "provider": provider,
@@ -229,10 +336,11 @@ def record_outcome(
                 "cause": cause,
                 "at": _utcnow().isoformat(),
                 "run_id": os.getenv("GITHUB_RUN_ID", ""),
+                **({"app": app} if app else {}),
             }
         )
         return
-    apply_outcome(current_state(), provider, success)
+    apply_outcome(current_state(), provider, success, app=app)
     _outcomes.append(
         {
             "provider": provider,
@@ -241,16 +349,36 @@ def record_outcome(
             # Part of the record's stable identity (see outcome_key):
             # the run that produced the attempt.  Empty outside CI.
             "run_id": os.getenv("GITHUB_RUN_ID", ""),
+            **({"app": app} if app else {}),
         }
     )
+
+
+def _app_available(
+    state: dict, app: str, provider: str, *, now: datetime | None = None
+) -> bool:
+    """Per-(app, provider) circuit check (FB-08 granularity)."""
+    entry = app_provider_stats(state, app).get(provider)
+    if not isinstance(entry, dict):
+        return True
+    opened_at = _parse_time(entry.get("opened_at"))
+    if opened_at is None:
+        return True
+    return (now or _utcnow()) - opened_at >= cooldown()
 
 
 def filter_chain(
     chain: list[str] | tuple[str, ...],
     *,
     now: datetime | None = None,
+    app: str | None = None,
 ) -> tuple[list[str], list[str]]:
     """Split ``chain`` into (attemptable, circuit-skipped) providers.
+
+    A provider is skipped when its GLOBAL circuit is open (provider-
+    wide outage safety net) or -- when ``app`` is given -- when its
+    per-(app, provider) circuit is open.  One app's failures never
+    skip the provider for a different app (FB-08).
 
     If every provider is circuit-open the full chain is returned as
     attemptable: the breaker may save time, never turn a run into a
@@ -260,7 +388,9 @@ def filter_chain(
     attemptable: list[str] = []
     skipped: list[str] = []
     for provider in chain:
-        if is_available(state, provider, now=now):
+        if is_available(state, provider, now=now) and (
+            app is None or _app_available(state, app, provider, now=now)
+        ):
             attemptable.append(provider)
         else:
             skipped.append(provider)
@@ -313,7 +443,14 @@ def flush_outcomes(directory: Path, app: str, source: str) -> Path | None:
                 loaded = json.loads(target.read_text(encoding="utf-8"))
                 if isinstance(loaded, list):
                     existing = loaded
-            except (OSError, json.JSONDecodeError):
+            except (OSError, json.JSONDecodeError) as error:
+                # A corrupt outcomes file would otherwise be silently
+                # replaced below, erasing the recorded provider history
+                # that ordering decisions are based on.
+                logging.warning(
+                    "⚠️  Provider outcomes file %s unreadable (%s); starting fresh",
+                    target, error,
+                )
                 existing = []
         target.write_text(
             json.dumps(existing + recorded, ensure_ascii=False, indent=2) + "\n",
@@ -381,17 +518,24 @@ def apply_outcome_records(state: dict, records: list[dict]) -> dict:
         key = outcome_key(record)
         if key in applied:
             continue
+        record_app = record.get("app")
+        record_app = record_app if isinstance(record_app, str) and record_app else None
         if (
             not record.get("success")
             and record.get("cause") in SELF_INFLICTED_CAUSES
         ):
             # HQ-H-14: our own gates' rejection -- recorded for
             # visibility, never counted as a provider failure.
+            record_gate_rejection(state, record_app, provider)
             applied[key] = str(record.get("at") or "")
             added.add(key)
             continue
         apply_outcome(
-            state, provider, bool(record.get("success")), now=moment or _utcnow()
+            state,
+            provider,
+            bool(record.get("success")),
+            now=moment or _utcnow(),
+            app=record_app,
         )
         applied[key] = str(record.get("at") or "")
         added.add(key)

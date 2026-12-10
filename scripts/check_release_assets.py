@@ -16,9 +16,9 @@ from pathlib import Path
 # sys.path) — so try the package import first and fall back to the
 # plain-module import.
 try:
-    from scripts.draft_release import github_asset_name, release_info
+    from scripts.draft_release import download_asset, github_asset_name, release_info
 except ImportError:  # plain-script run
-    from draft_release import github_asset_name, release_info  # type: ignore[no-redef]
+    from draft_release import download_asset, github_asset_name, release_info  # type: ignore[no-redef]
 
 
 REPORT_ROOT = Path("build-results")
@@ -73,9 +73,55 @@ def published_release_exists() -> bool:
         return False
     try:
         info = release_info(tag, repository)
-    except Exception:  # noqa: BLE001 - absence of proof is not proof
+    except Exception as error:  # noqa: BLE001 - absence of proof is not proof
+        print(f"check_release_assets: release lookup failed for {tag}: {error}", file=sys.stderr)
         return False
     return bool(info and not info.get("isDraft"))
+
+
+def stripped_draft_expected_apks() -> set[str] | None:
+    """Expected APK set from a stripped draft's SHA256SUMS (HQ-H-33).
+
+    After finalization strips the transfer assets (and a publish
+    failure strands the draft), a re-run's collect restores the
+    payload APKs but NOT the build reports — the transfer assets
+    carrying them are gone by design.  The draft still carries
+    SHA256SUMS.txt, uploaded before the strip, and that is the
+    authoritative expected set for the recovery.  Returns None when
+    this tag's release is not such a stripped draft.
+    """
+    tag = os.environ.get("RELEASE_TAG", "").strip()
+    repository = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if not tag or not repository:
+        return None
+    try:
+        info = release_info(tag, repository)
+    except Exception as error:  # noqa: BLE001 - absence of proof is not proof
+        print(f"check_release_assets: release lookup failed for {tag}: {error}", file=sys.stderr)
+        return None
+    if not info or not info.get("isDraft"):
+        return None
+    names = {
+        str(asset.get("name") or "") for asset in info.get("assets") or []
+    }
+    if "SHA256SUMS.txt" not in names:
+        return None
+    import tempfile
+
+    with tempfile.TemporaryDirectory(prefix="stripped-sums-") as directory:
+        sums_path = Path(directory) / "SHA256SUMS.txt"
+        try:
+            download_asset(tag, repository, "SHA256SUMS.txt", sums_path)
+            text = sums_path.read_text(encoding="utf-8")
+        except Exception as error:  # noqa: BLE001 - fall back to strict path
+            print(f"check_release_assets: could not fetch SHA256SUMS for {tag}: {error}", file=sys.stderr)
+            return None
+    expected: set[str] = set()
+    for line in text.splitlines():
+        parts = line.strip().split(None, 1)
+        if len(parts) == 2:
+            expected.add(github_asset_name(parts[1].lstrip("*")))
+    return expected or None
 
 
 def write_output(name: str, value: str) -> None:
@@ -188,6 +234,22 @@ def main() -> int:
         return 1
 
     expected = expected_output_apks()
+    stripped_recovery = False
+    if not expected:
+        # HQ-H-33 recovery: no build reports survived collect, but
+        # if the draft was already stripped by an earlier
+        # finalization attempt, its SHA256SUMS is the expected set
+        # and validation proceeds against it instead of failing
+        # closed on the missing reports below.
+        stripped = stripped_draft_expected_apks()
+        if stripped:
+            print(
+                "Recovering from a stripped draft: validating "
+                "release-apks against the draft's SHA256SUMS "
+                f"({len(stripped)} APK(s)) instead of build reports."
+            )
+            expected = stripped
+            stripped_recovery = True
     matrix = expected_matrix()
     reports, corrupt_reports = load_build_reports(REPORT_ROOT)
     if corrupt_reports:
@@ -254,6 +316,7 @@ def main() -> int:
         for app, source in matrix_pairs
         if app
         and source
+        and not stripped_recovery
         and (app, source) not in reports
         and download_records.get((app, source), "success") == "success"
     )

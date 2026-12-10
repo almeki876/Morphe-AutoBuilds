@@ -28,6 +28,18 @@ DOWNLOAD_PRIORITY = (
     "apkcombo",
 )
 
+# HQ-PORD (さき 2026-12-10 15:29-15:31): provider order is per-app.
+# Google Play is a chain position even though it is not a MODULES
+# provider (its download path is aurora_play in scripts/download_apks).
+GOOGLE_PLAY_PROVIDER = "google-play"
+#: Preferred providers, in default order: Play first, then the
+#: per-app-ordered APKMirror/GitHub/F-Droid trio.
+PREFERRED_PROVIDERS = (GOOGLE_PLAY_PROVIDER, "apkmirror", "github", "fdroid")
+#: Failures with zero successes at/above this count are a
+#: *demonstrated* failure for that (app, provider): the only evidence
+#: on which a provider (notably Google Play) may be demoted for an app.
+DEMOTION_MIN_FAILURES = 2
+
 # Prefer package-addressed machine-readable metadata for patch identity
 # enrichment. More resolvers can opt in by exposing resolve_candidate_identities.
 IDENTITY_RESOLUTION_PRIORITY = (
@@ -60,6 +72,14 @@ MODULES: dict[str, ModuleType] = {
     "fdroid": fdroid_resolver,
     "androidapksfree": androidapksfree_resolver,
 }
+
+#: Global default chain shape: preferred providers first, then every
+#: other known provider as fallback.  NOTHING is banned by ordering;
+#: a provider leaves an app's chain only via the pre-existing
+#: ``excluded_providers`` metadata or ``google_play_enabled: false``.
+DEFAULT_PROVIDER_ORDER = tuple(
+    dict.fromkeys([*PREFERRED_PROVIDERS, *DOWNLOAD_PRIORITY, *MODULES])
+)
 
 DETAILS = {
     "apkmirror": ("APKMirror", "https://www.apkmirror.com/"),
@@ -143,6 +163,20 @@ def load_app_metadata(app_name: str) -> dict:
             f"unknown excluded_providers in {path}: {', '.join(unknown)}; "
             f"expected provider names from {', '.join(sorted(MODULES))}"
         )
+    provider_order = metadata.get("provider_order", [])
+    if not isinstance(provider_order, list) or not all(
+        isinstance(value, str) and value.strip() for value in provider_order
+    ):
+        raise ValueError(f"invalid provider_order in {path}")
+    known_order_names = {GOOGLE_PLAY_PROVIDER, *MODULES}
+    unknown_order = [value for value in provider_order if value not in known_order_names]
+    if unknown_order:
+        raise ValueError(
+            f"unknown provider_order in {path}: {', '.join(unknown_order)}; "
+            f"expected provider names from {', '.join(sorted(known_order_names))}"
+        )
+    if len(provider_order) != len(set(provider_order)):
+        raise ValueError(f"duplicate provider_order entries in {path}")
     return metadata
 
 
@@ -542,14 +576,8 @@ def validate_all_configs() -> list[str]:
     return errors
 
 
-def download_priority(app_name: str) -> tuple[str, ...]:
-    """Return the configured download order for an app.
-
-    The public APK sites keep their global order. A provider is moved ahead of
-    them only when that app's provider config explicitly opts in with
-    ``"primary": true``. This avoids silently changing unrelated apps merely
-    because a GitHub config exists.
-    """
+def _primary_providers(app_name: str) -> tuple[list[str], list[str]]:
+    """(primary, exclusive) providers from per-provider app configs."""
     primary: list[str] = []
     exclusive: list[str] = []
     for provider in MODULES:
@@ -569,17 +597,145 @@ def download_priority(app_name: str) -> tuple[str, ...]:
             primary.append(provider)
             if config.get("exclusive") is True:
                 exclusive.append(provider)
+    return primary, exclusive
 
-    if exclusive:
-        ordered_result = tuple(dict.fromkeys(exclusive))
+
+def _health_stats(app_name: str, health_state: dict | None) -> dict[str, dict]:
+    """Per-(app, provider) outcome counters for ordering decisions."""
+    if health_state is None:
+        try:
+            from src import provider_breaker
+
+            health_state = provider_breaker.current_state()
+        except Exception as error:
+            # Ordering history unreadable: ordering falls back to the
+            # default chain. That fallback must be visible, not silent
+            # (this silent {} was the closest sibling of the
+            # 2026-12-10 download incident).
+            logging.warning(
+                "providers: could not load provider health state for %s: %s; using default order",
+                app_name, error,
+            )
+            return {}
+    try:
+        from src import provider_breaker
+
+        return provider_breaker.app_provider_stats(health_state, app_name)
+    except Exception as error:
+        logging.warning(
+            "providers: could not compute provider health stats for %s: %s; using default order",
+            app_name, error,
+        )
+        return {}
+
+
+def _demonstrated_failure(stats: dict) -> bool:
+    """True when history *proves* a provider fails for this app.
+
+    Requires repeated failures and not a single success; gate
+    rejections (``gate_rejections``) are our own verdicts and are
+    deliberately not read here, so they can never demote (FB-08).
+    """
+    return (
+        int(stats.get("failures", 0) or 0) >= DEMOTION_MIN_FAILURES
+        and int(stats.get("successes", 0) or 0) == 0
+    )
+
+
+def provider_order(
+    app_name: str, *, health_state: dict | None = None
+) -> tuple[str, ...]:
+    """Return the app's full provider chain order (HQ-PORD).
+
+    Shape (さき 2026-12-10 15:29-15:31): Google Play first by
+    default, then APKMirror/GitHub/F-Droid ordered by this app's
+    recorded outcome history, then every other provider as fallback
+    -- nothing is banned by ordering.  Resolution precedence:
+
+    1. ``provider_order`` in the app metadata wins over history
+       (listed providers first, in listed order; unlisted providers
+       keep their default relative order behind them).
+    2. Otherwise per-(app, provider) history from the provider-
+       health state orders the preferred trio by successes, and a
+       provider with a *demonstrated* failure (repeated failures,
+       zero successes) is demoted behind its group -- for Google
+       Play that is the ONLY way it leaves the head of the chain.
+    3. No history and no override: :data:`DEFAULT_PROVIDER_ORDER`.
+
+    ``excluded_providers`` and ``google_play_enabled: false`` still
+    remove routes entirely (pre-existing metadata mechanisms, not
+    ordering).  A config-level ``"primary": true`` provider is
+    promoted to the head of the module providers (behind Play).
+    """
+    metadata = load_app_metadata(app_name)
+    stats = _health_stats(app_name, health_state)
+
+    override = metadata.get("provider_order") or []
+    if override:
+        ordered = list(dict.fromkeys([*override, *DEFAULT_PROVIDER_ORDER]))
     else:
-        ordered_result = tuple(dict.fromkeys([*primary, *DOWNLOAD_PRIORITY]))
+        preferred = [p for p in PREFERRED_PROVIDERS]
+        fallback = [p for p in DEFAULT_PROVIDER_ORDER if p not in PREFERRED_PROVIDERS]
+
+        def history_key(provider: str) -> tuple[int, int, int]:
+            entry = stats.get(provider, {})
+            return (
+                1 if _demonstrated_failure(entry) else 0,
+                -int(entry.get("successes", 0) or 0),
+                int(entry.get("failures", 0) or 0),
+            )
+
+        # Stable sort: ties keep the default relative order.  Play is
+        # pinned to the head unless its own history demotes it.
+        play = GOOGLE_PLAY_PROVIDER
+        trio = [p for p in preferred if p != play]
+        trio.sort(key=history_key)
+        fallback.sort(key=history_key)
+        if _demonstrated_failure(stats.get(play, {})):
+            ordered = [*trio, play, *fallback]
+        else:
+            ordered = [play, *trio, *fallback]
+
+    primary, _exclusive = _primary_providers(app_name)
+    for provider in reversed(primary):
+        if provider in ordered and provider != GOOGLE_PLAY_PROVIDER:
+            ordered.remove(provider)
+            anchor = 1 if ordered and ordered[0] == GOOGLE_PLAY_PROVIDER else 0
+            ordered.insert(anchor, provider)
+
     excluded = excluded_providers(app_name)
     if excluded:
-        ordered_result = tuple(
-            provider for provider in ordered_result if provider not in excluded
-        )
-    return ordered_result
+        ordered = [p for p in ordered if p not in excluded]
+    if not google_play_enabled(app_name):
+        ordered = [p for p in ordered if p != GOOGLE_PLAY_PROVIDER]
+    return tuple(ordered)
+
+
+def download_priority(app_name: str) -> tuple[str, ...]:
+    """Return the configured module-provider download order for an app.
+
+    This is :func:`provider_order` restricted to real MODULES
+    providers (Google Play has its own download path). A provider is
+    moved ahead of the others only when that app's provider config
+    explicitly opts in with ``"primary": true``, or when the per-app
+    ordering (history / metadata override) places it ahead. An
+    ``"exclusive": true`` primary keeps its legacy meaning: it is
+    the app's only module route.
+    """
+    _primary, exclusive = _primary_providers(app_name)
+    if exclusive:
+        ordered_result = tuple(dict.fromkeys(exclusive))
+        excluded = excluded_providers(app_name)
+        if excluded:
+            ordered_result = tuple(
+                provider for provider in ordered_result if provider not in excluded
+            )
+        return ordered_result
+    return tuple(
+        provider
+        for provider in provider_order(app_name)
+        if provider in MODULES
+    )
 
 
 def referer(provider: str, app_name: str, config: dict) -> str | None:

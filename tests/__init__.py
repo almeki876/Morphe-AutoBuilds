@@ -114,8 +114,10 @@ _socket.create_connection = _guarded_create_connection
 # R7-D-6 (tree-cleanliness snapshot): the suite must not write into
 # the working tree.  Two staging locations historically leaked —
 # ``base-apk-cache-out/`` (the default CACHE_DIR) and CWD-level
-# ``cached-*.apk`` copies from cache restores — growing by a couple
-# of files per run.  This snapshot is taken at package import, i.e.
+# ``cached-*`` copies from cache restores — growing by a couple
+# of files per run.  (HQ-POL: the glob covers every suffix, not just
+# ``.apk`` — a ``cached-hqtest-v1.2.3.bin`` restore byproduct leaked
+# past the old ``cached-*.apk`` glob.)  This snapshot is taken at package import, i.e.
 # before any test module runs; ``tests/test_zz_tree_guard.py``
 # compares the live set against it at the end of the run.  The
 # pytest-side equivalent is the session fixture in
@@ -130,7 +132,7 @@ def tree_files() -> frozenset[str]:
         for path in cache_out.rglob("*"):
             if path.is_file():
                 found.add(path.relative_to(_REPO_ROOT).as_posix())
-    for path in _REPO_ROOT.glob("cached-*.apk"):
+    for path in _REPO_ROOT.glob("cached-*"):
         if path.is_file():
             found.add(path.name)
     return frozenset(found)

@@ -249,6 +249,13 @@ def merge_reports(
     scan_results: list[ScanResult] = []
     for r in results:
         obj = dict_to_scan_result(r)
+        if obj is None:
+            print(
+                "::warning::merge_virustotal_reports: dropped unparseable "
+                f"scan result for {r.get('app_name') or r.get('app') or r.get('file_name') or 'unknown'}; "
+                "it is excluded from the consolidated report",
+                file=sys.stderr,
+            )
         if obj is not None:
             scan_results.append(obj)
             # Store the recomputed verdict in the consolidated payload

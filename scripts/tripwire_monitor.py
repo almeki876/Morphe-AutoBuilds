@@ -404,8 +404,14 @@ def archive_completed_job_logs(
                 f"run_id={run_id}\nsignature={verdict.get('signature')}\n",
                 encoding="utf-8",
             )
-        except Exception:
-            pass
+        except Exception as write_error:
+            # Not silent: this fallback write is the last record of an
+            # already-failed archive; losing it too must leave a trace.
+            print(
+                f"tripwire: could not write fallback archive index/marker "
+                f"in {root}: {write_error}",
+                file=sys.stderr,
+            )
     return summary
 
 
@@ -425,8 +431,15 @@ def signal_trip(archive_dir, github_output, run_id: str, *, cancel_failed: bool 
             handle.write(f"run_id={run_id}\n")
             if cancel_failed:
                 handle.write("cancel_failed=true\n")
-    except OSError:
-        pass
+    except OSError as error:
+        # Not silent: if the signal cannot be written, the workflow
+        # follow-up steps will not preserve the archive -- say so in
+        # this job's own log instead of discarding the failure.
+        print(
+            f"tripwire: could not write GITHUB_OUTPUT signal "
+            f"({github_output}): {error}",
+            file=sys.stderr,
+        )
 
 
 def mark_cancel_failed(archive_dir, run_id: str, signature) -> None:
@@ -445,8 +458,14 @@ def mark_cancel_failed(archive_dir, run_id: str, signature) -> None:
         existing = marker.read_text(encoding="utf-8") if marker.exists() else ""
         if "cancel_failed=true" not in existing:
             marker.write_text(existing + "cancel_failed=true\n", encoding="utf-8")
-    except OSError:
-        pass
+    except OSError as error:
+        # Not silent: a lost cancel-failed marker hides the worst
+        # outcome this monitor exists to report.
+        print(
+            f"tripwire: could not write cancel-failed marker in "
+            f"{archive_dir}: {error}",
+            file=sys.stderr,
+        )
 
 
 def _post_alert(body: str, repo: str, gh_call) -> None:
@@ -589,6 +608,7 @@ def monitor(
     """
     started = clock_fn()
     consecutive_errors = 0
+    last_poll_error: str | None = None
     while True:
         try:
             payload = fetch_run(run_id, gh_call)
@@ -596,11 +616,23 @@ def monitor(
             jobs = jobs if isinstance(jobs, list) else []
             run_status = payload.get("status")
             consecutive_errors = 0
+            last_poll_error = None
         except Exception as error:  # gh missing / API down / bad JSON
             consecutive_errors += 1
+            last_poll_error = f"{type(error).__name__}: {error}"
             log(f"tripwire: poll failed ({consecutive_errors}): {error}")
             if consecutive_errors >= MAX_CONSECUTIVE_POLL_ERRORS:
-                log("TRIPWIRE GAVE UP: job status could not be polled.")
+                # The verdict line itself carries the root cause as a
+                # workflow-visible error: a gave-up monitor whose log
+                # shows no reason is the silent death this monitor
+                # was itself guilty of in the 2026-12-10 incident.
+                loud = (
+                    "TRIPWIRE GAVE UP: job status could not be polled "
+                    f"after {consecutive_errors} consecutive errors; "
+                    f"last error: {last_poll_error}"
+                )
+                log(f"::error::{loud}")
+                log(loud)
                 return EXIT_GAVE_UP
             jobs = None
             run_status = None

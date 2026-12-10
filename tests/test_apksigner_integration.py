@@ -65,25 +65,33 @@ class ApkSignerIntegrationTests(unittest.TestCase):
 
     @contextlib.contextmanager
     def _patched_env(self, sdk: Path):
-        """Hermetic SDK stub.
+        """Hermetic SDK environment.
 
-        The real lookup seam is ``apk_identity._sdk_roots()``: it
-        reads ANDROID_HOME / ANDROID_SDK_ROOT *and* unconditionally
-        appends the hardcoded ``/usr/local/lib/android/sdk`` — which
-        exists on GitHub runners (apksigner present), so patching
-        the env vars alone leaked the host SDK into
-        ``test_missing_apksigner_is_an_identity_error`` and failed
-        Repository Validation run 48451305285.  Stubbing
-        ``_sdk_roots`` to ``[sdk]`` makes the fake/empty SDK the
-        only root by construction; the env vars are still set for
-        any direct reader.  (``find_apksigner`` never uses
-        ``shutil.which``; the ``which`` patches in the tests below
-        are pre-existing belt-and-braces, kept unchanged.)
+        FB-03 fixed the root cause in product code:
+        ``MORPHE_SDK_ROOTS`` is now an explicit override that, when
+        set, is the ONLY source for ``apk_identity._sdk_roots()`` --
+        the host's ANDROID_HOME / ANDROID_SDK_ROOT and the
+        well-known default path are all ignored, so the fake/empty
+        SDK is the only root by construction without stubbing the
+        function.  The ANDROID_* vars are still set for any direct
+        reader.  (Pre-FB-03 this helper had to stub ``_sdk_roots``
+        because the function unconditionally appended
+        ``/usr/local/lib/android/sdk``, which exists on GitHub
+        runners and leaked the host SDK into
+        ``test_missing_apksigner_is_an_identity_error`` --
+        Repository Validation run 48451305285.  ``find_apksigner``
+        never uses ``shutil.which``; the ``which`` patches in the
+        tests below are pre-existing belt-and-braces, kept
+        unchanged.)
         """
         with mock.patch.dict(
             os.environ,
-            {"ANDROID_HOME": str(sdk), "ANDROID_SDK_ROOT": str(sdk)},
-        ), mock.patch.object(apk_identity, "_sdk_roots", return_value=[sdk]):
+            {
+                "ANDROID_HOME": str(sdk),
+                "ANDROID_SDK_ROOT": str(sdk),
+                "MORPHE_SDK_ROOTS": str(sdk),
+            },
+        ):
             yield
 
     def test_real_digest_line_is_parsed(self) -> None:
@@ -181,12 +189,12 @@ class ApkSignerIntegrationTests(unittest.TestCase):
             with self._patched_env(empty_sdk), mock.patch(
                 "src.apk_identity.shutil.which", return_value=None
             ):
-                # R9-X / HQ-HERM: _patched_env stubs
-                # apk_identity._sdk_roots to [empty_sdk], so the
-                # pinned lookup fails closed by construction — a
-                # real SDK on the host (env vars or the hardcoded
-                # /usr/local/lib/android/sdk fallback) cannot leak
-                # in and supply a working apksigner.
+                # R9-X / HQ-HERM / FB-03: _patched_env sets
+                # MORPHE_SDK_ROOTS to the empty SDK, the only root
+                # by construction, so the pinned lookup fails closed
+                # — a real SDK on the host (env vars or the
+                # well-known default path) cannot leak in and supply
+                # a working apksigner.
                 with self.assertRaisesRegex(
                     ApkIdentityError, "apksigner was not found"
                 ):

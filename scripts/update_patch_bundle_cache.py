@@ -382,7 +382,8 @@ def _existing_asset_matches(asset: Any, local_path: Path, token: str) -> bool | 
             if fetched.stat().st_size != local_path.stat().st_size:
                 return False
             return _sha256_file(fetched) == local_sha256
-    except OSError:
+    except OSError as error:
+        logging.warning("update_patch_bundle_cache: could not verify existing asset: %s", error)
         return None
 
 
@@ -412,7 +413,8 @@ def _download_asset_bytes(asset: Any, token: str) -> bytes | None:
             if subprocess.run(cmd, capture_output=True, check=False, input=config.encode()).returncode != 0:
                 return None
             return fetched.read_bytes()
-    except OSError:
+    except OSError as error:
+        logging.warning("update_patch_bundle_cache: could not download asset bytes: %s", error)
         return None
 
 

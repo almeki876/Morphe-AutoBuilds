@@ -17,11 +17,17 @@ from zoneinfo import ZoneInfo
 # instead of dying mid-build with HTTP 422.
 #
 # The coefficients are MEASURED from the transfer-asset producers
-# (audit A-Min-R1), not estimated.  One successful target uploads
-# exactly 10 assets to the run draft (see .github/workflows/build.yml
-# and the recording scripts):
+# (audit A-Min-R1), not estimated.  The first measurement counted
+# 10 assets per successful target and UNDERCOUNTED by >=2
+# (HQ-C-10): it missed the provider-outcomes upload
+# (build.yml, per-leg provider-outcomes/*.json) and the duplicate
+# base-manifest upload (the base-manifest kind re-uploads
+# manifest.json separately from the base-input copy).  The real
+# per-target count is 12:
 #   download-status  1  ({app}-{source}-download.txt)
+#   provider-outcomes 1  (provider-outcomes/*.json for the leg)
 #   base-input       3  (the APK, manifest.json, origin.json)
+#   base-manifest    1  (manifest.json again, as its own kind)
 #   apk-sources      1  (apk-sources.json)
 #   vt-report        2  (virustotal_base_results.json + .md)
 #   build-status     2  ({app}-{source}-build.txt + {app}-{source}.json)
@@ -29,9 +35,18 @@ from zoneinfo import ZoneInfo
 # Run-level assets (uploaded once per run, not per target):
 #   final VT results 2, consolidated base VT report 2, VT hash
 #   cache 1, gate exclusions 1, SHA256SUMS.txt 1  =  7.
+# At 84 targets the old formula projected 847 (pass) while the run
+# actually needed ~1,015 — over the limit, discovered only after
+# hours of building, as HTTP 422 during finalization.
 GITHUB_ASSET_LIMIT = 1000
-ASSETS_PER_TARGET_ESTIMATE = 10
+ASSETS_PER_TARGET_ESTIMATE = 12
 RUN_LEVEL_ASSET_ESTIMATE = 7
+
+PER_TARGET_BREAKDOWN = (
+    "download-status 1, provider-outcomes 1, base-input 3, "
+    "base-manifest 1, apk-sources 1, vt-report 2, build-status 2, "
+    "patched APK 1"
+)
 
 
 def projected_asset_count(matrix: list) -> int:
@@ -62,8 +77,12 @@ def main() -> int:
                 print(
                     "::error::EXPECTED_MATRIX lists "
                     f"{len(matrix)} build target(s); at "
-                    f"~{ASSETS_PER_TARGET_ESTIMATE} transfer assets "
-                    f"per target the run would need ~{projected} "
+                    f"{ASSETS_PER_TARGET_ESTIMATE} assets per target "
+                    f"({PER_TARGET_BREAKDOWN}) plus "
+                    f"{RUN_LEVEL_ASSET_ESTIMATE} run-level assets, "
+                    f"the projection is {len(matrix)} x "
+                    f"{ASSETS_PER_TARGET_ESTIMATE} + "
+                    f"{RUN_LEVEL_ASSET_ESTIMATE} = {projected} "
                     f"assets on its draft release, at/over GitHub's "
                     f"{GITHUB_ASSET_LIMIT}-asset-per-release limit. "
                     "Refusing to start: split the run or aggregate "
@@ -71,6 +90,35 @@ def main() -> int:
                 )
                 return 1
     tag = datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y.%m.%d.%H%M")
+    # HQ-M-35: tag generation used to have NO existence/uniqueness
+    # check — a collision with an already-published release was
+    # discovered only in ensure_draft, after the download/build
+    # stages had already burned their cost.  When the repository is
+    # known, check here, before anything expensive happens.
+    repository = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if repository:
+        try:
+            from scripts.draft_release import ReleaseInfoError, release_info
+        except ImportError:  # plain-script run (scripts/ on sys.path)
+            from draft_release import ReleaseInfoError, release_info  # type: ignore[no-redef]
+        try:
+            existing = release_info(tag, repository)
+        except ReleaseInfoError as error:
+            print(
+                f"::error::Could not verify that release tag {tag} "
+                f"is unused in {repository}: {error}. Refusing to "
+                "start without the uniqueness check (HQ-M-35)."
+            )
+            return 1
+        if existing is not None:
+            state = "draft" if existing.get("isDraft") else "published"
+            print(
+                f"::error::Release tag {tag} already exists in "
+                f"{repository} as a {state} release. Refusing to "
+                "start: wait a minute and re-run so a fresh tag is "
+                "generated (HQ-M-35)."
+            )
+            return 1
     output = os.getenv("GITHUB_OUTPUT")
     if not output:
         raise RuntimeError("GITHUB_OUTPUT is required")

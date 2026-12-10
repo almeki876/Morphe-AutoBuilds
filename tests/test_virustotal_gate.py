@@ -344,6 +344,7 @@ class CreateReleaseGateTests(unittest.TestCase):
                     "list_asset_records",
                     # Digests from the fixture files at call time:
                     # SHA256SUMS is only written during the run (C4-12).
+                    # HQ-H-32: kept APKs' stored digests are read too.
                     side_effect=lambda _tag, _repo: [
                         (
                             path.name,
@@ -355,6 +356,14 @@ class CreateReleaseGateTests(unittest.TestCase):
                             paths["exclusions"], paths["vt_report"],
                         )
                         if path.is_file()
+                    ] + [
+                        (
+                            path.name,
+                            "sha256:"
+                            + hashlib.sha256(path.read_bytes()).hexdigest(),
+                        )
+                        for path in paths["release_dir"].glob("*.apk")
+                        if path.name in remote
                     ],
                 ),
                 mock.patch.object(

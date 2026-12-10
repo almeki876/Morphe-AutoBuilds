@@ -39,12 +39,15 @@ manifest and captured aapt text output), so the fixture APK is
 producing a real binary ``AndroidManifest.xml`` that real aapt
 badging can read; a ``classes.dex`` stub entry is appended.
 If the pinned aapt / SDK platform is unavailable in the running
-environment the whole class skips with that reason -- the aapt step
-is never silently mocked.
+environment the aapt step is never silently mocked (FD-04): each
+missing piece is reported with a per-step breakdown -- a hard
+failure under CI (``CI=true``), a skip carrying the same breakdown
+locally.
 """
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import http.server
 import json
@@ -76,6 +79,26 @@ _MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
     <application android:label="HQTest"/>
 </manifest>
 """
+
+
+def _ci() -> bool:
+    return os.getenv("CI", "").strip().lower() in {"1", "true", "yes"}
+
+
+def _missing(step: str, detail: str) -> None:
+    """FD-04: per-step environment breakdown, never a blanket skip.
+
+    Missing piece + CI env => hard failure carrying the breakdown
+    (CI must treat absence as failure).  Missing piece + local =>
+    skip carrying the same breakdown.
+    """
+    breakdown = (
+        f"HQ cross-module environment breakdown: step={step!r} "
+        f"missing: {detail}"
+    )
+    if _ci():
+        raise AssertionError(breakdown)
+    raise unittest.SkipTest(breakdown)
 
 
 def _sdk_root() -> Path | None:
@@ -144,15 +167,28 @@ class CrossModuleDownloadTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         root = _sdk_root()
         if root is None:
-            raise unittest.SkipTest(
-                "pinned aapt / SDK platform android.jar unavailable; "
-                "the real aapt fixture-build and identity steps cannot "
-                "run in this environment (not mocked)"
+            _missing(
+                "sdk-root",
+                "pinned aapt (build-tools "
+                f"{apk_identity.PINNED_BUILD_TOOLS_VERSION}) and/or SDK "
+                "platform android.jar not found under ANDROID_HOME / "
+                "ANDROID_SDK_ROOT / ~/toolchain/android-sdk / "
+                "/usr/local/lib/android/sdk; the real aapt fixture-build "
+                "and identity steps cannot run (not mocked)",
             )
         cls._saved_android_home = os.environ.get("ANDROID_HOME")
         os.environ["ANDROID_HOME"] = str(root)
         if not apk_identity.find_aapt():
-            raise unittest.SkipTest("pinned aapt not locatable via find_aapt()")
+            saved = cls._saved_android_home
+            if saved is None:
+                os.environ.pop("ANDROID_HOME", None)
+            else:
+                os.environ["ANDROID_HOME"] = saved
+            _missing(
+                "find-aapt",
+                "apk_identity.find_aapt() returned None for the pinned "
+                "aapt; the real identity step cannot run (not mocked)",
+            )
         cls._tmp = tempfile.TemporaryDirectory()
         work = Path(cls._tmp.name)
         manifest = work / "AndroidManifest.xml"
@@ -170,8 +206,10 @@ class CrossModuleDownloadTests(unittest.TestCase):
             capture_output=True, text=True, timeout=120,
         )
         if result.returncode != 0:
-            raise unittest.SkipTest(
-                f"pinned aapt could not build the fixture APK: {result.stderr[:300]}"
+            _missing(
+                "aapt-build-fixture",
+                "pinned aapt could not build the fixture APK: "
+                f"{result.stderr[:300]}",
             )
         with zipfile.ZipFile(fixture, "a") as archive:
             archive.writestr("classes.dex", b"dex\n035\x00" + b"\x00" * 256)
@@ -237,8 +275,16 @@ class CrossModuleDownloadTests(unittest.TestCase):
             self.assertEqual(identity.version_name, VERSION_NAME)
             self.assertEqual(identity.version_code, VERSION_CODE)
             # Real cache stage -> restore, bytes unchanged.
+            # HQ-POL: restore() copies the restored payload into the
+            # CWD as ``cached-<app>-v<version><suffix>`` (by design --
+            # that is the build working directory in production), so
+            # run it inside the temp root; without this chdir the suite
+            # leaked ``cached-hqtest-v1.2.3.bin`` into the tree root.
             cache_dir = root / "cache"
-            with mock.patch.object(apk_cache, "CACHE_DIR", cache_dir):
+            with (
+                mock.patch.object(apk_cache, "CACHE_DIR", cache_dir),
+                contextlib.chdir(root),
+            ):
                 staged = apk_cache.stage(
                     downloaded, PACKAGE, VERSION_NAME, "hqtest"
                 )

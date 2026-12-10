@@ -371,6 +371,49 @@ def _require_linked_account() -> None:
         )
 
 
+class DispenserAccountNotRegisteredError(RuntimeError):
+    """The dispenser refuses the account: it is not registered there.
+
+    The upstream gplaydl CLI asks its dispenser for an auth token
+    (``POST /api/auth``); the dispenser answers HTTP 404 with "that
+    email is not one of your registered accounts" when the account
+    behind ``GPLAY_EMAIL`` was never enrolled with that dispenser
+    service.  With no dispenser URL configured the CLI talks to the
+    public ``dispenser.gplaydl.com`` — the workflow passes
+    ``vars.AURORA_DISPENSER_URL``, which is currently unset, so the
+    public service is the one refusing.  This is a configuration
+    problem, not a transient failure: retrying cannot succeed, so
+    once it is seen the fast path stays disabled for the rest of the
+    process instead of burning the same refusal for every app.
+    """
+
+
+_UNREGISTERED_ACCOUNT_MARKER = "not one of your registered accounts"
+
+_fast_gplaydl_registration_error: DispenserAccountNotRegisteredError | None = None
+
+
+def _registration_error() -> DispenserAccountNotRegisteredError:
+    global _fast_gplaydl_registration_error
+    error = DispenserAccountNotRegisteredError(
+        "fast gplaydl path is unusable: the dispenser refused the "
+        "Google Play account (HTTP 404 from /api/auth: the email is "
+        "not one of the dispenser's registered accounts). The account "
+        "behind GPLAY_EMAIL is not registered with the dispenser "
+        "service the gplaydl CLI talks to (the public "
+        "dispenser.gplaydl.com when no dispenser URL is configured; "
+        "the workflow passes vars.AURORA_DISPENSER_URL, which is "
+        "currently unset). Fix the configuration: register the "
+        "account with that dispenser service, or set "
+        "AURORA_DISPENSER_URL to a dispenser where the account is "
+        "registered. Until then the remaining Google Play paths "
+        "(playfetch, apkeep, fresh-profile local dispenser) are "
+        "unaffected because they do not use that registry."
+    )
+    _fast_gplaydl_registration_error = error
+    return error
+
+
 def _linked_gplaydl_command(
     executable: str,
     package: str,
@@ -778,6 +821,11 @@ def _download_with_fast_gplaydl(
 ) -> Path:
     """Try the configured gplaydl account without bootstrapping local services."""
     _require_linked_account()
+    if _fast_gplaydl_registration_error is not None:
+        # The dispenser already refused this account once in this
+        # process; the refusal is a configuration state, so do not
+        # spend another CLI run re-discovering it for every app.
+        raise _fast_gplaydl_registration_error
     executable = shutil.which(OFFICIAL_GPLAYDL_COMMAND)
     if not executable:
         raise FileNotFoundError(
@@ -803,6 +851,8 @@ def _download_with_fast_gplaydl(
         result = _run(command)
         if result.returncode == 0:
             return _collect_linked_download(downloads, package, output_dir, result)
+        if _UNREGISTERED_ACCOUNT_MARKER in (result.stdout or "").lower():
+            raise _registration_error()
         tail = "\n".join((result.stdout or "").splitlines()[-20:])
         raise RuntimeError(
             "fast gplaydl exited non-zero: "

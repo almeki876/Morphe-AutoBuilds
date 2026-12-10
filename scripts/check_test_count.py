@@ -49,8 +49,20 @@ ROOT = Path(__file__).resolve().parents[1]
 # supply +12, L2 links/status +13, C2 cache/state +14, E2 tripwire
 # archive +9, HERM hermetic tests +0) were consolidated into
 # wt-hq-fix on 2026-12-10 per Fresh-Auditor order A-F1 --
-# floor 2065 + 82 = 2147.  HQ-B2 (build integrity, +17 in tests/test_hq_b2_remediation.py) consolidated 2026-12-10 -- floor 2147 + 17 = 2164.
-MINIMUM_DISCOVERED_TESTS = 2164
+# floor 2065 + 82 = 2147.  HQ-B2 (build integrity, +17 in tests/test_hq_b2_remediation.py) consolidated 2026-12-10 -- floor 2147 + 17 = 2164.  The
+# 2026-12-10 Phase-2 wave-2 batches (PORD per-app provider ordering +13, POL test pollution +4, TW2 tripwire redesign +14, R3 publish gate +37,
+# SDK SDK-roots precedence +5) consolidated into wt-hq-fix on 2026-12-10 -- floor 2164 + 73 = 2237.  (R3's own tree discovered 2201, i.e. +37,
+# not the +36 in its first report; the consolidated discovery confirms 2237.)  The 2026-12-10 Phase-2 wave-2b batches (S security +11, PVR
+# leg-deadline wiring +7, E2E2 end-to-end chain +3, SPEED cache-miss cost +10) consolidated into wt-hq-fix on 2026-12-10 -- floor 2237 + 31 = 2268.
+# The 2026-12-10 draft-collect fix (by-tag 404 for drafts; in-place
+# fix in scripts/draft_release.py + scripts/backup_cache_drafts.py)
+# added tests/test_draft_collect_fix.py -- floor 2268 + 11 = 2279.
+# The 2026-12-10 final consolidation merged the budget-stall fix
+# (+18, tests/test_budgetfix_remediation.py), the silent-discard /
+# error-mechanism fix (+9, tests/test_error_mechanism.py) and the
+# infra fix (+8, dispenser-registration + Japan-egress tests) onto
+# the 2279 draft-collect tree -- floor 2279 + 18 + 9 + 8 = 2314.
+MINIMUM_DISCOVERED_TESTS = 2314
 
 
 def main() -> int:

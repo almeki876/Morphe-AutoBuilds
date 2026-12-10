@@ -76,7 +76,13 @@ APP_METADATA_KEYS = {
     # Consumed by src.providers.google_play_enabled() (A7-04): whether
     # Google Play may be used for this app (default true).
     "google_play_enabled",
+    # Consumed by src.providers.provider_order() (HQ-PORD): optional
+    # per-app provider chain override, winning over outcome history.
+    "provider_order",
 }
+# Names a provider_order override may use: every module provider
+# plus the Google Play chain position.
+PROVIDER_ORDER_NAMES = KNOWN_PROVIDERS | {"google-play", "fdroid", "androidapksfree"}
 PATCH_CONFIG_KEYS = {"_comment", "patch_list"}
 PATCH_ENTRY_KEYS = {
     "app_name",
@@ -267,6 +273,16 @@ def _validate_app_metadata(validation: Validation) -> None:
             data["google_play_enabled"], bool
         ):
             validation.error(f"{relative}: google_play_enabled must be a boolean")
+        for provider in _string_list(
+            data.get("provider_order"),
+            "provider_order",
+            str(relative),
+            validation,
+        ):
+            if provider not in PROVIDER_ORDER_NAMES:
+                validation.error(
+                    f"{relative}: unknown provider_order provider {provider!r}"
+                )
         # An excluded provider must not keep a live config file: the file
         # is never read, so it only misleads maintainers into editing a
         # route that cannot run.

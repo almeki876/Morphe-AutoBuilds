@@ -102,7 +102,8 @@ def _sha256(path: Path) -> str:
         with path.open("rb") as handle:
             for chunk in iter(lambda: handle.read(1024 * 1024), b""):
                 digest.update(chunk)
-    except OSError:
+    except OSError as error:
+        logging.warning("provenance: could not hash %s: %s", path, error)
         return ""
     return digest.hexdigest()
 
@@ -149,7 +150,8 @@ def _cache_sidecars(package: str, version: str) -> list[Path]:
             if parsed and parsed[0] == package and parsed[1] == version:
                 matches.append(candidate)
         return sorted(matches, key=lambda path: path.stat().st_mtime_ns, reverse=True)
-    except Exception:
+    except Exception as error:
+        logging.warning("provenance: could not scan cache sidecars: %s", error)
         return []
 
 

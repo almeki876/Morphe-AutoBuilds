@@ -127,6 +127,13 @@ class CreateReleaseDeletionSetTests(unittest.TestCase):
                     if path.is_file():
                         digest = hashlib.sha256(path.read_bytes()).hexdigest()
                         result.append((path.name, f"sha256:{digest}"))
+                # HQ-H-32: stored digests for the APKs still on the
+                # draft (Flagged.apk has been deleted by this point).
+                for name in sorted(remote_names):
+                    apk_path = release_dir / name
+                    if name.endswith(".apk") and apk_path.is_file():
+                        digest = hashlib.sha256(apk_path.read_bytes()).hexdigest()
+                        result.append((name, f"sha256:{digest}"))
                 return result
 
             with (
@@ -204,6 +211,21 @@ class EnsureDraftOwnershipTests(unittest.TestCase):
                     stderr="",
                 )
             if command[:2] == ["gh", "api"]:
+                # Model the api surface faithfully: the id lookup
+                # returns a numeric id, the releases-list lookup
+                # returns the draft's record, anything else (the
+                # body read) returns the stamped body.
+                jq = command[command.index("--jq") + 1] if "--jq" in command else ""
+                if jq == ".id":
+                    return mock.Mock(returncode=0, stdout="424242\n", stderr="")
+                if "tag_name" in jq:
+                    return mock.Mock(
+                        returncode=0,
+                        stdout=json.dumps(
+                            {"id": 424242, "tag_name": "t", "draft": True}
+                        ) + "\n",
+                        stderr="",
+                    )
                 return mock.Mock(returncode=0, stdout=body, stderr="")
             if command[:3] == ["gh", "release", "create"]:
                 created.append(command)
@@ -260,6 +282,10 @@ class EnsureDraftOwnershipTests(unittest.TestCase):
                 return mock.Mock(
                     returncode=0, stdout=json.dumps(info), stderr=""
                 )
+            if command[:2] == ["gh", "api"]:
+                # Draft-resolution fallback (releases list): the tag
+                # is genuinely absent, so the list is empty.
+                return mock.Mock(returncode=0, stdout="", stderr="")
             if command[:3] == ["gh", "release", "create"]:
                 fake_run.created = command  # type: ignore[attr-defined]
                 return mock.Mock(returncode=0, stdout="", stderr="")
@@ -282,6 +308,9 @@ class ResumePublishedReleaseTests(unittest.TestCase):
         # Audit B-05: the base VT report pair is part of the required
         # finalized set (the publish gate refuses without it too).
         "virustotal_base_results.json", "virustotal_base_results.md",
+        # HQ-H-34: resume verifies to publish-gate strength, so a
+        # complete release includes the final VT report pair.
+        "virustotal_final_results.json", "virustotal_final_results.md",
     ]
 
     def _create(self, names: list[str]):
@@ -301,6 +330,12 @@ class ResumePublishedReleaseTests(unittest.TestCase):
             def fake_download(_tag, _repo, _name, dest):
                 # Audit B-05: resume cross-checks SHA256SUMS against the
                 # stored asset digests; serve a consistent pair.
+                # HQ-H-34: the integrity content check downloads the
+                # JSON assets into a resume-integrity temp dir; serve
+                # parseable JSON there.
+                if "resume-integrity" in str(dest):
+                    Path(dest).write_text("{}", encoding="utf-8")
+                    return
                 Path(dest).write_text(
                     f"{'a' * 64}  app.apk\n", encoding="utf-8"
                 )
@@ -553,18 +588,33 @@ class GenerateTagAssetGuardTests(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertFalse(output.exists())
 
-    def test_current_scale_matrix_passes(self) -> None:
+    def test_current_scale_matrix_is_refused_early(self) -> None:
+        # HQ-C-10 (reverses the old passes pin): the 10-per-target
+        # coefficient undercounted the real producers by >=2
+        # (provider-outcomes + duplicate base-manifest), so a
+        # 90-target matrix projected 907 (pass) while actually
+        # needing ~1,087 — the run died with HTTP 422 after hours
+        # of building.  With the corrected count it is refused
+        # HERE, before any build minute is spent.
         with tempfile.TemporaryDirectory() as directory:
             code, output = self._main(Path(directory), 90)
+            self.assertEqual(code, 1)
+            self.assertFalse(output.exists())
+
+    def test_fitting_matrix_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            code, output = self._main(Path(directory), 80)
             self.assertEqual(code, 0)
             self.assertIn("release_tag=", output.read_text(encoding="utf-8"))
 
     def test_projection_math(self) -> None:
-        # A-Min-R1: coefficients measured from the transfer-asset
-        # producers — 10 per target, 7 run-level.
+        # A-Min-R1, corrected by HQ-C-10: coefficients measured
+        # from the transfer-asset producers — 12 per target
+        # (incl. provider-outcomes and the duplicate base-manifest),
+        # 7 run-level.
         self.assertEqual(generate_release_tag.projected_asset_count([]), 7)
         self.assertEqual(
-            generate_release_tag.projected_asset_count([{}] * 90), 907
+            generate_release_tag.projected_asset_count([{}] * 90), 1087
         )
 
 

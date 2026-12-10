@@ -15,6 +15,7 @@ Covered behaviors:
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -680,7 +681,11 @@ class DownloadTagTruthTests(unittest.TestCase):
                 "download_asset",
                 mock.Mock(side_effect=lambda url, dest, **kw: (Path(dest).write_bytes(b"cli-bytes"), True)[1]),
             ),
-            mock.patch("pathlib.Path.cwd", return_value=root),
+            # HQ-POL: patching Path.cwd() does NOT redirect the
+            # relative ``build-metadata/`` writes in main() (they
+            # resolve against the OS cwd); chdir into the temp root
+            # instead so the tree's status files stay clean.
+            contextlib.chdir(root),
         ):
             result = download_all_tools.main()
         output = (

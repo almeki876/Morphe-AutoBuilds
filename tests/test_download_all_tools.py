@@ -1,3 +1,4 @@
+import contextlib
 import hashlib
 import json
 import os
@@ -110,6 +111,10 @@ class DownloadAllToolsTests(unittest.TestCase):
                     config_path,
                 ),
                 mock.patch.object(download_all_tools, "download_asset", download),
+                # HQ-POL: main() writes build-metadata/ relative to
+                # the CWD; run it inside the temp root so the suite
+                # does not rewrite the tree's tool-download status.
+                contextlib.chdir(root),
             ):
                 result = download_all_tools.main()
 
@@ -166,6 +171,7 @@ class DownloadAllToolsTests(unittest.TestCase):
                 ),
                 mock.patch.object(download_all_tools, "SOURCES_DIR", sources_dir),
                 mock.patch.object(download_all_tools, "TOOLS_DIR", root / "tools"),
+                contextlib.chdir(root),  # HQ-POL: see above
             ):
                 result = download_all_tools.main()
 
@@ -239,14 +245,18 @@ class DownloadAllToolsTests(unittest.TestCase):
                 mock.patch.object(download_all_tools, "SOURCES_DIR", sources_dir),
                 mock.patch.object(download_all_tools, "TOOLS_DIR", tools_dir),
                 mock.patch.object(download_all_tools, "download_asset", fake_download),
-                mock.patch("pathlib.Path.cwd", return_value=root),
+                # HQ-POL: patching Path.cwd() does NOT redirect the
+                # relative ``build-metadata/`` writes in main() (they
+                # resolve against the OS cwd); chdir into the temp
+                # root instead so the tree's status files stay clean.
+                contextlib.chdir(root),
             ):
                 result = download_all_tools.main()
 
             self.assertEqual(result, 0)
             self.assertTrue((tools_dir / "good").is_dir())
             self.assertFalse((tools_dir / "bad").is_dir())
-            failures_path = Path("build-metadata/tool-download-failures.json")
+            failures_path = root / "build-metadata" / "tool-download-failures.json"
             if failures_path.is_file():
                 data = json.loads(failures_path.read_text(encoding="utf-8"))
                 self.assertIn("bad", data)

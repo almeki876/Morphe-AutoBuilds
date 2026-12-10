@@ -6,6 +6,7 @@ AO-X-02 and AO-X-14.
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
@@ -270,6 +271,20 @@ class CreateReleaseClobberTests(unittest.TestCase):
             notes = root / "release_notes.md"
             notes.write_text("notes", encoding="utf-8")
             info = {"isDraft": True, "assets": [{"name": "App.apk"}]}
+            # HQ-H-32 state: after the re-upload, the stored digest
+            # becomes the local digest (the fake backend reflects
+            # the upload, like the real one).
+            state = {"uploaded": False}
+
+            def fake_records(_tag, _repo):
+                if state["uploaded"]:
+                    digest = hashlib.sha256(b"local-bytes").hexdigest()
+                    return [("App.apk", f"sha256:{digest}")]
+                return [("App.apk", "sha256:" + "0" * 64)]
+
+            def fake_upload(_tag, _repo, path):
+                if Path(path).name == "App.apk":
+                    state["uploaded"] = True
             with (
                 mock.patch.object(create_release, "RELEASE_DIR", release_dir),
                 mock.patch.object(create_release, "VT_REPORT", vt_report),
@@ -317,10 +332,11 @@ class CreateReleaseClobberTests(unittest.TestCase):
                 mock.patch.object(
                     create_release.draft_release,
                     "list_asset_records",
-                    return_value=[("App.apk", "sha256:" + "0" * 64)],
+                    side_effect=fake_records,
                 ),
                 mock.patch.object(
-                    create_release.draft_release, "upload_asset"
+                    create_release.draft_release, "upload_asset",
+                    side_effect=fake_upload,
                 ) as upload,
                 mock.patch.object(
                     create_release.draft_release,

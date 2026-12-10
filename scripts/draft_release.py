@@ -36,6 +36,13 @@ VirusTotal cache export.  Never reintroduce the `#` form here.
 A published release is never touched: if a release with the tag already
 exists and is not a draft, every operation here fails loudly instead of
 overwriting it (the tag-collision lesson from create_release.py).
+
+Draft resolution NEVER goes by tag alone: GitHub's by-tag lookups
+(``gh release view``, ``releases/tags/<tag>``) answer 404 for drafts,
+so existence/id/body resolution falls back to the releases LIST —
+where drafts are visible — and fetches by numeric id.  Run
+48503848673 lost its whole build stage to the by-tag assumption:
+collect resolved nothing, restored nothing, and exited 0.
 """
 
 from __future__ import annotations
@@ -47,6 +54,7 @@ import random
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -74,6 +82,25 @@ VIEW_ASSET_LIMIT = 100
 # UNSTAMPED drafts too whenever a run owner is asserted (drafts made
 # outside the workflow are not transfer hubs).
 DRAFT_OWNER_MARKER = "Morphe-Run-Id:"
+
+# Held-for-manual-publish marker (HQ-C-09 / LEG-03): a draft whose
+# operator intends to publish it BY HAND after inspecting it carries
+# this stamp in its body.  The 24h stale-draft sweep exempts marked
+# drafts — without the exemption the housekeeping destroyed exactly
+# the drafts the manual-publish gate was holding (the gate and the
+# sweep contradicted each other).
+AWAITING_PUBLISH_MARKER = "Morphe-Awaiting-Manual-Publish:"
+
+# Download-side retry policy (HQ-H-31): collect restores ~700-1,000
+# assets in the create-release job; a single transient error used to
+# abort the whole 300-minute finalization because download_asset
+# made exactly one attempt.
+DOWNLOAD_ATTEMPTS = 4
+
+# Draft creation retry policy (HQ-L-20): creation used to be a
+# single point of failure — at most 3 attempts at a fixed 2 s
+# interval, so a short API outage at run start aborted everything.
+CREATE_ATTEMPTS = 5
 
 # Payload kinds carried as transfer assets.
 KIND_BUILD_STATUS = "build-status"
@@ -148,6 +175,62 @@ class ReleaseInfoError(RuntimeError):
     """A release lookup failed for a reason other than "not found"."""
 
 
+def _list_release_records(repository: str) -> list[dict]:
+    """{id, tag_name, draft} for every release, via the releases LIST.
+
+    By-tag lookups (``gh release view``, ``releases/tags/<tag>``)
+    resolve only PUBLISHED releases: GitHub answers 404 for a draft
+    even though the draft exists (run 48503848673: the transfer draft
+    2026.12.10.1724 held 627 assets while every by-tag lookup 404'd,
+    so collect restored nothing and all 90 build legs died at the
+    staging gate).  Drafts ARE present in the releases list for an
+    authenticated caller, so draft resolution goes through the list
+    and matches by tag.  A list failure whose detail itself reports
+    "not found" degrades to an empty list; any other failure raises
+    ReleaseInfoError with the gh output.
+    """
+    result = run(
+        [
+            "gh", "api", "--paginate",
+            f"repos/{repository}/releases?per_page=100",
+            "--jq", ".[] | {id: .id, tag_name: .tag_name, draft: .draft}",
+        ],
+        check=False,
+    )
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout or "").strip()
+        if "not found" in detail.lower():
+            return []
+        raise ReleaseInfoError(
+            f"Could not list releases in {repository}: {detail}"
+        )
+    records: list[dict] = []
+    for line in result.stdout.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            item = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(item, dict) and item.get("id") is not None:
+            records.append(item)
+    return records
+
+
+def find_release_record(tag: str, repository: str) -> dict | None:
+    """The releases-list record for ``tag``, or None when absent.
+
+    This is the ONLY reliable existence check for drafts (see
+    ``_list_release_records``); a by-tag 404 proves nothing about a
+    draft.
+    """
+    for record in _list_release_records(repository):
+        if str(record.get("tag_name") or "") == tag:
+            return record
+    return None
+
+
 def release_info(tag: str, repository: str) -> dict | None:
     """Return the gh JSON view of a release, or None when it does not exist.
 
@@ -157,6 +240,11 @@ def release_info(tag: str, repository: str) -> dict | None:
     false premise "the release does not exist" — collect restored
     nothing and exited 0, and failure reporting silently processed
     zero apps while the step stayed green.
+
+    Draft fallback: ``gh release view`` resolves by tag and 404s for
+    drafts, so a "not found" from the view is re-checked against the
+    releases list; a draft found there is fetched by its numeric id
+    and returned in the view's shape (plus the ``id``).
     """
     result = run(
         [
@@ -168,16 +256,47 @@ def release_info(tag: str, repository: str) -> dict | None:
     )
     if result.returncode != 0:
         detail = (result.stderr or result.stdout or "").strip()
-        if "not found" in detail.lower():
+        if "not found" not in detail.lower():
+            raise ReleaseInfoError(
+                f"Could not read release {tag} in {repository}: {detail}"
+            )
+        record = find_release_record(tag, repository)
+        if record is None:
             return None
-        raise ReleaseInfoError(
-            f"Could not read release {tag} in {repository}: {detail}"
+        release_id = record["id"]
+        by_id = run(
+            ["gh", "api", f"repos/{repository}/releases/{release_id}"],
+            check=False,
         )
+        if by_id.returncode != 0:
+            by_id_detail = (by_id.stderr or by_id.stdout or "").strip()
+            raise ReleaseInfoError(
+                f"Release {tag} in {repository} appears in the "
+                f"release list as id {release_id} but fetching it by "
+                f"id failed: {by_id_detail}"
+            )
+        payload = json.loads(by_id.stdout)
+        return {
+            "isDraft": bool(payload.get("draft")),
+            "tagName": str(payload.get("tag_name") or tag),
+            "id": release_id,
+            "assets": [
+                {"name": str(asset.get("name") or "")}
+                for asset in payload.get("assets") or []
+                if isinstance(asset, dict)
+            ],
+        }
     return json.loads(result.stdout)
 
 
 def _release_id(tag: str, repository: str) -> str:
-    """The numeric REST id of a release, resolved from its tag."""
+    """The numeric REST id of a release, resolved from its tag.
+
+    The by-tag endpoint 404s for drafts, so on failure the releases
+    list is consulted (drafts are visible there); only when the tag
+    is absent from the list too does resolution fail, and the error
+    carries both lookups' output.
+    """
     id_result = run(
         [
             "gh", "api", f"repos/{repository}/releases/tags/{tag}",
@@ -186,12 +305,17 @@ def _release_id(tag: str, repository: str) -> str:
         check=False,
     )
     release_id = (id_result.stdout or "").strip()
-    if id_result.returncode != 0 or not release_id.isdigit():
-        raise ReleaseInfoError(
-            f"Could not resolve the numeric id of release {tag} in "
-            f"{repository}: {(id_result.stderr or '').strip()}"
-        )
-    return release_id
+    if id_result.returncode == 0 and release_id.isdigit():
+        return release_id
+    tag_detail = (id_result.stderr or id_result.stdout or "").strip()
+    record = find_release_record(tag, repository)
+    if record is not None:
+        return str(record["id"])
+    raise ReleaseInfoError(
+        f"Could not resolve the numeric id of release {tag} in "
+        f"{repository}: by-tag lookup failed ({tag_detail}); the tag "
+        "does not appear in the repository release list either"
+    )
 
 
 def _paginated_asset_names(tag: str, repository: str) -> list[str]:
@@ -289,10 +413,15 @@ def _paginated_asset_sizes(tag: str, repository: str) -> list[tuple[str, int]]:
 
 
 def _draft_body(tag: str, repository: str) -> str:
-    """The release body text (where ensure_draft stamps ownership)."""
+    """The release body text (where ensure_draft stamps ownership).
+
+    Resolved by numeric id: the by-tag endpoint 404s for drafts, and
+    the bodies read here belong to drafts by definition.
+    """
     result = run(
         [
-            "gh", "api", f"repos/{repository}/releases/tags/{tag}",
+            "gh", "api",
+            f"repos/{repository}/releases/{_release_id(tag, repository)}",
             "--jq", ".body // \"\"",
         ],
         check=False,
@@ -334,7 +463,7 @@ def ensure_draft(
     workflow creates is stamped, so an unstamped one was created
     outside the run discipline and is not adopted as a transfer hub.
     """
-    for _ in range(3):
+    for attempt in range(1, CREATE_ATTEMPTS + 1):
         info = release_info(tag, repository)
         if info is not None:
             if not info.get("isDraft"):
@@ -394,32 +523,69 @@ def ensure_draft(
             info = release_info(tag, repository)
             if info is not None:
                 return info
-        # Lost a creation race (or a transient error): loop and re-read.
-        time.sleep(2)
+        # Lost a creation race (or a transient error): loop and
+        # re-read, with exponential backoff (HQ-L-20) so a short API
+        # outage at run start does not abort the whole run.
+        if attempt < CREATE_ATTEMPTS:
+            time.sleep(min(30.0, 2.0 ** attempt) + random.uniform(0, 1))
     raise RuntimeError(f"Could not create or reuse draft release {tag}")
+
+
+def _upload_timeout(path: Path) -> float:
+    """Per-call subprocess timeout for one upload (HQ-H-31).
+
+    The flat 300 s default defeated the retry loop for large APKs:
+    a stall past 300 s raised TimeoutExpired OUTSIDE the retry
+    conditions and killed the leg with zero of its 5 attempts used.
+    The timeout therefore scales with file size (floor 300 s, cap
+    1800 s), and TimeoutExpired is a retryable failure below.
+    """
+    try:
+        size_mb = path.stat().st_size / (1024 * 1024)
+    except OSError:
+        size_mb = 0.0
+    return max(300.0, min(1800.0, 300.0 + size_mb * 5.0))
 
 
 def _upload_file(tag: str, repository: str, path: Path) -> None:
     """Run one `gh release upload`, retrying transient failures."""
     last_error: subprocess.CompletedProcess[str] | None = None
+    last_timeout = False
     for attempt in range(1, UPLOAD_ATTEMPTS + 1):
-        result = run(
-            [
-                "gh", "release", "upload", tag, str(path),
-                "--repo", repository,
-                "--clobber",
-            ],
-            check=False,
-        )
-        if result.returncode == 0:
-            return
-        last_error = result
+        try:
+            result = run(
+                [
+                    "gh", "release", "upload", tag, str(path),
+                    "--repo", repository,
+                    "--clobber",
+                ],
+                check=False,
+                timeout=_upload_timeout(path),
+            )
+        except subprocess.TimeoutExpired:
+            # HQ-H-31: a timed-out upload is a transient failure,
+            # not a fatal one — it consumes one attempt and retries
+            # like any other transient error.
+            last_timeout = True
+            last_error = None
+            result = None
+        if result is not None:
+            if result.returncode == 0:
+                return
+            last_error = result
+            last_timeout = False
         if attempt < UPLOAD_ATTEMPTS:
             # Exponential backoff with jitter: with ~94 matrix jobs
             # uploading transfer assets to one draft release, transient
             # (secondary) rate limits clear in tens of seconds, so the
             # old ~15 s linear window was the weakest link (HQ-2).
             time.sleep(min(60, 5 * 2 ** attempt) + random.uniform(0, 5))
+    if last_timeout:
+        raise RuntimeError(
+            f"Failed to upload release asset {path.name} to {tag}: "
+            f"every attempt timed out (per-call timeout "
+            f"{_upload_timeout(path):.0f}s)"
+        )
     detail = (last_error.stderr or last_error.stdout or "").strip() if last_error else ""
     raise RuntimeError(f"Failed to upload release asset {path.name} to {tag}: {detail}")
 
@@ -440,7 +606,25 @@ def upload_asset(tag: str, repository: str, path: Path, *, asset_name: str | Non
     (which matches on names) silently skipped them all and the release
     failed at the VirusTotal cache export.  When a different asset name
     is wanted, stage a copy under exactly that name and upload the copy.
+
+    The target must still be a DRAFT (HQ-H-29): uploads used to land
+    on an already-published release — a transfer upload retrying
+    after publish (up to 5 attempts, ~60 s apart) attached
+    ci-transfer-* assets to the public release permanently, because
+    removal only happened on the resume path.  Refusing here makes
+    verify→publish effectively atomic for late arrivals.
     """
+    info = release_info(tag, repository)
+    if info is None:
+        raise RuntimeError(
+            f"Release {tag} does not exist in {repository}; refusing "
+            "to upload to a missing release."
+        )
+    if not info.get("isDraft"):
+        raise RuntimeError(
+            f"Release {tag} is already published; refusing to upload "
+            f"asset {asset_name or path.name} to a non-draft release."
+        )
     name = asset_name or path.name
     if name == path.name:
         _upload_file(tag, repository, path)
@@ -717,35 +901,156 @@ def list_asset_records(
     return [(name, digests.get(name) or None) for name in names]
 
 
-def download_asset(tag: str, repository: str, asset_name: str, destination: Path) -> None:
+_asset_id_cache: dict[tuple[str, str], dict[str, int]] = {}
+
+
+def _asset_id(tag: str, repository: str, asset_name: str) -> int | None:
+    """The numeric REST id of one asset, via the paginated endpoint.
+
+    The name→id map for a release is fetched once and memoized: a
+    full collect resolves hundreds of assets but must pay the
+    listing cost only once.
+    """
+    key = (tag, repository)
+    if key not in _asset_id_cache:
+        release_id = _release_id(tag, repository)
+        result = run(
+            [
+                "gh", "api", "--paginate",
+                f"repos/{repository}/releases/{release_id}/assets?per_page=100",
+                "--jq", '.[] | [.id, .name] | @tsv',
+            ],
+            check=False,
+        )
+        if result.returncode != 0:
+            raise ReleaseInfoError(
+                f"Could not list asset ids of release {tag} in "
+                f"{repository}: {(result.stderr or '').strip()}"
+            )
+        mapping: dict[str, int] = {}
+        for line in result.stdout.splitlines():
+            if not line.strip():
+                continue
+            raw_id, _, name = line.partition("\t")
+            if raw_id.strip().isdigit():
+                mapping[name.strip()] = int(raw_id.strip())
+        _asset_id_cache[key] = mapping
+    return _asset_id_cache[key].get(asset_name)
+
+
+def _download_asset_by_id(repository: str, asset_id: int, destination: Path) -> str | None:
+    """Download one asset by numeric id; None on success, else detail.
+
+    The REST asset endpoint redirects to a signed URL; `gh api`
+    follows it and streams the bytes to stdout, which is captured
+    binary-safe (the text-mode ``run`` helper would corrupt APK
+    bytes).  Used when the by-tag download reports "not found" —
+    the draft case: by-tag resolution 404s for drafts even though
+    the assets exist.
+    """
     destination.parent.mkdir(parents=True, exist_ok=True)
-    result = run(
-        [
-            "gh", "release", "download", tag,
-            "--repo", repository,
-            "--pattern", asset_name,
-            "--dir", str(destination.parent),
-            "--clobber",
-        ],
-        check=False,
-    )
+    try:
+        with destination.open("wb") as handle:
+            result = subprocess.run(
+                [
+                    "gh", "api",
+                    f"repos/{repository}/releases/assets/{asset_id}",
+                    "--header", "Accept: application/octet-stream",
+                ],
+                stdout=handle,
+                stderr=subprocess.PIPE,
+                timeout=1800,
+            )
+    except subprocess.TimeoutExpired:
+        return "download by asset id timed out"
+    except OSError as exc:
+        return f"download by asset id could not start: {exc}"
     if result.returncode != 0:
-        raise RuntimeError(
-            f"Failed to download asset {asset_name} from {tag}: "
-            + (result.stderr or result.stdout or "").strip()
+        return (
+            (result.stderr or b"").decode("utf-8", "replace").strip()
+            or f"gh api exited {result.returncode}"
         )
-    downloaded = destination.parent / asset_name
-    if downloaded != destination and downloaded.is_file():
-        downloaded.replace(destination)
-    if not destination.is_file():
-        # `gh release download` exits non-zero when nothing matches, but
-        # a zero exit with no file on disk must not slip through: run #9
-        # showed that a silent empty restore fails the run far downstream
-        # with a misleading error.
-        raise RuntimeError(
-            f"Downloaded asset {asset_name} from release {tag} but no file "
-            f"appeared at {destination}"
-        )
+    if not destination.is_file() or destination.stat().st_size == 0:
+        return "no bytes arrived on download by asset id"
+    return None
+
+
+def download_asset(tag: str, repository: str, asset_name: str, destination: Path) -> None:
+    """Download one asset, with bounded retries and backoff (HQ-H-31).
+
+    Collect restores ~700-1,000 assets during finalization; the old
+    single-attempt implementation let ONE transient error abort the
+    whole 300-minute job.  Every failure mode — non-zero exit,
+    subprocess timeout, or a zero exit that produced no file — is
+    retried up to DOWNLOAD_ATTEMPTS times with exponential backoff;
+    only a persistent failure raises.
+    """
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    last_detail = ""
+    id_fallback_tried = False
+    for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
+        try:
+            result = run(
+                [
+                    "gh", "release", "download", tag,
+                    "--repo", repository,
+                    "--pattern", asset_name,
+                    "--dir", str(destination.parent),
+                    "--clobber",
+                ],
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            last_detail = "download timed out"
+            result = None
+        if (
+            result is not None
+            and result.returncode != 0
+            and not id_fallback_tried
+            and "not found" in (result.stderr or result.stdout or "").lower()
+        ):
+            # By-tag resolution 404s for DRAFT releases: the release
+            # and the asset may well exist.  Resolve the asset's
+            # numeric id (drafts are visible in the releases list)
+            # and download by id instead of retrying a lookup that
+            # can never succeed.
+            id_fallback_tried = True
+            try:
+                asset_id = _asset_id(tag, repository, asset_name)
+            except ReleaseInfoError as error:
+                asset_id = None
+                last_detail = (
+                    f"by-tag download reported not found and asset "
+                    f"id resolution failed: {error}"
+                )
+            if asset_id is not None:
+                id_error = _download_asset_by_id(repository, asset_id, destination)
+                if id_error is None:
+                    return
+                last_detail = (
+                    f"by-tag download reported not found; download "
+                    f"by asset id {asset_id} failed: {id_error}"
+                )
+            result = None
+        if result is not None and result.returncode == 0:
+            downloaded = destination.parent / asset_name
+            if downloaded != destination and downloaded.is_file():
+                downloaded.replace(destination)
+            if destination.is_file():
+                return
+            # `gh release download` exits non-zero when nothing
+            # matches, but a zero exit with no file on disk must not
+            # slip through: run #9 showed that a silent empty restore
+            # fails the run far downstream with a misleading error.
+            last_detail = "no file appeared on disk after a zero exit"
+        elif result is not None:
+            last_detail = (result.stderr or result.stdout or "").strip()
+        if attempt < DOWNLOAD_ATTEMPTS:
+            time.sleep(min(60, 5 * 2 ** attempt) + random.uniform(0, 5))
+    raise RuntimeError(
+        f"Failed to download asset {asset_name} from {tag} after "
+        f"{DOWNLOAD_ATTEMPTS} attempt(s): {last_detail}"
+    )
 
 
 LAYOUTS: dict[str, dict[str, str]] = {
@@ -824,6 +1129,14 @@ def collect_assets(
         group for group in GROUPS if group in dirs and (only is None or group in only)
     }
     names = list_asset_names(tag, repository)
+    listed_count = len(names)
+    print(
+        f"Collect: release {tag} in {repository} lists "
+        f"{listed_count} asset(s) (layout={layout}"
+        + (f", pair={pair[0]}/{pair[1]}" if pair is not None else "")
+        + ").",
+        flush=True,
+    )
     if pair is not None:
         pair_app, pair_source = pair
         names = [
@@ -833,6 +1146,14 @@ def collect_assets(
             and parsed_name[1] == pair_app
             and parsed_name[2] == pair_source
         ]
+        if not names and listed_count:
+            raise RuntimeError(
+                f"Collect from release {tag} in {repository} found "
+                f"{listed_count} asset(s) but none for pair "
+                f"{pair_app}/{pair_source}. The leg's transfer "
+                "uploads did not land; refusing to report an empty "
+                "collect as success."
+            )
     collected: dict[str, list[Path]] = {group: [] for group in GROUPS}
     if layout == "build":
         # Resume path (C4-07/C3-10): when the release is already
@@ -844,6 +1165,7 @@ def collect_assets(
         # published-release resume instead of dying here.  A failed
         # lookup degrades to the strict draft behavior below (with a
         # warning): strict is always safe, just not resumable.
+        lookup_failed = False
         try:
             info = release_info(tag, repository)
         except ReleaseInfoError as error:
@@ -854,6 +1176,27 @@ def collect_assets(
                 flush=True,
             )
             info = None
+            lookup_failed = True
+        if info is None and not lookup_failed:
+            # release_info returns None only for a genuine absence
+            # (by-tag "not found" AND absent from the releases list,
+            # drafts included).  Proceeding would restore nothing and
+            # exit 0 — the silent empty that killed run 48503848673's
+            # build stage.  Fail here, where the cause is visible.
+            raise RuntimeError(
+                f"Collect from release {tag} in {repository} cannot "
+                "proceed: the release could not be resolved (by-tag "
+                "lookup reported not found and the tag does not "
+                "appear in the repository release list). Refusing to "
+                "report an empty collect as success."
+            )
+        if info is not None:
+            print(
+                f"Collect: resolved release {tag} in {repository} "
+                f"(id {info.get('id', 'unknown')}, "
+                f"draft={bool(info.get('isDraft'))}).",
+                flush=True,
+            )
         if info is not None and not info.get("isDraft"):
             print(
                 f"::warning::Release {tag} is already published; "
@@ -861,6 +1204,14 @@ def collect_assets(
                 flush=True,
             )
             return collected
+        if not names:
+            raise RuntimeError(
+                f"Collect from release {tag} in {repository} found "
+                "0 asset(s) on a release that exists. A transfer "
+                "draft at collect time always holds the run's "
+                "assets; refusing to report an empty collect as "
+                "success."
+            )
     if "apks" in wanted:
         # Invariant of the build job: the apk-sources upload precedes the
         # build, and the APK upload requires a successful build, so a draft
@@ -876,13 +1227,32 @@ def collect_assets(
             for name in names
         )
         if apk_names and not has_apk_sources:
-            raise RuntimeError(
-                f"Draft release {tag} has {len(apk_names)} APK asset(s) but "
-                "no ci-transfer-apk-sources asset. The build jobs' transfer "
-                "uploads did not land under their transfer names, so "
-                "per-app attribution is unavailable. Refusing to restore "
-                "APKs without it."
-            )
+            if "SHA256SUMS.txt" in names:
+                # Stripped-draft recovery (HQ-H-33): finalization
+                # already ran once — it uploaded SHA256SUMS.txt and
+                # then removed the transfer assets, and the publish
+                # step failed.  The payload (APK) assets are all
+                # still here, so re-collect must be possible; the
+                # missing apk-sources payload only means per-app
+                # attribution falls back to what the re-run's own
+                # steps regenerate.  Fail-closed here made the
+                # stripped draft unrecoverable except by a brand-new
+                # full run.
+                print(
+                    f"::warning::Draft release {tag} carries "
+                    "SHA256SUMS.txt but no transfer assets: it was "
+                    "stripped by an earlier finalization attempt. "
+                    "Restoring its payload assets for recovery.",
+                    flush=True,
+                )
+            else:
+                raise RuntimeError(
+                    f"Draft release {tag} has {len(apk_names)} APK asset(s) but "
+                    "no ci-transfer-apk-sources asset. The build jobs' transfer "
+                    "uploads did not land under their transfer names, so "
+                    "per-app attribution is unavailable. Refusing to restore "
+                    "APKs without it."
+                )
     # Every listed transfer asset in a wanted group must end up on disk at
     # its expected path.  Run #9's collect exited 0 having restored only
     # the APK: the transfer assets had been uploaded under their plain
@@ -1126,7 +1496,12 @@ def _recorded_output_apks(status_path: Path) -> list[str]:
     if status_path.suffix == ".json":
         try:
             payload = json.loads(status_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+        except (OSError, json.JSONDecodeError) as error:
+            print(
+                f"draft_release: unreadable build status {status_path}: {error}; "
+                "attributing no output APKs",
+                file=sys.stderr,
+            )
             return []
         if isinstance(payload, dict):
             return [
@@ -1216,6 +1591,24 @@ def _apk_owners(
     return owners
 
 
+def is_removable_transfer_asset(name: str) -> bool:
+    """One definition of "transfer asset" for BOTH sides (HQ-M-31).
+
+    The remover used to delete only names that PARSE as
+    ci-transfer-<kind>--<app>--<source>--<file>, while the publish
+    verifier flagged every name merely starting with the prefix — an
+    unparseable ci-transfer-* name was therefore left in place by
+    the remover (which still reported success) and then blocked
+    publishing forever.  Now: parseable names are transfer assets,
+    and so is any other prefix-carrying name EXCEPT a plain ``.apk``
+    payload — a legitimate APK whose file name happens to start with
+    the prefix is a payload asset, not a transfer asset (HQ-L-22).
+    """
+    if is_transfer_asset(name):
+        return True
+    return name.startswith(TRANSFER_PREFIX) and not name.endswith(".apk")
+
+
 def remove_transfer_assets(tag: str, repository: str) -> list[str]:
     """Delete every transfer-only asset from the release; return removed names.
 
@@ -1225,7 +1618,7 @@ def remove_transfer_assets(tag: str, repository: str) -> list[str]:
     """
     names = [
         name for name in list_asset_names(tag, repository)
-        if is_transfer_asset(name)
+        if is_removable_transfer_asset(name)
     ]
     return delete_assets(tag, repository, names)
 
@@ -1247,12 +1640,23 @@ CACHE_RELEASE_TITLES = frozenset(
 # FLIGHT.  Only drafts at least this old can be a finished run's
 # leftover; anything younger (or of unknown age) is kept.
 #
-# PREMISE (AO-SCR-07): no run can legitimately still be in flight
-# after 24 hours — every job in build.yml carries a timeout whose
-# worst-case sum is far below 24h, and GitHub cancels queued runs
-# long before that.  If job timeouts ever grow toward this bound,
-# raise it in step.
+# PREMISE, NOW COMPUTED (AO-SCR-07 / HQ-L-19): the premise "no run
+# can still be in flight after 24h" used to be asserted in prose
+# only.  WORST_CASE_RUN_DURATION below is the bound it rests on:
+# the longest dependency chain in build.yml, summed from the jobs'
+# own timeout-minutes values (prepare-release-tag 10 + prepare-
+# matrix 10 + download-tools 60 + build-apps 60 + upload-build-
+# outputs 30 + scan-final-apks 15 + create-release 300 + persist
+# 120 ≈ 605 min ≈ 10.1 h), plus a generous queueing allowance.
+# MIN_STALE_DRAFT_AGE must stay strictly above it; a unit test
+# enforces the inequality, so growing a job timeout past the bound
+# fails the suite instead of silently invalidating the sweep.
+WORST_CASE_RUN_DURATION = timedelta(hours=12)
 MIN_STALE_DRAFT_AGE = timedelta(hours=24)
+assert MIN_STALE_DRAFT_AGE > WORST_CASE_RUN_DURATION, (
+    "stale-draft sweep premise broken: MIN_STALE_DRAFT_AGE must "
+    "exceed the worst-case run duration (HQ-L-19)"
+)
 
 
 def list_releases(repository: str) -> list[dict]:
@@ -1274,17 +1678,22 @@ def list_releases(repository: str) -> list[dict]:
 
 
 def delete_release(tag: str, repository: str) -> None:
-    """Delete a release object by tag.
+    """Delete a release object by tag, including its git tag ref.
 
-    ``--cleanup-tag`` is deliberately NOT passed: a never-published
-    draft's tag ref only materializes on publish, and deleting git refs
-    is not housekeeping's business.  Only the release object goes.
+    ``--cleanup-tag`` IS passed (HQ-M-36): the sweep used to leave
+    the tag ref behind, so a later run generating the same
+    minute-granular tag could silently re-bind to the OLD commit —
+    and nothing anywhere verified the binding (HQ-H-30).  Deleting
+    the ref with the release removes the stale binding at the
+    source.  (This reverses the earlier deliberate choice; the
+    re-binding hazard it created is the reason.)
     """
     run(
         [
             "gh", "release", "delete", tag,
             "--repo", repository,
             "--yes",
+            "--cleanup-tag",
         ]
     )
 
@@ -1302,6 +1711,34 @@ def _release_created_at(release: dict) -> datetime | None:
     return parsed
 
 
+def has_awaiting_publish_marker(text: str) -> bool:
+    """True when a draft body carries the held-for-manual-publish stamp."""
+    return any(
+        line.strip().startswith(AWAITING_PUBLISH_MARKER)
+        for line in (text or "").splitlines()
+    )
+
+
+def mark_awaiting_manual_publish(tag: str, repository: str) -> None:
+    """Stamp a draft as held for manual publishing (HQ-C-09).
+
+    Appends the marker line to the draft body (idempotently); the
+    stale-draft sweep exempts marked drafts, so a draft awaiting a
+    human's publish decision is not destroyed after 24h.
+    """
+    body = _draft_body(tag, repository)
+    if has_awaiting_publish_marker(body):
+        return
+    stamped = (body.rstrip() + f"\n\n{AWAITING_PUBLISH_MARKER} yes\n").strip() + "\n"
+    run(
+        [
+            "gh", "release", "edit", tag,
+            "--repo", repository,
+            "--notes", stamped,
+        ]
+    )
+
+
 def is_stale_run_draft(
     release: dict, current_tag: str, *, now: datetime | None = None
 ) -> bool:
@@ -1310,6 +1747,10 @@ def is_stale_run_draft(
     if tag == current_tag:
         return False
     if not release.get("isDraft"):
+        return False
+    if has_awaiting_publish_marker(str(release.get("body") or "")):
+        # Held for manual publish (HQ-C-09): the sweep must never
+        # destroy a draft a human is about to publish by hand.
         return False
     if str(release.get("name") or "") in CACHE_RELEASE_TITLES:
         return False
@@ -1336,12 +1777,35 @@ def cleanup_stale_drafts(
     match the run-tag pattern).
     """
     now = now or datetime.now(timezone.utc)
-    summary: dict = {"deleted": [], "failed": [], "footprints": {}}
+    summary: dict = {
+        "deleted": [], "failed": [], "footprints": {},
+        "awaiting_publish": [],
+    }
     reclaimed_bytes = 0
     for release in list_releases(repository):
         if not is_stale_run_draft(release, current_tag, now=now):
             continue
         tag = str(release.get("tagName") or "")
+        # HQ-C-09: `gh release list` carries no body, so the
+        # awaiting-publish exemption needs the body read back for
+        # each deletion candidate.  An unreadable body keeps the
+        # draft (fail-safe): housekeeping must never delete a draft
+        # it could not check for the marker.
+        try:
+            body = _draft_body(tag, repository)
+        except Exception as exc:  # noqa: BLE001 - housekeeping
+            print(
+                f"::warning::Could not read the body of stale-draft "
+                f"candidate {tag} to check for the manual-publish "
+                f"marker; keeping it: {exc}"
+            )
+            continue
+        if has_awaiting_publish_marker(body):
+            print(
+                f"Keeping draft {tag}: held for manual publishing."
+            )
+            summary["awaiting_publish"].append(tag)
+            continue
         # W2-26: account for what the sweep reclaims.  The footprint
         # lookup is best-effort — accounting must never turn
         # housekeeping into a failure.
@@ -1375,15 +1839,145 @@ def cleanup_stale_drafts(
     return summary
 
 
-def publish_draft(tag: str, repository: str, *, title: str, notes_file: Path) -> None:
-    run(
+def _draft_target_commitish(tag: str, repository: str) -> str:
+    """The commit the draft's tag is bound to, read back from GitHub.
+
+    Resolved by numeric id: the by-tag endpoint 404s for drafts.
+    """
+    result = run(
         [
-            "gh", "release", "edit", tag,
-            "--repo", repository,
-            "--title", title,
-            "--notes-file", str(notes_file),
-            "--draft=false",
-        ]
+            "gh", "api",
+            f"repos/{repository}/releases/{_release_id(tag, repository)}",
+            "--jq", ".target_commitish // \"\"",
+        ],
+        check=False,
+    )
+    if result.returncode != 0:
+        raise ReleaseInfoError(
+            f"Could not read targetCommitish of release {tag} in "
+            f"{repository}: {(result.stderr or '').strip()}"
+        )
+    return (result.stdout or "").strip()
+
+
+def verify_publish_preconditions(
+    tag: str,
+    repository: str,
+    *,
+    acknowledged: bool,
+    expected_target: str | None = None,
+) -> None:
+    """The shared manual-publish gate (HQ-C-09 / FC-M-06 / HQ-H-30).
+
+    Until now the acknowledgement existed ONLY in the CLI publish
+    subcommand, while the workflow path called publish_draft
+    directly and bypassed it entirely — the gate guarded the path
+    nobody uses and not the path everybody uses.  The checks now
+    live here, publish_draft itself calls them, and the CLI calls
+    the same function, so every publish path passes the same gate:
+
+    1. the caller must explicitly acknowledge that publishing is a
+       deliberate, gate-bearing action (``acknowledged``);
+    2. the release must exist and still be a draft;
+    3. when an expected commit is known (``expected_target``, or
+       GITHUB_SHA in the environment), the draft's targetCommitish
+       — read back from GitHub, never trusted from creation time —
+       must equal it (HQ-H-30).
+    """
+    if not acknowledged:
+        raise RuntimeError(
+            f"Refusing to publish release {tag}: publishing requires "
+            "an explicit acknowledgement. The CLI publish subcommand "
+            "passes it via --i-understand-gates-are-skipped; "
+            "programmatic callers must pass acknowledged=True after "
+            "running their gates (e.g. verify_ready_to_publish)."
+        )
+    info = release_info(tag, repository)
+    if info is None:
+        raise RuntimeError(
+            f"Release {tag} does not exist in {repository}; "
+            "refusing to publish a missing release."
+        )
+    if not info.get("isDraft"):
+        raise RuntimeError(
+            f"Release {tag} is already published; refusing to "
+            "publish it again."
+        )
+    expected = (
+        expected_target
+        if expected_target is not None
+        else os.getenv("GITHUB_SHA", "").strip()
+    )
+    if expected:
+        actual = _draft_target_commitish(tag, repository)
+        if actual != expected:
+            raise RuntimeError(
+                f"Draft release {tag} is bound to commit "
+                f"{actual or '<none>'}, not to the expected commit "
+                f"{expected}; refusing to publish a release whose "
+                "tag points at the wrong tree (HQ-H-30)."
+            )
+    else:
+        print(
+            "::warning::No expected commit known (GITHUB_SHA unset); "
+            f"publishing {tag} without targetCommitish verification."
+        )
+
+
+def publish_draft(
+    tag: str,
+    repository: str,
+    *,
+    title: str,
+    notes_file: Path,
+    acknowledged: bool = False,
+    expected_target: str | None = None,
+) -> None:
+    """Publish a draft, through the shared gate, with retry (HQ-M-39).
+
+    The publish call used to be a single attempt whose result could
+    be ambiguous: if the server applied the edit but the response
+    was lost, the job failed and everything depending on publish
+    success (persist, issue closing) never ran.  Now a failed
+    attempt re-reads the release: if it is no longer a draft, the
+    publish DID land and counts as success; otherwise the call is
+    retried, bounded.
+    """
+    verify_publish_preconditions(
+        tag, repository,
+        acknowledged=acknowledged, expected_target=expected_target,
+    )
+    last_error: Exception | None = None
+    for attempt in range(1, 4):
+        try:
+            run(
+                [
+                    "gh", "release", "edit", tag,
+                    "--repo", repository,
+                    "--title", title,
+                    "--notes-file", str(notes_file),
+                    "--draft=false",
+                ]
+            )
+            return
+        except subprocess.CalledProcessError as exc:
+            last_error = exc
+            try:
+                info = release_info(tag, repository)
+            except ReleaseInfoError:
+                info = None
+            if info is not None and not info.get("isDraft"):
+                # The edit landed server-side; only the response
+                # was lost (HQ-M-39).
+                print(
+                    f"Publish of {tag} confirmed on re-read after a "
+                    "failed edit call; treating as published."
+                )
+                return
+            if attempt < 3:
+                time.sleep(min(30.0, 2.0 ** attempt) + random.uniform(0, 1))
+    raise RuntimeError(
+        f"Failed to publish release {tag} after 3 attempts: {last_error}"
     )
 
 
@@ -1433,6 +2027,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Delete previous runs' leftover transfer drafts (never fatal)",
     )
 
+    sub.add_parser(
+        "mark-awaiting-publish",
+        help="Stamp the draft as held for manual publishing "
+        "(exempts it from the stale-draft sweep)",
+    )
+
     publish = sub.add_parser("publish", help="Publish the draft release")
     publish.add_argument("--title", required=True)
     publish.add_argument("--notes-file", required=True)
@@ -1474,6 +2074,13 @@ def main(argv: list[str] | None = None) -> int:
                     "refusing to upload a file whose name starts "
                     f"with '-': {Path(raw).name!r}"
                 )
+        # HQ-M-33: one file's failure must not abort the step's
+        # remaining uploads — the old loop exited on the first
+        # exception, so a base-input failure also lost the
+        # base-manifest / apk-sources uploads and their attribution
+        # metadata.  Every file is attempted; failures are reported
+        # together and fail the step at the end.
+        upload_failures: list[str] = []
         for raw in args.paths:
             path = Path(raw)
             asset_name = (
@@ -1481,8 +2088,20 @@ def main(argv: list[str] | None = None) -> int:
                 if args.kind
                 else path.name
             )
-            upload_asset(tag, repository, path, asset_name=asset_name)
+            try:
+                upload_asset(tag, repository, path, asset_name=asset_name)
+            except Exception as exc:  # noqa: BLE001 - aggregated below
+                upload_failures.append(f"{asset_name}: {exc}")
+                print(f"::error::Failed to upload {asset_name}: {exc}")
+                continue
             print(f"Uploaded asset: {asset_name}")
+        if upload_failures:
+            print(
+                "::error::"
+                f"{len(upload_failures)} upload(s) failed: "
+                + "; ".join(upload_failures)
+            )
+            return 1
     elif args.command == "collect":
         only = {item.strip() for item in args.only.split(",") if item.strip()} or None
         pair = None
@@ -1500,16 +2119,34 @@ def main(argv: list[str] | None = None) -> int:
         removed = remove_transfer_assets(tag, repository)
         print(f"Removed {len(removed)} transfer asset(s)")
     elif args.command == "cleanup-stale":
-        # Housekeeping must never fail a build: report and exit 0.
+        # Housekeeping must never fail a build (the workflow step is
+        # continue-on-error), but its failures must be VISIBLE
+        # (HQ-M-34): the old handler swallowed every exception —
+        # including a permanently failing sweep — into a warning and
+        # exit 0, so orphaned drafts piled up invisibly forever.
+        # Failures now surface as ::error:: with a non-zero exit;
+        # the workflow's continue-on-error keeps the build green.
         try:
             summary = cleanup_stale_drafts(tag, repository)
+        except Exception as exc:  # noqa: BLE001 - reported below
+            print(f"::error::Stale draft cleanup failed: {exc}")
+            return 1
+        print(
+            "Stale draft cleanup: "
+            f"{len(summary['deleted'])} deleted, "
+            f"{len(summary['failed'])} failed, "
+            f"{len(summary.get('awaiting_publish', []))} held for "
+            "manual publishing"
+        )
+        if summary["failed"]:
             print(
-                "Stale draft cleanup: "
-                f"{len(summary['deleted'])} deleted, "
-                f"{len(summary['failed'])} failed"
+                "::error::Stale draft cleanup could not delete: "
+                + ", ".join(summary["failed"])
             )
-        except Exception as exc:  # noqa: BLE001 - housekeeping
-            print(f"::warning::Stale draft cleanup skipped: {exc}")
+            return 1
+    elif args.command == "mark-awaiting-publish":
+        mark_awaiting_manual_publish(tag, repository)
+        print(f"Draft {tag} marked as held for manual publishing.")
     elif args.command == "publish":
         if not args.i_understand_gates_are_skipped:
             parser.error(
@@ -1517,8 +2154,29 @@ def main(argv: list[str] | None = None) -> int:
                 "re-run with --i-understand-gates-are-skipped to "
                 "acknowledge that explicitly"
             )
+        # HQ-C-09: the standalone CLI publish now runs the same
+        # pre-publish steps as the workflow path instead of jumping
+        # straight to the edit call: strip transfer assets, then
+        # re-verify the draft at publish-gate strength (still a
+        # draft, no transfer leftovers, no unexpected assets) with
+        # the draft's own APK set as the keep set.
+        removed = remove_transfer_assets(tag, repository)
+        if removed:
+            print(f"Removed {len(removed)} transfer asset(s)")
+        repo_root = str(Path(__file__).resolve().parents[1])
+        if repo_root not in sys.path:
+            sys.path.insert(0, repo_root)
+        from scripts.create_release import verify_ready_to_publish
+
+        keep_names = {
+            name
+            for name in list_asset_names(tag, repository)
+            if name.endswith(".apk")
+        }
+        verify_ready_to_publish(tag, repository, keep_names)
         publish_draft(
-            tag, repository, title=args.title, notes_file=Path(args.notes_file)
+            tag, repository, title=args.title,
+            notes_file=Path(args.notes_file), acknowledged=True,
         )
         print(f"Published release: {tag}")
     return 0

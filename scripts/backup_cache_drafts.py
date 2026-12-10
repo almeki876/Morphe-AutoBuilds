@@ -118,7 +118,17 @@ def run_git(
 
 
 def _release_id(repository: str, tag: str, token: str | None) -> str | None:
-    """Numeric REST id of a release, or None when it does not exist."""
+    """Numeric REST id of a release, or None when it does not exist.
+
+    The releases mirrored here are DRAFTS, and the by-tag endpoint
+    answers 404 for drafts even when they exist — so a by-tag
+    "not found" is re-checked against the releases list, where
+    drafts are visible.  Only a tag absent from the list too is
+    genuinely missing.  A failed list lookup degrades to None: the
+    caller's create/re-check flow then fails loudly on its own
+    instead of the mirror silently treating a live cache draft as
+    absent.
+    """
     result = run_gh(
         [
             "gh", "api", f"repos/{repository}/releases/tags/{tag}",
@@ -129,7 +139,7 @@ def _release_id(repository: str, tag: str, token: str | None) -> str | None:
     if result.returncode != 0:
         detail = (result.stderr or result.stdout or "").strip()
         if "not found" in detail.lower() or "404" in detail:
-            return None
+            return _release_id_from_list(repository, tag, token)
         raise BackupError(
             f"Could not read release {tag} in {repository}: {detail}"
         )
@@ -140,6 +150,30 @@ def _release_id(repository: str, tag: str, token: str | None) -> str | None:
             f"{repository}"
         )
     return release_id
+
+
+def _release_id_from_list(
+    repository: str, tag: str, token: str | None
+) -> str | None:
+    """Id of ``tag`` from the releases list (drafts included)."""
+    try:
+        result = run_gh(
+            [
+                "gh", "api", "--paginate",
+                f"repos/{repository}/releases?per_page=100",
+                "--jq", ".[] | [.id, .tag_name] | @tsv",
+            ],
+            token=token,
+        )
+    except Exception:  # noqa: BLE001 - degrade to "not found" above
+        return None
+    if result.returncode != 0:
+        return None
+    for line in (result.stdout or "").splitlines():
+        raw_id, _, listed_tag = line.partition("\t")
+        if listed_tag.strip() == tag and raw_id.strip().isdigit():
+            return raw_id.strip()
+    return None
 
 
 def list_records(

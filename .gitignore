@@ -21,6 +21,8 @@ morphe-data/
 *.log
 
 # Downloaded dependencies and build outputs
+/cached-*.apk
+/cached-*.bin
 tools/
 dist/
 build/

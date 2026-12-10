@@ -10,8 +10,12 @@ The patterns cover the credential shapes this repository handles:
 PEM blocks, JSON Web Tokens, Authorization headers, ``token=``
 style parameters, GitHub token prefixes, Google Play AAS tokens
 (``aas_et/...``), Google OAuth access tokens (``ya29.``), URL
-userinfo passwords, and ``NAME=value`` assignments for variables
-whose name marks them as secret-bearing.
+userinfo passwords, ``NAME=value`` assignments for variables
+whose name marks them as secret-bearing, bare e-mail addresses
+(account identifiers such as the Play account address are
+credentials in this repository's threat model), and standalone
+``Bearer <value>`` tokens with no ``Authorization:`` prefix
+(FC-M-04 / HQ-M-70).
 Exact known secret values can be supplied via ``extra_secrets`` (the
 gplaydl dispenser tracks the ephemeral secrets it minted that way).
 """
@@ -45,6 +49,16 @@ _PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
         re.compile(r"(Authorization\s*:\s*(?:token|Bearer|Basic)\s+)[^\s\"']+", re.IGNORECASE),
         r"\1***",
     ),
+    # Standalone Bearer <value> with no "Authorization:" prefix
+    # (FC-M-04 / HQ-M-70): download tools log the scheme on its own
+    # ("sending Bearer ya29..." style lines, curl traces).  Runs
+    # after the header pattern, which has already consumed the
+    # prefixed form.  The value must look like a token (>= 8 chars)
+    # so prose such as "Bearer of bad news" survives.
+    (
+        re.compile(r"(Bearer\s+)[A-Za-z0-9._\-+/=]{8,}", re.IGNORECASE),
+        r"\1***",
+    ),
     # Google Play AAS tokens: aas_et/<opaque>
     (re.compile(r"aas_et/[\w\-./+=]+"), "aas_et/***"),
     # Google OAuth access tokens: ya29.<opaque>
@@ -70,13 +84,26 @@ _PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     ),
     # NAME=value assignments for secret-bearing variable names
     # (GPLAY_AAS_TOKEN=..., VIRUSTOTAL_API_KEY: ..., "client_secret": "...")
+    # EMAIL is in the name class (FC-M-04 / HQ-M-70): GPLAY_EMAIL=...
+    # carries the Play account address, a credential-grade identifier
+    # here.  Runs before the bare-address pattern below so the
+    # assignment form keeps its "NAME=" context in the output.
     (
         re.compile(
-            r"((?:[A-Za-z0-9_]*(?:TOKEN|SECRET|PASSWORD|API[_-]?KEY|PRIVATE[_-]?KEY)"
+            r"((?:[A-Za-z0-9_]*(?:TOKEN|SECRET|PASSWORD|API[_-]?KEY|PRIVATE[_-]?KEY|EMAIL)"
             r"[A-Za-z0-9_]*\s*[\"']?\s*[:=]\s*[\"']?))[^\s\"',}&]+",
             re.IGNORECASE,
         ),
         r"\1***",
+    ),
+    # Bare e-mail addresses (FC-M-04 / HQ-M-70): an account address
+    # printed on its own log line ("signed in as user@example.com")
+    # is masked wholesale -- local part and domain are both account
+    # identifiers.  The TLD must be >= 2 letters so version-ish or
+    # filename-ish strings are untouched.
+    (
+        re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
+        "***",
     ),
 )
 

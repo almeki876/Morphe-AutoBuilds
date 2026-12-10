@@ -296,7 +296,8 @@ def _report(report_root: Path, app: str, source: str) -> dict:
     try:
         value = json.loads(report.read_text(encoding="utf-8"))
         return value if isinstance(value, dict) else {}
-    except (OSError, json.JSONDecodeError):
+    except (OSError, json.JSONDecodeError) as error:
+        print(f"report_build_failure: unreadable build report {report}: {error}", file=sys.stderr)
         return {}
 
 

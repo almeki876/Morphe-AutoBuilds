@@ -26,6 +26,45 @@ class BotProtectionError(RuntimeError):
     """A host returned an interactive anti-bot page instead of the resource."""
 
 
+class RateLimitError(BotProtectionError):
+    """The host rate-limited the request (HTTP 403/429 with limit signals).
+
+    A subclass of :class:`BotProtectionError` so existing provider
+    failover (which treats that error as "this provider cannot serve
+    us now; move on") keeps working unchanged, while callers can
+    still distinguish throttling from an interactive bot challenge.
+    Carries the server-provided ``retry_after`` delay (seconds) when
+    one was advertised.
+    """
+
+    def __init__(self, message: str, *, retry_after: float | None = None):
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+def is_rate_limit_response(response) -> bool:
+    """Whether a 403/429 response is throttling rather than a bot wall.
+
+    Signals: a ``Retry-After`` header, an exhausted
+    ``X-RateLimit-Remaining`` budget, or a body that says "rate
+    limit".  A bare 403 carries none of these and stays classified
+    as bot protection (RC-A A4-02).
+    """
+    if response is None or response.status_code not in (403, 429):
+        return False
+    headers = response.headers
+    if headers.get("Retry-After"):
+        return True
+    remaining = headers.get("X-RateLimit-Remaining")
+    if remaining is not None and str(remaining).strip() == "0":
+        return True
+    try:
+        body = response.content[:8192].lower()
+    except Exception:
+        return False
+    return b"rate limit" in body or b"rate_limit" in body
+
+
 class SupportedVersionLookupError(RuntimeError):
     """The patch CLI failed to state a trustworthy version policy."""
 
@@ -153,6 +192,22 @@ def cf_aware_get(url: str, retries: int | None = None, **kwargs):
                 raise BotProtectionError(
                     f"interactive bot protection returned HTTP {status} "
                     f"for {challenge_url}"
+                )
+            if is_rate_limit_response(response):
+                # Throttling is transient and server-paced: surface it
+                # as its own class, honoring Retry-After, and fail THIS
+                # provider fast so the orchestrator moves to the next
+                # one instead of burning the download budget retrying.
+                wait = retry_after_seconds(response, 1)
+                limited_hostname = (
+                    urlparse(response.url).hostname or hostname
+                ).casefold()
+                status = response.status_code
+                response.close()
+                raise RateLimitError(
+                    f"HTTP {status} rate limit from {limited_hostname}; "
+                    f"server asks to retry after {wait:.0f}s",
+                    retry_after=wait,
                 )
             if response.status_code == 403:
                 blocked_hostname = (
@@ -366,6 +421,26 @@ def _default_process_timeout() -> float:
     return value if value >= 0 else 900.0
 
 
+def list_versions_timeout() -> float:
+    """Dedicated cap for CLI version-list calls (``CLI_LIST_VERSIONS_TIMEOUT``).
+
+    Version listing is a metadata query, not a patch run: it must not
+    inherit the 900 s patch-execution default.  Default 120 s; ``0``
+    disables the dedicated cap (the download-budget cap in
+    :func:`run_process` still applies).
+    """
+    try:
+        value = float(os.getenv("CLI_LIST_VERSIONS_TIMEOUT", "").strip() or 120.0)
+    except ValueError:
+        return 120.0
+    return value if value >= 0 else 120.0
+
+
+def _log_cli_output(line: str) -> None:
+    """Stream a CLI child's output line into the log (visible, not silent)."""
+    logging.info("cli: %s", line.rstrip())
+
+
 def run_process(
     command: List[str],
     cwd: Optional[Path] = None,
@@ -381,8 +456,12 @@ def run_process(
         timeout = _default_process_timeout()
     # HQ-C-11: cap every build subprocess at the remaining build
     # budget; raises BuildBudgetExhausted when it is spent.
+    # Budget-stall fix: apply the download budget cap as well, so a
+    # subprocess launched inside a download run (the CLI version-list
+    # call above all) can never outlive the budget governing the run.
     from src import run_budget as _run_budget
     timeout = _run_budget.cap_build_timeout(timeout)
+    timeout = _run_budget.cap_download_timeout(timeout)
     if not shell:
         # Single seam for every CLI launch: bundles that embed slf4j classes
         # missing from the CLI need a supplemental class-path entry (cli_launch).
@@ -579,6 +658,8 @@ def _package_has_patches(
         capture=True,
         silent=True,
         check=False,
+        timeout=list_versions_timeout(),
+        on_output=_log_cli_output,
     )
     if not output:
         return None
@@ -623,7 +704,26 @@ def get_supported_version_candidates(
             patches,
         ]
 
-    output = run_process(cmd, capture=True, silent=True, check=False)
+    # Budget-stall fix: dedicated 120 s cap (not the 900 s patch-run
+    # default), output streamed to the log instead of silent, and the
+    # time spent is entered into the budget consumption ledger.
+    from src import run_budget as _run_budget
+
+    _started = time.monotonic()
+    try:
+        output = run_process(
+            cmd,
+            capture=True,
+            silent=True,
+            check=False,
+            timeout=list_versions_timeout(),
+            on_output=_log_cli_output,
+        )
+    finally:
+        _run_budget.record_consumption("cli_list_versions")
+    logging.info(
+        "list-versions for %s took %.1fs", package_name, time.monotonic() - _started
+    )
 
     if not output:
         raise SupportedVersionLookupError(
@@ -764,6 +864,16 @@ def detect_github_release(
             )
         except Exception as e:
             last_err = e
+            if _is_rate_limit_error(e):
+                # Rate limiting is server-paced and usually far longer
+                # than the fixed retry delay: retrying on a 10 s clock
+                # only burns the download budget.  Fail fast so the
+                # caller can move to the next provider.
+                logging.warning(
+                    f"⚠️  GitHub release fetch for {user}/{repo} was rate "
+                    f"limited ({e}); not retrying on the fixed delay"
+                )
+                raise
             if attempt < retries:
                 logging.warning(
                     f"⚠️  GitHub release fetch failed for {user}/{repo} "
@@ -776,6 +886,18 @@ def detect_github_release(
                     f"after {retries} attempts: {e}"
                 )
     raise last_err
+
+
+def _is_rate_limit_error(error: BaseException) -> bool:
+    """Whether an exception is a GitHub/API rate-limit rejection."""
+    if isinstance(error, RateLimitError):
+        return True
+    if "ratelimit" in type(error).__name__.casefold().replace("_", ""):
+        return True  # PyGithub's RateLimitExceededException, duck-typed
+    status = getattr(error, "status", None)
+    if status in (403, 429):
+        return "rate limit" in str(error).casefold()
+    return False
 
 
 def _detect_github_release_once(

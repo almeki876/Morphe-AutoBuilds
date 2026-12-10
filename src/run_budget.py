@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import logging
 import os
 import time
 from pathlib import Path
@@ -32,6 +33,22 @@ from typing import Iterator
 
 _deadline: float | None = None
 _build_deadline: float | None = None
+_budget_seconds: float | None = None
+_anchored_monotonic: float | None = None
+_ledger: list[dict] = []
+
+
+class DownloadBudgetExhausted(RuntimeError):
+    """Recorded download-budget exhaustion (budget-stall fix).
+
+    Raised instead of starting/capping a subprocess when the download
+    run budget is spent, so the failure is classified and recorded
+    (category ``DOWNLOAD_BUDGET_EXHAUSTED``) rather than surfacing as
+    a silent hang or an unrecorded job hard-kill.  Mirror of
+    :class:`BuildBudgetExhausted` for the download leg.
+    """
+
+    code = "DOWNLOAD_BUDGET_EXHAUSTED"
 
 
 class BuildBudgetExhausted(RuntimeError):
@@ -107,19 +124,113 @@ def leg_deadline_unix() -> float | None:
     return value
 
 
-def _record_leg_deadline(deadline_unix: float) -> None:
-    """Persist the leg deadline for later stages sharing the workspace."""
+def leg_remaining() -> float | None:
+    """Seconds left before the download leg deadline, if one is set.
+
+    ``None`` when no leg deadline is set (local / manual runs), so
+    callers keep their own per-run budgets unchanged.  May be <= 0
+    when the leg budget is exhausted.  This is the getter the Play
+    version resolver (Fresh-A A-F5) consults: ``leg_deadline_unix``
+    alone gives an epoch, and every consumer would otherwise have to
+    re-derive (and could mis-derive) the remaining wall-clock time.
+    """
+    deadline = leg_deadline_unix()
+    if deadline is None:
+        return None
+    return deadline - time.time()
+
+
+def _record_leg_deadline(
+    deadline_unix: float,
+    budget_seconds: float | None = None,
+    started_unix: float | None = None,
+) -> None:
+    """Persist the leg deadline for later stages sharing the workspace.
+
+    The record also carries the leg's total budget and start epoch so
+    later stages can enforce their minimum-share guarantee (below)
+    instead of merely inheriting whatever time is left.
+    """
     if os.getenv(LEG_DEADLINE_ENV, "").strip():
         return  # an explicit env deadline already spans the stages
     if not os.getenv("GITHUB_RUN_ID", "").strip():
         return  # outside CI there are no later stages to hand off to
+    record: dict = {"deadline_unix": deadline_unix}
+    if budget_seconds is not None:
+        record["budget_seconds"] = budget_seconds
+    if started_unix is not None:
+        record["started_unix"] = started_unix
     try:
         Path(LEG_DEADLINE_FILENAME).write_text(
-            json.dumps({"deadline_unix": deadline_unix}) + "\n",
+            json.dumps(record) + "\n",
             encoding="utf-8",
         )
-    except OSError:
-        pass  # best-effort: the in-process budget still applies
+    except OSError as error:
+        # Best-effort for THIS process, but later legs lose the shared
+        # deadline when the handoff file cannot be written -- surface it.
+        logging.warning("run_budget: could not write leg deadline file: %s", error)
+
+
+def _leg_record() -> dict | None:
+    """Parsed workspace leg-deadline record, if one is readable."""
+    if not os.getenv("GITHUB_RUN_ID", "").strip():
+        return None
+    try:
+        recorded = json.loads(
+            Path(LEG_DEADLINE_FILENAME).read_text(encoding="utf-8")
+        )
+    except (OSError, ValueError, TypeError):
+        return None
+    return recorded if isinstance(recorded, dict) else None
+
+
+# --- Per-stage minimum guarantees -------------------------------------------
+#: Env var naming the download stage of this process.  The workflow
+#: sets it on the primary / Japan / rescue steps; the three stages
+#: share ONE leg deadline (HQ-C-03), which let an early stage consume
+#: the entire leg and starve the later ones (run 48503848673: the
+#: primary stage's silent stall left the Japan and rescue stages with
+#: nothing).  Each stage now caps its own run at a cumulative share
+#: of the leg budget, so later stages keep a guaranteed minimum:
+#: Japan always has at least (japan - primary) of the leg, rescue at
+#: least (1 - japan).
+STAGE_ENV = "DOWNLOAD_STAGE"
+_STAGE_CUMULATIVE_SHARES = {
+    "primary": ("DOWNLOAD_STAGE_SHARE_PRIMARY", 0.50),
+    "japan": ("DOWNLOAD_STAGE_SHARE_JAPAN", 0.80),
+    "rescue": ("DOWNLOAD_STAGE_SHARE_RESCUE", 1.00),
+}
+
+
+def download_stage() -> str | None:
+    """This process's download stage, if the workflow named one."""
+    stage = os.getenv(STAGE_ENV, "").strip().casefold()
+    return stage if stage in _STAGE_CUMULATIVE_SHARES else None
+
+
+def _stage_cumulative_share(stage: str | None) -> float | None:
+    if stage is None:
+        return None
+    env_name, default = _STAGE_CUMULATIVE_SHARES[stage]
+    share = _env_seconds(env_name, default)
+    return share if 0 < share <= 1 else default
+
+
+def _stage_cap_remaining(
+    stage: str | None,
+    leg_started_unix: float | None,
+    leg_budget_seconds: float | None,
+) -> float | None:
+    """Seconds this stage may still use under its cumulative share.
+
+    ``None`` when the share cannot be computed (unknown stage, or the
+    leg's start/total were not recorded) -- callers then fall back to
+    the plain leg remainder.
+    """
+    share = _stage_cumulative_share(stage)
+    if share is None or leg_started_unix is None or not leg_budget_seconds:
+        return None
+    return leg_started_unix + share * leg_budget_seconds - time.time()
 
 
 def begin_download_run(seconds: float | None = None) -> float | None:
@@ -138,10 +249,16 @@ def begin_download_run(seconds: float | None = None) -> float | None:
     stage separately, are bounded by the leg budget.  When no leg
     deadline exists yet, this stage's budget becomes the leg
     deadline and is recorded for the later stages.
+
+    Budget-stall fix: when the workflow names this process's stage
+    (``DOWNLOAD_STAGE``), the stage's own run is additionally capped
+    at its cumulative share of the leg budget, so an early stage can
+    no longer starve the later stages of their guaranteed minimum.
     """
-    global _deadline
+    global _deadline, _budget_seconds, _anchored_monotonic
     if _deadline is not None:
         return _deadline
+    stage = download_stage()
     leg_unix = leg_deadline_unix()
     if leg_unix is not None:
         remaining = leg_unix - time.time()
@@ -149,15 +266,53 @@ def begin_download_run(seconds: float | None = None) -> float | None:
             # Anchor an already-exhausted deadline so callers see
             # "do not start" instead of a fresh budget.
             _deadline = time.monotonic()
+            _budget_seconds = 0.0
+            _anchored_monotonic = _deadline
+            record_consumption("begin")
             return _deadline
-        _deadline = time.monotonic() + remaining
+        effective = remaining
+        record = _leg_record()
+        if record is not None:
+            cap = _stage_cap_remaining(
+                stage,
+                _finite_or_none(record.get("started_unix")),
+                _finite_or_none(record.get("budget_seconds")),
+            )
+            # Only cap when the share still leaves time; if a previous
+            # stage already overran its share (possible only when the
+            # share was not yet enforced), fall back to the plain leg
+            # remainder rather than starving this stage to zero.
+            if cap is not None and cap > 0:
+                effective = min(remaining, cap)
+        _deadline = time.monotonic() + effective
+        _budget_seconds = effective
+        _anchored_monotonic = time.monotonic()
+        record_consumption("begin")
         return _deadline
     budget = run_timeout() if seconds is None else seconds
     if budget <= 0:
         return None
-    _deadline = time.monotonic() + budget
-    _record_leg_deadline(time.time() + budget)
+    started_unix = time.time()
+    _record_leg_deadline(started_unix + budget, budget, started_unix)
+    effective = budget
+    cap = _stage_cap_remaining(stage, started_unix, budget)
+    if cap is not None and cap > 0:
+        effective = min(budget, cap)
+    _deadline = time.monotonic() + effective
+    _budget_seconds = effective
+    _anchored_monotonic = time.monotonic()
+    record_consumption("begin")
     return _deadline
+
+
+def _finite_or_none(value: object) -> float | None:
+    try:
+        number = float(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+    if number != number or number in (float("inf"), float("-inf")):
+        return None
+    return number
 
 
 def download_deadline() -> float | None:
@@ -177,8 +332,68 @@ def run_remaining() -> float | None:
 
 def reset_download_run() -> None:
     """Clear the anchored deadline (test isolation)."""
-    global _deadline
+    global _deadline, _budget_seconds, _anchored_monotonic
     _deadline = None
+    _budget_seconds = None
+    _anchored_monotonic = None
+    _ledger.clear()
+
+
+def record_consumption(label: str) -> None:
+    """Append a labeled snapshot to the budget consumption ledger.
+
+    No-op when no download budget is active, so callers on hot paths
+    (CLI version resolution, HTTP layer) can record unconditionally.
+    """
+    if _deadline is None or _anchored_monotonic is None:
+        return
+    _ledger.append(
+        {
+            "label": label,
+            "elapsed_seconds": round(time.monotonic() - _anchored_monotonic, 3),
+            "remaining_seconds": round(_deadline - time.monotonic(), 3),
+        }
+    )
+
+
+def budget_ledger() -> dict:
+    """Budget consumption ledger for the leg result file.
+
+    Shows the stage's effective budget, how much is consumed so far,
+    and the labeled checkpoints recorded along the way -- the record
+    whose absence made run 48503848673's 16-minute stall invisible.
+    """
+    if _deadline is None or _anchored_monotonic is None:
+        return {"budget_active": False, "entries": list(_ledger)}
+    return {
+        "budget_active": True,
+        "stage": download_stage(),
+        "budget_seconds": _budget_seconds,
+        "elapsed_seconds": round(time.monotonic() - _anchored_monotonic, 3),
+        "remaining_seconds": round(_deadline - time.monotonic(), 3),
+        "leg_deadline_unix": leg_deadline_unix(),
+        "entries": list(_ledger),
+    }
+
+
+def cap_download_timeout(requested: float | None) -> float | None:
+    """Cap a subprocess timeout at the remaining download budget.
+
+    Mirror of :func:`cap_build_timeout` for the download leg: raises
+    :class:`DownloadBudgetExhausted` when the budget is spent, so a
+    subprocess (e.g. the CLI version-list call) can never hang past
+    the budget that governs the run it serves.
+    """
+    remaining = run_remaining()
+    if remaining is None:
+        return requested
+    if remaining <= 0:
+        raise DownloadBudgetExhausted(
+            "download budget exhausted; refusing to start a new subprocess"
+        )
+    if requested is None or requested <= 0:
+        return remaining
+    return min(requested, remaining)
 
 
 @contextlib.contextmanager
@@ -189,16 +404,22 @@ def download_run_budget(seconds: float | None = None) -> Iterator[None]:
     budget for the block (keeping an earlier existing deadline if it
     is sooner), which makes it safe for tests and nested callers.
     """
-    global _deadline
+    global _deadline, _budget_seconds, _anchored_monotonic
     previous = _deadline
+    previous_budget = _budget_seconds
+    previous_anchor = _anchored_monotonic
     budget = run_timeout() if seconds is None else seconds
     if budget > 0:
         candidate = time.monotonic() + budget
         _deadline = candidate if previous is None else min(previous, candidate)
+        _budget_seconds = _deadline - time.monotonic()
+        _anchored_monotonic = time.monotonic()
     try:
         yield
     finally:
         _deadline = previous
+        _budget_seconds = previous_budget
+        _anchored_monotonic = previous_anchor
 
 
 # --- Build leg budget (HQ-C-11) -------------------------------------------
@@ -251,8 +472,8 @@ def begin_build_run(seconds: float | None = None) -> float | None:
     if os.getenv("GITHUB_RUN_ID", "").strip() and not os.getenv(BUILD_LEG_DEADLINE_ENV, "").strip():
         try:
             Path(BUILD_LEG_DEADLINE_FILENAME).write_text(json.dumps({"deadline_unix": time.time() + budget}) + "\n", encoding="utf-8")
-        except OSError:
-            pass
+        except OSError as error:
+            logging.warning("run_budget: could not write build leg deadline file: %s", error)
     return _build_deadline
 
 

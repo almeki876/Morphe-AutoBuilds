@@ -67,20 +67,52 @@ class ApkIdentity:
 # component list: 32.0.0, 33.0.3, 34.0.0, 35.0.0, 36.0.0) and is
 # present in the local toolchain, so the pinned path is exercisable
 # both in CI and locally.  There is deliberately NO environment
-# override: an override would reintroduce the floating resolution
-# this pin exists to remove.  To move the pin, change this constant
-# (and the fixtures in tests/test_apksigner_integration.py).
+# override for the VERSION: an override would reintroduce the
+# floating resolution this pin exists to remove.  To move the pin,
+# change this constant (and the fixtures in
+# tests/test_apksigner_integration.py).  The SDK *location* is a
+# separate concern and IS environment-controllable; see _sdk_roots.
 PINNED_BUILD_TOOLS_VERSION = "36.0.0"
+
+# Well-known SDK location, consulted ONLY as a last-resort fallback
+# when no environment source names a root (FB-03).  It must never be
+# appended unconditionally: doing so leaked the host's SDK into tool
+# resolution even when the environment explicitly pointed elsewhere,
+# which is what forced the hermetic tests to stub _sdk_roots itself.
+_DEFAULT_SDK_ROOT = Path("/usr/local/lib/android/sdk")
+
+# Explicit override for the SDK root list (FB-03): an os.pathsep-
+# separated list of SDK roots.  When set it is the ONLY source --
+# ANDROID_HOME / ANDROID_SDK_ROOT and the well-known default are all
+# ignored -- so tests and operators can make resolution fully
+# hermetic without patching this function.  An empty value resolves
+# to no roots at all (every finder then fails closed).
+SDK_ROOTS_ENV_VAR = "MORPHE_SDK_ROOTS"
 
 
 def _sdk_roots() -> list[Path]:
+    """Resolve SDK roots with environment-authoritative precedence.
+
+    1. ``MORPHE_SDK_ROOTS`` when set: the only source (pathsep list).
+    2. ``ANDROID_HOME`` / ``ANDROID_SDK_ROOT`` when either is set:
+       authoritative -- the well-known default is NOT added.
+    3. Otherwise: the well-known default path as a fallback only.
+    """
+    override = os.getenv(SDK_ROOTS_ENV_VAR)
+    if override is not None:
+        return [
+            Path(part) for part in override.split(os.pathsep) if part.strip()
+        ]
     roots: list[Path] = []
     for env_name in ("ANDROID_HOME", "ANDROID_SDK_ROOT"):
         value = os.getenv(env_name)
         if value:
-            roots.append(Path(value))
-    roots.append(Path("/usr/local/lib/android/sdk"))
-    return roots
+            root = Path(value)
+            if root not in roots:
+                roots.append(root)
+    if roots:
+        return roots
+    return [_DEFAULT_SDK_ROOT]
 
 
 def pinned_build_tools_dirs() -> list[Path]:
@@ -90,6 +122,11 @@ def pinned_build_tools_dirs() -> list[Path]:
     and verification tools.  A missing pinned directory is a hard
     failure at the call site (``None``), never a silent fall back to
     another installed version or to whatever ``PATH`` happens to hold.
+    The SDK roots themselves come from :func:`_sdk_roots` (FB-03):
+    every tool finder in this codebase -- here, in
+    ``src/apk_language.py`` and in ``src/utils.py`` -- resolves
+    through this single function, so the precedence rule applies
+    everywhere at once.
     """
     return [
         root / "build-tools" / PINNED_BUILD_TOOLS_VERSION

@@ -244,6 +244,11 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
             for path in paths.values()
             if isinstance(path, Path)
         }
+        # HQ-H-32: the pre-publish digest verification re-reads
+        # stored APK digests, so the fake backend must report the
+        # local APKs' digests too.
+        for apk in paths["release_dir"].glob("*.apk"):
+            by_name[apk.name] = apk
         stack.enter_context(
             mock.patch.object(
                 create_release.draft_release,
@@ -325,7 +330,11 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
             self.assertNotIn("Gboard.apk", deleted)
             uploaded = {call.args[2].name for call in mocks["upload"].call_args_list}
             self.assertNotIn("YouTube.apk", uploaded)
-            self.assertIn("Gboard.apk", uploaded)
+            # W2-40/HQ-H-32: Gboard's stored digest matches the
+            # local bytes, so sync keeps it in place instead of
+            # re-uploading (the old assertion pinned the wasteful
+            # re-upload that digest-less fake records forced).
+            self.assertNotIn("Gboard.apk", uploaded)
             mocks["publish"].assert_called_once()
             self.assertNotIn("YouTube.apk", harness.remote)
             self.assertIn("Gboard.apk", harness.remote)
@@ -371,8 +380,12 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
 
             mocks["delete"].assert_not_called()
             uploaded = {call.args[2].name for call in mocks["upload"].call_args_list}
-            self.assertIn("YouTube.apk", uploaded)
-            self.assertIn("Gboard.apk", uploaded)
+            # Digest-matched APKs are kept in place (W2-40), not
+            # re-uploaded; both ship from the draft as-is.
+            self.assertNotIn("YouTube.apk", uploaded)
+            self.assertNotIn("Gboard.apk", uploaded)
+            self.assertIn("YouTube.apk", harness.remote)
+            self.assertIn("Gboard.apk", harness.remote)
             mocks["publish"].assert_called_once()
             recorded = virustotal_gate.load_exclusions(paths["exclusions"])
             self.assertEqual(recorded, [])

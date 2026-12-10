@@ -509,6 +509,7 @@ jobs:
           BASE_APK_CACHE_TAG: 'base-apk-cache-v4-ja-jp-px9a-split'
           BASE_APK_CACHE_REPOSITORY: ${{ github.repository }}
           DOWNLOAD_RUN_TIMEOUT: '1080'
+          DOWNLOAD_STAGE: 'primary'
         run: python3 scripts/run_logged.py --output download-primary.log -- python3 scripts/download_apks.py
 
       - name: Connect failed download to Japanese Tailscale exit node
@@ -561,6 +562,7 @@ jobs:
           BASE_APK_CACHE_TAG: 'base-apk-cache-v4-ja-jp-px9a-split'
           BASE_APK_CACHE_REPOSITORY: ${{ github.repository }}
           DOWNLOAD_RUN_TIMEOUT: '840'
+          DOWNLOAD_STAGE: 'japan'
         run: python3 scripts/run_logged.py --output download-japan.log -- python3 scripts/download_apks.py
 
       - name: Return to default route after Japan attempt
@@ -593,6 +595,7 @@ jobs:
           BASE_APK_CACHE_TAG: 'base-apk-cache-v4-ja-jp-px9a-split'
           BASE_APK_CACHE_REPOSITORY: ${{ github.repository }}
           DOWNLOAD_RUN_TIMEOUT: '540'
+          DOWNLOAD_STAGE: 'rescue'
         run: python3 -m scripts.run_provider_rescue
 
       - name: Resolve Download Result

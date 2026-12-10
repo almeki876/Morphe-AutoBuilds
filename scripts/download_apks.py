@@ -163,7 +163,11 @@ def _tailscale_fallback_active() -> bool:
             stderr=subprocess.DEVNULL,
             timeout=5,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except (OSError, subprocess.TimeoutExpired) as error:
+        # Silent False here disables the Japan/Tailscale retry leg
+        # with no trace of why (cf. the 2026-12-10 incident, where
+        # the Japan route never ran and nothing said why).
+        print(f"download: tailscale status probe failed: {error}", file=sys.stderr)
         return False
     return result.returncode == 0
 
@@ -544,7 +548,7 @@ def _download(
         # are skipped so the chain does not re-walk their full
         # failure path; the breaker can only skip, never succeed.
         chain, _skipped = provider_breaker.filter_chain(
-            providers.download_priority(app_name)
+            providers.download_priority(app_name), app=app_name
         )
         for platform in chain:
             cache_before = _cache_snapshot()
@@ -562,10 +566,10 @@ def _download(
                 # own gate's verdict, not a provider failure.
                 if getattr(result, "code", None) in downloader.IDENTITY_ERROR_CODES:
                     provider_breaker.record_outcome(
-                        platform, False, cause="identity"
+                        platform, False, cause="identity", app=app_name
                     )
                 else:
-                    provider_breaker.record_outcome(platform, False)
+                    provider_breaker.record_outcome(platform, False, app=app_name)
                 # A bare (None, None) used to erase why this platform
                 # produced nothing; carry the reason into the final error.
                 reason = getattr(result, "reason", None)
@@ -597,7 +601,9 @@ def _download(
                 # identity gate rejected them deterministically --
                 # that is not a provider outage and must not poison
                 # the provider's health record.
-                provider_breaker.record_outcome(platform, False, cause="identity")
+                provider_breaker.record_outcome(
+                    platform, False, cause="identity", app=app_name
+                )
                 identity_errors.append(f"{platform}: {error}")
                 identity_error_codes.append(getattr(error, "code", "APK_VALIDATION_FAILED"))
                 logging.error("❌ %s: rejecting mislabeled APK for %s: %s", platform, app_name, error)
@@ -606,12 +612,19 @@ def _download(
                 for staged in _new_cache_entries(cache_before):
                     staged.unlink(missing_ok=True)
                 continue
-            provider_breaker.record_outcome(platform, True)
+            provider_breaker.record_outcome(platform, True, app=app_name)
             return input_apk, version
         return None
 
     play_only = providers.google_play_only(app_name)
-    play_first = providers.google_play_first(app_name)
+    # HQ-PORD: the per-app provider order decides Play's position --
+    # Play heads the chain by default (and for google-play-first
+    # policies); recorded per-app Play failures (or a metadata
+    # provider_order override) demote it behind the module chain,
+    # which the existing provider-first flow below then implements.
+    play_first = providers.google_play_first(app_name) or (
+        providers.provider_order(app_name)[:1] == (providers.GOOGLE_PLAY_PROVIDER,)
+    )
     play_enabled = aurora_play.google_play_enabled(package)
     if play_only and not play_enabled:
         raise RuntimeError(
@@ -691,8 +704,19 @@ def _download(
                     version,
                 )
                 logging.info("✅ Google Play selected as APK origin for %s v%s", app_name, version)
+                provider_breaker.record_outcome(
+                    providers.GOOGLE_PLAY_PROVIDER, True, app=app_name
+                )
                 return play_input, version
             except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
+                # HQ-PORD/FB-08: our identity gate rejected Play's
+                # bytes -- visible, but never a Play demotion.
+                provider_breaker.record_outcome(
+                    providers.GOOGLE_PLAY_PROVIDER,
+                    False,
+                    cause="identity",
+                    app=app_name,
+                )
                 if play_input is not None:
                     play_input.unlink(missing_ok=True)
                 identity_errors.append(f"aurora-google-play: {error}")
@@ -709,6 +733,9 @@ def _download(
                     error,
                 )
             except Exception as error:
+                provider_breaker.record_outcome(
+                    providers.GOOGLE_PLAY_PROVIDER, False, app=app_name
+                )
                 if play_input is not None:
                     play_input.unlink(missing_ok=True)
                 if play_only:
@@ -1007,6 +1034,10 @@ def _write_leg_outcome(code: str | None) -> None:
     verdict for the later stages sharing this workspace.
     """
     deterministic = code in downloader.IDENTITY_ERROR_CODES
+    # Budget-stall fix: attach the budget consumption ledger so a
+    # stall (or any heavy consumer) is visible in the leg record
+    # instead of vanishing into an unexplained timeout.
+    run_budget.record_consumption("leg_outcome")
     try:
         write_text_atomic(
             Path("download-leg-outcome.json"),
@@ -1014,6 +1045,7 @@ def _write_leg_outcome(code: str | None) -> None:
                 {
                     "download_error_code": code,
                     "deterministic_rejection": deterministic,
+                    "budget": run_budget.budget_ledger(),
                 }
             )
             + "\n",

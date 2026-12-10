@@ -653,6 +653,7 @@ def _render_app_index(
     app: str,
     variants: list[dict],
     previous: dict[tuple[str, str], str] | None = None,
+    provider_info: dict | None = None,
 ) -> str:
     previous = previous or {}
     lines = [
@@ -673,6 +674,19 @@ def _render_app_index(
             f"| [{_source_display(app, source)}](variants/{source}/README.md) | "
             f"`{_safe(report.get('version'))}` | {old_cell} | "
             f"{len(report.get('applied_patches') or [])} |"
+        )
+    if provider_info:
+        # HQ-PORD (さき 15:29): same provider-order visibility as the
+        # status page, only where health data is present.
+        from scripts.generate_app_status_md import format_provider_info
+
+        lines.extend(
+            [
+                "",
+                "## 取得元の順位",
+                "",
+                f"- {format_provider_info(provider_info, 'ja')}",
+            ]
         )
     lines.extend(["", "[← Release index](../../README.md)"])
     return "\n".join(lines) + "\n"
@@ -1049,13 +1063,37 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
     shutil.rmtree(release_dir, ignore_errors=True)
     release_dir.mkdir(parents=True, exist_ok=True)
 
+    # HQ-PORD: per-app provider-order info from the persisted
+    # health state, when that file is present next to the repo root.
+    provider_info_by_app: dict[str, dict] = {}
+    try:
+        from scripts.generate_app_status_md import (
+            build_provider_info,
+            load_provider_health,
+        )
+
+        health_path = Path(__file__).resolve().parent.parent / "provider-health-state.json"
+        if health_path.is_file():
+            health = load_provider_health(health_path)
+            provider_info_by_app = build_provider_info(sorted(by_app), health)
+            # Only apps with recorded basis get the block.
+            provider_info_by_app = {
+                app: info
+                for app, info in provider_info_by_app.items()
+                if info.get("basis")
+            }
+    except Exception:
+        provider_info_by_app = {}
+
     variant_count = 0
     for app in sorted(by_app, key=lambda value: _label_app(value).casefold()):
         variants = by_app[app]
         app_dir = apps_dir / app
         app_dir.mkdir(parents=True, exist_ok=True)
         (app_dir / "README.md").write_text(
-            _render_app_index(app, variants, previous_versions),
+            _render_app_index(
+                app, variants, previous_versions, provider_info_by_app.get(app)
+            ),
             encoding="utf-8",
         )
         for report in variants:

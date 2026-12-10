@@ -339,7 +339,15 @@ class PublishGateTests(unittest.TestCase):
         with mock.patch.dict(os.environ, env, clear=False):
             with mock.patch.object(
                 draft_release, "publish_draft"
-            ) as publish:
+            ) as publish, mock.patch.object(
+                # HQ-C-09: standalone publish now strips transfer
+                # assets and re-verifies like the workflow path.
+                draft_release, "remove_transfer_assets", return_value=[]
+            ), mock.patch.object(
+                draft_release, "list_asset_names", return_value=["app.apk"]
+            ), mock.patch(
+                "scripts.create_release.verify_ready_to_publish"
+            ):
                 result = draft_release.main([
                     "publish", "--title", "t", "--notes-file", "n.md",
                     "--i-understand-gates-are-skipped",

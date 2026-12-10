@@ -181,7 +181,8 @@ def _load_event_inputs() -> dict[str, object]:
         return {}
     try:
         payload = json.loads(Path(path_value).read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, json.JSONDecodeError) as error:
+        print(f"release_notes: could not read GitHub event payload: {error}", file=sys.stderr)
         return {}
     inputs = payload.get("inputs")
     return inputs if isinstance(inputs, dict) else {}
@@ -254,7 +255,8 @@ def _source_url(source: str) -> str:
     path = Path("sources") / f"{source}.json"
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, json.JSONDecodeError) as error:
+        print(f"release_notes: could not read source file {path}: {error}", file=sys.stderr)
         return ""
 
     if not isinstance(data, list):
@@ -812,7 +814,8 @@ def _recorded_app_versions(path: Path) -> dict:
 
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, json.JSONDecodeError) as error:
+        print(f"release_notes: could not read recorded versions {path}: {error}", file=sys.stderr)
         return {}
     if not isinstance(data, dict):
         return {}
@@ -1287,7 +1290,8 @@ def _temporarily_overlay_source_tags() -> bytes | None:
     try:
         original = path.read_bytes()
         data = json.loads(original.decode("utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        print(f"release_notes: could not read {path} for source-tag overlay: {error}", file=sys.stderr)
         return None
     if not isinstance(data, dict):
         return original

@@ -30,6 +30,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import sys
 import re
 import time
 from dataclasses import asdict, dataclass, field
@@ -215,7 +216,8 @@ def load_report(path: Path) -> dict[str, Any] | None:
     """Return the merged VirusTotal payload, or None when unavailable."""
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, json.JSONDecodeError) as error:
+        print(f"virustotal_gate: could not load report {path}: {error}", file=sys.stderr)
         return None
     return payload if isinstance(payload, dict) else None
 
@@ -922,18 +924,21 @@ def load_exclusions(
                 "gate always writes one during create-release, so its "
                 "absence means the persist snapshot is incomplete."
             ) from None
+        print(f"virustotal_gate: exclusions file {path} missing; treating as no exclusions", file=sys.stderr)
         return []
     except (OSError, json.JSONDecodeError) as error:
         if strict:
             raise ExclusionsError(
                 f"Exclusions file {path} is unreadable: {error}"
             ) from error
+        print(f"virustotal_gate: exclusions file {path} unreadable ({error}); treating as no exclusions", file=sys.stderr)
         return []
     if not isinstance(payload, dict):
         if strict:
             raise ExclusionsError(
                 f"Exclusions file {path} is not a JSON object."
             )
+        print(f"virustotal_gate: exclusions file {path} is not a JSON object; treating as no exclusions", file=sys.stderr)
         return []
     if expected_tag:
         recorded = str(payload.get("release_tag") or "")

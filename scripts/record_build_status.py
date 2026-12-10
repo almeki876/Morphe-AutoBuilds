@@ -1,4 +1,15 @@
-"""Write per-matrix patch status artifacts and validate critical build contracts."""
+"""Write per-matrix patch status artifacts and validate critical build contracts.
+
+FC-H-02 / HQ-M-69: every payload this script creates (the
+``build-status/*.txt`` body, the enriched ``*.json`` report, and
+the step-summary text derived from them) is redacted through
+``src/redaction.py`` AT CREATION -- log-derived producers
+(:func:`tail_text`, :func:`error_lines`, the runtime-outcome and
+failure-entry builders) redact their own output, and ``main()``
+runs the assembled payloads through the redactor once more before
+writing.  Safety must not depend on a single downstream redaction
+in the failure reporter.
+"""
 
 from __future__ import annotations
 
@@ -31,6 +42,25 @@ def _load_write_text_atomic():
 write_text_atomic = _load_write_text_atomic()
 
 
+def _load_redact_secrets():
+    """Load src/redaction.py by path (FC-H-02 / HQ-M-69).
+
+    Same by-path pattern as :func:`_load_write_text_atomic`:
+    ``redaction.py`` is stdlib-only, so the no-deps pristine job can
+    use the shared redactor without importing the ``src`` package.
+    """
+    import importlib.util
+
+    path = Path(__file__).resolve().parent.parent / "src" / "redaction.py"
+    spec = importlib.util.spec_from_file_location("_morphe_redaction", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.redact_secrets
+
+
+redact_secrets = _load_redact_secrets()
+
+
 SKIP_RE = re.compile(
     r"Skipping disabled:\s*(?P<name>.+?)\s*\((?P<reason>[^)]*)\)",
     re.IGNORECASE,
@@ -44,8 +74,10 @@ UNSUPPORTED_RE = re.compile(
 def tail_text(path: Path, lines: int) -> str:
     if not path.is_file():
         return ""
-    return "\n".join(
-        path.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:]
+    return redact_secrets(
+        "\n".join(
+            path.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:]
+        )
     )
 
 ERROR_LINE_MARKERS = ("❌", "error", "exception", "traceback", "failed", "fatal")
@@ -63,7 +95,7 @@ def error_lines(path: Path, limit: int = 60) -> list[str]:
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         lowered = line.casefold()
         if any(marker in lowered for marker in ERROR_LINE_MARKERS):
-            found.append(line[:500])
+            found.append(redact_secrets(line[:500]))
             if len(found) >= limit:
                 break
     return found
@@ -233,7 +265,7 @@ def runtime_patch_outcomes(build_log: Path) -> list[dict[str, str]]:
                 if "default" in raw_reason.casefold()
                 else "runtime-skipped"
             )
-            reason = raw_reason or "CLI skipped this patch at runtime"
+            reason = redact_secrets(raw_reason) or "CLI skipped this patch at runtime"
             key = (name, category)
             if name and key not in seen:
                 seen.add(key)
@@ -246,7 +278,7 @@ def runtime_patch_outcomes(build_log: Path) -> list[dict[str, str]]:
             detail = unsupported.group("detail").strip()
             reason = "not supported in this APK version"
             if detail:
-                reason += f". {detail}"
+                reason += f". {redact_secrets(detail)}"
             key = (name, "unsupported")
             if name and key not in seen:
                 seen.add(key)
@@ -260,7 +292,10 @@ def _failure_entry(name: object, reason: object) -> dict[str, str] | None:
     patch = str(name or "").strip()
     if not patch:
         return None
-    return {"name": patch, "reason": str(reason or "-").strip() or "-"}
+    return {
+        "name": patch,
+        "reason": redact_secrets(str(reason or "-").strip()) or "-",
+    }
 
 
 def enrich_report(report: dict, build_log: Path) -> dict:
@@ -478,7 +513,10 @@ def main() -> int:
     errors = error_lines(build_log)
     if errors:
         fields.extend(["", "error_lines<<EOF", *errors, "EOF"])
-    status_body = "\n".join(fields) + "\n"
+    # FC-H-02 / HQ-M-69 final guard: the whole payload passes the
+    # shared redactor at creation, so no field added later can leak
+    # a credential shape even if its producer forgot to redact.
+    status_body = redact_secrets("\n".join(fields) + "\n")
     write_text_atomic(status_path, status_body)
 
     report: dict | None = None
@@ -493,7 +531,7 @@ def main() -> int:
             ]
         write_text_atomic(
             directory / f"{app}-{source}.json",
-            json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+            redact_secrets(json.dumps(report, ensure_ascii=False, indent=2) + "\n"),
         )
 
     summary = os.getenv("GITHUB_STEP_SUMMARY")

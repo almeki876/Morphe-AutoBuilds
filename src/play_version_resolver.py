@@ -34,6 +34,19 @@ Hardening notes
   malformed / error / timeout / skipped). When resolution fails, the raised
   :class:`VersionCodeResolutionError` carries the full ledger so CI shows
   which provider failed and why without digging through INFO logs.
+* When a download leg deadline is set (``DOWNLOAD_LEG_DEADLINE_UNIX``,
+  exposed by HQ-A1 via ``run_budget.leg_deadline_unix()`` /
+  ``run_budget.leg_remaining()``), the walk is capped by the time left
+  in the leg: the effective total budget is ``min(total, leg
+  remaining)`` and each provider attempt gets
+  ``min(provider, total remaining, leg remaining)``. Without this the
+  resolver's own 900 s total applied afresh to every candidate the
+  download path resolved, so one leg could spend several x 900 s
+  outside the run budget (Fresh-A A-F5). When the leg budget is
+  exhausted the walk stops: remaining providers are recorded with the
+  distinct ``budget-exhausted`` ledger outcome (not ``skipped`` /
+  generic failure) and the failure is not memoised, so a later leg
+  may retry. With no leg deadline set, behaviour is unchanged.
 * Results are memoised for the rest of the process. Successes are always
   cached (and also written back through ``remember_version_code`` so the
   discovered-code fast path sees them even if the provider forgot to).
@@ -53,6 +66,7 @@ import threading
 import time
 from dataclasses import dataclass
 
+from src import run_budget
 from src.versioning import VersionCandidate, discovered_version_code, remember_version_code
 
 
@@ -78,6 +92,16 @@ def _provider_timeout() -> float:
 
 def _total_timeout() -> float:
     return _env_seconds("PLAY_RESOLUTION_TOTAL_TIMEOUT", 900.0)
+
+
+#: Ledger outcome recorded when the download *leg* budget (not this
+#: walk's own total) is what stops resolution (Fresh-A A-F5).
+BUDGET_EXHAUSTED_OUTCOME = "budget-exhausted"
+
+
+def _leg_remaining() -> float | None:
+    """Seconds left in the download leg budget; None when unset."""
+    return run_budget.leg_remaining()
 
 
 # --------------------------------------------------------------------------- #
@@ -315,13 +339,45 @@ def resolve_candidate(package: str, candidate: VersionCandidate | None) -> Versi
 
     attempts: list[_Attempt] = []
     total_timeout = _total_timeout()
+    leg_left_at_start = _leg_remaining()
+    if leg_left_at_start is not None:
+        # Cap this walk by whatever the leg has left (A-F5). A leg
+        # budget also bounds the walk when the resolver total is
+        # disabled (0), since the leg is the outer, shared budget.
+        total_timeout = (
+            min(total_timeout, leg_left_at_start)
+            if total_timeout > 0
+            else leg_left_at_start
+        )
     per_provider_timeout = _provider_timeout()
     deadline = time.monotonic() + total_timeout if total_timeout > 0 else None
 
     def budget_left() -> float | None:
-        if deadline is None:
-            return None
-        return max(0.0, deadline - time.monotonic())
+        lefts: list[float] = []
+        if deadline is not None:
+            lefts.append(max(0.0, deadline - time.monotonic()))
+        leg_left = _leg_remaining()
+        if leg_left is not None:
+            lefts.append(max(0.0, leg_left))
+        return min(lefts) if lefts else None
+
+    def leg_exhausted() -> bool:
+        leg_left = _leg_remaining()
+        return leg_left is not None and leg_left < _MIN_ATTEMPT_SECONDS
+
+    def record_budget_stop(provider_name: str) -> None:
+        if leg_exhausted():
+            attempts.append(
+                _Attempt(
+                    provider_name,
+                    BUDGET_EXHAUSTED_OUTCOME,
+                    "download leg budget exhausted",
+                )
+            )
+        else:
+            attempts.append(
+                _Attempt(provider_name, "skipped", "total resolution budget exhausted")
+            )
 
     def effective_timeout(provider_name: str) -> float | None:
         """Bound for one call, or ``None`` when the budget is already gone.
@@ -333,9 +389,7 @@ def resolve_candidate(package: str, candidate: VersionCandidate | None) -> Versi
         """
         left = budget_left()
         if left is not None and left < _MIN_ATTEMPT_SECONDS:
-            attempts.append(
-                _Attempt(provider_name, "skipped", "total resolution budget exhausted")
-            )
+            record_budget_stop(provider_name)
             return None
         timeout = per_provider_timeout
         if left is not None:
@@ -545,11 +599,7 @@ def resolve_candidate(package: str, candidate: VersionCandidate | None) -> Versi
 
         for provider_name, _resolver, bound in bounds:
             if bound is None:
-                attempts.append(
-                    _Attempt(
-                        provider_name, "skipped", "total resolution budget exhausted"
-                    )
-                )
+                record_budget_stop(provider_name)
                 continue
             thread = threads[provider_name]
             if bound > 0:

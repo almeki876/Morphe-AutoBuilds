@@ -143,25 +143,30 @@ def _install_fake_sdk(directory: str) -> Path:
 
 @contextlib.contextmanager
 def _patched_sdk_env(sdk: Path):
-    """Hermetic SDK stub for the aapt pin tests.
+    """Hermetic SDK environment for the aapt pin tests.
 
-    The real lookup seam is ``apk_identity._sdk_roots()``: it reads
-    ANDROID_HOME / ANDROID_SDK_ROOT *and* unconditionally appends
-    the hardcoded ``/usr/local/lib/android/sdk`` — which exists on
-    GitHub runners (build-tools 36.0.0 present), so patching the
-    env vars alone leaked the host SDK into these tests and failed
-    Repository Validation run 48451305285.  Stubbing ``_sdk_roots``
-    to ``[sdk]`` makes the fake/empty SDK the only root by
-    construction; the env vars are still set for any direct reader.
-    ``apk_language._find_aapt`` goes through the same seam via
-    ``apk_identity.pinned_build_tools_dirs()``.
+    FB-03 fixed the root cause in product code: ``MORPHE_SDK_ROOTS``
+    is now an explicit override that, when set, is the ONLY source
+    for ``apk_identity._sdk_roots()`` -- the host's ANDROID_HOME /
+    ANDROID_SDK_ROOT and the well-known default path are all ignored,
+    so the fake/empty SDK is the only root by construction without
+    stubbing the function.  The ANDROID_* vars are still set for any
+    direct reader.  ``apk_language._find_aapt`` goes through the
+    same seam via ``apk_identity.pinned_build_tools_dirs()``.
+    (Pre-FB-03 this helper had to stub ``_sdk_roots`` itself because
+    the function unconditionally appended
+    ``/usr/local/lib/android/sdk``, which exists on GitHub runners
+    and leaked the host SDK into these tests -- Repository
+    Validation run 48451305285.)
     """
-    from src import apk_identity
-
     with mock.patch.dict(
         os.environ,
-        {"ANDROID_HOME": str(sdk), "ANDROID_SDK_ROOT": str(sdk)},
-    ), mock.patch.object(apk_identity, "_sdk_roots", return_value=[sdk]):
+        {
+            "ANDROID_HOME": str(sdk),
+            "ANDROID_SDK_ROOT": str(sdk),
+            "MORPHE_SDK_ROOTS": str(sdk),
+        },
+    ):
         yield
 
 
@@ -187,6 +192,7 @@ class AaptPinTests(unittest.TestCase):
             # re-applying the snapshot cannot reintroduce a host SDK.
             env["ANDROID_HOME"] = str(sdk)
             env["ANDROID_SDK_ROOT"] = str(sdk)
+            env["MORPHE_SDK_ROOTS"] = str(sdk)
             with _patched_sdk_env(sdk), mock.patch.dict(os.environ, env):
                 self.assertEqual(
                     apk_identity.find_aapt(),
@@ -228,6 +234,61 @@ class AaptPinTests(unittest.TestCase):
             tool.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             with _patched_sdk_env(sdk):
                 self.assertIsNone(apk_language._find_aapt())
+
+
+class SdkRootsPrecedenceTests(unittest.TestCase):
+    """FB-03: SDK root resolution is environment-controllable.
+
+    These exercise the real ``_sdk_roots`` (no stubbing): the seam
+    the hermetic pin tests above rely on must itself be pinned down.
+    """
+
+    def test_override_is_the_only_source(self) -> None:
+        from src import apk_identity
+
+        env = {
+            "MORPHE_SDK_ROOTS": os.pathsep.join(("/sdk-a", "/sdk-b")),
+            "ANDROID_HOME": "/ignored",
+            "ANDROID_SDK_ROOT": "/also-ignored",
+        }
+        with mock.patch.dict(os.environ, env, clear=True):
+            self.assertEqual(
+                apk_identity._sdk_roots(), [Path("/sdk-a"), Path("/sdk-b")]
+            )
+
+    def test_env_roots_are_authoritative_no_default_appended(self) -> None:
+        from src import apk_identity
+
+        env = {"ANDROID_HOME": "/env-sdk", "ANDROID_SDK_ROOT": "/env-sdk-2"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            roots = apk_identity._sdk_roots()
+        self.assertEqual(roots, [Path("/env-sdk"), Path("/env-sdk-2")])
+        self.assertNotIn(Path("/usr/local/lib/android/sdk"), roots)
+
+    def test_duplicate_env_roots_are_deduplicated(self) -> None:
+        from src import apk_identity
+
+        env = {"ANDROID_HOME": "/same", "ANDROID_SDK_ROOT": "/same"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            self.assertEqual(apk_identity._sdk_roots(), [Path("/same")])
+
+    def test_default_is_fallback_only_when_nothing_set(self) -> None:
+        from src import apk_identity
+
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(
+                apk_identity._sdk_roots(),
+                [Path("/usr/local/lib/android/sdk")],
+            )
+
+    def test_empty_override_resolves_to_no_roots(self) -> None:
+        from src import apk_identity
+
+        with mock.patch.dict(
+            os.environ, {"MORPHE_SDK_ROOTS": ""}, clear=True
+        ):
+            self.assertEqual(apk_identity._sdk_roots(), [])
+            self.assertIsNone(apk_identity.find_apksigner())
 
 
 def _job_steps(workflow: dict, job: str) -> list:

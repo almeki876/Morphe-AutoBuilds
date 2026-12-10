@@ -34,6 +34,7 @@ overwriting a published release destroyed one before).
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -87,9 +88,90 @@ def write_sha256sums(apks: list[Path], output: Path = SHA256SUMS) -> Path:
     lines = []
     for path in sorted(apks, key=lambda item: item.name):
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        lines.append(f"{digest}  {path.name}")
+        # HQ-M-37: entries must name the file as users actually
+        # download it — the GitHub-stored (sanitized) name.  Writing
+        # the raw local name (spaces and all) made `sha256sum -c`
+        # report "no such file" for exactly the APKs whose names
+        # needed sanitizing, defeating the file's purpose.
+        lines.append(f"{digest}  {draft_release.github_asset_name(path.name)}")
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return output
+
+
+def parse_sha256sums(text: str, *, origin: str) -> dict[str, str]:
+    """Parse SHA256SUMS content strictly: stored name -> digest.
+
+    Duplicate entries and entries that collide AFTER sanitization
+    raise instead of silently overwriting each other in a dict
+    (HQ-L-24): two distinct files sanitizing to one stored name
+    used to verify as a single entry, so one of them was never
+    actually checked.
+    """
+    listed: dict[str, str] = {}
+    seen_raw: set[str] = set()
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split(None, 1)
+        if len(parts) != 2:
+            raise RuntimeError(
+                f"SHA256SUMS ({origin}) has a malformed line: {line!r}"
+            )
+        digest, name = parts
+        name = name.lstrip("*")
+        if name in seen_raw:
+            raise RuntimeError(
+                f"SHA256SUMS ({origin}) lists {name!r} more than "
+                "once; refusing to verify against a duplicated "
+                "integrity record."
+            )
+        seen_raw.add(name)
+        stored = draft_release.github_asset_name(name)
+        if stored in listed:
+            raise RuntimeError(
+                f"SHA256SUMS ({origin}) has entries colliding on "
+                f"the stored name {stored!r}; refusing to verify "
+                "an ambiguous integrity record."
+            )
+        listed[stored] = digest.casefold()
+    return listed
+
+
+def verify_apk_digests_against_sums(
+    tag: str, repository: str, sums_path: Path = SHA256SUMS
+) -> None:
+    """Pre-publish digest verification of EVERY kept APK (HQ-H-32).
+
+    sync_kept_apks used to be the last word on APK bytes, and the
+    final gate then checked APKs by NAME only — a corrupted upload
+    or a same-name replacement between sync and publish shipped
+    unverified.  This re-reads the stored digests from GitHub after
+    the sync and requires every APK listed in SHA256SUMS (the file
+    about to be published) to be present with exactly that digest,
+    and no unlisted APK to be attached.
+    """
+    listed = parse_sha256sums(
+        sums_path.read_text(encoding="utf-8"), origin=str(sums_path)
+    )
+    records = dict(draft_release.list_asset_records(tag, repository))
+    remote_apks = {name for name in records if name.endswith(".apk")}
+    if set(listed) != remote_apks:
+        raise RuntimeError(
+            f"SHA256SUMS lists {sorted(listed)} but draft {tag} "
+            f"carries APK asset(s) {sorted(remote_apks)}; refusing "
+            "to publish an APK set that does not match its "
+            "integrity record (HQ-H-32)."
+        )
+    for name, digest in sorted(listed.items()):
+        remote = records.get(name)
+        if remote != f"sha256:{digest}":
+            raise RuntimeError(
+                f"APK {name} on draft {tag} has stored digest "
+                f"{remote or '<none>'} but SHA256SUMS claims "
+                f"sha256:{digest}; the bytes that would ship are "
+                "not the verified bytes. Refusing to publish."
+            )
 
 
 def verify_remote_integrity(
@@ -200,8 +282,15 @@ def verify_ready_to_publish(
     # have targeted a name that does not exist on the draft.
     names = set(draft_release.list_asset_names(tag, repository))
     keep_stored = {draft_release.github_asset_name(name) for name in keep_names}
+    # Leftover definition aligned with the remover (HQ-M-31): any
+    # prefix-carrying name blocks — EXCEPT a kept APK whose file
+    # name happens to start with the prefix (HQ-L-22), which is a
+    # payload asset, not a transfer asset.
     leftover = sorted(
-        name for name in names if name.startswith(draft_release.TRANSFER_PREFIX)
+        name
+        for name in names
+        if name.startswith(draft_release.TRANSFER_PREFIX)
+        and name not in keep_stored
     )
     if leftover:
         raise RuntimeError(
@@ -470,22 +559,10 @@ def _verify_published_apk_digests(
     with tempfile.TemporaryDirectory(prefix="resume-sums-") as directory:
         sums_path = Path(directory) / SHA256SUMS.name
         draft_release.download_asset(tag, repository, SHA256SUMS.name, sums_path)
-        listed: dict[str, str] = {}
-        for line in sums_path.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            parts = line.split(None, 1)
-            if len(parts) != 2:
-                raise RuntimeError(
-                    f"SHA256SUMS on release {tag} has a malformed line: {line!r}"
-                )
-            digest, name = parts
-            listed[name.lstrip("*")] = digest.casefold()
-    stored_listed = {
-        draft_release.github_asset_name(name): digest
-        for name, digest in listed.items()
-    }
+        stored_listed = parse_sha256sums(
+            sums_path.read_text(encoding="utf-8"),
+            origin=f"release {tag}",
+        )
     if set(stored_listed) != apk_names:
         raise RuntimeError(
             f"SHA256SUMS on release {tag} lists "
@@ -549,6 +626,117 @@ def _resume_snapshot_persist_inputs(tag: str, repository: str) -> None:
             )
 
 
+def _repair_published_sha256sums(
+    tag: str, repository: str, apk_names: set[str]
+) -> bool:
+    """Recompute and re-upload SHA256SUMS when it disagrees (HQ-M-38).
+
+    Resume used to only VERIFY the published sums: a release
+    published with wrong sums (see HQ-H-32) could never be fixed by
+    re-running — manual intervention was the only exit.  The stored
+    APK digests (REST records) are the ground truth for the shipped
+    bytes; when the published sums file disagrees with them in set
+    or digest, a corrected file is generated from those records and
+    uploaded, and the caller re-verifies.  Returns True when a
+    repair was uploaded.  A missing stored digest is NOT repaired
+    over — that is unverifiable, not merely wrong, and raises via
+    the caller's verification.
+    """
+    import tempfile
+
+    records = dict(draft_release.list_asset_records(tag, repository))
+    expected: dict[str, str] = {}
+    for name in sorted(apk_names):
+        remote = records.get(name)
+        if not remote or not remote.startswith("sha256:"):
+            return False
+        expected[name] = remote[len("sha256:"):].casefold()
+    with tempfile.TemporaryDirectory(prefix="resume-repair-") as directory:
+        sums_path = Path(directory) / SHA256SUMS.name
+        try:
+            draft_release.download_asset(
+                tag, repository, SHA256SUMS.name, sums_path
+            )
+            current = parse_sha256sums(
+                sums_path.read_text(encoding="utf-8"),
+                origin=f"release {tag}",
+            )
+        except Exception:  # noqa: BLE001 - unreadable sums = needs repair
+            current = {}
+        if current == expected:
+            return False
+        corrected = Path(directory) / "SHA256SUMS.txt"
+        corrected.write_text(
+            "".join(
+                f"{digest}  {name}\n" for name, digest in sorted(expected.items())
+            ),
+            encoding="utf-8",
+        )
+        # Upload via a draft-state bypass is impossible (uploads now
+        # refuse non-draft targets, HQ-H-29) — the repair therefore
+        # uses gh directly: this is the ONE sanctioned exception,
+        # repairing a published release's integrity record at
+        # resume time, with contents derived from server-side
+        # digests and re-verified by the caller.
+        run(
+            [
+                "gh", "release", "upload", tag, str(corrected),
+                "--repo", repository,
+                "--clobber",
+            ]
+        )
+        print(
+            f"Repaired SHA256SUMS on release {tag} from the stored "
+            "APK digests (HQ-M-38)."
+        )
+        return True
+
+
+def _verify_resume_integrity_contents(tag: str, repository: str) -> None:
+    """Content-check the resume path's integrity assets (HQ-H-34).
+
+    Presence alone is not verification: the exclusions file, the VT
+    cache and the base report must PARSE as the JSON documents the
+    persist/reporting steps will consume, and the final-scan report
+    must be present — unless the published notes carry the
+    explicit scan-disabled disclaimer, the only legitimate way a
+    finalized release lacks one.
+    """
+    import tempfile
+
+    json_assets = [EXCLUSIONS_PATH.name, VT_CACHE.name, VT_REPORT.name]
+    with tempfile.TemporaryDirectory(prefix="resume-integrity-") as directory:
+        root = Path(directory)
+        for name in json_assets:
+            target = root / name
+            draft_release.download_asset(tag, repository, name, target)
+            try:
+                payload = json.loads(target.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                raise RuntimeError(
+                    f"Integrity asset {name} on release {tag} does "
+                    f"not parse as JSON ({exc}); refusing to resume "
+                    "against a corrupt integrity record (HQ-H-34)."
+                ) from exc
+            if not isinstance(payload, (dict, list)):
+                raise RuntimeError(
+                    f"Integrity asset {name} on release {tag} has "
+                    "an unexpected JSON shape; refusing to resume "
+                    "(HQ-H-34)."
+                )
+    names = set(draft_release.list_asset_names(tag, repository))
+    if VT_FINAL_REPORT.name not in names:
+        body = draft_release._draft_body(tag, repository)
+        if "final (patched) APK VirusTotal scan was disabled" not in body:
+            raise RuntimeError(
+                f"Release {tag} is published but carries no final "
+                f"VirusTotal report ({VT_FINAL_REPORT.name}) and its "
+                "notes do not record the scan as disabled; it cannot "
+                "be verified to publish-gate strength. Refusing to "
+                "resume (HQ-H-34)."
+            )
+
+
 def resume_published_release(tag: str, repository: str) -> None:
     """Finish a run whose release already published (C4-07/C3-10).
 
@@ -605,6 +793,22 @@ def resume_published_release(tag: str, repository: str) -> None:
             f"Release {tag} is published but carries no APK assets; "
             "refusing to treat it as a finalized release."
         )
+    # Publish-gate strength (HQ-H-34): the publish gate refuses
+    # unexpected assets, so resume must too — an asset nobody
+    # accounted for does not get a free pass just because the
+    # release is already public.
+    extras = sorted(names - apk_names - KNOWN_EXTRA_ASSETS)
+    if extras:
+        raise RuntimeError(
+            f"Release {tag} carries unexpected asset(s) "
+            f"{', '.join(extras)} that finalization would not have "
+            "published. Refusing to resume; investigate manually "
+            "(HQ-H-34)."
+        )
+    _verify_resume_integrity_contents(tag, repository)
+    # HQ-M-38: repair a wrong SHA256SUMS from the stored digests
+    # before verifying, so a re-run can actually fix it.
+    _repair_published_sha256sums(tag, repository, apk_names)
     _verify_published_apk_digests(tag, repository, apk_names)
     _resume_snapshot_persist_inputs(tag, repository)
     # R7-B-02: a run killed after publish but before reporting never
@@ -717,6 +921,13 @@ def create_release(tag: str, repository: str) -> None:
     apks = sorted(RELEASE_DIR.glob("*.apk"))
     if not apks:
         raise RuntimeError("No APK assets found in release-apks")
+    if not VT_REPORT.is_file() and VT_REPORT.name in remote_assets:
+        # Stripped-draft recovery (HQ-H-33): an earlier finalization
+        # attempt uploaded the consolidated base report as a plain
+        # asset before the strip; recover it from the draft instead
+        # of demanding the (deleted) transfer assets.
+        draft_release.download_asset(tag, repository, VT_REPORT.name, VT_REPORT)
+        print("Recovered the base VirusTotal report from the draft.")
     if not VT_REPORT.is_file():
         # Run #9 failed here with a bare FileNotFoundError from
         # export_cache instead: the collect step had restored the APKs
@@ -747,12 +958,16 @@ def create_release(tag: str, repository: str) -> None:
         # The final scan was explicitly disabled for this run: record
         # that in the published notes (C5-05) so the absence of a
         # final verdict is visible to readers instead of silent.
-        with RELEASE_NOTES.open("a", encoding="utf-8") as notes:
-            notes.write(
-                "\n> Note: The final (patched) APK VirusTotal scan was "
-                "disabled for this release; only the base-APK "
-                "VirusTotal gate was applied.\n"
-            )
+        # Idempotent (HQ-L-26): a second invocation in the same
+        # workspace used to append the disclaimer twice.
+        existing_notes = RELEASE_NOTES.read_text(encoding="utf-8")
+        if "final (patched) APK VirusTotal scan was disabled" not in existing_notes:
+            with RELEASE_NOTES.open("a", encoding="utf-8") as notes:
+                notes.write(
+                    "\n> Note: The final (patched) APK VirusTotal scan was "
+                    "disabled for this release; only the base-APK "
+                    "VirusTotal gate was applied.\n"
+                )
     count = export_cache(VT_REPORT, VT_CACHE)
     if not VT_CACHE.is_file() or VT_CACHE.stat().st_size == 0:
         raise RuntimeError("VirusTotal portable cache export was empty")
@@ -793,9 +1008,18 @@ def create_release(tag: str, repository: str) -> None:
         draft_release.github_asset_name(path.name)
         for path in ARTIFACT_ROOT.rglob("*.apk")
     } if ARTIFACT_ROOT.is_dir() else set()
+    # HQ-M-32: deletion must be JUSTIFIED, not a bare set
+    # difference.  The old rule deleted every remote .apk outside
+    # the keep set — including a legitimate APK that merely failed
+    # to reach release-apks for a non-VT reason (a collect gap),
+    # silently destroying it as if VT had withheld it.  Only APKs
+    # this run actually collected and the gate then excluded are
+    # deleted here; a remote-only APK is left in place, and
+    # verify_ready_to_publish then refuses to publish, naming it —
+    # fail-closed without unjustified destruction.
     withheld_names = [
         name
-        for name in sorted((collected_stored | remote_assets) - keep_stored)
+        for name in sorted(collected_stored - keep_stored)
         if (
             name.endswith(".apk")
             and name in remote_assets
@@ -816,6 +1040,11 @@ def create_release(tag: str, repository: str) -> None:
     # match the files users actually download.
     sync_kept_apks(tag, repository, apks)
 
+    # HQ-H-32: after the sync, re-read the stored digests and prove
+    # EVERY APK on the draft matches SHA256SUMS before anything
+    # else happens — name-only verification is not verification.
+    verify_apk_digests_against_sums(tag, repository, SHA256SUMS)
+
     # The persist snapshot is assembled before the destructive
     # cleanup and publish (E-ARCH-5): from here on, any failure
     # leaves the snapshot on disk for the workflow to save.
@@ -835,12 +1064,18 @@ def create_release(tag: str, repository: str) -> None:
     }
     if VT_REPORT.is_file():
         integrity_files[VT_REPORT.name] = VT_REPORT
+    if final_payload is not None and VT_FINAL_REPORT.is_file():
+        # HQ-L-23: the final VT report joins the digest-verified
+        # integrity set — previously it shipped with no verifiable
+        # digest at all.
+        integrity_files[VT_FINAL_REPORT.name] = VT_FINAL_REPORT
     verify_ready_to_publish(
         tag, repository, keep_names, integrity_files=integrity_files
     )
 
     draft_release.publish_draft(
-        tag, repository, title=title, notes_file=RELEASE_NOTES
+        tag, repository, title=title, notes_file=RELEASE_NOTES,
+        acknowledged=True,
     )
     print("Release published successfully!")
     print(f"Release URL: https://github.com/{repository}/releases/tag/{tag}")

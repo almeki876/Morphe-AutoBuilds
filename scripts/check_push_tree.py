@@ -9,7 +9,14 @@ against the staging directory BEFORE committing:
 
     python3 scripts/check_push_tree.py --tree /path/to/staging
 
-Exit 0: neither forbidden path is present.  Exit 1: at least one is
+HQ-POL: the guard also fails on (a) any ``cached-*`` file at the tree
+root -- cache-restore byproducts that test runs and builds have
+repeatedly leaked into the tree (e.g. ``cached-hqtest-v1.2.3.bin``) --
+and (b) ANY unknown top-level entry: the top level of this repository
+is a closed set (``KNOWN_TOP_LEVEL``), so anything not on the list is
+by definition a leak, a staging leftover, or a typo'd path.
+
+Exit 0: the tree is clean.  Exit 1: at least one offending path is
 present (the offending paths are listed).  There is no override flag:
 delete the paths from the staging tree instead.
 """
@@ -23,12 +30,73 @@ from pathlib import Path
 # Paths that must never appear in a pushed tree, relative to its root.
 FORBIDDEN = ("release-details", "persist-inputs")
 
+# The closed set of legitimate top-level entries.  Anything else at
+# the root of a push tree is flagged.  Local tooling caches
+# (.pytest_cache / __pycache__) are listed because they legitimately
+# appear in working trees; they are gitignored and never staged.
+KNOWN_TOP_LEVEL = frozenset(
+    {
+        ".gitattributes",
+        ".github",
+        ".gitignore",
+        ".pytest_cache",
+        "__pycache__",
+        "CONTRIBUTING.ja.md",
+        "CONTRIBUTING.md",
+        "LICENSE",
+        "Morphe-AutoBuilds-App-Status.ja.md",
+        "Morphe-AutoBuilds-App-Status.md",
+        "Morphe-AutoBuilds-Direct-Download.ja.md",
+        "Morphe-AutoBuilds-Direct-Download.md",
+        "Morphe-AutoBuilds-Obtainium.ja.md",
+        "Morphe-AutoBuilds-Obtainium.md",
+        "README.ja.md",
+        "README.md",
+        "SETUP.ja.md",
+        "SETUP.md",
+        "app-metadata",
+        "apps",
+        "arch-config.json",
+        "build-metadata",
+        "keystore",
+        "last-tags.json",
+        "my-patch-config.json",
+        "obtainium",
+        "obtainium-apps.json",
+        "patch-assets",
+        "patches",
+        "patches-list.json",
+        "provider-health-state.json",
+        "release-apks",
+        "requirements-core.txt",
+        "requirements.txt",
+        "score100",
+        "scripts",
+        "sources",
+        "src",
+        "tests",
+        "tools-manifest.json",
+        "virustotal_exclusions.json",
+    }
+)
+
 
 def check_tree(root: Path) -> list[str]:
-    """Return the forbidden relative paths present under ``root``."""
+    """Return the offending top-level relative paths under ``root``.
+
+    Offenders are: forbidden paths (``FORBIDDEN``), any root-level
+    ``cached-*`` entry, and any top-level entry not in
+    ``KNOWN_TOP_LEVEL``.  An empty (or clean) tree returns ``[]``.
+    """
     found: list[str] = []
     for name in FORBIDDEN:
         if (root / name).exists():
+            found.append(name)
+    for entry in sorted(root.iterdir(), key=lambda p: p.name):
+        name = entry.name
+        if name in found:
+            continue
+        if name.startswith("cached-") or name not in KNOWN_TOP_LEVEL:
             found.append(name)
     return found
 
@@ -49,13 +117,22 @@ def main(argv: list[str] | None = None) -> int:
     found = check_tree(root)
     if found:
         for name in found:
+            if name in FORBIDDEN:
+                reason = "forbidden path present in push tree"
+            elif name.startswith("cached-"):
+                reason = "cache-restore byproduct at tree root"
+            else:
+                reason = "unknown top-level entry in push tree"
             print(
-                f"ERROR: forbidden path present in push tree: {name}/ "
+                f"ERROR: {reason}: {name} "
                 "(remove it from the staging tree before pushing)",
                 file=sys.stderr,
             )
         return 1
-    print(f"Push tree OK: no {', '.join(FORBIDDEN)} under {root}")
+    print(
+        f"Push tree OK: no {', '.join(FORBIDDEN)}, no cached-* and no "
+        f"unknown top-level entries under {root}"
+    )
     return 0
 
 

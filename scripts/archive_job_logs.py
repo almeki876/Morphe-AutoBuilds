@@ -45,6 +45,13 @@ import time in that job (R9-B-01 / R9-E-01).  Keep this script's
 top-level imports stdlib-only; the repository validator
 (``scripts/validate_repository.py``) probes every script a no-deps
 job runs and fails the build if one stops importing bare.
+
+FC-H-02 (code half): every file is redacted through
+``src/redaction.py`` (also loaded by path -- it is stdlib-only)
+BEFORE it enters a bundle.  GitHub's log-UI masking does not apply
+to artifacts or archives, so the raw log must never be tarred up
+unredacted; the archive holds the redacted copy only, and the
+workspace originals are left untouched.
 """
 
 from __future__ import annotations
@@ -90,6 +97,26 @@ def _load_cache_policy():
 
 
 cache_policy = _load_cache_policy()
+
+
+def _load_redact_secrets():
+    """Load src/redaction.py by path (FC-H-02).
+
+    Same by-path pattern as :func:`_load_cache_policy`:
+    ``redaction.py`` is stdlib-only (re/sys), so the no-deps job can
+    use the shared redactor without importing the ``src`` package.
+    """
+    import importlib.util
+
+    path = Path(__file__).resolve().parent.parent / "src" / "redaction.py"
+    spec = importlib.util.spec_from_file_location("_morphe_redaction", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module.redact_secrets
+
+
+redact_secrets = _load_redact_secrets()
 
 ARCHIVE_TAG = "job-log-archive-v1"
 ARCHIVE_TITLE = "Automated job log archive"
@@ -214,6 +241,38 @@ def assets_to_prune(
     return doomed
 
 
+def _redacted_member_name(path: Path) -> str:
+    """Bundle member name for ``path`` (its workspace-relative path).
+
+    Collected paths are workspace-relative in production; an
+    absolute path is rebased to a relative member name so the
+    staging join in :func:`_add_redacted` can never escape the
+    staging directory and overwrite the original file.
+    """
+    try:
+        return str(path.relative_to(Path.cwd()))
+    except ValueError:
+        return path.as_posix().lstrip("/")
+
+
+def _add_redacted(tar: tarfile.TarFile, staging: Path, path: Path) -> None:
+    """Write the REDACTED copy of ``path`` into ``tar`` (FC-H-02).
+
+    The file is decoded as UTF-8 with replacement (the same way the
+    status tooling reads logs), passed through the shared redactor,
+    staged under its arcname inside ``staging``, and added from
+    there -- the raw bytes never enter the bundle.  Binary payloads
+    (none are collected today; the collectors only gather logs,
+    status text and JSON reports) would be lossily decoded, which is
+    the safe direction for an evidence archive.
+    """
+    text = path.read_text(encoding="utf-8", errors="replace")
+    staged = staging / _redacted_member_name(path)
+    staged.parent.mkdir(parents=True, exist_ok=True)
+    staged.write_text(redact_secrets(text), encoding="utf-8")
+    tar.add(staged, arcname=_redacted_member_name(path))
+
+
 def _archive() -> None:
     if not cache_policy.validate_cache_tag(ARCHIVE_TAG):
         raise ValueError(
@@ -241,7 +300,7 @@ def _archive() -> None:
             bundle = Path(tmp) / bundle_name
             with tarfile.open(bundle, "w:gz") as tar:
                 for path in files:
-                    tar.add(path, arcname=str(path))
+                    _add_redacted(tar, Path(tmp) / "redacted-logs", path)
             # No run_owner: this draft is shared by every run on purpose.
             draft_release.ensure_draft(ARCHIVE_TAG, repository, title=ARCHIVE_TITLE)
             draft_release.upload_asset(ARCHIVE_TAG, repository, bundle)
@@ -258,7 +317,7 @@ def _archive() -> None:
             bundle = Path(tmp) / report_bundle_name
             with tarfile.open(bundle, "w:gz") as tar:
                 for path in reports:
-                    tar.add(path, arcname=str(path))
+                    _add_redacted(tar, Path(tmp) / "redacted-reports", path)
             draft_release.ensure_draft(ARCHIVE_TAG, repository, title=ARCHIVE_TITLE)
             draft_release.upload_asset(ARCHIVE_TAG, repository, bundle)
             bundle_names.add(report_bundle_name)
