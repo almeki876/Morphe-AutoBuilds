@@ -115,7 +115,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # pin-set, disney TV slug, threads discovery/alternate codes/F-Droid
 # cache, YouTube Morphe dynamic selection (+16,
 # test_shelved_items_fix) -- floor 2376 + 16 = 2392.
-MINIMUM_DISCOVERED_TESTS = 2392
+# 2026-12-11 overnight watch: Archive Job Logs step time-box pin
+# (+1, test_hq_e2_tripwire_archive) -- floor 2392 + 1 = 2393.
+MINIMUM_DISCOVERED_TESTS = 2393
 
 
 def main() -> int:

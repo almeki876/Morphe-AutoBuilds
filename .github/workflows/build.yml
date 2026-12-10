@@ -790,6 +790,12 @@ jobs:
       # there is no untrusted-code tamper window in this job.
       - name: Archive Job Logs
         if: always()
+        # Best-effort evidence must never consume the job: on
+        # 2026-12-11 this step waited out the installation rate
+        # limit for the full 30 min and got upload legs cancelled
+        # after their APK/result had already uploaded.
+        timeout-minutes: 5
+        continue-on-error: true
         env:
           APP_NAME: ${{ matrix.app_name }}
           SOURCE: ${{ matrix.source }}
@@ -1207,6 +1213,8 @@ jobs:
       # RC4-01: token-bearing step -- pristine script, fresh runner.
       - name: Archive Job Logs
         if: always() && steps.download-output.outcome == 'success'
+        timeout-minutes: 5
+        continue-on-error: true
         env:
           APP_NAME: ${{ matrix.app_name }}
           SOURCE: ${{ matrix.source }}

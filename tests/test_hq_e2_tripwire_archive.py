@@ -267,6 +267,26 @@ class ArchiveWorkflowTests(unittest.TestCase):
         self.assertEqual(step["with"]["path"], "tripwire-logs/")
         self.assertEqual(step["with"]["retention-days"], 14)
 
+    def test_archive_job_logs_steps_are_time_boxed(self):
+        # 2026-12-11 front run 48649207823: Archive Job Logs waited
+        # out the installation rate limit for the full 30-minute job
+        # timeout, so upload legs whose APK/result had already
+        # uploaded still ended cancelled (and two APK uploads were
+        # starved outright).  Best-effort evidence collection must
+        # be time-boxed and must never fail/cancel its leg.
+        workflow = yaml.safe_load(
+            (ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8")
+        )
+        found = []
+        for job in workflow["jobs"].values():
+            for step in job.get("steps") or []:
+                if step.get("name") == "Archive Job Logs":
+                    found.append(step)
+        self.assertEqual(len(found), 2)
+        for step in found:
+            self.assertEqual(step.get("timeout-minutes"), 5)
+            self.assertTrue(step.get("continue-on-error"))
+
     def test_draft_release_upload_is_best_effort(self):
         step = self.by_name["Attach Tripwire Log Archive to Draft Release"]
         self.assertIn("always()", step["if"])
