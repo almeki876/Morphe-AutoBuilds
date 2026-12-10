@@ -602,6 +602,55 @@ class DraftReleaseTests(unittest.TestCase):
                         destination,
                     )
 
+    def test_download_asset_waits_out_rate_limit(self) -> None:
+        # Check Build Viability died 2026-12-10: installation rate
+        # limit, 4 short-backoff attempts exhausted. Rate-limited
+        # downloads get long waits and more attempts.
+        limited = mock.Mock(
+            returncode=1, stdout="",
+            stderr="HTTP 403: API rate limit exceeded for installation",
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "bundle.tar"
+
+            def fake_run(command, check=False, timeout=300):
+                if fake_run.calls < 5:
+                    fake_run.calls += 1
+                    return limited
+                destination.write_bytes(b"tar")
+                return mock.Mock(returncode=0, stdout="", stderr="")
+
+            fake_run.calls = 0
+            with mock.patch.object(
+                draft_release, "run", side_effect=fake_run
+            ), mock.patch.object(draft_release.time, "sleep") as sleep:
+                draft_release.download_asset(
+                    "2026-test", "owner/repo", "bundle.tar", destination
+                )
+            self.assertTrue(destination.is_file())
+            delays = [call.args[0] for call in sleep.call_args_list]
+            self.assertTrue(all(delay >= 60 for delay in delays), delays)
+
+    def test_upload_file_waits_out_rate_limit(self) -> None:
+        limited = mock.Mock(
+            returncode=1, stdout="",
+            stderr="HTTP 403: API rate limit exceeded for installation",
+        )
+        success = mock.Mock(returncode=0, stdout="", stderr="")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "app.apk"
+            path.write_bytes(b"apk")
+            with mock.patch.object(
+                draft_release, "run",
+                side_effect=[limited] * 6 + [success],
+            ) as run, mock.patch.object(
+                draft_release.time, "sleep"
+            ) as sleep:
+                draft_release._upload_file("2026-test", "owner/repo", path)
+        self.assertEqual(run.call_count, 7)
+        delays = [call.args[0] for call in sleep.call_args_list]
+        self.assertTrue(all(delay >= 60 for delay in delays), delays)
+
     def test_collect_assets_raises_on_apks_without_apk_sources(self) -> None:
         # Run #9's exact state: the draft held the APK under its plain
         # name but no ci-transfer-apk-sources asset, because `gh release

@@ -85,7 +85,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # = 2357.
 # 2026-12-10 overnight watch: Morphe YouTube default versionCode
 # declaration (+1, test_apk_identity) -- floor 2357 + 1 = 2358.
-MINIMUM_DISCOVERED_TESTS = 2358
+# 2026-12-10 overnight watch: asset download/upload rate-limit
+# wait-out (+2, test_build_workflow_scripts) -- floor 2358 + 2
+# = 2360.
+MINIMUM_DISCOVERED_TESTS = 2360
 
 
 def main() -> int:

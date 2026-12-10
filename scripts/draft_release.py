@@ -242,6 +242,11 @@ def _is_rate_limit_detail(detail: str) -> bool:
     return "rate limit" in lowered or "secondary rate" in lowered
 
 
+def _rate_limit_sleep(attempt: int) -> None:
+    """Wait out an installation rate limit (hourly quota reset)."""
+    time.sleep(min(900.0, 60.0 * 2 ** (attempt - 1)) + random.uniform(0, 30))
+
+
 def run_readonly(command: list[str], *, timeout: float = 300) -> subprocess.CompletedProcess[str]:
     """Run a read-only gh call, waiting out installation rate limits."""
     result = run(command, check=False, timeout=timeout)
@@ -250,7 +255,7 @@ def run_readonly(command: list[str], *, timeout: float = 300) -> subprocess.Comp
         detail = (result.stderr or result.stdout or "")
         if not _is_rate_limit_detail(detail):
             break
-        time.sleep(min(900.0, 60.0 * 2 ** (attempt - 1)) + random.uniform(0, 30))
+        _rate_limit_sleep(attempt)
         result = run(command, check=False, timeout=timeout)
         attempt += 1
     return result
@@ -997,7 +1002,9 @@ def _upload_file(tag: str, repository: str, path: Path) -> None:
     """Run one `gh release upload`, retrying transient failures."""
     last_error: subprocess.CompletedProcess[str] | None = None
     last_timeout = False
-    for attempt in range(1, UPLOAD_ATTEMPTS + 1):
+    attempt = 0
+    while True:
+        attempt += 1
         try:
             result = run(
                 [
@@ -1020,7 +1027,19 @@ def _upload_file(tag: str, repository: str, path: Path) -> None:
                 return
             last_error = result
             last_timeout = False
-        if attempt < UPLOAD_ATTEMPTS:
+        detail = ""
+        if last_error is not None:
+            detail = (last_error.stderr or last_error.stdout or "")
+        rate_limited = _is_rate_limit_detail(detail)
+        # Installation rate limits reset hourly; the short backoff
+        # below cannot wait them out, so rate-limited uploads get
+        # more attempts with long sleeps (2026-12-10 incident).
+        limit = 10 if rate_limited else UPLOAD_ATTEMPTS
+        if attempt >= limit:
+            break
+        if rate_limited:
+            _rate_limit_sleep(attempt)
+        else:
             # Exponential backoff with jitter: with ~94 matrix jobs
             # uploading transfer assets to one draft release, transient
             # (secondary) rate limits clear in tens of seconds, so the
@@ -1433,7 +1452,9 @@ def download_asset(tag: str, repository: str, asset_name: str, destination: Path
     destination.parent.mkdir(parents=True, exist_ok=True)
     last_detail = ""
     id_fallback_tried = False
-    for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
+    attempt = 0
+    while True:
+        attempt += 1
         try:
             result = run(
                 [
@@ -1476,6 +1497,10 @@ def download_asset(tag: str, repository: str, asset_name: str, destination: Path
                     f"by-tag download reported not found; download "
                     f"by asset id {asset_id} failed: {id_error}"
                 )
+                if _is_rate_limit_detail(id_error):
+                    # Retry the id path after the rate-limit wait
+                    # instead of giving up on the fallback.
+                    id_fallback_tried = False
             result = None
         if result is not None and result.returncode == 0:
             downloaded = destination.parent / asset_name
@@ -1490,11 +1515,20 @@ def download_asset(tag: str, repository: str, asset_name: str, destination: Path
             last_detail = "no file appeared on disk after a zero exit"
         elif result is not None:
             last_detail = (result.stderr or result.stdout or "").strip()
-        if attempt < DOWNLOAD_ATTEMPTS:
+        rate_limited = _is_rate_limit_detail(last_detail)
+        # Check Build Viability died 2026-12-10 on an installation
+        # rate limit after 4 short-backoff attempts; rate-limited
+        # downloads wait out the hourly quota like read-only calls.
+        limit = 10 if rate_limited else DOWNLOAD_ATTEMPTS
+        if attempt >= limit:
+            break
+        if rate_limited:
+            _rate_limit_sleep(attempt)
+        else:
             time.sleep(min(60, 5 * 2 ** attempt) + random.uniform(0, 5))
     raise RuntimeError(
         f"Failed to download asset {asset_name} from {tag} after "
-        f"{DOWNLOAD_ATTEMPTS} attempt(s): {last_detail}"
+        f"{attempt} attempt(s): {last_detail}"
     )
 
 
