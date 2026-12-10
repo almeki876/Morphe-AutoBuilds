@@ -98,7 +98,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-11 overnight watch: docbt Google News default package
 # rename declaration (+1, test_apk_identity) -- floor 2365 + 1
 # = 2366.
-MINIMUM_DISCOVERED_TESTS = 2366
+# 2026-12-11 overnight watch: build_viability plain-script import
+# bootstrap (+1, test_hq_d_remediation) -- floor 2366 + 1 = 2367.
+MINIMUM_DISCOVERED_TESTS = 2367
 
 
 def main() -> int:

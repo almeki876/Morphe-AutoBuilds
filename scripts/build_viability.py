@@ -13,10 +13,11 @@ import os
 import sys
 from pathlib import Path
 
-try:
-    from scripts.virustotal_gate import successful_pairs_from_reports
-except ImportError:  # plain-script run
-    from virustotal_gate import successful_pairs_from_reports  # type: ignore[no-redef]
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
+
+from scripts.virustotal_gate import successful_pairs_from_reports  # noqa: E402
 
 
 def count_successful_pairs(report_root: Path = Path("build-results")) -> int:

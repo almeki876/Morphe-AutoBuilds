@@ -134,6 +134,21 @@ class ViabilityTests(unittest.TestCase):
             self._report(root, "b", "success")
             self.assertEqual(build_viability.count_successful_pairs(root), 1)
 
+    def test_plain_script_run_imports(self):
+        # The workflow runs `python3 scripts/build_viability.py`;
+        # virustotal_gate imports scripts.virustotal_report, so the
+        # plain-script entry must bootstrap the repository root.
+        with tempfile.TemporaryDirectory() as tmp:
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "build_viability.py")],
+                cwd=tmp,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Successful build pairs: 0", result.stdout)
+
     def test_downstream_gated_on_nonzero_pairs(self):
         build = (ROOT / ".github/workflows/build.yml").read_text()
         self.assertIn("check-build-viability", build)
