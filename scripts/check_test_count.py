@@ -95,7 +95,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # required-module (chrome__module) matching (+2, test_w1b_gates)
 # and package-named gplaydl payload collection (+1,
 # test_aurora_play) -- floor 2362 + 3 = 2365.
-MINIMUM_DISCOVERED_TESTS = 2365
+# 2026-12-11 overnight watch: docbt Google News default package
+# rename declaration (+1, test_apk_identity) -- floor 2365 + 1
+# = 2366.
+MINIMUM_DISCOVERED_TESTS = 2366
 
 
 def main() -> int:

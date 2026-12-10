@@ -582,6 +582,26 @@ class DeclaredOutputIdentityTests(unittest.TestCase):
         )
         self.assertEqual(codes, set())
 
+    def test_google_news_docbt_default_rename_declared(self) -> None:
+        from src.__main__ import PatchConfig, _declared_output_identity
+
+        packages, codes = _declared_output_identity(
+            "com.google.android.apps.magazines",
+            "docbt",
+            PatchConfig(app_name="google-news", source="docbt"),
+        )
+        self.assertEqual(
+            packages, {"com.google.android.apps.magazines.morphe"}
+        )
+        self.assertEqual(codes, set())
+        # Not declared for other sources.
+        packages, _ = _declared_output_identity(
+            "com.google.android.apps.magazines",
+            "morphe",
+            PatchConfig(app_name="google-news", source="morphe"),
+        )
+        self.assertNotIn("com.google.android.apps.magazines.morphe", packages)
+
     def test_morphe_youtube_default_version_code_declared(self) -> None:
         from src.__main__ import PatchConfig, _declared_output_identity
 

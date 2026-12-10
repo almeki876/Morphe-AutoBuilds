@@ -207,6 +207,11 @@ def _declared_output_identity(
         # configured option): observed live 2026-12-10 (front split
         # rerun 48568849291, both Morphe legs).
         codes.add("2147483647")
+    if source == "docbt" and package == "com.google.android.apps.magazines":
+        # docbt's Google News bundle renames by default (no configured
+        # option): <stock>.morphe observed live 2026-12-11 (back split
+        # run 48571405526, Build google-news with docbt).
+        packages.add(package + ".morphe")
     if source == "jason" and package == "com.google.android.inputmethod.latin":
         # Jason's Gboard bundle renames by default (Package Rename
         # patch, no configured option): dev.jason.<stock> observed
