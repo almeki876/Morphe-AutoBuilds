@@ -811,9 +811,11 @@ jobs:
   # third-party patch bundles and the Morphe CLI hold no download
   # credentials at all -- no GPLAY_*, VIRUSTOTAL_API_KEY or
   # TS_OAUTH_* appears anywhere in this job -- and this job's token
-  # is only contents: read (see the permissions block below): every
-  # remaining token use runs BEFORE any patch code executes and is
-  # read-only, and the checkout persists no credentials.
+  # is contents: write ONLY because GitHub hides draft releases
+  # from read-only tokens and collect must see the transfer draft
+  # (run 48546205637); GH_TOKEN appears solely in the collect
+  # step's env, before any patch code executes, and the checkout
+  # persists no credentials.
   # RC4-01 (round-4 audit, High): the token-bearing post-build
   # steps (Record Build Result, Upload Build Result, Upload APK,
   # Archive Job Logs) do NOT run here.  They live in the separate
@@ -833,10 +835,12 @@ jobs:
     timeout-minutes: 60
     permissions:
       actions: read
-      # RC4-01: contents: read -- the write-token steps moved to the
-      # upload-build-outputs job (fresh runners); this job's remaining
-      # token uses all run before any patch code executes.
-      contents: read
+      # contents: write is required to SEE the transfer draft:
+      # GitHub hides draft releases from read-only tokens, so collect
+      # found nothing (run 48546205637: 45/45 build legs failed).
+      # GH_TOKEN is set only on the collect step's env, before any
+      # patch code executes; upload steps stay in upload-build-outputs.
+      contents: write
     # NO job-level continue-on-error here (RC-C G-A1): it masked the
     # matrix result, so a failed build phase could neither block the
     # release path nor ever satisfy handle-build-failure's
@@ -1241,7 +1245,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      contents: read
+      contents: write
       issues: write
 
     steps:
@@ -1302,7 +1306,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      contents: read
+      contents: write
       issues: write
 
     steps:
@@ -2051,7 +2055,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       actions: read
-      contents: read
+      contents: write
       issues: write
 
     steps:
