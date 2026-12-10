@@ -602,6 +602,55 @@ class DeclaredOutputIdentityTests(unittest.TestCase):
         )
         self.assertNotIn("com.google.android.apps.magazines.morphe", packages)
 
+    def test_bundle_default_renames_observed_2026_12_11_declared(self) -> None:
+        from src.__main__ import PatchConfig, _declared_output_identity
+
+        cases = [
+            ("com.google.android.youtube", "lavinhoque33", {"anddea.youtube"}),
+            (
+                "com.google.android.apps.youtube.music",
+                "lavinhoque33",
+                {"anddea.youtube.music"},
+            ),
+            (
+                "com.google.android.apps.photos",
+                "rookie",
+                {"app.morphe.android.apps.photos"},
+            ),
+            ("com.netflix.ninja", "ajstrick81", {"com.netflix.ninja.clone"}),
+            (
+                "com.amazon.amazonvideo.livingroom",
+                "ajstrick81-clone",
+                {"com.amazon.amazonvideo.livingroom.mod"},
+            ),
+        ]
+        for package, source, expected in cases:
+            packages, codes = _declared_output_identity(
+                package, source, PatchConfig(app_name="x", source=source)
+            )
+            self.assertEqual(packages, expected, (package, source))
+            self.assertEqual(codes, set(), (package, source))
+            # Not declared for other sources.
+            packages, _ = _declared_output_identity(
+                package, "docbt", PatchConfig(app_name="x", source="docbt")
+            )
+            self.assertTrue(expected.isdisjoint(packages), (package, source))
+        # Prime Video (ajstrick81): Disable auto-updates adds exactly
+        # 10,000,000 to the gated versionCode, and only with a code.
+        _, codes = _declared_output_identity(
+            "com.amazon.amazonvideo.livingroom",
+            "ajstrick81",
+            PatchConfig(app_name="prime-video-android-tv", source="ajstrick81"),
+            "606024070",
+        )
+        self.assertEqual(codes, {"616024070"})
+        _, codes = _declared_output_identity(
+            "com.amazon.amazonvideo.livingroom",
+            "ajstrick81",
+            PatchConfig(app_name="prime-video-android-tv", source="ajstrick81"),
+        )
+        self.assertEqual(codes, set())
+
     def test_morphe_youtube_default_version_code_declared(self) -> None:
         from src.__main__ import PatchConfig, _declared_output_identity
 

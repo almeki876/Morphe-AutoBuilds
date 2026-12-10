@@ -175,7 +175,10 @@ _PACKAGE_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+
 
 
 def _declared_output_identity(
-    package: str, source: str, patch_config: "PatchConfig"
+    package: str,
+    source: str,
+    patch_config: "PatchConfig",
+    expected_version_code: str | None = None,
 ) -> tuple[set[str], set[str]]:
     """Package names / versionCodes the selected patches intentionally set.
 
@@ -217,6 +220,35 @@ def _declared_output_identity(
         # patch, no configured option): dev.jason.<stock> observed
         # live 2026-12-10 (front split run 48554285434).
         packages.add("dev.jason." + package)
+    # Bundle-default renames / versionCode rewrites observed live
+    # 2026-12-11 (back split run 48601618381): each declaration is
+    # scoped to the exact source + package that produced it.
+    if source == "lavinhoque33" and package == "com.google.android.youtube":
+        packages.add("anddea.youtube")
+    if (
+        source == "lavinhoque33"
+        and package == "com.google.android.apps.youtube.music"
+    ):
+        packages.add("anddea.youtube.music")
+    if source == "rookie" and package == "com.google.android.apps.photos":
+        packages.add("app.morphe.android.apps.photos")
+    if source == "ajstrick81" and package == "com.netflix.ninja":
+        # Clone Netflix is default-on in this bundle (.clone suffix).
+        packages.add(package + ".clone")
+    if (
+        source == "ajstrick81-clone"
+        and package == "com.amazon.amazonvideo.livingroom"
+    ):
+        packages.add(package + ".mod")
+    if (
+        source == "ajstrick81"
+        and package == "com.amazon.amazonvideo.livingroom"
+        and expected_version_code
+        and expected_version_code.strip().isdigit()
+    ):
+        # Disable auto-updates bumps versionCode by exactly
+        # 10,000,000 (606024070 -> 616024070 observed live).
+        codes.add(str(int(expected_version_code.strip()) + 10_000_000))
     packages.discard(package)
     return packages, codes
 
@@ -2356,13 +2388,17 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         # No signer pin here: signing replaces the original certificate
         # with the pipeline's own key.
         try:
+            candidate = _gate_candidate()
             allowed_packages, allowed_codes = _declared_output_identity(
-                package, source, patch_config
+                package,
+                source,
+                patch_config,
+                candidate.code if candidate else None,
             )
             verified = apk_identity.validate_identity(
                 apk_path,
                 package,
-                _gate_candidate(),
+                candidate,
                 allowed_package_names=allowed_packages,
                 allowed_version_codes=allowed_codes,
             )

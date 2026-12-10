@@ -100,7 +100,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # = 2366.
 # 2026-12-11 overnight watch: build_viability plain-script import
 # bootstrap (+1, test_hq_d_remediation) -- floor 2366 + 1 = 2367.
-MINIMUM_DISCOVERED_TESTS = 2367
+# 2026-12-11 overnight watch: bundle-default rename/versionCode
+# declarations (lavinhoque33/rookie/ajstrick81) (+1,
+# test_apk_identity) -- floor 2367 + 1 = 2368.
+MINIMUM_DISCOVERED_TESTS = 2368
 
 
 def main() -> int:
