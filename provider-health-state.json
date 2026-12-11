@@ -55,7 +55,9 @@
     "48690970459|photoshop-mix|rookie|fdroid|0|2026-12-11T01:43:47.823027+00:00": "2026-12-11T01:43:47.823027+00:00",
     "48690970459|photoshop-mix|rookie|github|0|2026-12-11T01:43:47.822973+00:00": "2026-12-11T01:43:47.822973+00:00",
     "48690970459|photoshop-mix|rookie|google-play|0|2026-12-11T01:43:36.776458+00:00": "2026-12-11T01:43:36.776458+00:00",
-    "48690970459|threads|durgesh0505|google-play|1|2026-12-11T01:45:14.700892+00:00": "2026-12-11T01:45:14.700892+00:00"
+    "48690970459|threads|durgesh0505|google-play|1|2026-12-11T01:45:14.700892+00:00": "2026-12-11T01:45:14.700892+00:00",
+    "48695215191|photoshop-mix|rookie|apkmirror|0|2026-12-11T02:10:18.249247+00:00": "2026-12-11T02:10:18.249247+00:00",
+    "48695215191|photoshop-mix|rookie|apkpure|1|2026-12-11T02:10:39.626396+00:00": "2026-12-11T02:10:39.626396+00:00"
   },
   "apps": {
     "brave": {
@@ -327,22 +329,22 @@
     "photoshop-mix": {
       "providers": {
         "apkmirror": {
-          "consecutive_failures": 2,
-          "failures": 2,
+          "consecutive_failures": 3,
+          "failures": 3,
           "gate_rejections": 0,
-          "last_outcome_at": "2026-12-11T01:43:47.822860+00:00",
+          "last_outcome_at": "2026-12-11T02:10:18.249247+00:00",
           "last_success_at": null,
-          "opened_at": null,
+          "opened_at": "2026-12-11T02:10:18.249247+00:00",
           "successes": 0
         },
         "apkpure": {
           "consecutive_failures": 0,
           "failures": 0,
           "gate_rejections": 0,
-          "last_outcome_at": "2026-12-11T01:44:05.100204+00:00",
-          "last_success_at": "2026-12-11T01:44:05.100204+00:00",
+          "last_outcome_at": "2026-12-11T02:10:39.626396+00:00",
+          "last_success_at": "2026-12-11T02:10:39.626396+00:00",
           "opened_at": null,
-          "successes": 2
+          "successes": 3
         },
         "fdroid": {
           "consecutive_failures": 2,
@@ -491,18 +493,18 @@
       "total_successes": 0
     },
     "apkmirror": {
-      "consecutive_failures": 1,
-      "last_outcome_at": "2026-12-11T01:43:47.822860+00:00",
+      "consecutive_failures": 2,
+      "last_outcome_at": "2026-12-11T02:10:18.249247+00:00",
       "opened_at": null,
-      "total_failures": 6,
+      "total_failures": 7,
       "total_successes": 2
     },
     "apkpure": {
       "consecutive_failures": 0,
-      "last_outcome_at": "2026-12-11T01:44:05.100204+00:00",
+      "last_outcome_at": "2026-12-11T02:10:39.626396+00:00",
       "opened_at": null,
       "total_failures": 2,
-      "total_successes": 4
+      "total_successes": 5
     },
     "aptoide": {
       "consecutive_failures": 2,
