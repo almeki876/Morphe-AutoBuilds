@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-11 20:20 JST
+- Last updated: 2026-12-11 22:03 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -128,9 +128,9 @@ Release `2026.12.11.1616` (0 day(s) old)
 
 ### 1.1.1.1
 
-Release `2026.11.29.0908` (12 day(s) old)
+Release `2026.12.11.2146` (0 day(s) old)
 
-[1.1.1.1 (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/1-1-1-1-arm64-v8a-rushiranpise-v6.38.11.apk)
+[1.1.1.1 (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2146/1-1-1-1-arm64-v8a-rushiranpise-v6.38.11.apk)
 
 ### Word
 
@@ -176,9 +176,9 @@ Release `2026.12.11.1616` (0 day(s) old)
 
 ### Speedtest
 
-Release `2026.11.29.0908` (12 day(s) old)
+Release `2026.12.11.2146` (0 day(s) old)
 
-[Speedtest (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/speedtest-arm64-v8a-rushiranpise-v7.1.2.apk)
+[Speedtest (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2146/speedtest-arm64-v8a-rushiranpise-v7.1.2.apk)
 
 ### SD Maid SE
 
@@ -206,9 +206,9 @@ Release `2026.12.11.1616` (0 day(s) old)
 
 ### CamScanner
 
-Release `2026.12.11.1616` (0 day(s) old)
+Release `2026.12.11.2146` (0 day(s) old)
 
-[CamScanner (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1616/camscanner-arm64-v8a-rushiranpise-v7.24.5.2608200000.apk)
+[CamScanner (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2146/camscanner-arm64-v8a-rushiranpise-v7.24.5.2608200000.apk)
 
 ### Countdown Widget
 
@@ -280,9 +280,9 @@ Release `2026.12.11.1616` (0 day(s) old)
 
 ### Tasker
 
-Release `2026.12.03.2334` (7 day(s) old)
+Release `2026.12.11.2146` (0 day(s) old)
 
-[Tasker (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/tasker-arm64-v8a-heval-v6.6.18.apk)
+[Tasker (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2146/tasker-arm64-v8a-heval-v6.6.18.apk)
 
 ## [V4n1X](https://github.com/V4n1X/morphe-patches)
 
@@ -572,9 +572,9 @@ Release `2026.12.11.1222` (0 day(s) old)
 
 ### Speedtest
 
-Release `2026.12.11.1616` (0 day(s) old)
+Release `2026.12.11.2146` (0 day(s) old)
 
-[Speedtest (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1616/speedtest-arm64-v8a-bholey-v7.1.4.apk)
+[Speedtest (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2146/speedtest-arm64-v8a-bholey-v7.1.4.apk)
 
 ## [Paresh-Maheshwari](https://gitlab.com/Paresh-Maheshwari/paresh-patches)
 
@@ -624,9 +624,9 @@ Release `2026.12.11.1833` (0 day(s) old)
 
 ### CamScanner
 
-Release `2026.11.29.0908` (12 day(s) old)
+Release `2026.12.11.2146` (0 day(s) old)
 
-[CamScanner (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/camscanner-universal-dyno-v7.27.0.2609220000.apk) · [CamScanner (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.23.1508/camscanner-arm64-v8a-dyno-v7.27.0.2609220000.apk)
+[CamScanner (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/camscanner-universal-dyno-v7.27.0.2609220000.apk) · [CamScanner (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2146/camscanner-arm64-v8a-dyno-v7.27.0.2609220000.apk)
 
 ## [proteus](https://github.com/ineednotitle/Proteus-Patches)
 

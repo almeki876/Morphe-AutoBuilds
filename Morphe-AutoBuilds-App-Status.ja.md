@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
 
-- 生成日時: 2026-12-11 20:20 JST
+- 生成日時: 2026-12-11 22:04 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -39,7 +39,7 @@
 | Tumblr | arandomhooman | `47.5.0.107` | 2026-12-11 17:34 | 未ビルド |
 | Twitch | arandomhooman | `3007026 (30.7.2)` | 2026-12-11 17:34 | 未ビルド |
 | Twitch (Android TV) | ajstrick81 | `13.0.0.3` | 2026-12-11 17:34 | 未ビルド |
-| 1.1.1.1 | rushiranpise | `6.38.12` | 2026-12-11 16:16 | OK |
+| 1.1.1.1 | rushiranpise | `6.38.12` | 2026-12-11 21:46 | OK |
 | Word | rushiranpise | `2006247667 (16.0.20228.20090)` | 2026-12-11 16:16 | OK |
 | Windscribe VPN | rushiranpise | `4.5.2424` | 2026-12-11 16:16 | OK |
 | Viber | RookieEnough | `29.8.1.0` | 2026-12-11 18:33 | 未ビルド |
@@ -68,8 +68,8 @@
 | Ninja VPN | rushiranpise | `1.4.14` | 2026-12-11 16:16 | OK |
 | Netflix | ajstrick81 | `25028 (13.0.1 build 25028)` | 2026-12-11 17:34 | 未ビルド |
 | LINE | andrewliang25 | `15.15.1` | 2026-12-11 17:34 | 未ビルド |
-| Speedtest | BholeyKaBhakt | `7.1.6` | 2026-12-11 16:16 | OK |
-| Speedtest | rushiranpise | `7.1.6` | 2026-12-11 16:16 | OK |
+| Speedtest | BholeyKaBhakt | `7.1.6` | 2026-12-11 21:46 | OK |
+| Speedtest | rushiranpise | `7.1.6` | 2026-12-11 21:46 | OK |
 | Sleep as Android | Entree3k | `20261206` | 2026-12-11 16:16 | OK |
 | SD Maid SE | rushiranpise | `2.2.3-rc0` | 2026-12-11 16:16 | OK |
 | Fing | Paresh-Maheshwari | `12.13.6` | 2026-12-11 17:34 | 未ビルド |
@@ -80,13 +80,13 @@
 | Brave Beta | dh6k | `430206104 (1.102.61)` | 2026-12-11 17:34 | 未ビルド |
 | Brave Nightly | dh6k | `430302604 (1.103.26)` | 2026-12-11 17:34 | 未ビルド |
 | Call Recorder | rushiranpise | `2.4.294` | 2026-12-11 16:16 | OK |
-| CamScanner | rushiranpise | `7.30.5.2611260000` | 2026-12-11 16:16 | OK |
+| CamScanner | rushiranpise | `7.30.5.2611260000` | 2026-12-11 21:46 | OK |
 | Countdown Widget | rushiranpise | `306 (3.2.0)` | 2026-12-11 16:16 | OK |
 | Disney+ | ajstrick81 | `26.22.0+rc3-2026.12.02` | 2026-12-11 17:34 | 未ビルド |
 | Musicolet | hxreborn | `6.15 build553` | 2026-12-11 17:34 | 未ビルド |
 | Bitwarden | zimza1abim | `22056 (2026.11.1)` | 2026-12-11 16:16 | OK |
 | Discord | venus | `357.13 - Stable` | 2026-12-11 18:33 | 未ビルド |
-| CamScanner | dyno | `7.30.5.2611260000` | 2026-12-11 16:16 | OK |
+| CamScanner | dyno | `7.30.5.2611260000` | 2026-12-11 21:46 | OK |
 | ChatGPT | proteus | `1.2026.335` | 2026-12-11 17:34 | 未ビルド |
 | Claude | proteus | `1.261207.19` | 2026-12-11 18:33 | 未ビルド |
 | Yahoo! Transit | ayufa | `481 (8.5.8)` | 2026-12-11 18:33 | 未ビルド |
@@ -97,7 +97,7 @@
 | TimeTree | rico | `153800 (15.38.0)` | 2026-12-11 18:33 | 未ビルド |
 | Audio Editor | mightymichs | `2.01.67.1126` | 2026-12-11 16:16 | OK |
 | Musicolet Cast Plugin | hxreborn | `9 (1.9)` | 2026-12-11 17:34 | 未ビルド |
-| Tasker | heval99 | `5443 (6.6.18)` | 2026-12-11 16:16 | OK |
+| Tasker | heval99 | `5443 (6.6.18)` | 2026-12-11 21:46 | OK |
 | FFmpeg Media Encoder | shuhaibnc | `6131 (6.1.3_1)` | 2026-12-11 16:16 | OK |
 | Video to MP3 | shuhaibnc | `2.2.8` | 2026-12-11 16:16 | OK |
 
@@ -133,7 +133,7 @@
 - **1.1.1.1**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: — / 根拠: 履歴なし
 - **Word**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: — / 根拠: 履歴なし
 - **Windscribe VPN**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: — / 根拠: 履歴なし
-- **Viber**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: — / 根拠: 履歴なし
+- **Viber**: 順位: APKMirror → GitHub → F-Droid → Google Play → Softonic → Aptoide → APKCombo → AndroidAPKsFree → APKPure / 最後に成功: — / 根拠: AndroidAPKsFree 成功0・失敗1・ゲート却下0; APKCombo 成功0・失敗1・ゲート却下0; APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功0・失敗2・ゲート却下0; Aptoide 成功0・失敗1・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; GitHub 成功0・失敗1・ゲート却下0; Google Play 成功0・失敗4・ゲート却下0; Softonic 成功0・失敗1・ゲート却下0
 - **GitHub**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: — / 根拠: 履歴なし
 - **Lightroom Mobile**: 順位: Google Play → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: — / 根拠: 履歴なし
 - **Windy**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: — / 根拠: 履歴なし
@@ -181,6 +181,6 @@
 - **TimeTree**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Audio Editor**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: — / 根拠: 履歴なし
 - **Musicolet Cast Plugin**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: — / 根拠: 履歴なし
-- **Tasker**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功1・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; GitHub 成功0・失敗1・ゲート却下0; Google Play 成功0・失敗1・ゲート却下0
+- **Tasker**: 順位: APKMirror → GitHub → F-Droid → Google Play → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗2・ゲート却下0; APKPure 成功2・失敗0・ゲート却下0; F-Droid 成功0・失敗2・ゲート却下0; GitHub 成功0・失敗2・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0
 - **FFmpeg Media Encoder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Video to MP3**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: — / 根拠: 履歴なし
