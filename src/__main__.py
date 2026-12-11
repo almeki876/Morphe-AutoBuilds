@@ -1566,11 +1566,17 @@ def _write_build_report(
         name for name in required_patches
         if name not in applied_patches
     ]
+    # Explicitly disabled patches are a configuration choice, not a
+    # partial application: only requested-but-missing or failed
+    # patches make the build partial.  Counting disables here made
+    # every leg with a disable list (e.g. youtube-music/Anddea)
+    # permanently success_partial and unpublishable.
+    partial = bool(missing_requested or failed_patches)
     lifecycle_status = (
         "success_full"
-        if status == "success" and not feature_failures and not failed_patches
+        if status == "success" and not partial
         else "success_partial"
-        if status == "success" and (feature_failures or failed_patches)
+        if status == "success" and partial
         else "failure"
     )
     report = {
