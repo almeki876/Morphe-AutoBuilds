@@ -45,8 +45,8 @@ class SharedBaseApkArtifactTests(unittest.TestCase):
             "needs: [prepare-release-tag, build-apps, upload-build-outputs]",
             cache_section,
         )
-        self.assertIn("draft_release collect --root . --only base-inputs,build-results", cache_section)
-        self.assertNotIn("actions/download-artifact", cache_section)
+        self.assertIn("draft_release collect --root . --only base-inputs", cache_section)
+        self.assertIn("pattern: leg-status-*", cache_section)  # status-only artifacts; base APKs stay draft
         self.assertIn("python3 -m scripts.stage_shared_base_apk_cache", cache_section)
         self.assertIn("BASE_APK_CACHE_DIR: base-apk-cache-in", cache_section)
 

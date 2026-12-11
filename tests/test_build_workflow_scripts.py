@@ -969,11 +969,15 @@ class WorkflowDelegationTests(unittest.TestCase):
                 self.assertIn("actions/upload-artifact", section, job)
                 self.assertNotIn("actions/download-artifact", section, job)
             elif job == "upload-build-outputs":
+                # Hybrid handoff (item C): only the kilobyte
+                # build-status payload travels as a 1-day artifact;
+                # the APK itself stays a draft asset (quota).
                 self.assertIn("actions/download-artifact", section, job)
-                self.assertNotIn("actions/upload-artifact", section, job)
+                self.assertIn("leg-status-", section, job)
             else:
                 self.assertNotIn("actions/upload-artifact", section, job)
-                self.assertNotIn("actions/download-artifact", section, job)
+                if "actions/download-artifact" in section:
+                    self.assertIn("pattern: leg-status-*", section, job)
         ensure = workflow.split("- name: Ensure Draft Release", 1)[1].split("- name:", 1)[0]
         self.assertIn("verify_mode != 'download-probe'", ensure)
         upload_result = workflow.split("- name: Upload Download Result", 1)[1].split("- name:", 1)[0]
@@ -2430,11 +2434,12 @@ class PostReleaseWiringTests(unittest.TestCase):
         # "Re-run failed jobs" (no fresh save in this attempt).
         self.assertIn("restore-keys: |", snapshot)
         self.assertIn("persist-inputs-${{ github.run_id }}-", snapshot)
-        # Draft collection remains only as the snapshot-miss fallback.
-        collect = block.split("- name: Collect Build Results", 1)[1].split(
+        # Leg-status artifact collection remains as the fallback
+        # when the snapshot cache misses.
+        collect = block.split("- name: Collect Leg Status Artifacts", 1)[1].split(
             "- name:", 1
         )[0]
-        self.assertIn("steps.results-snapshot.outputs.cache-hit != 'true'", collect)
+        self.assertIn("collect_leg_artifacts.py", collect)
 
 
 if __name__ == "__main__":

@@ -90,7 +90,6 @@ class PristineCheckoutTests(unittest.TestCase):
 
     def test_token_bearing_post_build_steps_run_pristine_scripts(self) -> None:
         for name, script in (
-            ("Upload Build Result", ".pristine/scripts/draft_release.py"),
             ("Upload APK to Draft Release", ".pristine/scripts/draft_release.py"),
             ("Archive Job Logs", ".pristine/scripts/archive_job_logs.py"),
         ):

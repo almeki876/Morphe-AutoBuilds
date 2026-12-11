@@ -505,7 +505,7 @@ class AggregationGuardTests(unittest.TestCase):
         )
         for bundle in (
             "download-meta.tar", "base-meta.tar",
-            "vt-report.tar", "build-status.tar",
+            "vt-report.tar",
         ):
             self.assertEqual(
                 workflow.count(f"upload-bundle --bundle {bundle}"), 1, bundle
@@ -517,11 +517,10 @@ class AggregationGuardTests(unittest.TestCase):
             "apk-sources", "vt-report", "build-status",
         ):
             self.assertNotIn(f"upload --kind {kind}", workflow, kind)
-        self.assertIn(
-            ".pristine/scripts/draft_release.py upload-bundle "
-            "--bundle build-status.tar",
-            workflow,
-        )
+        # Hybrid handoff: build-status travels as a 1-day artifact,
+        # not a draft bundle (5 draft assets per target now).
+        self.assertNotIn("--bundle build-status.tar", workflow)
+        self.assertIn("leg-status-", workflow)
 
 
 if __name__ == "__main__":

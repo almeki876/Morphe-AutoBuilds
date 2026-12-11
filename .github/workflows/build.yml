@@ -1186,15 +1186,33 @@ jobs:
       # if: always() (within the gates) preserves the old semantics:
       # the status file Record Build Result wrote is uploaded even
       # when that step exited non-zero (artifact-contract failure).
-      - name: Upload Build Result
+      # Hybrid handoff (item C): the small build-status payload goes
+      # through a 1-day artifact, not the draft release -- one fewer
+      # draft upload per leg against the shared draft (the secondary
+      # rate-limit surface), at kilobyte artifact-storage cost.  The
+      # APK below stays a draft asset: artifact quota was exhausted
+      # by gigabyte APK artifacts (see scripts/draft_release.py).
+      - name: Write Leg Manifest
         if: always() && steps.download-output.outcome == 'success' && steps.handover.outputs.stage_outcome == 'success' && github.event.inputs.verify_mode != 'download-probe'
         env:
-          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APP_NAME: ${{ matrix.app_name }}
           SOURCE: ${{ matrix.source }}
-        run: python3 .pristine/scripts/draft_release.py upload-bundle --bundle build-status.tar --app "$APP_NAME" --source "$SOURCE" --entry-glob 'build-status=build-status/*'
+        run: |
+          {
+            echo "app=${APP_NAME}"
+            echo "source=${SOURCE}"
+          } > leg-manifest.txt
+
+      - name: Upload Build Result
+        if: always() && steps.download-output.outcome == 'success' && steps.handover.outputs.stage_outcome == 'success' && github.event.inputs.verify_mode != 'download-probe'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: leg-status-${{ matrix.app_name }}-${{ matrix.source }}
+          path: |
+            leg-manifest.txt
+            build-status/
+          if-no-files-found: warn
+          retention-days: 1
 
       # RC4-01: token-bearing step -- pristine script, fresh runner.
       # Deliberately no always(): the implicit success() gate keeps
@@ -1265,6 +1283,17 @@ jobs:
           install-dependencies: 'true'
           requirements-file: 'requirements-core.txt'
 
+      - name: Download Leg Status Artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: leg-status-*
+          path: leg-artifacts
+
+      - name: Collect Leg Status Artifacts
+        continue-on-error: true
+        run: python3 scripts/collect_leg_artifacts.py --artifacts-dir leg-artifacts --root .
+
       - name: Collect Build Failure Results
         continue-on-error: true
         timeout-minutes: 10
@@ -1272,7 +1301,7 @@ jobs:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 -m scripts.draft_release collect --root . --only build-results,download-results
+        run: python3 -m scripts.draft_release collect --root . --only download-results
 
       - name: Create or Update App Issues
         env:
@@ -1341,12 +1370,16 @@ jobs:
           install-dependencies: 'true'
           requirements-file: 'requirements-core.txt'
 
-      - name: Collect Build Results
-        env:
-          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 -m scripts.draft_release collect --root . --only build-results
+      - name: Download Leg Status Artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: leg-status-*
+          path: leg-artifacts
+
+      - name: Collect Leg Status Artifacts
+        continue-on-error: true
+        run: python3 scripts/collect_leg_artifacts.py --artifacts-dir leg-artifacts --root .
 
       - name: Create Partial Patch Failure Issues
         env:
@@ -1379,6 +1412,17 @@ jobs:
         with:
           install-dependencies: 'true'
 
+      - name: Download Leg Status Artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: leg-status-*
+          path: leg-artifacts
+
+      - name: Collect Leg Status Artifacts
+        continue-on-error: true
+        run: python3 scripts/collect_leg_artifacts.py --artifacts-dir leg-artifacts --root .
+
       - name: Collect Shared Base APK Inputs and Build Results
         id: collect-transfer
         continue-on-error: true
@@ -1386,7 +1430,7 @@ jobs:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 -m scripts.draft_release collect --root . --only base-inputs,build-results
+        run: python3 -m scripts.draft_release collect --root . --only base-inputs
 
       - name: Stage Verified Cache Candidates from Shared Inputs
         if: steps.collect-transfer.outcome == 'success'
@@ -1456,14 +1500,17 @@ jobs:
         uses: ./.github/actions/setup-python-project
         with:
           install-dependencies: 'true'
-      - name: Collect Build Results from Draft Release
+      - name: Download Leg Status Artifacts
         continue-on-error: true
-        timeout-minutes: 8
-        env:
-          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -m scripts.draft_release collect --root . --only build-results
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: leg-status-*
+          path: leg-artifacts
+
+      - name: Collect Leg Status Artifacts
+        continue-on-error: true
+        run: python3 scripts/collect_leg_artifacts.py --artifacts-dir leg-artifacts --root .
+
       - name: Count Successful Pairs
         id: viability
         run: python3 scripts/build_viability.py
@@ -1505,13 +1552,24 @@ jobs:
             exit 1
           fi
 
+      - name: Download Leg Status Artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: leg-status-*
+          path: leg-artifacts
+
+      - name: Collect Leg Status Artifacts
+        continue-on-error: true
+        run: python3 scripts/collect_leg_artifacts.py --artifacts-dir leg-artifacts --root .
+
       - name: Collect Final APKs from Draft Release
         continue-on-error: true
         env:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 -m scripts.draft_release collect --root . --only apks,build-results
+        run: python3 -m scripts.draft_release collect --root . --only apks
 
       - name: Require At Least One Final APK
         continue-on-error: true
@@ -1661,6 +1719,17 @@ jobs:
         with:
           install-dependencies: 'false'
 
+      - name: Download Leg Status Artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: leg-status-*
+          path: leg-artifacts
+
+      - name: Collect Leg Status Artifacts
+        continue-on-error: true
+        run: python3 scripts/collect_leg_artifacts.py --artifacts-dir leg-artifacts --root .
+
       - name: Collect APKs, Build Results and VirusTotal Chunks from Draft Release
         continue-on-error: true
         timeout-minutes: 60
@@ -1672,7 +1741,7 @@ jobs:
         # so the VT gate and the persist-inputs snapshot below get
         # each leg's manifest.json without re-downloading ~8 GB of
         # base APKs that finalization itself never reads.
-        run: python3 -m scripts.draft_release collect --root . --only apks,build-results,vt-chunks,base-manifests,download-results
+        run: python3 -m scripts.draft_release collect --root . --only apks,vt-chunks,base-manifests,download-results
 
       - name: Collect All APKs
         continue-on-error: true
@@ -2191,14 +2260,16 @@ jobs:
       # run, where create-release saved none): collect from the draft
       # as before. Its assets survive in that case because no release
       # was published.
-      - name: Collect Build Results
-        if: ${{ github.event.inputs.verify_mode != 'download-probe' && steps.results-snapshot.outputs.cache-hit != 'true' }}
+      - name: Download Leg Status Artifacts
         continue-on-error: true
-        env:
-          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 -m scripts.draft_release collect --root . --only build-results
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: leg-status-*
+          path: leg-artifacts
+
+      - name: Collect Leg Status Artifacts
+        continue-on-error: true
+        run: python3 scripts/collect_leg_artifacts.py --artifacts-dir leg-artifacts --root .
 
       - name: Close Resolved Issues
         if: ${{ github.event.inputs.verify_mode != 'download-probe' }}
@@ -2415,6 +2486,17 @@ jobs:
           install-dependencies: 'true'
           requirements-file: 'requirements-core.txt'
 
+      - name: Download Leg Status Artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: leg-status-*
+          path: leg-artifacts
+
+      - name: Collect Leg Status Artifacts
+        continue-on-error: true
+        run: python3 scripts/collect_leg_artifacts.py --artifacts-dir leg-artifacts --root .
+
       - name: Collect Build and Download Results
         continue-on-error: true
         timeout-minutes: 10
@@ -2422,7 +2504,7 @@ jobs:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
-        run: python3 -m scripts.draft_release collect --root . --only build-results,download-results
+        run: python3 -m scripts.draft_release collect --root . --only download-results
 
       - name: Summarize Run Outcomes and Report Mass Failures
         env:

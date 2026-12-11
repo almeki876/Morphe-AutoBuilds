@@ -151,7 +151,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # detection tolerated as clean-tolerated; CIR fails loudly when
 # built legs publish nothing (+6, test_silent_no_publish) --
 # floor 2449 + 6 = 2455.
-MINIMUM_DISCOVERED_TESTS = 2455
+# 2026-12-11 hybrid handoff (item C): build-status via 1-day
+# artifacts, APKs stay draft assets (+4,
+# test_leg_status_artifact_handoff) -- floor 2455 + 4 = 2459.
+MINIMUM_DISCOVERED_TESTS = 2459
 
 
 def main() -> int:
