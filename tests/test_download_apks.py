@@ -10,7 +10,7 @@ from unittest import mock
 
 from scripts import download_apks, resolve_pre_downloaded_apk
 from src.apk_identity import ApkIdentity, ApkIdentityError
-from src import browser_fallback, downloader
+from src import browser_fallback, downloader, provider_breaker
 from src.versioning import VersionCandidate
 
 
@@ -101,6 +101,56 @@ class DownloadApksTests(unittest.TestCase):
         )
         resolver.start()
         self.addCleanup(resolver.stop)
+        # Hermetic provider breaker: _download filters its chain
+        # through provider_breaker, which otherwise loads the
+        # committed provider-health-state.json from the repo root.
+        # When a real run opens a provider's circuit (e.g. github,
+        # 2026-12-11), that live state silently rewrites these
+        # tests' chains and validation fails on state, not code.
+        # Point the breaker at an empty temp state for every test
+        # and reset its in-process cache on both sides.
+        state_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(state_dir.cleanup)
+        env = mock.patch.dict(
+            os.environ,
+            {
+                "PROVIDER_HEALTH_STATE_PATH": str(
+                    Path(state_dir.name) / "provider-health-state.json"
+                )
+            },
+        )
+        env.start()
+        self.addCleanup(env.stop)
+        provider_breaker.reset_for_tests()
+        self.addCleanup(provider_breaker.reset_for_tests)
+        # Same leak, ordering side: play_first derives from
+        # provider_order(), which reads the same health history
+        # (and the in-process breaker cache other tests mutate).
+        # With empty history Play heads the default order, so
+        # provider-first tests passed only when an earlier test
+        # had poisoned the cache. Pin provider-first here; tests
+        # for the Play-first route mock google_play_first=True
+        # explicitly.
+        for target, value in (
+            ("scripts.download_apks.providers.google_play_first", False),
+            ("scripts.download_apks.providers.provider_order", ("apkmirror",)),
+        ):
+            patcher = mock.patch(target, return_value=value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_provider_breaker_state_is_isolated_from_committed_state(self) -> None:
+        # Pin for the hermetic setUp above: the breaker must start
+        # from empty state, never from the committed health file,
+        # so an open circuit in production state cannot leak in.
+        self.assertEqual(
+            provider_breaker.current_state()["providers"],
+            {},
+        )
+        self.assertNotEqual(
+            provider_breaker.state_path().resolve(),
+            Path("provider-health-state.json").resolve(),
+        )
 
     def test_explicit_patch_candidate_is_primary_play_release(self) -> None:
         newest = VersionCandidate(name="9.9.9", code="999")

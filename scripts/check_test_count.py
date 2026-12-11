@@ -138,7 +138,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-11 overnight watch: release-details commit autostash
 # over the VT gate's unstaged exclusions rewrite (+1,
 # test_release_path_tail) -- floor 2427 + 1 = 2428.
-MINIMUM_DISCOVERED_TESTS = 2428
+# 2026-12-11 overnight watch: hermetic provider-breaker state in
+# DownloadApksTests (committed health state leaked an open github
+# circuit into validation) (+1, test_download_apks) -- floor
+# 2428 + 1 = 2429.
+MINIMUM_DISCOVERED_TESTS = 2429
 
 
 def main() -> int:
