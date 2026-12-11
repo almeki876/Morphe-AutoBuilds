@@ -15,18 +15,21 @@ scripts/draft_release.py with MORPHE_API_COUNT_FILE, after the
 paginated listings counted per page and gh-internal per-file
 upload POSTs counted per file):
 
-- download leg: draft resolution (view 404 + releases list +
-  by-id = 3) + one batched upload invocation carrying leg-meta
-  bundle + base APK (2 file POSTs) = 5, plus ~1 for cache/other
-  job calls = 6.
-- build leg collect: resolution 3 + asset listing pages
-  (assets/100) + leg-meta and base-APK downloads 2 = 5 + pages.
-- upload leg: resolution 3 + APK upload 1 file = 4, plus ~1 = 5.
+- download leg: seeded draft id (ensure job output) -> by-id
+  draft proof 1 + one batched upload invocation carrying
+  leg-meta bundle + base APK (gh lookup + 2 file POSTs) = 4.
+  The leg-meta bundle also rides a workflow artifact (runtime
+  token, not core quota) for same-run tail collects.
+- build leg collect: by-id proof 1 + asset listing pages
+  (assets/100) + base-APK download 1 = 2 + pages.  Download
+  results restore from the leg-meta artifact.
+- upload leg: by-id proof 1 + APK upload (lookup + 1 POST) = 3.
   (Success legs no longer archive job logs.)
-- tail (collect/publish/report/persist): asset downloads
-  2/leg (leg-meta + APK), transfer deletes 2/leg (REST, one
-  listing), listings/integrity/publish/issues/state ~ 120 fixed
-  + pages.
+- tail (collect/publish/report/persist): patched-APK download
+  1/leg, transfer deletes 2/leg (leg-meta + base, REST, one
+  listing), listings/integrity/publish/issues/state ~ 100 fixed
+  + pages.  Leg-meta payloads restore from artifacts; the draft
+  copy is the resume-from-draft fallback only.
 
 A run spans more than one hourly window, so the budget that must
 fit in the CURRENT window is capped: deferring until headroom
@@ -63,11 +66,11 @@ import subprocess
 import sys
 
 # Per-leg and tail costs; see the module docstring for derivation.
-DOWNLOAD_LEG_CALLS = 6
-UPLOAD_LEG_CALLS = 5
-BUILD_COLLECT_FIXED_CALLS = 5  # + asset-listing pages, shared below
-TAIL_PER_LEG_CALLS = 4  # 2 downloads + 2 deletes
-TAIL_FIXED_CALLS = 120
+DOWNLOAD_LEG_CALLS = 4
+UPLOAD_LEG_CALLS = 3
+BUILD_COLLECT_FIXED_CALLS = 2  # + asset-listing pages, shared below
+TAIL_PER_LEG_CALLS = 3  # 1 APK download + 2 transfer deletes
+TAIL_FIXED_CALLS = 100
 # Assets per leg on the draft after aggregation: leg-meta bundle,
 # base APK, patched APK (build-status rides an artifact).
 ASSETS_PER_LEG = 3
@@ -81,7 +84,10 @@ def estimate_run_calls(legs: int) -> int:
     """Estimated total GitHub API calls for a run of ``legs`` legs."""
     if legs < 0:
         raise ValueError("legs must be >= 0")
-    pages = math.ceil(ASSETS_PER_LEG * legs / 100) if legs else 0
+    # At build-collect time the draft holds leg-meta + base APK
+    # (2/leg); by the tail it also holds the patched APK (3/leg).
+    build_pages = math.ceil(2 * legs / 100) if legs else 0
+    tail_pages = math.ceil(ASSETS_PER_LEG * legs / 100) if legs else 0
     per_leg = (
         DOWNLOAD_LEG_CALLS
         + UPLOAD_LEG_CALLS
@@ -89,7 +95,10 @@ def estimate_run_calls(legs: int) -> int:
         + TAIL_PER_LEG_CALLS
     )
     # Build-collect listing pages are paid once per build leg.
-    return per_leg * legs + pages * legs + TAIL_FIXED_CALLS + 4 * pages
+    return (
+        per_leg * legs + build_pages * legs
+        + TAIL_FIXED_CALLS + 4 * tail_pages
+    )
 
 
 def required_headroom(legs: int, limit: int | None) -> int:

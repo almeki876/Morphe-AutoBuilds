@@ -49,6 +49,7 @@ _SUBSETS = (
 # Production modules that spawn the `gh` CLI (directly, or — for
 # create_release — by driving draft_release), as importable names.
 _GH_SHELLING_MODULES = {
+    "scripts.api_count_report",
     "scripts.backup_cache_drafts",
     "scripts.check_dispatch_quota",
     "scripts.draft_release",

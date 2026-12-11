@@ -241,8 +241,10 @@ class ApiReductionTests(unittest.TestCase):
 
     def test_budget_estimate_and_defer(self) -> None:
         estimate = check_dispatch_quota.estimate_run_calls(92)
-        self.assertGreater(estimate, 1500)
-        self.assertLess(estimate, 3000)
+        # Seeded draft id + leg-meta artifacts: ~1,400 modeled
+        # calls for 92 legs (was ~2,250 before this round).
+        self.assertGreater(estimate, 1000)
+        self.assertLess(estimate, 1600)
         self.assertEqual(
             check_dispatch_quota.main(
                 ["--legs", "92", "--remaining", "5000", "--limit", "5000"]

@@ -188,7 +188,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # API-call reduction 2026-12-11: +11 (test_api_call_reduction:
 # counter, caches, batch upload, leg-meta, REST deletes, budget,
 # 92-leg fixture) -- 2598 + 11.
-MINIMUM_DISCOVERED_TESTS = 2609
+# API cuts round 2 2026-12-11: +15 (test_api_cuts2: seeded draft
+# id, early-stop listing, leg-meta artifacts, shared snapshot,
+# counter aggregation, workflow wiring) -- 2609 + 15.
+MINIMUM_DISCOVERED_TESTS = 2624
 
 
 def main() -> int:

@@ -209,7 +209,7 @@ class ReleaseIdCacheTests(unittest.TestCase):
             joined = " ".join(command)
             if "release view" in joined:
                 return mock.Mock(returncode=1, stdout="", stderr="release not found")
-            if "--paginate" in joined:
+            if "/releases?per_page=100" in joined:
                 return mock.Mock(
                     returncode=0,
                     stdout=json.dumps(

@@ -248,9 +248,10 @@ MAX_BUNDLE_ENTRIES = 256
 # appended per invocation (retries included: each attempt is a real
 # API spend).  "site" is the calling function in this module;
 # "op" classifies the gh command.  Paginated calls carry
-# "paginate": true -- the page count is not visible here, so
-# consumers estimating true API calls multiply by the page count
-# for the asset/release totals involved.  Uploads carry "files":
+# "paginate": true plus an adjustment record with "calls" for the
+# pages beyond the first (one page per 100 jq output lines), so
+# summing "calls" (default 1) gives true API calls.  Uploads
+# carry "files":
 # gh POSTs once per file inside one invocation.  Counting must
 # never fail the operation it measures.
 _API_COUNT_LOCK = threading.Lock()
@@ -290,7 +291,7 @@ def _api_op(command: list[str]) -> str:
     return " ".join(args[1:]) or "gh"
 
 
-def _count_api_call(command: list[str]) -> None:
+def _count_api_call(command: list[str], extra_calls: int = 0) -> None:
     path = os.environ.get("MORPHE_API_COUNT_FILE", "").strip()
     if not path:
         return
@@ -303,6 +304,13 @@ def _count_api_call(command: list[str]) -> None:
             site = name
             break
         record: dict[str, object] = {"site": site, "op": _api_op(command)}
+        job_label = os.environ.get("MORPHE_API_COUNT_JOB", "").strip()
+        if job_label:
+            record["job"] = job_label
+        if extra_calls:
+            # Adjustment record: only the extra pages (the base
+            # record already counted the first page/invocation).
+            record["calls"] = extra_calls
         if "--paginate" in command:
             record["paginate"] = True
         if record["op"] == "release upload":
@@ -326,7 +334,18 @@ def run(command: list[str], *, check: bool = True, timeout: float = 300) -> subp
     # `gh` call (API round-trips and small asset transfers); callers
     # that move large assets can pass a larger timeout.
     _count_api_call(command)
-    return subprocess.run(command, check=check, text=True, capture_output=True, timeout=timeout)
+    result = subprocess.run(
+        command, check=check, text=True, capture_output=True, timeout=timeout
+    )
+    if "--paginate" in command and result.stdout:
+        # gh fetched one page per 100 jq output lines; record the
+        # pages beyond the first so aggregation counts true API
+        # calls, not gh invocations.
+        lines = sum(1 for line in result.stdout.splitlines() if line.strip())
+        pages = (lines + 99) // 100
+        if pages > 1:
+            _count_api_call(command, extra_calls=pages - 1)
+    return result
 
 
 # Read-side rate-limit retry (2026-12-10 overnight, front split run
@@ -841,6 +860,7 @@ def upload_transfer_bundle(
     bundle_filename: str,
     entries: list[tuple[str, Path]],
     extra_assets: list[tuple[str, Path]] | None = None,
+    bundle_out: Path | None = None,
 ) -> str:
     """Bundle ``entries`` and upload them as ONE draft asset.
 
@@ -867,6 +887,16 @@ def upload_transfer_bundle(
                 (path, transfer_asset_name(kind, app, source, path.name))
             )
         upload_assets(tag, repository, items)
+        if bundle_out is not None:
+            # Exact copy of the uploaded bundle for the leg-meta
+            # workflow artifact (same-run tail jobs restore from
+            # the artifact instead of re-downloading the bundle
+            # from the draft; the draft copy stays authoritative
+            # for resume-from-draft).  Copied only AFTER the draft
+            # upload succeeded, so the artifact never represents a
+            # bundle that did not land on the draft.
+            bundle_out.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(bundle_path, bundle_out)
     return asset_name
 
 
@@ -973,12 +1003,28 @@ def _release_info_ttl() -> float:
         return RELEASE_INFO_TTL_SECONDS
 
 
+def _asset_table_snapshot_path() -> Path | None:
+    raw = os.environ.get("MORPHE_ASSET_TABLE_FILE", "").strip()
+    return Path(raw) if raw else None
+
+
 def _invalidate_release_cache(
     tag: str, repository: str, *, draft_proof: bool = False
 ) -> None:
     """Drop cached views after a mutation of this release."""
     _RELEASE_INFO_CACHE.pop((repository, tag), None)
     _ASSET_TABLE_CACHE.pop((tag, repository), None)
+    snapshot = _asset_table_snapshot_path()
+    if snapshot is not None:
+        try:
+            payload = json.loads(snapshot.read_text(encoding="utf-8"))
+            if (
+                payload.get("tag") == tag
+                and payload.get("repository") == repository
+            ):
+                snapshot.unlink(missing_ok=True)
+        except (OSError, ValueError):
+            pass
     if draft_proof:
         _KNOWN_DRAFT_RELEASES.discard((repository, tag))
         _DRAFT_PROOF.pop((repository, tag), None)
@@ -995,7 +1041,43 @@ def _cached_release_info(tag: str, repository: str) -> dict | None:
     return info
 
 
-def _list_release_records(repository: str) -> list[dict]:
+def _seeded_release_id(tag: str, repository: str) -> str | None:
+    """Draft id handed over by the ensure-draft job (job outputs).
+
+    The ensure job resolves/creates the draft once and exports its
+    numeric id; downstream jobs pass it as
+    MORPHE_DRAFT_RELEASE_ID (+ MORPHE_DRAFT_RELEASE_TAG as a guard
+    against a stale value naming a different release).  With the id
+    seeded, a leg process skips the by-tag 404 probe and the
+    paginated releases list entirely -- that pair, paid by every
+    leg process, was the largest remaining per-leg API cost
+    (2026-12-11 reduction, item 1).  The id only seeds RESOLUTION:
+    release_info still fetches the release by id and checks
+    isDraft fresh, so the published-release upload guard
+    (HQ-H-29) is unchanged.  A missing/mismatched seed falls back
+    to the list resolution (resume runs, cache drafts, local use).
+    """
+    release_id = os.environ.get("MORPHE_DRAFT_RELEASE_ID", "").strip()
+    if not release_id.isdigit():
+        return None
+    seeded_tag = os.environ.get("MORPHE_DRAFT_RELEASE_TAG", "").strip()
+    if seeded_tag and seeded_tag != tag:
+        return None
+    seeded_repo = os.environ.get("MORPHE_DRAFT_REPOSITORY", "").strip()
+    if seeded_repo and seeded_repo != repository:
+        return None
+    _RELEASE_ID_CACHE[(repository, tag)] = release_id
+    # The ensure job proved this release is the run's draft; the
+    # by-tag download probe can only 404 for it.  (By-id download
+    # also works if it has since been published, and publish
+    # invalidates this set in-process.)
+    _KNOWN_DRAFT_RELEASES.add((repository, tag))
+    return release_id
+
+
+def _list_release_records(
+    repository: str, wanted_tag: str | None = None
+) -> list[dict]:
     """{id, tag_name, draft} for every release, via the releases LIST.
 
     By-tag lookups (``gh release view``, ``releases/tags/<tag>``)
@@ -1009,32 +1091,49 @@ def _list_release_records(repository: str) -> list[dict]:
     "not found" degrades to an empty list; any other failure raises
     ReleaseInfoError with the gh output.
     """
-    result = run_readonly(
-        [
-            "gh", "api", "--paginate",
-            f"repos/{repository}/releases?per_page=100",
-            "--jq", ".[] | {id: .id, tag_name: .tag_name, draft: .draft}",
-        ],
-    )
-    if result.returncode != 0:
-        detail = (result.stderr or result.stdout or "").strip()
-        if "not found" in detail.lower():
-            return []
-        raise ReleaseInfoError(
-            f"Could not list releases in {repository}: {detail}"
-        )
+    # Manual pagination at per_page=100 with an early stop: the
+    # list is newest-first and a run's draft is among the newest
+    # releases, so resolving one tag normally costs ONE page
+    # instead of walking every release the repository ever made
+    # (gh --paginate fetched all pages unconditionally).  A full
+    # listing (wanted_tag None) still walks every page.
     records: list[dict] = []
-    for line in result.stdout.splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            item = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if isinstance(item, dict) and item.get("id") is not None:
-            records.append(item)
-    return records
+    page = 1
+    while True:
+        result = run_readonly(
+            [
+                "gh", "api",
+                f"repos/{repository}/releases?per_page=100&page={page}",
+                "--jq", ".[] | {id: .id, tag_name: .tag_name, draft: .draft}",
+            ],
+        )
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout or "").strip()
+            if "not found" in detail.lower():
+                return records
+            raise ReleaseInfoError(
+                f"Could not list releases in {repository}: {detail}"
+            )
+        page_records = 0
+        for line in result.stdout.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(item, dict) and item.get("id") is not None:
+                records.append(item)
+                page_records += 1
+        if wanted_tag is not None and any(
+            str(record.get("tag_name") or "") == wanted_tag
+            for record in records
+        ):
+            return records
+        if page_records < 100:
+            return records
+        page += 1
 
 
 def find_release_record(tag: str, repository: str) -> dict | None:
@@ -1044,7 +1143,7 @@ def find_release_record(tag: str, repository: str) -> dict | None:
     ``_list_release_records``); a by-tag 404 proves nothing about a
     draft.
     """
-    for record in _list_release_records(repository):
+    for record in _list_release_records(repository, wanted_tag=tag):
         if str(record.get("tag_name") or "") == tag:
             _RELEASE_ID_CACHE[(repository, tag)] = str(record["id"])
             if record.get("draft"):
@@ -1074,9 +1173,12 @@ def release_info(
         cached = _cached_release_info(tag, repository)
         if cached is not None:
             return cached
-    cached_id = _RELEASE_ID_CACHE.get((repository, tag))
+    cached_id = _RELEASE_ID_CACHE.get((repository, tag)) or _seeded_release_id(
+        tag, repository
+    )
     if cached_id is not None:
-        # Resolution already done in this process: one fresh by-id
+        # Resolution already done (this process, or seeded by the
+        # ensure-draft job output): one fresh by-id
         # fetch instead of the by-tag 404 probe + paginated list.
         info = _release_info_by_id(tag, repository, cached_id)
         _RELEASE_INFO_CACHE[(repository, tag)] = (time.monotonic(), info)
@@ -1126,6 +1228,14 @@ def _release_info_by_id(tag: str, repository: str, release_id: str) -> dict:
             f"{release_id} but fetching it by id failed: {by_id_detail}"
         )
     payload = json.loads(by_id.stdout)
+    payload_tag = str(payload.get("tag_name") or "")
+    if payload_tag and payload_tag != tag:
+        # A seeded/cached id naming a DIFFERENT release must never
+        # be trusted for this tag (job-output hand-over guard).
+        raise ReleaseInfoError(
+            f"Release id {release_id} in {repository} is tag "
+            f"{payload_tag}, not {tag}; refusing to use it"
+        )
     if payload.get("draft"):
         _KNOWN_DRAFT_RELEASES.add((repository, tag))
     return {
@@ -1163,7 +1273,9 @@ def _release_id(tag: str, repository: str) -> str:
     is absent from the list too does resolution fail, and the error
     carries both lookups' output.
     """
-    cached_id = _RELEASE_ID_CACHE.get((repository, tag))
+    cached_id = _RELEASE_ID_CACHE.get((repository, tag)) or _seeded_release_id(
+        tag, repository
+    )
     if cached_id is not None:
         return cached_id
     id_result = run_readonly(
@@ -1208,6 +1320,43 @@ def _paginated_asset_table(
         entry = _ASSET_TABLE_CACHE.get(key)
         if entry is not None and time.monotonic() - entry[0] <= _release_info_ttl():
             return entry[1]
+        # Shared listing across steps of one job: a previous
+        # process in this workspace already paid the paginated
+        # walk; reuse its snapshot inside the TTL instead of
+        # re-walking per step (2026-12-11 reduction, item 3).
+        # Mutations by any process in the job delete the snapshot
+        # (_invalidate_release_cache); gate callers pass fresh=True
+        # and never read it.
+        snapshot = _asset_table_snapshot_path()
+        if snapshot is not None:
+            try:
+                payload = json.loads(snapshot.read_text(encoding="utf-8"))
+                ttl = float(
+                    os.environ.get(
+                        "MORPHE_ASSET_TABLE_SNAPSHOT_TTL_SECONDS", "300"
+                    )
+                )
+                if (
+                    payload.get("tag") == tag
+                    and payload.get("repository") == repository
+                    and time.time() - float(payload.get("stamp") or 0) <= ttl
+                    and isinstance(payload.get("rows"), list)
+                ):
+                    rows = [
+                        row for row in payload["rows"]
+                        if isinstance(row, dict) and row.get("name")
+                    ]
+                    mapping = {
+                        str(row["name"]): int(row["id"])
+                        for row in rows
+                        if row.get("id") is not None
+                    }
+                    if mapping:
+                        _asset_id_cache[key] = mapping
+                    _ASSET_TABLE_CACHE[key] = (time.monotonic(), rows)
+                    return rows
+            except (OSError, ValueError, TypeError):
+                pass
     release_id = _release_id(tag, repository)
     result = run_readonly(
         [
@@ -1256,6 +1405,23 @@ def _paginated_asset_table(
     if mapping:
         _asset_id_cache[key] = mapping
     _ASSET_TABLE_CACHE[key] = (time.monotonic(), rows)
+    snapshot = _asset_table_snapshot_path()
+    if snapshot is not None:
+        try:
+            snapshot.parent.mkdir(parents=True, exist_ok=True)
+            snapshot.write_text(
+                json.dumps(
+                    {
+                        "tag": tag,
+                        "repository": repository,
+                        "stamp": time.time(),
+                        "rows": rows,
+                    }
+                ),
+                encoding="utf-8",
+            )
+        except OSError:
+            pass
     return rows
 
 
@@ -2236,6 +2402,92 @@ GROUPS = (
 DETAILS_BASE_INPUT_FILES = frozenset({"origin.json", "manifest.json"})
 
 
+def restore_leg_meta_bundle(
+    bundle_path: Path,
+    app: str,
+    source: str,
+    root: Path,
+    *,
+    only: set[str] | None = None,
+) -> dict[str, int]:
+    """Restore one leg-meta bundle from a workflow artifact.
+
+    Same placements and mirrors as collect_assets (build layout),
+    so a same-run consumer restoring from the artifact sees the
+    exact tree a draft collect would have produced -- without the
+    asset-table pagination and per-bundle asset download the draft
+    collect pays per job (2026-12-11 reduction, item 2).  The
+    bundle bytes are the exact copy upload_transfer_bundle wrote
+    after the draft upload succeeded, and read_transfer_bundle
+    verifies manifest + digests before anything is placed.  The
+    draft copy remains for resume-from-draft, where artifacts of
+    the original run no longer exist.
+    """
+    dirs = LAYOUTS["build"]
+    wanted = {
+        group for group in GROUPS if only is None or group in only
+    }
+    counts: dict[str, int] = {}
+    entries = read_transfer_bundle(bundle_path, BUNDLE_LEG_META)
+
+    def place(group: str, target: Path, data: bytes) -> None:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if not target.is_file() or target.read_bytes() != data:
+            target.write_bytes(data)
+        counts[group] = counts.get(group, 0) + 1
+
+    for kind, filename, data in entries:
+        if kind == KIND_APK_SOURCES:
+            if "apks" in wanted:
+                place(
+                    "apks",
+                    root / dirs["apks"] / f"apk-{app}-{source}"
+                    / "apk-sources.json",
+                    data,
+                )
+            continue
+        if kind == KIND_BASE_INPUT:
+            if "base-inputs" in wanted:
+                target = (
+                    root / dirs["base-inputs"]
+                    / f"base-input-{app}-{source}" / filename
+                )
+                place("base-inputs", target, data)
+                mirror = (
+                    root / "base-apk-inputs"
+                    / f"base-input-{app}-{source}" / filename
+                )
+                mirror.parent.mkdir(parents=True, exist_ok=True)
+                mirror.write_bytes(data)
+            if filename == "manifest.json" and "base-manifests" in wanted:
+                place(
+                    "base-manifests",
+                    root / dirs["base-manifests"]
+                    / f"base-input-{app}-{source}" / filename,
+                    data,
+                )
+                mirror = (
+                    root / "base-apk-inputs"
+                    / f"base-input-{app}-{source}" / filename
+                )
+                mirror.parent.mkdir(parents=True, exist_ok=True)
+                mirror.write_bytes(data)
+            continue
+        group = KIND_GROUPS.get(kind)
+        if group is None or group not in wanted:
+            continue
+        if group == "vt-chunks":
+            target = root / dirs[group] / f"{app}-{source}" / filename
+        else:
+            target = root / dirs[group] / filename
+        place(group, target, data)
+        if group in ("build-results", "download-results"):
+            merged = root / "failure-results" / filename
+            merged.parent.mkdir(parents=True, exist_ok=True)
+            merged.write_bytes(data)
+    return counts
+
+
 def collect_assets(
     tag: str,
     repository: str,
@@ -2244,6 +2496,7 @@ def collect_assets(
     only: set[str] | None = None,
     layout: str = "build",
     pair: tuple[str, str] | None = None,
+    skip_leg_meta_bundles: bool = False,
 ) -> dict[str, list[Path]]:
     """Download transfer + APK assets into a legacy artifact layout.
 
@@ -2263,6 +2516,15 @@ def collect_assets(
     the details
     layout, the consolidated ``virustotal_base_results.json`` asset is
     fetched to ``root`` as well.
+
+    ``skip_leg_meta_bundles``: the caller already restored the
+    leg-meta payloads from same-run workflow artifacts
+    (restore_leg_meta_bundle), so leg-meta bundle assets are not
+    downloaded again; the apk-sources invariant below accepts the
+    caller's restore as its proof.  Legacy bundles and every
+    other asset restore exactly as before, and a caller that
+    cannot prove a complete artifact restore must not pass it
+    (resume-from-draft never does).
 
     ``pair`` (audit AC-01) restricts the restore to one (app, source)
     matrix leg's transfer assets, so a per-leg consumer (the slim
@@ -2425,7 +2687,7 @@ def collect_assets(
             )
             for name in names
         )
-        if apk_names and not has_apk_sources:
+        if apk_names and not has_apk_sources and not skip_leg_meta_bundles:
             if "SHA256SUMS.txt" in names:
                 # Stripped-draft recovery (HQ-H-33): finalization
                 # already ran once — it uploaded SHA256SUMS.txt and
@@ -2573,6 +2835,8 @@ def collect_assets(
                 print(f"::warning::Unknown transfer bundle {name} "
                       "quarantined; its leg will be excluded.")
                 collect_failures.append(name)
+                continue
+            if skip_leg_meta_bundles and bundle_filename == BUNDLE_LEG_META:
                 continue
             if not bundle_needed(bundle_filename):
                 continue
@@ -3615,6 +3879,11 @@ def main(argv: list[str] | None = None) -> int:
         "knows the payload must exist, e.g. a successful download)",
     )
     upload_bundle.add_argument(
+        "--bundle-out", default="",
+        help="Also write an exact copy of the uploaded bundle to "
+        "this path (leg-meta workflow artifact hand-over)",
+    )
+    upload_bundle.add_argument(
         "--exclude-glob", action="append", default=[],
         help="File-name glob excluded from entry-glob matches "
         "(e.g. the unbundled base APK archive suffixes)",
@@ -3634,6 +3903,11 @@ def main(argv: list[str] | None = None) -> int:
     collect.add_argument(
         "--source", default="",
         help="Only restore this source's transfer assets (requires --app)",
+    )
+    collect.add_argument(
+        "--skip-leg-meta-bundles", action="store_true",
+        help="Caller restored leg-meta payloads from same-run "
+        "workflow artifacts; do not download those bundles again",
     )
 
     cleanup = sub.add_parser("remove-transfer-assets", help="Delete transfer-only assets")
@@ -3683,11 +3957,21 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "ensure":
         title = args.title or f"Morphe AutoBuilds {tag}"
-        ensure_draft(
+        info = ensure_draft(
             tag, repository, title=title,
             run_owner=os.getenv("GITHUB_RUN_ID", "").strip(),
         )
-        print(f"Draft release ready: {tag}")
+        # Hand the numeric id to downstream jobs (job outputs ->
+        # MORPHE_DRAFT_RELEASE_ID) so no leg re-resolves the draft
+        # through the by-tag probe + releases list.
+        release_id = str(info.get("id") or "").strip()
+        if not release_id.isdigit():
+            release_id = _release_id(tag, repository)
+        print(f"Draft release ready: {tag} (id {release_id})")
+        github_output = os.getenv("GITHUB_OUTPUT", "").strip()
+        if github_output:
+            with open(github_output, "a", encoding="utf-8") as handle:
+                handle.write(f"draft_release_id={release_id}\n")
     elif args.command == "upload":
         # RC5-01: reject leading-dash basenames before uploading
         # anything.  The workflow feeds this command shell globs
@@ -3804,6 +4088,7 @@ def main(argv: list[str] | None = None) -> int:
             asset_name = upload_transfer_bundle(
                 tag, repository, args.app, args.source, args.bundle,
                 entries, extra_assets=extra_assets,
+                bundle_out=Path(args.bundle_out) if args.bundle_out else None,
             )
         except RuntimeError as exc:
             print(f"::error::Failed to upload bundle {args.bundle}: {exc}")
@@ -3818,7 +4103,7 @@ def main(argv: list[str] | None = None) -> int:
             pair = (args.app, args.source)
         collected = collect_assets(
             tag, repository, Path(args.root), only=only, layout=args.layout,
-            pair=pair,
+            pair=pair, skip_leg_meta_bundles=args.skip_leg_meta_bundles,
         )
         for kind, paths in collected.items():
             print(f"{kind}: {len(paths)} file(s)")

@@ -1006,28 +1006,52 @@ class WorkflowDelegationTests(unittest.TestCase):
                 else len(workflow)
             )
             sections[match.group(1)] = workflow[match.start() : end]
+        # Narrow artifact exceptions, all kilobyte payloads with
+        # 1-day retention (tripwire logs: 14 days, evidence only):
+        # build-output handover (RC4-01), leg-status (item C),
+        # leg-meta + api-count (2026-12-11 API reduction).  APKs
+        # themselves never travel as artifacts (quota); they stay
+        # draft assets, and the leg-meta draft copy remains the
+        # resume-from-draft source.
+        allowed_upload_names = (
+            "build-output-", "leg-status-", "leg-meta-",
+            "api-count-", "tripwire-logs-",
+        )
+        allowed_download_refs = (
+            "pattern: leg-status-*", "pattern: leg-meta-*",
+            "pattern: api-count-*", "name: leg-meta-",
+            "name: build-output-",
+        )
         for job, section in sections.items():
-            if job == "build-apps":
-                self.assertIn("actions/upload-artifact", section, job)
-                self.assertNotIn("actions/download-artifact", section, job)
-            elif job == "tripwire":
-                # HQ-E2 carves out a second narrow exception, and it
-                # is NOT asset transfer: after a trip the monitor's
-                # archived job logs (tripwire-logs/, 14-day retention)
-                # are uploaded so the evidence survives the cancelled
-                # run's teardown (standing rule 2026-12-10 15:28).
-                self.assertIn("actions/upload-artifact", section, job)
-                self.assertNotIn("actions/download-artifact", section, job)
-            elif job == "upload-build-outputs":
-                # Hybrid handoff (item C): only the kilobyte
-                # build-status payload travels as a 1-day artifact;
-                # the APK itself stays a draft asset (quota).
-                self.assertIn("actions/download-artifact", section, job)
-                self.assertIn("leg-status-", section, job)
-            else:
-                self.assertNotIn("actions/upload-artifact", section, job)
-                if "actions/download-artifact" in section:
-                    self.assertIn("pattern: leg-status-*", section, job)
+            for chunk in section.split("uses: actions/upload-artifact")[1:]:
+                name = re.search(r"name: (\S+)", chunk[:400]).group(1)
+                self.assertTrue(
+                    name.startswith(allowed_upload_names),
+                    f"{job}: artifact upload {name} is not a "
+                    "narrow kilobyte exception",
+                )
+            if "actions/download-artifact" in section:
+                for chunk in section.split(
+                    "uses: actions/download-artifact"
+                )[1:]:
+                    ref = re.search(
+                        r"(?:pattern|name): (\S+)", chunk[:400]
+                    ).group(1)
+                    self.assertTrue(
+                        any(
+                            ref.startswith(prefix.split(": ", 1)[1])
+                            for prefix in allowed_download_refs
+                        ),
+                        f"{job}: artifact download {ref} is not a "
+                        "narrow kilobyte exception",
+                    )
+        self.assertIn(
+            "actions/upload-artifact", sections["build-apps"]
+        )
+        self.assertIn(
+            "actions/download-artifact",
+            sections["upload-build-outputs"],
+        )
         ensure = workflow.split("- name: Ensure Draft Release", 1)[1].split("- name:", 1)[0]
         self.assertIn("verify_mode != 'download-probe'", ensure)
         upload_result = workflow.split("- name: Upload Download Leg Outputs", 1)[1].split("- name:", 1)[0]

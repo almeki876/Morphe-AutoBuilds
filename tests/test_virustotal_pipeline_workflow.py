@@ -66,7 +66,7 @@ class VirusTotalPipelineWorkflowTests(unittest.TestCase):
         self.assertIn("Start Concurrent VirusTotal Base APK Scan", download_section)
         self.assertIn("Wait for Concurrent VirusTotal Scan", download_section)
         self.assertIn(
-            "needs: [download-tools, prepare-matrix, prepare-release-tag, build-apps, upload-build-outputs, scan-final-apks, check-build-viability]",
+            "needs: [download-tools, prepare-matrix, prepare-release-tag, ensure-draft-release, build-apps, upload-build-outputs, scan-final-apks, check-build-viability]",
             release_section,
         )
         self.assertIn("needs.build-apps.result != 'skipped'", release_section)

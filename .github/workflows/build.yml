@@ -24,6 +24,15 @@ concurrency:
   cancel-in-progress: false
   queue: max
 
+# API-call instrumentation (2026-12-11 reduction): every job counts
+# its draft_release gh invocations into api-count.jsonl (rides the
+# leg/tail artifacts back to report-run-summary) and shares one
+# asset-table listing snapshot across its steps instead of
+# re-walking the paginated endpoint per process.
+env:
+  MORPHE_API_COUNT_FILE: ${{ github.workspace }}/api-count.jsonl
+  MORPHE_ASSET_TABLE_FILE: ${{ github.workspace }}/asset-table-snapshot.json
+
 # The run name carries the dispatch inputs so duplicate-dispatch
 # guards (operations.yml check-upstream) can tell whether a live run
 # already covers a newly requested build (AO-WF-05 / AO-X-09).
@@ -358,6 +367,13 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+    # The numeric draft id, handed to every downstream job so no
+    # leg re-resolves the draft through the by-tag 404 probe plus
+    # the paginated releases list (API reduction, item 1).
+    outputs:
+      draft_release_id: ${{ steps.ensure.outputs.draft_release_id }}
+    env:
+      MORPHE_API_COUNT_JOB: ensure-draft-release
 
     steps:
       - name: Checkout Repository
@@ -371,6 +387,7 @@ jobs:
           install-dependencies: 'false'
 
       - name: Ensure Draft Release
+        id: ensure
         if: ${{ github.event.inputs.verify_mode != 'download-probe' }}
         env:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
@@ -392,6 +409,31 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 -m scripts.draft_release cleanup-stale
 
+      # Phase-boundary rate-limit snapshot (quota-free endpoint)
+      # plus this job's API counter, for the run summary.
+      - name: Snapshot Rate Limit at Run Start
+        if: always() && github.event.inputs.verify_mode != 'download-probe'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 scripts/api_count_report.py
+          --snapshot run-start
+          --snapshot-file rate-limit-run-start.json
+
+      - name: Upload API Count (Ensure Draft)
+        if: always() && github.event.inputs.verify_mode != 'download-probe'
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: api-count-ensure-draft-release
+          path: |
+            api-count.jsonl
+            rate-limit-run-start.json
+          if-no-files-found: warn
+          retention-days: 1
+          overwrite: true
+
   # Download legs (audit AC-01): every credential used to FETCH base
   # APKs -- GPLAY_* (Play), VIRUSTOTAL_API_KEY, TS_OAUTH_* -- lives in
   # this job only.  The legs run the repository's own download scripts
@@ -409,6 +451,9 @@ jobs:
     env:
       DRAFT_READ_BUDGET_SECONDS: "2700"
       DRAFT_WRITE_BUDGET_SECONDS: "2700"
+      MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
+      MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+      MORPHE_API_COUNT_JOB: download-apps
     permissions:
       contents: write
     strategy:
@@ -766,7 +811,8 @@ jobs:
           VT_COMPLETED: ${{ steps.vt-finalize.outputs.vt_completed }}
         run: |
           args=(
-            --bundle leg-meta.tar --app "$APP_NAME" --source "$SOURCE"
+            --bundle leg-meta.tar --bundle-out leg-meta.tar
+            --app "$APP_NAME" --source "$SOURCE"
             --entry-glob 'download-status=download-status/*.txt'
             --optional-entry-glob 'provider-outcomes=provider-outcomes/*.json'
           )
@@ -787,6 +833,31 @@ jobs:
             args+=(--optional-entry-glob 'vt-report=vt-results/*')
           fi
           python3 -m scripts.draft_release upload-bundle "${args[@]}"
+          {
+            echo "app=${APP_NAME}"
+            echo "source=${SOURCE}"
+          } > leg-manifest.txt
+
+      # Leg-meta artifact (API reduction, item 2): the exact bundle
+      # bytes that just landed on the draft, plus this leg's API
+      # counter.  Same-run consumers (build legs, tail jobs)
+      # restore from this artifact instead of re-downloading the
+      # bundle from the draft in every job; the draft copy remains
+      # authoritative for resume-from-draft.  Kilobyte payload,
+      # 1-day retention, overwrite for rerun attempts.
+      - name: Upload Leg Meta Artifact
+        if: always() && github.event.inputs.verify_mode != 'download-probe' && hashFiles('leg-meta.tar') != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: leg-meta-${{ matrix.app_name }}-${{ matrix.source }}
+          path: |
+            leg-manifest.txt
+            leg-meta.tar
+            api-count.jsonl
+          if-no-files-found: warn
+          retention-days: 1
+          overwrite: true
 
       # Evidence retention (E2-01; W2-66 / W2-67 / W2-71): the build
       # legs got this step in the first round; the download legs hold
@@ -850,6 +921,7 @@ jobs:
     env:
       DRAFT_READ_BUDGET_SECONDS: "2700"
       DRAFT_WRITE_BUDGET_SECONDS: "2700"
+      MORPHE_API_COUNT_JOB: build-apps
     permissions:
       actions: read
       # contents: write is required to SEE the transfer draft:
@@ -946,15 +1018,39 @@ jobs:
           path: ${{ runner.tool_cache }}/Java_Temurin-Hotspot_jdk
           key: temurin-jdk-21-${{ runner.os }}-${{ steps.jdk-cache-month.outputs.month }}
 
+      # Leg-meta artifact first (API reduction, item 2): download
+      # results + base metadata restore from the artifact; the
+      # draft collect below then fetches only the base APK asset.
+      # A missing artifact falls back to the full draft collect.
+      - name: Download Leg Meta Artifact
+        id: leg-meta-artifact
+        if: ${{ github.event.inputs.verify_mode != 'download-probe' }}
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: leg-meta-${{ matrix.app_name }}-${{ matrix.source }}
+          path: leg-meta-artifact
+
       - name: Collect Base APK Input and Download Result
         if: ${{ github.event.inputs.verify_mode != 'download-probe' }}
         env:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
+          MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APP_NAME: ${{ matrix.app_name }}
           SOURCE: ${{ matrix.source }}
-        run: python3 -m scripts.draft_release collect --root . --only base-inputs,download-results --app "$APP_NAME" --source "$SOURCE"
+        run: |
+          if [ -f leg-meta-artifact/leg-meta.tar ]; then
+            mkdir -p "leg-meta-artifacts/leg-meta-${APP_NAME}-${SOURCE}"
+            cp leg-meta-artifact/leg-manifest.txt leg-meta-artifact/leg-meta.tar "leg-meta-artifacts/leg-meta-${APP_NAME}-${SOURCE}/"
+            python3 scripts/collect_leg_artifacts.py --artifacts-dir leg-artifacts --leg-meta-dir leg-meta-artifacts --only download-results,base-inputs,base-manifests --root .
+            python3 -m scripts.draft_release collect --root . --only base-inputs --skip-leg-meta-bundles --app "$APP_NAME" --source "$SOURCE"
+          else
+            echo "::warning::leg-meta artifact missing for ${APP_NAME}/${SOURCE}; falling back to draft collect"
+            python3 -m scripts.draft_release collect --root . --only base-inputs,download-results --app "$APP_NAME" --source "$SOURCE"
+          fi
 
       # The download result gates the build exactly as the in-job
       # resolver did before the AC-01 split: a leg whose download did
@@ -1099,6 +1195,7 @@ jobs:
             build-handover.txt
             build.log
             build-metadata/
+            api-count.jsonl
             *.apk
           if-no-files-found: warn
           retention-days: 1
@@ -1115,13 +1212,16 @@ jobs:
   # downstream jobs only gain this job in their `needs`.
   upload-build-outputs:
     name: Upload Build Output ${{ matrix.app_name }} with ${{ matrix.source_label }}
-    needs: [prepare-matrix, prepare-release-tag, build-apps]
+    needs: [prepare-matrix, prepare-release-tag, ensure-draft-release, build-apps]
     if: ${{ !cancelled() && needs.build-apps.result != 'skipped' && github.event.inputs.verify_mode != 'download-probe' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       DRAFT_READ_BUDGET_SECONDS: "2700"
       DRAFT_WRITE_BUDGET_SECONDS: "2700"
+      MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
+      MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+      MORPHE_API_COUNT_JOB: upload-build-outputs
     permissions:
       contents: write
     # fail-fast: false mirrors build-apps: one leg's upload failure
@@ -1233,6 +1333,7 @@ jobs:
           path: |
             leg-manifest.txt
             build-status/
+            api-count.jsonl
           if-no-files-found: warn
           retention-days: 1
 
@@ -1275,7 +1376,7 @@ jobs:
     # final scan so a scan-only failure can be reported by this job
     # too. The scan takes up to 60 min; per-app issues are not
     # time-critical.
-    needs: [prepare-matrix, prepare-release-tag, build-apps, upload-build-outputs, scan-final-apks]
+    needs: [prepare-matrix, prepare-release-tag, ensure-draft-release, build-apps, upload-build-outputs, scan-final-apks]
     # No job-level concurrency group (W2-42 / C7-06): a job-level
     # group REPLACES the workflow-level build-and-release group for
     # this job, punching a hole in the run serialization. Overlapping
@@ -1294,6 +1395,10 @@ jobs:
     permissions:
       contents: write
       issues: write
+    env:
+      MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
+      MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+      MORPHE_API_COUNT_JOB: report-build-failures
 
     steps:
       - name: Checkout Repository
@@ -1314,18 +1419,40 @@ jobs:
           pattern: leg-status-*
           path: leg-artifacts
 
-      - name: Collect Leg Status Artifacts
+      - name: Download Leg Meta Artifacts
         continue-on-error: true
-        run: python3 scripts/collect_leg_artifacts.py --artifacts-dir leg-artifacts --root .
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: leg-meta-*
+          path: leg-meta-artifacts
+
+      - name: Collect Leg Status and Leg Meta Artifacts
+        continue-on-error: true
+        run: >-
+          python3 scripts/collect_leg_artifacts.py
+          --artifacts-dir leg-artifacts
+          --leg-meta-dir leg-meta-artifacts
+          --only download-results
+          --summary-file leg-meta-summary.json
+          --root .
 
       - name: Collect Build Failure Results
         continue-on-error: true
         timeout-minutes: 10
         env:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 -m scripts.draft_release collect --root . --only download-results
+        run: |
+          legs=$(python3 -c "import json; print(json.load(open('leg-meta-summary.json')).get('legs', 0))" 2>/dev/null || echo 0)
+          expected=$(python3 -c "import json, os; print(len(json.loads(os.environ.get('MATRIX') or '[]')))")
+          if [ "$legs" -ge "$expected" ] && [ "$expected" -gt 0 ]; then
+            echo "Download results restored from leg-meta artifacts ($legs/$expected legs); skipping draft collect."
+          else
+            echo "::warning::leg-meta artifacts cover $legs/$expected legs; falling back to draft collect for the gap."
+            python3 -m scripts.draft_release collect --root . --only download-results
+          fi
 
       - name: Create or Update App Issues
         env:
@@ -1364,6 +1491,18 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/archive_job_logs.py --prune
+
+      - name: Upload API Count (report-build-failures)
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: api-count-report-build-failures
+          path: |
+            api-count.jsonl
+          if-no-files-found: warn
+          retention-days: 1
+          overwrite: true
 
   report-partial-patch-failures:
     name: Report Partial Patch Failures
@@ -1418,7 +1557,7 @@ jobs:
 
   update-base-apk-cache:
     name: Update Base APK Cache
-    needs: [prepare-release-tag, build-apps, upload-build-outputs]
+    needs: [prepare-matrix, prepare-release-tag, ensure-draft-release, build-apps, upload-build-outputs]
     # All runs share the single base-apk-cache-v4-ja-jp-px9a-split draft. No job-level
     # concurrency group (W2-42 / C7-06): the create/upload/prune cycle
     # is serialized across runs by the workflow-level build-and-release
@@ -1429,6 +1568,10 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write
+    env:
+      MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
+      MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+      MORPHE_API_COUNT_JOB: update-base-apk-cache
 
     steps:
       - name: Checkout Repository
@@ -1448,18 +1591,39 @@ jobs:
           pattern: leg-status-*
           path: leg-artifacts
 
-      - name: Collect Leg Status Artifacts
+      - name: Download Leg Meta Artifacts
         continue-on-error: true
-        run: python3 scripts/collect_leg_artifacts.py --artifacts-dir leg-artifacts --root .
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: leg-meta-*
+          path: leg-meta-artifacts
+
+      - name: Collect Leg Status and Leg Meta Artifacts
+        continue-on-error: true
+        run: >-
+          python3 scripts/collect_leg_artifacts.py
+          --artifacts-dir leg-artifacts
+          --leg-meta-dir leg-meta-artifacts
+          --only base-inputs,base-manifests
+          --summary-file leg-meta-summary.json
+          --root .
 
       - name: Collect Shared Base APK Inputs and Build Results
         id: collect-transfer
         continue-on-error: true
         env:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 -m scripts.draft_release collect --root . --only base-inputs
+        run: |
+          legs=$(python3 -c "import json; print(json.load(open('leg-meta-summary.json')).get('legs', 0))" 2>/dev/null || echo 0)
+          expected=$(python3 -c "import json, os; print(len(json.loads(os.environ.get('MATRIX') or '[]')))")
+          if [ "$legs" -ge "$expected" ] && [ "$expected" -gt 0 ]; then
+            python3 -m scripts.draft_release collect --root . --only base-inputs --skip-leg-meta-bundles
+          else
+            python3 -m scripts.draft_release collect --root . --only base-inputs
+          fi
 
       - name: Stage Verified Cache Candidates from Shared Inputs
         if: steps.collect-transfer.outcome == 'success'
@@ -1510,6 +1674,19 @@ jobs:
   # create_release.py / virustotal_gate.py (scripts side); this job
   # publishes virustotal_final_results.json/.md onto the draft as
   # plain assets so they ship with the release.
+
+      - name: Upload API Count (update-base-apk-cache)
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: api-count-update-base-apk-cache
+          path: |
+            api-count.jsonl
+          if-no-files-found: warn
+          retention-days: 1
+          overwrite: true
+
   check-build-viability:
     name: Check Build Viability
     needs: [prepare-release-tag, build-apps, upload-build-outputs]
@@ -1546,7 +1723,7 @@ jobs:
 
   scan-final-apks:
     name: VirusTotal Scan of Final Patched APKs
-    needs: [prepare-release-tag, build-apps, upload-build-outputs, check-build-viability]
+    needs: [prepare-matrix, prepare-release-tag, ensure-draft-release, build-apps, upload-build-outputs, check-build-viability]
     if: >-
       ${{
         !cancelled() &&
@@ -1559,6 +1736,10 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: write
+    env:
+      MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
+      MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+      MORPHE_API_COUNT_JOB: scan-final-apks
 
     steps:
       - name: Checkout Repository
@@ -1589,18 +1770,39 @@ jobs:
           pattern: leg-status-*
           path: leg-artifacts
 
-      - name: Collect Leg Status Artifacts
+      - name: Download Leg Meta Artifacts
         continue-on-error: true
-        run: python3 scripts/collect_leg_artifacts.py --artifacts-dir leg-artifacts --root .
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: leg-meta-*
+          path: leg-meta-artifacts
+
+      - name: Collect Leg Status and Leg Meta Artifacts
+        continue-on-error: true
+        run: >-
+          python3 scripts/collect_leg_artifacts.py
+          --artifacts-dir leg-artifacts
+          --leg-meta-dir leg-meta-artifacts
+          --only apks,download-results,base-manifests,vt-chunks
+          --summary-file leg-meta-summary.json
+          --root .
 
       - name: Collect Final APKs from Draft Release
         id: collect-final-apks
         continue-on-error: true
         env:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 -m scripts.draft_release collect --root . --only apks,build-results
+        run: |
+          legs=$(python3 -c "import json; print(json.load(open('leg-meta-summary.json')).get('legs', 0))" 2>/dev/null || echo 0)
+          expected=$(python3 -c "import json, os; print(len(json.loads(os.environ.get('MATRIX') or '[]')))")
+          if [ "$legs" -ge "$expected" ] && [ "$expected" -gt 0 ]; then
+            python3 -m scripts.draft_release collect --root . --only apks,build-results --skip-leg-meta-bundles
+          else
+            python3 -m scripts.draft_release collect --root . --only apks,build-results
+          fi
 
       - name: Require At Least One Final APK
         id: require-final-apk
@@ -1727,9 +1929,21 @@ jobs:
             exit 1
           fi
 
+      - name: Upload API Count (scan-final-apks)
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: api-count-scan-final-apks
+          path: |
+            api-count.jsonl
+          if-no-files-found: warn
+          retention-days: 1
+          overwrite: true
+
   create-release:
     name: Create Integrated Release
-    needs: [download-tools, prepare-matrix, prepare-release-tag, build-apps, upload-build-outputs, scan-final-apks, check-build-viability]
+    needs: [download-tools, prepare-matrix, prepare-release-tag, ensure-draft-release, build-apps, upload-build-outputs, scan-final-apks, check-build-viability]
     # No job-level concurrency group (W2-42 / C7-06): this job's own
     # group used to replace the workflow-level build-and-release lock
     # for the heaviest tail of the run (300-min timeout, tens of GB),
@@ -1750,6 +1964,9 @@ jobs:
       # the hourly quota reset, and every leg was then excluded.
       # This tail job has 300 minutes; its reads wait out the reset.
       DRAFT_READ_BUDGET_SECONDS: "3300"
+      MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
+      MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+      MORPHE_API_COUNT_JOB: create-release
     # Fundamental rule (2026-12-11): a failed/skipped scan job or a
     # viability miscount must not skip publication.  The per-pair
     # VirusTotal gates inside create_release withhold every unscanned
@@ -1808,22 +2025,45 @@ jobs:
           pattern: leg-status-*
           path: leg-artifacts
 
-      - name: Collect Leg Status Artifacts
+      - name: Download Leg Meta Artifacts
         continue-on-error: true
-        run: python3 scripts/collect_leg_artifacts.py --artifacts-dir leg-artifacts --root .
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: leg-meta-*
+          path: leg-meta-artifacts
+
+      - name: Collect Leg Status and Leg Meta Artifacts
+        continue-on-error: true
+        run: >-
+          python3 scripts/collect_leg_artifacts.py
+          --artifacts-dir leg-artifacts
+          --leg-meta-dir leg-meta-artifacts
+          --only apks,vt-chunks,base-manifests,download-results,provider-outcomes
+          --summary-file leg-meta-summary.json
+          --root .
 
       - name: Collect APKs, Build Results and VirusTotal Chunks from Draft Release
         continue-on-error: true
         timeout-minutes: 120
         env:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         # base-manifests are collected here (not base-inputs: W2-41)
         # so the VT gate and the persist-inputs snapshot below get
         # each leg's manifest.json without re-downloading ~8 GB of
         # base APKs that finalization itself never reads.
-        run: python3 -m scripts.draft_release collect --root . --only apks,build-results,vt-chunks,base-manifests,download-results
+        run: |
+          legs=$(python3 -c "import json; print(json.load(open('leg-meta-summary.json')).get('legs', 0))" 2>/dev/null || echo 0)
+          expected=$(python3 -c "import json, os; print(len(json.loads(os.environ.get('MATRIX') or '[]')))")
+          if [ "$legs" -ge "$expected" ] && [ "$expected" -gt 0 ]; then
+            echo "Leg-meta payloads restored from artifacts ($legs/$expected legs); draft collect fetches APKs only."
+            python3 -m scripts.draft_release collect --root . --only apks,build-results --skip-leg-meta-bundles
+          else
+            echo "::warning::leg-meta artifacts cover $legs/$expected legs; falling back to full draft collect."
+            python3 -m scripts.draft_release collect --root . --only apks,build-results,vt-chunks,base-manifests,download-results
+          fi
 
       - name: Collect All APKs
         continue-on-error: true
@@ -1964,6 +2204,15 @@ jobs:
             --vt-results virustotal_base_results.json \
             --vt-final virustotal_final_results.json
 
+      - name: Snapshot Rate Limit Before Publish
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 scripts/api_count_report.py
+          --snapshot pre-publish
+          --snapshot-file rate-limit-pre-publish.json
+
       - name: Create Release
         id: create-release-step
         timeout-minutes: 120
@@ -2099,6 +2348,20 @@ jobs:
   # to the minimal form (no EXPECTED_MATRIX), and state persistence
   # does not run for a resume (the next normal run re-advances; a
   # published-but-unpersisted release is safe, only wasteful).
+
+      - name: Upload API Count (create-release)
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: api-count-create-release
+          path: |
+            api-count.jsonl
+            rate-limit-pre-publish.json
+          if-no-files-found: warn
+          retention-days: 1
+          overwrite: true
+
   resume-draft-release:
     name: Resume Draft Release
     # E-B2: verify_mode must be full -- a download-probe dispatch
@@ -2336,7 +2599,7 @@ jobs:
   # no-ops (documented in scripts/persist_provider_health.py).
   persist-provider-health:
     name: Persist Provider Health (Fallback)
-    needs: [prepare-release-tag, download-apps, create-release, persist-successful-state]
+    needs: [prepare-matrix, prepare-release-tag, ensure-draft-release, download-apps, create-release, persist-successful-state]
     concurrency:
       group: main-branch-push
       cancel-in-progress: false
@@ -2353,6 +2616,10 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+    env:
+      MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
+      MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+      MORPHE_API_COUNT_JOB: persist-provider-health
 
     steps:
       # AC-08: no credential stored in the checkout; the push step
@@ -2367,14 +2634,39 @@ jobs:
         with:
           install-dependencies: 'false'
 
+      - name: Download Leg Meta Artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: leg-meta-*
+          path: leg-meta-artifacts
+
+      - name: Collect Leg Meta Artifacts
+        continue-on-error: true
+        run: >-
+          python3 scripts/collect_leg_artifacts.py
+          --artifacts-dir leg-artifacts
+          --leg-meta-dir leg-meta-artifacts
+          --only provider-outcomes
+          --summary-file leg-meta-summary.json
+          --root .
+
       - name: Collect Provider Outcomes from Draft Release
         continue-on-error: true
         timeout-minutes: 10
         env:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 -m scripts.draft_release collect --root . --only provider-outcomes
+        run: |
+          legs=$(python3 -c "import json; print(json.load(open('leg-meta-summary.json')).get('legs', 0))" 2>/dev/null || echo 0)
+          expected=$(python3 -c "import json, os; print(len(json.loads(os.environ.get('MATRIX') or '[]')))")
+          if [ "$legs" -ge "$expected" ] && [ "$expected" -gt 0 ]; then
+            echo "Provider outcomes restored from leg-meta artifacts ($legs/$expected legs); skipping draft collect."
+          else
+            python3 -m scripts.draft_release collect --root . --only provider-outcomes
+          fi
 
       - name: Merge Provider Health State
         env:
@@ -2389,6 +2681,19 @@ jobs:
   # issues close whenever the builds prove them fixed. Full builds close
   # from their build reports; download-probe runs close download-phase
   # issues from their per-job conclusions.
+
+      - name: Upload API Count (persist-provider-health)
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: api-count-persist-provider-health
+          path: |
+            api-count.jsonl
+          if-no-files-found: warn
+          retention-days: 1
+          overwrite: true
+
   close-resolved-issues:
     name: Close Resolved Build Issues
     # Full mode runs after create-release and consumes the build
@@ -2644,7 +2949,7 @@ jobs:
     # opened/updated with the structured classification instead of
     # the run failing silently at scale. No job-level concurrency
     # group (W2-42): the workflow-level group serializes runs.
-    needs: [prepare-matrix, prepare-release-tag, build-apps, upload-build-outputs, scan-final-apks, create-release]
+    needs: [prepare-matrix, prepare-release-tag, ensure-draft-release, build-apps, upload-build-outputs, scan-final-apks, create-release]
     # E7-O5: this reporter no longer shares fate with
     # prepare-matrix — it runs on always() and renders "matrix
     # unavailable" when no matrix was supplied, so a
@@ -2663,6 +2968,10 @@ jobs:
     if: ${{ always() && github.event.inputs.verify_mode != 'download-probe' && github.event.inputs.resume_draft_tag == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
+      MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+      MORPHE_API_COUNT_JOB: report-run-summary
     permissions:
       # E7-O3: contents: write (raised from read) — the Persist Run
       # Outcomes History / Commit steps push run-outcomes-history.jsonl
@@ -2689,18 +2998,39 @@ jobs:
           pattern: leg-status-*
           path: leg-artifacts
 
-      - name: Collect Leg Status Artifacts
+      - name: Download Leg Meta Artifacts
         continue-on-error: true
-        run: python3 scripts/collect_leg_artifacts.py --artifacts-dir leg-artifacts --root .
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: leg-meta-*
+          path: leg-meta-artifacts
+
+      - name: Collect Leg Status and Leg Meta Artifacts
+        continue-on-error: true
+        run: >-
+          python3 scripts/collect_leg_artifacts.py
+          --artifacts-dir leg-artifacts
+          --leg-meta-dir leg-meta-artifacts
+          --only download-results
+          --summary-file leg-meta-summary.json
+          --root .
 
       - name: Collect Build and Download Results
         continue-on-error: true
         timeout-minutes: 10
         env:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
-        run: python3 -m scripts.draft_release collect --root . --only download-results
+        run: |
+          legs=$(python3 -c "import json; print(json.load(open('leg-meta-summary.json')).get('legs', 0))" 2>/dev/null || echo 0)
+          expected=$(python3 -c "import json, os; print(len(json.loads(os.environ.get('MATRIX') or '[]')))")
+          if [ "$legs" -ge "$expected" ] && [ "$expected" -gt 0 ]; then
+            echo "Download results restored from leg-meta artifacts ($legs/$expected legs); skipping draft collect."
+          else
+            python3 -m scripts.draft_release collect --root . --only download-results
+          fi
 
       - name: Summarize Run Outcomes and Report Mass Failures
         env:
@@ -2723,6 +3053,32 @@ jobs:
       # answerable from repo data.  Best-effort: the script warns
       # and exits 0 when the summary is missing, and this step
       # never fails the reporter.
+      # Measured API spend for the whole run: counters ride the
+      # leg-meta (download legs), leg-status (build+upload legs)
+      # and api-count-* (ensure + tail jobs) artifacts; the
+      # run-start/pre-publish snapshots ride api-count-* too.
+      - name: Download API Count Artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: api-count-*
+          path: api-count-artifacts
+
+      - name: Report Measured GitHub API Calls
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 scripts/api_count_report.py
+          --count-dir leg-meta-artifacts
+          --count-dir leg-artifacts
+          --count-dir api-count-artifacts
+          --count-file api-count.jsonl
+          --snapshot-dir api-count-artifacts
+          --snapshot run-end
+          --summary
+          --json-out api-count-summary.json
+
       - name: Persist Run Outcomes History
         timeout-minutes: 5
         continue-on-error: true

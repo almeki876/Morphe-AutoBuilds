@@ -77,3 +77,11 @@ crunchyroll-nekogryphou.json
 netflix-ninja-ajstrick81-build.txt
 netflix-ninja-ajstrick81-download.txt
 proton-vpn-paresh-build.txt
+
+# API-call instrumentation byproducts
+api-count.jsonl
+api-count-summary.json
+asset-table-snapshot.json
+leg-meta.tar
+leg-meta-summary.json
+rate-limit-*.json

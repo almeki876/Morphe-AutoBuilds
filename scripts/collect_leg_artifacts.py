@@ -18,6 +18,19 @@ the APK transfer hub and final publication vehicle.
 merges them into ``<root>/build-results/``, the exact layout the
 draft collect produced, so downstream scripts are unchanged.
 
+Leg-meta artifacts (2026-12-11 API reduction, item 2): the download
+leg also uploads its leg-meta bundle (download status, provider
+outcomes, base-input metadata, apk-sources, VT report -- kilobytes)
+as ``leg-meta-<app>-<source>`` after the same bundle lands on the
+draft.  Same-run consumers restore it from the artifact instead of
+paying asset-table pagination plus one asset download per leg in
+every tail job; the draft copy remains authoritative for
+resume-from-draft, where the original run's artifacts are gone.
+Callers compare the restored leg count (``--summary-file``) with
+the matrix size and fall back to the draft collect for any gap, so
+a missing/corrupt artifact degrades to the old path, never to a
+silently missing leg.
+
 Fail-soft per leg (5ca9d52a semantics): a missing or malformed leg
 directory is warned about and skipped; the leg is then absent from
 build-results and the existing check_release_assets exclusion +
@@ -27,11 +40,23 @@ single leg.
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
 import sys
 from pathlib import Path
 
 PREFIX = "leg-status-"
+LEG_META_PREFIX = "leg-meta-"
+
+
+def _read_manifest(leg_dir: Path) -> dict[str, str]:
+    manifest: dict[str, str] = {}
+    manifest_path = leg_dir / "leg-manifest.txt"
+    if manifest_path.is_file():
+        for line in manifest_path.read_text(encoding="utf-8").splitlines():
+            key, _, value = line.partition("=")
+            manifest[key.strip()] = value.strip()
+    return manifest
 
 
 def collect(artifacts_dir: Path, root: Path) -> dict[str, int]:
@@ -47,12 +72,7 @@ def collect(artifacts_dir: Path, root: Path) -> dict[str, int]:
         # App and source names both contain hyphens, so the pair is
         # read from the manifest the upload leg wrote, never parsed
         # out of the artifact name.
-        manifest = {}
-        manifest_path = leg_dir / "leg-manifest.txt"
-        if manifest_path.is_file():
-            for line in manifest_path.read_text(encoding="utf-8").splitlines():
-                key, _, value = line.partition("=")
-                manifest[key.strip()] = value.strip()
+        manifest = _read_manifest(leg_dir)
         app, source = manifest.get("app", ""), manifest.get("source", "")
         if not app or not source:
             print(f"::warning::skipping leg artifact {name} without manifest")
@@ -76,12 +96,98 @@ def collect(artifacts_dir: Path, root: Path) -> dict[str, int]:
     return counts
 
 
+def collect_leg_meta(
+    artifacts_dir: Path,
+    root: Path,
+    *,
+    only: set[str] | None = None,
+) -> dict[str, int]:
+    """Restore leg-meta bundles from downloaded artifacts.
+
+    Returns {"legs": restored, "skipped": n, plus per-group file
+    counts}.  A leg counts as restored only when its bundle
+    verifies (manifest + digests) and restores; anything else is
+    skipped with a warning so the caller falls back to the draft
+    collect for the gap.
+    """
+    counts: dict[str, int] = {"legs": 0, "skipped": 0}
+    if not artifacts_dir.is_dir():
+        print(f"::warning::no leg-meta artifacts directory at {artifacts_dir}")
+        return counts
+    # Import here so the leg-status path stays dependency-free;
+    # draft_release is stdlib-only.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import draft_release
+
+    for leg_dir in sorted(p for p in artifacts_dir.iterdir() if p.is_dir()):
+        name = leg_dir.name
+        if not name.startswith(LEG_META_PREFIX):
+            continue
+        manifest = _read_manifest(leg_dir)
+        app, source = manifest.get("app", ""), manifest.get("source", "")
+        bundle = leg_dir / draft_release.BUNDLE_LEG_META
+        if not app or not source or not bundle.is_file():
+            print(
+                f"::warning::skipping leg-meta artifact {name} "
+                "without manifest/bundle; draft collect fallback "
+                "covers this leg"
+            )
+            counts["skipped"] += 1
+            continue
+        try:
+            restored = draft_release.restore_leg_meta_bundle(
+                bundle, app, source, root, only=only
+            )
+        except Exception as error:  # noqa: BLE001 - fail-soft per leg
+            print(
+                f"::warning::leg-meta artifact {name} quarantined "
+                f"({error}); draft collect fallback covers this leg"
+            )
+            counts["skipped"] += 1
+            continue
+        counts["legs"] += 1
+        for group, number in restored.items():
+            counts[group] = counts.get(group, 0) + number
+    print(
+        "leg-meta artifacts collected: "
+        + ", ".join(f"{k}={v}" for k, v in sorted(counts.items()))
+    )
+    return counts
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifacts-dir", default="leg-artifacts")
+    parser.add_argument("--leg-meta-dir", default="")
+    parser.add_argument(
+        "--only",
+        default="",
+        help="Comma-separated groups to restore from leg-meta "
+        "artifacts (default: all)",
+    )
+    parser.add_argument(
+        "--summary-file",
+        default="",
+        help="Write leg-meta restore counts as JSON here (the "
+        "workflow compares legs against the matrix size to decide "
+        "the draft-collect fallback)",
+    )
     parser.add_argument("--root", default=".")
     args = parser.parse_args(argv)
-    collect(Path(args.artifacts_dir), Path(args.root))
+    root = Path(args.root)
+    collect(Path(args.artifacts_dir), root)
+    if args.leg_meta_dir:
+        only = {
+            item.strip() for item in args.only.split(",") if item.strip()
+        } or None
+        counts = collect_leg_meta(
+            Path(args.leg_meta_dir), root, only=only
+        )
+        if args.summary_file:
+            Path(args.summary_file).write_text(
+                json.dumps(counts, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
     return 0
 
 
