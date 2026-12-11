@@ -191,7 +191,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # API cuts round 2 2026-12-11: +15 (test_api_cuts2: seeded draft
 # id, early-stop listing, leg-meta artifacts, shared snapshot,
 # counter aggregation, workflow wiring) -- 2609 + 15.
-MINIMUM_DISCOVERED_TESTS = 2624
+# Final-APK VT inspection abolished 2026-12-11 (owner decision):
+# final-gate/scan tests deliberately removed or rewritten as
+# base-gate tests -- floor 2624 - 59 = 2565 (discovery-verified).
+MINIMUM_DISCOVERED_TESTS = 2565
 
 
 def main() -> int:
