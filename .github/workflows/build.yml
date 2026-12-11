@@ -406,6 +406,9 @@ jobs:
     needs: [download-tools, prepare-matrix, prepare-release-tag, ensure-draft-release]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      DRAFT_READ_BUDGET_SECONDS: "2700"
+      DRAFT_WRITE_BUDGET_SECONDS: "2700"
     permissions:
       contents: write
     strategy:
@@ -839,6 +842,9 @@ jobs:
     if: ${{ !cancelled() && needs.download-apps.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      DRAFT_READ_BUDGET_SECONDS: "2700"
+      DRAFT_WRITE_BUDGET_SECONDS: "2700"
     permissions:
       actions: read
       # contents: write is required to SEE the transfer draft:
@@ -1107,7 +1113,10 @@ jobs:
     needs: [prepare-matrix, prepare-release-tag, build-apps]
     if: ${{ !cancelled() && needs.build-apps.result != 'skipped' && github.event.inputs.verify_mode != 'download-probe' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
+    env:
+      DRAFT_READ_BUDGET_SECONDS: "2700"
+      DRAFT_WRITE_BUDGET_SECONDS: "2700"
     permissions:
       contents: write
     # fail-fast: false mirrors build-apps: one leg's upload failure
