@@ -519,7 +519,7 @@ class OperationsDispatchHeadroomTests(unittest.TestCase):
             "#!/bin/bash\n"
             'if [ "$1 $2" = "api rate_limit" ]; then\n'
             '  if [ "$FAKE_REMAINING" = "FAIL" ]; then exit 1; fi\n'
-            '  echo "$FAKE_REMAINING"; exit 0\n'
+            '  printf \'{"resources":{"core":{"remaining":%s,"limit":5000}}}\n\' "$FAKE_REMAINING"; exit 0\n'
             "fi\n"
             'if [ "$1 $2" = "run list" ]; then echo "[]"; exit 0; fi\n'
             'if [ "$1 $2" = "workflow run" ]; then '
@@ -532,6 +532,10 @@ class OperationsDispatchHeadroomTests(unittest.TestCase):
         scripts_dir.mkdir(parents=True)
         shutil.copy(
             ROOT / ".github/scripts/dispatch_coverage.py", scripts_dir
+        )
+        (root / "scripts").mkdir()
+        shutil.copy(
+            ROOT / "scripts/check_dispatch_quota.py", root / "scripts"
         )
         output = root / "github-output"
         output.write_text("", encoding="utf-8")
@@ -561,7 +565,7 @@ class OperationsDispatchHeadroomTests(unittest.TestCase):
             self.assertFalse((root / "dispatched.marker").exists())
             self.assertIn("dispatched=false", output)
             self.assertIn("dispatch_deferred=true", output)
-            self.assertIn("deferring build dispatch", result.stdout)
+            self.assertIn("deferring dispatch", result.stdout)
 
     def test_ample_headroom_dispatches(self):
         with tempfile.TemporaryDirectory() as d:

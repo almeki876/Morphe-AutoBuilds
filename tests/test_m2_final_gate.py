@@ -172,13 +172,13 @@ class _DraftHarness:
             }
         self.final_results_text = final_results_text
 
-    def release_info(self, _tag, _repo):
+    def release_info(self, _tag, _repo, **_kwargs):
         return {
             "isDraft": True,
             "assets": [{"name": name} for name in sorted(self.remote)],
         }
 
-    def list_asset_names(self, _tag, _repo):
+    def list_asset_names(self, _tag, _repo, **_kwargs):
         return sorted(self.remote)
 
     def download_asset(self, _tag, _repo, name, destination):
@@ -295,7 +295,7 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
             mock.patch.object(
                 create_release.draft_release,
                 "list_asset_records",
-                side_effect=lambda _tag, _repo: [
+                side_effect=lambda _tag, _repo, **_k: [
                     (
                         name,
                         "sha256:"
@@ -331,6 +331,14 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
         stack.enter_context(
             mock.patch.object(
                 create_release.draft_release, "upload_asset", upload
+            )
+        )
+        stack.enter_context(
+            mock.patch.object(
+                create_release.draft_release, "upload_assets",
+                side_effect=lambda t, r, items: [
+                    upload(t, r, p) or (n or p.name) for p, n in items
+                ],
             )
         )
         stack.enter_context(

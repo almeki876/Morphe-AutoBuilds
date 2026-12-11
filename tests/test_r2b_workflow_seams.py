@@ -246,11 +246,15 @@ class DownloadLogArchiveTests(unittest.TestCase):
         cls.build = yaml.safe_load(BUILD_YML.read_text(encoding="utf-8"))
         cls.build_text = BUILD_YML.read_text(encoding="utf-8")
 
-    def test_download_apps_archives_logs_with_always(self) -> None:
+    def test_download_apps_archives_logs_on_failure(self) -> None:
         steps = _steps(self.build["jobs"]["download-apps"])
         archive = [s for s in steps if s.get("name") == "Archive Job Logs"]
         self.assertEqual(len(archive), 1)
-        self.assertEqual(archive[0]["if"], "always()")
+        # Success legs skip the archive upload (API reduction);
+        # failed/cancelled legs still archive their evidence.
+        self.assertEqual(
+            archive[0]["if"], "always() && job.status != 'success'"
+        )
         self.assertIn("scripts/archive_job_logs.py", archive[0]["run"])
         # This job never executes patch bundles, so the workspace
         # script is the correct source here (no pristine tree).

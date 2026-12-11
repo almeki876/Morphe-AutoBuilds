@@ -50,6 +50,7 @@ _SUBSETS = (
 # create_release — by driving draft_release), as importable names.
 _GH_SHELLING_MODULES = {
     "scripts.backup_cache_drafts",
+    "scripts.check_dispatch_quota",
     "scripts.draft_release",
     "scripts.create_release",
     "scripts.close_resolved_build_issues",

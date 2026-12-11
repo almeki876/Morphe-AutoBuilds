@@ -155,7 +155,7 @@ class ReleaseInfoContractTests(unittest.TestCase):
             [
                 "gh", "release", "view", "2026.12.09.1102",
                 "--repo", "OkiAir914/Morphe-AutoBuilds",
-                "--json", "isDraft,tagName,assets",
+                "--json", "isDraft,tagName,assets,body",
             ],
         )
         # check=False: release_info adjudicates failures itself.

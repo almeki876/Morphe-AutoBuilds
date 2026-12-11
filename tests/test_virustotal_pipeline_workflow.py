@@ -98,7 +98,7 @@ class VirusTotalPipelineWorkflowTests(unittest.TestCase):
         upload_file_fn = next(
             node
             for node in tree.body
-            if isinstance(node, ast.FunctionDef) and node.name == "_upload_file"
+            if isinstance(node, ast.FunctionDef) and node.name == "_upload_files"
         )
         upload_segment = ast.get_source_segment(draft_release_script, upload_file_fn)
         self.assertIn('"--clobber"', upload_segment)

@@ -105,8 +105,10 @@ class ArchiveRedactionTests(unittest.TestCase):
                 )
                 uploaded: dict[str, bytes] = {}
 
-                def fake_upload(_tag, _repo, bundle):
-                    uploaded[Path(bundle).name] = Path(bundle).read_bytes()
+                def fake_upload(_tag, _repo, items):
+                    for bundle, _name in items:
+                        uploaded[Path(bundle).name] = Path(bundle).read_bytes()
+                    return [Path(b).name for b, _n in items]
 
                 env = {
                     "GITHUB_REPOSITORY": "owner/repo",
@@ -118,7 +120,7 @@ class ArchiveRedactionTests(unittest.TestCase):
                 with mock.patch.dict(os.environ, env), mock.patch.object(
                     archive_job_logs.draft_release, "ensure_draft", lambda *a, **k: None
                 ), mock.patch.object(
-                    archive_job_logs.draft_release, "upload_asset", fake_upload
+                    archive_job_logs.draft_release, "upload_assets", fake_upload
                 ), mock.patch.object(
                     archive_job_logs.draft_release,
                     "release_info",

@@ -98,9 +98,17 @@ class DraftGh:
 class DraftResolutionTests(unittest.TestCase):
     def setUp(self) -> None:
         draft_release._RELEASE_ID_CACHE.clear()
+        draft_release._RELEASE_INFO_CACHE.clear()
+        draft_release._ASSET_TABLE_CACHE.clear()
+        draft_release._DRAFT_PROOF.clear()
+        draft_release._asset_id_cache.clear()
 
     def tearDown(self) -> None:
         draft_release._RELEASE_ID_CACHE.clear()
+        draft_release._RELEASE_INFO_CACHE.clear()
+        draft_release._ASSET_TABLE_CACHE.clear()
+        draft_release._DRAFT_PROOF.clear()
+        draft_release._asset_id_cache.clear()
 
     def test_release_info_resolves_draft_despite_by_tag_404(self) -> None:
         gh = DraftGh()

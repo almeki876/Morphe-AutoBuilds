@@ -255,6 +255,7 @@ def sync_kept_apks(
         records = dict(draft_release.list_asset_records(tag, repository))
     kept_in_place: list[str] = []
     uploaded: list[str] = []
+    to_upload: list[Path] = []
     for path in apks:
         stored_name = draft_release.github_asset_name(path.name)
         local_digest = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
@@ -262,15 +263,36 @@ def sync_kept_apks(
             kept_in_place.append(path.name)
             print(f"Kept APK asset already on draft (digest match): {path.name}")
             continue
+        to_upload.append(path)
+    if to_upload:
+        # One gh invocation for every APK that needs (re)upload;
+        # a batch failure falls back to per-file so one leg's
+        # failure still excludes only that leg.
         try:
-            draft_release.upload_asset(tag, repository, path)
-        except Exception as error:  # noqa: BLE001 - per-leg exclusion
-            if failures is None:
+            draft_release.upload_assets(
+                tag, repository, [(path, None) for path in to_upload]
+            )
+        except Exception as batch_error:  # noqa: BLE001 - fallback
+            if len(to_upload) == 1 and failures is None:
                 raise
-            failures.append((path, error))
-            continue
-        uploaded.append(path.name)
-        print(f"Uploaded APK asset to draft: {path.name}")
+            print(
+                f"::warning::Batch APK upload failed ({batch_error}); "
+                "retrying per file."
+            )
+            for path in to_upload:
+                try:
+                    draft_release.upload_asset(tag, repository, path)
+                except Exception as error:  # noqa: BLE001 - per-leg
+                    if failures is None:
+                        raise
+                    failures.append((path, error))
+                    continue
+                uploaded.append(path.name)
+                print(f"Uploaded APK asset to draft: {path.name}")
+        else:
+            for path in to_upload:
+                uploaded.append(path.name)
+                print(f"Uploaded APK asset to draft: {path.name}")
     return kept_in_place, uploaded
 
 
@@ -296,7 +318,7 @@ def verify_ready_to_publish(
     require the published release to carry exactly that set
     (emergency HQ 2026-12-11 #10).
     """
-    info = draft_release.release_info(tag, repository)
+    info = draft_release.release_info(tag, repository, fresh=True)
     if info is None:
         raise RuntimeError(
             f"Draft release {tag} could not be re-read before publishing."
@@ -317,7 +339,9 @@ def verify_ready_to_publish(
     # C-1: one listing carries both names and digests; the old
     # shape listed names, then re-listed records inside
     # verify_remote_integrity.
-    records = dict(draft_release.list_asset_records(tag, repository))
+    records = dict(
+        draft_release.list_asset_records(tag, repository, fresh=True)
+    )
     names = set(records)
     keep_stored = {draft_release.github_asset_name(name) for name in keep_names}
     # Leftover definition aligned with the remover (HQ-M-31): any
@@ -1256,6 +1280,30 @@ def _upload_best_effort(tag: str, repository: str, path: Path) -> bool:
         return False
 
 
+def _upload_best_effort_many(
+    tag: str, repository: str, paths: list[Path]
+) -> None:
+    """Batch-upload integrity assets in ONE gh invocation.
+
+    Same best-effort contract as _upload_best_effort (the publish
+    gate enforces presence/digests); a batch failure falls back
+    to per-file so one bad file does not lose the rest.
+    """
+    if not paths:
+        return
+    try:
+        draft_release.upload_assets(
+            tag, repository, [(path, None) for path in paths]
+        )
+    except Exception as error:  # noqa: BLE001 - gate enforces
+        print(
+            f"::warning::Batch integrity upload failed ({error}); "
+            "retrying per file."
+        )
+        for path in paths:
+            _upload_best_effort(tag, repository, path)
+
+
 def _write_published_output(
     published: bool, *, verified: bool | None = None
 ) -> None:
@@ -1491,36 +1539,28 @@ def create_release(tag: str, repository: str) -> None:
 
     # Uploads are idempotent (--clobber) and retried inside
     # draft_release, so they are safe to do before the destructive
-    # phase and safe to repeat on a re-run.
+    # phase and safe to repeat on a re-run.  All integrity assets
+    # upload in ONE gh invocation (API reduction).
+    integrity_uploads: list[Path] = []
     if count:
-        _upload_best_effort(tag, repository, VT_CACHE)
-        print(f"VirusTotal SHA cache attached to {tag} ({count} cached result(s))")
-    _upload_best_effort(tag, repository, SHA256SUMS)
-    print(f"SHA256SUMS attached to {tag} ({len(apks)} APK digest(s))")
+        integrity_uploads.append(VT_CACHE)
+    integrity_uploads.append(SHA256SUMS)
     # A-3 (audit ledger 2026-12-11 #5): the consolidated base VT
     # report is a REQUIRED integrity asset below, but only the
     # workflow's continue-on-error step uploaded it -- when that
     # step failed, finalization blocked on an asset it never tried
     # to attach itself.  Upload it (and its Markdown rendering)
     # here, before verification, like every other integrity asset.
-    _upload_best_effort(tag, repository, VT_REPORT)
-    print("Consolidated base VirusTotal report attached to the draft")
+    integrity_uploads.append(VT_REPORT)
     if VT_REPORT_MD.is_file():
-        _upload_best_effort(tag, repository, VT_REPORT_MD)
+        integrity_uploads.append(VT_REPORT_MD)
     # B-4: detailed-inspection evidence for every tolerated
     # single-engine PUP detection ships as an integrity asset --
     # only when it was recorded for THIS tag (a stale file from
     # another run must not ship as this release's evidence).
     if _inspections_match_tag(tag):
-        _upload_best_effort(tag, repository, VT_INSPECTIONS)
-        print("VirusTotal detailed-inspection evidence attached")
-    if EXCLUSIONS_PATH.is_file():
-        # The rebuild-release-details job restores this from the
-        # release to recompute the same gate decision; without it the
-        # rebuilt notes listed withheld apps as shipped.
-        _upload_best_effort(tag, repository, EXCLUSIONS_PATH)
-        print("VirusTotal exclusions attached to the draft")
-    else:
+        integrity_uploads.append(VT_INSPECTIONS)
+    if not EXCLUSIONS_PATH.is_file():
         # The gate always writes this file (even with zero
         # exclusions); its absence means the gate's output was lost,
         # and publishing without it would silently break both the
@@ -1543,7 +1583,16 @@ def create_release(tag: str, repository: str) -> None:
             ) + "\n",
             encoding="utf-8",
         )
-        _upload_best_effort(tag, repository, EXCLUSIONS_PATH)
+    # The rebuild-release-details job restores this from the
+    # release to recompute the same gate decision; without it the
+    # rebuilt notes listed withheld apps as shipped.
+    integrity_uploads.append(EXCLUSIONS_PATH)
+    _upload_best_effort_many(tag, repository, integrity_uploads)
+    if count:
+        print(f"VirusTotal SHA cache attached to {tag} ({count} cached result(s))")
+    print(f"SHA256SUMS attached to {tag} ({len(apks)} APK digest(s))")
+    print("Consolidated base VirusTotal report attached to the draft")
+    print("VirusTotal exclusions attached to the draft")
 
     # B-4: the exact non-APK set this release may carry; stale
     # known extras outside it are deleted by reconcile below.

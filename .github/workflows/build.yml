@@ -629,47 +629,12 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python3 scripts/record_download_status.py
 
-      # LEG-02 aggregation: the download status and the per-leg
-      # provider outcomes (W2-01: they ride the draft so the persist
-      # job can merge them into the committed provider-health state)
-      # travel as ONE download-meta bundle asset instead of two
-      # per-file assets.  Provider outcomes are optional; the
-      # download status is required and its absence fails the step.
-      - name: Upload Download Result
-        if: always() && github.event.inputs.verify_mode != 'download-probe'
-        env:
-          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          APP_NAME: ${{ matrix.app_name }}
-          SOURCE: ${{ matrix.source }}
-        run: python3 -m scripts.draft_release upload-bundle --bundle download-meta.tar --app "$APP_NAME" --source "$SOURCE" --entry-glob 'download-status=download-status/*.txt' --optional-entry-glob 'provider-outcomes=provider-outcomes/*.json'
-
       # download-probe mode stops after the download result is
       # recorded: no shared-input upload, VirusTotal scan, patch
-      # build, or build artifacts (verify_mode conditions below
-      # and on the downstream jobs).
-      - name: Upload Shared Base APK Input
-        if: success() && github.event.inputs.verify_mode != 'download-probe'
-        env:
-          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          APP_NAME: ${{ matrix.app_name }}
-          SOURCE: ${{ matrix.source }}
-        run: |
-          # LEG-02 aggregation: the base APK stays ONE unbundled
-          # transfer asset (manifest-only and details collects must
-          # never download it -- W2-41 / E4-01); the base-input
-          # metadata (manifest.json, origin.json) and the
-          # apk-sources provenance travel as ONE base-meta bundle.
-          # Collect derives the base-manifests group from the
-          # bundle's manifest entry, so create-release still
-          # collects manifests alone instead of re-downloading every
-          # leg's base APK (~8 GB per full run).
-          python3 -m scripts.draft_release upload --kind base-input --app "$APP_NAME" --source "$SOURCE" --glob 'base-apk-input/*.apk' --glob 'base-apk-input/*.apkm' --glob 'base-apk-input/*.apks' --glob 'base-apk-input/*.xapk'
-          python3 -m scripts.draft_release upload-bundle --bundle base-meta.tar --app "$APP_NAME" --source "$SOURCE" --entry-glob 'base-input=base-apk-input/*' --exclude-glob '*.apk' --exclude-glob '*.apkm' --exclude-glob '*.apks' --exclude-glob '*.xapk' --entry 'apk-sources=build-metadata/apk-sources.json'
-
+      # build, or build artifacts (probe conditions below and
+      # on the downstream jobs).  The leg's outputs upload in
+      # ONE step after the VT finalize step (Upload Download Leg
+      # Outputs below).
       - name: Restore VirusTotal Hash Cache
         if: success() && github.event.inputs.verify_mode != 'download-probe'
         id: vt-cache-restore
@@ -777,15 +742,51 @@ jobs:
           # never evaluates empty here.
           key: virustotal-hash-v1-${{ runner.os }}-${{ matrix.app_name }}-${{ matrix.source }}-${{ hashFiles('.cache/virustotal/hash-results.json') }}
 
-      - name: Upload VirusTotal Report Chunk
-        if: always() && steps.vt-finalize.outputs.vt_completed == 'true' && hashFiles('vt-results/virustotal_base_results.json') != '' && github.event.inputs.verify_mode != 'download-probe'
+      # API-call reduction (2026-12-11): the leg's download
+      # status, provider outcomes, base-input metadata,
+      # apk-sources provenance and VT report travel as ONE
+      # leg-meta bundle, uploaded in the SAME gh invocation as
+      # the unbundled base APK (manifest-only collects must never
+      # download the APK -- W2-41).  This replaces three separate
+      # bundle uploads plus the base-APK upload, each a fresh
+      # process re-resolving the draft against the installation
+      # quota.  Base entries ride only on a successful download
+      # (and then the base APK asset is required); VT entries
+      # only when the scan completed, exactly as the separate
+      # steps gated them.  The download status is always required.
+      - name: Upload Download Leg Outputs
+        if: always() && github.event.inputs.verify_mode != 'download-probe'
         env:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APP_NAME: ${{ matrix.app_name }}
           SOURCE: ${{ matrix.source }}
-        run: python3 -m scripts.draft_release upload-bundle --bundle vt-report.tar --app "$APP_NAME" --source "$SOURCE" --entry-glob 'vt-report=vt-results/*'
+          DOWNLOAD_OUTCOME: ${{ steps.download-apk.outcome }}
+          VT_COMPLETED: ${{ steps.vt-finalize.outputs.vt_completed }}
+        run: |
+          args=(
+            --bundle leg-meta.tar --app "$APP_NAME" --source "$SOURCE"
+            --entry-glob 'download-status=download-status/*.txt'
+            --optional-entry-glob 'provider-outcomes=provider-outcomes/*.json'
+          )
+          if [ "$DOWNLOAD_OUTCOME" = "success" ]; then
+            args+=(
+              --optional-entry-glob 'base-input=base-apk-input/*'
+              --exclude-glob '*.apk' --exclude-glob '*.apkm'
+              --exclude-glob '*.apks' --exclude-glob '*.xapk'
+              --entry 'apk-sources=build-metadata/apk-sources.json'
+              --asset-glob 'base-input=base-apk-input/*.apk'
+              --asset-glob 'base-input=base-apk-input/*.apkm'
+              --asset-glob 'base-input=base-apk-input/*.apks'
+              --asset-glob 'base-input=base-apk-input/*.xapk'
+              --asset-glob-required
+            )
+          fi
+          if [ "$VT_COMPLETED" = "true" ] && [ -f vt-results/virustotal_base_results.json ]; then
+            args+=(--optional-entry-glob 'vt-report=vt-results/*')
+          fi
+          python3 -m scripts.draft_release upload-bundle "${args[@]}"
 
       # Evidence retention (E2-01; W2-66 / W2-67 / W2-71): the build
       # legs got this step in the first round; the download legs hold
@@ -794,13 +795,17 @@ jobs:
       # download-status payload) and lost it the same way -- e.g. the
       # twitch download failure was unrecoverable.  Same draft-based
       # archive (job-log-archive-v1, 45-day log / 60-day report
-      # retention, E7-O1), same if: always() so failed and cancelled
-      # legs are covered too.
+      # retention, E7-O1); failed and cancelled legs are covered,
+      # success legs skip it (API-call reduction).
       # The workspace script is safe to execute here: unlike the
       # build legs, this job never runs patch bundles (AC-01), so
       # there is no untrusted-code tamper window in this job.
       - name: Archive Job Logs
-        if: always()
+        # API-call reduction: success legs skip the archive upload
+        # (ensure + two bundle uploads per leg against the
+        # installation quota); failed/cancelled legs -- the ones
+        # whose evidence is actually investigated -- still archive.
+        if: always() && job.status != 'success'
         # Best-effort evidence must never consume the job: on
         # 2026-12-11 this step waited out the installation rate
         # limit for the full 30 min and got upload legs cancelled
@@ -1252,7 +1257,9 @@ jobs:
       # is best-effort: the script warns instead of failing.
       # RC4-01: token-bearing step -- pristine script, fresh runner.
       - name: Archive Job Logs
-        if: always() && steps.download-output.outcome == 'success'
+        # Success legs skip the archive upload (API-call
+        # reduction; see the download leg's Archive Job Logs).
+        if: always() && job.status != 'success' && steps.download-output.outcome == 'success'
         timeout-minutes: 5
         continue-on-error: true
         env:

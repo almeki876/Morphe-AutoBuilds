@@ -43,7 +43,7 @@ class PublishGateTests(unittest.TestCase):
         ])
         with mock.patch.object(
             draft_release, "release_info",
-            side_effect=lambda *_a: next(infos),
+            side_effect=lambda *_a, **_k: next(infos),
         ), mock.patch.object(draft_release, "run") as run_mock:
             draft_release.publish_draft(
                 TAG, REPO, title="t", notes_file=Path("notes.md"),
@@ -245,7 +245,7 @@ class PublishRetryTests(unittest.TestCase):
             {"isDraft": False, "assets": []},  # HQ #10 verification
         ])
         with mock.patch.object(
-            draft_release, "release_info", side_effect=lambda *_a: next(infos)
+            draft_release, "release_info", side_effect=lambda *_a, **_k: next(infos)
         ), mock.patch.object(
             draft_release, "run",
             side_effect=subprocess.CalledProcessError(1, ["gh"]),
@@ -259,18 +259,18 @@ class PublishRetryTests(unittest.TestCase):
 class AssetGuardTests(unittest.TestCase):
     """HQ-C-10 + HQ-M-35: correct counting; early tag uniqueness."""
 
-    def test_projection_uses_six_per_target_after_aggregation(self) -> None:
-        # LEG-02: per-target transfer aggregation halved the count
-        # from 12 to 6, so even a 90-target run fits the draft.
+    def test_projection_uses_three_per_target_after_aggregation(self) -> None:
+        # LEG-02 + leg-meta: per-target aggregation cut the count
+        # from 12 to 3, so even a 90-target run fits the draft.
         self.assertEqual(
-            generate_release_tag.projected_asset_count([{}] * 84), 511
+            generate_release_tag.projected_asset_count([{}] * 84), 259
         )
         self.assertLess(
             generate_release_tag.projected_asset_count([{}] * 90),
             generate_release_tag.GITHUB_ASSET_LIMIT,
         )
         self.assertGreaterEqual(
-            generate_release_tag.projected_asset_count([{}] * 166),
+            generate_release_tag.projected_asset_count([{}] * 333),
             generate_release_tag.GITHUB_ASSET_LIMIT,
         )
 
@@ -474,6 +474,9 @@ class CliUploadIsolationTests(unittest.TestCase):
             a.write_text("a")
             b.write_text("b")
             with mock.patch.dict(os.environ, ENV), mock.patch.object(
+                draft_release, "upload_assets",
+                side_effect=RuntimeError("batch boom"),
+            ), mock.patch.object(
                 draft_release, "upload_asset", side_effect=fake_upload
             ):
                 code = draft_release.main(["upload", "--", str(a), str(b)])

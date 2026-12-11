@@ -339,6 +339,12 @@ class CreateReleaseClobberTests(unittest.TestCase):
                     side_effect=fake_upload,
                 ) as upload,
                 mock.patch.object(
+                    create_release.draft_release, "upload_assets",
+                    side_effect=lambda t, r, items: [
+                        upload(t, r, p) or (n or p.name) for p, n in items
+                    ],
+                ),
+                mock.patch.object(
                     create_release.draft_release,
                     "remove_transfer_assets",
                     return_value=[],

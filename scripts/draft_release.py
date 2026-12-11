@@ -39,9 +39,12 @@ directory layout they read are unchanged.  Only the two large /
 final payloads stay unbundled: the base APK (one transfer asset,
 so manifest-only and details collects never download it -- W2-41 /
 E4-01) and the patched APK (the published release's own asset).
-That is 6 assets per target: download-meta bundle, base APK,
-base-meta bundle, vt-report bundle, build-status bundle, patched
-APK.  Collect still restores legacy per-file transfer assets, so a
+That was 6 assets per target; the download leg's three metadata
+bundles are now ONE leg-meta bundle (API-call reduction,
+2026-12-11: each bundle was a separate process paying draft
+resolution + upload against the installation quota), leaving 4:
+leg-meta bundle, base APK, build-status bundle, patched APK.
+The legacy per-step bundles stay readable for resumed drafts.  Collect still restores legacy per-file transfer assets, so a
 draft created before aggregation (or a mixed draft from a resumed
 run) collects exactly as before.
 
@@ -70,6 +73,7 @@ import argparse
 import fnmatch
 import glob as glob_module
 import hashlib
+import inspect
 import io
 import json
 import os
@@ -169,6 +173,7 @@ BUNDLE_DOWNLOAD_META = "download-meta.tar"
 BUNDLE_BASE_META = "base-meta.tar"
 BUNDLE_VT_REPORT = "vt-report.tar"
 BUNDLE_BUILD_STATUS = "build-status.tar"
+BUNDLE_LEG_META = "leg-meta.tar"
 
 TRANSFER_BUNDLES: dict[str, frozenset[str]] = {
     # Download leg, always(): the download status plus whatever
@@ -187,6 +192,21 @@ TRANSFER_BUNDLES: dict[str, frozenset[str]] = {
     # Upload leg (fresh runner, pristine script): build status
     # text + report JSON.
     BUNDLE_BUILD_STATUS: frozenset({KIND_BUILD_STATUS}),
+    # Download leg, once, after the VT finalize step: download
+    # status + provider outcomes + base-input metadata +
+    # apk-sources + VT report in ONE bundle, uploaded in the same
+    # gh invocation as the unbundled base APK.  Replaces the three
+    # separate download-meta / base-meta / vt-report uploads (each
+    # a fresh process re-resolving the draft).  Base/VT entries are
+    # present only when the download / VT scan succeeded; the
+    # download status is always present.
+    BUNDLE_LEG_META: frozenset({
+        KIND_DOWNLOAD_STATUS,
+        KIND_PROVIDER_OUTCOMES,
+        KIND_BASE_INPUT,
+        KIND_APK_SOURCES,
+        KIND_VT_REPORT,
+    }),
 }
 
 # Entries a bundle must carry to be well-formed, as
@@ -202,6 +222,10 @@ BUNDLE_REQUIRED_ENTRIES: dict[str, frozenset[tuple[str, str | None]]] = {
     }),
     BUNDLE_VT_REPORT: frozenset({(KIND_VT_REPORT, None)}),
     BUNDLE_BUILD_STATUS: frozenset({(KIND_BUILD_STATUS, None)}),
+    # Only the status is unconditional; _check_bundle_shape adds
+    # the conditional requirements (base entries imply manifest +
+    # apk-sources) so a partial base payload still fails loudly.
+    BUNDLE_LEG_META: frozenset({(KIND_DOWNLOAD_STATUS, None)}),
 }
 
 BUNDLE_MANIFEST_NAME = "bundle-manifest.json"
@@ -216,11 +240,92 @@ APK_ARCHIVE_SUFFIXES = (".apk", ".apkm", ".apks", ".xapk")
 MAX_BUNDLE_ENTRIES = 256
 
 
+# --- API-call accounting (2026-12-11 rate-limit reduction) -------
+# Every gh invocation this module makes funnels through run() /
+# run_readonly() (plus the binary asset download), so counting here
+# counts the module's whole GitHub API surface.  With
+# MORPHE_API_COUNT_FILE set, one JSON line {"site", "op", ...} is
+# appended per invocation (retries included: each attempt is a real
+# API spend).  "site" is the calling function in this module;
+# "op" classifies the gh command.  Paginated calls carry
+# "paginate": true -- the page count is not visible here, so
+# consumers estimating true API calls multiply by the page count
+# for the asset/release totals involved.  Uploads carry "files":
+# gh POSTs once per file inside one invocation.  Counting must
+# never fail the operation it measures.
+_API_COUNT_LOCK = threading.Lock()
+
+
+def _api_op(command: list[str]) -> str:
+    args = [str(part) for part in command]
+    if len(args) >= 3 and args[1] == "release":
+        return f"release {args[2]}"
+    if len(args) >= 3 and args[1] == "api":
+        method = "GET"
+        endpoint = ""
+        skip_next = False
+        for part in args[2:]:
+            if skip_next:
+                skip_next = False
+                continue
+            if part in ("-X", "--method"):
+                skip_next = True
+                continue
+            if part.startswith("-"):
+                if part in ("--jq", "--header", "-H", "-f", "-F", "--field", "--raw-field", "--input"):
+                    skip_next = True
+                continue
+            endpoint = part
+            break
+        for index, part in enumerate(args):
+            if part in ("-X", "--method") and index + 1 < len(args):
+                method = args[index + 1].upper()
+        # Template the endpoint: ids/tags collapse so aggregation
+        # by op stays meaningful across legs.
+        endpoint = re.sub(r"/\d+(?=/|$)", "/{id}", endpoint)
+        endpoint = endpoint.split("?")[0]
+        return f"api {method} {endpoint}" if endpoint else f"api {method}"
+    if len(args) >= 3:
+        return f"{args[1]} {args[2]}"
+    return " ".join(args[1:]) or "gh"
+
+
+def _count_api_call(command: list[str]) -> None:
+    path = os.environ.get("MORPHE_API_COUNT_FILE", "").strip()
+    if not path:
+        return
+    try:
+        site = "unknown"
+        for frame_info in inspect.stack()[1:]:
+            name = frame_info.function
+            if name in ("run", "run_readonly", "_count_api_call"):
+                continue
+            site = name
+            break
+        record: dict[str, object] = {"site": site, "op": _api_op(command)}
+        if "--paginate" in command:
+            record["paginate"] = True
+        if record["op"] == "release upload":
+            files = [
+                part for part in command[3:]
+                if not str(part).startswith("-")
+            ]
+            # command = gh release upload <tag> <file>... --repo <r>
+            record["files"] = max(0, len(files) - 2)
+        line = json.dumps(record, sort_keys=True) + "\n"
+        with _API_COUNT_LOCK:
+            with open(path, "a", encoding="utf-8") as handle:
+                handle.write(line)
+    except Exception:  # noqa: BLE001 - accounting never blocks work
+        pass
+
+
 def run(command: list[str], *, check: bool = True, timeout: float = 300) -> subprocess.CompletedProcess[str]:
     # Bounded (E7-L2): a stalled `gh` call must not burn the whole
     # 300-minute create-release job. 300s is far above any healthy
     # `gh` call (API round-trips and small asset transfers); callers
     # that move large assets can pass a larger timeout.
+    _count_api_call(command)
     return subprocess.run(command, check=check, text=True, capture_output=True, timeout=timeout)
 
 
@@ -535,6 +640,22 @@ def _check_bundle_shape(
                 f"entry {kind}/{filename}"
             )
         seen.add((kind, filename))
+    if bundle_filename == BUNDLE_LEG_META and any(
+        kind == KIND_BASE_INPUT for kind, _ in entries
+    ):
+        # A leg-meta carrying any base payload must carry the whole
+        # base-meta set, exactly as the old base-meta bundle did.
+        for required in (
+            (KIND_BASE_INPUT, "manifest.json"),
+            (KIND_APK_SOURCES, "apk-sources.json"),
+        ):
+            if required not in seen:
+                raise RuntimeError(
+                    f"Transfer bundle {bundle_filename} carries base "
+                    f"entries but is missing its required "
+                    f"{required[0]}/{required[1]} entry; refusing to "
+                    "treat a partial leg as complete"
+                )
     for required_kind, required_name in BUNDLE_REQUIRED_ENTRIES[bundle_filename]:
         if not any(
             kind == required_kind
@@ -719,6 +840,7 @@ def upload_transfer_bundle(
     source: str,
     bundle_filename: str,
     entries: list[tuple[str, Path]],
+    extra_assets: list[tuple[str, Path]] | None = None,
 ) -> str:
     """Bundle ``entries`` and upload them as ONE draft asset.
 
@@ -737,7 +859,14 @@ def upload_transfer_bundle(
     with tempfile.TemporaryDirectory(prefix="morphe-bundle-") as tmp:
         bundle_path = Path(tmp) / asset_name
         create_transfer_bundle(bundle_filename, entries, bundle_path)
-        upload_asset(tag, repository, bundle_path, asset_name=asset_name)
+        # Extra unbundled payloads (the base APK) ride the SAME gh
+        # invocation: one draft resolution, one upload call.
+        items: list[tuple[Path, str | None]] = [(bundle_path, asset_name)]
+        for kind, path in extra_assets or []:
+            items.append(
+                (path, transfer_asset_name(kind, app, source, path.name))
+            )
+        upload_assets(tag, repository, items)
     return asset_name
 
 
@@ -814,6 +943,57 @@ _RELEASE_ID_CACHE: dict[tuple[str, str], str] = {}
 _KNOWN_DRAFT_RELEASES: set[tuple[str, str]] = set()
 _asset_id_cache: dict[tuple[str, str], dict[str, int]] = {}
 
+# Per-process release_info / asset-table caches (API reduction):
+# within one process (collect, finalization, a multi-file upload)
+# the same release was re-read before nearly every operation.
+# Entries live at most RELEASE_INFO_TTL_SECONDS and are dropped on
+# every in-process mutation (upload/delete/publish/edit), so a
+# cached view can only miss ANOTHER process's change inside the
+# TTL window.  Callers whose decision must be current -- the
+# publish gates, the publish re-read loop, ensure_draft -- pass
+# fresh=True and bypass the cache.  upload_asset's draft guard
+# (HQ-H-29) accepts a cached draft proof inside the TTL: publish
+# only happens after every leg job finished, and the proof is
+# dropped the moment this process publishes or deletes.
+RELEASE_INFO_TTL_SECONDS = 60.0
+_RELEASE_INFO_CACHE: dict[tuple[str, str], tuple[float, dict]] = {}
+_ASSET_TABLE_CACHE: dict[tuple[str, str], tuple[float, list[dict]]] = {}
+# When this process last proved the release is a draft.  Separate
+# from the info cache: uploading changes the asset list (info
+# cache dropped) but not the draft state, so back-to-back uploads
+# in one process need no re-read at all.
+_DRAFT_PROOF: dict[tuple[str, str], float] = {}
+
+
+def _release_info_ttl() -> float:
+    raw = os.environ.get("MORPHE_RELEASE_INFO_TTL_SECONDS", "")
+    try:
+        return max(0.0, float(raw)) if raw else RELEASE_INFO_TTL_SECONDS
+    except ValueError:
+        return RELEASE_INFO_TTL_SECONDS
+
+
+def _invalidate_release_cache(
+    tag: str, repository: str, *, draft_proof: bool = False
+) -> None:
+    """Drop cached views after a mutation of this release."""
+    _RELEASE_INFO_CACHE.pop((repository, tag), None)
+    _ASSET_TABLE_CACHE.pop((tag, repository), None)
+    if draft_proof:
+        _KNOWN_DRAFT_RELEASES.discard((repository, tag))
+        _DRAFT_PROOF.pop((repository, tag), None)
+
+
+def _cached_release_info(tag: str, repository: str) -> dict | None:
+    entry = _RELEASE_INFO_CACHE.get((repository, tag))
+    if entry is None:
+        return None
+    stamp, info = entry
+    if time.monotonic() - stamp > _release_info_ttl():
+        _RELEASE_INFO_CACHE.pop((repository, tag), None)
+        return None
+    return info
+
 
 def _list_release_records(repository: str) -> list[dict]:
     """{id, tag_name, draft} for every release, via the releases LIST.
@@ -873,7 +1053,9 @@ def find_release_record(tag: str, repository: str) -> dict | None:
     return None
 
 
-def release_info(tag: str, repository: str) -> dict | None:
+def release_info(
+    tag: str, repository: str, *, fresh: bool = False
+) -> dict | None:
     """Return the gh JSON view of a release, or None when it does not exist.
 
     Only a genuine "release not found" maps to None.  Any other gh
@@ -888,16 +1070,24 @@ def release_info(tag: str, repository: str) -> dict | None:
     releases list; a draft found there is fetched by its numeric id
     and returned in the view's shape (plus the ``id``).
     """
+    if not fresh:
+        cached = _cached_release_info(tag, repository)
+        if cached is not None:
+            return cached
     cached_id = _RELEASE_ID_CACHE.get((repository, tag))
     if cached_id is not None:
         # Resolution already done in this process: one fresh by-id
         # fetch instead of the by-tag 404 probe + paginated list.
-        return _release_info_by_id(tag, repository, cached_id)
+        info = _release_info_by_id(tag, repository, cached_id)
+        _RELEASE_INFO_CACHE[(repository, tag)] = (time.monotonic(), info)
+        if info.get("isDraft"):
+            _DRAFT_PROOF[(repository, tag)] = time.monotonic()
+        return info
     result = run_readonly(
         [
             "gh", "release", "view", tag,
             "--repo", repository,
-            "--json", "isDraft,tagName,assets",
+            "--json", "isDraft,tagName,assets,body",
         ],
     )
     if result.returncode != 0:
@@ -909,10 +1099,18 @@ def release_info(tag: str, repository: str) -> dict | None:
         record = find_release_record(tag, repository)
         if record is None:
             return None
-        return _release_info_by_id(tag, repository, str(record["id"]))
+        info = _release_info_by_id(tag, repository, str(record["id"]))
+        _RELEASE_INFO_CACHE[(repository, tag)] = (time.monotonic(), info)
+        if info.get("isDraft"):
+            _DRAFT_PROOF[(repository, tag)] = time.monotonic()
+        return info
     info = json.loads(result.stdout)
     if isinstance(info, dict) and info.get("isDraft"):
         _KNOWN_DRAFT_RELEASES.add((repository, tag))
+    if isinstance(info, dict):
+        _RELEASE_INFO_CACHE[(repository, tag)] = (time.monotonic(), info)
+        if info.get("isDraft"):
+            _DRAFT_PROOF[(repository, tag)] = time.monotonic()
     return info
 
 
@@ -933,6 +1131,7 @@ def _release_info_by_id(tag: str, repository: str, release_id: str) -> dict:
     return {
         "isDraft": bool(payload.get("draft")),
         "tagName": str(payload.get("tag_name") or tag),
+        "body": str(payload.get("body") or ""),
         "id": int(release_id) if release_id.isdigit() else release_id,
         "assets": [
             # Keep the view's asset fields consumers read (archive
@@ -988,32 +1187,35 @@ def _release_id(tag: str, repository: str) -> str:
     )
 
 
-def _paginated_asset_names(tag: str, repository: str) -> list[str]:
-    """Every asset name on the release, via the paginated REST endpoint.
+def _paginated_asset_table(
+    tag: str, repository: str, *, fresh: bool = False
+) -> list[dict]:
+    """Every asset record via ONE paginated REST listing.
 
-    ``gh release view`` fetches the release in a single REST call and
-    never paginates the embedded assets array, so its listing is an
-    unverified completeness premise for drafts holding several
-    hundred assets (RC-A A1-F01).  The dedicated assets endpoint is
-    paginated; walking it is the cross-check.
+    Rows carry id/name/digest/state/size together: names, digests,
+    sizes, incomplete (starter) records and the name->id map all
+    derive from this single listing instead of each paying its own
+    paginated walk (API reduction; list_asset_records alone used
+    to walk it twice).  Cached per process for the release-info
+    TTL and dropped on any in-process mutation; gate callers pass
+    fresh=True.  Only completed uploads are collectable assets --
+    a "starter" record is an upload that died mid-flight (rate
+    limit, runner loss) whose bytes do not exist (2026-12-11 back
+    run 48674028296); callers filter on state.
     """
+    key = (tag, repository)
+    if not fresh:
+        entry = _ASSET_TABLE_CACHE.get(key)
+        if entry is not None and time.monotonic() - entry[0] <= _release_info_ttl():
+            return entry[1]
     release_id = _release_id(tag, repository)
     result = run_readonly(
         [
             "gh", "api", "--paginate",
             f"repos/{repository}/releases/{release_id}/assets?per_page=100",
-            # Only completed uploads are assets anyone can collect:
-            # a "starter" record is an upload that died mid-flight
-            # (rate limit, runner loss); listing it made collect try
-            # to download bytes that do not exist and fail the whole
-            # VirusTotal/finalize tail (2026-12-11 back run
-            # 48674028296, photoshop-mix).  The leg is simply missing
-            # -- partial publication + issue, per the missing-leg
-            # policy -- and finalization deletes the starter record
-            # via remove_incomplete_assets before publishing.
             "--jq",
-            '.[] | select(.state == "uploaded" or .state == null) '
-            '| [.id, .name] | @tsv',
+            ".[] | [.id, .name, (.digest // \"\"), (.state // \"\"), "
+            "(.size // 0)] | @tsv",
         ],
     )
     if result.returncode != 0:
@@ -1021,24 +1223,55 @@ def _paginated_asset_names(tag: str, repository: str) -> list[str]:
             f"Could not list assets of release {tag} in {repository}: "
             f"{(result.stderr or '').strip()}"
         )
-    names: list[str] = []
+    rows: list[dict] = []
     mapping: dict[str, int] = {}
     for line in result.stdout.splitlines():
         if not line.strip():
             continue
-        raw_id, sep, name = line.partition("\t")
-        if sep and raw_id.strip().isdigit():
-            mapping[name.strip()] = int(raw_id.strip())
-            names.append(name.strip())
+        parts = line.split("\t")
+        if len(parts) >= 5 and parts[0].strip().isdigit():
+            row = {
+                "id": int(parts[0].strip()),
+                "name": parts[1].strip(),
+                "digest": parts[2].strip(),
+                "state": parts[3].strip(),
+                "size": int(parts[4].strip() or 0)
+                if parts[4].strip().isdigit() else 0,
+            }
+        elif len(parts) == 2 and parts[0].strip().isdigit():
+            # Tolerate an id/name-only listing (older gh / doubles).
+            row = {"id": int(parts[0].strip()), "name": parts[1].strip(),
+                   "digest": "", "state": "", "size": 0}
+        elif len(parts) == 2:
+            row = {"id": None, "name": parts[0].strip(),
+                   "digest": parts[1].strip(), "state": "", "size": 0}
         else:
-            # Tolerate a name-only listing (older gh / test doubles):
-            # names stay authoritative, ids just are not cached.
-            names.append(line.strip())
+            row = {"id": None, "name": line.strip(),
+                   "digest": "", "state": "", "size": 0}
+        if not row["name"]:
+            continue
+        rows.append(row)
+        if row["id"] is not None:
+            mapping[row["name"]] = row["id"]
     if mapping:
-        # The listing already paid for every asset id; _asset_id
-        # must not paginate the same endpoint again per collect.
-        _asset_id_cache[(tag, repository)] = mapping
-    return names
+        _asset_id_cache[key] = mapping
+    _ASSET_TABLE_CACHE[key] = (time.monotonic(), rows)
+    return rows
+
+
+def _uploaded_rows(rows: list[dict]) -> list[dict]:
+    return [r for r in rows if r["state"] in ("", "uploaded")]
+
+
+def _paginated_asset_names(tag: str, repository: str) -> list[str]:
+    """Uploaded asset names, via the paginated REST endpoint.
+
+    ``gh release view`` never paginates its embedded assets array,
+    so its listing is an unverified completeness premise for
+    drafts holding several hundred assets (RC-A A1-F01); this
+    listing is the cross-check.
+    """
+    return [r["name"] for r in _uploaded_rows(_paginated_asset_table(tag, repository))]
 
 
 def list_incomplete_asset_names(tag: str, repository: str) -> list[str]:
@@ -1049,22 +1282,10 @@ def list_incomplete_asset_names(tag: str, repository: str) -> list[str]:
     broken starter asset; a listing failure raises (fail closed)
     rather than publishing past an unverifiable asset set.
     """
-    release_id = _release_id(tag, repository)
-    result = run_readonly(
-        [
-            "gh", "api", "--paginate",
-            f"repos/{repository}/releases/{release_id}/assets?per_page=100",
-            "--jq",
-            '.[] | select(.state != "uploaded" and .state != null) | .name',
-        ],
-    )
-    if result.returncode != 0:
-        raise ReleaseInfoError(
-            f"Could not list incomplete assets of release {tag} in "
-            f"{repository}: {(result.stderr or '').strip()}"
-        )
     return [
-        line.strip() for line in result.stdout.splitlines() if line.strip()
+        r["name"]
+        for r in _paginated_asset_table(tag, repository, fresh=True)
+        if r["state"] not in ("", "uploaded")
     ]
 
 
@@ -1077,69 +1298,26 @@ def remove_incomplete_assets(tag: str, repository: str) -> list[str]:
 
 
 def _paginated_asset_records(tag: str, repository: str) -> list[tuple[str, str]]:
-    """(name, digest) for every asset, via the paginated REST endpoint.
+    """(name, digest) for uploaded assets (see _paginated_asset_table).
 
     The REST asset objects carry the server-side ``sha256:`` digest
-    of the stored bytes; the ``gh release view`` asset objects do not
-    expose a digest at all.  The publish gate needs these digests to
+    of the stored bytes; the publish gate needs these digests to
     prove an uploaded integrity asset was not corrupted in transit
     (C4-12).  Assets predating the digest field report an empty
     digest, which callers treat as "unverifiable", never as a match.
     """
-    release_id = _release_id(tag, repository)
-    result = run_readonly(
-        [
-            "gh", "api", "--paginate",
-            f"repos/{repository}/releases/{release_id}/assets?per_page=100",
-            "--jq",
-            '.[] | select(.state == "uploaded" or .state == null) '
-            '| [.name, (.digest // "")] | @tsv',
-        ],
-    )
-    if result.returncode != 0:
-        raise ReleaseInfoError(
-            f"Could not list asset digests of release {tag} in "
-            f"{repository}: {(result.stderr or '').strip()}"
-        )
-    records: list[tuple[str, str]] = []
-    for line in result.stdout.splitlines():
-        if not line.strip():
-            continue
-        name, _, digest = line.partition("\t")
-        records.append((name.strip(), digest.strip()))
-    return records
+    return [
+        (r["name"], r["digest"])
+        for r in _uploaded_rows(_paginated_asset_table(tag, repository))
+    ]
 
 
 def _paginated_asset_sizes(tag: str, repository: str) -> list[tuple[str, int]]:
-    """(name, size in bytes) for every asset, via the REST endpoint.
-
-    Size accounting for the stale-draft sweep (W2-26): until now the
-    sweep deleted forensic drafts without recording how much it
-    reclaimed, and nothing anywhere totalled draft storage.
-    """
-    release_id = _release_id(tag, repository)
-    result = run_readonly(
-        [
-            "gh", "api", "--paginate",
-            f"repos/{repository}/releases/{release_id}/assets?per_page=100",
-            "--jq", '.[] | [.name, (.size // 0)] | @tsv',
-        ],
-    )
-    if result.returncode != 0:
-        raise ReleaseInfoError(
-            f"Could not list asset sizes of release {tag} in "
-            f"{repository}: {(result.stderr or '').strip()}"
-        )
-    records: list[tuple[str, int]] = []
-    for line in result.stdout.splitlines():
-        if not line.strip():
-            continue
-        name, _, size = line.partition("\t")
-        try:
-            records.append((name.strip(), int(size.strip() or 0)))
-        except ValueError:
-            records.append((name.strip(), 0))
-    return records
+    """(name, size in bytes) for every asset (sweep accounting, W2-26)."""
+    return [
+        (r["name"], r["size"])
+        for r in _paginated_asset_table(tag, repository)
+    ]
 
 
 def _draft_body(tag: str, repository: str) -> str:
@@ -1165,7 +1343,11 @@ def _draft_body(tag: str, repository: str) -> str:
 
 def _draft_owner(tag: str, repository: str) -> str | None:
     """The run id stamped into the draft body, or None when unstamped."""
-    for line in _draft_body(tag, repository).splitlines():
+    info = _cached_release_info(tag, repository)
+    body = str(info.get("body") or "") if info is not None else ""
+    if not body:
+        body = _draft_body(tag, repository)
+    for line in body.splitlines():
         line = line.strip()
         if line.startswith(DRAFT_OWNER_MARKER):
             return line[len(DRAFT_OWNER_MARKER):].strip() or None
@@ -1194,7 +1376,7 @@ def ensure_draft(
     """
     last_error = ""
     for attempt in range(1, CREATE_ATTEMPTS + 1):
-        info = release_info(tag, repository)
+        info = release_info(tag, repository, fresh=True)
         if info is not None:
             if not info.get("isDraft"):
                 raise RuntimeError(
@@ -1250,7 +1432,8 @@ def ensure_draft(
             )
         created = run(create_command, check=False)
         if created.returncode == 0:
-            info = release_info(tag, repository)
+            _invalidate_release_cache(tag, repository)
+            info = release_info(tag, repository, fresh=True)
             if info is not None:
                 return info
             last_error = (
@@ -1318,8 +1501,14 @@ def _upload_timeout(path: Path) -> float:
 UPLOAD_TOTAL_BUDGET_SECONDS = 900.0
 
 
-def _upload_file(tag: str, repository: str, path: Path) -> None:
-    """Run one `gh release upload`, retrying transient failures."""
+def _upload_files(tag: str, repository: str, paths: list[Path]) -> None:
+    """Run one `gh release upload` for all paths, retrying transients.
+
+    One invocation for the whole batch: gh resolves the release
+    once and POSTs each file; per-file invocations re-paid the
+    resolution (and our draft check) per file.  --clobber makes a
+    whole-batch retry idempotent.
+    """
     last_error: subprocess.CompletedProcess[str] | None = None
     last_timeout = False
     attempt = 0
@@ -1337,12 +1526,16 @@ def _upload_file(tag: str, repository: str, path: Path) -> None:
         try:
             result = run(
                 [
-                    "gh", "release", "upload", tag, str(path),
+                    "gh", "release", "upload", tag,
+                    *[str(path) for path in paths],
                     "--repo", repository,
                     "--clobber",
                 ],
                 check=False,
-                timeout=min(_upload_timeout(path), remaining),
+                timeout=min(
+                    max(_upload_timeout(path) for path in paths),
+                    remaining,
+                ),
             )
         except subprocess.TimeoutExpired:
             # HQ-H-31: a timed-out upload is a transient failure,
@@ -1385,41 +1578,44 @@ def _upload_file(tag: str, repository: str, path: Path) -> None:
             # (secondary) rate limits clear in tens of seconds, so the
             # old ~15 s linear window was the weakest link (HQ-2).
             time.sleep(min(remaining, min(60, 5 * 2 ** attempt) + random.uniform(0, 5)))
+    names = ", ".join(path.name for path in paths)
     if last_timeout:
         raise RuntimeError(
-            f"Failed to upload release asset {path.name} to {tag}: "
-            f"every attempt timed out (per-call timeout "
-            f"{_upload_timeout(path):.0f}s)"
+            f"Failed to upload release asset(s) {names} to {tag}: "
+            "every attempt timed out"
         )
     detail = (last_error.stderr or last_error.stdout or "").strip() if last_error else ""
-    raise RuntimeError(f"Failed to upload release asset {path.name} to {tag}: {detail}")
+    raise RuntimeError(
+        f"Failed to upload release asset(s) {names} to {tag}: {detail}"
+    )
 
 
-def upload_asset(tag: str, repository: str, path: Path, *, asset_name: str | None = None) -> None:
-    """Upload one file as a release asset, retrying transient failures.
+def _upload_file(tag: str, repository: str, path: Path) -> None:
+    _upload_files(tag, repository, [path])
 
-    ``--clobber`` makes job retries idempotent: re-uploading the same
-    asset name replaces the previous copy instead of failing.
 
-    NOTE: `gh release upload <tag> <file>#<name>` does NOT rename the
-    asset.  The `#...` part becomes the asset's LABEL; the asset's NAME
-    stays the local file's basename (cli/cli
-    pkg/cmd/release/shared/upload.go: AssetsFromArgs sets Name to the
-    file's basename and Label to the `#` part, and uploadAsset sends
-    `?name=<basename>&label=<label>`).  Run #9 proved it: every
-    ci-transfer-* upload landed under its plain basename, so collect
-    (which matches on names) silently skipped them all and the release
-    failed at the VirusTotal cache export.  When a different asset name
-    is wanted, stage a copy under exactly that name and upload the copy.
+def upload_assets(
+    tag: str,
+    repository: str,
+    items: list[tuple[Path, str | None]],
+) -> list[str]:
+    """Upload several files in ONE gh invocation; return asset names.
 
-    The target must still be a DRAFT (HQ-H-29): uploads used to land
-    on an already-published release — a transfer upload retrying
-    after publish (up to 5 attempts, ~60 s apart) attached
-    ci-transfer-* assets to the public release permanently, because
-    removal only happened on the resume path.  Refusing here makes
-    verify→publish effectively atomic for late arrivals.
+    ``items`` is [(local path, asset name or None for the basename)].
+    The draft-only rail (HQ-H-29) is checked once for the batch --
+    from the per-process release_info cache when a fresh-enough
+    proof exists, so a process that already resolved the draft
+    (ensure_draft, a prior upload, collect) pays no extra read.
+    Renames stage copies under the exact asset name (the `#label`
+    form does not rename; see the module docstring).
     """
-    info = release_info(tag, repository)
+    if not items:
+        return []
+    proof = _DRAFT_PROOF.get((repository, tag))
+    if proof is not None and time.monotonic() - proof <= _release_info_ttl():
+        info: dict | None = {"isDraft": True}
+    else:
+        info = release_info(tag, repository)
     if info is None:
         raise RuntimeError(
             f"Release {tag} does not exist in {repository}; refusing "
@@ -1428,16 +1624,36 @@ def upload_asset(tag: str, repository: str, path: Path, *, asset_name: str | Non
     if not info.get("isDraft"):
         raise RuntimeError(
             f"Release {tag} is already published; refusing to upload "
-            f"asset {asset_name or path.name} to a non-draft release."
+            f"asset(s) {', '.join(name or path.name for path, name in items)} "
+            "to a non-draft release."
         )
-    name = asset_name or path.name
-    if name == path.name:
-        _upload_file(tag, repository, path)
-        return
+    names = [name or path.name for path, name in items]
+    if len(set(names)) != len(names):
+        raise RuntimeError(
+            f"Duplicate asset name(s) in one upload batch for {tag}: "
+            + ", ".join(sorted({n for n in names if names.count(n) > 1}))
+        )
     with tempfile.TemporaryDirectory(prefix="morphe-upload-") as tmp:
-        staged = Path(tmp) / name
-        shutil.copyfile(path, staged)
-        _upload_file(tag, repository, staged)
+        staged_paths: list[Path] = []
+        for (path, _name), name in zip(items, names):
+            if name == path.name:
+                staged_paths.append(path)
+            else:
+                staged = Path(tmp) / name
+                shutil.copyfile(path, staged)
+                staged_paths.append(staged)
+        try:
+            _upload_files(tag, repository, staged_paths)
+        finally:
+            # The asset set changed (or may have, on a partial
+            # batch failure): cached listings are stale either way.
+            _invalidate_release_cache(tag, repository)
+    return names
+
+
+def upload_asset(tag: str, repository: str, path: Path, *, asset_name: str | None = None) -> None:
+    """Upload one file as a release asset (see upload_assets)."""
+    upload_assets(tag, repository, [(path, asset_name)])
 
 
 def _delete_retry_delay(error: subprocess.CalledProcessError | None) -> float:
@@ -1492,6 +1708,7 @@ def delete_asset(tag: str, repository: str, asset_name: str) -> None:
                     "--yes",
                 ]
             )
+            _invalidate_release_cache(tag, repository)
             return
         except subprocess.CalledProcessError as exc:
             detail_text = ((exc.stderr or "") or (exc.stdout or "")).lower()
@@ -1549,6 +1766,53 @@ class _StartPacer:
             time.sleep(delay)
 
 
+def _delete_asset_by_id(repository: str, asset_id: int, asset_name: str) -> None:
+    """DELETE one asset by numeric REST id, with delete_asset retries.
+
+    The id comes from the REST assets listing (numeric), never
+    from ``gh release view`` (GraphQL node id -- run #10).  One
+    API call per asset: ``gh release delete-asset`` additionally
+    re-resolves the release and the asset by name on every call,
+    which at ~200-700 deletions was a first-order quota spend.
+    """
+    last_error: subprocess.CalledProcessError | None = None
+    deadline = time.monotonic() + write_budget_seconds()
+    attempt = 0
+    while True:
+        attempt += 1
+        try:
+            run(
+                [
+                    "gh", "api", "-X", "DELETE",
+                    f"repos/{repository}/releases/assets/{asset_id}",
+                ]
+            )
+            return
+        except subprocess.CalledProcessError as exc:
+            detail_text = ((exc.stderr or "") or (exc.stdout or "")).lower()
+            if "not found" in detail_text or "404" in detail_text:
+                return  # already gone: deletion is idempotent
+            last_error = exc
+            if _is_rate_limit_detail(detail_text):
+                remaining = deadline - time.monotonic()
+                delay = _rate_limit_delay(attempt, detail_text)
+                if remaining <= 0 or delay >= remaining:
+                    break
+                time.sleep(delay)
+                continue
+            if attempt < 2:
+                time.sleep(_delete_retry_delay(exc))
+                continue
+            break
+    detail = ""
+    if last_error is not None:
+        detail = ((last_error.stderr or "") or (last_error.stdout or "")).strip()
+    raise RuntimeError(
+        f"Failed to delete asset {asset_name} (id {asset_id})"
+        + (f": {detail}" if detail else "")
+    )
+
+
 def delete_assets(
     tag: str,
     repository: str,
@@ -1570,13 +1834,44 @@ def delete_assets(
     unique = sorted(set(names))
     if not unique:
         return []
+    # One listing resolves every numeric id; deletes are then one
+    # REST call each, with no per-asset release_info / name lookup.
+    # A name absent from a successful listing is already gone
+    # (idempotent).  If the listing itself fails, fall back to the
+    # by-name gh path per asset -- slower, but deletion must not
+    # depend on the listing when gh can resolve names itself.
+    id_by_name: dict[str, int] | None = None
+    try:
+        # Reuse a just-fetched table (the listing the caller built
+        # ``names`` from); only a name missing from it -- proof the
+        # cache predates the caller's knowledge -- pays a fresh
+        # listing, so "absent = already gone" stays sound.
+        rows = _paginated_asset_table(tag, repository)
+        id_by_name = {
+            row["name"]: row["id"] for row in rows if row["id"] is not None
+        }
+        if any(name not in id_by_name for name in unique):
+            rows = _paginated_asset_table(tag, repository, fresh=True)
+            id_by_name = {
+                row["name"]: row["id"]
+                for row in rows if row["id"] is not None
+            }
+    except Exception as error:  # noqa: BLE001 - fallback below
+        print(
+            f"::warning::Asset listing for bulk delete of {tag} "
+            f"failed ({error}); deleting by name instead."
+        )
     pacer = _StartPacer(min_interval)
     failures: dict[str, Exception] = {}
 
     def _delete_one(name: str) -> None:
         pacer.wait()
         time.sleep(random.uniform(0, 0.25))
-        delete_asset(tag, repository, name)
+        if id_by_name is None:
+            delete_asset(tag, repository, name)
+        elif name in id_by_name:
+            _delete_asset_by_id(repository, id_by_name[name], name)
+        # else: absent from the listing = already deleted.
 
     for offset in range(0, len(unique), chunk_size):
         chunk = unique[offset:offset + chunk_size]
@@ -1593,6 +1888,7 @@ def delete_assets(
         )
         if offset + chunk_size < len(unique) and chunk_pause > 0:
             time.sleep(chunk_pause + random.uniform(0, 1))
+    _invalidate_release_cache(tag, repository)
     if failures:
         sample = ", ".join(sorted(failures)[:5])
         raise RuntimeError(
@@ -1603,38 +1899,30 @@ def delete_assets(
     return unique
 
 
-def list_asset_names(tag: str, repository: str) -> list[str]:
-    """Asset names on the release; [] only when it does not exist.
+def _cross_checked_asset_rows(
+    tag: str, repository: str, *, fresh: bool = False
+) -> tuple[list[dict], bool] | None:
+    """Uploaded asset rows, view listing cross-checked vs paginated.
 
-    The single-fetch ``gh release view`` listing is cross-checked
-    against the paginated assets endpoint (RC-A A1-F01): a mismatch
-    raises instead of letting an unlisted asset — a transfer payload
-    collect would never restore, or a VT-withheld APK the publish
-    check would never see — pass silently.
-
-    The cross-check is retried (AO2-X-06): a transient API failure
-    must not decide the outcome.  Only after all
-    ``ASSET_LIST_ATTEMPTS`` fail does the function degrade, and then
-    it fails closed when truncation is possible: ``gh release view``
-    returns at most ``VIEW_ASSET_LIMIT`` assets (GraphQL first:100),
-    so a view listing of that size may be truncated and is refused;
-    below the limit the view is complete by construction, so the view
-    listing is used with a warning.
-
-    When the paginated listing succeeds, IT is authoritative — with
-    one consistency requirement (C4-01): below ``VIEW_ASSET_LIMIT``
-    the view is complete by construction, so any disagreement with
-    the paginated listing is a genuine inconsistency and raises.  At
-    or above the limit the view is truncated BY DESIGN, so demanding
-    equality made every full-scale build fail finalization; instead
-    the check requires that everything the view reports really exists
-    in the paginated listing (a view name missing there is a genuine
-    inconsistency and still raises), and the paginated listing is
-    returned.
+    Returns (rows, degraded) or None when the release does not
+    exist.  The single-fetch ``gh release view`` listing is
+    cross-checked against the paginated assets endpoint
+    (RC-A A1-F01): a mismatch raises instead of letting an
+    unlisted asset -- a transfer payload collect would never
+    restore, or a VT-withheld APK the publish check would never
+    see -- pass silently.  The cross-check is retried (AO2-X-06);
+    only after all attempts fail does it degrade to the view
+    listing (degraded=True), and then only below VIEW_ASSET_LIMIT
+    where the view is complete by construction; at/above the
+    limit it fails closed.  When the paginated listing succeeds
+    IT is authoritative, with one consistency requirement
+    (C4-01): below the limit any disagreement raises; at/above
+    it the view is truncated by design, so only a view name
+    missing from the paginated listing raises.
     """
-    info = release_info(tag, repository)
+    info = release_info(tag, repository, fresh=fresh)
     if info is None:
-        return []
+        return None
     view_names = []
     for asset in info.get("assets") or []:
         # Exclude never-completed uploads when the view carries the
@@ -1651,17 +1939,21 @@ def list_asset_names(tag: str, repository: str) -> list[str]:
             )
             continue
         view_names.append(str(asset.get("name") or ""))
-    paginated: list[str] | None = None
+    rows: list[dict] | None = None
     last_error: ReleaseInfoError | None = None
     for attempt in range(1, ASSET_LIST_ATTEMPTS + 1):
         try:
-            paginated = _paginated_asset_names(tag, repository)
+            rows = _uploaded_rows(
+                _paginated_asset_table(
+                    tag, repository, fresh=fresh or attempt > 1
+                )
+            )
             break
         except ReleaseInfoError as error:
             last_error = error
             if attempt < ASSET_LIST_ATTEMPTS:
                 time.sleep(5 * attempt)
-    if paginated is None:
+    if rows is None:
         if len(view_names) >= VIEW_ASSET_LIMIT:
             raise ReleaseInfoError(
                 f"Asset-listing cross-check unavailable for {tag} "
@@ -1676,17 +1968,17 @@ def list_asset_names(tag: str, repository: str) -> list[str]:
             f"{tag}: {last_error}. Using the gh release view listing.",
             flush=True,
         )
-        return view_names
+        return (
+            [{"id": None, "name": name, "digest": "", "state": "",
+              "size": 0} for name in view_names],
+            True,
+        )
+    paginated = [row["name"] for row in rows]
     if sorted(paginated) != sorted(view_names):
         if len(view_names) >= VIEW_ASSET_LIMIT:
-            # The view listing hit its GraphQL cap and was truncated;
-            # equality with the paginated listing is impossible by
-            # construction (C4-01).  The paginated listing is
-            # authoritative provided everything the (truncated) view
-            # did report genuinely exists in it.
             phantom = sorted(set(view_names) - set(paginated))
             if not phantom:
-                return paginated
+                return rows, False
             raise ReleaseInfoError(
                 f"Asset listing of release {tag} is inconsistent: "
                 f"gh release view reports {len(phantom)} asset(s) "
@@ -1699,76 +1991,59 @@ def list_asset_names(tag: str, repository: str) -> list[str]:
             f"but gh release view reports {len(view_names)}. Refusing "
             "to act on a possibly incomplete listing."
         )
-    return paginated
+    return rows, False
+
+
+def list_asset_names(
+    tag: str, repository: str, *, fresh: bool = False
+) -> list[str]:
+    """Asset names on the release; [] only when it does not exist."""
+    checked = _cross_checked_asset_rows(tag, repository, fresh=fresh)
+    if checked is None:
+        return []
+    rows, _degraded = checked
+    return [row["name"] for row in rows]
 
 
 def list_asset_records(
-    tag: str, repository: str
+    tag: str, repository: str, *, fresh: bool = False
 ) -> list[tuple[str, str | None]]:
     """(name, ``sha256:`` digest or None) for every asset on the release.
 
-    Names come from ``list_asset_names`` — cross-checked and
-    authoritative — and digests from the paginated REST endpoint,
-    retried like the cross-check.  A persistent digest-listing
-    failure raises instead of degrading: the publish gate uses these
-    digests to verify integrity assets, and an unverifiable asset
-    must fail closed, never pass on a missing value (C4-12).  An
-    asset whose stored record carries no digest maps to None, which
-    callers likewise treat as unverifiable.
+    Names and digests come from the SAME cross-checked paginated
+    listing (one walk, not two).  A degraded listing (paginated
+    endpoint unavailable) raises instead of returning digest-less
+    records: the publish gate uses these digests to verify
+    integrity assets, and an unverifiable asset must fail closed,
+    never pass on a missing value (C4-12).  An asset whose stored
+    record carries no digest maps to None, which callers likewise
+    treat as unverifiable.
     """
-    names = list_asset_names(tag, repository)
-    if not names:
+    checked = _cross_checked_asset_rows(tag, repository, fresh=fresh)
+    if checked is None:
         return []
-    digests: dict[str, str] = {}
-    last_error: ReleaseInfoError | None = None
-    for attempt in range(1, ASSET_LIST_ATTEMPTS + 1):
-        try:
-            digests = dict(_paginated_asset_records(tag, repository))
-            break
-        except ReleaseInfoError as error:
-            last_error = error
-            if attempt < ASSET_LIST_ATTEMPTS:
-                time.sleep(5 * attempt)
-    else:
+    rows, degraded = checked
+    if degraded and rows:
         raise ReleaseInfoError(
             f"Could not fetch asset digests for release {tag} "
-            f"({last_error}); refusing to treat its assets as verified."
+            "(paginated listing unavailable); refusing to treat its "
+            "assets as verified."
         )
-    return [(name, digests.get(name) or None) for name in names]
-
+    return [(row["name"], row["digest"] or None) for row in rows]
 
 
 def _asset_id(tag: str, repository: str, asset_name: str) -> int | None:
-    """The numeric REST id of one asset, via the paginated endpoint.
-
-    The name→id map for a release is fetched once and memoized: a
-    full collect resolves hundreds of assets but must pay the
-    listing cost only once.
-    """
+    """The numeric REST id of one asset (memoized listing)."""
     key = (tag, repository)
     if key not in _asset_id_cache:
-        release_id = _release_id(tag, repository)
-        result = run_readonly(
-            [
-                "gh", "api", "--paginate",
-                f"repos/{repository}/releases/{release_id}/assets?per_page=100",
-                "--jq", '.[] | [.id, .name] | @tsv',
-            ],
-        )
-        if result.returncode != 0:
-            raise ReleaseInfoError(
-                f"Could not list asset ids of release {tag} in "
-                f"{repository}: {(result.stderr or '').strip()}"
-            )
-        mapping: dict[str, int] = {}
-        for line in result.stdout.splitlines():
-            if not line.strip():
-                continue
-            raw_id, _, name = line.partition("\t")
-            if raw_id.strip().isdigit():
-                mapping[name.strip()] = int(raw_id.strip())
-        _asset_id_cache[key] = mapping
-    return _asset_id_cache[key].get(asset_name)
+        _paginated_asset_table(tag, repository)
+    asset_id = _asset_id_cache.get(key, {}).get(asset_name)
+    if asset_id is None:
+        # Uploaded after the cached listing: one fresh listing
+        # before declaring the asset absent.
+        _paginated_asset_table(tag, repository, fresh=True)
+        asset_id = _asset_id_cache.get(key, {}).get(asset_name)
+    return asset_id
 
 
 def _download_asset_by_id(repository: str, asset_id: int, destination: Path) -> str | None:
@@ -1782,6 +2057,9 @@ def _download_asset_by_id(repository: str, asset_id: int, destination: Path) -> 
     the assets exist.
     """
     destination.parent.mkdir(parents=True, exist_ok=True)
+    _count_api_call(
+        ["gh", "api", f"repos/{repository}/releases/assets/{asset_id}"]
+    )
     try:
         with destination.open("wb") as handle:
             result = subprocess.run(
@@ -2142,7 +2420,7 @@ def collect_assets(
                 parsed[0] == KIND_APK_SOURCES
                 or (
                     parsed[0] == KIND_BUNDLE
-                    and parsed[3] == BUNDLE_BASE_META
+                    and parsed[3] in (BUNDLE_BASE_META, BUNDLE_LEG_META)
                 )
             )
             for name in names
@@ -2169,8 +2447,8 @@ def collect_assets(
             else:
                 raise RuntimeError(
                     f"Draft release {tag} has {len(apk_names)} APK asset(s) but "
-                    "no ci-transfer-apk-sources asset and no base-meta "
-                    "bundle. The build jobs' transfer uploads did not land "
+                    "no ci-transfer-apk-sources asset and no base-meta/"
+                    "leg-meta bundle. The build jobs' transfer uploads did not land "
                     "under their transfer names, so per-app attribution is "
                     "unavailable. Refusing to restore APKs without it."
                 )
@@ -2865,6 +3143,8 @@ def delete_release(tag: str, repository: str) -> None:
     source.  (This reverses the earlier deliberate choice; the
     re-binding hazard it created is the reason.)
     """
+    _invalidate_release_cache(tag, repository, draft_proof=True)
+    _RELEASE_ID_CACHE.pop((repository, tag), None)
     run(
         [
             "gh", "release", "delete", tag,
@@ -2907,6 +3187,7 @@ def mark_awaiting_manual_publish(tag: str, repository: str) -> None:
     if has_awaiting_publish_marker(body):
         return
     stamped = (body.rstrip() + f"\n\n{AWAITING_PUBLISH_MARKER} yes\n").strip() + "\n"
+    _invalidate_release_cache(tag, repository)
     run(
         [
             "gh", "release", "edit", tag,
@@ -3068,7 +3349,7 @@ def verify_publish_preconditions(
             "programmatic callers must pass acknowledged=True after "
             "running their gates (e.g. verify_ready_to_publish)."
         )
-    info = release_info(tag, repository)
+    info = release_info(tag, repository, fresh=True)
     if info is None:
         raise RuntimeError(
             f"Release {tag} does not exist in {repository}; "
@@ -3118,7 +3399,7 @@ def _verify_published_release(
     those stored digests.  Any gap raises — the caller must not
     record the release as successfully published.
     """
-    info = release_info(tag, repository)
+    info = release_info(tag, repository, fresh=True)
     if info is None or info.get("isDraft") is not False:
         raise RuntimeError(
             f"Release {tag} did not re-read as published "
@@ -3126,7 +3407,7 @@ def _verify_published_release(
             "refusing to record it as published."
         )
     if expected_asset_names is not None:
-        names = set(list_asset_names(tag, repository))
+        names = set(list_asset_names(tag, repository, fresh=True))
         if names != set(expected_asset_names):
             raise RuntimeError(
                 f"Published release {tag} carries asset(s) "
@@ -3135,7 +3416,7 @@ def _verify_published_release(
                 "record it as a verified publication."
             )
     if expected_digests:
-        records = dict(list_asset_records(tag, repository))
+        records = dict(list_asset_records(tag, repository, fresh=True))
         mismatched = sorted(
             name
             for name, digest in expected_digests.items()
@@ -3204,8 +3485,9 @@ def publish_draft(
         except subprocess.CalledProcessError as exc:
             edit_error = exc
             last_error = exc
+        _invalidate_release_cache(tag, repository, draft_proof=True)
         try:
-            info = release_info(tag, repository)
+            info = release_info(tag, repository, fresh=True)
         except ReleaseInfoError as exc:
             info = None
             last_error = exc
@@ -3315,6 +3597,22 @@ def main(argv: list[str] | None = None) -> int:
     upload_bundle.add_argument(
         "--optional-entry-glob", action="append", default=[],
         help="kind=glob payload entries; may match nothing",
+    )
+    upload_bundle.add_argument(
+        "--optional-entry", action="append", default=[],
+        help="kind=path payload entry included only when the file "
+        "exists (e.g. apk-sources on a successful download leg)",
+    )
+    upload_bundle.add_argument(
+        "--asset-glob", action="append", default=[],
+        help="kind=glob unbundled assets uploaded in the SAME gh "
+        "invocation as the bundle (e.g. the base APK); may match "
+        "nothing unless --asset-glob-required is given",
+    )
+    upload_bundle.add_argument(
+        "--asset-glob-required", action="store_true",
+        help="Fail when --asset-glob matches no file (the producer "
+        "knows the payload must exist, e.g. a successful download)",
     )
     upload_bundle.add_argument(
         "--exclude-glob", action="append", default=[],
@@ -3428,6 +3726,30 @@ def main(argv: list[str] | None = None) -> int:
         # base-manifest / apk-sources uploads and their attribution
         # metadata.  Every file is attempted; failures are reported
         # together and fail the step at the end.
+        # One gh invocation for the whole set; only a batch
+        # failure falls back to per-file uploads, which preserves
+        # HQ-M-33 (one file's failure must not lose the rest) and
+        # names the failing file.
+        batch_items = [
+            (
+                Path(raw),
+                transfer_asset_name(args.kind, args.app, args.source, Path(raw).name)
+                if args.kind else Path(raw).name,
+            )
+            for raw in args.paths
+        ]
+        if len(batch_items) > 1:
+            try:
+                upload_assets(tag, repository, batch_items)
+            except Exception as exc:  # noqa: BLE001 - fallback below
+                print(
+                    f"::warning::Batch upload failed ({exc}); "
+                    "retrying per file."
+                )
+            else:
+                for _path, asset_name in batch_items:
+                    print(f"Uploaded asset: {asset_name}")
+                return 0
         upload_failures: list[str] = []
         for raw in args.paths:
             path = Path(raw)
@@ -3456,14 +3778,32 @@ def main(argv: list[str] | None = None) -> int:
                 args.entry, args.entry_glob, args.optional_entry_glob,
                 args.exclude_glob,
             )
-            for _kind, entry_path in entries:
+            for spec in args.optional_entry:
+                kind, separator, raw_path = spec.partition("=")
+                if not separator or kind not in KNOWN_TRANSFER_KINDS:
+                    raise RuntimeError(
+                        f"Bundle entry spec must be kind=path, got {spec!r}"
+                    )
+                if Path(raw_path).is_file():
+                    entries.append((kind, Path(raw_path)))
+            extra_assets = _expand_entry_specs(
+                [], [], args.asset_glob, None
+            )
+            if args.asset_glob_required and not extra_assets:
+                raise RuntimeError(
+                    "upload-bundle --asset-glob matched no files but "
+                    "--asset-glob-required was given: "
+                    + ", ".join(args.asset_glob)
+                )
+            for _kind, entry_path in entries + extra_assets:
                 if entry_path.name.startswith("-"):
                     parser.error(
                         "refusing to bundle a file whose name starts "
                         f"with '-': {entry_path.name!r}"
                     )
             asset_name = upload_transfer_bundle(
-                tag, repository, args.app, args.source, args.bundle, entries
+                tag, repository, args.app, args.source, args.bundle,
+                entries, extra_assets=extra_assets,
             )
         except RuntimeError as exc:
             print(f"::error::Failed to upload bundle {args.bundle}: {exc}")

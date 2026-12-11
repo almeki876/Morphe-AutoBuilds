@@ -55,8 +55,12 @@ class ListAssetNamesScaleTests(unittest.TestCase):
                 return_value=_view_info(view_names),
             ),
             mock.patch.object(
-                draft_release, "_paginated_asset_names",
-                return_value=paginated_names,
+                draft_release, "_paginated_asset_table",
+                return_value=[
+                    {"id": i, "name": name, "digest": "",
+                     "state": "uploaded", "size": 1}
+                    for i, name in enumerate(paginated_names)
+                ],
             ),
             mock.patch.object(draft_release.time, "sleep"),
         ):
@@ -116,7 +120,7 @@ class CreateReleaseDeletionSetTests(unittest.TestCase):
                 remote_names.discard(name)
                 deleted.append(name)
 
-            def records(_tag, _repo):
+            def records(_tag, _repo, **_kwargs):
                 result = []
                 for path in (
                     root / "virustotal-cache-v1.json",
@@ -168,7 +172,7 @@ class CreateReleaseDeletionSetTests(unittest.TestCase):
                 ),
                 mock.patch.object(
                     create_release.draft_release, "list_asset_names",
-                    side_effect=lambda _tag, _repo: sorted(remote_names),
+                    side_effect=lambda _tag, _repo, **_k: sorted(remote_names),
                 ),
                 mock.patch.object(
                     create_release.draft_release, "list_asset_records",
@@ -187,8 +191,12 @@ class CreateReleaseDeletionSetTests(unittest.TestCase):
                         "{}\n", encoding="utf-8"
                     ) or 1,
                 ),
-                mock.patch.object(
-                    create_release.draft_release, "upload_asset"
+                mock.patch.multiple(
+                    create_release.draft_release,
+                    upload_asset=mock.Mock(),
+                    upload_assets=lambda t, r, items: [
+                        n or p.name for p, n in items
+                    ],
                 ),
                 mock.patch.object(
                     create_release.draft_release, "delete_asset",
@@ -381,8 +389,14 @@ class ResumePublishedReleaseTests(unittest.TestCase):
                     create_release.draft_release, "list_asset_records",
                     return_value={"app.apk": "sha256:" + "a" * 64},
                 ),
-                mock.patch.object(create_release.draft_release, "delete_asset", delete),
-                mock.patch.object(create_release.draft_release, "publish_draft", publish),
+                mock.patch.multiple(
+                    create_release.draft_release,
+                    delete_asset=delete,
+                    delete_assets=lambda t, r, names: [
+                        delete(t, r, name) or name for name in names
+                    ],
+                    publish_draft=publish,
+                ),
                 mock.patch.object(create_release, "snapshot_persist_inputs", snapshot),
             ):
                 create_release.create_release("t", "o/r")
@@ -613,10 +627,10 @@ class GenerateTagAssetGuardTests(unittest.TestCase):
             return generate_release_tag.main(), output
 
     def test_oversized_matrix_is_refused(self) -> None:
-        # LEG-02 aggregation: the guard now trips at 166 targets
-        # (166 x 6 + 7 = 1,003), still before any build minute.
+        # leg-meta aggregation: the guard now trips at 331 targets
+        # (331 x 3 + 7 = 1,000), still before any build minute.
         with tempfile.TemporaryDirectory() as directory:
-            code, output = self._main(Path(directory), 166)
+            code, output = self._main(Path(directory), 331)
             self.assertEqual(code, 1)
             self.assertFalse(output.exists())
 
@@ -638,11 +652,11 @@ class GenerateTagAssetGuardTests(unittest.TestCase):
 
     def test_projection_math(self) -> None:
         # A-Min-R1, corrected by HQ-C-10, then LEG-02 aggregation:
-        # 6 assets per target (4 bundles + base APK + patched APK),
+        # 3 assets per target (leg-meta bundle + base APK + patched APK),
         # 7 run-level.
         self.assertEqual(generate_release_tag.projected_asset_count([]), 7)
         self.assertEqual(
-            generate_release_tag.projected_asset_count([{}] * 90), 547
+            generate_release_tag.projected_asset_count([{}] * 90), 277
         )
 
 

@@ -69,6 +69,14 @@ class ZeroApkCreateReleaseTests(unittest.TestCase):
                     create_release.draft_release, "list_asset_names",
                     return_value=[],
                 ),
+                mock.patch.object(
+                    create_release.draft_release,
+                    "remove_transfer_assets", return_value=[],
+                ),
+                mock.patch.object(
+                    create_release.draft_release,
+                    "remove_incomplete_assets", return_value=[],
+                ),
                 mock.patch.object(create_release, "_final_scan_enabled",
                                   return_value=False),
                 mock.patch.object(create_release, "_load_final_scan",

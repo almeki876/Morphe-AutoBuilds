@@ -12,7 +12,10 @@ class SharedBaseApkArtifactTests(unittest.TestCase):
             "  build-apps:\n", 1
         )[0]
 
-        self.assertIn("draft_release upload --kind base-input", build_section)
+        # Base APK uploads once, as the unbundled asset riding the
+        # leg-meta bundle invocation.
+        self.assertEqual(build_section.count("--asset-glob 'base-input="), 4)
+        self.assertNotIn("draft_release upload --kind base-input", build_section)
         self.assertNotIn("base-scan-", build_section)
         self.assertNotIn("base-apk-cache-out/*", build_section)
 
@@ -27,11 +30,10 @@ class SharedBaseApkArtifactTests(unittest.TestCase):
 
         self.assertIn("python3 -m scripts.scan_virustotal", build_section)
         self.assertIn("--directory base-apk-input", build_section)
-        # LEG-02: the VT report chunk travels as one bundle asset.
-        self.assertIn(
-            "draft_release upload-bundle --bundle vt-report.tar",
-            build_section,
-        )
+        # LEG-02 + API reduction: the VT report chunk travels
+        # inside the leg's single leg-meta bundle asset.
+        self.assertIn("--bundle leg-meta.tar", build_section)
+        self.assertIn("'vt-report=vt-results/*'", build_section)
         self.assertIn("draft_release collect", release_section)
         self.assertIn("python3 scripts/merge_virustotal_reports.py", release_section)
 

@@ -136,8 +136,13 @@ class ReleaseInfoDistinctionTests(unittest.TestCase):
             mock.patch.object(draft_release, "release_info", return_value=info),
             mock.patch.object(
                 draft_release,
-                "_paginated_asset_names",
-                return_value=["a.apk", "withheld.apk"],
+                "_paginated_asset_table",
+                return_value=[
+                    {"id": 1, "name": "a.apk", "digest": "",
+                     "state": "uploaded", "size": 1},
+                    {"id": 2, "name": "withheld.apk", "digest": "",
+                     "state": "uploaded", "size": 1},
+                ],
             ),
         ):
             with self.assertRaises(draft_release.ReleaseInfoError):

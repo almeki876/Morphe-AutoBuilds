@@ -98,14 +98,16 @@ class TailscaleFallbackWorkflowTests(unittest.TestCase):
         )
 
     def test_shared_base_input_reaches_successful_cache_promotion_gate(self) -> None:
-        base_input = _named_step("Upload Shared Base APK Input")
+        base_input = _named_step("Upload Download Leg Outputs")
         cache_stage = _named_step("Stage Verified Cache Candidates from Shared Inputs")
 
-        self.assertIn("if: success()", base_input)
-        # LEG-02: the base APK archive uploads unbundled by suffix
-        # glob; its metadata travels in the base-meta bundle.
+        self.assertIn("always()", base_input)
+        # The base APK archive uploads unbundled by suffix glob in
+        # the same invocation as the leg-meta bundle carrying its
+        # metadata; both ride only on a successful download.
         self.assertIn("base-apk-input/*.apk", base_input)
-        self.assertIn("upload-bundle --bundle base-meta.tar", base_input)
+        self.assertIn("--bundle leg-meta.tar", base_input)
+        self.assertIn('DOWNLOAD_OUTCOME" = "success"', base_input)
         self.assertNotIn("base-apk-cache-out/*", base_input)
         self.assertIn("steps.collect-transfer.outcome == 'success'", cache_stage)
         self.assertIn("scripts.stage_shared_base_apk_cache", cache_stage)

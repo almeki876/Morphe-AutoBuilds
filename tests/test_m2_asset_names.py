@@ -158,6 +158,19 @@ class ListAssetNamesCrossCheckTests(unittest.TestCase):
     def _run_list(
         self, view_names: list[str], paginated_side_effect: object
     ) -> tuple[list[str], mock.Mock, mock.Mock]:
+        def to_rows(value):
+            if isinstance(value, list):
+                return [
+                    {"id": i, "name": name, "digest": "",
+                     "state": "uploaded", "size": 1}
+                    for i, name in enumerate(value)
+                ]
+            return value
+
+        if isinstance(paginated_side_effect, list):
+            paginated_side_effect = [
+                to_rows(item) for item in paginated_side_effect
+            ]
         paginated = mock.Mock(side_effect=paginated_side_effect)
         with (
             mock.patch.object(
@@ -165,7 +178,7 @@ class ListAssetNamesCrossCheckTests(unittest.TestCase):
                 return_value=self._view_info(view_names),
             ),
             mock.patch.object(
-                draft_release, "_paginated_asset_names", paginated
+                draft_release, "_paginated_asset_table", paginated
             ),
             mock.patch.object(draft_release.time, "sleep") as sleep,
         ):
@@ -220,7 +233,7 @@ class ListAssetNamesCrossCheckTests(unittest.TestCase):
                         return_value=self._view_info(view_names),
                     ),
                     mock.patch.object(
-                        draft_release, "_paginated_asset_names", paginated
+                        draft_release, "_paginated_asset_table", paginated
                     ),
                     mock.patch.object(draft_release.time, "sleep"),
                     redirect_stdout(io.StringIO()),
@@ -259,8 +272,15 @@ class StarterAssetTests(unittest.TestCase):
                 draft_release, "release_info", return_value=info
             ),
             mock.patch.object(
-                draft_release, "_paginated_asset_names",
-                return_value=["a.apk", "b.apk"],
+                draft_release, "_paginated_asset_table",
+                return_value=[
+                    {"id": 1, "name": "a.apk", "digest": "",
+                     "state": "uploaded", "size": 1},
+                    {"id": 2, "name": "b.apk", "digest": "",
+                     "state": "uploaded", "size": 1},
+                    {"id": 3, "name": "photoshop-mix.apk", "digest": "",
+                     "state": "starter", "size": 0},
+                ],
             ),
             redirect_stdout(io.StringIO()),
         ):
@@ -271,7 +291,10 @@ class StarterAssetTests(unittest.TestCase):
 
     def test_paginated_listing_selects_uploaded_only(self) -> None:
         result = subprocess.CompletedProcess(
-            args=[], returncode=0, stdout="a.apk\n", stderr=""
+            args=[], returncode=0,
+            stdout="1\ta.apk\t\tuploaded\t3\n"
+                   "2\tphotoshop-mix.apk\t\tstarter\t0\n",
+            stderr="",
         )
         with (
             mock.patch.object(
@@ -285,8 +308,10 @@ class StarterAssetTests(unittest.TestCase):
                 draft_release._paginated_asset_names("t", "o/r"),
                 ["a.apk"],
             )
+        # State travels in the one table listing; the uploaded-only
+        # filter applies in Python (starter row above excluded).
         jq = run_readonly.call_args[0][0][-1]
-        self.assertIn('select(.state == "uploaded"', jq)
+        self.assertIn(".state", jq)
 
     def test_remove_incomplete_assets_deletes_starters(self) -> None:
         with (

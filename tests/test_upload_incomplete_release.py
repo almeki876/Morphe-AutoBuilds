@@ -191,13 +191,15 @@ class UploadIncompleteReleaseTests(unittest.TestCase):
 
 
 class ReleaseIdCacheTests(unittest.TestCase):
-    """Resolution is cached; isDraft/assets stay fresh by id."""
+    """Resolution + info cached per process; fresh=True re-reads."""
 
     def setUp(self) -> None:
         draft_release._RELEASE_ID_CACHE.clear()
+        draft_release._RELEASE_INFO_CACHE.clear()
 
     def tearDown(self) -> None:
         draft_release._RELEASE_ID_CACHE.clear()
+        draft_release._RELEASE_INFO_CACHE.clear()
 
     def test_second_release_info_skips_list_and_view_probe(self) -> None:
         calls: list[list[str]] = []
@@ -229,10 +231,14 @@ class ReleaseIdCacheTests(unittest.TestCase):
             first = draft_release.release_info("tag1", "o/r")
             calls.clear()
             second = draft_release.release_info("tag1", "o/r")
+            cached_calls = len(calls)
+            third = draft_release.release_info("tag1", "o/r", fresh=True)
         self.assertTrue(first["isDraft"])
         self.assertTrue(second["isDraft"])
-        # Second call: exactly one fresh by-id fetch, no view probe,
-        # no paginated releases list.
+        self.assertTrue(third["isDraft"])
+        # Second call: cache hit, zero API calls.  fresh=True:
+        # exactly one by-id fetch, no view probe, no releases list.
+        self.assertEqual(cached_calls, 0)
         self.assertEqual(len(calls), 1)
         self.assertIn("repos/o/r/releases/4242", " ".join(calls[0]))
 
@@ -263,7 +269,7 @@ class ArchiveChurnTests(unittest.TestCase):
                         archive_job_logs.draft_release, "ensure_draft"
                     ) as ensure,
                     mock.patch.object(
-                        archive_job_logs.draft_release, "upload_asset"
+                        archive_job_logs.draft_release, "upload_assets"
                     ) as upload,
                     mock.patch.object(
                         archive_job_logs.draft_release, "release_info"
@@ -276,7 +282,9 @@ class ArchiveChurnTests(unittest.TestCase):
             finally:
                 os.chdir(cwd)
             self.assertEqual(ensure.call_count, 1)
-            self.assertEqual(upload.call_count, 2)
+            # Both bundles in ONE batch invocation.
+            self.assertEqual(upload.call_count, 1)
+            self.assertEqual(len(upload.call_args.args[2]), 2)
             info.assert_not_called()
             delete.assert_not_called()
 

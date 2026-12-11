@@ -526,9 +526,13 @@ class CreateReleaseSafetyTests(unittest.TestCase):
                     create_release.draft_release, "upload_asset"
                 ),
                 mock.patch.object(
+                    create_release.draft_release, "upload_assets",
+                    side_effect=lambda t, r, items: [n or p.name for p, n in items],
+                ),
+                mock.patch.object(
                     create_release.draft_release,
                     "list_asset_records",
-                    side_effect=lambda _t, _r: [
+                    side_effect=lambda _t, _r, **_k: [
                         (
                             path.name,
                             "sha256:"

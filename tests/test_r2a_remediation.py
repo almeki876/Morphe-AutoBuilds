@@ -323,11 +323,12 @@ class AssetProjectionRealityTests(unittest.TestCase):
         # provider-outcomes upload and the duplicate base-manifest
         # upload; the real per-target count was 12, not 10.  LEG-02
         # aggregation bundles each producer step's small payloads
-        # into one asset, so the count is now 6 per target.
-        self.assertEqual(generate_release_tag.ASSETS_PER_TARGET_ESTIMATE, 6)
+        # into one asset, and leg-meta merged the download leg's
+        # bundles, so the count is now 3 per target.
+        self.assertEqual(generate_release_tag.ASSETS_PER_TARGET_ESTIMATE, 3)
         self.assertEqual(generate_release_tag.RUN_LEVEL_ASSET_ESTIMATE, 7)
-        self.assertEqual(generate_release_tag.projected_asset_count([{}]), 13)
-        self.assertEqual(generate_release_tag.projected_asset_count([{}] * 90), 547)
+        self.assertEqual(generate_release_tag.projected_asset_count([{}]), 10)
+        self.assertEqual(generate_release_tag.projected_asset_count([{}] * 90), 277)
 
 
 # ------------------------------------------------------------- A-Min-R2

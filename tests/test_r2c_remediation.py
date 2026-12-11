@@ -309,7 +309,8 @@ class SyncKeptApksTests(unittest.TestCase):
                 "list_asset_records",
                 return_value=list(remote.items()),
             ), mock.patch.object(
-                create_release.draft_release, "upload_asset"
+                create_release.draft_release, "upload_assets",
+                side_effect=lambda t, r, items: [n or p.name for p, n in items],
             ) as upload:
                 kept, uploaded = create_release.sync_kept_apks(
                     "2026.01.01.0000", "owner/repo", [apk]

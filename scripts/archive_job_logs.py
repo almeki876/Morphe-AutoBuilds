@@ -338,19 +338,18 @@ def _archive() -> None:
     # No run_owner: this draft is shared by every run on purpose.
     draft_release.ensure_draft(ARCHIVE_TAG, repository, title=ARCHIVE_TITLE)
     with tempfile.TemporaryDirectory(prefix="morphe-log-archive-") as tmp:
+        # Both bundles in ONE gh invocation (API reduction); the
+        # report bundle stays a separate ASSET so pruning can tier
+        # structured reports (60 d) apart from logs (45 d, E7-O1).
+        items: list[tuple[Path, str | None]] = []
         if files:
             bundle_name = f"job-logs-{run_id}-{attempt}-{app}-{source}.tar.gz"
             bundle = Path(tmp) / bundle_name
             with tarfile.open(bundle, "w:gz") as tar:
                 for path in files:
                     _add_redacted(tar, Path(tmp) / "redacted-logs", path)
-            draft_release.upload_asset(ARCHIVE_TAG, repository, bundle)
-            print(f"Archived {len(files)} log file(s) as {bundle_name} on {ARCHIVE_TAG}.")
+            items.append((bundle, None))
         if reports:
-            # E7-O1: a SEPARATE bundle so pruning can tier the
-            # structured reports (60 d) apart from the logs (45 d);
-            # when no report files exist only the log bundle is
-            # written, as before.
             report_bundle_name = (
                 f"job-reports-{run_id}-{attempt}-{app}-{source}.tar.gz"
             )
@@ -358,11 +357,10 @@ def _archive() -> None:
             with tarfile.open(bundle, "w:gz") as tar:
                 for path in reports:
                     _add_redacted(tar, Path(tmp) / "redacted-reports", path)
-            draft_release.upload_asset(ARCHIVE_TAG, repository, bundle)
-            print(
-                f"Archived {len(reports)} report file(s) as "
-                f"{report_bundle_name} on {ARCHIVE_TAG}."
-            )
+            items.append((bundle, None))
+        draft_release.upload_assets(ARCHIVE_TAG, repository, items)
+        for bundle, _name in items:
+            print(f"Archived {bundle.name} on {ARCHIVE_TAG}.")
 
 
 def prune_archive() -> None:

@@ -254,6 +254,7 @@ class CreateReleaseTests(unittest.TestCase):
         notes = root / "release_notes.md"
         notes.write_text("notes", encoding="utf-8")
 
+        upload = mock.Mock()
         with mock.patch.object(create_release, "RELEASE_DIR", release_dir), mock.patch.object(
             create_release, "ARTIFACT_ROOT", root / "all-apks"
         ), mock.patch.object(create_release, "VT_REPORT", report), mock.patch.object(
@@ -293,7 +294,7 @@ class CreateReleaseTests(unittest.TestCase):
             create_release.draft_release, "list_asset_records",
             # Digests are computed from the fixture files at call
             # time: SHA256SUMS/exclusions only exist by then (C4-12).
-            side_effect=lambda _tag, _repo: [
+            side_effect=lambda _tag, _repo, **_k: [
                 (
                     path.name,
                     "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest(),
@@ -304,7 +305,13 @@ class CreateReleaseTests(unittest.TestCase):
                 )
                 if path.is_file()
             ],
-        ), mock.patch.object(create_release.draft_release, "upload_asset") as upload, mock.patch.object(
+        ), mock.patch.multiple(
+            create_release.draft_release,
+            upload_asset=upload,
+            upload_assets=lambda t, r, items: [
+                upload(t, r, p) or (n or p.name) for p, n in items
+            ],
+        ), mock.patch.object(
             create_release.draft_release, "delete_asset"
         ) as delete, mock.patch.object(
             create_release.draft_release, "remove_transfer_assets", return_value=[]
@@ -1023,7 +1030,7 @@ class WorkflowDelegationTests(unittest.TestCase):
                     self.assertIn("pattern: leg-status-*", section, job)
         ensure = workflow.split("- name: Ensure Draft Release", 1)[1].split("- name:", 1)[0]
         self.assertIn("verify_mode != 'download-probe'", ensure)
-        upload_result = workflow.split("- name: Upload Download Result", 1)[1].split("- name:", 1)[0]
+        upload_result = workflow.split("- name: Upload Download Leg Outputs", 1)[1].split("- name:", 1)[0]
         self.assertIn("verify_mode != 'download-probe'", upload_result)
 
         operations = Path(".github/workflows/operations.yml").read_text(encoding="utf-8")
@@ -2288,15 +2295,26 @@ class VtFinalizeScanTests(unittest.TestCase):
         wait = block.index("- name: Wait for Concurrent VirusTotal Scan")
         finalize = block.index("- name: Finalize VirusTotal Scan")
         save = block.index("- name: Save VirusTotal Hash Cache")
-        upload = block.index("- name: Upload VirusTotal Report Chunk")
+        upload = block.index("- name: Upload Download Leg Outputs")
         self.assertLess(wait, finalize)
         self.assertLess(finalize, save)
         self.assertLess(finalize, upload)
-        for step in (
-            block.split("- name: Save VirusTotal Hash Cache", 1)[1].split("- name:", 1)[0],
-            block.split("- name: Upload VirusTotal Report Chunk", 1)[1].split("- name:", 1)[0],
-        ):
-            self.assertIn("steps.vt-finalize.outputs.vt_completed == 'true'", step)
+        save_step = block.split(
+            "- name: Save VirusTotal Hash Cache", 1
+        )[1].split("- name:", 1)[0]
+        self.assertIn(
+            "steps.vt-finalize.outputs.vt_completed == 'true'", save_step
+        )
+        # The leg upload always runs (status must land even when VT
+        # did not complete); only its VT entries gate on completion.
+        upload_step = block.split(
+            "- name: Upload Download Leg Outputs", 1
+        )[1].split("- name:", 1)[0]
+        self.assertIn(
+            "VT_COMPLETED: ${{ steps.vt-finalize.outputs.vt_completed }}",
+            upload_step,
+        )
+        self.assertIn('"$VT_COMPLETED" = "true"', upload_step)
 
 
 def _load_dispatch_coverage():

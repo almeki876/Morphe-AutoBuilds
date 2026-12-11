@@ -46,6 +46,11 @@ class ReconcileScaleTests(unittest.TestCase):
             ), mock.patch.object(
                 draft_release, "upload_asset"
             ) as upload, mock.patch.object(
+                draft_release, "upload_assets",
+                side_effect=lambda t, r, items: [
+                    upload(t, r, p) or (n or p.name) for p, n in items
+                ],
+            ), mock.patch.object(
                 draft_release, "delete_assets", return_value=[]
             ):
                 surviving = create_release._reconcile_draft(
@@ -76,6 +81,11 @@ class ReconcileScaleTests(unittest.TestCase):
                 draft_release, "list_asset_records", return_value=records
             ), mock.patch.object(
                 draft_release, "upload_asset", side_effect=upload
+            ), mock.patch.object(
+                draft_release, "upload_assets",
+                side_effect=lambda t, r, items: [
+                    upload(t, r, p) or (n or p.name) for p, n in items
+                ],
             ), mock.patch.object(
                 draft_release, "delete_assets", return_value=["Bad.apk"]
             ) as delete, mock.patch.object(
@@ -131,7 +141,7 @@ class WriteRateLimitTests(unittest.TestCase):
             os.environ, {"DRAFT_READ_BUDGET_SECONDS": "3300"}
         ), mock.patch.object(
             draft_release, "release_info",
-            side_effect=lambda *_a: next(infos),
+            side_effect=lambda *_a, **_k: next(infos),
         ), mock.patch.object(
             draft_release, "run", side_effect=fake_run
         ), mock.patch.object(draft_release.time, "sleep"):
@@ -206,7 +216,7 @@ class PublishedUnverifiedTests(unittest.TestCase):
             return mock.Mock(returncode=0, stdout="", stderr="")
         with mock.patch.object(
             draft_release, "release_info",
-            side_effect=lambda *_a: next(infos),
+            side_effect=lambda *_a, **_k: next(infos),
         ), mock.patch.object(
             draft_release, "run", side_effect=fake_run
         ), mock.patch.object(
@@ -421,9 +431,11 @@ class VtReportUploadWiringTests(unittest.TestCase):
         source = Path("scripts/create_release.py").read_text(
             encoding="utf-8"
         )
-        upload_at = source.index(
-            "_upload_best_effort(tag, repository, VT_REPORT)"
+        upload_at = source.index("integrity_uploads.append(VT_REPORT)")
+        batch_at = source.index(
+            "_upload_best_effort_many(tag, repository, integrity_uploads)"
         )
+        self.assertLess(upload_at, batch_at)
         verify_at = source.index("verified_names = verify_ready_to_publish(")
         self.assertLess(upload_at, verify_at)
         self.assertIn("VT_REPORT.name: VT_REPORT", source)

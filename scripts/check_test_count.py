@@ -185,7 +185,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # B-1 duplicate candidates, B-2 anchored PUP, B-3 inspection
 # evidence, B-4 stale known extras, B-5 strict exclusion reporter,
 # E-B1 dispatch headroom, E-B2/C-low resume) -- 2571 + 27.
-MINIMUM_DISCOVERED_TESTS = 2598
+# API-call reduction 2026-12-11: +11 (test_api_call_reduction:
+# counter, caches, batch upload, leg-meta, REST deletes, budget,
+# 92-leg fixture) -- 2598 + 11.
+MINIMUM_DISCOVERED_TESTS = 2609
 
 
 def main() -> int:

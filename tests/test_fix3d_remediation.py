@@ -52,6 +52,9 @@ class DeleteAssetsTests(unittest.TestCase):
     def test_bulk_delete_attempts_every_name_and_dedupes(self) -> None:
         deleted: list[str] = []
         with mock.patch.object(
+            draft_release, "_paginated_asset_table",
+            side_effect=draft_release.ReleaseInfoError("no listing"),
+        ), mock.patch.object(
             draft_release, "delete_asset", side_effect=lambda t, r, n: deleted.append(n)
         ):
             result = draft_release.delete_assets(
@@ -69,7 +72,10 @@ class DeleteAssetsTests(unittest.TestCase):
             if name == "bad.apk":
                 raise RuntimeError("nope")
 
-        with mock.patch.object(draft_release, "delete_asset", side_effect=fake):
+        with mock.patch.object(
+            draft_release, "_paginated_asset_table",
+            side_effect=draft_release.ReleaseInfoError("no listing"),
+        ), mock.patch.object(draft_release, "delete_asset", side_effect=fake):
             with self.assertRaisesRegex(RuntimeError, "bad.apk"):
                 draft_release.delete_assets(
                     "tag", "owner/repo", ["bad.apk", "good.apk"],

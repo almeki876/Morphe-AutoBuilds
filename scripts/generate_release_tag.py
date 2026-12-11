@@ -29,29 +29,26 @@ from zoneinfo import ZoneInfo
 # producer step's small payloads into ONE tar asset per target.
 # Only the base APK (so manifest-only/details collects never
 # download it) and the patched APK (the published release's own
-# asset) stay unbundled.  The per-target count is now 6:
-#   download-meta bundle 1  (download-status + provider-outcomes)
+# asset) stay unbundled.  The download leg's metadata bundles
+# merged into ONE leg-meta bundle (2026-12-11 API reduction) and
+# build-status rides a 1-day artifact, so the count is now 3:
+#   leg-meta bundle      1  (download-status, provider-outcomes,
+#                            base-input metadata, apk-sources,
+#                            VT report)
 #   base APK             1  (unbundled base-input transfer asset)
-#   base-meta bundle     1  (manifest.json, origin.json,
-#                            apk-sources.json; collect derives the
-#                            base-manifests group from it, so the
-#                            duplicate base-manifest asset is gone)
-#   vt-report bundle     1  (virustotal_base_results.json + .md)
-#   build-status bundle  1  ({app}-{source}-build.txt + .json)
 #   patched APK          1  (plain upload by the upload leg)
 # Run-level assets (uploaded once per run, not per target):
 #   final VT results 2, consolidated base VT report 2, VT hash
 #   cache 1, gate exclusions 1, SHA256SUMS.txt 1  =  7.
-# A full 90-target run therefore projects 90 x 6 + 7 = 547 assets,
+# A full 90-target run therefore projects 90 x 3 + 7 = 277 assets,
 # well under the limit; the guard stays as the backstop for matrix
-# growth (it trips at 166 targets).
+# growth (it trips at 331 targets).
 GITHUB_ASSET_LIMIT = 1000
-ASSETS_PER_TARGET_ESTIMATE = 6
+ASSETS_PER_TARGET_ESTIMATE = 3
 RUN_LEVEL_ASSET_ESTIMATE = 7
 
 PER_TARGET_BREAKDOWN = (
-    "download-meta bundle 1, base APK 1, base-meta bundle 1, "
-    "vt-report bundle 1, build-status bundle 1, patched APK 1"
+    "leg-meta bundle 1, base APK 1, patched APK 1"
 )
 
 

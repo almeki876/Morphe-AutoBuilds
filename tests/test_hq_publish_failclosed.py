@@ -142,7 +142,7 @@ class CreateReleaseWiringTests(unittest.TestCase):
 
         present = set(asset_names)
 
-        def records(_tag, _repo):
+        def records(_tag, _repo, **_kwargs):
             # Model the draft: only assets initially present or
             # successfully uploaded have stored digests (C-1: the
             # records listing is verify's whole view).
@@ -218,10 +218,13 @@ class CreateReleaseWiringTests(unittest.TestCase):
                 "list_asset_records",
                 side_effect=records,
             ),
-            mock.patch.object(
+            mock.patch.multiple(
                 create_release.draft_release,
-                "upload_asset",
-                side_effect=tracking_upload,
+                upload_asset=tracking_upload,
+                upload_assets=lambda t, r, items: [
+                    tracking_upload(t, r, p) or (n or p.name)
+                    for p, n in items
+                ],
             ),
             mock.patch.object(
                 create_release.draft_release,
@@ -327,7 +330,7 @@ class PublishPostReadTests(unittest.TestCase):
         info_iter = iter(infos)
         with mock.patch.object(
             draft_release, "release_info",
-            side_effect=lambda *_a: next(info_iter),
+            side_effect=lambda *_a, **_k: next(info_iter),
         ), mock.patch.object(draft_release, "run"), mock.patch.object(
             draft_release.time, "sleep"
         ):

@@ -224,14 +224,16 @@ class BundleRoundTripTests(unittest.TestCase):
             status = _write(root, f"{APP}-{SOURCE}-build.txt", b"ok")
             seen: dict[str, object] = {}
 
-            def fake_upload(_tag, _repo, path, *, asset_name=None):
+            def fake_upload(_tag, _repo, items):
+                path, asset_name = items[0]
                 seen["asset_name"] = asset_name
                 seen["entries"] = draft_release.read_transfer_bundle(
                     path, draft_release.BUNDLE_BUILD_STATUS
                 )
+                return [asset_name]
 
             with mock.patch.object(
-                draft_release, "upload_asset", side_effect=fake_upload
+                draft_release, "upload_assets", side_effect=fake_upload
             ):
                 name = draft_release.upload_transfer_bundle(
                     TAG, REPO, APP, SOURCE,
@@ -490,27 +492,25 @@ class BundleCollectTests(unittest.TestCase):
 
 class AggregationGuardTests(unittest.TestCase):
     def test_projection_at_ninety_targets_fits(self) -> None:
-        self.assertEqual(generate_release_tag.ASSETS_PER_TARGET_ESTIMATE, 6)
+        self.assertEqual(generate_release_tag.ASSETS_PER_TARGET_ESTIMATE, 3)
         self.assertEqual(
-            generate_release_tag.projected_asset_count([{}] * 90), 547
+            generate_release_tag.projected_asset_count([{}] * 90), 277
         )
         self.assertLess(
             generate_release_tag.projected_asset_count([{}] * 90),
             generate_release_tag.GITHUB_ASSET_LIMIT,
         )
 
-    def test_workflow_producers_match_the_six_asset_design(self) -> None:
+    def test_workflow_producers_match_the_three_asset_design(self) -> None:
         workflow = Path(".github/workflows/build.yml").read_text(
             encoding="utf-8"
         )
-        for bundle in (
-            "download-meta.tar", "base-meta.tar",
-            "vt-report.tar",
-        ):
-            self.assertEqual(
-                workflow.count(f"upload-bundle --bundle {bundle}"), 1, bundle
-            )
-        self.assertIn("upload --kind base-input", workflow)
+        # One leg-meta bundle per download leg, with the base APK
+        # riding the same upload invocation as an unbundled asset.
+        self.assertEqual(workflow.count("--bundle leg-meta.tar"), 1)
+        for bundle in ("download-meta.tar", "base-meta.tar", "vt-report.tar"):
+            self.assertNotIn(f"--bundle {bundle}", workflow, bundle)
+        self.assertIn("--asset-glob 'base-input=base-apk-input/*.apk'", workflow)
         self.assertIn("draft_release.py upload -- *.apk", workflow)
         for kind in (
             "download-status", "provider-outcomes", "base-manifest",
@@ -518,7 +518,7 @@ class AggregationGuardTests(unittest.TestCase):
         ):
             self.assertNotIn(f"upload --kind {kind}", workflow, kind)
         # Hybrid handoff: build-status travels as a 1-day artifact,
-        # not a draft bundle (5 draft assets per target now).
+        # not a draft bundle (3 draft assets per target now).
         self.assertNotIn("--bundle build-status.tar", workflow)
         self.assertIn("leg-status-", workflow)
 

@@ -333,7 +333,7 @@ class CreateReleaseGateTests(unittest.TestCase):
                 "virustotal_base_results.md",
             }
 
-            def fake_release_info(_tag, _repo):
+            def fake_release_info(_tag, _repo, **_kwargs):
                 return {
                     "isDraft": True,
                     "assets": [{"name": name} for name in sorted(remote)],
@@ -354,6 +354,7 @@ class CreateReleaseGateTests(unittest.TestCase):
             def fake_upload(_tag, _repo, path):
                 remote.add(Path(path).name)
                 return Path(path).name
+            upload = mock.Mock(side_effect=fake_upload)
 
             with (
                 mock.patch.object(create_release, "RELEASE_DIR", paths["release_dir"]),
@@ -383,7 +384,7 @@ class CreateReleaseGateTests(unittest.TestCase):
                 mock.patch.object(
                     create_release.draft_release,
                     "list_asset_names",
-                    side_effect=lambda _tag, _repo: sorted(remote),
+                    side_effect=lambda _tag, _repo, **_k: sorted(remote),
                 ),
                 mock.patch.object(
                     create_release.draft_release,
@@ -391,7 +392,7 @@ class CreateReleaseGateTests(unittest.TestCase):
                     # Digests from the fixture files at call time:
                     # SHA256SUMS is only written during the run (C4-12).
                     # HQ-H-32: kept APKs' stored digests are read too.
-                    side_effect=lambda _tag, _repo: [
+                    side_effect=lambda _tag, _repo, **_k: [
                         (
                             path.name,
                             "sha256:"
@@ -425,9 +426,13 @@ class CreateReleaseGateTests(unittest.TestCase):
                     delete_asset=delete_one,
                     delete_assets=delete_many,
                 ),
-                mock.patch.object(
-                    create_release.draft_release, "upload_asset", side_effect=fake_upload
-                ) as upload,
+                mock.patch.multiple(
+                    create_release.draft_release,
+                    upload_asset=upload,
+                    upload_assets=lambda t, r, items: [
+                        upload(t, r, p) or (n or p.name) for p, n in items
+                    ],
+                ),
                 mock.patch.object(
                     create_release.draft_release, "remove_transfer_assets", return_value=[]
                 ),

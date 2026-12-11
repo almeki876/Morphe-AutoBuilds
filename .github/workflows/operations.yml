@@ -334,30 +334,28 @@ jobs:
           SOURCE_TAGS: ${{ steps.all_sources.outputs.source_tags }}
           REPOSITORY: ${{ github.repository }}
         run: |
-          # Rate-limit headroom guard (E-B1): dispatching a build
-          # into an exhausted API quota makes the whole build fail
-          # on rate limits and re-detect the same updates next
-          # cycle -- a fail loop.  `gh api rate_limit` does not
-          # consume quota, so check it first: below the headroom
-          # threshold, defer this dispatch (skip with a log, exit
-          # 0); the next scheduled check re-detects the updates
-          # and dispatches then.  A failed/unparseable check does
-          # not defer: low headroom must be proven, not assumed.
-          remaining=$(gh api rate_limit --jq '.resources.core.remaining' 2>/dev/null || echo "")
-          case "$remaining" in
-            ''|*[!0-9]*)
-              echo "::warning::Could not read API rate-limit headroom (remaining='$remaining'); proceeding with dispatch."
-              ;;
-            *)
-              if [ "$remaining" -lt 500 ]; then
-                echo "::warning::API rate-limit headroom is low (core remaining=$remaining < 500); deferring build dispatch to the next check instead of dispatching into an exhausted quota."
-                echo "dispatched=false" >> "$GITHUB_OUTPUT"
-                echo "dispatch_deferred=true" >> "$GITHUB_OUTPUT"
-                exit 0
-              fi
-              echo "API rate-limit headroom ok (core remaining=$remaining)."
-              ;;
-          esac
+          # Rate-limit budget guard (E-B1, extended 2026-12-11):
+          # dispatching a build into an exhausted API quota makes
+          # the whole build fail on rate limits and re-detect the
+          # same updates next cycle -- a fail loop.  The budget is
+          # estimated from the leg count (scripts/
+          # check_dispatch_quota.py; `gh api rate_limit` does not
+          # consume quota, and core remaining is a proxy for the
+          # installation quota legs spend).  Below budget, defer
+          # this dispatch (skip with a log, exit 0); the next
+          # scheduled check re-detects the updates and dispatches
+          # then.  An unreadable quota (exit 2) does not defer:
+          # low headroom must be proven, not assumed.
+          legs=$(python3 -c 'import json,os; apps=json.loads(os.environ.get("UPDATED_APPS") or "[]"); print(len(apps) if isinstance(apps,list) and apps else 92)')
+          set +e
+          python3 scripts/check_dispatch_quota.py --legs "$legs"
+          quota_status=$?
+          set -e
+          if [ "$quota_status" -eq 3 ]; then
+            echo "dispatched=false" >> "$GITHUB_OUTPUT"
+            echo "dispatch_deferred=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # Duplicate-dispatch guard (AO-WF-05 / AO-X-09): skip only
           # when a live run — in progress, queued, or pending in the
           # build-and-release concurrency group — already covers the
