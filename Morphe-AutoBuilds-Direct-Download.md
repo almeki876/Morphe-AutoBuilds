@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-11 20:00 JST
+- Last updated: 2026-12-11 20:20 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -76,15 +76,15 @@ Release `2026.12.11.1833` (0 day(s) old)
 
 ### YouTube
 
-Release `2026.12.11.1947` (0 day(s) old)
+Release `2026.12.11.2008` (0 day(s) old)
 
-[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1947/youtube-arm64-v8a-revanced-anddea-v21.13.164.apk)
+[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2008/youtube-arm64-v8a-revanced-anddea-v21.13.164.apk)
 
 ### YouTube Music
 
-Release `2026.12.02.1911` (9 day(s) old)
+Release `2026.12.11.2008` (0 day(s) old)
 
-[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.02.1911/youtube-music-arm64-v8a-revanced-anddea-v9.15.51.apk)
+[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2008/youtube-music-arm64-v8a-revanced-anddea-v9.15.51.apk)
 
 ## [lavinhoque33](https://github.com/lavinhoque33/revanced-patches)
 
