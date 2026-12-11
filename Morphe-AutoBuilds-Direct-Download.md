@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-11 17:10 JST
+- Last updated: 2026-12-11 18:29 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -90,15 +90,15 @@ Release `2026.12.02.1911` (8 day(s) old)
 
 ### YouTube
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/youtube-arm64-v8a-lavinhoque33-v21.13.164.apk)
+[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/youtube-arm64-v8a-lavinhoque33-v21.13.164.apk)
 
 ### YouTube Music
 
-Release `2026.12.11.1440` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1440/youtube-music-arm64-v8a-lavinhoque33-v9.15.51.apk)
+[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/youtube-music-arm64-v8a-lavinhoque33-v9.15.51.apk)
 
 ## [rushiranpise](https://github.com/rushiranpise/morphe-patches)
 
@@ -220,9 +220,9 @@ Release `2026.12.11.1616` (0 day(s) old)
 
 ### Prime Video
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Prime Video (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/prime-video-arm64-v8a-semicoloncolonel-v3.0.483.2247.apk)
+[Prime Video (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/prime-video-arm64-v8a-semicoloncolonel-v3.0.483.2247.apk)
 
 ## [hxreborn](https://github.com/hxreborn/morphe-patches)
 
@@ -234,21 +234,21 @@ Release `2026.12.11.1222` (0 day(s) old)
 
 ### Proton Mail
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Proton Mail (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/proton-mail-arm64-v8a-hxreborn-v7.12.13.apk)
+[Proton Mail (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/proton-mail-arm64-v8a-hxreborn-v7.12.13.apk)
 
 ### Musicolet
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Musicolet (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/musicolet-arm64-v8a-hxreborn-v6.14.1-build540.apk)
+[Musicolet (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/musicolet-arm64-v8a-hxreborn-v6.14.1-build540.apk)
 
 ### Musicolet Cast Plugin
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Musicolet Cast Plugin (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/castplugin-musicolet-universal-hxreborn-v1.9.apk) · [Musicolet Cast Plugin (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/castplugin-musicolet-arm64-v8a-hxreborn-v1.9.apk)
+[Musicolet Cast Plugin (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/castplugin-musicolet-universal-hxreborn-v1.9.apk) · [Musicolet Cast Plugin (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/castplugin-musicolet-arm64-v8a-hxreborn-v1.9.apk)
 
 ## [Entree3k](https://github.com/Entree3k/Morning-Entree-Patches)
 
@@ -302,9 +302,9 @@ Release `2026.12.11.1222` (0 day(s) old)
 
 ### Xodo
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Xodo (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/xodo-arm64-v8a-gindoki19-v11.4.0.apk)
+[Xodo (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/xodo-arm64-v8a-gindoki19-v11.4.0.apk)
 
 ## [rushiranpise universal](https://github.com/rushiranpise/Ri-Vanced-Universal-Morphe-Patches)
 
@@ -338,21 +338,21 @@ Release `2026.12.11.1222` (0 day(s) old)
 
 ### Pixiv
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Pixiv (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-07_14-35-JST/pixiv-universal-rookie-v6.141.1.apk) · [Pixiv (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/pixiv-arm64-v8a-rookie-v6.202.1.apk)
+[Pixiv (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-07_14-35-JST/pixiv-universal-rookie-v6.141.1.apk) · [Pixiv (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/pixiv-arm64-v8a-rookie-v6.202.1.apk)
 
 ### Adobe Photoshop Mix
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Adobe Photoshop Mix (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/photoshop-mix-arm64-v8a-rookie-v2.6.3.apk)
+[Adobe Photoshop Mix (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/photoshop-mix-arm64-v8a-rookie-v2.6.3.apk)
 
 ### Google Photos
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Google Photos (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/google-photos-arm64-v8a-rookie-v7.92.0.977185651.apk)
+[Google Photos (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/google-photos-arm64-v8a-rookie-v7.92.0.977185651.apk)
 
 ### Google Recorder
 
@@ -368,9 +368,9 @@ Release `2026.12.11.1338` (0 day(s) old)
 
 ### Amazon Music
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Amazon Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/amazon-music-arm64-v8a-rookie-v26.36.1.apk)
+[Amazon Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/amazon-music-arm64-v8a-rookie-v26.36.1.apk)
 
 ## [docbt](https://github.com/docbt/patched-up)
 
@@ -406,41 +406,41 @@ Release `2026.12.11.1338` (0 day(s) old)
 
 ### Twitch
 
-Release `2026.12.11.1338` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Twitch (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1338/twitch-arm64-v8a-hoomans-v30.7.2.apk)
+[Twitch (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/twitch-arm64-v8a-hoomans-v30.7.2.apk)
 
 ### Adobe Acrobat
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Adobe Acrobat (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/adobe-acrobat-arm64-v8a-hoomans-v26.7.1.47181.apk)
+[Adobe Acrobat (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/adobe-acrobat-arm64-v8a-hoomans-v26.7.1.47181.apk)
 
 ### FolderSync
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[FolderSync (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/foldersync-arm64-v8a-hoomans-v4.12.0.apk)
+[FolderSync (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/foldersync-arm64-v8a-hoomans-v4.12.0.apk)
 
 ### InShot
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[InShot (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/inshot-arm64-v8a-hoomans-v2.214.1539.apk)
+[InShot (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/inshot-arm64-v8a-hoomans-v2.214.1539.apk)
 
 ### Poweramp
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Poweramp (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/poweramp-arm64-v8a-hoomans-vbuild-1025-bundle-play.apk)
+[Poweramp (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/poweramp-arm64-v8a-hoomans-vbuild-1025-bundle-play.apk)
 
 ## [ajstrick81](https://github.com/ajstrick81/morphe-androidtv-patches)
 
 ### Twitch (Android TV)
 
-Release `2026.12.11.1338` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Twitch (Android TV) (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1338/twitch-android-tv-arm64-v8a-ajstrick81-v13.0.0.2.apk)
+[Twitch (Android TV) (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/twitch-android-tv-arm64-v8a-ajstrick81-v13.0.0.2.apk)
 
 ### Prime Video (Android TV)
 
@@ -450,29 +450,29 @@ Release `2026.12.11.1222` (0 day(s) old)
 
 ### Netflix
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Netflix (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/netflix-ninja-arm64-v8a-ajstrick81-v13.0.1.build.25028.apk) · [Netflix (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
+[Netflix (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/netflix-ninja-arm64-v8a-ajstrick81-v13.0.1.build.25028.apk) · [Netflix (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
 
 ### Disney+
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Disney+ (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/disney-plus-universal-ajstrick81-v26.16.0%2Brc2-2026.09.08.apk) · [Disney+ (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/disney-plus-arm64-v8a-ajstrick81-v26.16.0-rc2-2026.09.08.apk)
+[Disney+ (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/disney-plus-universal-ajstrick81-v26.16.0%2Brc2-2026.09.08.apk) · [Disney+ (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/disney-plus-arm64-v8a-ajstrick81-v26.16.0-rc2-2026.09.08.apk)
 
 ## [amfakh](https://github.com/amfakh/fakh-patches)
 
 ### GitHub
 
-Release `2026.12.11.1440` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[GitHub (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1440/github-arm64-v8a-amfakh-v1.287.0.apk)
+[GitHub (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/github-arm64-v8a-amfakh-v1.287.0.apk)
 
 ### Windy
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Windy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/windy-arm64-v8a-amfakh-v51.5.0.apk)
+[Windy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/windy-arm64-v8a-amfakh-v51.5.0.apk)
 
 ## [mightymichs](https://github.com/mich111discord/MightyMichs-Patches)
 
@@ -500,9 +500,9 @@ Release `2026.12.11.1616` (0 day(s) old)
 
 ### Alarmy
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Alarmy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/alarmy-arm64-v8a-fluffy-v26.32.1.apk)
+[Alarmy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/alarmy-arm64-v8a-fluffy-v26.32.1.apk)
 
 ## [Quantro100](https://github.com/Quantro100/Morphe-patches)
 
@@ -548,9 +548,9 @@ Release `2026-08-20_23-55-JST` (112 day(s) old)
 
 ### Prime Video (Android TV)
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Prime Video (Android TV) (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/prime-video-android-tv-armeabi-v7a-ajstrick81-clone-v6.24.7-v16.0.0.332-allAbis.apk)
+[Prime Video (Android TV) (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/prime-video-android-tv-armeabi-v7a-ajstrick81-clone-v6.24.7-v16.0.0.332-allAbis.apk)
 
 ## [mwbra130](https://github.com/mwbra130/Retro-Bowl-College)
 
@@ -580,29 +580,29 @@ Release `2026.12.11.1616` (0 day(s) old)
 
 ### Fing
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Fing (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/fing-arm64-v8a-paresh-v12.12.0.apk)
+[Fing (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/fing-arm64-v8a-paresh-v12.12.0.apk)
 
 ## [dh6k](https://github.com/dh6k/morphe-patches)
 
 ### Brave
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Brave (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-09-05_06-02-JST/brave-universal-dh6k-v1.94.119.apk) · [Brave (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/brave-arm64-v8a-dh6k-v1.100.62.apk)
+[Brave (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-09-05_06-02-JST/brave-universal-dh6k-v1.94.119.apk) · [Brave (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/brave-arm64-v8a-dh6k-v1.100.62.apk)
 
 ### Brave Beta
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Brave Beta (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/brave-beta-arm64-v8a-dh6k-v1.102.61.apk)
+[Brave Beta (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/brave-beta-arm64-v8a-dh6k-v1.102.61.apk)
 
 ### Brave Nightly
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[Brave Nightly (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/brave-nightly-arm64-v8a-dh6k-v1.103.26.apk)
+[Brave Nightly (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/brave-nightly-arm64-v8a-dh6k-v1.103.26.apk)
 
 ## [zimza1abim](https://github.com/zimza1abim/kanye-morphe-patches)
 
@@ -632,9 +632,9 @@ Release `2026.11.29.0908` (12 day(s) old)
 
 ### ChatGPT
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[ChatGPT (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/chatgpt-universal-proteus-v1.2026.293.apk) · [ChatGPT (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/chatgpt-arm64-v8a-proteus-v1.2026.293.apk)
+[ChatGPT (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/chatgpt-universal-proteus-v1.2026.293.apk) · [ChatGPT (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/chatgpt-arm64-v8a-proteus-v1.2026.293.apk)
 
 ### Claude
 
@@ -662,9 +662,9 @@ Release `2026.12.11.1616` (0 day(s) old)
 
 ### SmartNews
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1734` (0 day(s) old)
 
-[SmartNews (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/smartnews-universal-haukist-v26.10.30.apk) · [SmartNews (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/smartnews-arm64-v8a-haukist-v26.10.30.apk)
+[SmartNews (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/smartnews-universal-haukist-v26.10.30.apk) · [SmartNews (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/smartnews-arm64-v8a-haukist-v26.10.30.apk)
 
 ## [dieroboter](https://github.com/dieroboter/morphe-patches)
 
