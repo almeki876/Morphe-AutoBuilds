@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -23,6 +24,7 @@ from scripts import (
     check_release_assets,
     prepare_release_assets,
     record_build_status,
+    release_notes,
     virustotal_gate,
 )
 
@@ -172,6 +174,60 @@ class ReleaseNotesCredentialTests(unittest.TestCase):
         # its own token + one-shot credential helper.
         self.assertIn("GH_TOKEN:", step)
         self.assertIn("credential.helper", step)
+
+class CommitReleaseDetailsAutostashTests(unittest.TestCase):
+    def test_unstaged_tracked_change_survives_details_commit(self) -> None:
+        # Run 48690970459: the VT gate rewrites the tracked
+        # virustotal_exclusions.json before the notes step, so
+        # _commit_release_details' plain `git pull --rebase` refused
+        # ("cannot pull with rebase: You have unstaged changes") and
+        # the release never published.  The rebase must autostash.
+        def git(cwd: Path, *args: str) -> str:
+            return subprocess.run(
+                ["git", *args], cwd=cwd, check=True,
+                capture_output=True, text=True,
+            ).stdout
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bare = root / "remote.git"
+            git(root, "init", "--bare", "-b", "main", str(bare))
+            work = root / "work"
+            git(root, "clone", "-q", str(bare), str(work))
+            git(work, "config", "user.name", "test")
+            git(work, "config", "user.email", "test@example.invalid")
+            (work / "virustotal_exclusions.json").write_text(
+                '{"release_tag": ""}\n', encoding="utf-8"
+            )
+            git(work, "add", ".")
+            git(work, "commit", "-qm", "seed")
+            git(work, "push", "-q", "origin", "HEAD:main")
+            # The gate's unstaged rewrite, then the details archive.
+            (work / "virustotal_exclusions.json").write_text(
+                '{"release_tag": "2026.12.11.1041"}\n', encoding="utf-8"
+            )
+            details = work / "release-details" / "2026.12.11.1041"
+            details.mkdir(parents=True)
+            (details / "README.md").write_text("details\n", encoding="utf-8")
+            cwd = os.getcwd()
+            os.chdir(work)
+            try:
+                release_notes._commit_release_details(
+                    Path("release-details/2026.12.11.1041"),
+                    "2026.12.11.1041",
+                )
+            finally:
+                os.chdir(cwd)
+            # Details reached the remote; the exclusions rewrite is
+            # still only an unstaged workspace change.
+            self.assertIn(
+                "release-details/2026.12.11.1041/README.md",
+                git(bare, "ls-tree", "-r", "--name-only", "main"),
+            )
+            self.assertEqual(
+                git(work, "status", "--porcelain").strip(),
+                "M virustotal_exclusions.json",
+            )
 
 
 if __name__ == "__main__":

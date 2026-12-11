@@ -1343,7 +1343,17 @@ def _commit_release_details(release_dir: Path, release_tag: str) -> None:
         ["git", "commit", "-m", f"docs: archive build details for {release_tag} [skip ci]"],
         check=True,
     )
-    subprocess.run(["git", "pull", "--rebase", "origin", "main"], check=True)
+    # --autostash: the VirusTotal gate rewrites the tracked
+    # virustotal_exclusions.json in this workspace before the notes
+    # step, so the tree always carries an unstaged change here and a
+    # plain rebase refuses to start ("cannot pull with rebase: You
+    # have unstaged changes", run 48690970459).  Autostash parks that
+    # change across the rebase and restores it for the publish and
+    # persist steps that read it; it is not part of this commit.
+    subprocess.run(
+        ["git", "pull", "--rebase", "--autostash", "origin", "main"],
+        check=True,
+    )
     subprocess.run(["git", "push", "origin", "HEAD:main"], check=True)
 
 

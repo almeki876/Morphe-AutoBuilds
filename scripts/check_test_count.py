@@ -135,7 +135,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-11 starter-asset exclusion: never-completed uploads are
 # missing legs, not collectable assets (+3, test_m2_asset_names)
 # -- floor 2409 + 3 = 2412.
-MINIMUM_DISCOVERED_TESTS = 2427
+# 2026-12-11 overnight watch: release-details commit autostash
+# over the VT gate's unstaged exclusions rewrite (+1,
+# test_release_path_tail) -- floor 2427 + 1 = 2428.
+MINIMUM_DISCOVERED_TESTS = 2428
 
 
 def main() -> int:
