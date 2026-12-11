@@ -260,7 +260,7 @@ Release `2026.12.11.2233` (0 day(s) old)
 
 ### Gboard
 
-Release `2026-08-20_23-55-JST` (112 day(s) old)
+Release `2026-08-20_23-55-JST` (113 day(s) old)
 
 [Gboard (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/gboard-arm64-v8a-morning-entree-v18.0.3.954559732-beta-arm64-v8a.apk)
 
@@ -540,7 +540,7 @@ Release `2026.12.11.2233` (0 day(s) old)
 
 ### Gboard
 
-Release `2026-08-20_23-55-JST` (112 day(s) old)
+Release `2026-08-20_23-55-JST` (113 day(s) old)
 
 [Gboard (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/gboard-arm64-v8a-adobo-v18.0.3.954559732-beta-arm64-v8a.apk)
 

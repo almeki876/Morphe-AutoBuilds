@@ -262,7 +262,7 @@
 
 ### Gboard
 
-リリース `2026-08-20_23-55-JST`（112日前）
+リリース `2026-08-20_23-55-JST`（113日前）
 
 [Gboard (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/gboard-arm64-v8a-morning-entree-v18.0.3.954559732-beta-arm64-v8a.apk)
 
@@ -542,7 +542,7 @@
 
 ### Gboard
 
-リリース `2026-08-20_23-55-JST`（112日前）
+リリース `2026-08-20_23-55-JST`（113日前）
 
 [Gboard (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/gboard-arm64-v8a-adobo-v18.0.3.954559732-beta-arm64-v8a.apk)
 
