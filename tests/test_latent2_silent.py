@@ -67,7 +67,11 @@ class ReasonInWarningTests(unittest.TestCase):
                 results, failures, _cache = (
                     merge_virustotal_reports.load_chunk_results(root)
                 )
-        self.assertEqual((results, failures), ([], []))
+        # HQ2 #4: the broken chunk is recorded as a failure, not
+        # silently dropped.
+        self.assertEqual(results, [])
+        self.assertEqual(len(failures), 1)
+        self.assertIn("not a JSON object", failures[0])
         self.assertIn("expected a JSON object", stdout.getvalue())
 
 

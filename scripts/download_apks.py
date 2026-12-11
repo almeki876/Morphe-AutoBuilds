@@ -84,8 +84,9 @@ def _expected_candidate(
                 )
             except play_version_resolver.VersionCodeResolutionError as error:
                 logging.warning(
-                    "Could not dynamically resolve a versionCode for %s; "
-                    "validating %s on the versionName alone: %s",
+                    "Could not dynamically resolve a versionCode for %s %s; "
+                    "the explicit-version identity gate will stop this "
+                    "leg rather than validate on the versionName alone: %s",
                     app_name,
                     version,
                     error,
@@ -114,6 +115,13 @@ def _expected_candidate(
     package = providers.configured_package(app_name)
     discovered_code = versioning.discovered_version_code(package, version) if package else None
     return VersionCandidate(name=version, code=discovered_code)
+
+
+def _pinned_version_matches(app_name: str, platform: str, version: str) -> bool:
+    """Whether a configured version pin selected ``version`` (explicit leg)."""
+    config = providers.load_config(app_name, platform) or {}
+    pinned = pinned_candidate(config)
+    return bool(pinned and pinned.canonical == version)
 
 
 def _preferred_play_candidate(
@@ -275,17 +283,23 @@ def _validate_downloaded_identity(
     candidate: VersionCandidate | None,
     *,
     arch: str | None = None,
+    explicit_version: bool = False,
 ) -> apk_identity.ApkIdentity:
     # W1-08: apply the metadata signer pin at this download/staging
     # leg too -- previously only the build leg (downloader.py) and the
     # final gate checked it, so a wrongly-signed file could be staged
-    # into the durable cache before anyone verified it. The kwarg is
-    # passed only when a pin is configured (historical call shape).
+    # into the durable cache before anyone verified it.
+    # HQ #7/#8: an explicit-version leg gates strictly (name AND
+    # resolved versionCode; an unresolvable code stops the leg
+    # instead of degrading to name-only), and unpinned apps must at
+    # least carry a valid, uniform, non-empty signer set.
     signer_pin = providers.signing_cert_sha256(app_name)
     identity = apk_identity.validate_identity(
         input_apk,
         package,
         candidate,
+        strict_version=explicit_version,
+        require_signer=True,
         **({"expected_signing_cert_sha256": signer_pin} if signer_pin else {}),
     )
     apk_validation.validate_required_entries(
@@ -332,12 +346,31 @@ def _restore_cached_candidate(
     package: str,
     arch: str,
     candidates: list[VersionCandidate],
+    *,
+    explicit_version: bool = True,
 ) -> tuple[Path, str] | None:
     """Restore an exact compatible APK before any provider network request."""
     for candidate in candidates:
         version = candidate.canonical
         if not version:
             continue
+        if explicit_version and not candidate.code:
+            discovered = versioning.discovered_version_code(package, version)
+            if discovered:
+                candidate = VersionCandidate(name=candidate.name, code=discovered)
+            else:
+                # HQ #7: the strict gate cannot prove this explicit
+                # version without a resolved code. Skip the restore
+                # WITHOUT evicting -- the cached file may be genuine;
+                # a provider walk may still resolve the code, and if
+                # none does, the download gate stops the leg.
+                logging.warning(
+                    "Skipping cache restore for %s %s: explicit version "
+                    "has no resolved versionCode to gate against",
+                    app_name,
+                    version,
+                )
+                continue
         # AO2-SRC-02: pass the per-app arch so arch-unknown legacy
         # assets cannot restore as hits on this path (E3/C-A9).
         cached = apk_cache.restore(
@@ -355,6 +388,7 @@ def _restore_cached_candidate(
                 package,
                 candidate,
                 arch=arch,
+                explicit_version=explicit_version,
             )
         except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
             logging.warning(
@@ -405,7 +439,9 @@ def _restore_current_play_cache(
         app_name,
         current.describe(),
     )
-    return _restore_cached_candidate(app_name, package, arch, [current])
+    return _restore_cached_candidate(
+        app_name, package, arch, [current], explicit_version=False
+    )
 
 
 def _record_play_download(
@@ -595,6 +631,10 @@ def _download(
                     package,
                     candidate,
                     arch=arch,
+                    # Explicit when the patch bundle declares versions,
+                    # or a configured pin selected this version.
+                    explicit_version=bool(candidates)
+                    or _pinned_version_matches(app_name, platform, version),
                 )
             except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
                 # HQ-H-14: the provider delivered bytes, and our own
@@ -701,12 +741,22 @@ def _download(
                 if not apk_cache.is_valid_apk_archive(play_input):
                     play_input.unlink(missing_ok=True)
                     raise RuntimeError("Google Play returned a corrupt APK archive")
+                gate_candidate = play_candidate
+                if gate_candidate is not None and not gate_candidate.code:
+                    discovered = versioning.discovered_version_code(
+                        package, gate_candidate.canonical
+                    )
+                    if discovered:
+                        gate_candidate = VersionCandidate(
+                            name=gate_candidate.name, code=discovered
+                        )
                 identity = _validate_downloaded_identity(
                     app_name,
                     play_input,
                     package,
-                    play_candidate,
+                    gate_candidate,
                     arch=arch,
+                    explicit_version=play_candidate is not None,
                 )
                 version = identity.version_name or identity.version_code or "unknown"
                 _record_play_download(
@@ -802,25 +852,13 @@ def _download(
             f"Could not resolve a fallback version for {app_name}.{_error_suffix()}"
         )
 
-    fallback_candidate = next(
-        (candidate for candidate in candidates if candidate.canonical == version),
-        VersionCandidate(name=version),
-    )
-    if fallback_candidate.code:
-        # Audit B-01/A-C1: drop the patch CLI ``raw`` form before this
-        # candidate reaches an identity gate (see _expected_candidate).
-        fallback_candidate = VersionCandidate(
-            name=fallback_candidate.name,
-            code=fallback_candidate.code,
-        )
-    discovered_code = versioning.discovered_version_code(package, version)
-    if not fallback_candidate.code and discovered_code:
-        # Live-confirmed versionCode: exact identity, no ``raw`` relaxation
-        # (see _expected_candidate).
-        fallback_candidate = VersionCandidate(
-            name=fallback_candidate.name,
-            code=discovered_code,
-        )
+    # HQ #7: route through _expected_candidate so the fallback gate
+    # gets the same code resolution (candidate code, discovered code,
+    # live Play resolution, raw dropped) as the provider gate; the
+    # strict gate below then stops the leg if no code resolved.
+    fallback_candidate = _expected_candidate(
+        app_name, "fallback", version, candidates
+    ) or VersionCandidate(name=version)
     fallback_errors: list[str] = []
     for fallback_name, fallback_downloader in (
         (
@@ -852,6 +890,7 @@ def _download(
                 package,
                 fallback_candidate,
                 arch=arch,
+                explicit_version=True,
             )
         except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
             if input_apk is not None:
@@ -910,6 +949,7 @@ def _download(
             package,
             fallback_candidate,
             arch=arch,
+            explicit_version=True,
         )
         apk_cache.stage(
             browser_input,

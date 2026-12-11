@@ -70,10 +70,17 @@ on:
         description: 'true = scan the final patched APKs with VirusTotal before release (fail-closed: a failed or incomplete scan blocks the release); false = skip the final scan (emergency use only)'
         required: false
         default: 'true'
+      resume_draft_tag:
+        description: 'Resume-from-draft: publish this existing draft tag WITHOUT downloading/building/scanning again (collect -> VT gates -> create-release only). Requires verify_mode=full (download-probe never publishes). final_vt_scan still applies on resume: true (default) requires the draft final VT report and runs the final gate on it; false skips the final gate and any stale final report on the draft is ignored and removed. Empty = normal run.'
+        required: false
+        default: ''
 
 jobs:
   download-tools:
     name: Download Build Tools
+    # Resume-from-draft runs only the resume-draft-release job;
+    # every normal job is gated off here or by its needs chain.
+    if: ${{ github.event.inputs.resume_draft_tag == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -229,6 +236,7 @@ jobs:
   # release.  contents: write exists only for that release upload.
   tripwire:
     name: Tripwire (mass-failure monitor)
+    if: ${{ github.event.inputs.resume_draft_tag == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 80
     permissions:
@@ -1072,7 +1080,7 @@ jobs:
           } > build-handover.txt
 
       - name: Upload Build Outputs for Handover
-        if: ${{ always() && github.event.inputs.verify_mode != 'download-probe' }}
+        if: ${{ always() && github.event.inputs.verify_mode != 'download-probe' && github.event.inputs.resume_draft_tag == '' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: build-output-${{ matrix.app_name }}-${{ matrix.source }}
@@ -1264,7 +1272,7 @@ jobs:
     # per-app reporter handles an empty results directory (exit 0),
     # and the run summarizer renders "matrix unavailable" when no
     # matrix was supplied.
-    if: ${{ always() && github.event.inputs.verify_mode != 'download-probe' }}
+    if: ${{ always() && github.event.inputs.verify_mode != 'download-probe' && github.event.inputs.resume_draft_tag == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -1351,7 +1359,12 @@ jobs:
     # expression GitHub implicitly ANDs success(), which — now that
     # build-apps no longer masks failures (RC-C G-A1) — would skip
     # this reporter exactly when some legs failed.
-    if: ${{ !cancelled() && needs.create-release.result == 'success' && needs.create-release.outputs.published != 'false' && github.event.inputs.verify_mode != 'download-probe' }}
+    # published == 'true' is the only proof of publication (HQ4 #13):
+    # an empty output (step never ran / died mid-publish) must not read
+    # as published, and a post-publish step failure in create-release
+    # (HQ4 #16) must not strand this reporter when publication itself
+    # succeeded -- hence no result == 'success' requirement.
+    if: ${{ !cancelled() && needs.create-release.outputs.published == 'true' && github.event.inputs.verify_mode != 'download-probe' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -1543,6 +1556,7 @@ jobs:
           install-dependencies: 'true'
 
       - name: Require VirusTotal API Key
+        id: vt-key
         continue-on-error: true
         env:
           VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
@@ -1564,6 +1578,7 @@ jobs:
         run: python3 scripts/collect_leg_artifacts.py --artifacts-dir leg-artifacts --root .
 
       - name: Collect Final APKs from Draft Release
+        id: collect-final-apks
         continue-on-error: true
         env:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
@@ -1572,6 +1587,7 @@ jobs:
         run: python3 -m scripts.draft_release collect --root . --only apks,build-results
 
       - name: Require At Least One Final APK
+        id: require-final-apk
         continue-on-error: true
         run: |
           count=$(find all-apks -name '*.apk' -type f | wc -l)
@@ -1600,6 +1616,7 @@ jobs:
       # the report's failures list. VT_SCAN_BUDGET_SECONDS bounds the
       # whole scan (C5-08) so its worst case fits this job's timeout.
       - name: Scan Final APKs with VirusTotal
+        id: scan-final
         continue-on-error: true
         env:
           VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
@@ -1633,6 +1650,7 @@ jobs:
           key: virustotal-final-v1-${{ runner.os }}-${{ hashFiles('.cache/virustotal-final/hash-results.json') }}
 
       - name: Require Final Scan Results
+        id: require-scan-results
         continue-on-error: true
         run: |
           test -f virustotal_final_results.json || { echo "::error::Final VirusTotal scan produced no JSON report."; exit 1; }
@@ -1647,6 +1665,7 @@ jobs:
           "
 
       - name: Upload Final VirusTotal Results to Draft Release
+        id: upload-final-results
         if: ${{ !cancelled() && hashFiles('virustotal_final_results.json') != '' }}
         continue-on-error: true
         timeout-minutes: 10
@@ -1655,6 +1674,42 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 -m scripts.draft_release upload -- virustotal_final_results.json virustotal_final_results.md
+
+      # HQ4 #18: the critical steps above are continue-on-error so the
+      # report/cache still get saved and uploaded on partial failure,
+      # but that made the whole job green on a missing key, a failed
+      # scan, or a failed upload.  Aggregate their outcomes here: any
+      # failure fails this job (create-release still runs -- its
+      # per-pair gate withholds unscanned legs -- and the failure
+      # reporters file the issue).  Skipped is not a failure: the
+      # upload legitimately skips when no report was produced, which
+      # Require Final Scan Results already failed on.
+      - name: Fail if Final Scan Steps Failed
+        if: ${{ !cancelled() }}
+        env:
+          KEY_OUTCOME: ${{ steps.vt-key.outcome }}
+          COLLECT_OUTCOME: ${{ steps.collect-final-apks.outcome }}
+          REQUIRE_APK_OUTCOME: ${{ steps.require-final-apk.outcome }}
+          SCAN_OUTCOME: ${{ steps.scan-final.outcome }}
+          REQUIRE_RESULTS_OUTCOME: ${{ steps.require-scan-results.outcome }}
+          UPLOAD_OUTCOME: ${{ steps.upload-final-results.outcome }}
+        run: |
+          failed=""
+          for pair in \
+            "Require VirusTotal API Key:$KEY_OUTCOME" \
+            "Collect Final APKs from Draft Release:$COLLECT_OUTCOME" \
+            "Require At Least One Final APK:$REQUIRE_APK_OUTCOME" \
+            "Scan Final APKs with VirusTotal:$SCAN_OUTCOME" \
+            "Require Final Scan Results:$REQUIRE_RESULTS_OUTCOME" \
+            "Upload Final VirusTotal Results to Draft Release:$UPLOAD_OUTCOME"; do
+            if [ "${pair##*:}" = "failure" ]; then
+              failed="$failed ${pair%:*};"
+            fi
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::Final VirusTotal scan job failed step(s):$failed The per-pair gate in create-release withholds unscanned legs; this job must not report green."
+            exit 1
+          fi
 
   create-release:
     name: Create Integrated Release
@@ -1700,8 +1755,13 @@ jobs:
       # the release (さき, 2026-12-11).
       issues: write
     outputs:
-      skip_release: ${{ steps.check-apks.outputs.skip_release }}
+      # Effective skip (HQ4 #11): when check-apks crashes it writes no
+      # output and the fallback step's skip_release=true is the real
+      # value; reading only check-apks exported an empty string that
+      # downstream read as neither skip nor publish.
+      skip_release: ${{ steps.check-apks.outputs.skip_release || steps.check-fallback.outputs.skip_release }}
       published: ${{ steps.create-release-step.outputs.published }}
+      published_verified: ${{ steps.create-release-step.outputs.published_verified }}
 
     steps:
       # Phase timing markers (AO-WF-07): the summary step at the end
@@ -1803,13 +1863,14 @@ jobs:
         if: steps.check-apks.outcome == 'failure'
         id: check-fallback
         run: |
-          echo "::error::check_release_assets crashed; skipping this release cleanly and filing an issue instead of dying in the tail."
+          echo "::error::check_release_assets crashed; nothing will be published, an issue will be filed, and this job will fail (Fail if Built Legs Published Nothing)."
           echo "skip_release=true" >> "$GITHUB_OUTPUT"
           echo "excluded_pairs=all legs (asset check crashed)" >> "$GITHUB_OUTPUT"
       # Missing legs never fail the release: they are excluded by
       # the check above, named here in an issue for re-run, and
       # publication proceeds with the rest.
       - name: Open Issue for Excluded Legs
+        id: excluded-legs-issue
         if: steps.check-apks.outputs.excluded_pairs != '' || steps.check-fallback.outputs.excluded_pairs != ''
         continue-on-error: true
         timeout-minutes: 5
@@ -1825,7 +1886,7 @@ jobs:
             --body "These legs were excluded from release $RELEASE_TAG (missing/partial/unproven APK or report) and must be re-run: $PAIRS
 
           Run: $RUN_URL" \
-            || echo "::warning::Could not open the upload-incomplete issue for: $PAIRS"
+            || { echo "::error::Could not open the upload-incomplete issue for: $PAIRS"; exit 1; }
 
       - name: Add VirusTotal Report to Job Summary
         if: always() && hashFiles('virustotal_base_results.md') != ''
@@ -1846,18 +1907,20 @@ jobs:
         # job published it onto the draft, but the collect step above
         # does not restore it (build layout), so fetch the plain asset
         # here.  Skipped when the final scan was disabled — there is
-        # no report to fetch then.  A missing asset only degrades the
-        # per-app lines to the base scan; the coverage statement still
-        # says the final scan did not run.
-        if: ${{ github.event.inputs.final_vt_scan != 'false' }}
+        # no report to fetch then — or when the release is skipped.
+        # HQ4 #15: fetch by numeric asset id via draft_release, never
+        # `gh release download <tag>`: by-tag lookup 404s for drafts,
+        # so the old command always failed and the notes silently fell
+        # back to the base scan.  --optional distinguishes "asset
+        # absent" (::warning::, notes degrade to base verdicts; the
+        # create-release gate still withholds unscanned legs) from
+        # "asset present but download failed" (::error:: + non-zero).
+        if: ${{ github.event.inputs.final_vt_scan != 'false' && steps.check-apks.outputs.skip_release == 'false' }}
         env:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
-            --pattern virustotal_final_results.json --clobber \
-            || echo "No final VirusTotal report on the draft; per-app verdicts fall back to the base scan."
+        run: python3 -m scripts.draft_release download-asset virustotal_final_results.json --optional
 
       - name: Generate Release Notes
         continue-on-error: true
@@ -1954,6 +2017,10 @@ jobs:
           key: persist-inputs-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Display Release Summary
+        # HQ4 #16: pure display after publication; its failure must
+        # neither fail the job nor (via result == 'success' gates)
+        # strand state persistence / partial-failure reporting.
+        continue-on-error: true
         timeout-minutes: 15
         # !cancelled() like the snapshot/cache steps above (C3-10):
         # this display step sits after publishing, and its outcome
@@ -1968,12 +2035,21 @@ jobs:
       # Built APKs but nothing publishable is a failure, never a
       # green no-release run (2026-12-11 silent no-publish).
       - name: Fail if Built Legs Published Nothing
+        # HQ4 #11: also fire when check-apks itself crashed (outcome
+        # failure, no skip_release output -- the old condition required
+        # skip_release == 'true' from the crashed step, so it could
+        # never fire and the job went green publishing nothing) and
+        # when it wrote no recognisable skip_release at all.
         if: >-
-          steps.check-apks.outputs.skip_release == 'true' &&
+          steps.excluded-legs-issue.outcome == 'failure' ||
+          steps.check-apks.outcome == 'failure' ||
+          (steps.check-apks.outputs.skip_release != 'true' &&
+          steps.check-apks.outputs.skip_release != 'false') ||
+          (steps.check-apks.outputs.skip_release == 'true' &&
           (steps.check-apks.outputs.excluded_pairs != '' ||
-          steps.check-fallback.outputs.excluded_pairs != '')
+          steps.check-fallback.outputs.excluded_pairs != ''))
         run: |
-          echo "::error::APKs were built but every leg was excluded; nothing was published."
+          echo "::error::Finalization incomplete (asset check outcome: ${{ steps.check-apks.outcome }}, skip_release: '${{ steps.check-apks.outputs.skip_release }}', excluded-legs issue outcome: '${{ steps.excluded-legs-issue.outcome }}'); failing instead of reporting a green incomplete run."
           exit 1
 
       # Per-phase durations (AO-WF-07 telemetry): collect, VT
@@ -1993,6 +2069,98 @@ jobs:
             echo "- Check, notes, create and publish: $((now - t2))s"
             echo "- Total: $((now - t0))s"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Resume-from-draft (E-2/A-5, audit ledger 2026-12-11 #11):
+  # publish an existing draft WITHOUT the download/build/scan
+  # matrices.  Smallest safe design: one job that mirrors the
+  # create-release tail (collect -> merge VT reports -> asset check
+  # -> create_release) against the operator-supplied tag, with
+  # MORPHE_RESUME_DRAFT=1 so provenance is checked against the tag
+  # (the reports carry the ORIGINAL run id by construction) and the
+  # draft's original target commit is accepted.  Every VT gate,
+  # integrity verification and publish re-read inside create_release
+  # still applies unchanged.  Known limits: release notes fall back
+  # to the minimal form (no EXPECTED_MATRIX), and state persistence
+  # does not run for a resume (the next normal run re-advances; a
+  # published-but-unpersisted release is safe, only wasteful).
+  resume-draft-release:
+    name: Resume Draft Release
+    # E-B2: verify_mode must be full -- a download-probe dispatch
+    # must never publish, even combined with resume_draft_tag.
+    if: ${{ github.event.inputs.resume_draft_tag != '' && github.event.inputs.verify_mode == 'full' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      DRAFT_READ_BUDGET_SECONDS: "3300"
+      MORPHE_RESUME_DRAFT: "1"
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      published: ${{ steps.create-release-step.outputs.published }}
+      published_verified: ${{ steps.create-release-step.outputs.published_verified }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: ./.github/actions/setup-python-project
+        with:
+          install-dependencies: 'false'
+
+      - name: Collect APKs, Build Results and VirusTotal Chunks from Draft Release
+        timeout-minutes: 120
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.resume_draft_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m scripts.draft_release collect --root . --only apks,build-results,vt-chunks,base-manifests,download-results
+
+      - name: Collect All APKs
+        continue-on-error: true
+        timeout-minutes: 30
+        run: python3 scripts/prepare_release_assets.py
+
+      - name: Consolidate VirusTotal Reports
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          python3 scripts/merge_virustotal_reports.py \
+            --directory ./vt-chunks \
+            --output-json virustotal_base_results.json \
+            --output-markdown virustotal_base_results.md
+
+      - name: Check if Any APKs Were Built
+        timeout-minutes: 30
+        id: check-apks
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.resume_draft_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/check_release_assets.py
+
+      - name: Fail if Nothing Publishable Was Collected
+        if: steps.check-apks.outputs.skip_release != 'false'
+        env:
+          RESUME_DRAFT_TAG: ${{ github.event.inputs.resume_draft_tag }}
+          SKIP_RELEASE: ${{ steps.check-apks.outputs.skip_release }}
+          EXCLUDED_PAIRS: ${{ steps.check-apks.outputs.excluded_pairs }}
+        run: |
+          echo "::error::Resume collected nothing publishable for draft $RESUME_DRAFT_TAG (skip_release: '$SKIP_RELEASE', excluded: '$EXCLUDED_PAIRS')."
+          exit 1
+
+      - name: Create Release
+        id: create-release-step
+        timeout-minutes: 120
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event.inputs.resume_draft_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          FINAL_VT_SCAN: ${{ github.event.inputs.final_vt_scan }}
+        run: python3 -m scripts.create_release
+
 
   persist-successful-state:
     name: Persist Successful Upstream State
@@ -2015,14 +2183,19 @@ jobs:
       queue: max
     # Per-source/per-app partial persistence: failed builds stay pending (see
     # scripts/save_successful_state.py) while healthy sources still advance.
+    # HQ4 #13/#16: gate on published == 'true' only (no result ==
+    # 'success', no published != 'false'): an empty published output is
+    # not proof of publication, and a post-publish step failure in
+    # create-release must not strand state advancement for a release
+    # that did publish -- if the persist inputs are really missing,
+    # this job's own gate fails loudly instead.
     if: >-
       ${{
         !cancelled() &&
         github.event.inputs.verify_mode != 'download-probe' &&
         needs.build-apps.result != 'skipped' &&
-        needs.create-release.result == 'success' &&
         needs.create-release.outputs.skip_release == 'false' &&
-        needs.create-release.outputs.published != 'false'
+        needs.create-release.outputs.published == 'true'
       }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -2328,6 +2501,7 @@ jobs:
       ${{
         always() &&
         github.event.inputs.verify_mode != 'download-probe' &&
+        github.event.inputs.resume_draft_tag == '' &&
         (
           (
             needs.report-build-failures.result != 'success' &&
@@ -2470,7 +2644,7 @@ jobs:
       group: main-branch-push
       cancel-in-progress: false
       queue: max
-    if: ${{ always() && github.event.inputs.verify_mode != 'download-probe' }}
+    if: ${{ always() && github.event.inputs.verify_mode != 'download-probe' && github.event.inputs.resume_draft_tag == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

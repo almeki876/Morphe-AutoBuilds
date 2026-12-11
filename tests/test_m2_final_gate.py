@@ -79,6 +79,12 @@ def _base_payload() -> dict:
             _scan_item("gboard-jason-arm64-v8a.apk", sha="b" * 64),
         ],
         "failures": [],
+        # HQ2 #5: complete provenance, as production merge emits.
+        "provenance": {
+            "run_id": "1",
+            "run_attempt": "1",
+            "release_tag": "2026-test",
+        },
     }
 
 
@@ -108,6 +114,25 @@ def _fixture(root: Path) -> dict[str, Path]:
         )
     vt_report = root / "virustotal_base_results.json"
     vt_report.write_text(json.dumps(_base_payload()), encoding="utf-8")
+    # HQ2 #6: production base-input manifests with sha256.
+    base_inputs = root / "base-apk-inputs"
+    for app, source, sha in (
+        ("youtube", "morphe", "a" * 64),
+        ("gboard", "jason", "b" * 64),
+    ):
+        sub = base_inputs / f"{app}-{source}"
+        sub.mkdir(parents=True, exist_ok=True)
+        (sub / "manifest.json").write_text(
+            json.dumps(
+                {
+                    "app_name": app,
+                    "source": source,
+                    "path": f"{app}-{source}-arm64-v8a.apk",
+                    "sha256": sha,
+                }
+            ),
+            encoding="utf-8",
+        )
     notes = root / "release_notes.md"
     notes.write_text("notes", encoding="utf-8")
     return {
@@ -115,6 +140,7 @@ def _fixture(root: Path) -> dict[str, Path]:
         "release_dir": release_dir,
         "report_root": report_root,
         "vt_report": vt_report,
+        "base_inputs": base_inputs,
         "notes": notes,
         "cache": root / "virustotal-cache-v1.json",
         "exclusions": root / "virustotal_exclusions.json",
@@ -166,6 +192,11 @@ class _DraftHarness:
         self.remote.discard(name)
         return True
 
+    def delete_assets(self, _tag, _repo, names):
+        for name in names:
+            self.remote.discard(name)
+        return list(names)
+
     def upload_asset(self, _tag, _repo, path):
         self.remote.add(Path(path).name)
         return Path(path).name
@@ -203,6 +234,11 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
         )
         stack.enter_context(
             mock.patch.object(create_release, "REPORT_ROOT", paths["report_root"])
+        )
+        stack.enter_context(
+            mock.patch.object(
+                create_release, "BASE_INPUTS_DIR", paths["base_inputs"]
+            )
         )
         stack.enter_context(
             mock.patch.object(
@@ -249,6 +285,12 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
         # local APKs' digests too.
         for apk in paths["release_dir"].glob("*.apk"):
             by_name[apk.name] = apk
+        # B-4: the gates write inspection evidence in the cwd and
+        # create_release uploads it; the fake backend reports its
+        # real digest like the other integrity assets.
+        by_name["virustotal_inspections.json"] = Path(
+            "virustotal_inspections.json"
+        )
         stack.enter_context(
             mock.patch.object(
                 create_release.draft_release,
@@ -273,11 +315,17 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
             )
         )
         delete = mock.Mock(side_effect=harness.delete_asset)
+        delete_many = mock.Mock(side_effect=harness.delete_assets)
         upload = mock.Mock(side_effect=harness.upload_asset)
         publish = mock.Mock()
         stack.enter_context(
             mock.patch.object(
                 create_release.draft_release, "delete_asset", delete
+            )
+        )
+        stack.enter_context(
+            mock.patch.object(
+                create_release.draft_release, "delete_assets", delete_many
             )
         )
         stack.enter_context(
@@ -305,7 +353,10 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
             )
         )
         stack.enter_context(mock.patch.object(create_release, "run"))
-        return paths, {"delete": delete, "upload": upload, "publish": publish}, stack
+        return paths, {
+            "delete": delete, "delete_many": delete_many,
+            "upload": upload, "publish": publish,
+        }, stack
 
     def _finalize(self, root: Path, harness: _DraftHarness):
         paths, mocks, stack = self._patched(root, harness)
@@ -332,7 +383,11 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
             harness = _DraftHarness(final_results_text=json.dumps(final))
             paths, mocks = self._finalize(root, harness)
 
-            deleted = {call.args[2] for call in mocks["delete"].call_args_list}
+            deleted = {call.args[2] for call in mocks["delete"].call_args_list} | {
+                name
+                for call in mocks["delete_many"].call_args_list
+                for name in call.args[2]
+            }
             self.assertIn("YouTube.apk", deleted)
             self.assertNotIn("Gboard.apk", deleted)
             uploaded = {call.args[2].name for call in mocks["upload"].call_args_list}
@@ -368,7 +423,11 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
             harness = _DraftHarness(final_results_text=json.dumps(final))
             paths, mocks = self._finalize(root, harness)
 
-            deleted = {call.args[2] for call in mocks["delete"].call_args_list}
+            deleted = {call.args[2] for call in mocks["delete"].call_args_list} | {
+                name
+                for call in mocks["delete_many"].call_args_list
+                for name in call.args[2]
+            }
             self.assertIn("YouTube.apk", deleted)
             self.assertNotIn("Gboard.apk", deleted)
             mocks["publish"].assert_called_once()
@@ -494,8 +553,8 @@ class VerifyReadyToPublishFinalAssetsTests(unittest.TestCase):
             ),
             mock.patch.object(
                 create_release.draft_release,
-                "list_asset_names",
-                return_value=list(names),
+                "list_asset_records",
+                return_value=[(name, "") for name in names],
             ),
         ):
             # Before the fix this raised on the two final-results
@@ -771,6 +830,7 @@ class EnforceFinalGateTests(unittest.TestCase):
                 release_dir=paths["release_dir"],
                 exclusions_path=paths["exclusions"],
                 release_tag="2026-test",
+                base_inputs_root=paths["base_inputs"],
             )
             self.assertEqual(base, [])
             final = _final_payload(

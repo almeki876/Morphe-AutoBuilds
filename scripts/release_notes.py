@@ -476,13 +476,17 @@ def _item_verdict(item: dict) -> str:
     for key in count_keys:
         value = item.get(key)
         if value is None:
+            if key in ("malicious", "suspicious"):
+                return "unknown"
             counts[key] = 0
             continue
-        try:
-            counts[key] = int(value)
-        except (TypeError, ValueError):
+        # HQ2 #3: no int() truncation of float/bool/string counts.
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
             return "unknown"
+        counts[key] = value
     engines = item.get("engines")
+    if engines is not None and not isinstance(engines, dict):
+        return "unknown"
     try:
         return derive_verdict(
             malicious=counts["malicious"],
@@ -1327,7 +1331,21 @@ def _apply_virustotal_gate() -> None:
         (str(item["app_name"]), str(item["source"])) for item in successful
     ]
     payload = virustotal_gate.load_report(Path("virustotal_base_results.json"))
-    if payload is None:
+    base_inputs = Path("base-apk-inputs")
+    if (
+        payload is None
+        # HQ2 #5/#6: the early gate applies the identical
+        # provenance and manifest rules as create-release; notes
+        # must never describe a pair as shipping that the final
+        # gate will withhold for missing/mixed provenance or a
+        # partial/defective manifest set.
+        or virustotal_gate.provenance_mismatch(
+            payload, _release_tag_from_previous_step()
+        )
+        or not base_inputs.is_dir()
+        or virustotal_gate.base_manifest_problems(base_inputs)
+        or not virustotal_gate.expected_base_files(base_inputs)
+    ):
         exclusions = virustotal_gate.unknown_exclusions(pairs)
     else:
         # Same expected-file enumeration as the create-release gate
@@ -1335,12 +1353,8 @@ def _apply_virustotal_gate() -> None:
         exclusions = virustotal_gate.compute_exclusions(
             payload,
             pairs,
-            expected_files=virustotal_gate.expected_base_files(
-                Path("base-apk-inputs")
-            ),
-            expected_hashes=virustotal_gate.expected_base_hashes(
-                Path("base-apk-inputs")
-            ),
+            expected_files=virustotal_gate.expected_base_files(base_inputs),
+            expected_hashes=virustotal_gate.expected_base_hashes(base_inputs),
         )
     virustotal_gate.apply_exclusions(
         exclusions,

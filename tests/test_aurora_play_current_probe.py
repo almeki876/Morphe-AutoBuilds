@@ -50,6 +50,8 @@ class AuroraPlayCurrentProbeTests(unittest.TestCase):
             result,
             "jp.ne.ibis.ibispaintx.app",
             candidate,
+            strict_version=True,
+            require_signer=True,
         )
         linked.assert_not_called()
 

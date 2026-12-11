@@ -226,12 +226,12 @@ class MergeTrustTests(unittest.TestCase):
             # analysis dates: the fresher analysis must win.
             older = _cache_entry(
                 sha,
-                last_analysis_date=1000,
+                last_analysis_date=int(time.time()) - 2000,
                 permalink="https://www.virustotal.com/gui/file/old",
             )
             newer = _cache_entry(
                 sha,
-                last_analysis_date=2000,
+                last_analysis_date=int(time.time()) - 1000,
                 permalink="https://www.virustotal.com/gui/file/new",
             )
             for index, item in enumerate((older, newer)):
@@ -425,8 +425,8 @@ class CreateReleaseSafetyTests(unittest.TestCase):
         ), mock.patch.object(
             # C8-02/D-1: mock the asset listing as well; unmocked it
             # invokes the real `gh` with real retry sleeps.
-            create_release.draft_release, "list_asset_names",
-            return_value=["App.apk", "ci-transfer-download-status-x"],
+            create_release.draft_release, "list_asset_records",
+            return_value=[("App.apk", ""), ("ci-transfer-download-status-x", "")],
         ):
             with self.assertRaisesRegex(RuntimeError, "Transfer asset"):
                 create_release.verify_ready_to_publish(
@@ -441,8 +441,8 @@ class CreateReleaseSafetyTests(unittest.TestCase):
         with mock.patch.object(
             create_release.draft_release, "release_info", return_value=info
         ), mock.patch.object(
-            create_release.draft_release, "list_asset_names",
-            return_value=["App.apk", "Withheld.apk"],
+            create_release.draft_release, "list_asset_records",
+            return_value=[("App.apk", ""), ("Withheld.apk", "")],
         ):
             with self.assertRaisesRegex(RuntimeError, "outside the"):
                 create_release.verify_ready_to_publish(
@@ -452,8 +452,8 @@ class CreateReleaseSafetyTests(unittest.TestCase):
         with mock.patch.object(
             create_release.draft_release, "release_info", return_value=info
         ), mock.patch.object(
-            create_release.draft_release, "list_asset_names",
-            return_value=["Other.txt"],
+            create_release.draft_release, "list_asset_records",
+            return_value=[("Other.txt", "")],
         ):
             with self.assertRaisesRegex(RuntimeError, "missing from the"):
                 create_release.verify_ready_to_publish(
@@ -479,7 +479,7 @@ class CreateReleaseSafetyTests(unittest.TestCase):
             release_dir = root / "release-apks"
             release_dir.mkdir()
             (release_dir / "App.apk").write_bytes(b"apk")
-            vt_report = root / "vt.json"
+            vt_report = root / "virustotal_base_results.json"
             vt_report.write_text("{}", encoding="utf-8")
             notes = root / "release_notes.md"
             notes.write_text("notes", encoding="utf-8")
@@ -487,10 +487,10 @@ class CreateReleaseSafetyTests(unittest.TestCase):
             with (
                 mock.patch.object(create_release, "RELEASE_DIR", release_dir),
                 mock.patch.object(create_release, "VT_REPORT", vt_report),
-                mock.patch.object(create_release, "VT_CACHE", root / "cache.json"),
+                mock.patch.object(create_release, "VT_CACHE", root / "virustotal-cache-v1.json"),
                 mock.patch.object(create_release, "RELEASE_NOTES", notes),
                 mock.patch.object(create_release, "SHA256SUMS", root / "SHA256SUMS.txt"),
-                mock.patch.object(create_release, "EXCLUSIONS_PATH", root / "excl.json"),
+                mock.patch.object(create_release, "EXCLUSIONS_PATH", root / "virustotal_exclusions.json"),
                 mock.patch.object(create_release, "ARTIFACT_ROOT", root / "all-apks"),
                 mock.patch.object(create_release, "REPORT_ROOT", root / "build-results"),
                 mock.patch.object(
@@ -511,7 +511,14 @@ class CreateReleaseSafetyTests(unittest.TestCase):
                 mock.patch.object(
                     create_release.draft_release,
                     "list_asset_names",
-                    return_value=["App.apk"],
+                    # HQ #1: the integrity assets (not the failed
+                    # cache) are on the draft and verified before
+                    # publishing; only the cache is optional.
+                    return_value=[
+                        "App.apk", "SHA256SUMS.txt",
+                        "virustotal_exclusions.json",
+                        "virustotal_base_results.json",
+                    ],
                 ),
                 mock.patch.object(create_release.draft_release, "delete_asset") as delete,
                 mock.patch.object(create_release.draft_release, "publish_draft") as publish,
@@ -523,12 +530,17 @@ class CreateReleaseSafetyTests(unittest.TestCase):
                     "list_asset_records",
                     side_effect=lambda _t, _r: [
                         (
-                            "App.apk",
+                            path.name,
                             "sha256:"
-                            + __import__("hashlib").sha256(
-                                (release_dir / "App.apk").read_bytes()
-                            ).hexdigest(),
+                            + hashlib.sha256(path.read_bytes()).hexdigest(),
                         )
+                        for path in (
+                            release_dir / "App.apk",
+                            root / "SHA256SUMS.txt",
+                            root / "virustotal_exclusions.json",
+                            vt_report,
+                        )
+                        if path.is_file()
                     ],
                 ),
                 mock.patch.object(

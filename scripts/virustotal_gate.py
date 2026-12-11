@@ -42,7 +42,6 @@ from scripts.virustotal_report import (
     derive_verdict,
     inspect_tolerated_pup,
     is_passing_verdict,
-    tolerated_engines,
 )
 
 
@@ -96,10 +95,12 @@ def final_file_pair(filename: str) -> tuple[str, str] | None:
 
 
 def _count(item: dict[str, Any], key: str) -> int:
-    try:
-        return int(item.get(key) or 0)
-    except (TypeError, ValueError):
+    # Display sums only; never coerce evidence (HQ2 #3): a float
+    # 0.9, a bool, or a numeric string is not a count.
+    value = item.get(key)
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
         return 0
+    return value
 
 
 _COUNT_KEYS = (
@@ -122,12 +123,21 @@ def _counts_parseable(item: dict[str, Any]) -> bool:
     not a number means the scan evidence itself is corrupt, so the
     item must not be able to derive a clean verdict.
     """
+    # HQ2 #3: int() truncation made malicious=0.9 derive "clean",
+    # bool counted as 1/0, and a negative count could cancel a
+    # detection.  Present counts must be non-negative ints (bool
+    # excluded); the detection counts themselves must be present —
+    # a missing "malicious" is missing evidence, not zero.
+    for key in ("malicious", "suspicious"):
+        if key not in item:
+            return False
     for key in _COUNT_KEYS:
         if key not in item or item.get(key) is None:
+            if key in ("malicious", "suspicious"):
+                return False
             continue
-        try:
-            int(item[key])
-        except (TypeError, ValueError):
+        value = item[key]
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
             return False
     return True
 
@@ -146,7 +156,22 @@ def _effective_verdict(item: dict[str, Any]) -> str:
     """
     if not _counts_parseable(item):
         return "unknown"
+    # HQ2 #20: a future-dated (or malformed-date) result never
+    # expires and beats every real re-analysis; it is not evidence.
+    # Freshness proper is enforced where results enter (scanner /
+    # merge); the gate only refuses impossible dates so verdicts do
+    # not change with the wall clock between merge and gate (D2).
+    if "last_analysis_date" in item and item.get("last_analysis_date") is not None:
+        date = item["last_analysis_date"]
+        if (
+            isinstance(date, bool)
+            or not isinstance(date, (int, float))
+            or not 0 <= float(date) <= time.time() + 300
+        ):
+            return "unknown"
     engines = item.get("engines")
+    if engines is not None and not isinstance(engines, dict):
+        return "unknown"
     return derive_verdict(
         malicious=_count(item, "malicious"),
         suspicious=_count(item, "suspicious"),
@@ -156,6 +181,18 @@ def _effective_verdict(item: dict[str, Any]) -> str:
         failure=_count(item, "failure"),
         timeout=_count(item, "timeout"),
     )
+
+
+# Worst-wins ordering for duplicate entries of one file.  A
+# tolerated detection outweighs plain clean (re-audit B-1): it is
+# the entry that needs detailed inspection and recorded evidence,
+# so it must never be masked by a clean duplicate.
+_VERDICT_WEIGHT = {
+    "clean": 0,
+    "clean-tolerated": 1,
+    "unknown": 2,
+    "unsafe": 3,
+}
 
 
 def _descriptive_verdict(item: dict[str, Any]) -> str:
@@ -224,44 +261,92 @@ def load_report(path: Path) -> dict[str, Any] | None:
     return payload if isinstance(payload, dict) else None
 
 
+def _load_base_manifests(
+    base_inputs_root: Path,
+) -> tuple[dict[tuple[str, str], list[str]], dict[tuple[str, str], dict[str, str]], list[str]]:
+    """(expected files, expected hashes, problems) from the manifests.
+
+    HQ2 #6: the old enumeration silently skipped every manifest it
+    could not use (unreadable, missing app/source/path, missing or
+    malformed sha256), so one valid manifest masked an unscanned
+    sibling whose manifest was the broken one, and a hash-less
+    manifest degraded the gate to name-only matching.  Every
+    manifest.json under the dedicated base-inputs root must now be
+    complete; anything else is a problem the caller fails closed on.
+    """
+    files: dict[tuple[str, str], list[str]] = {}
+    hashes: dict[tuple[str, str], dict[str, str]] = {}
+    problems: list[str] = []
+    if not base_inputs_root.is_dir():
+        return files, hashes, problems
+    for path in sorted(base_inputs_root.rglob("manifest.json")):
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            problems.append(f"unreadable base-input manifest {path}: {error}")
+            continue
+        if not isinstance(manifest, dict):
+            problems.append(f"base-input manifest {path} is not a JSON object")
+            continue
+        app_name = str(manifest.get("app_name") or "")
+        source = str(manifest.get("source") or "")
+        name = Path(str(manifest.get("path") or "")).name
+        sha256 = str(manifest.get("sha256") or "").casefold()
+        if not app_name or not source or not name:
+            problems.append(
+                f"base-input manifest {path} lacks app_name/source/path"
+            )
+            continue
+        if len(sha256) != 64 or any(
+            char not in "0123456789abcdef" for char in sha256
+        ):
+            problems.append(
+                f"base-input manifest {path} for {app_name} ({source}) "
+                f"file {name} lacks a valid sha256; name-only matching "
+                "is not scan evidence"
+            )
+            # Still record the expected file so the pair is withheld
+            # for the right reason even if a caller ignores problems.
+            names = files.setdefault((app_name, source), [])
+            if name not in names:
+                names.append(name)
+            continue
+        names = files.setdefault((app_name, source), [])
+        if name not in names:
+            names.append(name)
+        recorded = hashes.setdefault((app_name, source), {}).get(name)
+        if recorded is not None and recorded != sha256:
+            problems.append(
+                f"conflicting sha256 for {name} in base-input manifests "
+                f"for {app_name} ({source})"
+            )
+            continue
+        hashes[(app_name, source)][name] = sha256
+    return files, hashes, problems
+
+
+def base_manifest_problems(base_inputs_root: Path) -> list[str]:
+    """Manifest defects that must fail the base gate closed (HQ2 #6)."""
+    return _load_base_manifests(base_inputs_root)[2]
+
+
 def expected_base_files(
     base_inputs_root: Path,
 ) -> dict[tuple[str, str], list[str]]:
     """Expected base-APK file names per pair, from base-input manifests.
 
     Each download job writes a ``manifest.json`` (app_name, source,
-    arch, version, path) next to its base file, and the manifests are
-    collected into the release job.  Enumerating them gives the base
-    gate the pair's *complete* expected file set (C5-03): without it
-    the gate only sees the files the scanner happened to report, so
-    one clean file could mask a second file that was never scanned.
-    Pairs with no manifest are absent from the result and fall back
-    to the report-only matching in :func:`compute_exclusions`.
+    arch, version, path, sha256) next to its base file, and the
+    manifests are collected into the release job.  Enumerating them
+    gives the base gate the pair's *complete* expected file set
+    (C5-03): without it the gate only sees the files the scanner
+    happened to report, so one clean file could mask a second file
+    that was never scanned.  Pairs with no manifest are absent from
+    the result; :func:`compute_exclusions` withholds them when an
+    expected map is supplied at all (HQ2 #6 — the old report-only
+    fallback for absent pairs is gone).
     """
-    found: dict[tuple[str, str], list[str]] = {}
-    if not base_inputs_root.is_dir():
-        return found
-    for path in sorted(base_inputs_root.rglob("manifest.json")):
-        try:
-            manifest = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as error:
-            print(
-                f"::warning::Skipping unreadable base-input manifest "
-                f"{path}: {error}",
-                flush=True,
-            )
-            continue
-        if not isinstance(manifest, dict):
-            continue
-        app_name = str(manifest.get("app_name") or "")
-        source = str(manifest.get("source") or "")
-        name = Path(str(manifest.get("path") or "")).name
-        if not app_name or not source or not name:
-            continue
-        names = found.setdefault((app_name, source), [])
-        if name not in names:
-            names.append(name)
-    return found
+    return _load_base_manifests(base_inputs_root)[0]
 
 
 def expected_base_hashes(
@@ -270,33 +355,179 @@ def expected_base_hashes(
     """Expected base-APK SHA-256 digests per pair, from the manifests.
 
     Audit B-04: the base gate's pair attribution used to be
-    name-based only.  Manifests that record ``sha256`` (written by
-    the download leg) let the gate require that a scan entry's
+    name-based only.  Manifests record ``sha256`` (written by the
+    download leg) so the gate can require that a scan entry's
     recorded hash equals the hash of the file that was downloaded.
-    Manifests without a hash simply contribute nothing here.
+    A manifest without a valid hash is a problem (see
+    :func:`base_manifest_problems`), not a silent name-only pair.
     """
-    hashes: dict[tuple[str, str], dict[str, str]] = {}
-    if not base_inputs_root.is_dir():
-        return hashes
-    for path in sorted(base_inputs_root.rglob("manifest.json")):
+    return _load_base_manifests(base_inputs_root)[1]
+
+
+def _inspect_tolerated_items(
+    matched: list[dict[str, Any]],
+    *,
+    app_name: str,
+    source: str,
+    gate: str,
+    base_items: list[dict[str, Any]],
+    require_base_evidence: bool,
+    inspections_out: list[dict[str, Any]] | None,
+) -> list[str]:
+    """Detailed-inspect every clean-tolerated item (B-4, all paths).
+
+    Returns inspection-failure descriptions; empty means every
+    tolerated detection passed.  Evidence is appended to
+    ``inspections_out`` for tolerated and withheld items alike.
+    """
+    failures: list[str] = []
+    seen: set[str] = set()
+    for item in matched:
+        if _effective_verdict(item) != "clean-tolerated":
+            continue
+        # Identical duplicate entries are one detection, inspected
+        # and recorded once; distinct duplicates (different engine
+        # or detection name for the same bytes) are each inspected
+        # (re-audit B-1: ALL candidates, worst wins).
+        identity = json.dumps(
+            {
+                "file": item.get("file"),
+                "sha256": item.get("sha256"),
+                "malicious": item.get("malicious"),
+                "suspicious": item.get("suspicious"),
+                "engines": item.get("engines"),
+            },
+            sort_keys=True,
+            default=str,
+        )
+        if identity in seen:
+            continue
+        seen.add(identity)
+        evidence = inspect_tolerated_pup(
+            item, base_items,
+            require_base_evidence=require_base_evidence,
+        )
+        evidence = {
+            "app_name": app_name,
+            "source": source,
+            "gate": gate,
+            "file": str(item.get("file") or ""),
+            "sha256": str(item.get("sha256") or ""),
+            "permalink": str(item.get("permalink") or ""),
+            **evidence,
+        }
+        if inspections_out is not None:
+            inspections_out.append(evidence)
+        print(
+            "VirusTotal detailed inspection "
+            f"[{gate}] {app_name} ({source}) {evidence['file']}: "
+            f"engine={evidence['engine']} "
+            f"detection={evidence['detection']} "
+            f"category={evidence['category']} "
+            f"completed={evidence['engines_completed']} "
+            f"base={evidence['base_verdicts']} "
+            f"tolerated={evidence['tolerated']}"
+            + (
+                "; failed: " + "; ".join(evidence["failed_checks"])
+                if evidence["failed_checks"] else ""
+            ),
+            flush=True,
+        )
+        if not evidence["tolerated"]:
+            failures.append(
+                str(item.get("file") or "")
+                + " ("
+                + "; ".join(evidence["failed_checks"])
+                + ")"
+            )
+    return failures
+
+
+class InspectionsError(RuntimeError):
+    """Prior inspection evidence that cannot be trusted (B-3)."""
+
+
+def _write_inspections(
+    inspections_path: Path,
+    inspections: list[dict[str, Any]],
+    *,
+    release_tag: str,
+    merge_existing: bool = False,
+) -> None:
+    """Write the inspection-evidence file atomically.
+
+    With ``merge_existing`` (the final gate), evidence already
+    recorded by the base gate in the same workspace is kept: the
+    published file must carry BOTH gates' inspections (B-4).
+
+    The prior file is evidence, not a cache (re-audit B-3): when it
+    exists it must parse, carry an inspections list, and name THIS
+    release tag.  A corrupt or foreign-tag prior file raises
+    :class:`InspectionsError` -- the old code silently dropped it,
+    so base-gate tolerated detections shipped with their inspection
+    evidence erased (or another release's evidence merged in).
+    """
+    combined = list(inspections)
+    if merge_existing and inspections_path.is_file():
         try:
-            manifest = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            continue
-        if not isinstance(manifest, dict):
-            continue
-        app_name = str(manifest.get("app_name") or "")
-        source = str(manifest.get("source") or "")
-        name = Path(str(manifest.get("path") or "")).name
-        sha256 = str(manifest.get("sha256") or "").casefold()
-        if not app_name or not source or not name:
-            continue
-        if len(sha256) != 64 or any(
-            char not in "0123456789abcdef" for char in sha256
+            prior = json.loads(
+                inspections_path.read_text(encoding="utf-8")
+            )
+        except (OSError, ValueError) as error:
+            raise InspectionsError(
+                f"Prior inspection evidence {inspections_path} is "
+                f"unreadable ({error}); refusing to drop it silently."
+            ) from error
+        if not isinstance(prior, dict):
+            raise InspectionsError(
+                f"Prior inspection evidence {inspections_path} is "
+                "not a JSON object; refusing to drop it silently."
+            )
+        prior_tag = str(prior.get("release_tag") or "")
+        if prior_tag != release_tag:
+            raise InspectionsError(
+                f"Prior inspection evidence {inspections_path} "
+                f"belongs to release {prior_tag or '<unknown>'}, "
+                f"not {release_tag or '<unknown>'}; refusing to "
+                "merge another release's evidence."
+            )
+        prior_items = prior.get("inspections")
+        if not isinstance(prior_items, list) or not all(
+            isinstance(item, dict) for item in prior_items
         ):
-            continue
-        hashes.setdefault((app_name, source), {})[name] = sha256
-    return hashes
+            raise InspectionsError(
+                f"Prior inspection evidence {inspections_path} has "
+                "no inspections list of objects; refusing to drop "
+                "it silently."
+            )
+        seen = {
+            (str(i.get("gate")), str(i.get("file")),
+             str(i.get("sha256")), str(i.get("engine")),
+             str(i.get("detection")))
+            for i in combined if isinstance(i, dict)
+        }
+        for item in prior_items:
+            key = (
+                str(item.get("gate")), str(item.get("file")),
+                str(item.get("sha256")), str(item.get("engine")),
+                str(item.get("detection")),
+            )
+            if key not in seen:
+                combined.append(item)
+                seen.add(key)
+    temporary = inspections_path.with_name(
+        f".{inspections_path.name}.part"
+    )
+    temporary.write_text(
+        json.dumps(
+            {"release_tag": release_tag, "inspections": combined},
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    temporary.replace(inspections_path)
 
 
 def compute_exclusions(
@@ -305,14 +536,20 @@ def compute_exclusions(
     *,
     expected_files: Mapping[tuple[str, str], Iterable[str]] | None = None,
     expected_hashes: Mapping[tuple[str, str], Mapping[str, str]] | None = None,
+    inspections_out: list[dict[str, Any]] | None = None,
 ) -> list[Exclusion]:
     """Decide which of ``pairs`` must be withheld, given a merged VT report.
 
-    When ``expected_files`` enumerates a pair's base files (see
+    When ``expected_files`` is supplied (see
     :func:`expected_base_files`), every expected file must have its
     own clean scan entry: a file with no entry and no recorded
-    failure withholds the pair (C5-03).  Pairs absent from
-    ``expected_files`` keep the report-only behaviour.
+    failure withholds the pair (C5-03).  HQ2 #6: a pair absent from
+    ``expected_files`` is withheld too — partial manifest loss used
+    to degrade exactly that pair to report-only matching, letting
+    one clean file mask an unscanned sibling.  When
+    ``expected_hashes`` is supplied, every expected file must also
+    carry a recorded hash; a missing hash withholds the pair
+    instead of degrading to name-only matching.
     """
     results = payload.get("results")
     if not isinstance(results, list):
@@ -339,6 +576,14 @@ def compute_exclusions(
         ]
         unscanned: list[str] = []
         hash_mismatched: list[str] = []
+        manifest_missing = (
+            expected_files is not None
+            and not expected_files.get((app_name, source))
+        )
+        if manifest_missing:
+            unscanned.append(
+                f"the base-input manifest for {app_name} ({source})"
+            )
         if expected_files is not None:
             pair_hashes = (
                 expected_hashes.get((app_name, source)) or {}
@@ -368,7 +613,11 @@ def compute_exclusions(
                 # exact hash; a same-named entry for different bytes
                 # is not scan evidence for this file.
                 want_hash = pair_hashes.get(name)
-                if want_hash and entries and not any(
+                if expected_hashes is not None and not want_hash:
+                    # HQ2 #6: hash map supplied but this file has no
+                    # recorded hash — name-only attribution.
+                    hash_mismatched.append(name)
+                elif want_hash and entries and not any(
                     str(item.get("sha256") or "").casefold() == want_hash
                     for item in entries
                 ):
@@ -390,12 +639,40 @@ def compute_exclusions(
         non_clean = [
             item for item in matched if not is_passing_verdict(_effective_verdict(item))
         ]
+        # B-4: a tolerated single-engine generic PUP on the BASE
+        # gate needs the same detailed inspection as the final
+        # gate (previously only AhnLab-V3 on the final gate was
+        # inspected; MaxSecure/Gridinsoft and the whole base path
+        # were tolerated on the verdict alone).
+        inspection_failures = _inspect_tolerated_items(
+            matched,
+            app_name=app_name,
+            source=source,
+            gate="base",
+            base_items=[],
+            require_base_evidence=False,
+            inspections_out=inspections_out,
+        )
+        if inspection_failures:
+            non_clean = non_clean or matched[:1]
         if non_clean or matched_failures or unscanned or hash_mismatched:
             verdict = (
-                _descriptive_verdict(non_clean[0]) if non_clean else "unknown"
+                "unsafe"
+                if inspection_failures
+                else _descriptive_verdict(non_clean[0])
+                if non_clean
+                else "unknown"
             )
             reasons: list[str] = []
-            if non_clean:
+            if inspection_failures:
+                reasons.append(
+                    "Detailed inspection of the tolerated-detection "
+                    "candidate did not confirm an isolated generic "
+                    "PUP false positive for "
+                    + ", ".join(inspection_failures)
+                    + "."
+                )
+            elif non_clean:
                 reasons.append(
                     "VirusTotal did not return a passing verdict for "
                     f"the base APK (verdict: {verdict})."
@@ -611,6 +888,9 @@ def compute_final_exclusions(
             )
 
         matched: list[dict[str, Any]] = []
+        # Every hash-verified candidate, not just each file's worst:
+        # detailed inspection must see ALL of them (re-audit B-1).
+        all_candidates: list[dict[str, Any]] = []
         unscanned: list[str] = []
         mismatched: list[str] = []
         for name in expected:
@@ -622,16 +902,21 @@ def compute_final_exclusions(
                 and str(item.get("sha256") or "") == actual
             ]
             if candidates:
-                # Worst verdict wins among hash-verified duplicates.
-                non_clean_candidates = [
-                    item
-                    for item in candidates
-                    if not is_passing_verdict(_effective_verdict(item))
-                ]
+                # Worst verdict wins among hash-verified duplicates,
+                # and clean-tolerated is HEAVIER than plain clean
+                # (re-audit B-1): both pass, so the old
+                # non-clean-or-first collapse let a [clean, tolerated]
+                # duplicate pair ship on the clean entry while the
+                # tolerated detection was never inspected and left
+                # no evidence.
+                all_candidates.extend(candidates)
                 matched.append(
-                    non_clean_candidates[0]
-                    if non_clean_candidates
-                    else candidates[0]
+                    max(
+                        candidates,
+                        key=lambda item: _VERDICT_WEIGHT.get(
+                            _effective_verdict(item), 2
+                        ),
+                    )
                 )
             elif failure_named(name):
                 continue
@@ -645,59 +930,33 @@ def compute_final_exclusions(
         non_clean = [
             item for item in matched if not is_passing_verdict(_effective_verdict(item))
         ]
-        # Detailed inspection before tolerating a sole AhnLab-V3
-        # generic PUP detection (owner instruction 2026-12-11):
-        # compare against the base APK, check every other engine and
-        # the detection shape, record the evidence, and withhold
-        # unless it is an isolated generic PUP with a clean base and
-        # no corroboration.
-        inspection_failures: list[str] = []
-        for item in matched:
-            if _effective_verdict(item) != "clean-tolerated":
-                continue
-            if "AhnLab-V3" not in tolerated_engines(item.get("engines")):
-                continue
-            base_items = [
-                entry
-                for entry in ((base_payload or {}).get("results") or [])
-                if isinstance(entry, dict)
-                and file_matches_pair(
-                    str(entry.get("file") or ""), app_name, source
-                )
-            ]
-            evidence = inspect_tolerated_pup(item, base_items)
-            evidence = {
-                "app_name": app_name,
-                "source": source,
-                "file": str(item.get("file") or ""),
-                "sha256": str(item.get("sha256") or ""),
-                "permalink": str(item.get("permalink") or ""),
-                **evidence,
-            }
-            if inspections_out is not None:
-                inspections_out.append(evidence)
-            print(
-                "VirusTotal detailed inspection "
-                f"{app_name} ({source}) {evidence['file']}: "
-                f"engine={evidence['engine']} "
-                f"detection={evidence['detection']} "
-                f"category={evidence['category']} "
-                f"completed={evidence['engines_completed']} "
-                f"base={evidence['base_verdicts']} "
-                f"tolerated={evidence['tolerated']}"
-                + (
-                    "; failed: " + "; ".join(evidence["failed_checks"])
-                    if evidence["failed_checks"] else ""
-                ),
-                flush=True,
+        # B-4: detailed inspection before tolerating ANY sole
+        # tolerated-engine generic PUP (AhnLab-V3, MaxSecure,
+        # Gridinsoft): compare against the base APK, check every
+        # other engine and the detection shape, record the
+        # evidence, and withhold unless it is an isolated generic
+        # PUP with a clean base and no corroboration.
+        base_items = [
+            entry
+            for entry in ((base_payload or {}).get("results") or [])
+            if isinstance(entry, dict)
+            and file_matches_pair(
+                str(entry.get("file") or ""), app_name, source
             )
-            if not evidence["tolerated"]:
-                inspection_failures.append(
-                    str(item.get("file") or "")
-                    + " ("
-                    + "; ".join(evidence["failed_checks"])
-                    + ")"
-                )
+        ]
+        # ALL hash-verified candidates are inspected, not only each
+        # file's worst entry (re-audit B-1): a tolerated duplicate
+        # hiding behind a clean one still gets its inspection and
+        # evidence, and a failed inspection withholds the pair.
+        inspection_failures = _inspect_tolerated_items(
+            all_candidates,
+            app_name=app_name,
+            source=source,
+            gate="final",
+            base_items=base_items,
+            require_base_evidence=True,
+            inspections_out=inspections_out,
+        )
         if inspection_failures:
             non_clean = non_clean or matched[:1]
         if non_clean or matched_failures or unscanned or mismatched:
@@ -858,12 +1117,15 @@ def _prune_excluded(
             artifact_root, exclusion.app_name, exclusion.source
         )
         if not exclusion.apk_files and release_dir.is_dir():
-            prefix = f"{exclusion.app_name}-"
-            marker = f"-{exclusion.source}-"
+            # HQ2 #21: prefix+substring matching over-deleted —
+            # excluding youtube (morphe) also pruned
+            # youtube-music-...-morphe-...apk.  Parse the shipped
+            # name canonically and require exact (app, source).
             exclusion.apk_files = sorted(
                 path.name
                 for path in release_dir.glob("*.apk")
-                if path.name.startswith(prefix) and marker in path.name
+                if final_file_pair(path.name)
+                == (exclusion.app_name, exclusion.source)
             )
             if exclusion.apk_files:
                 print(
@@ -1137,20 +1399,31 @@ def enforce_final_gate(
         inspections_out=inspections,
     )
     # Evidence record for every detailed inspection, tolerated or
-    # withheld, so the decision is auditable after the run.
-    temporary = inspections_path.with_name(
-        f".{inspections_path.name}.part"
-    )
-    temporary.write_text(
-        json.dumps(
-            {"release_tag": release_tag, "inspections": inspections},
-            ensure_ascii=False,
-            indent=2,
+    # withheld, so the decision is auditable after the run; merged
+    # with the base gate's evidence from the same workspace (B-4).
+    try:
+        _write_inspections(
+            inspections_path, inspections,
+            release_tag=release_tag, merge_existing=True,
         )
-        + "\n",
-        encoding="utf-8",
-    )
-    temporary.replace(inspections_path)
+    except InspectionsError as error:
+        # Re-audit B-3: corrupt/foreign prior evidence withholds
+        # EVERY pair -- which pairs it covered is exactly what
+        # cannot be proven -- instead of being silently dropped
+        # while tolerated detections ship evidence-less.
+        print(f"::error::{error} Withholding every pair.", flush=True)
+        final = [
+            Exclusion(
+                app_name=app_name,
+                source=source,
+                verdict="unknown",
+                reason=(
+                    "Prior VirusTotal detailed-inspection evidence "
+                    f"could not be trusted: {error}"
+                ),
+            )
+            for app_name, source in pairs
+        ]
     merged = merge_exclusions(list(existing_exclusions or []), final)
     _prune_excluded(final, artifact_root=artifact_root, release_dir=release_dir)
     withheld = {(item.app_name, item.source) for item in merged}
@@ -1168,23 +1441,44 @@ def enforce_final_gate(
 
 
 def _provenance_mismatch(payload: dict[str, Any], release_tag: str) -> bool:
-    """True when a report's provenance contradicts this run/release.
+    """True when a report's provenance cannot tie it to this run/release.
 
-    Only contradictions count: a missing provenance (older report
-    shape) or an unset local run id cannot be checked and does not
-    block — the final-APK gate applies the strict rule.
+    HQ2 #5: missing or partial provenance used to count as "no
+    contradiction" and pass, so a base report merged from another
+    run's (or a mixed set of) chunks was trusted.  Provenance is now
+    required and complete — run_id, run_attempt and release_tag all
+    present — and must agree with the release tag and, when known,
+    the current run id / attempt (the same strictness as the final
+    gate, HQ2 #22).
     """
     provenance = payload.get("provenance")
     if not isinstance(provenance, dict):
-        return False
-    recorded_tag = str(provenance.get("release_tag") or "")
-    if recorded_tag and release_tag and recorded_tag != release_tag:
         return True
+    recorded_tag = str(provenance.get("release_tag") or "")
     recorded_run = str(provenance.get("run_id") or "")
+    recorded_attempt = str(provenance.get("run_attempt") or "")
+    if not recorded_tag or not recorded_run or not recorded_attempt:
+        return True
+    if release_tag and recorded_tag != release_tag:
+        return True
+    # Resume-from-draft (E-2): provenance must be complete and name
+    # this release tag (checked above), but run/attempt are the
+    # ORIGINAL run's by construction; the operator dispatched this
+    # exact tag explicitly.
+    if os.environ.get("MORPHE_RESUME_DRAFT", "") == "1":
+        return False
     current_run = os.environ.get("GITHUB_RUN_ID", "").strip()
-    if recorded_run and current_run and recorded_run != current_run:
+    if current_run and recorded_run != current_run:
+        return True
+    current_attempt = os.environ.get("GITHUB_RUN_ATTEMPT", "").strip()
+    if current_attempt and recorded_attempt != current_attempt:
         return True
     return False
+
+
+# Public alias for the release-notes early gate, which must apply
+# the identical provenance rule (HQ2 #5).
+provenance_mismatch = _provenance_mismatch
 
 
 def enforce_release_gate(
@@ -1197,6 +1491,7 @@ def enforce_release_gate(
     release_tag: str = "",
     pairs: list[tuple[str, str]] | None = None,
     base_inputs_root: Path | None = None,
+    inspections_path: Path = Path("virustotal_inspections.json"),
 ) -> list[Exclusion]:
     """Apply the gate: prune non-publishable APKs from ``release_dir``.
 
@@ -1227,37 +1522,43 @@ def enforce_release_gate(
         )
         exclusions = unknown_exclusions(pairs)
     else:
-        expected = (
-            expected_base_files(base_inputs_root)
-            if base_inputs_root is not None
-            else None
-        )
-        if (
-            base_inputs_root is not None
-            and base_inputs_root.is_dir()
-            and not expected
-            and pairs
+        if base_inputs_root is not None:
+            expected, hashes, problems = _load_base_manifests(
+                base_inputs_root
+            )
+        else:
+            expected, hashes, problems = None, None, []
+        if base_inputs_root is not None and pairs and (
+            not base_inputs_root.is_dir() or not expected or problems
         ):
-            # Audit D7: the collected base-inputs root EXISTS but no
-            # manifest could be enumerated from it — that is a broken
-            # collect step, not "pairs have no expected files".  Fail
-            # closed instead of silently degrading to
-            # report-only matching.
+            # Audit D7 + HQ2 #6: a missing base-inputs root, an empty
+            # enumeration, or any defective manifest is a broken
+            # collect step, not "pairs have no expected files".
+            # The old code only failed closed when the root existed
+            # and was completely empty; a missing root or partial
+            # loss degraded to report-only matching.  Fail closed.
+            detail = "; ".join(problems) if problems else (
+                "root missing" if not base_inputs_root.is_dir()
+                else "no manifests could be read"
+            )
             print(
                 "::error::Base-input manifests were expected under "
-                f"{base_inputs_root} but none could be read; "
+                f"{base_inputs_root} but are unusable ({detail}); "
                 "withholding every pair",
                 flush=True,
             )
             exclusions = unknown_exclusions(pairs)
         else:
-            hashes = (
-                expected_base_hashes(base_inputs_root)
-                if base_inputs_root is not None
-                else None
-            )
+            inspections = []
             exclusions = compute_exclusions(
-                payload, pairs, expected_files=expected, expected_hashes=hashes
+                payload, pairs, expected_files=expected,
+                expected_hashes=hashes, inspections_out=inspections,
+            )
+            # B-4 evidence for the base gate; the final gate merges
+            # its own into this file, and create_release ships it
+            # as a digest-verified integrity asset.
+            _write_inspections(
+                inspections_path, inspections, release_tag=release_tag
             )
     result = apply_exclusions(
         exclusions,

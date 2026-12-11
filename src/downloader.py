@@ -15,6 +15,7 @@ from src.downloads import normalize_download
 from src.versioning import (
     VersionCandidate,
     configured_fallback_candidates,
+    discovered_version_code,
     pinned_candidate,
 )
 
@@ -1039,27 +1040,62 @@ def download_platform(
         required_abi = arch or config.get("arch")
         expected_cert = providers.signing_cert_sha256(app_name)
 
-        def _gate_downloaded(filepath: Path, candidate: VersionCandidate | None) -> None:
+        def _gate_downloaded(
+            filepath: Path,
+            candidate: VersionCandidate | None,
+            *,
+            explicit_version: bool = False,
+        ) -> None:
             """Identity + ABI gate shared by every acquisition path here.
 
             Package/version are verified from the file itself (a provider
             URL is not evidence), the signer is verified fail-closed when
-            the metadata pins one, and a file whose native libraries
-            cannot serve the target ABI is discarded here -- while the
-            caller can still fall back -- instead of failing the whole
-            build after every provider has been tried.
+            the metadata pins one (and, unpinned, must at least be a
+            valid uniform signer set -- HQ #8), an explicit version
+            gates strictly on name AND resolved versionCode (HQ #7),
+            and a file whose native libraries cannot serve the target
+            ABI is discarded here -- while the caller can still fall
+            back -- instead of failing the whole build after every
+            provider has been tried.
             """
+            if candidate is not None and not candidate.code:
+                discovered = discovered_version_code(
+                    config.get("package", ""), candidate.canonical
+                )
+                if discovered:
+                    candidate = VersionCandidate(
+                        name=candidate.name, code=discovered
+                    )
             apk_identity.validate_identity(
                 filepath,
                 config.get("package", ""),
                 candidate,
                 expected_signing_cert_sha256=expected_cert,
+                strict_version=explicit_version,
+                require_signer=True,
             )
             apk_validation.validate_required_abi(filepath, required_abi)
 
         def _restore_cached(
-            version: str, candidate: VersionCandidate | None = None
+            version: str,
+            candidate: VersionCandidate | None = None,
+            *,
+            explicit_version: bool = False,
         ) -> Path | None:
+            if explicit_version and not (candidate and candidate.code):
+                if not discovered_version_code(config.get("package", ""), version):
+                    # HQ #7: cannot prove the explicit version yet;
+                    # skip the restore without evicting (the file may
+                    # be genuine) and let the provider walk resolve
+                    # the code or the fresh-download gate stop the leg.
+                    logging.warning(
+                        "⚠️  %s: skipping cache restore for %s %s: "
+                        "explicit version has no resolved versionCode",
+                        platform,
+                        app_name,
+                        version,
+                    )
+                    return None
             cached = apk_cache.restore(
                 config.get("package", ""),
                 version,
@@ -1085,6 +1121,7 @@ def download_platform(
                 _gate_downloaded(
                     cached,
                     candidate if candidate is not None else VersionCandidate(name=version),
+                    explicit_version=explicit_version,
                 )
             except Exception as error:
                 logging.warning(
@@ -1156,10 +1193,17 @@ def download_platform(
                 # here; after the download the APK's own manifest identity
                 # supplies the real version and the gate runs against it.
                 package = config.get("package")
+                # HQ #7: explicit only when the patch bundle or a
+                # configured version selected this release; a
+                # latest/manifest-derived version is not explicit.
+                direct_explicit = bool(version_candidates) or bool(
+                    config.get("version")
+                )
                 if cache_enabled and package and version:
                     cached = _restore_cached(
                         version,
                         version_candidates[0] if version_candidates else None,
+                        explicit_version=direct_explicit,
                     )
                     if cached:
                         provenance.record(
@@ -1214,8 +1258,28 @@ def download_platform(
                         f"🔍 {platform}: resolved version {version} for "
                         f"{app_name} from the downloaded APK manifest"
                     )
+                # HQ #7: gate against the full candidate (name AND
+                # code) when one selected this version; the old
+                # name-only candidate dropped the versionCode here.
+                direct_candidate = (
+                    version_candidates[0]
+                    if version_candidates
+                    and version_candidates[0].canonical == version
+                    else None
+                )
+                if direct_candidate is None:
+                    pin = pinned_candidate(config)
+                    direct_candidate = (
+                        pin
+                        if pin and pin.canonical == version
+                        else VersionCandidate(name=version)
+                    )
                 try:
-                    _gate_downloaded(filepath, VersionCandidate(name=version))
+                    _gate_downloaded(
+                        filepath,
+                        direct_candidate,
+                        explicit_version=direct_explicit,
+                    )
                 except Exception:
                     filepath.unlink(missing_ok=True)
                     raise
@@ -1299,6 +1363,10 @@ def download_platform(
 
         candidates.extend(configured_fallbacks)
         platform_module = providers.MODULES[platform]
+        # HQ #7: candidates from the patch bundle / config pin /
+        # configured fallbacks are explicit versions (strict gate);
+        # only the get_latest_version fallback below is not.
+        explicit_candidates = bool(candidates)
 
         if not candidates:
             logging.warning(f"⚠️  {platform}: CLI/patch version lookup failed for {app_name}, falling back to get_latest_version")
@@ -1399,7 +1467,9 @@ def download_platform(
                     "provider returned HTML or a corrupt APK archive"
                 )
             try:
-                _gate_downloaded(filepath, candidate)
+                _gate_downloaded(
+                    filepath, candidate, explicit_version=explicit_candidates
+                )
             except Exception:
                 filepath.unlink(missing_ok=True)
                 raise
@@ -1448,7 +1518,9 @@ def download_platform(
             )
 
             if cache_enabled:
-                cached = _restore_cached(version, candidate)
+                cached = _restore_cached(
+                    version, candidate, explicit_version=explicit_candidates
+                )
                 if cached:
                     provenance.record(
                         app_name,

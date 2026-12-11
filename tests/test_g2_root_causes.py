@@ -59,8 +59,8 @@ class CreateReleaseVerifyCanonicalTests(unittest.TestCase):
             ),
             mock.patch.object(
                 create_release.draft_release,
-                "list_asset_names",
-                return_value=asset_names,
+                "list_asset_records",
+                return_value=[(name, "") for name in asset_names],
             ),
         ):
             create_release.verify_ready_to_publish("tag", "owner/repo", keep)

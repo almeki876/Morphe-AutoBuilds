@@ -61,6 +61,11 @@ class ApkIdentity:
     japanese_resources: str = JapaneseResourceStatus.UNVERIFIED.value
     japanese_resources_detail: str = "not inspected"
     split_name: str | None = None
+    # Observed signer certificate SHA-256 set, populated only when a
+    # signer check ran (pin verification or the unpinned minimum).
+    # Empty means "not checked", never "unsigned" -- an unsigned file
+    # is rejected by those checks before an identity is returned.
+    signer_sha256: tuple[str, ...] = ()
 
 
 # Android build-tools version every signing/verification tool must
@@ -317,9 +322,43 @@ def read_signing_certs(path: Path) -> list[set[str]]:
         raise ApkIdentityError(f"APK input could not be extracted: {path}: {error}") from error
 
 
+def verify_signer_present(path: Path) -> tuple[str, ...]:
+    """Fail closed unless every module carries a valid, uniform signer.
+
+    The minimum for apps without a recorded signer pin (HQ #8): the
+    file must actually be signed -- apksigner verification must pass
+    and report a non-empty signer set for every module -- and all
+    modules of a split container must share that one signer set, as
+    genuine splits do. This proves signedness and internal
+    consistency only; it does not prove the signer is the publisher.
+    The observed set is logged so it can be recorded as a pin once
+    confirmed by a second independent route. Returns the observed
+    signer set as a sorted tuple.
+    """
+    cert_sets = read_signing_certs(path)
+    if not cert_sets or any(not certs for certs in cert_sets):
+        raise ApkIdentityError(
+            f"APK has no verifiable signer (unsigned module): {path}",
+            code="APK_SIGNER_MISMATCH",
+        )
+    observed = cert_sets[0]
+    if any(certs != observed for certs in cert_sets[1:]):
+        raise ApkIdentityError(
+            "split container modules carry different signer sets: "
+            f"{[sorted(certs) for certs in cert_sets]} in {path}",
+            code="APK_SIGNER_MISMATCH",
+        )
+    logging.info(
+        "Observed signer certificate SHA-256 for %s: %s",
+        path.name,
+        ", ".join(sorted(observed)),
+    )
+    return tuple(sorted(observed))
+
+
 def verify_signing_cert(
     path: Path, expected_sha256: str | Collection[str]
-) -> None:
+) -> tuple[str, ...]:
     """Fail closed unless every APK in ``path`` carries the expected signer.
 
     Patching discards the original signature, so the download is the only
@@ -357,6 +396,7 @@ def verify_signing_cert(
                 f"{', '.join(sorted(expected))}, actual {actual} in {path}",
                 code="APK_SIGNER_MISMATCH",
             )
+    return tuple(sorted(expected))
 
 
 _PACKAGE_LINE_RE = re.compile(r"^package:[^\n]*", re.MULTILINE)
@@ -726,18 +766,36 @@ def validate_identity(
     expected_signing_cert_sha256: str | Collection[str] | None = None,
     allowed_package_names: Collection[str] = (),
     allowed_version_codes: Collection[str] = (),
+    strict_version: bool = False,
+    require_signer: bool = False,
 ) -> ApkIdentity:
     """Verify package/version of the payload.
 
     When ``expected_signing_cert_sha256`` is given (from the app metadata)
     the signer check runs first and fails closed; see
-    :func:`verify_signing_cert`. Japanese resources are inspected and
-    recorded on the returned identity only: since 2026-12-10 the
-    Japanese-resources requirement is abolished by legislative ruling
-    (target apps all carry Japanese), so the inspection never rejects.
+    :func:`verify_signing_cert`. Without a pin, ``require_signer``
+    applies the unpinned minimum (HQ #8): every module must carry a
+    valid, uniform, non-empty signer set (:func:`verify_signer_present`).
+    Acquisition gates on original bytes pass it; merged/patched
+    outputs must not, since merging and patching discard the original
+    signature by construction.
+
+    ``strict_version`` is the build/upload identity gate (HQ #7): the
+    expected candidate must carry a resolved versionCode and the file
+    must satisfy :meth:`VersionCandidate.matches_strict`. An explicit
+    version whose code could not be resolved stops the leg here
+    instead of degrading to a versionName-only comparison that any
+    same-name sibling build (phone/TV, arch variant) would pass.
+    Japanese resources are inspected and recorded on the returned
+    identity only: since 2026-12-10 the Japanese-resources
+    requirement is abolished by legislative ruling (target apps all
+    carry Japanese), so the inspection never rejects.
     """
+    signer_sha256: tuple[str, ...] = ()
     if expected_signing_cert_sha256:
-        verify_signing_cert(path, expected_signing_cert_sha256)
+        signer_sha256 = verify_signing_cert(path, expected_signing_cert_sha256)
+    elif require_signer:
+        signer_sha256 = verify_signer_present(path)
     identity = read_identity(path)
     if identity.split_name and not _is_base_identity(identity):
         # W1-03: a lone split module is not an installable app. Letting
@@ -757,7 +815,24 @@ def validate_identity(
         and identity.version_code in allowed_version_codes
         and expected_candidate.name_matches(identity.version_name)
     )
-    if expected_candidate and not declared_code_ok and not expected_candidate.matches(identity.version_name, identity.version_code):
+    if strict_version and not declared_code_ok:
+        if expected_candidate is None or not expected_candidate.code:
+            raise ApkIdentityError(
+                "explicit version identity cannot be proven: no "
+                "versionCode was resolved for "
+                f"{expected_candidate.describe() if expected_candidate else 'the requested release'}; "
+                "refusing to gate on the versionName alone",
+                code="APK_VERSION_MISMATCH",
+            )
+        if not expected_candidate.matches_strict(
+            identity.version_name, identity.version_code
+        ):
+            raise ApkIdentityError(
+                "APK version mismatch: expected "
+                f"{expected_candidate.describe()}, actual {identity.version_code or '?'} ({identity.version_name})",
+                code="APK_VERSION_MISMATCH",
+            )
+    elif expected_candidate and not declared_code_ok and not expected_candidate.matches(identity.version_name, identity.version_code):
         raise ApkIdentityError(
             "APK version mismatch: expected "
             f"{expected_candidate.describe()}, actual {identity.version_code or '?'} ({identity.version_name})",
@@ -783,4 +858,5 @@ def validate_identity(
         inspection.status.value,
         inspection.detail,
         identity.split_name,
+        signer_sha256,
     )

@@ -786,6 +786,19 @@ def get_supported_version_candidates(
                         f"no patch in the bundle supports {package_name}; "
                         "list-versions reported no compatible versions"
                     )
+            elif not policy_lines:
+                # HQ #9: heading/log-only output carries NO policy at
+                # all. The empty set is a subset of {"any", "null"},
+                # but absence of a policy is not an unrestricted
+                # policy: only an explicit any/null token (or the
+                # proven universal-patch case above) may select the
+                # latest release. Anything else stops the leg instead
+                # of silently unpinning a version-pinned app.
+                raise SupportedVersionLookupError(
+                    "list-versions output contained no version policy "
+                    "(heading/log lines only); refusing to assume the "
+                    "latest release"
+                )
             logging.info(
                 "Patch compatibility is unrestricted (%s); using the latest release",
                 ", ".join(sorted(policy_lines)) or "no version constraint",

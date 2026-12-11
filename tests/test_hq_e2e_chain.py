@@ -51,6 +51,7 @@ from __future__ import annotations
 
 import http.server
 import os
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -128,6 +129,57 @@ class _Handler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
+def _sign_apk(tools: Path, work: Path, fixture: Path) -> Path:
+    """Sign the fixture APK (HQ signer minimum, C-5).
+
+    The acquisition gates now require a valid, uniform, non-empty
+    signer set even without a pin, so an unsigned fixture is
+    rejected before the identity gate this module exists to prove.
+    Sign with a throwaway keystore via the pinned apksigner.
+    """
+    keytool = shutil.which("keytool")
+    apksigner = tools / "apksigner"
+    zipalign = tools / "zipalign"
+    if not keytool or not apksigner.is_file():
+        _missing("sign-fixture",
+                 "keytool/apksigner not available to sign the fixture")
+    keystore = work / "fixture.keystore"
+    if not keystore.is_file():
+        result = subprocess.run(
+            [keytool, "-genkeypair", "-keystore", str(keystore),
+             "-storepass", "fixture-pass", "-keypass", "fixture-pass",
+             "-alias", "fixture", "-keyalg", "RSA", "-keysize", "2048",
+             "-validity", "3650", "-dname", "CN=HQ Fixture"],
+            capture_output=True, text=True, timeout=120,
+        )
+        if result.returncode != 0:
+            _missing("sign-fixture",
+                     f"keytool failed: {result.stderr[:300]}")
+    aligned = fixture.with_suffix(".aligned.apk")
+    if zipalign.is_file():
+        result = subprocess.run(
+            [str(zipalign), "-f", "4", str(fixture), str(aligned)],
+            capture_output=True, text=True, timeout=120,
+        )
+        if result.returncode != 0:
+            _missing("sign-fixture",
+                     f"zipalign failed: {result.stderr[:300]}")
+    else:
+        aligned = fixture
+    signed = fixture.with_suffix(".signed.apk")
+    result = subprocess.run(
+        [str(apksigner), "sign", "--ks", str(keystore),
+         "--ks-pass", "pass:fixture-pass",
+         "--key-pass", "pass:fixture-pass",
+         "--out", str(signed), str(aligned)],
+        capture_output=True, text=True, timeout=120,
+    )
+    if result.returncode != 0:
+        _missing("sign-fixture",
+                 f"apksigner failed: {result.stderr[:300]}")
+    return signed
+
+
 def _build_apk(aapt: Path, android_jar: Path, work: Path, package: str) -> bytes:
     subdir = work / package
     subdir.mkdir(parents=True, exist_ok=True)
@@ -145,7 +197,7 @@ def _build_apk(aapt: Path, android_jar: Path, work: Path, package: str) -> bytes
                  f"{result.stderr[:300]}")
     with zipfile.ZipFile(fixture, "a") as archive:
         archive.writestr("classes.dex", b"dex\n035\x00" + b"\x00" * 256)
-    return fixture.read_bytes()
+    return _sign_apk(aapt.parent, work, fixture).read_bytes()
 
 
 class ProviderChainEndToEndTests(unittest.TestCase):

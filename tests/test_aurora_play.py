@@ -489,7 +489,13 @@ class AuroraPlayTests(unittest.TestCase):
             )
 
         self.assertIs(result, expected)
-        validate.assert_called_once_with(expected, "com.anthropic.claude", candidate)
+        validate.assert_called_once_with(
+            expected,
+            "com.anthropic.claude",
+            candidate,
+            strict_version=True,
+            require_signer=True,
+        )
 
 
 class GplaydlTargetLoggingTests(unittest.TestCase):

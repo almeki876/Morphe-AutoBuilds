@@ -2054,6 +2054,18 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             discovered_only = versioning.discovered_version_code(package, version)
             if discovered_only:
                 return VersionCandidate(name=version, code=discovered_only)
+            if len(compatible_versions) > 0:
+                # HQ #7: the bundle declares explicit versions and
+                # this leg's version is none of them, with no code
+                # resolved either. Stop the leg; a name-only gate
+                # would pass any same-name sibling build.
+                raise BuildFailure(
+                    "APK_VALIDATION_FAILED",
+                    f"identity gate for {app_name}: version {version} "
+                    "matches no patch-compatible candidate and no "
+                    "versionCode was resolved; refusing to validate "
+                    "on the versionName alone",
+                )
             logging.warning(
                 "Identity gate for %s: no compatible candidate matches %s; "
                 "validating on the versionName alone",
@@ -2069,13 +2081,24 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         discovered = versioning.discovered_version_code(package, version)
         if discovered:
             return VersionCandidate(name=match.name, code=discovered)
-        logging.warning(
-            "Identity gate for %s: no versionCode is known for %s; "
-            "validating on the versionName alone",
-            app_name,
-            version,
+        # HQ #7: an explicit patch-compatible version whose code no
+        # route resolved stops the leg here. Degrading to a
+        # versionName-only gate would pass a same-name sibling build
+        # (phone/TV, arch variant) with any versionCode.
+        raise BuildFailure(
+            "APK_VALIDATION_FAILED",
+            f"identity gate for {app_name}: explicit version {version} "
+            "has no resolved versionCode; refusing to validate on "
+            "the versionName alone",
         )
-        return match
+
+    def _gate_strict(candidate: VersionCandidate | None) -> bool:
+        # HQ #7: matches_strict at the build/upload gate whenever a
+        # versionCode is known. An explicit version with no resolved
+        # code already stopped the leg in _gate_candidate; the only
+        # code-less candidates reaching a gate are unrestricted /
+        # pre-downloaded legs whose download gate already ran.
+        return candidate is not None and bool(candidate.code)
 
     # ABI gate for every acquisition path above (pre-downloaded input,
     # provider downloads, and the fallback chain). The nested-ABI check
@@ -2107,11 +2130,14 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
     # do not cover the pre-downloaded and fallback-chain paths, which
     # previously trusted their caller's version string outright.
     try:
+        gate_candidate = _gate_candidate()
         input_identity = apk_identity.validate_identity(
             input_apk,
             package,
-            _gate_candidate(),
+            gate_candidate,
             expected_signing_cert_sha256=providers.signing_cert_sha256(app_name),
+            strict_version=_gate_strict(gate_candidate),
+            require_signer=True,
         )
     except apk_identity.ApkIdentityError as error:
         _evict_if_cache_restored()
@@ -2191,10 +2217,12 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         # was already verified against the pin by the pre-merge
         # identity gate on the container itself.
         try:
+            merged_candidate = _gate_candidate()
             merged_identity = apk_identity.validate_identity(
                 input_apk,
                 package,
-                _gate_candidate(),
+                merged_candidate,
+                strict_version=_gate_strict(merged_candidate),
             )
         except apk_identity.ApkIdentityError as error:
             raise _failure_from(error) from error
@@ -2239,13 +2267,16 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         # rely on _verify_output_identity on the CLI-produced output
         # file (which does exist) after patching/signing.
         try:
+            bundle_candidate = _gate_candidate()
             bundle_identity = apk_identity.validate_identity(
                 input_apk,
                 package,
-                _gate_candidate(),
+                bundle_candidate,
                 expected_signing_cert_sha256=providers.signing_cert_sha256(
                     app_name
                 ),
+                strict_version=_gate_strict(bundle_candidate),
+                require_signer=True,
             )
         except apk_identity.ApkIdentityError as error:
             raise _failure_from(error) from error
@@ -2413,6 +2444,7 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
                 candidate,
                 allowed_package_names=allowed_packages,
                 allowed_version_codes=allowed_codes,
+                strict_version=_gate_strict(candidate),
             )
         except apk_identity.ApkIdentityError as error:
             raise BuildFailure(

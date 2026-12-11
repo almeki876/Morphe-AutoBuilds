@@ -107,6 +107,7 @@ class DownloadResourceSanitizationTests(unittest.TestCase):
         versioning.VersionCandidate = object
         versioning.configured_fallback_candidates = lambda *a, **k: []
         versioning.pinned_candidate = lambda *a, **k: None
+        versioning.discovered_version_code = lambda *a, **k: None
 
         src_pkg = types.ModuleType("src")
         src_pkg.__path__ = []

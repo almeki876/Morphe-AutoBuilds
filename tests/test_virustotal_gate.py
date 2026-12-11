@@ -38,6 +38,13 @@ def _vt_payload() -> dict:
             },
         ],
         "failures": [],
+        # HQ2 #5: production merged reports carry complete
+        # provenance; the gate withholds everything without it.
+        "provenance": {
+            "run_id": "1",
+            "run_attempt": "1",
+            "release_tag": "2026-test",
+        },
     }
 
 
@@ -161,13 +168,16 @@ class ComputeExclusionsTests(unittest.TestCase):
         )
         self.assertEqual(len(exclusions), 1)
 
-    def test_pair_absent_from_expected_map_keeps_legacy_behaviour(self) -> None:
+    def test_pair_absent_from_expected_map_is_withheld(self) -> None:
+        # HQ2 #6: partial manifest loss must not degrade the pair
+        # to report-only matching (the old legacy behaviour).
         payload = _vt_payload()
         expected = {("twitch", "morphe"): ["twitch-morphe-arm64-v8a.apk"]}
         exclusions = virustotal_gate.compute_exclusions(
             payload, [("gboard", "jason")], expected_files=expected
         )
-        self.assertEqual(exclusions, [])
+        self.assertEqual(len(exclusions), 1)
+        self.assertEqual(exclusions[0].verdict, "unknown")
 
 
 class ExpectedBaseFilesTests(unittest.TestCase):
@@ -189,6 +199,7 @@ class ExpectedBaseFilesTests(unittest.TestCase):
                             "app_name": app,
                             "source": source,
                             "path": f"/downloads/{name}",
+                            "sha256": "a" * 64,
                         }
                     ),
                     encoding="utf-8",
@@ -231,11 +242,32 @@ def _release_fixture(root: Path) -> dict[str, Path]:
         )
     vt_report = root / "virustotal_base_results.json"
     vt_report.write_text(json.dumps(_vt_payload()), encoding="utf-8")
+    # HQ2 #6: production base-input manifests (with sha256 matching
+    # the payload rows) for both pairs.
+    base_inputs = root / "base-apk-inputs"
+    for app, source, sha in (
+        ("youtube", "morphe", "a" * 64),
+        ("gboard", "jason", "b" * 64),
+    ):
+        sub = base_inputs / f"{app}-{source}"
+        sub.mkdir(parents=True)
+        (sub / "manifest.json").write_text(
+            json.dumps(
+                {
+                    "app_name": app,
+                    "source": source,
+                    "path": f"{app}-{source}-arm64-v8a.apk",
+                    "sha256": sha,
+                }
+            ),
+            encoding="utf-8",
+        )
     return {
         "artifact_root": artifact_root,
         "release_dir": release_dir,
         "report_root": report_root,
         "vt_report": vt_report,
+        "base_inputs": base_inputs,
         "exclusions": root / "virustotal_exclusions.json",
     }
 
@@ -311,6 +343,14 @@ class CreateReleaseGateTests(unittest.TestCase):
                 remote.discard(name)
                 return True
 
+            def fake_delete_many(_tag, _repo, names):
+                for name in names:
+                    remote.discard(name)
+                return list(names)
+
+            delete_one = mock.Mock(side_effect=fake_delete)
+            delete_many = mock.Mock(side_effect=fake_delete_many)
+
             def fake_upload(_tag, _repo, path):
                 remote.add(Path(path).name)
                 return Path(path).name
@@ -321,9 +361,15 @@ class CreateReleaseGateTests(unittest.TestCase):
                 mock.patch.object(create_release, "VT_CACHE", cache),
                 mock.patch.object(create_release, "ARTIFACT_ROOT", paths["artifact_root"]),
                 mock.patch.object(create_release, "REPORT_ROOT", paths["report_root"]),
+                mock.patch.object(create_release, "BASE_INPUTS_DIR", paths["base_inputs"]),
                 mock.patch.object(create_release, "EXCLUSIONS_PATH", paths["exclusions"]),
                 mock.patch.object(create_release, "RELEASE_NOTES", notes),
-                mock.patch.object(create_release, "SHA256SUMS", root / "SHA256SUMS.txt"),
+                mock.patch.multiple(
+                    create_release,
+                    SHA256SUMS=root / "SHA256SUMS.txt",
+                    VT_INSPECTIONS=root / "virustotal_inspections.json",
+                    VT_REPORT_MD=root / "virustotal_base_results.md",
+                ),
                 mock.patch.object(
                     create_release,
                     "export_cache",
@@ -364,11 +410,21 @@ class CreateReleaseGateTests(unittest.TestCase):
                         )
                         for path in paths["release_dir"].glob("*.apk")
                         if path.name in remote
+                    ] + [
+                        # C-1: the records listing is the reconcile's
+                        # whole view; withheld APKs still on the
+                        # draft appear here (digest unknown to fake).
+                        (name, "")
+                        for name in sorted(remote)
+                        if name.endswith(".apk")
+                        and not (paths["release_dir"] / name).is_file()
                     ],
                 ),
-                mock.patch.object(
-                    create_release.draft_release, "delete_asset", side_effect=fake_delete
-                ) as delete,
+                mock.patch.multiple(
+                    create_release.draft_release,
+                    delete_asset=delete_one,
+                    delete_assets=delete_many,
+                ),
                 mock.patch.object(
                     create_release.draft_release, "upload_asset", side_effect=fake_upload
                 ) as upload,
@@ -384,7 +440,13 @@ class CreateReleaseGateTests(unittest.TestCase):
             ):
                 create_release.create_release("2026-test", "owner/repo")
 
-            deleted = {call.args[2] for call in delete.call_args_list}
+            deleted = {
+                call.args[2] for call in delete_one.call_args_list
+            } | {
+                name
+                for call in delete_many.call_args_list
+                for name in call.args[2]
+            }
             self.assertIn("YouTube.apk", deleted)
             self.assertNotIn("Gboard.apk", deleted)
             uploaded = {call.args[2].name for call in upload.call_args_list}
@@ -534,19 +596,19 @@ class ReportVirustotalExclusionsTests(unittest.TestCase):
 
 
 class CountCoercionTests(unittest.TestCase):
-    """AO-X-19: _count feeds the fail-closed gate's verdict recomputation.
+    """HQ2 #3: counts are evidence, never coerced.
 
-    Report JSON is produced by another job and may carry counts as
-    strings; the coercion contract (numeric strings count, garbage
-    becomes 0) must be pinned, because silently treating a string
-    "3" as 0 would let a malicious file derive "clean".
+    The old contract coerced numeric strings and truncated floats
+    (malicious=0.9 -> 0 -> "clean").  Present counts must now be
+    non-negative ints; anything else derives "unknown" and the
+    pair is withheld.
     """
 
-    def test_numeric_string_counts_are_coerced(self) -> None:
-        self.assertEqual(virustotal_gate._count({"malicious": "3"}, "malicious"), 3)
+    def test_numeric_string_counts_are_not_coerced(self) -> None:
+        self.assertEqual(virustotal_gate._count({"malicious": "3"}, "malicious"), 0)
         self.assertEqual(virustotal_gate._count({"malicious": "0"}, "malicious"), 0)
 
-    def test_non_numeric_values_become_zero(self) -> None:
+    def test_non_numeric_values_become_zero_for_display(self) -> None:
         self.assertEqual(virustotal_gate._count({"malicious": "many"}, "malicious"), 0)
         self.assertEqual(virustotal_gate._count({"malicious": None}, "malicious"), 0)
         self.assertEqual(virustotal_gate._count({"malicious": [3]}, "malicious"), 0)
@@ -554,9 +616,11 @@ class CountCoercionTests(unittest.TestCase):
 
     def test_int_and_float_counts(self) -> None:
         self.assertEqual(virustotal_gate._count({"malicious": 7}, "malicious"), 7)
-        self.assertEqual(virustotal_gate._count({"malicious": 2.9}, "malicious"), 2)
+        self.assertEqual(virustotal_gate._count({"malicious": 2.9}, "malicious"), 0)
+        self.assertEqual(virustotal_gate._count({"malicious": True}, "malicious"), 0)
+        self.assertEqual(virustotal_gate._count({"malicious": -1}, "malicious"), 0)
 
-    def test_string_counts_drive_the_derived_verdict(self) -> None:
+    def test_string_counts_derive_unknown_not_clean(self) -> None:
         item = {
             "malicious": "2",
             "suspicious": "0",
@@ -564,8 +628,8 @@ class CountCoercionTests(unittest.TestCase):
             "undetected": "50",
             "engines": {},
         }
-        self.assertEqual(virustotal_gate._effective_verdict(item), "unsafe")
-        self.assertEqual(virustotal_gate._descriptive_verdict(item), "malicious")
+        self.assertEqual(virustotal_gate._effective_verdict(item), "unknown")
+        self.assertEqual(virustotal_gate._descriptive_verdict(item), "unknown")
 
 
 def _production_row(
@@ -642,7 +706,7 @@ class DecisiveConfigurationTests(unittest.TestCase):
                     verdict="clean-tolerated",
                     malicious=1,
                     suspicious=0,
-                    engines={engine_name: _engine("malicious")},
+                    engines={engine_name: _engine("malicious", "PUP/Android.Generic")},
                 )
                 self.assertEqual(
                     virustotal_gate._effective_verdict(row), "clean-tolerated"

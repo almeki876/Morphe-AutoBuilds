@@ -10,6 +10,7 @@ The client module re-exports these names, so existing importers keep working.
 from __future__ import annotations
 
 import os
+import re
 import time
 from dataclasses import dataclass, fields
 from typing import Any, Iterable, Mapping
@@ -66,12 +67,16 @@ def tolerated_engines(engines: Mapping[str, Any] | None) -> list[str]:
     return detected
 
 
-# Detailed inspection required before a sole AhnLab-V3 generic PUP
-# detection on a patched APK may be tolerated (owner instruction
-# 2026-12-11: 「それで引っかかるようなら詳しく検査して」).  Tolerance is
-# not automatic: the base APK must be plain clean, every other engine
-# must be non-detecting, enough engines must have completed, and the
-# detection must be the generic PUP/* shape.  Anything else withholds.
+# Detailed inspection required before ANY sole tolerated-engine
+# generic PUP detection may be tolerated, on the base gate and the
+# final gate alike (owner instruction 2026-12-11:
+# 「それで引っかかるようなら詳しく検査して」; audit ledger B-4 extended
+# it from AhnLab-V3/final-only to AhnLab-V3 + MaxSecure + Gridinsoft
+# on both paths).  Tolerance is not automatic: for a final APK the
+# base APK must be plain clean, every other engine must be
+# non-detecting, enough engines must have completed, and the
+# detection must be the generic PUP/PUA shape.  Anything else
+# withholds, and the evidence is recorded either way.
 MIN_INSPECTION_COMPLETED_ENGINES = 30
 
 
@@ -96,9 +101,49 @@ def _detected_engines(item: Mapping[str, Any]) -> dict[str, dict]:
     }
 
 
+# Concrete-malware names that disqualify a detection from the
+# generic-PUP tolerance no matter where PUP/PUA appears in it
+# (re-audit B-2): ``Trojan.PUP.Dropper``, ``NotPUA.Backdoor`` and
+# ``PUA/Trojan...`` all contain a PUP/PUA substring, and the old
+# substring rule tolerated every one of them.
+_CONCRETE_MALWARE_NAMES = (
+    "trojan", "backdoor", "worm", "virus", "ransomware", "spyware",
+    "rootkit", "keylogger", "stealer", "dropper", "botnet",
+    "cryptominer", "downloader",
+)
+_DETECTION_TOKEN_RE = re.compile(r"[^a-z0-9]+")
+
+
+def _is_generic_pup_result(engine: str | None, result: str) -> bool:
+    """Generic PUP/PUA detection shape for a tolerated engine.
+
+    Anchored (re-audit B-2): the detection name must START with the
+    generic class -- AhnLab-V3's tolerated shape is exactly
+    ``PUP/*`` (the verdict rule already requires it), and
+    MaxSecure/Gridinsoft must lead with a ``PUP``/``PUA`` token.
+    A PUP/PUA substring later in the name (``Trojan.PUP.Dropper``,
+    ``NotPUA.Backdoor``) is a concrete detection wearing a generic
+    token, not a generic detection; and any concrete-malware name
+    anywhere in the string (``PUA/Trojan...``) disqualifies it too.
+    """
+    lowered = result.lower()
+    tokens = [
+        token for token in _DETECTION_TOKEN_RE.split(lowered) if token
+    ]
+    if any(name in lowered for name in _CONCRETE_MALWARE_NAMES):
+        return False
+    if "rat" in tokens:
+        return False
+    if engine in TOLERATED_PUP_ENGINES:
+        return result.startswith("PUP/")
+    return bool(tokens) and tokens[0] in {"pup", "pua"}
+
+
 def inspect_tolerated_pup(
     final_item: Mapping[str, Any],
     base_items: Iterable[Mapping[str, Any]],
+    *,
+    require_base_evidence: bool = True,
 ) -> dict[str, Any]:
     """Inspect a tolerated-PUP candidate; return evidence + verdict.
 
@@ -106,6 +151,12 @@ def inspect_tolerated_pup(
     dict is the recorded evidence (gate report / inspections file):
     detection name and category, other-engine outcome, base verdicts,
     and the list of failed checks when withheld.
+
+    ``require_base_evidence=False`` is the base gate itself: the
+    item IS the base APK, so there is no cleaner predecessor to
+    compare against; every other check (sole tolerated engine,
+    generic shape, counts, completed engines, failure ratio, no
+    major corroboration) still applies in full.
     """
     counts = _item_counts(final_item)
     completed = sum(counts[k] for k in
@@ -126,10 +177,13 @@ def inspect_tolerated_pup(
         ))
         base_detections.extend(sorted(_detected_engines(base)))
     failed = []
-    if sole not in TOLERATED_PUP_ENGINES:
-        failed.append("sole detection is not AhnLab-V3")
-    if not str(details.get("result") or "").startswith("PUP/"):
-        failed.append("detection is not a generic PUP/* result")
+    if sole not in TOLERATED_PUP_ENGINES and sole not in LOW_CONFIDENCE_ENGINES:
+        failed.append(
+            "sole detection is not a tolerated engine "
+            "(AhnLab-V3/MaxSecure/Gridinsoft)"
+        )
+    if not _is_generic_pup_result(sole, str(details.get("result") or "")):
+        failed.append("detection is not a generic PUP/PUA result")
     if counts["malicious"] != 1 or counts["suspicious"] != 0:
         failed.append("counts are not exactly one malicious, zero suspicious")
     if completed < MIN_INSPECTION_COMPLETED_ENGINES:
@@ -140,7 +194,7 @@ def inspect_tolerated_pup(
         failed.append("too many engines failed or timed out")
     if any(engine in MAJOR_ENGINES for engine in detected):
         failed.append("a major engine corroborates the detection")
-    if not bases:
+    if not bases and require_base_evidence:
         failed.append("no base-APK scan evidence to compare")
     elif any(v != "clean" for v in base_verdicts):
         failed.append(f"base APK verdict is not clean: {base_verdicts}")
@@ -221,23 +275,46 @@ def derive_verdict(
     fired (RC7-01 — a passing verdict that must never render as
     plain "clean"), and ``"unsafe"`` otherwise.
     """
+    # HQ2 #3: counts are evidence, not numbers to coerce.  A float
+    # (0.9 truncated to 0 by callers), a bool (True == 1), a negative
+    # count cancelling a detection, or a string must never derive a
+    # passing verdict: anything but a non-negative int is unknown.
+    for count in (malicious, suspicious, harmless, undetected, failure, timeout):
+        if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+            return "unknown"
+    if engines is not None and not isinstance(engines, Mapping):
+        return "unknown"
     completed = malicious + suspicious + harmless + undetected
     if completed < MIN_COMPLETED_ENGINES:
         return "unknown"
     if failure + timeout > completed:
         return "unknown"
-    detected = {
-        engine
-        for engine, details in (engines or {}).items()
-        if isinstance(details, dict)
-        and details.get("category") in {"malicious", "suspicious"}
+    # Engine-level evidence must agree with the counts.  A malformed
+    # engine entry (non-dict details, missing/unknown category) could
+    # be hiding a detection, so it is unknown, never clean.  An empty
+    # engines map is legitimate (the portable cache strips
+    # undetected engines), so absence alone is not a contradiction.
+    known_categories = {
+        "harmless", "malicious", "suspicious", "undetected",
+        "timeout", "confirmed-timeout", "failure", "type-unsupported",
     }
+    detected = set()
+    for engine, details in (engines or {}).items():
+        if not isinstance(details, dict):
+            return "unknown"
+        category = details.get("category")
+        if category not in known_categories:
+            return "unknown"
+        if category in {"malicious", "suspicious"}:
+            detected.add(engine)
     sole = next(iter(detected)) if len(detected) == 1 else None
     sole_details = (engines or {}).get(sole) if sole else None
     only_low_confidence_malicious = (
         malicious == 1
         and suspicious == 0
         and sole is not None
+        and isinstance(sole_details, dict)
+        and sole_details.get("category") == "malicious"
         and (
             sole in LOW_CONFIDENCE_ENGINES
             or (
@@ -263,6 +340,14 @@ def derive_verdict(
     # verdict differs from the stored one).
     if only_low_confidence_malicious:
         return TOLERATED_VERDICT
+    # HQ2 #3: engine detections with zero counts are a contradiction
+    # the old rule resolved to "clean" (the counts won).  Any
+    # non-tolerated detection is unsafe regardless of the counts,
+    # and more detected engines than malicious+suspicious counts is
+    # likewise unsafe.  (Fewer detected engines than counts is the
+    # cache-stripped shape and stays governed by the counts.)
+    if detected:
+        return "unsafe"
     if suspicious == 0 and malicious == 0:
         return "clean"
     return "unsafe"
@@ -379,6 +464,13 @@ def parse_cache_entry(
         # Backstop: a validator must never raise on untrusted input.
         return None
     if derived != result.verdict:
+        return None
+    # HQ2 #19: an inconclusive ("unknown") analysis is not cacheable
+    # evidence.  Caching it served the non-verdict for up to the
+    # 90-day freshness limit without ever re-querying VirusTotal;
+    # dropping it here also forces re-scan of already-poisoned
+    # entries on every consumer (loader, merge, export).
+    if result.verdict == "unknown":
         return None
     return result
 

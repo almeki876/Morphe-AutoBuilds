@@ -357,9 +357,12 @@ class CreateReleaseClobberTests(unittest.TestCase):
             # exactly (under this fixture's mocked paths: VT_CACHE is
             # root/cache.json, EXCLUSIONS_PATH is root/excl.json), so an
             # extra or missing upload fails here instead of shipping.
+            # A-3: vt.json (the VT report) is uploaded by
+            # create_release itself before verification.
             self.assertEqual(
                 sorted(uploaded),
-                ["App.apk", "SHA256SUMS.txt", "cache.json", "excl.json"],
+                ["App.apk", "SHA256SUMS.txt", "cache.json", "excl.json",
+                 "vt.json"],
             )
 
 

@@ -334,6 +334,30 @@ jobs:
           SOURCE_TAGS: ${{ steps.all_sources.outputs.source_tags }}
           REPOSITORY: ${{ github.repository }}
         run: |
+          # Rate-limit headroom guard (E-B1): dispatching a build
+          # into an exhausted API quota makes the whole build fail
+          # on rate limits and re-detect the same updates next
+          # cycle -- a fail loop.  `gh api rate_limit` does not
+          # consume quota, so check it first: below the headroom
+          # threshold, defer this dispatch (skip with a log, exit
+          # 0); the next scheduled check re-detects the updates
+          # and dispatches then.  A failed/unparseable check does
+          # not defer: low headroom must be proven, not assumed.
+          remaining=$(gh api rate_limit --jq '.resources.core.remaining' 2>/dev/null || echo "")
+          case "$remaining" in
+            ''|*[!0-9]*)
+              echo "::warning::Could not read API rate-limit headroom (remaining='$remaining'); proceeding with dispatch."
+              ;;
+            *)
+              if [ "$remaining" -lt 500 ]; then
+                echo "::warning::API rate-limit headroom is low (core remaining=$remaining < 500); deferring build dispatch to the next check instead of dispatching into an exhausted quota."
+                echo "dispatched=false" >> "$GITHUB_OUTPUT"
+                echo "dispatch_deferred=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              echo "API rate-limit headroom ok (core remaining=$remaining)."
+              ;;
+          esac
           # Duplicate-dispatch guard (AO-WF-05 / AO-X-09): skip only
           # when a live run — in progress, queued, or pending in the
           # build-and-release concurrency group — already covers the
@@ -362,11 +386,19 @@ jobs:
 
       - name: Summarize Skipped Build Dispatch
         if: ${{ steps.dispatch.outputs.dispatched == 'false' }}
+        env:
+          DISPATCH_DEFERRED: ${{ steps.dispatch.outputs.dispatch_deferred }}
         run: |
           {
-            echo "## Build Dispatch Skipped (Already Covered)"
-            echo
-            echo "A live \`build.yml\` run already covers the detected updates, so no duplicate build was dispatched."
+            if [ "$DISPATCH_DEFERRED" = "true" ]; then
+              echo "## Build Dispatch Deferred (Rate-Limit Headroom)"
+              echo
+              echo "API rate-limit headroom was below the dispatch threshold, so no build was dispatched this cycle. The next scheduled check re-detects the updates and dispatches then."
+            else
+              echo "## Build Dispatch Skipped (Already Covered)"
+              echo
+              echo "A live \`build.yml\` run already covers the detected updates, so no duplicate build was dispatched."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Report No Updates

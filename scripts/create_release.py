@@ -49,6 +49,8 @@ RELEASE_DIR = Path("release-apks")
 VT_REPORT = Path("virustotal_base_results.json")
 VT_FINAL_REPORT = Path("virustotal_final_results.json")
 VT_FINAL_REPORT_MD = Path("virustotal_final_results.md")
+VT_REPORT_MD = Path("virustotal_base_results.md")
+VT_INSPECTIONS = Path("virustotal_inspections.json")
 VT_CACHE = Path("virustotal-cache-v1.json")
 ARTIFACT_ROOT = Path("all-apks")
 REPORT_ROOT = Path("build-results")
@@ -67,6 +69,7 @@ KNOWN_EXTRA_ASSETS = {
     VT_FINAL_REPORT.name,
     VT_FINAL_REPORT_MD.name,
     EXCLUSIONS_PATH.name,
+    VT_INSPECTIONS.name,
 }
 
 
@@ -175,7 +178,11 @@ def verify_apk_digests_against_sums(
 
 
 def verify_remote_integrity(
-    tag: str, repository: str, files: dict[str, Path]
+    tag: str,
+    repository: str,
+    files: dict[str, Path],
+    *,
+    records: dict[str, str] | None = None,
 ) -> None:
     """Prove the integrity assets on the draft match the local bytes.
 
@@ -190,7 +197,8 @@ def verify_remote_integrity(
     as authoritative) must equal the local file's SHA-256.  A missing
     asset, a missing digest, or a mismatch all fail closed.
     """
-    records = dict(draft_release.list_asset_records(tag, repository))
+    if records is None:
+        records = dict(draft_release.list_asset_records(tag, repository))
     for name, path in sorted(files.items()):
         if name not in records:
             raise RuntimeError(
@@ -210,7 +218,12 @@ def verify_remote_integrity(
 
 
 def sync_kept_apks(
-    tag: str, repository: str, apks: list[Path]
+    tag: str,
+    repository: str,
+    apks: list[Path],
+    *,
+    records: dict[str, str] | None = None,
+    failures: list[tuple[Path, Exception]] | None = None,
 ) -> tuple[list[str], list[str]]:
     """Bring the draft's kept APK assets in line with the local bytes.
 
@@ -228,8 +241,18 @@ def sync_kept_apks(
     digest listing itself is unavailable.
 
     Returns ``(kept_in_place, uploaded)`` asset names.
+
+    C-1 (audit ledger 2026-12-11 #7): ONE call syncs every kept
+    APK against ONE asset listing.  The caller may pass the
+    ``records`` it already listed (names + digests are reused, no
+    re-list per APK -- the per-APK re-list was a root cause of the
+    publish-time rate-limit exhaustion at ~90 APKs).  When
+    ``failures`` is given, a per-file upload failure is collected
+    there instead of raised, so one leg's failure excludes only
+    that leg while the rest still sync in the same pass.
     """
-    records = dict(draft_release.list_asset_records(tag, repository))
+    if records is None:
+        records = dict(draft_release.list_asset_records(tag, repository))
     kept_in_place: list[str] = []
     uploaded: list[str] = []
     for path in apks:
@@ -239,7 +262,13 @@ def sync_kept_apks(
             kept_in_place.append(path.name)
             print(f"Kept APK asset already on draft (digest match): {path.name}")
             continue
-        draft_release.upload_asset(tag, repository, path)
+        try:
+            draft_release.upload_asset(tag, repository, path)
+        except Exception as error:  # noqa: BLE001 - per-leg exclusion
+            if failures is None:
+                raise
+            failures.append((path, error))
+            continue
         uploaded.append(path.name)
         print(f"Uploaded APK asset to draft: {path.name}")
     return kept_in_place, uploaded
@@ -250,7 +279,8 @@ def verify_ready_to_publish(
     repository: str,
     keep_names: set[str],
     integrity_files: dict[str, Path] | None = None,
-) -> None:
+    allowed_extras: set[str] | None = None,
+) -> set[str]:
     """Re-read the draft immediately before publishing (RC-02/R-05).
 
     The asset set captured at the start of finalization is stale by
@@ -261,6 +291,10 @@ def verify_ready_to_publish(
     to ship is actually there.  When ``integrity_files`` is given,
     each of those assets must additionally be present on the draft
     with a stored digest matching the local file (C4-12).
+
+    Returns the verified stored asset-name set, so the caller can
+    require the published release to carry exactly that set
+    (emergency HQ 2026-12-11 #10).
     """
     info = draft_release.release_info(tag, repository)
     if info is None:
@@ -272,15 +306,19 @@ def verify_ready_to_publish(
             f"Release {tag} is no longer a draft; refusing to publish "
             "over an already-published release."
         )
-    # Asset names come from the cross-checked listing (list_asset_names
-    # raises on an inconsistent/incomplete one), and every comparison
+    # Asset names/digests come from the paginated records listing
+    # (which fails closed on an incomplete listing), and every comparison
     # happens in the GitHub-stored form: keep_names are local file
     # names that may contain spaces (Discord's "351.11 - Stable"),
     # while the draft holds the sanitized form.  Comparing raw forms
     # here was the publish leg of the run-#12 failure class — the kept
     # APK looked "missing", and the withheld deletion below would
     # have targeted a name that does not exist on the draft.
-    names = set(draft_release.list_asset_names(tag, repository))
+    # C-1: one listing carries both names and digests; the old
+    # shape listed names, then re-listed records inside
+    # verify_remote_integrity.
+    records = dict(draft_release.list_asset_records(tag, repository))
+    names = set(records)
     keep_stored = {draft_release.github_asset_name(name) for name in keep_names}
     # Leftover definition aligned with the remover (HQ-M-31): any
     # prefix-carrying name blocks — EXCEPT a kept APK whose file
@@ -323,8 +361,24 @@ def verify_ready_to_publish(
                 f"the release would publish without them: "
                 f"{', '.join(missing_integrity)}. Refusing to publish."
             )
-        verify_remote_integrity(tag, repository, integrity_files)
-    extras = sorted(names - keep_stored - KNOWN_EXTRA_ASSETS)
+        verify_remote_integrity(tag, repository, integrity_files, records=records)
+    # Exact-set verification (re-audit B-4): when the caller fixed
+    # the integrity set, a KNOWN extra outside that set is stale
+    # evidence from another context (an old inspections file, a
+    # final report from a scan-disabled run) and must not ship on
+    # the strength of being a familiar name.  Only an explicit
+    # allowed_extras set exempts a name; without an integrity set
+    # (the standalone CLI publish) the historical known-extra
+    # exemption stands.
+    if allowed_extras is not None:
+        exempt = set(allowed_extras)
+    elif integrity_files:
+        exempt = set()
+    else:
+        exempt = KNOWN_EXTRA_ASSETS
+    extras = sorted(
+        names - keep_stored - exempt - set(integrity_files or {})
+    )
     if extras:
         # Not a warning (RC-C R-A1): this is the last check before
         # the assets become public, and an asset nobody accounted for
@@ -334,6 +388,7 @@ def verify_ready_to_publish(
             f"and would be published with {tag}: {', '.join(extras)}. "
             "Refusing to publish."
         )
+    return names
 
 
 PERSIST_INPUTS_DIR = Path("persist-inputs")
@@ -377,17 +432,31 @@ def snapshot_persist_inputs() -> Path:
     return PERSIST_INPUTS_DIR
 
 
-def _report_exclusions() -> None:
+class ExclusionReportError(RuntimeError):
+    """Filing the VT-exclusion tracking issues failed (B-7)."""
+
+
+def _report_exclusions(
+    expected_tag: str = "",
+    expected_count: int | None = None,
+) -> None:
     """File one tracking issue per VT-excluded pair (RC-B B-03).
 
-    The reporter existed and was documented as production machinery
-    but nothing ever invoked it, so excluded apps stayed excluded
-    silently forever.  It runs after publishing and is best-effort:
-    an issue-filing failure must never fail the release, so every
-    error degrades to a warning.  Gated on GitHub Actions like the
-    state publisher: outside CI there is no tracker to report to,
-    and invoking gh from unit tests would poison the reporter's
-    process-wide issue cache for other callers.
+    B-7 (audit ledger 2026-12-11 #10): a filing failure used to
+    degrade to a ``::warning::`` and the excluded apps stayed
+    excluded silently -- exactly the failure this reporter exists
+    to prevent.  It now raises ExclusionReportError; callers after
+    publishing let it fail the job (published=true is already
+    recorded, and persist gates on that output, not job success),
+    and callers on an already-failing path name both failures.
+    Gated on GitHub Actions like the state publisher: outside CI
+    there is no tracker to report to, and invoking gh from unit
+    tests would poison the reporter's process-wide issue cache.
+
+    B-5: the caller passes the tag (and, when it knows it, the
+    withheld count) so the reporter loads the exclusions file
+    strictly -- a missing/corrupt/tag- or count-mismatched file
+    raises instead of reporting zero exclusions green.
     """
     if os.getenv("GITHUB_ACTIONS", "").lower() != "true":
         return
@@ -396,17 +465,39 @@ def _report_exclusions() -> None:
     try:
         from scripts import report_virustotal_exclusions
 
-        report_virustotal_exclusions.report(EXCLUSIONS_PATH)
-    except Exception as error:  # noqa: BLE001 - post-publish reporting
-        print(
-            "::warning::Could not file VirusTotal exclusion "
-            f"issue(s): {error}"
+        report_virustotal_exclusions.report(
+            EXCLUSIONS_PATH,
+            expected_tag=expected_tag,
+            expected_count=expected_count,
         )
+    except Exception as error:  # noqa: BLE001 - B-7: surface it
+        raise ExclusionReportError(
+            f"Could not file VirusTotal exclusion issue(s): {error}. "
+            "The excluded app(s) have no tracking issue; re-run "
+            "finalization (resume re-reports) or file manually."
+        ) from error
     finally:
         # report_build_failure._publish stages its body in the cwd;
         # do not leave that staging file behind.
         if not body_existed and body_file.exists():
             body_file.unlink()
+
+
+def _report_exclusions_on_failure_path(
+    expected_tag: str = "",
+    expected_count: int | None = None,
+) -> str:
+    """Report exclusions without masking the failure already raised.
+
+    Returns a suffix naming a reporting failure (B-7) to append to
+    the caller's error, or "" when reporting succeeded.
+    """
+    try:
+        _report_exclusions(expected_tag, expected_count)
+    except ExclusionReportError as error:
+        print(f"::error::{error}")
+        return f" Additionally: {error}"
+    return ""
 
 
 def _final_scan_enabled() -> bool | None:
@@ -527,18 +618,27 @@ def _load_final_scan(
             )
         recorded_run = str(provenance.get("run_id") or "")
         current_run = os.environ.get("GITHUB_RUN_ID", "").strip()
-        if current_run and recorded_run != current_run:
+        # Resume-from-draft (E-2): the operator explicitly dispatched
+        # this tag; its reports were produced by the ORIGINAL run.
+        # Provenance must still be complete and name this tag, but
+        # the run/attempt are the original run's by construction.
+        resume = os.environ.get("MORPHE_RESUME_DRAFT", "") == "1"
+        if not recorded_run or (
+            current_run and recorded_run != current_run and not resume
+        ):
             return _untrusted_final_payload(
                 "Final VirusTotal report provenance names workflow run "
                 f"{recorded_run!r}, not the current run {current_run!r}; "
                 "refusing to use a report produced by a different run."
             )
+        # HQ2 #22: run_attempt is required, not optional — a report
+        # from an earlier attempt of the same run (before a re-run
+        # rebuilt the APKs) must not be accepted by omission.
         recorded_attempt = str(provenance.get("run_attempt") or "")
         current_attempt = os.environ.get("GITHUB_RUN_ATTEMPT", "").strip()
-        if (
-            recorded_attempt
-            and current_attempt
-            and recorded_attempt != current_attempt
+        if not recorded_attempt or (
+            current_attempt and recorded_attempt != current_attempt
+            and not resume
         ):
             return _untrusted_final_payload(
                 "Final VirusTotal report provenance names run attempt "
@@ -560,6 +660,14 @@ def _load_final_scan(
                 "Final VirusTotal report provenance names workflow run "
                 f"{recorded_run!r}, not the current run {current_run!r}; "
                 "refusing to use a report produced by a different run."
+            )
+        recorded_attempt = str(provenance.get("run_attempt") or "")
+        current_attempt = os.environ.get("GITHUB_RUN_ATTEMPT", "").strip()
+        if recorded_attempt and current_attempt and recorded_attempt != current_attempt:
+            return _untrusted_final_payload(
+                "Final VirusTotal report provenance names run attempt "
+                f"{recorded_attempt!r}, not the current attempt "
+                f"{current_attempt!r}."
             )
     return payload
 
@@ -837,18 +945,16 @@ def resume_published_release(tag: str, repository: str) -> None:
     # filed the VT-exclusion issues, and this path used to return
     # without reporting them.  The recovered exclusions file lives
     # in the persist snapshot, not the working directory, so make it
-    # visible to _report_exclusions() first.  Best-effort like the
-    # normal path: reporting must never fail the resume.
-    try:
-        snapshot_exclusions = PERSIST_INPUTS_DIR / EXCLUSIONS_PATH.name
-        if not EXCLUSIONS_PATH.is_file() and snapshot_exclusions.is_file():
-            shutil.copy2(snapshot_exclusions, EXCLUSIONS_PATH)
-        _report_exclusions()
-    except Exception as error:  # noqa: BLE001 - best-effort reporting
-        print(
-            "::warning::Could not report VirusTotal exclusions on "
-            f"resume: {error}"
-        )
+    # visible to _report_exclusions() first.
+    snapshot_exclusions = PERSIST_INPUTS_DIR / EXCLUSIONS_PATH.name
+    if not EXCLUSIONS_PATH.is_file() and snapshot_exclusions.is_file():
+        shutil.copy2(snapshot_exclusions, EXCLUSIONS_PATH)
+    # B-7: a reporting failure on resume surfaces (the caller has
+    # already verified publication and records published=true
+    # before re-raising), it is not a warning.  B-5: the published
+    # release carries the exclusions asset (verified above), so
+    # the file must exist locally and name this tag.
+    _report_exclusions(expected_tag=tag)
     print(
         f"Release {tag} was already published and passed integrity "
         "verification; resuming so state persistence can run for "
@@ -858,7 +964,12 @@ def resume_published_release(tag: str, repository: str) -> None:
 
 
 def _reconcile_draft(
-    tag: str, repository: str, apks: list[Path]
+    tag: str,
+    repository: str,
+    apks: list[Path],
+    *,
+    verify_only: bool = False,
+    allowed_extras: set[str] | None = None,
 ) -> list[Path]:
     """Make the draft match the approved set; exclude, never refuse.
 
@@ -866,30 +977,64 @@ def _reconcile_draft(
     refuse the whole release for one leaked/extra/mismatched asset.
     Now the draft is reconciled instead: unapproved APKs, transfer
     leftovers and unknown extras are deleted (they must not ship),
-    kept APKs are synced per-file, and a kept APK whose upload or
-    stored digest cannot be proven is excluded from this release
-    (named loudly) while the proven rest publishes.  Returns the
+    kept APKs are synced, and a kept APK whose upload or stored
+    digest cannot be proven is excluded from this release (named
+    loudly) while the proven rest publishes.  Returns the
     surviving APK paths; SHA256SUMS is regenerated if the set shrank.
+
+    Fail-closed boundary (emergency HQ 2026-12-11 #2): excluding a
+    leg is only safe when the draft's actual contents are proven.
+    A listing failure, a digest-listing failure, or a deletion
+    failure (of ANY unapproved asset, not just APKs — a leftover
+    ci-transfer-* bundle is unpublished payload too) therefore
+    blocks publishing instead of degrading to an assumed-empty or
+    assumed-clean draft.  A sync-failed APK is excluded AND its
+    existing draft asset is deleted; if that deletion fails,
+    publishing blocks, because the excluded bytes would ship.
+
+    C-1 (audit ledger 2026-12-11 #7): the whole reconcile runs on
+    ONE asset listing (names + digests from list_asset_records).
+    The old shape re-listed per APK inside sync_kept_apks([path])
+    and again for the digest proof, twice over (two reconciles) —
+    ~180 listings at full scale, a root cause of publish-time
+    rate-limit exhaustion.  Now: one listing, sync_kept_apks once
+    for all APKs reusing it, and the second reconcile
+    (``verify_only=True``) is a single-list set/digest verification
+    with no uploads: anything that appeared since the first pass is
+    deleted, and a kept APK that is missing or digest-mismatched
+    in that listing is excluded (its asset deleted), never
+    re-uploaded on stale evidence.  The one deliberate extra
+    listing is the post-upload digest proof, taken only when an
+    upload actually happened (the pre-upload listing cannot prove
+    bytes that were not there yet).
     """
     keep_stored = {
         draft_release.github_asset_name(path.name) for path in apks
     }
     try:
-        names = set(draft_release.list_asset_names(tag, repository))
-    except Exception as error:  # noqa: BLE001 - sync below re-proves
-        print(f"::warning::Draft listing failed ({error}); "
-              "reconciling from digest records only.")
-        names = set()
+        records = dict(draft_release.list_asset_records(tag, repository))
+    except Exception as error:  # noqa: BLE001 - unproven draft = no publish
+        raise RuntimeError(
+            f"Draft asset listing failed ({error}); the draft's "
+            "contents cannot be proven, so nothing may publish "
+            "from it."
+        ) from error
+    names = set(records)
+    # Re-audit B-4: when the caller fixed the allowed extra set,
+    # known extras outside it are stale (inspections/final-report/
+    # cache assets this release did not produce) and are deleted
+    # here like any other unapproved asset, instead of surviving
+    # reconcile and shipping unverified.  Without a fixed set the
+    # historical known-extra exemption stands.
+    exempt = (
+        set(allowed_extras)
+        if allowed_extras is not None
+        else KNOWN_EXTRA_ASSETS
+    )
     delete_names = sorted(
         name
         for name in names
-        if name not in keep_stored
-        and name not in KNOWN_EXTRA_ASSETS
-        and (
-            name.endswith(".apk")
-            or name.startswith(draft_release.TRANSFER_PREFIX)
-            or True  # unknown extra: must not ship unaccounted
-        )
+        if name not in keep_stored and name not in exempt
     )
     if delete_names:
         print(
@@ -898,46 +1043,69 @@ def _reconcile_draft(
         )
         try:
             draft_release.delete_assets(tag, repository, delete_names)
-        except Exception as error:  # noqa: BLE001
-            print(f"::error::Could not delete unapproved assets "
-                  f"({error}); they remain on the draft.")
-            # Unapproved APKs that cannot be deleted must not ship:
-            # this is the one state where publishing is unsafe.
-            leaked = [n for n in delete_names if n.endswith(".apk")]
-            if leaked:
-                raise RuntimeError(
-                    "Unapproved APK(s) could not be removed from "
-                    f"the draft: {', '.join(leaked)}"
-                ) from error
-    surviving: list[Path] = []
-    for path in apks:
-        try:
-            sync_kept_apks(tag, repository, [path])
-            surviving.append(path)
-        except Exception as error:  # noqa: BLE001 - exclude this leg
+        except Exception as error:  # noqa: BLE001 - leftover = no publish
+            raise RuntimeError(
+                "Unapproved asset(s) could not be removed from "
+                f"the draft: {', '.join(delete_names)} ({error}); "
+                "refusing to publish a draft still carrying them."
+            ) from error
+        for name in delete_names:
+            records.pop(name, None)
+    surviving: list[Path] = list(apks)
+    if not verify_only:
+        failures: list[tuple[Path, Exception]] = []
+        _kept, uploaded = sync_kept_apks(
+            tag, repository, apks, records=records, failures=failures
+        )
+        failed_paths = {path for path, _error in failures}
+        for path, error in failures:
             print(f"::warning::APK {path.name} could not be synced "
                   f"to the draft ({error}); excluding it from "
                   "this release.")
-    # Digest proof per surviving APK; unprovable bytes do not ship.
-    try:
-        records = dict(draft_release.list_asset_records(tag, repository))
-    except Exception as error:  # noqa: BLE001
-        print(f"::warning::Digest listing failed ({error}); "
-              "publishing the synced set without re-proof.")
-        records = None
-    if records is not None:
-        proven: list[Path] = []
-        for path in surviving:
+            # Excluding the leg is not enough: an earlier upload of
+            # this APK may already sit on the draft and would ship
+            # unverified.  Remove it; failure blocks publishing.
             stored = draft_release.github_asset_name(path.name)
-            local = "sha256:" + hashlib.sha256(
-                path.read_bytes()
-            ).hexdigest()
-            if records.get(stored) == local:
-                proven.append(path)
-            else:
-                print(f"::warning::APK {path.name} stored digest "
-                      "does not match local bytes; excluding it "
-                      "from this release.")
+            if stored in records:
+                try:
+                    draft_release.delete_assets(
+                        tag, repository, [stored]
+                    )
+                except Exception as delete_error:  # noqa: BLE001
+                    raise RuntimeError(
+                        f"Sync-failed APK {stored} could not be "
+                        "removed from the draft; refusing to ship "
+                        "unverified bytes."
+                    ) from delete_error
+                records.pop(stored, None)
+        surviving = [path for path in apks if path not in failed_paths]
+        if uploaded:
+            # Digest proof for the bytes just uploaded needs a
+            # fresh listing; when nothing uploaded, the listing
+            # above already proves every kept digest (sync kept
+            # each asset only on a proven match).
+            try:
+                records = dict(
+                    draft_release.list_asset_records(tag, repository)
+                )
+            except Exception as error:  # noqa: BLE001 - unproven = no publish
+                raise RuntimeError(
+                    f"Digest listing failed ({error}); the synced APK "
+                    "bytes cannot be proven, so nothing may publish."
+                ) from error
+    proven: list[Path] = []
+    for path in surviving:
+        stored = draft_release.github_asset_name(path.name)
+        local = "sha256:" + hashlib.sha256(
+            path.read_bytes()
+        ).hexdigest()
+        if records.get(stored) == local:
+            proven.append(path)
+        else:
+            print(f"::warning::APK {path.name} stored digest "
+                  "does not match local bytes; excluding it "
+                  "from this release.")
+            if stored in records:
                 try:
                     draft_release.delete_assets(
                         tag, repository, [stored]
@@ -948,29 +1116,157 @@ def _reconcile_draft(
                         "be removed from the draft; refusing to "
                         "ship unverified bytes."
                     ) from error
-        surviving = proven
+                records.pop(stored, None)
+    surviving = proven
     if len(surviving) != len(apks):
         write_sha256sums(surviving, SHA256SUMS)
         _upload_best_effort(tag, repository, SHA256SUMS)
     return surviving
 
 
+def _inspections_match_tag(tag: str) -> bool:
+    if not VT_INSPECTIONS.is_file():
+        return False
+    try:
+        payload = json.loads(VT_INSPECTIONS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(payload, dict) and payload.get("release_tag") == tag
+
+
+def _allowed_extra_assets(
+    tag: str,
+    *,
+    final_payload: dict[str, Any] | None,
+    cache_count: int,
+) -> set[str]:
+    """Non-APK assets this release legitimately carries (B-4).
+
+    Exactly the integrity record create_release produces/uploads
+    for THIS tag and run, plus the final-scan Markdown the scan
+    job uploaded when the final scan ran.  Anything else on the
+    draft -- a stale inspections file, a final report left by a
+    scan-disabled context, a cache that was not generated -- is
+    deleted by reconcile and refused by the exact-set verify.
+    """
+    allowed = {
+        SHA256SUMS.name,
+        EXCLUSIONS_PATH.name,
+        VT_REPORT.name,
+    }
+    if VT_REPORT_MD.is_file():
+        allowed.add(VT_REPORT_MD.name)
+    if _inspections_match_tag(tag):
+        allowed.add(VT_INSPECTIONS.name)
+    if cache_count and VT_CACHE.is_file() and VT_CACHE.stat().st_size:
+        allowed.add(VT_CACHE.name)
+    if final_payload is not None:
+        allowed.add(VT_FINAL_REPORT.name)
+        allowed.add(VT_FINAL_REPORT_MD.name)
+    return allowed
+
+
+def _require_inspection_evidence(
+    tag: str,
+    *,
+    final_payload: dict[str, Any] | None,
+) -> None:
+    """Block publishing when a tolerated detection lacks evidence.
+
+    Re-audit B-3: the inspections file used to join the integrity
+    set only when it happened to exist and match the tag; when it
+    was missing/corrupt/foreign, a release carrying tolerated
+    single-engine PUP detections published with no inspection
+    evidence at all.  Now: if any base- or final-report entry
+    recomputes to clean-tolerated, the evidence file is REQUIRED,
+    must name this tag, and must carry an entry for every such
+    file+hash -- otherwise publishing is blocked.
+    """
+    tolerated: set[tuple[str, str]] = set()
+    payloads: list[dict[str, Any] | None] = [
+        virustotal_gate.load_report(VT_REPORT),
+        final_payload,
+    ]
+    for payload in payloads:
+        for item in (payload or {}).get("results") or []:
+            if isinstance(item, dict) and (
+                virustotal_gate._effective_verdict(item)
+                == "clean-tolerated"
+            ):
+                tolerated.add(
+                    (
+                        str(item.get("file") or ""),
+                        str(item.get("sha256") or ""),
+                    )
+                )
+    if not tolerated:
+        return
+    evidence: set[tuple[str, str]] = set()
+    if VT_INSPECTIONS.is_file():
+        try:
+            payload = json.loads(
+                VT_INSPECTIONS.read_text(encoding="utf-8")
+            )
+        except (OSError, ValueError):
+            payload = None
+        if (
+            isinstance(payload, dict)
+            and payload.get("release_tag") == tag
+            and isinstance(payload.get("inspections"), list)
+        ):
+            evidence = {
+                (
+                    str(item.get("file") or ""),
+                    str(item.get("sha256") or ""),
+                )
+                for item in payload["inspections"]
+                if isinstance(item, dict)
+            }
+    missing = sorted(tolerated - evidence)
+    if missing:
+        raise RuntimeError(
+            "Tolerated VirusTotal detection(s) exist for "
+            + ", ".join(name for name, _sha in missing)
+            + f" but {VT_INSPECTIONS.name} does not carry "
+            f"tag-matched ({tag}) detailed-inspection evidence "
+            "for them; refusing to publish a tolerated detection "
+            "without its inspection record (B-3)."
+        )
+
+
 def _upload_best_effort(tag: str, repository: str, path: Path) -> bool:
-    """Upload an integrity extra; failure warns, never blocks publish."""
+    """Upload an integrity asset; the publish gate enforces it.
+
+    The upload itself only warns on failure so the remaining
+    preparation can finish and report every problem at once, but
+    it is NOT optional: ``verify_ready_to_publish`` runs before
+    publishing with these files in ``integrity_files`` and blocks
+    the release when one is missing or digest-mismatched on the
+    draft (emergency HQ 2026-12-11 #1).  The one exception is the
+    VT cache, which joins the required set only when it was
+    actually generated.
+    """
     try:
         draft_release.upload_asset(tag, repository, path)
         return True
-    except Exception as error:  # noqa: BLE001 - extra, not a gate
+    except Exception as error:  # noqa: BLE001 - gate below enforces
         print(f"::warning::Could not attach {path.name} to {tag} "
-              f"({error}); publishing without it.")
+              f"({error}); the pre-publish verification will "
+              "refuse to publish without it.")
         return False
 
 
-def _write_published_output(published: bool) -> None:
+def _write_published_output(
+    published: bool, *, verified: bool | None = None
+) -> None:
     output = os.getenv("GITHUB_OUTPUT")
     if output:
         with Path(output).open("a", encoding="utf-8") as handle:
             handle.write(f"published={'true' if published else 'false'}\n")
+            if verified is not None:
+                handle.write(
+                    f"published_verified={'true' if verified else 'false'}\n"
+                )
 
 
 def create_release(tag: str, repository: str) -> None:
@@ -984,7 +1280,19 @@ def create_release(tag: str, repository: str) -> None:
             "create it before build jobs upload their APKs."
         )
     if not info.get("isDraft"):
-        resume_published_release(tag, repository)
+        try:
+            resume_published_release(tag, repository)
+        except ExclusionReportError:
+            # B-7 + A-4: verification passed and the release is
+            # published; only issue filing failed.  Record
+            # published=true so persist still runs, then surface.
+            _write_published_output(True, verified=True)
+            raise
+        # HQ4 #13: the resume path verified a published release, so
+        # say so.  Without this the published output stayed empty and
+        # downstream could not distinguish "resumed a published
+        # release" from "died before publishing".
+        _write_published_output(True, verified=True)
         return
     # The asset set for the withheld-APK deletion below comes from
     # the cross-checked listing, NOT from the release view captured
@@ -1065,16 +1373,22 @@ def create_release(tag: str, repository: str) -> None:
         # generic PUP detection, job green, nothing published).
         # File the exclusion issues, then fail loudly.
         _write_published_output(False)
-        if exclusions:
-            _report_exclusions()
-            raise RuntimeError(
-                "No publishable APKs remain after the gates; "
-                f"{len(exclusions)} leg(s) withheld and nothing "
-                "published. Failing loudly instead of reporting "
-                "success without a release."
-            )
-        print("::warning::No APKs were built; skipping publication.")
-        return
+        report_suffix = (
+            _report_exclusions_on_failure_path(
+                tag, len(exclusions)
+            ) if exclusions else ""
+        )
+        # HQ4 #12: no clean skip here even with zero exclusions.  This
+        # script only runs when the asset check already proved APKs
+        # exist (skip_release=false) or on the resume route, so an
+        # empty release-apks means the collect/gates lost them; the
+        # clean "nothing built" skip belongs to the check step alone.
+        raise RuntimeError(
+            "No publishable APKs remain after the gates; "
+            f"{len(exclusions)} leg(s) withheld and nothing "
+            "published. Failing loudly instead of reporting "
+            "success without a release." + report_suffix
+        )
     if not VT_REPORT.is_file() and VT_REPORT.name in remote_assets:
         # Stripped-draft recovery (HQ-H-33): an earlier finalization
         # attempt uploaded the consolidated base report as a plain
@@ -1095,14 +1409,20 @@ def create_release(tag: str, repository: str) -> None:
             "cleanly instead of shipping unscanned APKs."
         )
         _write_published_output(False)
-        if exclusions:
-            _report_exclusions()
+        report_suffix = (
+            _report_exclusions_on_failure_path(
+                tag, len(exclusions)
+            ) if exclusions else ""
+        )
         raise RuntimeError(
             "VirusTotal report missing although APKs were built; "
             "nothing published. Failing loudly instead of "
-            "reporting success without a release."
+            "reporting success without a release." + report_suffix
         )
     keep_names = {path.name for path in apks}
+    # B-3: a tolerated detection without tag-matched inspection
+    # evidence blocks publishing here, before any deletion/upload.
+    _require_inspection_evidence(tag, final_payload=final_payload)
 
     # Everything fallible and non-destructive happens BEFORE the first
     # deletion.  Destructive cleanup used to precede the fallible cache
@@ -1177,6 +1497,23 @@ def create_release(tag: str, repository: str) -> None:
         print(f"VirusTotal SHA cache attached to {tag} ({count} cached result(s))")
     _upload_best_effort(tag, repository, SHA256SUMS)
     print(f"SHA256SUMS attached to {tag} ({len(apks)} APK digest(s))")
+    # A-3 (audit ledger 2026-12-11 #5): the consolidated base VT
+    # report is a REQUIRED integrity asset below, but only the
+    # workflow's continue-on-error step uploaded it -- when that
+    # step failed, finalization blocked on an asset it never tried
+    # to attach itself.  Upload it (and its Markdown rendering)
+    # here, before verification, like every other integrity asset.
+    _upload_best_effort(tag, repository, VT_REPORT)
+    print("Consolidated base VirusTotal report attached to the draft")
+    if VT_REPORT_MD.is_file():
+        _upload_best_effort(tag, repository, VT_REPORT_MD)
+    # B-4: detailed-inspection evidence for every tolerated
+    # single-engine PUP detection ships as an integrity asset --
+    # only when it was recorded for THIS tag (a stale file from
+    # another run must not ship as this release's evidence).
+    if _inspections_match_tag(tag):
+        _upload_best_effort(tag, repository, VT_INSPECTIONS)
+        print("VirusTotal detailed-inspection evidence attached")
     if EXCLUSIONS_PATH.is_file():
         # The rebuild-release-details job restores this from the
         # release to recompute the same gate decision; without it the
@@ -1195,7 +1532,9 @@ def create_release(tag: str, repository: str) -> None:
         )
         EXCLUSIONS_PATH.write_text(
             json.dumps(
-                {"exclusions": [
+                {"version": virustotal_gate.EXCLUSIONS_VERSION,
+                 "release_tag": tag,
+                 "exclusions": [
                     {"app_name": e.app_name, "source": e.source,
                      "verdict": e.verdict, "reason": e.reason}
                     for e in exclusions
@@ -1206,18 +1545,28 @@ def create_release(tag: str, repository: str) -> None:
         )
         _upload_best_effort(tag, repository, EXCLUSIONS_PATH)
 
+    # B-4: the exact non-APK set this release may carry; stale
+    # known extras outside it are deleted by reconcile below.
+    allowed_extras = _allowed_extra_assets(
+        tag, final_payload=final_payload, cache_count=count
+    )
     # Reconcile the draft to the approved set: unapproved assets
     # are deleted, kept APKs synced/proven per-file, unprovable
     # legs excluded — the proven rest publishes (2026-12-11).
-    apks = _reconcile_draft(tag, repository, apks)
+    apks = _reconcile_draft(
+        tag, repository, apks, allowed_extras=allowed_extras
+    )
     if not apks:
         _write_published_output(False)
-        if exclusions:
-            _report_exclusions()
+        report_suffix = (
+            _report_exclusions_on_failure_path(
+                tag, len(exclusions)
+            ) if exclusions else ""
+        )
         raise RuntimeError(
             "No APK survived draft reconciliation although APKs were built; "
             "nothing published. Failing loudly instead of "
-            "reporting success without a release."
+            "reporting success without a release." + report_suffix
         )
     keep_names = {path.name for path in apks}
 
@@ -1251,45 +1600,125 @@ def create_release(tag: str, repository: str) -> None:
             f"asset(s) from the draft: {', '.join(incomplete)}"
         )
 
-    # The integrity record this release publishes (C4-12): all four
-    # files were produced and uploaded above, so the final check can
-    # require them on the draft with digests matching the local bytes.
-    integrity_files = {
-        VT_CACHE.name: VT_CACHE,
-        SHA256SUMS.name: SHA256SUMS,
-        EXCLUSIONS_PATH.name: EXCLUSIONS_PATH,
-    }
-    if VT_REPORT.is_file():
-        integrity_files[VT_REPORT.name] = VT_REPORT
-    if final_payload is not None and VT_FINAL_REPORT.is_file():
-        # HQ-L-23: the final VT report joins the digest-verified
-        # integrity set — previously it shipped with no verifiable
-        # digest at all.
-        integrity_files[VT_FINAL_REPORT.name] = VT_FINAL_REPORT
     # Final pass: anything unapproved that appeared since the
     # reconcile (transfer debris, extras) is deleted, not refused.
-    apks = _reconcile_draft(tag, repository, apks)
+    # This runs BEFORE the integrity set is fixed, because a set
+    # that shrinks here regenerates SHA256SUMS.
+    apks = _reconcile_draft(
+        tag, repository, apks, verify_only=True,
+        allowed_extras=allowed_extras,
+    )
     if not apks:
         _write_published_output(False)
-        if exclusions:
-            _report_exclusions()
+        report_suffix = (
+            _report_exclusions_on_failure_path(
+                tag, len(exclusions)
+            ) if exclusions else ""
+        )
         raise RuntimeError(
             "No APK survived final reconciliation although APKs were built; "
             "nothing published. Failing loudly instead of "
-            "reporting success without a release."
+            "reporting success without a release." + report_suffix
         )
     keep_names = {path.name for path in apks}
 
-    draft_release.publish_draft(
-        tag, repository, title=title, notes_file=RELEASE_NOTES,
-        acknowledged=True,
+    # The integrity record this release publishes (C4-12): every
+    # file below was produced and uploaded above, and the
+    # pre-publish verification REQUIRES each one on the draft with
+    # a stored digest matching the local bytes — a failed upload
+    # blocks publishing instead of shipping without it (emergency
+    # HQ 2026-12-11 #1).  The VT cache is required only when it
+    # was actually generated (count > 0); when it was not, a stale
+    # cache asset from an earlier attempt must not ship either.
+    integrity_files = {
+        SHA256SUMS.name: SHA256SUMS,
+        EXCLUSIONS_PATH.name: EXCLUSIONS_PATH,
+        VT_REPORT.name: VT_REPORT,
+    }
+    if VT_REPORT_MD.is_file():
+        integrity_files[VT_REPORT_MD.name] = VT_REPORT_MD
+    if _inspections_match_tag(tag):
+        # B-4: tolerated-PUP evidence is digest-verified like the
+        # rest of the integrity record, not a loose attachment.
+        integrity_files[VT_INSPECTIONS.name] = VT_INSPECTIONS
+    if count and VT_CACHE.is_file() and VT_CACHE.stat().st_size:
+        integrity_files[VT_CACHE.name] = VT_CACHE
+    # No stale-cache special case: reconcile already deleted a
+    # cache asset this release did not generate (B-4), because it
+    # is outside allowed_extras.
+    if final_payload is not None:
+        # HQ-L-23: the final VT report joins the digest-verified
+        # integrity set — previously it shipped with no verifiable
+        # digest at all.  The payload was parsed from this file,
+        # so its absence now means the evidence was lost: block.
+        if not VT_FINAL_REPORT.is_file():
+            raise RuntimeError(
+                f"Final VirusTotal report {VT_FINAL_REPORT} was "
+                "loaded but is no longer on disk; refusing to "
+                "publish without the final-scan evidence."
+            )
+        integrity_files[VT_FINAL_REPORT.name] = VT_FINAL_REPORT
+
+    # Final verification immediately before publishing (emergency
+    # HQ 2026-12-11 #1/#2): still a draft, exact approved APK set,
+    # no transfer/extras, every integrity asset present with a
+    # matching stored digest.  This call is the gate — it must
+    # stay wired here, and a test asserts that it is.
+    verified_names = verify_ready_to_publish(
+        tag, repository, keep_names, integrity_files,
+        allowed_extras=allowed_extras,
     )
-    _write_published_output(True)
+    expected_digests = {
+        draft_release.github_asset_name(path.name):
+            "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in apks
+    }
+    expected_digests.update(
+        {
+            name: "sha256:"
+            + hashlib.sha256(path.read_bytes()).hexdigest()
+            for name, path in integrity_files.items()
+        }
+    )
+
+    # publish_draft re-reads the release after publishing and
+    # requires isDraft=false plus exactly the verified asset set
+    # and digests before returning (#10); published=true below is
+    # written only after that proof.
+    try:
+        draft_release.publish_draft(
+            tag, repository, title=title, notes_file=RELEASE_NOTES,
+            acknowledged=True,
+            # Resume-from-draft: the draft is bound to the ORIGINAL
+            # run's commit, not this run's GITHUB_SHA; the operator
+            # dispatched this exact tag, and every VT/integrity gate
+            # above still ran.  Normal runs keep the commit check.
+            expected_target=(
+                "" if os.environ.get("MORPHE_RESUME_DRAFT") == "1" else None
+            ),
+            expected_asset_names=verified_names,
+            expected_digests=expected_digests,
+        )
+    except draft_release.PublishedUnverifiedError:
+        # A-4: public but unverified.  Record published=true (state
+        # persistence gates on it and must not be stranded) with
+        # published_verified=false, then fail loudly; a resume
+        # re-run re-verifies the published release.
+        _write_published_output(True, verified=False)
+        print(
+            "::error::Release published but UNVERIFIED; "
+            "published=true/published_verified=false recorded. "
+            "Re-run finalization to resume and re-verify."
+        )
+        raise
+    _write_published_output(True, verified=True)
     print("Release published successfully!")
     print(f"Release URL: https://github.com/{repository}/releases/tag/{tag}")
 
     if exclusions:
-        _report_exclusions()
+        # B-7: filing failure fails the job (published=true is
+        # already recorded above, so persist still runs).
+        _report_exclusions(tag, len(exclusions))
 
 
 def main() -> int:

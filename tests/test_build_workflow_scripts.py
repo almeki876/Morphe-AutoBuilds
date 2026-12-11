@@ -260,7 +260,11 @@ class CreateReleaseTests(unittest.TestCase):
             create_release, "VT_CACHE", cache
         ), mock.patch.object(create_release, "RELEASE_NOTES", notes), mock.patch.object(
             create_release, "SHA256SUMS", root / "SHA256SUMS.txt"
-        ), mock.patch.object(create_release, "EXCLUSIONS_PATH", root / "exclusions.json"), mock.patch.object(
+        ), mock.patch.object(create_release, "EXCLUSIONS_PATH", root / "exclusions.json"), mock.patch.multiple(
+            create_release,
+            VT_INSPECTIONS=root / "virustotal_inspections.json",
+            VT_REPORT_MD=root / "virustotal_base_results.md",
+        ), mock.patch.object(
             create_release.draft_release, "release_info",
             return_value={"isDraft": True, "assets": remote_assets},
         ), mock.patch.object(
@@ -329,9 +333,12 @@ class CreateReleaseTests(unittest.TestCase):
             uploaded = {call.args[2].name for call in upload.call_args_list}
             # exclusions.json is uploaded too: the gate always writes
             # it and the rebuild job restores the decision from it.
+            # A-3: the VT report (report.json here) is uploaded by
+            # create_release itself before verification.
             self.assertEqual(
                 uploaded,
-                {"cache.json", "SHA256SUMS.txt", "exclusions.json"},
+                {"cache.json", "SHA256SUMS.txt", "exclusions.json",
+                 "report.json"},
             )
             delete.assert_not_called()
             cleanup.assert_called_with("2026-test", "owner/repo")  # strip runs pre-upload and again pre-publish (idempotent)
@@ -1563,7 +1570,9 @@ class ResumeReportsExclusionsTests(unittest.TestCase):
                 ),
             )
             report.assert_called_once_with(
-                root / "virustotal_exclusions.json"
+                root / "virustotal_exclusions.json",
+                expected_tag="t",
+                expected_count=None,
             )
             # The reporter reads the recovered file, not an empty one.
             copied = (root / "virustotal_exclusions.json").read_text(
@@ -1573,9 +1582,11 @@ class ResumeReportsExclusionsTests(unittest.TestCase):
 
     def test_resume_still_reports_when_nothing_was_recovered(self) -> None:
         # The exclusions file could not be recovered (and the fresh
-        # workspace has none): the reporter is still invoked — it
-        # reads zero exclusions from the missing file — and the
-        # resume succeeds.
+        # workspace has none): the reporter is still invoked with
+        # the release tag expected (B-5 strict load turns the
+        # missing file into a job failure in production; here the
+        # reporter is mocked, so the resume wiring is what is
+        # asserted).
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             report = mock.Mock()
@@ -1588,36 +1599,34 @@ class ResumeReportsExclusionsTests(unittest.TestCase):
                 ),
             )
             report.assert_called_once_with(
-                root / "virustotal_exclusions.json"
+                root / "virustotal_exclusions.json",
+                expected_tag="t",
+                expected_count=None,
             )
             self.assertFalse(
                 (root / "virustotal_exclusions.json").exists()
             )
 
-    def test_resume_survives_reporter_failure(self) -> None:
-        # Reporting is best-effort: a reporter failure warns and
-        # never fails the resume (the persist job must still run).
-        import io
-        from contextlib import redirect_stdout
-
+    def test_resume_surfaces_reporter_failure(self) -> None:
+        # B-7: a reporter failure on resume surfaces as an error
+        # (create_release records published=true first, so persist
+        # still runs); it is no longer a silent warning.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            buffer = io.StringIO()
-            with redirect_stdout(buffer):
+            with self.assertRaises(
+                create_release.ExclusionReportError
+            ):
                 self._resume(
                     root, recover_exclusions=True,
                     extra=(
                         mock.patch.object(
                             create_release, "_report_exclusions",
-                            side_effect=RuntimeError("gh down"),
+                            side_effect=create_release.ExclusionReportError(
+                                "gh down"
+                            ),
                         ),
                     ),
                 )
-            self.assertIn(
-                "::warning::Could not report VirusTotal exclusions "
-                "on resume",
-                buffer.getvalue(),
-            )
 
 
 BUILD_JOB_ORDER = [
@@ -1635,6 +1644,7 @@ BUILD_JOB_ORDER = [
     "check-build-viability",
     "scan-final-apks",
     "create-release",
+    "resume-draft-release",
     "persist-successful-state",
     "persist-provider-health",
     "close-resolved-issues",
@@ -1991,7 +2001,7 @@ def _eval_github_condition(
     expr = expr.replace(
         "success()", str(all(r == "success" for r in results.values()))
     )
-    all_inputs = {"verify_mode": verify_mode, **(inputs or {})}
+    all_inputs = {"verify_mode": verify_mode, "resume_draft_tag": "", **(inputs or {})}
     expr = expr.replace("github.event.inputs.verify_mode", "VERIFY_MODE")
     expr = re.sub(
         r"(?:github\.event\.)?inputs\.([a-z_]+)", r"INPUTS['\1']", expr
@@ -2419,8 +2429,11 @@ class PostReleaseWiringTests(unittest.TestCase):
         # skip_release=true and saves no snapshot; persist must not
         # run (and fail spuriously) in that case.
         create_release = _build_job_block(self.workflow, "create-release")
+        # HQ4 #11: effective skip falls back to the fallback step's
+        # output when check-apks crashed and wrote none.
         self.assertIn(
-            "skip_release: ${{ steps.check-apks.outputs.skip_release }}",
+            "skip_release: ${{ steps.check-apks.outputs.skip_release || "
+            "steps.check-fallback.outputs.skip_release }}",
             create_release,
         )
         persist = _build_job_block(self.workflow, "persist-successful-state")

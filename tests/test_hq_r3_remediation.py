@@ -34,9 +34,16 @@ class PublishGateTests(unittest.TestCase):
         run_mock.assert_not_called()
 
     def test_publish_draft_with_acknowledgement_publishes(self) -> None:
+        # HQ #10: after the edit, publish_draft re-reads the
+        # release and requires isDraft=false before returning.
+        infos = iter([
+            {"isDraft": True, "assets": []},    # gate check
+            {"isDraft": False, "assets": []},   # post-edit re-read
+            {"isDraft": False, "assets": []},   # verification re-read
+        ])
         with mock.patch.object(
             draft_release, "release_info",
-            return_value={"isDraft": True, "assets": []},
+            side_effect=lambda *_a: next(infos),
         ), mock.patch.object(draft_release, "run") as run_mock:
             draft_release.publish_draft(
                 TAG, REPO, title="t", notes_file=Path("notes.md"),
@@ -235,6 +242,7 @@ class PublishRetryTests(unittest.TestCase):
         infos = iter([
             {"isDraft": True, "assets": []},   # gate check
             {"isDraft": False, "assets": []},  # re-read after failure
+            {"isDraft": False, "assets": []},  # HQ #10 verification
         ])
         with mock.patch.object(
             draft_release, "release_info", side_effect=lambda *_a: next(infos)
@@ -441,8 +449,8 @@ class TransferDefinitionTests(unittest.TestCase):
             draft_release, "release_info",
             return_value={"isDraft": True, "assets": []},
         ), mock.patch.object(
-            draft_release, "list_asset_names",
-            return_value=["ci-transfer-foo.apk"],
+            draft_release, "list_asset_records",
+            return_value=[("ci-transfer-foo.apk", "")],
         ):
             create_release.verify_ready_to_publish(
                 TAG, REPO, {"ci-transfer-foo.apk"}

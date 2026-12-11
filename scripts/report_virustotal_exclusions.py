@@ -25,6 +25,97 @@ if str(REPOSITORY_ROOT) not in sys.path:
 from scripts import report_build_failure, virustotal_gate
 
 
+class ExclusionReportError(RuntimeError):
+    """Exclusions that cannot be reported as recorded (B-5).
+
+    A corrupt/missing/tag- or count-mismatched exclusions file
+    when exclusions are expected must fail the job: the old
+    lenient load collapsed every defect to "no exclusions", so
+    excluded apps stayed excluded with no tracking issue and a
+    green job.
+    """
+
+
+def _load_exclusions_strict(
+    exclusions_path: Path,
+    *,
+    expected_tag: str = "",
+    expected_count: int | None = None,
+) -> tuple[list[dict], str]:
+    """Parse the exclusions file strictly; any defect raises.
+
+    ``expected_tag`` given means the gate ran for that release and
+    wrote this file: it must exist and name that tag.
+    ``expected_count`` given means the caller knows how many pairs
+    were withheld: the file must record exactly that many.
+    A corrupt file raises even with no expectations -- corruption
+    is never a legitimate "no exclusions" state.  Only a missing
+    file with no expectations at all reads as zero (standalone
+    manual invocation against a workspace the gate never ran in).
+    """
+    expected = bool(expected_tag) or expected_count is not None
+    try:
+        payload = json.loads(
+            exclusions_path.read_text(encoding="utf-8")
+        )
+    except FileNotFoundError as error:
+        if expected:
+            raise ExclusionReportError(
+                f"Exclusions file {exclusions_path} is missing "
+                "although VirusTotal exclusions are expected "
+                f"(tag={expected_tag or '<any>'}, "
+                f"count={expected_count}); the excluded app(s) "
+                "would get no tracking issue."
+            ) from error
+        return [], ""
+    except (OSError, ValueError) as error:
+        raise ExclusionReportError(
+            f"Exclusions file {exclusions_path} is unreadable: "
+            f"{error}; refusing to report it as no exclusions."
+        ) from error
+    if not isinstance(payload, dict):
+        raise ExclusionReportError(
+            f"Exclusions file {exclusions_path} is not a JSON "
+            "object; refusing to report it as no exclusions."
+        )
+    release_tag = payload.get("release_tag")
+    if not isinstance(release_tag, str) or not release_tag:
+        raise ExclusionReportError(
+            f"Exclusions file {exclusions_path} carries no "
+            "release_tag; it cannot be tied to a release."
+        )
+    if expected_tag and release_tag != expected_tag:
+        raise ExclusionReportError(
+            f"Exclusions file {exclusions_path} belongs to "
+            f"release {release_tag}, not {expected_tag}; "
+            "refusing to file issues from another release's "
+            "exclusions."
+        )
+    items = payload.get("exclusions")
+    if not isinstance(items, list) or not all(
+        isinstance(item, dict)
+        and isinstance(item.get("app_name"), str)
+        and item.get("app_name")
+        and isinstance(item.get("source"), str)
+        and item.get("source")
+        for item in items
+    ):
+        raise ExclusionReportError(
+            f"Exclusions file {exclusions_path} has no exclusions "
+            "list of app/source objects; refusing to report it "
+            "as no exclusions."
+        )
+    if expected_count is not None and len(items) != expected_count:
+        raise ExclusionReportError(
+            f"Exclusions file {exclusions_path} records "
+            f"{len(items)} exclusion(s) but {expected_count} "
+            "were withheld; the record and the gate decision "
+            "disagree, so some excluded app would get no "
+            "tracking issue."
+        )
+    return items, release_tag
+
+
 def _issue_title(app: str, source: str) -> str:
     return f"[VirusTotal Exclusion] {app} ({source}) - VirusTotal判定によりリリースから除外"
 
@@ -70,18 +161,21 @@ def _issue_body(exclusion: dict, release_tag: str) -> str:
 """
 
 
-def report(exclusions_path: Path, *, dry_run: bool = False) -> int:
-    exclusions = virustotal_gate.load_exclusions(exclusions_path)
+def report(
+    exclusions_path: Path,
+    *,
+    dry_run: bool = False,
+    expected_tag: str = "",
+    expected_count: int | None = None,
+) -> int:
+    exclusions, release_tag = _load_exclusions_strict(
+        exclusions_path,
+        expected_tag=expected_tag,
+        expected_count=expected_count,
+    )
     if not exclusions:
         print(f"No VirusTotal exclusions recorded in {exclusions_path}.")
         return 0
-    try:
-        payload = json.loads(exclusions_path.read_text(encoding="utf-8"))
-        release_tag = (
-            str(payload.get("release_tag") or "") if isinstance(payload, dict) else ""
-        )
-    except (OSError, ValueError):
-        release_tag = ""
 
     # report_build_failure.DRY_RUN is a process-global consumed by
     # _publish; set it for this report only and restore the caller's
@@ -116,8 +210,27 @@ def main() -> int:
         action="store_true",
         help="Render issue updates without calling GitHub CLI.",
     )
+    parser.add_argument(
+        "--expected-tag",
+        default="",
+        help="Release tag the exclusions file must name; the "
+        "file must exist (B-5).",
+    )
+    parser.add_argument(
+        "--expected-count",
+        type=int,
+        default=None,
+        help="Number of exclusions the file must record (B-5).",
+    )
     args = parser.parse_args()
-    report(args.file, dry_run=args.dry_run)
+    # ExclusionReportError propagates: a corrupt/missing expected
+    # exclusions file turns the job red instead of green (B-5).
+    report(
+        args.file,
+        dry_run=args.dry_run,
+        expected_tag=args.expected_tag,
+        expected_count=args.expected_count,
+    )
     return 0
 
 

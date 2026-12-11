@@ -28,7 +28,11 @@ class CurrentPlayCacheReuseTests(unittest.TestCase):
         self.assertEqual(result, (cached, "9.8.7"))
         metadata.assert_called_once_with("example.package")
         restore.assert_called_once_with(
-            "example", "example.package", "arm64-v8a", [current]
+            "example",
+            "example.package",
+            "arm64-v8a",
+            [current],
+            explicit_version=False,
         )
 
     def test_exact_patch_version_does_not_probe_current_play_release(self) -> None:

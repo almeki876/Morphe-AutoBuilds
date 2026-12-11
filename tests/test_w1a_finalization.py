@@ -129,11 +129,19 @@ class CreateReleaseDeletionSetTests(unittest.TestCase):
                         result.append((path.name, f"sha256:{digest}"))
                 # HQ-H-32: stored digests for the APKs still on the
                 # draft (Flagged.apk has been deleted by this point).
+                seen = {name for name, _digest in result}
                 for name in sorted(remote_names):
+                    if name in seen:
+                        continue
                     apk_path = release_dir / name
                     if name.endswith(".apk") and apk_path.is_file():
                         digest = hashlib.sha256(apk_path.read_bytes()).hexdigest()
                         result.append((name, f"sha256:{digest}"))
+                    else:
+                        # C-1: the single records listing is the
+                        # reconcile's whole view, so withheld assets
+                        # beyond the view cap appear here too.
+                        result.append((name, ""))
                 return result
 
             with (
@@ -185,6 +193,12 @@ class CreateReleaseDeletionSetTests(unittest.TestCase):
                 mock.patch.object(
                     create_release.draft_release, "delete_asset",
                     side_effect=fake_delete,
+                ),
+                mock.patch.object(
+                    create_release.draft_release, "delete_assets",
+                    side_effect=lambda _t, _r, names: [
+                        fake_delete(_t, _r, name) for name in names
+                    ],
                 ),
                 mock.patch.object(
                     create_release.draft_release, "remove_transfer_assets",

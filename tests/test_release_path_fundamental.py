@@ -169,16 +169,15 @@ class ReconcileFaultTests(unittest.TestCase):
             deleted: list[str] = []
             with mock.patch.object(
                 create_release.draft_release,
-                "list_asset_names",
-                return_value=["Good.apk", "Stray.apk", "ci-transfer-x", "junk.txt"],
+                "list_asset_records",
+                return_value=[
+                    ("Good.apk", digest), ("Stray.apk", ""),
+                    ("ci-transfer-x", ""), ("junk.txt", ""),
+                ],
             ), mock.patch.object(
                 create_release.draft_release,
                 "delete_assets",
                 side_effect=lambda t, r, names: deleted.extend(names),
-            ), mock.patch.object(
-                create_release.draft_release,
-                "list_asset_records",
-                return_value=[("Good.apk", digest)],
             ):
                 surviving = create_release._reconcile_draft("tag", "o/r", [apk])
             self.assertEqual(surviving, [apk])
@@ -195,33 +194,43 @@ class ReconcileFaultTests(unittest.TestCase):
 
             digest = "sha256:" + hashlib.sha256(b"good").hexdigest()
 
-            def fake_sync(tag, repo, apks):
-                if apks[0].name == "Bad.apk":
-                    raise RuntimeError("upload stalled")
-                return ([apks[0].name], [])
+            def fake_sync(tag, repo, apks, *, records=None,
+                          failures=None):
+                kept = []
+                for path in apks:
+                    if path.name == "Bad.apk":
+                        failures.append(
+                            (path, RuntimeError("upload stalled"))
+                        )
+                    else:
+                        kept.append(path.name)
+                return (kept, [])
 
             cwd = os.getcwd()
             os.chdir(d)
             try:
                 with mock.patch.object(
                     create_release.draft_release,
-                    "list_asset_names",
-                    return_value=["Good.apk", "Bad.apk"],
+                    "list_asset_records",
+                    return_value=[
+                        ("Good.apk", digest), ("Bad.apk", digest),
+                    ],
                 ), mock.patch.object(
                     create_release, "sync_kept_apks", side_effect=fake_sync
                 ), mock.patch.object(
-                    create_release.draft_release,
-                    "list_asset_records",
-                    return_value=[("Good.apk", digest)],
-                ), mock.patch.object(
                     create_release, "_upload_best_effort", return_value=True
-                ):
+                ), mock.patch.object(
+                    create_release.draft_release, "delete_assets"
+                ) as delete:
                     surviving = create_release._reconcile_draft(
                         "tag", "o/r", [good, bad]
                     )
             finally:
                 os.chdir(cwd)
             self.assertEqual(surviving, [good])
+            # HQ #2: the excluded APK's existing draft asset is
+            # removed too, or the unverified bytes would ship.
+            delete.assert_called_once_with("tag", "o/r", ["Bad.apk"])
 
 
 class DraftFaultTests(unittest.TestCase):

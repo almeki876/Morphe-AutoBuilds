@@ -296,16 +296,44 @@ class VirusTotalClient:
             )
         return analysis_id
 
-    @staticmethod
-    def _stats(attributes: dict) -> dict[str, int]:
-        raw_stats = attributes.get("last_analysis_stats")
+    # Count keys whose values are verdict evidence (HQ2 #3).
+    _STAT_KEYS = (
+        "malicious", "suspicious", "harmless", "undetected",
+        "timeout", "confirmed-timeout", "failure", "type-unsupported",
+    )
+
+    @classmethod
+    def _strict_stats(cls, raw_stats: object) -> dict[str, int] | None:
+        """Stats dict, or None when any present count is malformed.
+
+        int() coercion truncated malicious=0.9 to a clean 0 and
+        counted bools; a present-but-malformed count means the
+        evidence itself is corrupt, so the caller must reanalyse /
+        fail closed instead of deriving a verdict from it.
+        """
         if not isinstance(raw_stats, dict):
-            return {}
-        return {
-            str(key): int(value)
-            for key, value in raw_stats.items()
-            if isinstance(value, (int, float))
-        }
+            return None
+        stats: dict[str, int] = {}
+        for key in cls._STAT_KEYS:
+            if key not in raw_stats:
+                continue
+            value = raw_stats[key]
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                return None
+            stats[key] = value
+        return stats
+
+    @classmethod
+    def _stats(cls, attributes: dict) -> dict[str, int]:
+        return cls._strict_stats(attributes.get("last_analysis_stats")) or {}
+
+    @staticmethod
+    def _strict_date(raw_date: object) -> int | None:
+        if isinstance(raw_date, bool) or not isinstance(raw_date, (int, float)):
+            return None
+        if float(raw_date) != int(float(raw_date)):
+            return None
+        return int(raw_date)
 
     @staticmethod
     def _engine_results(
@@ -318,6 +346,10 @@ class VirusTotalClient:
         results: dict[str, dict[str, object]] = {}
         for engine, raw in raw_results.items():
             if not isinstance(raw, dict):
+                # HQ2 #3: a malformed engine entry could be hiding
+                # a detection; keep it visible so derive_verdict
+                # returns unknown instead of silently dropping it.
+                results[str(engine)] = {"category": "__malformed__"}
                 continue
             results[str(engine)] = {
                 str(field): value
@@ -345,17 +377,20 @@ class VirusTotalClient:
             return HashLookup(sha256, analysis_id, {}, {}, "reanalyzed", None, True)
 
         engines = self._engine_results(attributes, "last_analysis_results")
-        raw_date = attributes.get("last_analysis_date")
-        last_analysis_date = (
-            int(raw_date) if isinstance(raw_date, (int, float)) else None
+        last_analysis_date = self._strict_date(
+            attributes.get("last_analysis_date")
         )
         # The freshness rule applies to every verdict (C5-01): a clean
         # result older than the limit is just as untrustworthy as a
         # malicious one, because engine signatures change over time.
         # It used to fire only when malware was already detected, so
         # an ancient "clean" was conclusive forever.
+        # HQ2 #20: a future-dated analysis never goes stale under an
+        # age check and would beat every real re-analysis forever.
         is_stale = (
             last_analysis_date is None
+            or last_analysis_date < 0
+            or last_analysis_date > time.time() + 300
             or time.time() - last_analysis_date > self.max_analysis_age_seconds
         )
         if is_stale:
@@ -457,21 +492,21 @@ class VirusTotalClient:
             attributes = response.json().get("data", {}).get("attributes", {})
             status = attributes.get("status")
             if status == "completed":
-                raw_stats = attributes.get("stats")
-                if not isinstance(raw_stats, dict):
+                stats = self._strict_stats(attributes.get("stats"))
+                if stats is None:
                     raise VirusTotalError(
-                        f"Completed analysis has no statistics for {filename}"
+                        f"Completed analysis has malformed statistics for {filename}"
                     )
-                stats = {
-                    str(key): int(value)
-                    for key, value in raw_stats.items()
-                    if isinstance(value, (int, float))
-                }
                 engines = self._engine_results(attributes, "results")
-                raw_date = attributes.get("date")
-                completed_date = (
-                    int(raw_date) if isinstance(raw_date, (int, float)) else None
-                )
+                completed_date = self._strict_date(attributes.get("date"))
+                if completed_date is not None and (
+                    completed_date < 0
+                    or completed_date > time.time() + 300
+                ):
+                    raise VirusTotalError(
+                        f"Completed analysis for {filename} is "
+                        "future-dated; refusing to trust it"
+                    )
                 return stats, engines, completed_date
             if status not in {"queued", "in-progress"}:
                 raise VirusTotalError(

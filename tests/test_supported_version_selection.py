@@ -24,8 +24,11 @@ class SupportedVersionSelectionTests(unittest.TestCase):
     def test_null_selects_latest(self) -> None:
         self.assertEqual(self._resolve("INFO: package selected\nnull"), [])
 
-    def test_successful_info_only_output_selects_latest(self) -> None:
-        self.assertEqual(self._resolve("INFO: package has no version constraint"), [])
+    def test_info_only_output_is_not_silently_latest(self) -> None:
+        # HQ silent-green: heading/log lines with no version policy
+        # (no any/null/version) must not silently select latest.
+        with self.assertRaises(utils.SupportedVersionLookupError):
+            self._resolve("INFO: package has no version constraint")
 
     def test_explicit_versions_are_sorted_and_preserved(self) -> None:
         candidates = self._resolve("1.2.3 (2 patches)\n1.3.0 (1 patch)")

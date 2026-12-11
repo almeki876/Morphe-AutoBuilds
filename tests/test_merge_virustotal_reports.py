@@ -73,7 +73,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
                     "analysis_id": "analysis-app1",
                     "permalink": f"https://virustotal.com/gui/file/{sha1}",
                     "method": "sha256",
-                    "last_analysis_date": 1700000000,
+                    "last_analysis_date": int(time.time()) - 100,
                     "reanalyzed": False,
                     "malicious": 0,
                     "suspicious": 0,
@@ -103,7 +103,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
                     "analysis_id": "analysis-app2",
                     "permalink": f"https://virustotal.com/gui/file/{sha2}",
                     "method": "sha256",
-                    "last_analysis_date": 1700000001,
+                    "last_analysis_date": int(time.time()) - 99,
                     "reanalyzed": False,
                     "malicious": 0,
                     "suspicious": 0,
@@ -183,7 +183,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
                             "https://www.virustotal.com/gui/file/"
                             f"{shared_sha}/detection"
                         ),
-                        "last_analysis_date": 1787164347,
+                        "last_analysis_date": int(time.time()) - 100,
                         "reanalyzed": False,
                     }
                 ],
@@ -264,6 +264,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
 
 
 
+_NOW = int(time.time())
 DEDUP_SHA = (
     "0123456789abcdef0123456789abcdef"
     "0123456789abcdef0123456789abcdef"
@@ -332,11 +333,11 @@ class DeduplicationFreshnessTests(unittest.TestCase):
         # (a) Older "clean" sorts first, fresher "unsafe" second.
         older = _production_result(
             verdict="clean", malicious=0, suspicious=0,
-            last_analysis_date=1700000000, analysis_id="analysis-old",
+            last_analysis_date=_NOW - 10000, analysis_id="analysis-old",
         )
         fresher = _production_result(
             verdict="unsafe", malicious=3, suspicious=1,
-            last_analysis_date=1700001000, analysis_id="analysis-fresh",
+            last_analysis_date=_NOW - 9000, analysis_id="analysis-fresh",
         )
         self._write_chunks(older, fresher)
         results, failures, _cache = load_chunk_results(self.root)
@@ -345,7 +346,7 @@ class DeduplicationFreshnessTests(unittest.TestCase):
         self.assertEqual(results[0]["verdict"], "unsafe")
         self.assertEqual(results[0]["malicious"], 3)
         self.assertEqual(results[0]["suspicious"], 1)
-        self.assertEqual(results[0]["last_analysis_date"], 1700001000)
+        self.assertEqual(results[0]["last_analysis_date"], _NOW - 9000)
         self.assertEqual(results[0]["analysis_id"], "analysis-fresh")
         self.assertEqual(results[0]["sha256"], DEDUP_SHA)
         self.assertEqual(results[0]["file"], DEDUP_FILE)
@@ -354,11 +355,11 @@ class DeduplicationFreshnessTests(unittest.TestCase):
         # (b) Fresher entry in the first-sorted chunk, stale second.
         fresher = _production_result(
             verdict="unsafe", malicious=2, suspicious=0,
-            last_analysis_date=1700002000, analysis_id="analysis-fresh",
+            last_analysis_date=_NOW - 8000, analysis_id="analysis-fresh",
         )
         stale = _production_result(
             verdict="clean", malicious=0, suspicious=0,
-            last_analysis_date=1700000000, analysis_id="analysis-stale",
+            last_analysis_date=_NOW - 10000, analysis_id="analysis-stale",
         )
         self._write_chunks(fresher, stale)
         results, failures, _cache = load_chunk_results(self.root)
@@ -366,18 +367,18 @@ class DeduplicationFreshnessTests(unittest.TestCase):
         self.assertEqual(results, [fresher])
         self.assertEqual(results[0]["verdict"], "unsafe")
         self.assertEqual(results[0]["malicious"], 2)
-        self.assertEqual(results[0]["last_analysis_date"], 1700002000)
+        self.assertEqual(results[0]["last_analysis_date"], _NOW - 8000)
 
     def test_equal_dates_later_chunk_wins(self) -> None:
         # (c) Equal last_analysis_date: the >= tie-break gives the
         # win to the later-sorted chunk.
         first = _production_result(
             verdict="clean", malicious=0, suspicious=0,
-            last_analysis_date=1700003000, analysis_id="analysis-first",
+            last_analysis_date=_NOW - 7000, analysis_id="analysis-first",
         )
         second = _production_result(
             verdict="unsafe", malicious=4, suspicious=0,
-            last_analysis_date=1700003000, analysis_id="analysis-second",
+            last_analysis_date=_NOW - 7000, analysis_id="analysis-second",
         )
         self._write_chunks(first, second)
         results, failures, _cache = load_chunk_results(self.root)
@@ -386,7 +387,7 @@ class DeduplicationFreshnessTests(unittest.TestCase):
         self.assertEqual(results[0]["analysis_id"], "analysis-second")
         self.assertEqual(results[0]["verdict"], "unsafe")
         self.assertEqual(results[0]["malicious"], 4)
-        self.assertEqual(results[0]["last_analysis_date"], 1700003000)
+        self.assertEqual(results[0]["last_analysis_date"], _NOW - 7000)
 
 
 if __name__ == "__main__":

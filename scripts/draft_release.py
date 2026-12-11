@@ -292,17 +292,119 @@ def _rate_limit_sleep(attempt: int) -> None:
     time.sleep(min(900.0, 60.0 * 2 ** (attempt - 1)) + random.uniform(0, 30))
 
 
+# C-4 (audit ledger 2026-12-11 #9): when a tail job explicitly
+# raises DRAFT_READ_BUDGET_SECONDS, that budget is SHARED by every
+# read in the process (one deadline from the first read), not
+# re-armed per call -- per-call re-arming let a collect of hundreds
+# of reads each wait out a fresh hourly reset and outlive the step
+# timeout.  Without the explicit env (matrix legs), each read keeps
+# its own default budget, as before.
+_SHARED_READ_DEADLINE: tuple[float, float] | None = None
+
+
+def _read_deadline(budget: float) -> float:
+    global _SHARED_READ_DEADLINE
+    if "DRAFT_READ_BUDGET_SECONDS" not in os.environ:
+        return time.monotonic() + budget
+    if _SHARED_READ_DEADLINE is None or _SHARED_READ_DEADLINE[0] != budget:
+        _SHARED_READ_DEADLINE = (budget, time.monotonic() + budget)
+    return _SHARED_READ_DEADLINE[1]
+
+
+def write_budget_seconds() -> float:
+    """Total budget for write-side rate-limit waits (C-2).
+
+    Reuses the tail job's read budget when no dedicated
+    DRAFT_WRITE_BUDGET_SECONDS is set: the create-release job that
+    can wait 3300s for reads can wait the same for publish/delete/
+    upload instead of dying on the first hourly-quota 403.
+    """
+    raw = os.environ.get("DRAFT_WRITE_BUDGET_SECONDS") or os.environ.get(
+        "DRAFT_READ_BUDGET_SECONDS", "600"
+    )
+    try:
+        return max(0.0, float(raw))
+    except ValueError:
+        return 600.0
+
+
+def _rate_limit_delay(attempt: int, detail: str = "") -> float:
+    match = re.search(r"retry[-\s]?after[:\s]+(\d+)", detail.lower())
+    if match:
+        return min(900.0, max(5.0, float(match.group(1))))
+    return min(900.0, 60.0 * 2 ** (attempt - 1)) + random.uniform(0, 30)
+
+
+def wait_for_rate_quota(*, budget: float | None = None) -> None:
+    """Wait out a known-exhausted core API quota before publishing.
+
+    ``gh api rate_limit`` does not itself consume quota.  When the
+    core quota is known to be exhausted, sleep until its reset
+    (bounded by the write budget; a reset beyond the budget raises
+    so the draft stays resumable instead of burning the job).  A
+    failed quota CHECK does not block: the publish call's own
+    rate-limit retry is the backstop, and refusing to publish
+    because the advisory check failed would strand a ready draft.
+    """
+    if budget is None:
+        budget = write_budget_seconds()
+    try:
+        result = run(["gh", "api", "rate_limit"], check=False, timeout=60)
+        if result.returncode != 0:
+            print("::warning::Rate-limit quota check failed; "
+                  "proceeding (publish retries on rate limit).")
+            return
+        core = json.loads(result.stdout or "{}")["resources"]["core"]
+        remaining = int(core["remaining"])
+        reset = float(core["reset"])
+    except Exception as error:  # noqa: BLE001 - advisory check
+        print(f"::warning::Rate-limit quota check unusable ({error}); "
+              "proceeding (publish retries on rate limit).")
+        return
+    if remaining > 0:
+        return
+    wait = reset - time.time() + 5
+    if wait <= 0:
+        return
+    if wait > budget:
+        raise RuntimeError(
+            f"GitHub API core quota is exhausted and resets in "
+            f"{wait:.0f}s, beyond the {budget:.0f}s write budget; "
+            "leaving the draft unpublished and resumable instead of "
+            "burning the job (C-2)."
+        )
+    print(f"GitHub API core quota exhausted; waiting {wait:.0f}s "
+          "for the hourly reset before publishing (C-2).")
+    time.sleep(wait)
+
+
+class PublishedUnverifiedError(RuntimeError):
+    """The release IS public but post-publish verification failed.
+
+    Distinct from a publish failure (A-4): callers must record
+    published=true (state persistence and resume depend on it) and
+    surface the unverified state, never report the release as
+    unpublished or lose the fact that it shipped.
+    """
+
+
 def run_readonly(command: list[str], *, timeout: float = 300) -> subprocess.CompletedProcess[str]:
     """Run a read-only gh call, waiting out rate limits and GitHub 5xx.
 
     Bounded by a total budget (DRAFT_READ_BUDGET_SECONDS, default
     600): nested retries used to stack to ~83 minutes per read,
     outliving the job timeout that was supposed to bound them and
-    converting a rate limit into a cancelled tail job.
+    converting a rate limit into a cancelled tail job.  An
+    explicitly raised budget is shared process-wide (C-4, see
+    _read_deadline).
     """
     budget = float(os.environ.get("DRAFT_READ_BUDGET_SECONDS", "600"))
-    deadline = time.monotonic() + budget
-    result = run(command, check=False, timeout=min(timeout, budget))
+    deadline = _read_deadline(budget)
+    if deadline - time.monotonic() <= 0:
+        # Shared budget already spent by earlier reads: one plain
+        # attempt, no waiting (the step timeout is the backstop).
+        return run(command, check=False, timeout=timeout)
+    result = run(command, check=False, timeout=min(timeout, max(1.0, deadline - time.monotonic())))
     attempt = 1
     while result.returncode != 0 and attempt < READ_RATE_LIMIT_ATTEMPTS:
         detail = (result.stderr or result.stdout or "")
@@ -1221,7 +1323,12 @@ def _upload_file(tag: str, repository: str, path: Path) -> None:
     last_error: subprocess.CompletedProcess[str] | None = None
     last_timeout = False
     attempt = 0
-    deadline = time.monotonic() + UPLOAD_TOTAL_BUDGET_SECONDS
+    # C-2: a tail job that raised the write budget (create-release,
+    # 3300s) waits out an hourly quota reset on upload too; matrix
+    # legs keep the 900s cap inside their 30-minute job.
+    deadline = time.monotonic() + max(
+        UPLOAD_TOTAL_BUDGET_SECONDS, write_budget_seconds()
+    )
     while True:
         attempt += 1
         remaining = deadline - time.monotonic()
@@ -1370,7 +1477,13 @@ def delete_asset(tag: str, repository: str, asset_name: str) -> None:
     stops before publishing with transfer assets still attached.
     """
     last_error: subprocess.CalledProcessError | None = None
-    for attempt in range(1, 3):
+    # C-2: a rate-limited delete waits out the quota reset within
+    # the write budget instead of failing after one short retry;
+    # other transient failures keep the historical single retry.
+    deadline = time.monotonic() + write_budget_seconds()
+    attempt = 0
+    while True:
+        attempt += 1
         try:
             run(
                 [
@@ -1385,8 +1498,17 @@ def delete_asset(tag: str, repository: str, asset_name: str) -> None:
             if "not found" in detail_text or "404" in detail_text:
                 return  # already gone: deletion is idempotent
             last_error = exc
+            if _is_rate_limit_detail(detail_text):
+                remaining = deadline - time.monotonic()
+                delay = _rate_limit_delay(attempt, detail_text)
+                if remaining <= 0 or delay >= remaining:
+                    break
+                time.sleep(delay)
+                continue
             if attempt < 2:
                 time.sleep(_delete_retry_delay(exc))
+                continue
+            break
     detail = ""
     if last_error is not None:
         detail = ((last_error.stderr or "") or (last_error.stdout or "")).strip()
@@ -2978,6 +3100,55 @@ def verify_publish_preconditions(
         )
 
 
+def _verify_published_release(
+    tag: str,
+    repository: str,
+    *,
+    expected_asset_names: set[str] | None = None,
+    expected_digests: dict[str, str] | None = None,
+) -> None:
+    """Re-read a just-published release and prove it (HQ #10).
+
+    Exit code 0 from the edit call used to be the whole proof:
+    ``published=true`` was written without ever re-reading
+    ``isDraft``, the asset set, or any digest.  Now the release
+    must re-read as explicitly not-a-draft; when the caller
+    supplies the verified pre-publish asset set and digests, the
+    published release must carry exactly that set with exactly
+    those stored digests.  Any gap raises — the caller must not
+    record the release as successfully published.
+    """
+    info = release_info(tag, repository)
+    if info is None or info.get("isDraft") is not False:
+        raise RuntimeError(
+            f"Release {tag} did not re-read as published "
+            f"(isDraft={None if info is None else info.get('isDraft')!r}); "
+            "refusing to record it as published."
+        )
+    if expected_asset_names is not None:
+        names = set(list_asset_names(tag, repository))
+        if names != set(expected_asset_names):
+            raise RuntimeError(
+                f"Published release {tag} carries asset(s) "
+                f"{sorted(names)} but the verified pre-publish set "
+                f"was {sorted(expected_asset_names)}; refusing to "
+                "record it as a verified publication."
+            )
+    if expected_digests:
+        records = dict(list_asset_records(tag, repository))
+        mismatched = sorted(
+            name
+            for name, digest in expected_digests.items()
+            if records.get(name) != digest
+        )
+        if mismatched:
+            raise RuntimeError(
+                f"Published release {tag} asset digest(s) do not "
+                f"match the verified bytes: {', '.join(mismatched)}; "
+                "refusing to record it as a verified publication."
+            )
+
+
 def publish_draft(
     tag: str,
     repository: str,
@@ -2986,23 +3157,40 @@ def publish_draft(
     notes_file: Path,
     acknowledged: bool = False,
     expected_target: str | None = None,
+    expected_asset_names: set[str] | None = None,
+    expected_digests: dict[str, str] | None = None,
 ) -> None:
     """Publish a draft, through the shared gate, with retry (HQ-M-39).
 
     The publish call used to be a single attempt whose result could
     be ambiguous: if the server applied the edit but the response
     was lost, the job failed and everything depending on publish
-    success (persist, issue closing) never ran.  Now a failed
-    attempt re-reads the release: if it is no longer a draft, the
-    publish DID land and counts as success; otherwise the call is
-    retried, bounded.
+    success (persist, issue closing) never ran.  Now every attempt
+    re-reads the release: if it is no longer a draft, the publish
+    DID land; otherwise the call is retried, bounded.
+
+    Success additionally requires the post-publish re-read
+    (``_verify_published_release``, emergency HQ 2026-12-11 #10):
+    ``isDraft`` explicitly false and, when supplied, exactly the
+    expected asset set and stored digests.  A release that is
+    public but does not match the verified set raises instead of
+    returning success.
     """
     verify_publish_preconditions(
         tag, repository,
         acknowledged=acknowledged, expected_target=expected_target,
     )
+    # C-2: do not spend the publish attempt into a known-exhausted
+    # quota; wait for the reset first (bounded by the write budget).
+    wait_for_rate_quota()
     last_error: Exception | None = None
-    for attempt in range(1, 4):
+    # C-2: rate-limited edit calls wait out the reset within the
+    # write budget; other failures keep the bounded 3 attempts.
+    deadline = time.monotonic() + write_budget_seconds()
+    attempt = 0
+    while True:
+        attempt += 1
+        edit_error: subprocess.CalledProcessError | None = None
         try:
             run(
                 [
@@ -3013,25 +3201,67 @@ def publish_draft(
                     "--draft=false",
                 ]
             )
-            return
         except subprocess.CalledProcessError as exc:
+            edit_error = exc
             last_error = exc
-            try:
-                info = release_info(tag, repository)
-            except ReleaseInfoError:
-                info = None
-            if info is not None and not info.get("isDraft"):
+        try:
+            info = release_info(tag, repository)
+        except ReleaseInfoError as exc:
+            info = None
+            last_error = exc
+        if info is not None and info.get("isDraft") is False:
+            if edit_error is not None:
                 # The edit landed server-side; only the response
                 # was lost (HQ-M-39).
                 print(
                     f"Publish of {tag} confirmed on re-read after a "
                     "failed edit call; treating as published."
                 )
-                return
-            if attempt < 3:
-                time.sleep(min(30.0, 2.0 ** attempt) + random.uniform(0, 1))
+            try:
+                _verify_published_release(
+                    tag, repository,
+                    expected_asset_names=expected_asset_names,
+                    expected_digests=expected_digests,
+                )
+            except Exception as verify_error:  # noqa: BLE001
+                # A-4: the release is public (isDraft re-read false)
+                # but unverified.  Raise the distinct type so the
+                # caller records published=true + unverified and the
+                # resume path can re-verify, instead of the old
+                # behaviour where this exception lost published=true
+                # and stranded state persistence.
+                raise PublishedUnverifiedError(
+                    f"Release {tag} is published but post-publish "
+                    f"verification failed: {verify_error}. The "
+                    "release is public and unverified; re-run "
+                    "finalization (resume) to re-verify it."
+                ) from verify_error
+            return
+        if edit_error is None:
+            last_error = RuntimeError(
+                f"edit call succeeded but release {tag} still "
+                "re-reads as a draft"
+            )
+        detail = ""
+        if edit_error is not None:
+            detail = (edit_error.stderr or edit_error.stdout or "")
+        if _is_rate_limit_detail(detail):
+            remaining = deadline - time.monotonic()
+            delay = _rate_limit_delay(attempt, detail)
+            if remaining > 0 and delay < remaining:
+                print(
+                    f"Publish of {tag} rate-limited; waiting "
+                    f"{delay:.0f}s within the write budget (C-2)."
+                )
+                time.sleep(delay)
+                continue
+            break
+        if attempt < 3:
+            time.sleep(min(30.0, 2.0 ** attempt) + random.uniform(0, 1))
+            continue
+        break
     raise RuntimeError(
-        f"Failed to publish release {tag} after 3 attempts: {last_error}"
+        f"Failed to publish release {tag} after {attempt} attempts: {last_error}"
     )
 
 
@@ -3119,6 +3349,21 @@ def main(argv: list[str] | None = None) -> int:
         "mark-awaiting-publish",
         help="Stamp the draft as held for manual publishing "
         "(exempts it from the stale-draft sweep)",
+    )
+
+    download = sub.add_parser(
+        "download-asset",
+        help="Download one named asset by numeric id (draft-safe)",
+    )
+    download.add_argument("name", help="Exact asset name")
+    download.add_argument(
+        "--dest", default="",
+        help="Destination path (default: ./<name>)",
+    )
+    download.add_argument(
+        "--optional", action="store_true",
+        help="Absent asset is a ::warning:: and exit 0; a present "
+        "asset whose download fails still exits non-zero",
     )
 
     publish = sub.add_parser("publish", help="Publish the draft release")
@@ -3269,6 +3514,43 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "mark-awaiting-publish":
         mark_awaiting_manual_publish(tag, repository)
         print(f"Draft {tag} marked as held for manual publishing.")
+    elif args.command == "download-asset":
+        # HQ4 #15: single-asset fetch for workflow steps that need one
+        # plain asset off the DRAFT (e.g. the final VT report for the
+        # release notes).  By-tag `gh release download` 404s for
+        # drafts; download_asset resolves the numeric asset id via
+        # the releases list.  Absent vs fetch-failed are distinct
+        # outcomes and must not collapse into one silent fallback.
+        try:
+            names = list_asset_names(tag, repository)
+        except Exception as exc:  # noqa: BLE001 - reported, exit 1
+            print(
+                f"::error::Could not list assets of {tag} to fetch "
+                f"{args.name}: {exc}"
+            )
+            return 1
+        if args.name not in names:
+            if args.optional:
+                print(
+                    f"::warning::Asset {args.name} is not on release "
+                    f"{tag} (absent, not a fetch failure); continuing "
+                    "without it."
+                )
+                return 0
+            print(
+                f"::error::Asset {args.name} is not on release {tag}."
+            )
+            return 1
+        destination = Path(args.dest) if args.dest else Path(args.name)
+        try:
+            download_asset(tag, repository, args.name, destination)
+        except Exception as exc:  # noqa: BLE001 - reported, exit 1
+            print(
+                f"::error::Asset {args.name} is on release {tag} but "
+                f"downloading it failed: {exc}"
+            )
+            return 1
+        print(f"Downloaded asset: {args.name} -> {destination}")
     elif args.command == "publish":
         if not args.i_understand_gates_are_skipped:
             parser.error(

@@ -117,6 +117,9 @@ class SmartDownloadRoutingTests(unittest.TestCase):
             "example.package",
             candidate,
             arch="arm64-v8a",
+            # HQ #7: exact-cache candidates are explicit versions and
+            # gate strictly (name AND resolved versionCode).
+            explicit_version=True,
         )
 
     def test_cache_hit_identity_mismatch_evicts_and_moves_on(self) -> None:

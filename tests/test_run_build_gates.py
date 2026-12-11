@@ -223,7 +223,7 @@ class RunBuildGateTests(unittest.TestCase):
                 extra_patches=[
                     mock.patch.object(providers, "require_japanese", return_value=False),
                     mock.patch.object(providers, "download_priority", return_value=("github",)),
-                    mock.patch.object(utils, "get_supported_version_candidates", return_value=[VersionCandidate(name="1.0")]),
+                    mock.patch.object(utils, "get_supported_version_candidates", return_value=[VersionCandidate(name="1.0", code="1")]),
                     mock.patch.object(downloader, "download_platform", side_effect=fake_platform),
                 ],
             )
@@ -255,7 +255,7 @@ class RunBuildGateTests(unittest.TestCase):
                 {},
                 extra_patches=[
                     mock.patch.object(providers, "download_priority", return_value=()),
-                    mock.patch.object(utils, "get_supported_version_candidates", return_value=[VersionCandidate(name="1.0")]),
+                    mock.patch.object(utils, "get_supported_version_candidates", return_value=[VersionCandidate(name="1.0", code="1")]),
                     mock.patch.object(downloader, "download_with_fallback_chain", return_value=fallback_file),
                     mock.patch.object(build_main.apk_cache, "is_valid_apk_archive", return_value=True),
                     mock.patch.object(apk_identity, "validate_identity", side_effect=identity),
@@ -367,7 +367,7 @@ class RunBuildGateTests(unittest.TestCase):
                     {},
                     extra_patches=[
                         mock.patch.object(providers, "download_priority", return_value=()),
-                        mock.patch.object(utils, "get_supported_version_candidates", return_value=[VersionCandidate(name="1.0")]),
+                        mock.patch.object(utils, "get_supported_version_candidates", return_value=[VersionCandidate(name="1.0", code="1")]),
                         mock.patch.object(downloader, "download_with_fallback_chain", return_value=fallback_file),
                         mock.patch.object(build_main.apk_cache, "is_valid_apk_archive", return_value=True),
                         mock.patch.object(apk_identity, "validate_identity", side_effect=ApkIdentityError("signing certificate mismatch")),

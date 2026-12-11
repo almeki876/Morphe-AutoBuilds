@@ -128,6 +128,9 @@ def main() -> int:
                 input_apk,
                 package,
                 VersionCandidate(name=version),
+                # HQ #8: unpinned apps must at least carry a valid,
+                # uniform signer set before entering the durable cache.
+                require_signer=True,
                 **(
                     {"expected_signing_cert_sha256": signer_pin}
                     if signer_pin

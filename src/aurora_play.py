@@ -923,8 +923,17 @@ def _validate_current_fallback(
         else {}
     )
     try:
+        # HQ #7/#8: the requested candidate is an explicit version --
+        # gate strictly (name AND resolved code; a code-less candidate
+        # stops here rather than passing on the name alone), and
+        # unpinned apps must carry a valid uniform signer set.
         identity = apk_identity.validate_identity(
-            path, package, candidate, **signer_kwargs
+            path,
+            package,
+            candidate,
+            strict_version=True,
+            require_signer=True,
+            **signer_kwargs,
         )
     except Exception:
         path.unlink(missing_ok=True)

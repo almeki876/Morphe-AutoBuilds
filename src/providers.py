@@ -284,14 +284,21 @@ def signing_cert_sha256(app_name: str) -> str | tuple[str, ...] | None:
     module's signer set to equal that set exactly -- neither a subset
     nor a superset passes.
 
-    Population status (2026-12-10): the mechanism is live for 22 apps
-    whose certificates were confirmed by two independent download
-    routes (see fix-3E report): aliexpress, bitwarden, camscanner,
+    Population status (recounted 2026-12-11, HQ #8 -- always state
+    the denominator): 22 of 25 app-metadata files carry a pin
+    (unpinned: adguard, audio-editor, countdown-widget); that is
+    21 of 79 provider-configured apps (58 unpinned; claude is pinned
+    but has no provider config), 22 of 81 distinct patch-list apps
+    (59 unpinned), and 25 of 90 build legs (65 unpinned). The pinned
+    certificates were confirmed by two independent download routes
+    (see fix-3E report): aliexpress, bitwarden, camscanner,
     castplugin-musicolet, chatgpt, claude, discord,
     ffmpeg-media-encoder, file-manager, inshot, lightroom, poweramp,
     proton-vpn, slack, smartnews, tasker, timetree, viber,
     video-to-mp3, yahoo-transit, yuucho-ninsho, yuucho-tsucho.
-    All other apps remain unpinned pending two-route verification.
+    All other apps remain unpinned pending two-route verification;
+    until pinned they must at least carry a valid, uniform signer
+    set at the acquisition gates (apk_identity.verify_signer_present).
     """
     cert = load_app_metadata(app_name).get("signing_cert_sha256")
     if isinstance(cert, str) and cert.strip():

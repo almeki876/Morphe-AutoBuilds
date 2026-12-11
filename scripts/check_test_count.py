@@ -171,8 +171,21 @@ ROOT = Path(__file__).resolve().parents[1]
 # Detailed inspection before tolerating AhnLab-V3-only PUP
 # 2026-12-11 (+7, test_vt_detailed_inspection) -- floor
 # 2476 + 7 = 2483.
+# Emergency HQ P0 batches 2026-12-11: publish fail-closed (+11,
+# test_hq_publish_failclosed), VT verdict contradictions (+28,
+# test_hq2_vt_verdicts), identity/version strictness (+18,
+# test_hq_b3_identity_version), silent-green failures (+11,
+# test_hq4_silent_green) -- 11+28+18+11 = 68.
 # 2026-12-11 CIR rate-limit budget: +1 test.
-MINIMUM_DISCOVERED_TESTS = 2484
+# floor 2483 + 68 + 1 = 2552.
+# Integration ledger 2026-12-11 (wt-int2): +19
+# (test_int2_ledger: C-1 scale, C-2/C-4 rate-limit waits, A-3/A-4,
+# B-4 all-paths inspection, B-7, E-2 resume wiring) -- 2552 + 19.
+# Re-audit blocking orders 2026-12-11: +27 (test_reaudit_blocking:
+# B-1 duplicate candidates, B-2 anchored PUP, B-3 inspection
+# evidence, B-4 stale known extras, B-5 strict exclusion reporter,
+# E-B1 dispatch headroom, E-B2/C-low resume) -- 2571 + 27.
+MINIMUM_DISCOVERED_TESTS = 2598
 
 
 def main() -> int:

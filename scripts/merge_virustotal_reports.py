@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import asdict, fields
 import json
+import math
 from pathlib import Path
 import sys
 import time
@@ -28,7 +29,48 @@ SCAN_RESULT_FIELDS = {field.name for field in fields(ScanResult)}
 
 def _analysis_date(item: dict[str, Any]) -> float:
     date = item.get("last_analysis_date")
-    return float(date) if isinstance(date, (int, float)) else float("-inf")
+    if isinstance(date, bool) or not isinstance(date, (int, float)):
+        return float("-inf")
+    return float(date)
+
+
+_VERDICT_SEVERITY = {"clean": 0, "clean-tolerated": 1, "unknown": 2, "unsafe": 3}
+
+
+def _is_cache_only(data: dict[str, Any]) -> bool:
+    """A portable-cache file sharing the chunk directory, not a report.
+
+    Cache files are ``{"version": 1, "results": {sha: entry}}`` with
+    no failures/provenance; report chunks carry a results *list*.
+    Cache-only files must not poison report provenance, and report
+    chunks must not be mistaken for cache files.
+    """
+    return (
+        "version" in data
+        and isinstance(data.get("results"), dict)
+        and "failures" not in data
+        and "provenance" not in data
+    )
+
+
+def _valid_provenance(data: dict[str, Any]) -> dict[str, Any] | None:
+    provenance = data.get("provenance")
+    if not isinstance(provenance, dict):
+        return None
+    for key in ("run_id", "run_attempt", "release_tag"):
+        value = provenance.get(key)
+        if not isinstance(value, str) or not value.strip():
+            return None
+    return provenance
+
+
+def _chunk_files(directory: Path) -> list[Path]:
+    if not directory.is_dir():
+        return []
+    return sorted(
+        p for p in directory.rglob("*.json")
+        if p.is_file() and not p.name.startswith(".")
+    )
 
 
 def _atomic_write_text(path: Path, text: str) -> None:
@@ -75,49 +117,114 @@ def load_chunk_results(directory: Path) -> tuple[list[dict[str, Any]], list[str]
     # (the release gate, the release-details generator) match results by
     # file-name prefix, so the overwritten names looked like they were
     # never scanned at all.
+    #
+    # HQ2 #4: only validated results enter the merged payload.  An
+    # unparseable result, a future-dated/expired analysis, or a
+    # broken chunk is recorded as a failure (naming the file when
+    # known, so the gate withholds that pair; an unnamed chunk
+    # failure also voids provenance, so the gate withholds every
+    # pair) instead of vanishing from the markdown while remaining
+    # in the gate JSON, or vice versa.
     combined_results: dict[tuple[str, str], dict[str, Any]] = {}
     combined_failures: set[str] = set()
     combined_cache: dict[str, Any] = {}
+    now = time.time()
+    max_age = cache_max_age_seconds()
 
-    if not directory.is_dir():
-        return [], [], {}
-
-    json_files = sorted(
-        p for p in directory.rglob("*.json")
-        if p.is_file() and not p.name.startswith(".")
-    )
-
-    for path in json_files:
+    for path in _chunk_files(directory):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as error:
-            print(f"::warning::Skipping invalid VirusTotal chunk {path}: {error}", flush=True)
+            print(f"::warning::Invalid VirusTotal chunk {path}: {error}", flush=True)
+            combined_failures.add(
+                f"{path.name}: unreadable VirusTotal chunk ({error})"
+            )
             continue
 
         if not isinstance(data, dict):
             print(
-                f"::warning::Skipping VirusTotal chunk {path}: "
+                f"::warning::Invalid VirusTotal chunk {path}: "
                 f"expected a JSON object, got {type(data).__name__}",
                 flush=True,
             )
+            combined_failures.add(
+                f"{path.name}: VirusTotal chunk is not a JSON object"
+            )
             continue
 
-        for item in data.get("results") or []:
-            if isinstance(item, dict) and item.get("sha256"):
-                sha = str(item["sha256"])
-                key = (sha, str(item.get("file") or ""))
+        if not _is_cache_only(data):
+            raw_results = data.get("results")
+            if not isinstance(raw_results, list):
+                combined_failures.add(
+                    f"{path.name}: VirusTotal chunk has no results list"
+                )
+                raw_results = []
+            for item in raw_results:
+                label = (
+                    str(item.get("file"))
+                    if isinstance(item, dict) and item.get("file")
+                    else path.name
+                )
+                obj = dict_to_scan_result(item) if isinstance(item, dict) else None
+                date = item.get("last_analysis_date") if isinstance(item, dict) else None
+                fresh = (
+                    isinstance(date, (int, float))
+                    and not isinstance(date, bool)
+                    and math.isfinite(float(date))
+                    and 0 <= float(date) <= now + 300
+                    and now - float(date) <= max_age
+                )
+                if obj is None or not fresh:
+                    reason = (
+                        "unparseable scan result"
+                        if obj is None
+                        else "scan result date is missing, future-dated or expired"
+                    )
+                    print(
+                        f"::warning::Dropping {reason} for {label} "
+                        f"from {path}; recording a scan failure.",
+                        flush=True,
+                    )
+                    combined_failures.add(f"{label}: {reason} in merged report")
+                    continue
+                # Store the recomputed verdict: the payload must be
+                # self-consistent before the gate re-derives it.
+                validated = dict(item)
+                validated["verdict"] = obj.verdict
+                key = (obj.sha256, obj.file)
                 existing = combined_results.get(key)
-                # The same (sha, file) can be reported by two chunks
-                # (e.g. a retried job); keep the freshest analysis
-                # instead of whichever chunk sorts last.
-                if existing is None or _analysis_date(item) >= _analysis_date(existing):
-                    combined_results[key] = item
+                if existing is None:
+                    combined_results[key] = validated
+                else:
+                    # HQ2 #4/#20: on conflict the worse verdict wins
+                    # (a fresh clean must not erase a malicious
+                    # result for the same bytes; future-dated cleans
+                    # are already rejected above), then the fresher
+                    # analysis, then the later-sorted chunk.
+                    new_rank = (
+                        _VERDICT_SEVERITY.get(obj.verdict, 2),
+                        _analysis_date(validated),
+                    )
+                    old_rank = (
+                        _VERDICT_SEVERITY.get(str(existing.get("verdict")), 2),
+                        _analysis_date(existing),
+                    )
+                    if new_rank >= old_rank:
+                        combined_results[key] = validated
 
-        for failure in data.get("failures") or []:
-            if isinstance(failure, str) and failure.strip():
-                combined_failures.add(failure.strip())
+            raw_failures = data.get("failures")
+            if not isinstance(raw_failures, list) or any(
+                not isinstance(failure, str) for failure in raw_failures
+            ):
+                combined_failures.add(
+                    f"{path.name}: VirusTotal chunk failures are malformed"
+                )
+            else:
+                for failure in raw_failures:
+                    if failure.strip():
+                        combined_failures.add(failure.strip())
 
-        cache_data = data.get("cache")
+        cache_data = data.get("cache") if not _is_cache_only(data) else data
         if isinstance(cache_data, dict):
             if cache_data.get("version") != CACHE_VERSION:
                 print(
@@ -125,33 +232,47 @@ def load_chunk_results(directory: Path) -> tuple[list[dict[str, Any]], list[str]
                     f"unsupported version {cache_data.get('version')!r}",
                     flush=True,
                 )
-                continue
-            cache_results = cache_data.get("results")
-            if isinstance(cache_results, dict):
-                for sha, entry in cache_results.items():
-                    # Apply the scanner loader's validation
-                    # (C3-05/C5-13): the merge used to keep any
-                    # internally-shaped entry, so entries the loader
-                    # itself would drop — incomplete, keyed under a
-                    # different hash, verdict-inconsistent or expired
-                    # — were perpetuated into the published cache.
-                    if not isinstance(sha, str) or parse_cache_entry(
-                        sha,
-                        entry,
-                        now=time.time(),
-                        max_age_seconds=cache_max_age_seconds(),
-                    ) is None:
-                        print(
-                            f"::warning::Dropping invalid or expired "
-                            f"VirusTotal cache entry {sha!r} from {path}.",
-                            flush=True,
+            else:
+                cache_results = cache_data.get("results")
+                if isinstance(cache_results, dict):
+                    for sha, entry in cache_results.items():
+                        # Apply the scanner loader's validation
+                        # (C3-05/C5-13, HQ2 #19/#20): entries the
+                        # loader would drop — incomplete, keyed
+                        # under a different hash, verdict-inconsistent,
+                        # unknown, future-dated or expired — are not
+                        # perpetuated into the published cache.
+                        parsed = (
+                            parse_cache_entry(
+                                sha, entry, now=now, max_age_seconds=max_age
+                            )
+                            if isinstance(sha, str)
+                            else None
                         )
-                        continue
-                    existing = combined_cache.get(sha)
-                    if existing is None or _analysis_date(entry) >= _analysis_date(existing):
-                        combined_cache[sha] = entry
+                        if parsed is None:
+                            print(
+                                f"::warning::Dropping invalid or expired "
+                                f"VirusTotal cache entry {sha!r} from {path}.",
+                                flush=True,
+                            )
+                            continue
+                        existing = combined_cache.get(sha)
+                        if existing is None:
+                            combined_cache[sha] = entry
+                        else:
+                            new_rank = (
+                                _VERDICT_SEVERITY.get(parsed.verdict, 2),
+                                _analysis_date(entry),
+                            )
+                            old_rank = (
+                                _VERDICT_SEVERITY.get(
+                                    str(existing.get("verdict")), 2
+                                ),
+                                _analysis_date(existing),
+                            )
+                            if new_rank >= old_rank:
+                                combined_cache[sha] = entry
 
-    # Sort results by file name, then sha256
     sorted_results = sorted(
         combined_results.values(),
         key=lambda r: (str(r.get("file") or ""), str(r.get("sha256") or "")),
@@ -160,81 +281,110 @@ def load_chunk_results(directory: Path) -> tuple[list[dict[str, Any]], list[str]
 
 
 def dict_to_scan_result(raw: dict[str, Any]) -> ScanResult | None:
-    try:
-        kwargs: dict[str, Any] = {
-            "file": str(raw.get("file", "unknown.apk")),
-            "sha256": str(raw.get("sha256", "")),
-            "size": int(raw.get("size", 0)),
-            "analysis_id": str(raw.get("analysis_id", "")),
-            "malicious": int(raw.get("malicious", 0)),
-            "suspicious": int(raw.get("suspicious", 0)),
-            "harmless": int(raw.get("harmless", 0)),
-            "undetected": int(raw.get("undetected", 0)),
-            "timeout": int(raw.get("timeout", 0)),
-            "failure": int(raw.get("failure", 0)),
-            "unsupported": int(raw.get("unsupported", 0)),
-            "method": str(raw.get("method", "sha256")),
-            "engines": dict(raw.get("engines", {})),
-            "permalink": str(raw.get("permalink", "")),
-            "last_analysis_date": raw.get("last_analysis_date"),
-            "reanalyzed": bool(raw.get("reanalyzed", False)),
-        }
-        for k in SCAN_RESULT_FIELDS:
-            if k in raw and k != "verdict":
-                kwargs[k] = raw[k]
-        # Never trust the stored verdict string (a missing one used to
-        # default to "clean" here): recompute it from the counts with
-        # the one shared rule.
-        kwargs["verdict"] = derive_verdict(
-            malicious=int(kwargs["malicious"]),
-            suspicious=int(kwargs["suspicious"]),
-            harmless=int(kwargs["harmless"]),
-            undetected=int(kwargs["undetected"]),
-            engines=kwargs["engines"] if isinstance(kwargs["engines"], dict) else {},
-            failure=int(kwargs["failure"]),
-            timeout=int(kwargs["timeout"]),
-        )
-        return ScanResult(**kwargs)
-    except (TypeError, ValueError, KeyError):
+    """Validate one raw result dict strictly; None when unparseable.
+
+    HQ2 #3/#4: the old version coerced with int()/str()/bool(), so
+    malicious=0.9 truncated to a clean 0 and a malformed engines
+    value was replaced with {} for the verdict while the original
+    stayed in the gate JSON.  Counts must be non-negative ints
+    (bool excluded), engines a dict of dicts, and every production
+    field present with its production type.
+    """
+    if not isinstance(raw, dict):
         return None
+    count_keys = (
+        "size", "malicious", "suspicious", "harmless", "undetected",
+        "timeout", "failure", "unsupported",
+    )
+    for key in count_keys:
+        value = raw.get(key)
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            return None
+    for key in ("file", "sha256", "analysis_id", "method", "permalink"):
+        if not isinstance(raw.get(key), str):
+            return None
+    if not raw["file"].strip():
+        return None
+    sha = raw["sha256"]
+    if len(sha) != 64 or any(c not in "0123456789abcdefABCDEF" for c in sha):
+        return None
+    engines = raw.get("engines")
+    if not isinstance(engines, dict) or any(
+        not isinstance(details, dict) for details in engines.values()
+    ):
+        return None
+    date = raw.get("last_analysis_date")
+    if date is not None and (
+        isinstance(date, bool)
+        or not isinstance(date, (int, float))
+        or not math.isfinite(float(date))
+        or float(date) < 0
+    ):
+        return None
+    if not isinstance(raw.get("reanalyzed"), bool):
+        return None
+    kwargs = {key: raw[key] for key in SCAN_RESULT_FIELDS if key != "verdict"}
+    if set(kwargs) != SCAN_RESULT_FIELDS - {"verdict"}:
+        return None
+    # Never trust the stored verdict string: recompute it from the
+    # counts with the one shared rule.
+    kwargs["verdict"] = derive_verdict(
+        malicious=kwargs["malicious"],
+        suspicious=kwargs["suspicious"],
+        harmless=kwargs["harmless"],
+        undetected=kwargs["undetected"],
+        engines=kwargs["engines"],
+        failure=kwargs["failure"],
+        timeout=kwargs["timeout"],
+    )
+    return ScanResult(**kwargs)
 
 
 def load_chunk_provenance(directory: Path) -> dict[str, Any] | None:
-    """Consensus provenance of the scan chunks (audit D4).
+    """Consensus provenance of the scan chunks (audit D4, HQ2 #5).
 
-    Each scanner chunk stamps the run that produced it.  The merged
-    base report previously discarded that, leaving the base leg with
-    no provenance at all.  When every chunk agrees on one
-    provenance, carry it into the merged payload; when chunks
-    disagree, omit it and warn — mixed provenance means chunks from
-    different runs were merged, which the operator must see.
+    Every report chunk must carry complete provenance
+    (run_id/run_attempt/release_tag) and all chunks must agree.
+    Missing, partial, mixed, or unreadable-chunk provenance returns
+    None, and the gate withholds every pair for a provenance-less
+    merged report — chunks from different runs/attempts, or of
+    unknown origin, are never silently trusted.  Cache-only files
+    sharing the directory are not report chunks and are ignored.
     """
-    if not directory.is_dir():
-        return None
     seen: dict[tuple[str, str, str], dict[str, Any]] = {}
-    for path in sorted(directory.rglob("*.json")):
-        if not path.is_file() or path.name.startswith("."):
-            continue
+    report_chunks = 0
+    for path in _chunk_files(directory):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            continue
+            return None
         if not isinstance(data, dict):
+            return None
+        if _is_cache_only(data):
             continue
-        provenance = data.get("provenance")
-        if isinstance(provenance, dict) and provenance:
-            key = (
-                str(provenance.get("run_id") or ""),
-                str(provenance.get("run_attempt") or ""),
-                str(provenance.get("release_tag") or ""),
+        report_chunks += 1
+        provenance = _valid_provenance(data)
+        if provenance is None:
+            print(
+                f"::warning::VirusTotal chunk {path} carries missing "
+                "or incomplete provenance; the merged report will "
+                "carry none and the gate will withhold every pair.",
+                flush=True,
             )
-            seen[key] = provenance
-    if len(seen) == 1:
+            return None
+        key = (
+            provenance["run_id"],
+            provenance["run_attempt"],
+            provenance["release_tag"],
+        )
+        seen[key] = provenance
+    if report_chunks and len(seen) == 1:
         return next(iter(seen.values()))
     if len(seen) > 1:
         print(
             "::warning::VirusTotal chunks carry conflicting "
-            "provenance; the merged report will carry none.",
+            "provenance; the merged report will carry none and the "
+            "gate will withhold every pair.",
             flush=True,
         )
     return None
@@ -257,22 +407,29 @@ def merge_reports(
         print(f"No VirusTotal scan reports found in {directory}; skipping consolidated report.", flush=True)
         return 0
 
+    # HQ2 #4: the gate JSON and the markdown must describe the same
+    # validated set.  load_chunk_results already validated and
+    # recorded failures for anything it dropped; this is a backstop
+    # so an unparseable result can never re-enter the payload here.
     scan_results: list[ScanResult] = []
+    validated_results: list[dict[str, Any]] = []
     for r in results:
         obj = dict_to_scan_result(r)
         if obj is None:
+            label = str(r.get("file") or "unknown")
             print(
                 "::warning::merge_virustotal_reports: dropped unparseable "
-                f"scan result for {r.get('app_name') or r.get('app') or r.get('file_name') or 'unknown'}; "
-                "it is excluded from the consolidated report",
+                f"scan result for {label}; recording a scan failure",
                 file=sys.stderr,
             )
-        if obj is not None:
-            scan_results.append(obj)
-            # Store the recomputed verdict in the consolidated payload
-            # so the report is self-consistent even before the gate
-            # re-derives it.
-            r["verdict"] = obj.verdict
+            failures = sorted(
+                set(failures) | {f"{label}: unparseable scan result in merged report"}
+            )
+            continue
+        scan_results.append(obj)
+        r["verdict"] = obj.verdict
+        validated_results.append(r)
+    results = validated_results
 
     markdown = markdown_report(scan_results).replace("## VirusTotal scan results", f"## {title}", 1)
 

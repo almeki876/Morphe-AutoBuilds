@@ -219,12 +219,37 @@ class VersionCandidate:
         either side's versionCode is missing, or the codes differ, the
         candidate is NOT the gated release (sibling builds sharing a
         versionName -- phone vs TV -- carry different codes).
+
+        The only name spellings accepted besides the exact aliases are
+        the code-proving composite forms :meth:`matches` accepts (a
+        manifest name that embeds the agreeing versionCode, and a
+        nameless base module whose code agrees): in each, the code --
+        not the name alone -- carries the identity.
         """
         if self.code is None:
             return False
         if code is None or str(code).strip() != self.code:
             return False
-        return str(name).strip() in self.aliases("")
+        normalized_name = str(name).strip()
+        if not normalized_name:
+            return True
+        if self.name == self.code:
+            # Bare-numeric candidate whose name IS its code (Nova's
+            # ``88600``): the manifest versionName is a different
+            # spelling (``8.8.6``), and the agreeing code -- already
+            # checked above -- is the identity proof, exactly as in
+            # matches().
+            return True
+        if normalized_name in self.aliases(""):
+            return True
+        if normalized_name == f"{self.code} ({self.name})":
+            return True
+        composite = _COMPOSITE_NAME_CODE_RE.match(self.name)
+        return bool(
+            composite
+            and composite.group("name") == normalized_name
+            and composite.group("code") == self.code
+        )
 
     def aliases(self, provider: str) -> tuple[str, ...]:
         """Return exact-match aliases in the order preferred by a provider."""
