@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-11 18:29 JST
+- Last updated: 2026-12-11 18:56 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -68,9 +68,9 @@ Release `2026.12.11.1616` (0 day(s) old)
 
 ### YouTube Music
 
-Release `2026.12.11.1616` (0 day(s) old)
+Release `2026.12.11.1833` (0 day(s) old)
 
-[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1616/youtube-music-arm64-v8a-morphe-v9.15.51.apk)
+[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1833/youtube-music-arm64-v8a-morphe-v9.15.51.apk)
 
 ## [Anddea](https://github.com/anddea/revanced-patches)
 
@@ -96,9 +96,9 @@ Release `2026.12.11.1734` (0 day(s) old)
 
 ### YouTube Music
 
-Release `2026.12.11.1734` (0 day(s) old)
+Release `2026.12.11.1833` (0 day(s) old)
 
-[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1734/youtube-music-arm64-v8a-lavinhoque33-v9.15.51.apk)
+[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1833/youtube-music-arm64-v8a-lavinhoque33-v9.15.51.apk)
 
 ## [rushiranpise](https://github.com/rushiranpise/morphe-patches)
 
@@ -616,9 +616,9 @@ Release `2026.12.11.1616` (0 day(s) old)
 
 ### Discord
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1833` (0 day(s) old)
 
-[Discord (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/discord-universal-venus-v351.11.-.Stable.apk) · [Discord (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/discord-arm64-v8a-venus-v351.11---Stable.apk)
+[Discord (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/discord-universal-venus-v351.11.-.Stable.apk) · [Discord (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1833/discord-arm64-v8a-venus-v351.11---Stable.apk)
 
 ## [dyno](https://github.com/Dyno0311/dyno-patches)
 
@@ -638,17 +638,17 @@ Release `2026.12.11.1734` (0 day(s) old)
 
 ### Claude
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1833` (0 day(s) old)
 
-[Claude (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/claude-arm64-v8a-proteus-v1.261023.20.apk)
+[Claude (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1833/claude-arm64-v8a-proteus-v1.261023.20.apk)
 
 ## [ayufa](https://github.com/Ayufa/ayufa-patches)
 
 ### Yahoo! Transit
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1833` (0 day(s) old)
 
-[Yahoo! Transit (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/yahoo-transit-arm64-v8a-ayufa-v8.5.8.apk)
+[Yahoo! Transit (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1833/yahoo-transit-arm64-v8a-ayufa-v8.5.8.apk)
 
 ## [slick](https://github.com/3kh0/slick-morphe)
 
@@ -678,9 +678,9 @@ Release `2026.12.11.1616` (0 day(s) old)
 
 ### TimeTree
 
-Release `2026.12.11.1222` (0 day(s) old)
+Release `2026.12.11.1833` (0 day(s) old)
 
-[TimeTree (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1222/timetree-arm64-v8a-rico-v15.38.0.apk)
+[TimeTree (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1833/timetree-arm64-v8a-rico-v15.38.0.apk)
 
 ## [shuhaibnc](https://github.com/shuhaibnc/morphe-patches)
 

@@ -4,19 +4,19 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
 
-- 生成日時: 2026-12-11 18:30 JST
+- 生成日時: 2026-12-11 18:56 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
 | YouTube | Morphe | `21.49.127` | 2026-12-11 17:34 | OK |
 | YouTube | Anddea | `21.49.127` | 2026-12-11 17:34 | OK |
 | YouTube | lavinhoque33 | `21.49.127` | 2026-12-11 17:34 | 未ビルド |
-| YouTube Music | Morphe | `9.47.53` | 2026-12-11 17:34 | OK |
-| YouTube Music | Anddea | `9.47.53` | 2026-12-11 17:34 | OK |
-| YouTube Music | lavinhoque33 | `9.47.53` | 2026-12-11 17:34 | 未ビルド |
+| YouTube Music | Morphe | `9.47.53` | 2026-12-11 18:33 | OK |
+| YouTube Music | Anddea | `9.47.53` | 2026-12-11 18:33 | OK |
+| YouTube Music | lavinhoque33 | `9.47.53` | 2026-12-11 18:33 | 未ビルド |
 | AdGuard | rushiranpise | `4.16.2` | 2026-12-11 16:16 | OK |
 | Prime Video | semicoloncolonel | `3.0.484.2547` | 2026-12-11 17:34 | 未ビルド |
-| Duolingo | hxreborn | `6.108.3` | 2026-12-11 17:34 | 未ビルド |
+| Duolingo | hxreborn | `2514 (6.108.3)` | 2026-12-11 17:34 | 未ビルド |
 | Nova Launcher | Entree3k | `9.0.6` | 2026-12-11 16:16 | OK |
 | Proton VPN | rushiranpise | `5.22.3.0` | 2026-12-11 16:16 | OK |
 | Smart Launcher | heval99 | `660300 (6.6 build 030)` | 2026-12-11 16:16 | OK |
@@ -27,7 +27,7 @@
 | ゆうちょ通帳 | rushiranpise universal | `41 (24.0.0)` | 2026-12-11 16:16 | OK |
 | ゆうちょ認証 | rushiranpise universal | `105 (18.0.0)` | 2026-12-11 16:16 | OK |
 | Crunchyroll | NekoGryphou | `1215 (3.125.0)` | 2026-12-11 16:16 | OK |
-| Photomath | RookieEnough | `8.48.0` | 2026-12-11 17:34 | 未ビルド |
+| Photomath | RookieEnough | `70001016 (8.48.0)` | 2026-12-11 17:34 | 未ビルド |
 | Pixiv | RookieEnough | `6.207.0` | 2026-12-11 17:34 | 未ビルド |
 | Adobe Photoshop Mix | RookieEnough | `57 (2.6.3)` | 2026-12-11 17:34 | OK |
 | Amazon Shopping | rushiranpise | `32.20.2.100` | 2026-12-11 16:16 | OK |
@@ -42,7 +42,7 @@
 | 1.1.1.1 | rushiranpise | `6.38.12` | 2026-12-11 16:16 | OK |
 | Word | rushiranpise | `2006247667 (16.0.20228.20090)` | 2026-12-11 16:16 | OK |
 | Windscribe VPN | rushiranpise | `4.5.2424` | 2026-12-11 16:16 | OK |
-| Viber | RookieEnough | `29.8.1.0` | 2026-12-11 13:38 | 未ビルド |
+| Viber | RookieEnough | `29.8.1.0` | 2026-12-11 18:33 | 未ビルド |
 | GitHub | amfakh | `958 (1.287.0)` | 2026-12-11 17:34 | 未ビルド |
 | Lightroom Mobile | mightymichs | `711201110 (12.0.11)` | 2026-12-11 16:16 | OK |
 | Windy | amfakh | `5105000 (51.5.0)` | 2026-12-11 17:34 | 未ビルド |
@@ -85,16 +85,16 @@
 | Disney+ | ajstrick81 | `26.22.0+rc3-2026.12.02` | 2026-12-11 17:34 | 未ビルド |
 | Musicolet | hxreborn | `6.15 build553` | 2026-12-11 17:34 | 未ビルド |
 | Bitwarden | zimza1abim | `22056 (2026.11.1)` | 2026-12-11 16:16 | OK |
-| Discord | venus | `357.13 - Stable` | 2026-12-11 12:22 | 未ビルド |
+| Discord | venus | `357.13 - Stable` | 2026-12-11 18:33 | 未ビルド |
 | CamScanner | dyno | `7.30.5.2611260000` | 2026-12-11 16:16 | OK |
 | ChatGPT | proteus | `1.2026.335` | 2026-12-11 17:34 | 未ビルド |
-| Claude | proteus | `1.261207.19` | 2026-12-11 12:22 | 未ビルド |
-| Yahoo! Transit | ayufa | `8.5.8` | 2026-12-11 12:22 | 未ビルド |
+| Claude | proteus | `1.261207.19` | 2026-12-11 18:33 | 未ビルド |
+| Yahoo! Transit | ayufa | `481 (8.5.8)` | 2026-12-11 18:33 | 未ビルド |
 | Slack | slick | `26.12.10.0` | 2026-12-11 16:16 | OK |
 | SmartNews | haukist | `1147 (26.10.30)` | 2026-12-11 17:34 | 未ビルド |
 | File Manager | dieroboter | `2403085 (3.8.5)` | 2026-12-11 16:16 | OK |
 | Poweramp | arandomhooman | `1031004 (build-1031-bundle-play)` | 2026-12-11 17:34 | 未ビルド |
-| TimeTree | rico | `15.38.0` | 2026-12-11 12:22 | 未ビルド |
+| TimeTree | rico | `153800 (15.38.0)` | 2026-12-11 18:33 | 未ビルド |
 | Audio Editor | mightymichs | `2.01.67.1126` | 2026-12-11 16:16 | OK |
 | Musicolet Cast Plugin | hxreborn | `9 (1.9)` | 2026-12-11 17:34 | 未ビルド |
 | Tasker | heval99 | `5443 (6.6.18)` | 2026-12-11 16:16 | OK |

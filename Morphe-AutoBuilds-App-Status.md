@@ -4,19 +4,19 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-11 18:30 JST
+- Generated: 2026-12-11 18:56 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
 | YouTube | Morphe | `21.49.127` | 2026-12-11 17:34 | OK |
 | YouTube | Anddea | `21.49.127` | 2026-12-11 17:34 | OK |
 | YouTube | lavinhoque33 | `21.49.127` | 2026-12-11 17:34 | Not yet built |
-| YouTube Music | Morphe | `9.47.53` | 2026-12-11 17:34 | OK |
-| YouTube Music | Anddea | `9.47.53` | 2026-12-11 17:34 | OK |
-| YouTube Music | lavinhoque33 | `9.47.53` | 2026-12-11 17:34 | Not yet built |
+| YouTube Music | Morphe | `9.47.53` | 2026-12-11 18:33 | OK |
+| YouTube Music | Anddea | `9.47.53` | 2026-12-11 18:33 | OK |
+| YouTube Music | lavinhoque33 | `9.47.53` | 2026-12-11 18:33 | Not yet built |
 | AdGuard | rushiranpise | `4.16.2` | 2026-12-11 16:16 | OK |
 | Prime Video | semicoloncolonel | `3.0.484.2547` | 2026-12-11 17:34 | Not yet built |
-| Duolingo | hxreborn | `6.108.3` | 2026-12-11 17:34 | Not yet built |
+| Duolingo | hxreborn | `2514 (6.108.3)` | 2026-12-11 17:34 | Not yet built |
 | Nova Launcher | Entree3k | `9.0.6` | 2026-12-11 16:16 | OK |
 | Proton VPN | rushiranpise | `5.22.3.0` | 2026-12-11 16:16 | OK |
 | Smart Launcher | heval99 | `660300 (6.6 build 030)` | 2026-12-11 16:16 | OK |
@@ -27,7 +27,7 @@ Last built version and last successful release (date and time, JST) for every co
 | ゆうちょ通帳 | rushiranpise universal | `41 (24.0.0)` | 2026-12-11 16:16 | OK |
 | ゆうちょ認証 | rushiranpise universal | `105 (18.0.0)` | 2026-12-11 16:16 | OK |
 | Crunchyroll | NekoGryphou | `1215 (3.125.0)` | 2026-12-11 16:16 | OK |
-| Photomath | RookieEnough | `8.48.0` | 2026-12-11 17:34 | Not yet built |
+| Photomath | RookieEnough | `70001016 (8.48.0)` | 2026-12-11 17:34 | Not yet built |
 | Pixiv | RookieEnough | `6.207.0` | 2026-12-11 17:34 | Not yet built |
 | Adobe Photoshop Mix | RookieEnough | `57 (2.6.3)` | 2026-12-11 17:34 | OK |
 | Amazon Shopping | rushiranpise | `32.20.2.100` | 2026-12-11 16:16 | OK |
@@ -42,7 +42,7 @@ Last built version and last successful release (date and time, JST) for every co
 | 1.1.1.1 | rushiranpise | `6.38.12` | 2026-12-11 16:16 | OK |
 | Word | rushiranpise | `2006247667 (16.0.20228.20090)` | 2026-12-11 16:16 | OK |
 | Windscribe VPN | rushiranpise | `4.5.2424` | 2026-12-11 16:16 | OK |
-| Viber | RookieEnough | `29.8.1.0` | 2026-12-11 13:38 | Not yet built |
+| Viber | RookieEnough | `29.8.1.0` | 2026-12-11 18:33 | Not yet built |
 | GitHub | amfakh | `958 (1.287.0)` | 2026-12-11 17:34 | Not yet built |
 | Lightroom Mobile | mightymichs | `711201110 (12.0.11)` | 2026-12-11 16:16 | OK |
 | Windy | amfakh | `5105000 (51.5.0)` | 2026-12-11 17:34 | Not yet built |
@@ -85,16 +85,16 @@ Last built version and last successful release (date and time, JST) for every co
 | Disney+ | ajstrick81 | `26.22.0+rc3-2026.12.02` | 2026-12-11 17:34 | Not yet built |
 | Musicolet | hxreborn | `6.15 build553` | 2026-12-11 17:34 | Not yet built |
 | Bitwarden | zimza1abim | `22056 (2026.11.1)` | 2026-12-11 16:16 | OK |
-| Discord | venus | `357.13 - Stable` | 2026-12-11 12:22 | Not yet built |
+| Discord | venus | `357.13 - Stable` | 2026-12-11 18:33 | Not yet built |
 | CamScanner | dyno | `7.30.5.2611260000` | 2026-12-11 16:16 | OK |
 | ChatGPT | proteus | `1.2026.335` | 2026-12-11 17:34 | Not yet built |
-| Claude | proteus | `1.261207.19` | 2026-12-11 12:22 | Not yet built |
-| Yahoo! Transit | ayufa | `8.5.8` | 2026-12-11 12:22 | Not yet built |
+| Claude | proteus | `1.261207.19` | 2026-12-11 18:33 | Not yet built |
+| Yahoo! Transit | ayufa | `481 (8.5.8)` | 2026-12-11 18:33 | Not yet built |
 | Slack | slick | `26.12.10.0` | 2026-12-11 16:16 | OK |
 | SmartNews | haukist | `1147 (26.10.30)` | 2026-12-11 17:34 | Not yet built |
 | File Manager | dieroboter | `2403085 (3.8.5)` | 2026-12-11 16:16 | OK |
 | Poweramp | arandomhooman | `1031004 (build-1031-bundle-play)` | 2026-12-11 17:34 | Not yet built |
-| TimeTree | rico | `15.38.0` | 2026-12-11 12:22 | Not yet built |
+| TimeTree | rico | `153800 (15.38.0)` | 2026-12-11 18:33 | Not yet built |
 | Audio Editor | mightymichs | `2.01.67.1126` | 2026-12-11 16:16 | OK |
 | Musicolet Cast Plugin | hxreborn | `9 (1.9)` | 2026-12-11 17:34 | Not yet built |
 | Tasker | heval99 | `5443 (6.6.18)` | 2026-12-11 16:16 | OK |
