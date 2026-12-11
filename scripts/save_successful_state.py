@@ -902,6 +902,41 @@ def _publish_success_outputs_to_main(
     )
 
 
+# These helpers must stay ABOVE the __main__ guard at the end of
+# this file: when run as a script, main() executes at the guard,
+# so any def below it does not exist yet (2026-12-11 targeted run
+# 48699819142: NameError: _monotonic_key in Persist Successful
+# Upstream State; importing the module hid it from tests).
+def _monotonic_key(value) -> tuple:
+    """HQ-M-16: monotonic guard key including versionCode.
+
+    ``_version_order_key`` deliberately orders by name only (R7-A);
+    the guard must ALSO see the code, so a same-name/lower-code build
+    cannot overwrite the anchor. Code is the final numeric element.
+    """
+    from src.versioning import parse_candidate
+    parsed = parse_candidate(str(value).strip())
+    code = 0
+    if parsed is not None:
+        try: code = int(parsed.code)
+        except (TypeError, ValueError): code = 0
+    return (_version_order_key(value), code)
+
+
+def prefer_complete_entry(entries: list[dict]) -> dict | None:
+    """HQ-M-17: a partial resume snapshot must not shadow a complete prior entry.
+
+    Completeness = number of populated values; the most complete entry
+    wins, ties keep the later (current-attempt) entry.
+    """
+    best = None; best_score = -1
+    for e in entries:
+        if not isinstance(e, dict): continue
+        score = sum(1 for v in e.values() if v not in (None, "", [], {}))
+        if score >= best_score: best, best_score = e, score
+    return best
+
+
 def main() -> None:
     baseline = _read_state()
     state = dict(baseline)
@@ -1027,33 +1062,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
-def _monotonic_key(value) -> tuple:
-    """HQ-M-16: monotonic guard key including versionCode.
-
-    ``_version_order_key`` deliberately orders by name only (R7-A);
-    the guard must ALSO see the code, so a same-name/lower-code build
-    cannot overwrite the anchor. Code is the final numeric element.
-    """
-    from src.versioning import parse_candidate
-    parsed = parse_candidate(str(value).strip())
-    code = 0
-    if parsed is not None:
-        try: code = int(parsed.code)
-        except (TypeError, ValueError): code = 0
-    return (_version_order_key(value), code)
-
-
-def prefer_complete_entry(entries: list[dict]) -> dict | None:
-    """HQ-M-17: a partial resume snapshot must not shadow a complete prior entry.
-
-    Completeness = number of populated values; the most complete entry
-    wins, ties keep the later (current-attempt) entry.
-    """
-    best = None; best_score = -1
-    for e in entries:
-        if not isinstance(e, dict): continue
-        score = sum(1 for v in e.values() if v not in (None, "", [], {}))
-        if score >= best_score: best, best_score = e, score
-    return best

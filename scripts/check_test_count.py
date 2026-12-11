@@ -157,7 +157,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-11 validation fix: release-details is pipeline-committed
 # archive state, not a forbidden byproduct (+1,
 # test_check_push_tree) -- floor 2459 + 1 = 2460.
-MINIMUM_DISCOVERED_TESTS = 2460
+# 2026-12-11 persist/draft fix: no defs after the __main__ guard in
+# save_successful_state (+1, test_successful_state_cli) and
+# ensure_draft surfaces the gh create error (+1,
+# test_build_workflow_scripts) -- floor 2460 + 2 = 2462.
+MINIMUM_DISCOVERED_TESTS = 2462
 
 
 def main() -> int:

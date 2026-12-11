@@ -441,6 +441,42 @@ class DraftReleaseTests(unittest.TestCase):
         self.assertIn("--draft", command)
         self.assertIn("2026-test", command)
 
+    def test_ensure_draft_surfaces_gh_create_error(self) -> None:
+        """2026-12-11 back run 48699822775: every gh release create
+        attempt failed silently -- stderr was swallowed, so the log
+        held no inner error and the cause was undiagnosable.  Each
+        failed attempt must print a ::warning:: with the gh error,
+        and the final RuntimeError must carry the last one."""
+        import io
+        from contextlib import redirect_stdout
+
+        failure = mock.Mock(
+            returncode=1,
+            stdout="",
+            stderr="HTTP 403: API rate limit exceeded\n",
+        )
+        buffer = io.StringIO()
+        with mock.patch.object(
+            draft_release, "release_info", return_value=None
+        ), mock.patch.object(
+            draft_release, "run", return_value=failure
+        ) as run, mock.patch.object(
+            draft_release.time, "sleep"
+        ), redirect_stdout(buffer):
+            with self.assertRaisesRegex(
+                RuntimeError, "API rate limit exceeded"
+            ):
+                draft_release.ensure_draft(
+                    "2026-test", "owner/repo", title="t"
+                )
+        self.assertEqual(run.call_count, draft_release.CREATE_ATTEMPTS)
+        output = buffer.getvalue()
+        self.assertIn("::warning::", output)
+        self.assertIn(
+            f"attempt 1/{draft_release.CREATE_ATTEMPTS}", output
+        )
+        self.assertIn("API rate limit exceeded", output)
+
     def test_ensure_draft_refuses_published_release(self) -> None:
         with mock.patch.object(
             draft_release, "release_info", return_value={"isDraft": False, "assets": []}

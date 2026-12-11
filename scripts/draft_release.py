@@ -1058,6 +1058,7 @@ def ensure_draft(
     workflow creates is stamped, so an unstamped one was created
     outside the run discipline and is not adopted as a transfer hub.
     """
+    last_error = ""
     for attempt in range(1, CREATE_ATTEMPTS + 1):
         info = release_info(tag, repository)
         if info is not None:
@@ -1118,12 +1119,40 @@ def ensure_draft(
             info = release_info(tag, repository)
             if info is not None:
                 return info
+            last_error = (
+                "gh release create exited 0 but the draft was not "
+                "visible on re-read"
+            )
+            detail = " ".join(
+                (created.stderr or created.stdout or "").split()
+            )[:500]
+            if detail:
+                last_error += f": {detail}"
+        else:
+            # Never swallow the gh error (2026-12-11 back run
+            # 48699822775: five silent failures, no inner error in
+            # the log, cause undiagnosable).  Surface it per attempt
+            # and in the final RuntimeError below.
+            detail = " ".join(
+                (created.stderr or created.stdout or "").split()
+            )[:500]
+            last_error = (
+                f"gh release create exited {created.returncode}"
+                + (f": {detail}" if detail else " with no output")
+            )
+        print(
+            f"::warning::Draft release {tag} creation attempt "
+            f"{attempt}/{CREATE_ATTEMPTS} failed: {last_error}"
+        )
         # Lost a creation race (or a transient error): loop and
         # re-read, with exponential backoff (HQ-L-20) so a short API
         # outage at run start does not abort the whole run.
         if attempt < CREATE_ATTEMPTS:
             time.sleep(min(30.0, 2.0 ** attempt) + random.uniform(0, 1))
-    raise RuntimeError(f"Could not create or reuse draft release {tag}")
+    raise RuntimeError(
+        f"Could not create or reuse draft release {tag}"
+        + (f"; last error: {last_error}" if last_error else "")
+    )
 
 
 def _upload_timeout(path: Path) -> float:
