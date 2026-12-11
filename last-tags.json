@@ -1,5 +1,5 @@
 {
-  "morphe": "v2.6.0-dev.4",
+  "morphe": "v2.6.0-dev.6",
   "morphe_cli": "v2.6.3",
   "anddea": "v4.3.0-dev.2",
   "rushiranpise": "v1.23.1",
@@ -59,7 +59,7 @@
   "apk_word": "16.0.20228.20090",
   "apk_windscribe-vpn": "4.5.2424",
   "apk_viber": "29.8.1.0",
-  "apk_github": "1.287.0",
+  "apk_github": "958 (1.287.0)",
   "apk_lightroom": "6.2.1",
   "apk_windy": "51.4.4",
   "apk_xodo": "11.4.0",
@@ -85,7 +85,7 @@
   "apk_sleep-as-android": "20261206",
   "apk_sd-maid-se": "2.2.3-rc0",
   "apk_fing": "12.13.6",
-  "apk_file-manager": "\u1d05\u1d07\u0274\u026as \u029c\u1d00\u1d18\u1d18\u028f",
+  "apk_file-manager": "ᴅᴇɴɪs ʜᴀᴘᴘʏ",
   "apk_excel": "16.0.20228.20090",
   "apk_amazon-music": "25.20.0",
   "apk_brave": "1.100.62",
@@ -122,5 +122,12 @@
   "apk_yahoo-transit": "8.5.8",
   "apk_bitwarden": "2026.11.1",
   "apk_slack": "26.12.10.0",
-  "lavinhoque33": "v1.62.0"
+  "lavinhoque33": "v1.63.0",
+  "amfakh": "v2.28.0",
+  "morphe_toolchain_digests": {
+    "cli_tag": "v2.6.3",
+    "patch_tag": "v2.6.0-dev.6",
+    "cli_sha256": "21f8c7a3f92a809d1d0f1927e6cd132eb3c0b5cc044341f55a3892ae90254628",
+    "patch_sha256": "a4e74f2935019239e6b0e5e23704884560f2e412b2c5d3530bf7908d8a4ab6a0"
+  }
 }
