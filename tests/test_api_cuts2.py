@@ -334,5 +334,39 @@ class WorkflowWiringTests(unittest.TestCase):
         )
 
 
+class EnsureDraftIdRetryTests(unittest.TestCase):
+    """Run 48782702844: the just-created draft lagged the releases
+    list, _release_id raised once, and the whole run died."""
+
+    def test_ensure_retries_id_resolution(self) -> None:
+        calls = {"n": 0}
+
+        def flaky(tag, repository):
+            calls["n"] += 1
+            if calls["n"] < 3:
+                raise draft_release.ReleaseInfoError("not listed yet")
+            return "478150848"
+
+        env = {
+            "RELEASE_TAG": TAG,
+            "GITHUB_REPOSITORY": REPO,
+            "GITHUB_RUN_ID": "1",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "out"
+            env["GITHUB_OUTPUT"] = str(output)
+            with mock.patch.dict(os.environ, env), mock.patch.object(
+                draft_release, "ensure_draft",
+                return_value={"isDraft": True, "tagName": TAG},
+            ), mock.patch.object(
+                draft_release, "_release_id", side_effect=flaky
+            ), mock.patch.object(draft_release.time, "sleep"):
+                draft_release.main(["ensure"])
+            self.assertEqual(calls["n"], 3)
+            self.assertIn(
+                "draft_release_id=478150848", output.read_text()
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

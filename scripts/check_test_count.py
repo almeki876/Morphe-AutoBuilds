@@ -194,7 +194,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # Final-APK VT inspection abolished 2026-12-11 (owner decision):
 # final-gate/scan tests deliberately removed or rewritten as
 # base-gate tests -- floor 2624 - 59 = 2565 (discovery-verified).
-MINIMUM_DISCOVERED_TESTS = 2565
+# Ensure-draft id-resolution retry 2026-12-11 (+1,
+# test_api_cuts2) -- floor 2565 + 1 = 2566.
+MINIMUM_DISCOVERED_TESTS = 2566
 
 
 def main() -> int:

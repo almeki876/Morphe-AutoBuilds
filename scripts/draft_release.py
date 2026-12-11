@@ -3956,7 +3956,18 @@ def main(argv: list[str] | None = None) -> int:
         # through the by-tag probe + releases list.
         release_id = str(info.get("id") or "").strip()
         if not release_id.isdigit():
-            release_id = _release_id(tag, repository)
+            # The just-created draft can lag the releases list by
+            # seconds (run 48782702844: created 12:31:37Z, still
+            # unlisted at 12:31:47Z, whole run died).  Retry the
+            # id resolution with backoff instead of failing.
+            for attempt in range(1, CREATE_ATTEMPTS + 1):
+                try:
+                    release_id = _release_id(tag, repository)
+                    break
+                except ReleaseInfoError:
+                    if attempt >= CREATE_ATTEMPTS:
+                        raise
+                    time.sleep(min(30.0, 2.0 ** attempt))
         print(f"Draft release ready: {tag} (id {release_id})")
         github_output = os.getenv("GITHUB_OUTPUT", "").strip()
         if github_output:
