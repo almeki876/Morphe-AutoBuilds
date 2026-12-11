@@ -4,13 +4,13 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-11 18:56 JST
+- Generated: 2026-12-11 19:39 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
-| YouTube | Morphe | `21.49.127` | 2026-12-11 17:34 | OK |
-| YouTube | Anddea | `21.49.127` | 2026-12-11 17:34 | OK |
-| YouTube | lavinhoque33 | `21.49.127` | 2026-12-11 17:34 | Not yet built |
+| YouTube | Morphe | `21.49.127` | 2026-12-11 19:27 | OK |
+| YouTube | Anddea | `21.49.127` | 2026-12-11 19:27 | OK |
+| YouTube | lavinhoque33 | `21.49.127` | 2026-12-11 19:27 | Not yet built |
 | YouTube Music | Morphe | `9.47.53` | 2026-12-11 18:33 | OK |
 | YouTube Music | Anddea | `9.47.53` | 2026-12-11 18:33 | OK |
 | YouTube Music | lavinhoque33 | `9.47.53` | 2026-12-11 18:33 | Not yet built |
