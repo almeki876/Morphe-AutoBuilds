@@ -1,0 +1,231 @@
+{
+  "app_name": "github",
+  "source": "amfakh",
+  "patch_source": "amfakh",
+  "source_name": "amfakh",
+  "version": "1.287.0",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [
+    "Pitch black"
+  ],
+  "requested_options": [],
+  "applying_count": 1,
+  "applied_patches": [
+    "Pitch black"
+  ],
+  "excluded_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Show download count for assets",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Pin important branches",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Pin recent branches",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Color theme",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Add table",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Add collapsible section",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Preview hidden comments",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Collapse bot and agent comments",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide low-quality comments",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show tags on commits",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Conventional commits",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide Copilot disclaimer",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Delete branches",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Dim bots and agents",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable analytics",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable line wrapping in the editor",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show exact time",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "File icon theme",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Add download menu to every file",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Add Preview menu to HTML files",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Add Find on page menu",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Font size",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Font style",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show labels in the header",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide + and - diff signs",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Home header text",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Icon-only floating buttons",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Icon-only repository buttons",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Linkify code",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Override tab width",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Fold long code blocks",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Shorten GitHub links",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show avatar before each @mention",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Draw Mermaid diagrams",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Material You",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Download assets natively",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Navigation bar tabs",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide navigation bar labels",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Liquid Glass navigation bar",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Smaller navigation bar",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Landscape navigation bar position",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show base branch in pull requests",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show if a profile follows you",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Linkify user location",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show repository age",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Return to repository from links",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Sort by Recently updated first",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Start page",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show whitespace marks",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [
+    "Pitch black"
+  ],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "github-arm64-v8a-amfakh-v1.287.0.apk"
+  ]
+}

@@ -1,0 +1,96 @@
+app=github
+source=amfakh
+source_name=amfakh
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48721878689
+apk=github-arm64-v8a-amfakh-v1.287.0.apk
+
+traceback_or_error_tail<<EOF
+INFO: Skipping disabled: Hide + and - diff signs (default)
+INFO: Skipping disabled: Home header text (default)
+INFO: Skipping disabled: Icon-only floating buttons (default)
+INFO: Skipping disabled: Icon-only repository buttons (default)
+INFO: Skipping disabled: Linkify code (default)
+INFO: Skipping disabled: Override tab width (default)
+INFO: Skipping disabled: Fold long code blocks (default)
+INFO: Skipping disabled: Shorten GitHub links (default)
+INFO: Skipping disabled: Show avatar before each @mention (default)
+INFO: Skipping disabled: Draw Mermaid diagrams (default)
+INFO: Skipping disabled: Material You (default)
+INFO: Skipping disabled: Download assets natively (default)
+INFO: Skipping disabled: Navigation bar tabs (default)
+INFO: Skipping disabled: Hide navigation bar labels (default)
+INFO: Skipping disabled: Liquid Glass navigation bar (default)
+INFO: Skipping disabled: Smaller navigation bar (default)
+INFO: Skipping disabled: Landscape navigation bar position (default)
+INFO: Skipping disabled: Show base branch in pull requests (default)
+INFO: Skipping disabled: Show if a profile follows you (default)
+INFO: Skipping disabled: Linkify user location (default)
+INFO: Skipping disabled: Show repository age (default)
+INFO: Skipping disabled: Return to repository from links (default)
+INFO: Skipping disabled: Sort by Recently updated first (default)
+INFO: Skipping disabled: Start page (default)
+INFO: Skipping disabled: Show whitespace marks (default)
+INFO: Applying 1 patches...
+INFO: Deleting existing temporary files directory
+INFO: Executing patches
+INFO: Building instruction indexes for 47070 classes...
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 3207 files can be decoded
+INFO: Applied: Pitch black
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 695 unchanged extension classes to 1 DEX files
+INFO: Changed 14 of 47768 classes to mutable
+INFO: Writing 14 new classes to new DEX files
+INFO: Processing 14 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-github-arm64-v8a/patching-1796967887011/patcher/patched/newDex
+INFO: Stripped 11 modified classes from 2 original DEX files
+INFO: Carried the baseline profile over to 4 DEX files
+INFO: Compiling modified resources
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 0 lib files
+INFO: Decoded 0 of 3207 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 79 of 79 values in 5 files, 0 resource files and 0 configurations of patches for com.github.android
+INFO: Reusing 3138 unchanged archive entries, rebuilding 1 entries, dropping 1 entries, leaving out 6 replaced entries
+INFO: Resource APK scan: 100ms write: 100ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/github-arm64-v8a-patch-v1.287.0.apk
+INFO: Patching took 4.7 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-github-arm64-v8a.json
+2026-12-11 05:44:52 Anddea custom icon proof skipped for github-arm64-v8a-patch-v1.287.0.apk (APP_NAME='github', SOURCE='amfakh')
+2026-12-11 05:44:52 Validated patched APK: 22346611 bytes (ABIs: arm64-v8a)
+2026-12-11 05:44:54 Normalized patched APK ZIP headers
+2026-12-11 05:44:54 Anddea custom icon proof skipped for github-arm64-v8a-patch-v1.287.0.apk (APP_NAME='github', SOURCE='amfakh')
+2026-12-11 05:44:54 Japanese resources: present (aapt resource configuration)
+2026-12-11 05:44:54 patched output identity mismatch: verified com.github.android 1.287.0 (958)
+2026-12-11 05:44:54 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-11 05:44:54 [SIZE] patched: 21013718 bytes (github-arm64-v8a-patch-v1.287.0.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-11 05:44:57 Japanese resources: present (aapt resource configuration)
+2026-12-11 05:44:57 signed output identity mismatch: verified com.github.android 1.287.0 (958)
+2026-12-11 05:44:57 [SIZE] signed: 21283496 bytes (github-arm64-v8a-amfakh-v1.287.0.apk)
+✅ APK built: github-arm64-v8a-amfakh-v1.287.0.apk
+✅ Built arm64-v8a: github-arm64-v8a-amfakh-v1.287.0.apk
+
+🎯 1 APK(s) built for 'github':
+   📱 github-arm64-v8a-amfakh-v1.287.0.apk
+EOF
+
+error_lines<<EOF
+Name: Fix server error after idle
+Description: Stops AppsFlyer, Facebook App Events and Windy's own usage statistics and error reports.
+2026-12-11 05:44:44 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

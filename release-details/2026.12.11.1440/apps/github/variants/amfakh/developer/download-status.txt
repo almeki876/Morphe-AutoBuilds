@@ -1,0 +1,37 @@
+app=github
+source=amfakh
+source_name=amfakh
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48721878689
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 05:42:13 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/amfakh/morphe-data (JAR-adjacent)
+2026-12-11 05:42:15 cli: INFO: Package name: com.github.android
+2026-12-11 05:42:15 cli: Most common compatible versions:
+2026-12-11 05:42:15 cli: 	1.287.0 [versionCodes: ARM64_V8A=958, ARMEABI_V7A=958, X86_64=958, X86=958] (50 patches)
+2026-12-11 05:42:15 cli: 
+2026-12-11 05:42:15 list-versions for com.github.android took 5.9s
+2026-12-11 05:42:15 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/amfakh/morphe-data (JAR-adjacent)', 'INFO: Package name: com.github.android', 'Most common compatible versions:', '\t1.287.0 [versionCodes: ARM64_V8A=958, ARMEABI_V7A=958, X86_64=958, X86=958] (50 patches)']
+2026-12-11 05:42:15 CLI parsed compatible versions: ['1.287.0']
+2026-12-11 05:42:16 📦 Using pre-downloaded tools from tools/amfakh (3 files)
+2026-12-11 05:42:16 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 05:42:17 cli: INFO: Package name: com.github.android
+2026-12-11 05:42:17 cli: Most common compatible versions:
+2026-12-11 05:42:17 cli: 	1.287.0 [versionCodes: ARM64_V8A=958, ARMEABI_V7A=958, X86_64=958, X86=958] (50 patches)
+2026-12-11 05:42:17 cli: 
+2026-12-11 05:42:17 list-versions for com.github.android took 1.3s
+2026-12-11 05:42:17 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.github.android', 'Most common compatible versions:', '\t1.287.0 [versionCodes: ARM64_V8A=958, ARMEABI_V7A=958, X86_64=958, X86=958] (50 patches)']
+2026-12-11 05:42:17 CLI parsed compatible versions: ['1.287.0']
+2026-12-11 05:42:25 APKPure history metadata status=200 package=com.github.android
+2026-12-11 05:42:25 APKPure history metadata found 20 release row(s) for com.github.android
+2026-12-11 05:42:25 ✓ APKPure resolved patch-required Android identity 1.287.0 -> 958 (1.287.0) via history API
+2026-12-11 05:42:25 🧩 Patch-compatible release identities for github: 958 (1.287.0)
+2026-12-11 05:42:42 📦 APK cache hit (GitHub): com.github.android 1.287.0 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 05:42:44 Japanese resources: present (aapt resource configuration)
+2026-12-11 05:42:44 🪪 Verified APK identity: package=com.github.android versionName=1.287.0 versionCode=958
+2026-12-11 05:42:44 🧾 Recorded base APK source: github 1.287.0 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 05:42:44 ⚡ Exact Base APK cache hit for github v1.287.0; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 05:42:44 Downloaded github v1.287.0 from the provider chain into base-apk-input/github-amfakh-arm64-v8a.apks
+EOF
