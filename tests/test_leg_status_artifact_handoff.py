@@ -54,10 +54,17 @@ class CollectLegArtifactsTest(unittest.TestCase):
         self.assertIn("pattern: leg-status-*", yml)
         # APK upload still targets the draft release (quota evidence).
         self.assertIn("draft_release.py upload -- *.apk", yml)
-        # No tail collect asks the draft for build-results any more.
+        # Tail collects that fetch APKs must also fetch build-results:
+        # without the build-status records collect cannot attribute
+        # plain APK assets to (app, source), every APK lands in
+        # unattributed/, and the VirusTotal gate cannot prune the
+        # pairs it excludes (recovery run 48714391838 published
+        # ungated).  Status still arrives via artifact as well; the
+        # draft copy is the attribution source of truth.
         for line in yml.splitlines():
-            if "draft_release collect" in line:
-                self.assertNotIn("build-results", line)
+            if "draft_release collect" in line and "--only" in line:
+                if "apks" in line:
+                    self.assertIn("build-results", line)
 
 
 if __name__ == "__main__":

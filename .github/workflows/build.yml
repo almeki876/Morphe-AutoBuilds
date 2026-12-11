@@ -1569,7 +1569,7 @@ jobs:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 -m scripts.draft_release collect --root . --only apks
+        run: python3 -m scripts.draft_release collect --root . --only apks,build-results
 
       - name: Require At Least One Final APK
         continue-on-error: true
@@ -1741,7 +1741,7 @@ jobs:
         # so the VT gate and the persist-inputs snapshot below get
         # each leg's manifest.json without re-downloading ~8 GB of
         # base APKs that finalization itself never reads.
-        run: python3 -m scripts.draft_release collect --root . --only apks,vt-chunks,base-manifests,download-results
+        run: python3 -m scripts.draft_release collect --root . --only apks,build-results,vt-chunks,base-manifests,download-results
 
       - name: Collect All APKs
         continue-on-error: true

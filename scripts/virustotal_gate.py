@@ -770,11 +770,38 @@ def _prune_excluded(
     artifact_root: Path,
     release_dir: Path,
 ) -> None:
-    """Delete the excluded pairs' APKs from ``release_dir`` (local only)."""
+    """Delete the excluded pairs' APKs from ``release_dir`` (local only).
+
+    Fail closed on attribution failure (2026-12-11 recovery run
+    48714391838): collect landed every APK in all-apks/unattributed/
+    because build-results was missing from its --only list, so
+    release_apk_names found nothing, apk_files stayed empty, and the
+    gate displayed all 8 pairs excluded while deleting none -- the
+    APKs published ungated.  When the artifact tree cannot name a
+    pair's files, fall back to the shipped-name pattern
+    ``<app>-<arch>-<source>-v...apk`` in release_dir itself, and
+    record what was actually pruned so display matches action.
+    """
     for exclusion in exclusions:
         exclusion.apk_files = release_apk_names(
             artifact_root, exclusion.app_name, exclusion.source
         )
+        if not exclusion.apk_files and release_dir.is_dir():
+            prefix = f"{exclusion.app_name}-"
+            marker = f"-{exclusion.source}-"
+            exclusion.apk_files = sorted(
+                path.name
+                for path in release_dir.glob("*.apk")
+                if path.name.startswith(prefix) and marker in path.name
+            )
+            if exclusion.apk_files:
+                print(
+                    "::warning::VirusTotal gate attribution failed for "
+                    f"{exclusion.app_name} ({exclusion.source}); pruned "
+                    "by shipped-name pattern instead: "
+                    + ", ".join(exclusion.apk_files),
+                    flush=True,
+                )
         for name in exclusion.apk_files:
             target = release_dir / name
             if target.is_file():
@@ -791,6 +818,29 @@ def _prune_excluded(
             flush=True,
         )
 
+
+def _sweep_unattributed(release_dir: Path, allowed: set[str]) -> list[str]:
+    """Delete release_dir APKs no gated pair can claim (fail closed).
+
+    An APK that cannot be attributed to a pair the gate evaluated
+    must never publish: attribution failure is a per-leg exclusion,
+    not a pass.  Returns the pruned names.
+    """
+    pruned: list[str] = []
+    if not release_dir.is_dir():
+        return pruned
+    for path in sorted(release_dir.glob("*.apk")):
+        if path.name in allowed:
+            continue
+        path.unlink()
+        pruned.append(path.name)
+        print(
+            "::warning::VirusTotal gate withheld unattributed APK "
+            f"{path.name}: no gated pair claims it, so no scan "
+            "verdict covers it.",
+            flush=True,
+        )
+    return pruned
 
 def unknown_exclusions(pairs: Iterable[tuple[str, str]]) -> list[Exclusion]:
     """Exclusions for the case where the merged VT report itself is absent."""
@@ -1010,6 +1060,16 @@ def enforce_final_gate(
     )
     merged = merge_exclusions(list(existing_exclusions or []), final)
     _prune_excluded(final, artifact_root=artifact_root, release_dir=release_dir)
+    withheld = {(item.app_name, item.source) for item in merged}
+    _sweep_unattributed(
+        release_dir,
+        {
+            name
+            for pair in pairs
+            if pair not in withheld
+            for name in release_apk_names(artifact_root, pair[0], pair[1])
+        },
+    )
     write_exclusions(exclusions_path, merged, release_tag=release_tag)
     return merged
 
@@ -1106,10 +1166,21 @@ def enforce_release_gate(
             exclusions = compute_exclusions(
                 payload, pairs, expected_files=expected, expected_hashes=hashes
             )
-    return apply_exclusions(
+    result = apply_exclusions(
         exclusions,
         artifact_root=artifact_root,
         release_dir=release_dir,
         exclusions_path=exclusions_path,
         release_tag=release_tag,
     )
+    withheld = {(item.app_name, item.source) for item in result}
+    _sweep_unattributed(
+        release_dir,
+        {
+            name
+            for pair in pairs
+            if pair not in withheld
+            for name in release_apk_names(artifact_root, pair[0], pair[1])
+        },
+    )
+    return result

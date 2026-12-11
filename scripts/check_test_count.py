@@ -166,7 +166,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-11 persist publish auth: env credential helper for the
 # script's own git push, auth fail-fast, shared absent sentinel
 # (+5, test_persist_publish_auth) -- floor 2465 + 5 = 2470.
-MINIMUM_DISCOVERED_TESTS = 2470
+# VT-gate attribution fault injection 2026-12-11 (+6,
+# test_vt_gate_attribution) -- floor 2470 + 6 = 2476.
+MINIMUM_DISCOVERED_TESTS = 2476
 
 
 def main() -> int:

@@ -1902,6 +1902,23 @@ def collect_assets(
     wanted = {
         group for group in GROUPS if group in dirs and (only is None or group in only)
     }
+    if "apks" in wanted and "build-results" in dirs:
+        # Attribution dependency (2026-12-11 recovery 48714391838):
+        # plain APK assets carry no pair in their name; only the
+        # build-status records say which (app, source) produced each
+        # output.  A collect that asked for apks without
+        # build-results restored every APK under unattributed/, the
+        # final VirusTotal gate then found no APK for any pair,
+        # excluded all of them, and its prune deleted nothing -- the
+        # excluded APKs were published.  apks therefore always pulls
+        # build-results with it.
+        if "build-results" not in wanted:
+            print(
+                "Collect: apks requested without build-results; "
+                "including build-results for APK attribution.",
+                flush=True,
+            )
+        wanted.add("build-results")
     names = list_asset_names(tag, repository)
     listed_count = len(names)
     print(
@@ -2309,6 +2326,13 @@ def collect_assets(
         # payload itself (`apk=` lines / `output_apks`).  Run #11 shipped a
         # published release whose summary still said "Successful: 0,
         # Failed: 1 - UNKNOWN" because every APK landed in unattributed/.
+        if "apks" in wanted:
+            # Status reports already restored by the leg-status
+            # artifact handoff attribute outputs even when this
+            # collect does not itself fetch build-results.
+            _owners_from_status_dir(
+                root / dirs["build-results"], apk_owner, apk_asset_sources
+            )
         if "apks" in wanted and "build-results" in wanted:
             for entry in entries:
                 if entry[3] != KIND_BUILD_STATUS:
@@ -2553,6 +2577,40 @@ def _register_apk_owner(
     owners[base] = owner
     owners[asset] = owner
 
+
+def _owners_from_status_dir(
+    status_dir: Path,
+    owners: dict[str, tuple[str, str]],
+    asset_sources: dict[str, str],
+) -> None:
+    """Attribute outputs from build-status reports already on disk.
+
+    The hybrid handoff (item C) delivers per-leg build-status via
+    leg-status artifacts into build-results/ BEFORE draft collect
+    runs, so attribution must not depend on build-results being in
+    collect's --only list: recovery run 48714391838 omitted it from
+    both tail collects, every APK landed in all-apks/unattributed/,
+    and the VirusTotal gate could not name (hence could not prune)
+    any pair's files.  Report JSON carries app_name/source/
+    output_apks, which is all attribution needs.
+    """
+    if not status_dir.is_dir():
+        return
+    for path in sorted(status_dir.glob("*.json")):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(payload, dict):
+            continue
+        app = str(payload.get("app_name") or "").strip()
+        source = str(payload.get("source") or "").strip()
+        if not app or not source:
+            continue
+        for output_name in _recorded_output_apks(path):
+            _register_apk_owner(
+                owners, asset_sources, output_name, (app, source)
+            )
 
 def _apk_owners(
     all_apks: Path, asset_sources: dict[str, str] | None = None
