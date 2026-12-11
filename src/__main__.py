@@ -1621,7 +1621,7 @@ def _write_build_report(
         "required_patches": required_patches,
         "required_failures": required_failures,
         "required_patches_satisfied": not required_failures,
-        "fully_applied": status == "success" and not feature_failures and not failed_patches,
+        "fully_applied": status == "success" and not partial,
         "error_category": error_category,
         "error_summary": error_summary,
         # The exact files this build produced. Downstream collection
