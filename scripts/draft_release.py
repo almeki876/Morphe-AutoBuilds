@@ -234,7 +234,7 @@ def run(command: list[str], *, check: bool = True, timeout: float = 300) -> subp
 # resets hourly, so read-only gh calls wait it out with long
 # backoff + jitter (many matrix legs retry at once) instead of
 # failing the leg.  Non-rate-limit failures return immediately.
-READ_RATE_LIMIT_ATTEMPTS = 7
+READ_RATE_LIMIT_ATTEMPTS = 12  # budget-bounded; tail jobs raise the budget
 
 
 def _is_rate_limit_detail(detail: str) -> bool:

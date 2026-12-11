@@ -171,7 +171,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # Detailed inspection before tolerating AhnLab-V3-only PUP
 # 2026-12-11 (+7, test_vt_detailed_inspection) -- floor
 # 2476 + 7 = 2483.
-MINIMUM_DISCOVERED_TESTS = 2483
+# 2026-12-11 CIR rate-limit budget: +1 test.
+MINIMUM_DISCOVERED_TESTS = 2484
 
 
 def main() -> int:

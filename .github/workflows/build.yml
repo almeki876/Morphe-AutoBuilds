@@ -1673,6 +1673,12 @@ jobs:
     # per-phase durations recorded below show the full-run p95 under
     # 48 minutes, in a separate change justified by that telemetry.
     timeout-minutes: 300
+    env:
+      # Front run 48724096898: collect died on the installation API
+      # rate limit because the default 600s read budget cannot reach
+      # the hourly quota reset, and every leg was then excluded.
+      # This tail job has 300 minutes; its reads wait out the reset.
+      DRAFT_READ_BUDGET_SECONDS: "3300"
     # Fundamental rule (2026-12-11): a failed/skipped scan job or a
     # viability miscount must not skip publication.  The per-pair
     # VirusTotal gates inside create_release withhold every unscanned
@@ -1732,7 +1738,7 @@ jobs:
 
       - name: Collect APKs, Build Results and VirusTotal Chunks from Draft Release
         continue-on-error: true
-        timeout-minutes: 60
+        timeout-minutes: 120
         env:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}

@@ -242,6 +242,33 @@ class DraftFaultTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertLessEqual(len(calls), 2)
 
+    def test_cir_read_budget_waits_out_hourly_reset(self) -> None:
+        # Front run 48724096898: CIR collect gave up after the 600s
+        # default read budget, before the hourly quota reset, and
+        # every leg was excluded.  The CIR job raises the budget.
+        workflow = Path(".github/workflows/build.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('DRAFT_READ_BUDGET_SECONDS: "3300"', workflow)
+        calls = []
+
+        def fake_run(command, check=False, timeout=300):
+            calls.append(timeout)
+            if len(calls) < 6:
+                return mock.Mock(
+                    returncode=1, stdout="",
+                    stderr="API rate limit exceeded for installation",
+                )
+            return mock.Mock(returncode=0, stdout="{}", stderr="")
+
+        with mock.patch.object(draft_release, "run", side_effect=fake_run), \
+            mock.patch.dict(
+                os.environ, {"DRAFT_READ_BUDGET_SECONDS": "3300"}
+            ), mock.patch.object(draft_release.time, "sleep"):
+            result = draft_release.run_readonly(["gh", "api", "x"])
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(len(calls), 6)
+
     def test_delete_already_gone_is_success(self) -> None:
         import subprocess
 

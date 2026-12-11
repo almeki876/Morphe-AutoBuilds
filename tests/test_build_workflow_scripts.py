@@ -1710,7 +1710,7 @@ class WorkflowHardeningTests(unittest.TestCase):
         # above still binds the total.
         block = _build_job_block(self.workflow, "create-release")
         expected = {
-            "Collect APKs, Build Results and VirusTotal Chunks from Draft Release": 60,
+            "Collect APKs, Build Results and VirusTotal Chunks from Draft Release": 120,
             "Collect All APKs": 30,
             "Consolidate VirusTotal Reports": 30,
             "Upload Consolidated VirusTotal Report": 15,
