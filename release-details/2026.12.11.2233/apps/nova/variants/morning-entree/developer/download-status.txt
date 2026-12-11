@@ -1,0 +1,46 @@
+app=nova
+source=morning-entree
+source_name=Entree3k
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 13:35:04 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/morning-entree/morphe-data (JAR-adjacent)
+2026-12-11 13:35:05 cli: Dec 11, 2026 1:35:05 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-11 13:35:05 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-11 13:35:05 cli:   Morning Entree Patches 1.22.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/morning-entree/morphe-data/tmp/shadow/bundle-patches-1.22.0-92322227914.mpp)
+2026-12-11 13:35:05 cli:     - "Unlock RevenueCat" declared at morningentree.morphe.patches.all.premium.UnlockRevenueCatEntitlementPatchKt.<clinit>(UnlockRevenueCatEntitlementPatch.kt:24)
+2026-12-11 13:35:05 cli: INFO: Package name: com.teslacoilsw.launcher
+2026-12-11 13:35:05 cli: Most common compatible versions:
+2026-12-11 13:35:05 cli: 	88600 (8.8.6) (1 patch)
+2026-12-11 13:35:05 cli: 
+2026-12-11 13:35:05 list-versions for com.teslacoilsw.launcher took 1.4s
+2026-12-11 13:35:05 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/morning-entree/morphe-data (JAR-adjacent)', 'Dec 11, 2026 1:35:05 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', '  Morning Entree Patches 1.22.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/morning-entree/morphe-data/tmp/shadow/bundle-patches-1.22.0-92322227914.mpp)', '    - "Unlock RevenueCat" declared at morningentree.morphe.patches.all.premium.UnlockRevenueCatEntitlementPatchKt.<clinit>(UnlockRevenueCatEntitlementPatch.kt:24)', 'INFO: Package name: com.teslacoilsw.launcher', 'Most common compatible versions:', '\t88600 (8.8.6) (1 patch)']
+2026-12-11 13:35:05 CLI parsed compatible versions: ['88600 (8.8.6)']
+2026-12-11 13:35:06 📦 Using pre-downloaded tools from tools/morning-entree (2 files)
+2026-12-11 13:35:06 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 13:35:07 cli: Dec 11, 2026 1:35:07 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-11 13:35:07 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-11 13:35:07 cli:   Morning Entree Patches 1.22.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.22.0-94610626645.mpp)
+2026-12-11 13:35:07 cli:     - "Unlock RevenueCat" declared at morningentree.morphe.patches.all.premium.UnlockRevenueCatEntitlementPatchKt.<clinit>(UnlockRevenueCatEntitlementPatch.kt:24)
+2026-12-11 13:35:07 cli: INFO: Package name: com.teslacoilsw.launcher
+2026-12-11 13:35:07 cli: Most common compatible versions:
+2026-12-11 13:35:07 cli: 	88600 (8.8.6) (1 patch)
+2026-12-11 13:35:07 cli: 
+2026-12-11 13:35:07 list-versions for com.teslacoilsw.launcher took 1.2s
+2026-12-11 13:35:07 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'Dec 11, 2026 1:35:07 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', '  Morning Entree Patches 1.22.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.22.0-94610626645.mpp)', '    - "Unlock RevenueCat" declared at morningentree.morphe.patches.all.premium.UnlockRevenueCatEntitlementPatchKt.<clinit>(UnlockRevenueCatEntitlementPatch.kt:24)', 'INFO: Package name: com.teslacoilsw.launcher', 'Most common compatible versions:', '\t88600 (8.8.6) (1 patch)']
+2026-12-11 13:35:07 CLI parsed compatible versions: ['88600 (8.8.6)']
+2026-12-11 13:35:13 APKPure history metadata status=200 package=com.teslacoilsw.launcher
+2026-12-11 13:35:13 APKPure history metadata found 20 release row(s) for com.teslacoilsw.launcher
+2026-12-11 13:35:13 ✓ APKPure resolved patch-required Android identity 88600 (8.8.6) -> 88600 (88600 (8.8.6)) via history API
+2026-12-11 13:35:13 🧩 Patch-compatible release identities for nova: 88600 (88600 (8.8.6))
+2026-12-11 13:35:30 📦 APK cache hit (GitHub): com.teslacoilsw.launcher 88600 (8.8.6) profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 13:35:31 Observed signer certificate SHA-256 for cached-nova-v88600-8.8.6.apk: 47f8423082f390616c1809262aa6df3a11449a7bd05800cedc3da6774bd4ee9b
+2026-12-11 13:35:32 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:35:32 🪪 Verified APK identity: package=com.teslacoilsw.launcher versionName=88600 (8.8.6) versionCode=88600
+2026-12-11 13:35:32 🧾 Recorded base APK source: nova 88600 (8.8.6) -> GitHub Base APK Cache (restored from cache)
+2026-12-11 13:35:32 ⚡ Exact Base APK cache hit for nova v88600 (8.8.6); skipping Google Play, Tailscale, and mirror providers
+2026-12-11 13:35:32 Downloaded nova v88600 (8.8.6) from the provider chain into base-apk-input/nova-morning-entree-arm64-v8a.apk
+EOF

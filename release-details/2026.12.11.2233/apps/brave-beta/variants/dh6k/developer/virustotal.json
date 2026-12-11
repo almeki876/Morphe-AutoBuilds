@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "brave-beta-dh6k-arm64-v8a.apks",
+      "sha256": "530c5088e569d3a6769c647e14d0a813887ce48d64a9476bcfa4289815bcb4a9",
+      "size": 138222121,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 58,
+      "timeout": 5,
+      "failure": 0,
+      "unsupported": 10,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/530c5088e569d3a6769c647e14d0a813887ce48d64a9476bcfa4289815bcb4a9/detection",
+      "last_analysis_date": 1796803506,
+      "reanalyzed": false
+    }
+  ]
+}

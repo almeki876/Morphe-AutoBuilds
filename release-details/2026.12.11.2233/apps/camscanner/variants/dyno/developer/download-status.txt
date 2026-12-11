@@ -1,0 +1,37 @@
+app=camscanner
+source=dyno
+source_name=dyno
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 13:45:25 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/dyno/morphe-data (JAR-adjacent)
+2026-12-11 13:45:26 cli: INFO: Package name: com.intsig.camscanner
+2026-12-11 13:45:26 cli: Most common compatible versions:
+2026-12-11 13:45:26 cli: 	7.27.0.2609220000 [versionCodes: ARM64_V8A=72701, ARMEABI_V7A=72701, X86_64=72701, X86=72701] (1 patch)
+2026-12-11 13:45:26 cli: 
+2026-12-11 13:45:26 list-versions for com.intsig.camscanner took 5.1s
+2026-12-11 13:45:26 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/dyno/morphe-data (JAR-adjacent)', 'INFO: Package name: com.intsig.camscanner', 'Most common compatible versions:', '\t7.27.0.2609220000 [versionCodes: ARM64_V8A=72701, ARMEABI_V7A=72701, X86_64=72701, X86=72701] (1 patch)']
+2026-12-11 13:45:26 CLI parsed compatible versions: ['7.27.0.2609220000']
+2026-12-11 13:45:27 📦 Using pre-downloaded tools from tools/dyno (2 files)
+2026-12-11 13:45:28 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 13:45:28 cli: INFO: Package name: com.intsig.camscanner
+2026-12-11 13:45:28 cli: Most common compatible versions:
+2026-12-11 13:45:28 cli: 	7.27.0.2609220000 [versionCodes: ARM64_V8A=72701, ARMEABI_V7A=72701, X86_64=72701, X86=72701] (1 patch)
+2026-12-11 13:45:28 cli: 
+2026-12-11 13:45:28 list-versions for com.intsig.camscanner took 1.1s
+2026-12-11 13:45:28 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.intsig.camscanner', 'Most common compatible versions:', '\t7.27.0.2609220000 [versionCodes: ARM64_V8A=72701, ARMEABI_V7A=72701, X86_64=72701, X86=72701] (1 patch)']
+2026-12-11 13:45:28 CLI parsed compatible versions: ['7.27.0.2609220000']
+2026-12-11 13:45:38 APKPure history metadata status=200 package=com.intsig.camscanner
+2026-12-11 13:45:38 APKPure history metadata found 20 release row(s) for com.intsig.camscanner
+2026-12-11 13:45:38 ✓ APKPure resolved patch-required Android identity 7.27.0.2609220000 -> 72701 (7.27.0.2609220000) via history API
+2026-12-11 13:45:38 🧩 Patch-compatible release identities for camscanner: 72701 (7.27.0.2609220000)
+2026-12-11 13:45:54 📦 APK cache hit (GitHub): com.intsig.camscanner 7.27.0.2609220000 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 13:46:00 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:46:00 🪪 Verified APK identity: package=com.intsig.camscanner versionName=7.27.0.2609220000 versionCode=72701
+2026-12-11 13:46:01 🧾 Recorded base APK source: camscanner 7.27.0.2609220000 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 13:46:01 ⚡ Exact Base APK cache hit for camscanner v7.27.0.2609220000; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 13:46:02 Downloaded camscanner v7.27.0.2609220000 from the provider chain into base-apk-input/camscanner-dyno-arm64-v8a.apks
+EOF

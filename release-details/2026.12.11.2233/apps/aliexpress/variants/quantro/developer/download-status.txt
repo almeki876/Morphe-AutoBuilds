@@ -1,0 +1,38 @@
+app=aliexpress
+source=quantro
+source_name=Quantro100
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 13:40:09 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/quantro/morphe-data (JAR-adjacent)
+2026-12-11 13:40:10 cli: INFO: Package name: com.alibaba.aliexpresshd
+2026-12-11 13:40:10 cli: Most common compatible versions:
+2026-12-11 13:40:10 cli: 	8.162.8 (8 patches)
+2026-12-11 13:40:10 cli: 
+2026-12-11 13:40:10 list-versions for com.alibaba.aliexpresshd took 3.7s
+2026-12-11 13:40:10 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/quantro/morphe-data (JAR-adjacent)', 'INFO: Package name: com.alibaba.aliexpresshd', 'Most common compatible versions:', '\t8.162.8 (8 patches)']
+2026-12-11 13:40:10 CLI parsed compatible versions: ['8.162.8']
+2026-12-11 13:40:11 📦 Using pre-downloaded tools from tools/quantro (2 files)
+2026-12-11 13:40:12 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 13:40:13 cli: INFO: Package name: com.alibaba.aliexpresshd
+2026-12-11 13:40:13 cli: Most common compatible versions:
+2026-12-11 13:40:13 cli: 	8.162.8 (8 patches)
+2026-12-11 13:40:13 cli: 
+2026-12-11 13:40:13 list-versions for com.alibaba.aliexpresshd took 1.4s
+2026-12-11 13:40:13 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.alibaba.aliexpresshd', 'Most common compatible versions:', '\t8.162.8 (8 patches)']
+2026-12-11 13:40:13 CLI parsed compatible versions: ['8.162.8']
+2026-12-11 13:40:19 APKPure history metadata status=200 package=com.alibaba.aliexpresshd
+2026-12-11 13:40:19 APKPure history metadata found 20 release row(s) for com.alibaba.aliexpresshd
+2026-12-11 13:40:19 APKPure CMS archive found 32 release row(s) for com.alibaba.aliexpresshd
+2026-12-11 13:40:19 ✓ APKPure resolved patch-required Android identity 8.162.8 -> 80005877 (8.162.8) via CMS archive
+2026-12-11 13:40:19 🧩 Patch-compatible release identities for aliexpress: 80005877 (8.162.8)
+2026-12-11 13:40:36 📦 APK cache hit (GitHub): com.alibaba.aliexpresshd 8.162.8 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 13:40:40 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:40:41 🪪 Verified APK identity: package=com.alibaba.aliexpresshd versionName=8.162.8 versionCode=80005877
+2026-12-11 13:40:41 🧾 Recorded base APK source: aliexpress 8.162.8 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 13:40:41 ⚡ Exact Base APK cache hit for aliexpress v8.162.8; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 13:40:42 Downloaded aliexpress v8.162.8 from the provider chain into base-apk-input/aliexpress-quantro-arm64-v8a.apks
+EOF

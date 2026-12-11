@@ -1,0 +1,38 @@
+app=camscanner
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 13:44:13 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-11 13:44:14 cli: INFO: Package name: com.intsig.camscanner
+2026-12-11 13:44:14 cli: Most common compatible versions:
+2026-12-11 13:44:14 cli: 	7.24.5.2608200000 [versionCodes: ARM64_V8A=72451, ARMEABI_V7A=72451, X86_64=72451, X86=72451] (2 patches)
+2026-12-11 13:44:14 cli: 
+2026-12-11 13:44:14 list-versions for com.intsig.camscanner took 3.8s
+2026-12-11 13:44:14 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: com.intsig.camscanner', 'Most common compatible versions:', '\t7.24.5.2608200000 [versionCodes: ARM64_V8A=72451, ARMEABI_V7A=72451, X86_64=72451, X86=72451] (2 patches)']
+2026-12-11 13:44:14 CLI parsed compatible versions: ['7.24.5.2608200000']
+2026-12-11 13:44:15 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-11 13:44:15 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 13:44:16 cli: INFO: Package name: com.intsig.camscanner
+2026-12-11 13:44:16 cli: Most common compatible versions:
+2026-12-11 13:44:16 cli: 	7.24.5.2608200000 [versionCodes: ARM64_V8A=72451, ARMEABI_V7A=72451, X86_64=72451, X86=72451] (2 patches)
+2026-12-11 13:44:16 cli: 
+2026-12-11 13:44:16 list-versions for com.intsig.camscanner took 1.2s
+2026-12-11 13:44:16 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.intsig.camscanner', 'Most common compatible versions:', '\t7.24.5.2608200000 [versionCodes: ARM64_V8A=72451, ARMEABI_V7A=72451, X86_64=72451, X86=72451] (2 patches)']
+2026-12-11 13:44:16 CLI parsed compatible versions: ['7.24.5.2608200000']
+2026-12-11 13:44:22 APKPure history metadata status=200 package=com.intsig.camscanner
+2026-12-11 13:44:22 APKPure history metadata found 20 release row(s) for com.intsig.camscanner
+2026-12-11 13:44:22 APKPure CMS archive found 36 release row(s) for com.intsig.camscanner
+2026-12-11 13:44:22 ✓ APKPure resolved patch-required Android identity 7.24.5.2608200000 -> 72451 (7.24.5.2608200000) via CMS archive
+2026-12-11 13:44:22 🧩 Patch-compatible release identities for camscanner: 72451 (7.24.5.2608200000)
+2026-12-11 13:44:40 📦 APK cache hit (GitHub): com.intsig.camscanner 7.24.5.2608200000 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 13:44:45 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:44:46 🪪 Verified APK identity: package=com.intsig.camscanner versionName=7.24.5.2608200000 versionCode=72451
+2026-12-11 13:44:46 🧾 Recorded base APK source: camscanner 7.24.5.2608200000 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 13:44:46 ⚡ Exact Base APK cache hit for camscanner v7.24.5.2608200000; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 13:44:47 Downloaded camscanner v7.24.5.2608200000 from the provider chain into base-apk-input/camscanner-rushiranpise-arm64-v8a.apks
+EOF

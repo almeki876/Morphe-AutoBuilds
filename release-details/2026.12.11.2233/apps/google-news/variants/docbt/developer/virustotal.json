@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "google-news-docbt-arm64-v8a.apks",
+      "sha256": "4d0d89e43d0665082a67e21fe2a020e1654f0d5d0a993d9c81e63e1ad1e1a749",
+      "size": 12705857,
+      "analysis_id": "ZGQ2NDUwNmM3ODQyNmU5YWYxNjkzNWViNmUxY2ZhMDg6MTc5NjkyNDY4Nw==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 60,
+      "timeout": 4,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/4d0d89e43d0665082a67e21fe2a020e1654f0d5d0a993d9c81e63e1ad1e1a749/detection",
+      "last_analysis_date": 1796924687,
+      "reanalyzed": false
+    }
+  ]
+}

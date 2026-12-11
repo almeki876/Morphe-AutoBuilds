@@ -1,0 +1,41 @@
+app=speedtest
+source=bholey
+source_name=BholeyKaBhakt
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 13:42:30 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bholey/morphe-data (JAR-adjacent)
+2026-12-11 13:42:32 cli: INFO: Package name: org.zwanoo.android.speedtest
+2026-12-11 13:42:32 cli: Most common compatible versions:
+2026-12-11 13:42:32 cli: 	7.1.4 (2 patches)
+2026-12-11 13:42:32 cli: 	7.0.4 (2 patches)
+2026-12-11 13:42:32 cli: 
+2026-12-11 13:42:32 list-versions for org.zwanoo.android.speedtest took 15.3s
+2026-12-11 13:42:32 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bholey/morphe-data (JAR-adjacent)', 'INFO: Package name: org.zwanoo.android.speedtest', 'Most common compatible versions:', '\t7.1.4 (2 patches)', '\t7.0.4 (2 patches)']
+2026-12-11 13:42:32 CLI parsed compatible versions: ['7.1.4', '7.0.4']
+2026-12-11 13:42:33 📦 Using pre-downloaded tools from tools/bholey (2 files)
+2026-12-11 13:42:34 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 13:42:35 cli: INFO: Package name: org.zwanoo.android.speedtest
+2026-12-11 13:42:35 cli: Most common compatible versions:
+2026-12-11 13:42:35 cli: 	7.1.4 (2 patches)
+2026-12-11 13:42:35 cli: 	7.0.4 (2 patches)
+2026-12-11 13:42:35 cli: 
+2026-12-11 13:42:35 list-versions for org.zwanoo.android.speedtest took 1.4s
+2026-12-11 13:42:35 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: org.zwanoo.android.speedtest', 'Most common compatible versions:', '\t7.1.4 (2 patches)', '\t7.0.4 (2 patches)']
+2026-12-11 13:42:35 CLI parsed compatible versions: ['7.1.4', '7.0.4']
+2026-12-11 13:42:41 APKPure history metadata status=200 package=org.zwanoo.android.speedtest
+2026-12-11 13:42:41 APKPure history metadata found 20 release row(s) for org.zwanoo.android.speedtest
+2026-12-11 13:42:41 ✓ APKPure resolved patch-required Android identity 7.1.4 -> 265370 (7.1.4) via history API
+2026-12-11 13:42:41 ✓ APKPure resolved patch-required Android identity 7.0.4 -> 255938 (7.0.4) via history API
+2026-12-11 13:42:41 🧩 Patch-compatible release identities for speedtest: 265370 (7.1.4), 255938 (7.0.4)
+2026-12-11 13:42:56 📦 APK cache hit (GitHub): org.zwanoo.android.speedtest 7.1.4 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 13:42:57 Observed signer certificate SHA-256 for cached-speedtest-v7.1.4.apk: 2033a8e5fd016f338d4a6e4f48c77e40545311298a07347217e0e8e72dd0edcb
+2026-12-11 13:42:59 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:42:59 🪪 Verified APK identity: package=org.zwanoo.android.speedtest versionName=7.1.4 versionCode=265370
+2026-12-11 13:43:00 🧾 Recorded base APK source: speedtest 7.1.4 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 13:43:00 ⚡ Exact Base APK cache hit for speedtest v7.1.4; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 13:43:00 Downloaded speedtest v7.1.4 from the provider chain into base-apk-input/speedtest-bholey-arm64-v8a.apk
+EOF

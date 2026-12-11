@@ -1,0 +1,39 @@
+app=twitch
+source=hoomans
+source_name=arandomhooman
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 13:38:38 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hoomans/morphe-data (JAR-adjacent)
+2026-12-11 13:38:40 cli: INFO: Package name: tv.twitch.android.app
+2026-12-11 13:38:40 cli: Most common compatible versions:
+2026-12-11 13:38:40 cli: 	30.7.2 (7 patches)
+2026-12-11 13:38:40 cli: 
+2026-12-11 13:38:40 list-versions for tv.twitch.android.app took 3.6s
+2026-12-11 13:38:40 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hoomans/morphe-data (JAR-adjacent)', 'INFO: Package name: tv.twitch.android.app', 'Most common compatible versions:', '\t30.7.2 (7 patches)']
+2026-12-11 13:38:40 CLI parsed compatible versions: ['30.7.2']
+2026-12-11 13:38:41 📦 Using pre-downloaded tools from tools/hoomans (2 files)
+2026-12-11 13:38:41 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 13:38:42 cli: INFO: Package name: tv.twitch.android.app
+2026-12-11 13:38:42 cli: Most common compatible versions:
+2026-12-11 13:38:42 cli: 	30.7.2 (7 patches)
+2026-12-11 13:38:42 cli: 
+2026-12-11 13:38:42 list-versions for tv.twitch.android.app took 1.4s
+2026-12-11 13:38:42 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: tv.twitch.android.app', 'Most common compatible versions:', '\t30.7.2 (7 patches)']
+2026-12-11 13:38:42 CLI parsed compatible versions: ['30.7.2']
+2026-12-11 13:38:50 APKPure history metadata status=200 package=tv.twitch.android.app
+2026-12-11 13:38:50 APKPure history metadata found 20 release row(s) for tv.twitch.android.app
+2026-12-11 13:38:50 APKPure CMS archive found 42 release row(s) for tv.twitch.android.app
+2026-12-11 13:38:50 ✓ APKPure resolved patch-required Android identity 30.7.2 -> 3007026 (30.7.2) via CMS archive
+2026-12-11 13:38:50 🧩 Patch-compatible release identities for twitch: 3007026 (30.7.2)
+2026-12-11 13:39:09 📦 APK cache hit (GitHub): tv.twitch.android.app 30.7.2 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 13:39:12 Observed signer certificate SHA-256 for cached-twitch-v30.7.2.apks: 1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53
+2026-12-11 13:39:14 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:39:14 🪪 Verified APK identity: package=tv.twitch.android.app versionName=30.7.2 versionCode=3007026
+2026-12-11 13:39:16 🧾 Recorded base APK source: twitch 30.7.2 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 13:39:16 ⚡ Exact Base APK cache hit for twitch v30.7.2; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 13:39:16 Downloaded twitch v30.7.2 from the provider chain into base-apk-input/twitch-hoomans-arm64-v8a.apks
+EOF

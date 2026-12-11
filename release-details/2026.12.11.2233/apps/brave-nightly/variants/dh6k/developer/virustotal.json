@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "brave-nightly-dh6k-arm64-v8a.apks",
+      "sha256": "890b73d53e5fe271eb8eac778f4176fed9d056d0a630127b2a30120e387d9471",
+      "size": 137896381,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 57,
+      "timeout": 6,
+      "failure": 0,
+      "unsupported": 10,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/890b73d53e5fe271eb8eac778f4176fed9d056d0a630127b2a30120e387d9471/detection",
+      "last_analysis_date": 1796925349,
+      "reanalyzed": false
+    }
+  ]
+}

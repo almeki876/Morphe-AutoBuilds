@@ -1,0 +1,44 @@
+app=soundcloud
+source=v4n1x
+source_name=V4n1X
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 13:36:24 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/v4n1x/morphe-data (JAR-adjacent)
+2026-12-11 13:36:25 cli: INFO: Package name: com.soundcloud.android
+2026-12-11 13:36:25 cli: Most common compatible versions:
+2026-12-11 13:36:25 cli: 	2026.11.02-release (3 patches)
+2026-12-11 13:36:25 cli: 	2026.08.26-release (3 patches)
+2026-12-11 13:36:25 cli: 	2026.11.20-release (3 patches)
+2026-12-11 13:36:25 cli: 
+2026-12-11 13:36:25 list-versions for com.soundcloud.android took 2.7s
+2026-12-11 13:36:25 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/v4n1x/morphe-data (JAR-adjacent)', 'INFO: Package name: com.soundcloud.android', 'Most common compatible versions:', '\t2026.11.02-release (3 patches)', '\t2026.08.26-release (3 patches)', '\t2026.11.20-release (3 patches)']
+2026-12-11 13:36:25 CLI parsed compatible versions: ['2026.11.20-release', '2026.11.02-release', '2026.08.26-release']
+2026-12-11 13:36:26 📦 Using pre-downloaded tools from tools/v4n1x (3 files)
+2026-12-11 13:36:27 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 13:36:28 cli: INFO: Package name: com.soundcloud.android
+2026-12-11 13:36:28 cli: Most common compatible versions:
+2026-12-11 13:36:28 cli: 	2026.11.02-release (3 patches)
+2026-12-11 13:36:28 cli: 	2026.08.26-release (3 patches)
+2026-12-11 13:36:28 cli: 	2026.11.20-release (3 patches)
+2026-12-11 13:36:28 cli: 
+2026-12-11 13:36:28 list-versions for com.soundcloud.android took 1.5s
+2026-12-11 13:36:28 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.soundcloud.android', 'Most common compatible versions:', '\t2026.11.02-release (3 patches)', '\t2026.08.26-release (3 patches)', '\t2026.11.20-release (3 patches)']
+2026-12-11 13:36:28 CLI parsed compatible versions: ['2026.11.20-release', '2026.11.02-release', '2026.08.26-release']
+2026-12-11 13:36:34 APKPure history metadata status=200 package=com.soundcloud.android
+2026-12-11 13:36:34 APKPure history metadata found 20 release row(s) for com.soundcloud.android
+2026-12-11 13:36:34 ✓ APKPure resolved patch-required Android identity 2026.11.20-release -> 381130 (2026.11.20-release) via history API
+2026-12-11 13:36:34 ✓ APKPure resolved patch-required Android identity 2026.11.02-release -> 379060 (2026.11.02-release) via history API
+2026-12-11 13:36:34 ✓ APKPure resolved patch-required Android identity 2026.08.26-release -> 370040 (2026.08.26-release) via history API
+2026-12-11 13:36:34 🧩 Patch-compatible release identities for soundcloud: 381130 (2026.11.20-release), 379060 (2026.11.02-release), 370040 (2026.08.26-release)
+2026-12-11 13:36:49 📦 APK cache hit (GitHub): com.soundcloud.android 2026.11.20-release profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 13:36:51 Observed signer certificate SHA-256 for cached-soundcloud-v2026.11.20-release.apks: aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2
+2026-12-11 13:36:52 ⚠️  Japanese resources: absent (recorded only; not gated): all nested APKs were inspected; no Japanese resources were found
+2026-12-11 13:36:53 🪪 Verified APK identity: package=com.soundcloud.android versionName=2026.11.20-release versionCode=381130
+2026-12-11 13:36:54 🧾 Recorded base APK source: soundcloud 2026.11.20-release -> GitHub Base APK Cache (restored from cache)
+2026-12-11 13:36:54 ⚡ Exact Base APK cache hit for soundcloud v2026.11.20-release; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 13:36:54 Downloaded soundcloud v2026.11.20-release from the provider chain into base-apk-input/soundcloud-v4n1x-arm64-v8a.apks
+EOF

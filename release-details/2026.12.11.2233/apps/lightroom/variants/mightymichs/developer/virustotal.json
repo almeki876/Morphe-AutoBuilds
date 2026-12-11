@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "lightroom-mightymichs-arm64-v8a.apks",
+      "sha256": "83a61809b828ab6f05030fd6c7ef60bfb8869b9e11a012ec4082c429dfe15eae",
+      "size": 159469065,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 54,
+      "timeout": 10,
+      "failure": 1,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/83a61809b828ab6f05030fd6c7ef60bfb8869b9e11a012ec4082c429dfe15eae/detection",
+      "last_analysis_date": 1796870727,
+      "reanalyzed": false
+    }
+  ]
+}

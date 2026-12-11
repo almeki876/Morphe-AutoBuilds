@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "ninja-vpn-rushiranpise-arm64-v8a.apks",
+      "sha256": "7da0ddecaf24f11d45eabcefc1fa0eb78b519864ba291ee431b9aeda65019896",
+      "size": 17031010,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 65,
+      "timeout": 1,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/7da0ddecaf24f11d45eabcefc1fa0eb78b519864ba291ee431b9aeda65019896/detection",
+      "last_analysis_date": 1796920837,
+      "reanalyzed": false
+    }
+  ]
+}

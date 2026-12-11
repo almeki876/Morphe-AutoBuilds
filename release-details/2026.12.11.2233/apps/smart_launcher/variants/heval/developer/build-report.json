@@ -1,0 +1,39 @@
+{
+  "app_name": "smart_launcher",
+  "source": "heval",
+  "patch_source": "heval",
+  "source_name": "heval",
+  "version": "6.6 build 030",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 5,
+  "applied_patches": [
+    "Disable telemetry",
+    "Enable Premium",
+    "Fix Galaxy Buds3 Pro widget",
+    "Hide promotions",
+    "Spoof signature"
+  ],
+  "excluded_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Remove screenshot restriction",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "smart_launcher-arm64-v8a-heval-v6.6-build-030.apk"
+  ]
+}

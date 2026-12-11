@@ -1,0 +1,38 @@
+app=ninja-vpn
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 13:42:04 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-11 13:42:05 cli: INFO: Package name: app.ninjavpn.android
+2026-12-11 13:42:05 cli: Most common compatible versions:
+2026-12-11 13:42:05 cli: 	1.4.7 [versionCodes: ARM64_V8A=44, ARMEABI_V7A=44, X86_64=44, X86=44] (1 patch)
+2026-12-11 13:42:05 cli: 
+2026-12-11 13:42:05 list-versions for app.ninjavpn.android took 5.6s
+2026-12-11 13:42:05 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: app.ninjavpn.android', 'Most common compatible versions:', '\t1.4.7 [versionCodes: ARM64_V8A=44, ARMEABI_V7A=44, X86_64=44, X86=44] (1 patch)']
+2026-12-11 13:42:05 CLI parsed compatible versions: ['1.4.7']
+2026-12-11 13:42:06 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-11 13:42:06 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 13:42:07 cli: INFO: Package name: app.ninjavpn.android
+2026-12-11 13:42:07 cli: Most common compatible versions:
+2026-12-11 13:42:07 cli: 	1.4.7 [versionCodes: ARM64_V8A=44, ARMEABI_V7A=44, X86_64=44, X86=44] (1 patch)
+2026-12-11 13:42:07 cli: 
+2026-12-11 13:42:07 list-versions for app.ninjavpn.android took 1.3s
+2026-12-11 13:42:07 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: app.ninjavpn.android', 'Most common compatible versions:', '\t1.4.7 [versionCodes: ARM64_V8A=44, ARMEABI_V7A=44, X86_64=44, X86=44] (1 patch)']
+2026-12-11 13:42:07 CLI parsed compatible versions: ['1.4.7']
+2026-12-11 13:42:15 APKPure history metadata status=200 package=app.ninjavpn.android
+2026-12-11 13:42:15 APKPure history metadata found 20 release row(s) for app.ninjavpn.android
+2026-12-11 13:42:15 ✓ APKPure resolved patch-required Android identity 1.4.7 -> 44 (1.4.7) via history API
+2026-12-11 13:42:15 🧩 Patch-compatible release identities for ninja-vpn: 44 (1.4.7)
+2026-12-11 13:42:32 📦 APK cache hit (GitHub): app.ninjavpn.android 1.4.7 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 13:42:34 Observed signer certificate SHA-256 for cached-ninja-vpn-v1.4.7.apks: 55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2
+2026-12-11 13:42:35 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:42:35 🪪 Verified APK identity: package=app.ninjavpn.android versionName=1.4.7 versionCode=44
+2026-12-11 13:42:35 🧾 Recorded base APK source: ninja-vpn 1.4.7 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 13:42:35 ⚡ Exact Base APK cache hit for ninja-vpn v1.4.7; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 13:42:35 Downloaded ninja-vpn v1.4.7 from the provider chain into base-apk-input/ninja-vpn-rushiranpise-arm64-v8a.apks
+EOF

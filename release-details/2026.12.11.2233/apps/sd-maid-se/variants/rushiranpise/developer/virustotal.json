@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "sd-maid-se-rushiranpise-arm64-v8a.apks",
+      "sha256": "11fec0460fdb2edfe569bba627eb81dd1a48715ffb66fd3d5307f2b9e20ca672",
+      "size": 6646741,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 66,
+      "timeout": 0,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/11fec0460fdb2edfe569bba627eb81dd1a48715ffb66fd3d5307f2b9e20ca672/detection",
+      "last_analysis_date": 1796920952,
+      "reanalyzed": false
+    }
+  ]
+}

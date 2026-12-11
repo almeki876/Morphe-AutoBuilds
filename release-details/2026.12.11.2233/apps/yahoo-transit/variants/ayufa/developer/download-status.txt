@@ -1,0 +1,44 @@
+app=yahoo-transit
+source=ayufa
+source_name=ayufa
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 13:46:04 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/ayufa/morphe-data (JAR-adjacent)
+2026-12-11 13:46:05 cli: INFO: Package name: jp.co.yahoo.android.apps.transit
+2026-12-11 13:46:05 cli: Most common compatible versions:
+2026-12-11 13:46:05 cli: 	8.5.8 (2 patches)
+2026-12-11 13:46:05 cli: 
+2026-12-11 13:46:05 list-versions for jp.co.yahoo.android.apps.transit took 5.7s
+2026-12-11 13:46:05 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/ayufa/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.co.yahoo.android.apps.transit', 'Most common compatible versions:', '\t8.5.8 (2 patches)']
+2026-12-11 13:46:05 CLI parsed compatible versions: ['8.5.8']
+2026-12-11 13:46:06 📦 Using pre-downloaded tools from tools/ayufa (2 files)
+2026-12-11 13:46:07 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 13:46:07 cli: INFO: Package name: jp.co.yahoo.android.apps.transit
+2026-12-11 13:46:07 cli: Most common compatible versions:
+2026-12-11 13:46:07 cli: 	8.5.8 (2 patches)
+2026-12-11 13:46:07 cli: 
+2026-12-11 13:46:07 list-versions for jp.co.yahoo.android.apps.transit took 1.2s
+2026-12-11 13:46:07 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.co.yahoo.android.apps.transit', 'Most common compatible versions:', '\t8.5.8 (2 patches)']
+2026-12-11 13:46:07 CLI parsed compatible versions: ['8.5.8']
+2026-12-11 13:46:14 Uptodown API byPackagename status=526 package=jp.co.yahoo.android.apps.transit
+2026-12-11 13:46:14 Uptodown API package search status=526 package=jp.co.yahoo.android.apps.transit
+2026-12-11 13:46:16 Uptodown exact current metadata status=200 package=jp.co.yahoo.android.apps.transit
+2026-12-11 13:46:16 Patch identity lookup via androidapksfree failed for yahoo-transit: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-11 13:46:32 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=jp.co.yahoo.android.apps.transit+8.5.8
+2026-12-11 13:46:33 ✓ Aptoide resolved patch-required Android identity 8.5.8 -> 481 (8.5.8)
+2026-12-11 13:46:33 🧩 Patch-compatible release identities for yahoo-transit: 481 (8.5.8)
+2026-12-11 13:46:50 📦 APK cache hit (GitHub): jp.co.yahoo.android.apps.transit 8.5.8 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 13:46:54 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:46:54 🪪 Verified APK identity: package=jp.co.yahoo.android.apps.transit versionName=8.5.8 versionCode=481
+2026-12-11 13:46:54 🧾 Recorded base APK source: yahoo-transit 8.5.8 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 13:46:54 ⚡ Exact Base APK cache hit for yahoo-transit v8.5.8; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 13:46:55 Downloaded yahoo-transit v8.5.8 from the provider chain into base-apk-input/yahoo-transit-ayufa-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-11 13:46:16 Patch identity lookup via androidapksfree failed for yahoo-transit: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+EOF

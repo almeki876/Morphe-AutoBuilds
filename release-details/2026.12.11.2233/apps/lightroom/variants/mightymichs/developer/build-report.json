@@ -1,0 +1,73 @@
+{
+  "app_name": "lightroom",
+  "source": "mightymichs",
+  "patch_source": "mightymichs",
+  "source_name": "mightymichs",
+  "version": "12.0.11",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 3,
+  "applied_patches": [
+    "Bypass Play installer / integrity check",
+    "Bypass force update (Lightroom)",
+    "Unlock Lightroom Premium"
+  ],
+  "excluded_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Bypass in-app purchase",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Change app name",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Change package name",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Change version code",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable ads",
+      "reason": "[runtime-skipped] basic"
+    },
+    {
+      "name": "Disable PairIP license check",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Remove Flag Secure",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable all telemetry",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Remove INTERNET permission",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Spoof device & network",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "lightroom-arm64-v8a-mightymichs-v12.0.11.apk"
+  ]
+}

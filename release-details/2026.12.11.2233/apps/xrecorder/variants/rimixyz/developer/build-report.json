@@ -1,0 +1,42 @@
+{
+  "app_name": "xrecorder",
+  "source": "rimixyz",
+  "patch_source": "rimixyz",
+  "source_name": "rimixyz",
+  "version": "2.5.6.1",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 4,
+  "applied_patches": [
+    "Disable ads",
+    "Disable analytics and tracking",
+    "Disable remote config",
+    "Unlock Pro"
+  ],
+  "excluded_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Spoof install source",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable receipt upload",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "xrecorder-arm64-v8a-rimixyz-v2.5.6.1.apk"
+  ]
+}

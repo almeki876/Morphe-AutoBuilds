@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "timetree-rico-arm64-v8a.apks",
+      "sha256": "9b3fec3d5653651dfc1d361b5a5a75a26cb6fc31b0277aeeeb0959bc42ae662c",
+      "size": 48692347,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 58,
+      "timeout": 4,
+      "failure": 2,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/9b3fec3d5653651dfc1d361b5a5a75a26cb6fc31b0277aeeeb0959bc42ae662c/detection",
+      "last_analysis_date": 1796804545,
+      "reanalyzed": false
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+app=alarmy
+source=fluffy
+source_name=rabilrbl
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 13:40:32 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/fluffy/morphe-data (JAR-adjacent)
+2026-12-11 13:40:32 cli: INFO: Package name: droom.sleepIfUCan
+2026-12-11 13:40:32 cli: Most common compatible versions:
+2026-12-11 13:40:32 cli: 	26.32.1 (1 patch)
+2026-12-11 13:40:32 cli: 
+2026-12-11 13:40:32 list-versions for droom.sleepIfUCan took 3.2s
+2026-12-11 13:40:32 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/fluffy/morphe-data (JAR-adjacent)', 'INFO: Package name: droom.sleepIfUCan', 'Most common compatible versions:', '\t26.32.1 (1 patch)']
+2026-12-11 13:40:32 CLI parsed compatible versions: ['26.32.1']
+2026-12-11 13:40:33 📦 Using pre-downloaded tools from tools/fluffy (2 files)
+2026-12-11 13:40:34 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 13:40:34 cli: INFO: Package name: droom.sleepIfUCan
+2026-12-11 13:40:34 cli: Most common compatible versions:
+2026-12-11 13:40:34 cli: 	26.32.1 (1 patch)
+2026-12-11 13:40:34 cli: 
+2026-12-11 13:40:34 list-versions for droom.sleepIfUCan took 1.0s
+2026-12-11 13:40:34 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: droom.sleepIfUCan', 'Most common compatible versions:', '\t26.32.1 (1 patch)']
+2026-12-11 13:40:34 CLI parsed compatible versions: ['26.32.1']
+2026-12-11 13:40:41 APKPure history metadata status=200 package=droom.sleepIfUCan
+2026-12-11 13:40:41 APKPure history metadata found 20 release row(s) for droom.sleepIfUCan
+2026-12-11 13:40:42 APKPure CMS archive found 32 release row(s) for droom.sleepIfUCan
+2026-12-11 13:40:42 ✓ APKPure resolved patch-required Android identity 26.32.1 -> 263201 (26.32.1) via CMS archive
+2026-12-11 13:40:42 🧩 Patch-compatible release identities for alarmy: 263201 (26.32.1)
+2026-12-11 13:41:01 📦 APK cache hit (GitHub): droom.sleepIfUCan 26.32.1 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 13:41:04 Observed signer certificate SHA-256 for cached-alarmy-v26.32.1.apks: 5e87efccb28481ac52dfb98062172b3fca18c9d154dd1714a92f6e1e7a7f7082
+2026-12-11 13:41:06 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:41:07 🪪 Verified APK identity: package=droom.sleepIfUCan versionName=26.32.1 versionCode=263201
+2026-12-11 13:41:08 🧾 Recorded base APK source: alarmy 26.32.1 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 13:41:08 ⚡ Exact Base APK cache hit for alarmy v26.32.1; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 13:41:09 Downloaded alarmy v26.32.1 from the provider chain into base-apk-input/alarmy-fluffy-arm64-v8a.apks
+EOF

@@ -1,0 +1,97 @@
+app=netflix-ninja
+source=ajstrick81
+source_name=ajstrick81
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+apk=netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk
+
+traceback_or_error_tail<<EOF
+Index: 62
+Name: GmsCore support
+Description: Signs in to Google through MicroG-RE (GmsCore) instead of Google Play services. Points every Play services package name, permission, intent action and content provider at app.revanced.android.gms, telling MicroG-RE to present the stock package name and signing certificate. Required for resigned builds: Google Play services rejects them with "PackageVerificationRslt: not allowed". MicroG-RE must be installed; without it the app cannot sign in.
+Enabled: true
+2026-12-11 13:55:34 enable_patches=[]  disable_patches=[]
+2026-12-11 13:55:35 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.6.3-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-netflix-ninja-armeabi-v7a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-netflix-ninja-armeabi-v7a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.63.3.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/netflix-ninja-armeabi-v7a-patch-v13.0.1-build-25028.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/..build-input-armeabi-v7a-bundle.apks
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-netflix-ninja-armeabi-v7a/patching-1796997336225/merge/tmp_e7086e06
+INFO: Found modules: 2
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=false
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-netflix-ninja-armeabi-v7a/patching-1796997336225/merge/..build-input-armeabi-v7a-bundle-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for com.netflix.ninja v13.0.1 build 25028...
+INFO: Skipping disabled: Suppress Household Prompt (default)
+INFO: Skipping disabled: Minimize Network Fingerprint (default)
+INFO: Skipping disabled: Remove Netflix ads (legacy engine) (default)
+INFO: Applying 4 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 1311 files can be decoded
+INFO: Executing patches
+INFO: Building instruction indexes for 10068 classes...
+INFO: Applied: Disable Netflix CertCheck
+INFO: Applied: Remove Netflix ads (bundle engine)
+INFO: Applied: Remove Netflix ads (loader)
+INFO: Applied: Clone Netflix
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Changed 2 of 10068 classes to mutable
+INFO: Writing 2 new classes to new DEX files
+INFO: Processing 2 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-netflix-ninja-armeabi-v7a/patching-1796997336225/patcher/patched/newDex
+INFO: Stripped 2 modified classes from 2 original DEX files
+WARN: Leaving out the baseline profile, which has nothing left for the patched DEX files
+INFO: Compiling modified resources
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 0 lib files
+INFO: extractNativeLibs changed to true, restaging native libraries
+INFO: Decoded 0 of 1311 files on request
+INFO: Unescaping strings
+INFO: Post-processing package name change
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 1181 unchanged archive entries, rebuilding 2 entries, dropping 5 entries, leaving out 7 replaced entries
+INFO: Resource APK scan: 0s write: 500ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/netflix-ninja-armeabi-v7a-patch-v13.0.1-build-25028.apk
+INFO: Patching took 2.8 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-netflix-ninja-armeabi-v7a.json
+INFO: Update available: v2.7.0 (current: v2.6.3)
+Run 'morphe-desktop utility update' or download from https://github.com/MorpheApp/morphe-desktop/releases/tag/v2.7.0
+2026-12-11 13:55:39 Anddea custom icon proof skipped for netflix-ninja-armeabi-v7a-patch-v13.0.1-build-25028.apk (APP_NAME='netflix-ninja', SOURCE='ajstrick81')
+2026-12-11 13:55:39 Validated patched APK: 108746000 bytes (ABIs: armeabi-v7a)
+2026-12-11 13:55:41 Normalized patched APK ZIP headers
+2026-12-11 13:55:41 Anddea custom icon proof skipped for netflix-ninja-armeabi-v7a-patch-v13.0.1-build-25028.apk (APP_NAME='netflix-ninja', SOURCE='ajstrick81')
+2026-12-11 13:55:41 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:55:41 patched output identity mismatch: verified com.netflix.ninja.clone 13.0.1 build 25028 (25028)
+2026-12-11 13:55:41 Validated architecture-filtered APK (ABIs: armeabi-v7a)
+2026-12-11 13:55:41 [SIZE] patched: 107799488 bytes (netflix-ninja-armeabi-v7a-patch-v13.0.1-build-25028.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-11 13:55:43 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:55:43 signed output identity mismatch: verified com.netflix.ninja.clone 13.0.1 build 25028 (25028)
+2026-12-11 13:55:43 [SIZE] signed: 107953013 bytes (netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
+✅ APK built: netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk
+✅ Built armeabi-v7a: netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk
+
+🎯 1 APK(s) built for 'netflix-ninja':
+   📱 netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk
+EOF
+
+error_lines<<EOF
+Description: Reproduces the AdGuard DNS ad-block inside the app: fails media3 segment requests to HBO's SSAI ad origins (amer-free/emea-free.prd.media.max.com, gmss, FreeWheel) so the player's resiliency layer falls back to the clean, ad-free manifest — removing the stitched ad VIDEO the default Disable Ads patch leaves behind. OPT-IN: works on a fresh start, but a RESUMED session that reaches a mid-roll throws a fatal 'Couldn't Play Content' (39999) error, so it is default-off pending the upstr
+Description: Loads HBO's own ad-free FALLBACK manifest instead of the ad-stitched PRIMARY one by remapping the stream selection in getStreamInfo (only when a FALLBACK stream exists). Ad-free on fresh start and resume with no markers, no timeline gaps, and no 'Couldn't Play Content' (39999) error — and loads faster since no ads are stitched. On by default; field-verified on 7.9.0.61.
+Description: Fixes live channels (e.g. Rai 2) that fail with an error toast because the relinker hands the Android TV app the bitrate-capped HLS variant playlist_ma_1800-3600.m3u8, which does not exist on the Akamai origin (HTTP 404). The URL is rewritten to the full master playlist_ma.m3u8; the hdnea token (acl=/*) stays valid. Other URLs are left untouched.
+2026-12-11 13:55:35 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

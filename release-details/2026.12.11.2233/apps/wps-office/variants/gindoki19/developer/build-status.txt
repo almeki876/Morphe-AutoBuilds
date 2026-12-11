@@ -1,0 +1,94 @@
+app=wps-office
+source=gindoki19
+source_name=ginDoki19
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+apk=wps-office-arm64-v8a-gindoki19-v26.11.1.apk
+
+traceback_or_error_tail<<EOF
+Enabled: true
+
+Index: 50
+Name: Google sign-in via MicroG RE
+Description: Enables Google sign-in on re-signed WPS using MicroG RE. A Google account is required.
+Enabled: false
+
+Index: 51
+Name: Unlock premium features
+Description: Unlocks selected local premium tools. Sign in first; options let you choose which tools to enable.
+Enabled: true
+
+Index: 52
+Name: Spoof Xodo APK signature
+Description: Makes Xodo signature queries return the original certificate. Optional on version 11.4.0.
+Enabled: false
+
+Index: 53
+Name: Unlock Xodo PDF Pro
+Description: Unlocks local Pro features and bypasses the self-signature check that can crash re-signed builds.
+Enabled: true
+2026-12-11 13:50:38 enable_patches=[]  disable_patches=[]
+2026-12-11 13:50:38 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.6.3-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-wps-office-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-wps-office-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-2.20.0.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/wps-office-arm64-v8a-patch-v26.11.1.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apks
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-wps-office-arm64-v8a/patching-1796997041664/merge/tmp_5dd67fa9
+INFO: Found modules: 4
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=true
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-wps-office-arm64-v8a/patching-1796997041664/merge/.build-input-arm64-v8a-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for cn.wps.moffice_eng v26.11.1...
+INFO: Skipping disabled: Google sign-in via MicroG RE (default)
+INFO: Applying 1 patches...
+INFO: Deleting existing temporary files directory
+INFO: Building instruction indexes for 199357 classes...
+INFO: Executing patches
+INFO: Applied: Unlock premium features
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Changed 7 of 199357 classes to mutable
+INFO: Writing 7 new classes to new DEX files
+INFO: Processing 7 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-wps-office-arm64-v8a/patching-1796997041664/patcher/patched/newDex
+INFO: Stripped 7 modified classes from 6 original DEX files
+INFO: Carried the baseline profile over to 20 DEX files
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 0 lib files
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/wps-office-arm64-v8a-patch-v26.11.1.apk
+INFO: Patching took 6.8 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-wps-office-arm64-v8a.json
+INFO: Update available: v2.7.0 (current: v2.6.3)
+Run 'morphe-desktop utility update' or download from https://github.com/MorpheApp/morphe-desktop/releases/tag/v2.7.0
+2026-12-11 13:50:51 Anddea custom icon proof skipped for wps-office-arm64-v8a-patch-v26.11.1.apk (APP_NAME='wps-office', SOURCE='gindoki19')
+2026-12-11 13:50:51 Validated patched APK: 189458232 bytes (ABIs: arm64-v8a)
+2026-12-11 13:51:05 Normalized patched APK ZIP headers
+2026-12-11 13:51:07 Anddea custom icon proof skipped for wps-office-arm64-v8a-patch-v26.11.1.apk (APP_NAME='wps-office', SOURCE='gindoki19')
+2026-12-11 13:51:08 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:51:08 patched output identity mismatch: verified cn.wps.moffice_eng 26.11.1 (1651)
+2026-12-11 13:51:08 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-11 13:51:08 [SIZE] patched: 183020659 bytes (wps-office-arm64-v8a-patch-v26.11.1.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-11 13:51:15 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:51:15 signed output identity mismatch: verified cn.wps.moffice_eng 26.11.1 (1651)
+2026-12-11 13:51:15 [SIZE] signed: 185438726 bytes (wps-office-arm64-v8a-gindoki19-v26.11.1.apk)
+✅ APK built: wps-office-arm64-v8a-gindoki19-v26.11.1.apk
+✅ Built arm64-v8a: wps-office-arm64-v8a-gindoki19-v26.11.1.apk
+
+🎯 1 APK(s) built for 'wps-office':
+   📱 wps-office-arm64-v8a-gindoki19-v26.11.1.apk
+EOF
+
+error_lines<<EOF
+2026-12-11 13:50:38 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

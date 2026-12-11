@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "line-andrewliang25-arm64-v8a.apks",
+      "sha256": "147b26fc29695ec4f6d8624901df06268ca7d89d5cbef1fd00a9f575206448cc",
+      "size": 120730362,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 56,
+      "timeout": 8,
+      "failure": 1,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/147b26fc29695ec4f6d8624901df06268ca7d89d5cbef1fd00a9f575206448cc/detection",
+      "last_analysis_date": 1796917956,
+      "reanalyzed": false
+    }
+  ]
+}

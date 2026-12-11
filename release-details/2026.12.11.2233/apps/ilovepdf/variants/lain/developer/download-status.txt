@@ -1,0 +1,38 @@
+app=ilovepdf
+source=lain
+source_name=kiraio-moe
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 13:41:32 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/lain/morphe-data (JAR-adjacent)
+2026-12-11 13:41:33 cli: INFO: Package name: com.ilovepdf.www
+2026-12-11 13:41:33 cli: Most common compatible versions:
+2026-12-11 13:41:33 cli: 	4.0.1 (1 patch)
+2026-12-11 13:41:33 cli: 
+2026-12-11 13:41:33 list-versions for com.ilovepdf.www took 2.7s
+2026-12-11 13:41:33 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/lain/morphe-data (JAR-adjacent)', 'INFO: Package name: com.ilovepdf.www', 'Most common compatible versions:', '\t4.0.1 (1 patch)']
+2026-12-11 13:41:33 CLI parsed compatible versions: ['4.0.1']
+2026-12-11 13:41:34 📦 Using pre-downloaded tools from tools/lain (2 files)
+2026-12-11 13:41:34 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 13:41:35 cli: INFO: Package name: com.ilovepdf.www
+2026-12-11 13:41:35 cli: Most common compatible versions:
+2026-12-11 13:41:35 cli: 	4.0.1 (1 patch)
+2026-12-11 13:41:35 cli: 
+2026-12-11 13:41:35 list-versions for com.ilovepdf.www took 0.9s
+2026-12-11 13:41:35 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.ilovepdf.www', 'Most common compatible versions:', '\t4.0.1 (1 patch)']
+2026-12-11 13:41:35 CLI parsed compatible versions: ['4.0.1']
+2026-12-11 13:41:40 APKPure history metadata status=200 package=com.ilovepdf.www
+2026-12-11 13:41:40 APKPure history metadata found 20 release row(s) for com.ilovepdf.www
+2026-12-11 13:41:40 ✓ APKPure resolved patch-required Android identity 4.0.1 -> 4000001 (4.0.1) via history API
+2026-12-11 13:41:40 🧩 Patch-compatible release identities for ilovepdf: 4000001 (4.0.1)
+2026-12-11 13:41:57 📦 APK cache hit (GitHub): com.ilovepdf.www 4.0.1 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 13:41:59 Observed signer certificate SHA-256 for cached-ilovepdf-v4.0.1.apks: d36aa4f8780c982853e75476b6740ef10c2bb2cce972b5ff515eb2ea8edf891c
+2026-12-11 13:42:02 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:42:03 🪪 Verified APK identity: package=com.ilovepdf.www versionName=4.0.1 versionCode=4000001
+2026-12-11 13:42:04 🧾 Recorded base APK source: ilovepdf 4.0.1 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 13:42:04 ⚡ Exact Base APK cache hit for ilovepdf v4.0.1; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 13:42:05 Downloaded ilovepdf v4.0.1 from the provider chain into base-apk-input/ilovepdf-lain-arm64-v8a.apks
+EOF

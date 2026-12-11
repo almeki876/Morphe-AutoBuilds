@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "adobe-scan-rushiranpise-arm64-v8a.apks",
+      "sha256": "0f8e432962ddc7c643fb0eb7a12550ca4c0d125391a65ec3b7a05c8c2229df7e",
+      "size": 98720443,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 63,
+      "timeout": 3,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/0f8e432962ddc7c643fb0eb7a12550ca4c0d125391a65ec3b7a05c8c2229df7e/detection",
+      "last_analysis_date": 1796920747,
+      "reanalyzed": false
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+app=google-recorder
+source=rookie
+source_name=RookieEnough
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 13:37:45 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)
+2026-12-11 13:37:47 cli: INFO: Package name: com.google.android.apps.recorder
+2026-12-11 13:37:47 cli: Most common compatible versions:
+2026-12-11 13:37:47 cli: 	Any
+2026-12-11 13:37:47 cli: 
+2026-12-11 13:37:47 list-versions for com.google.android.apps.recorder took 3.8s
+2026-12-11 13:37:47 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.recorder', 'Most common compatible versions:', '\tAny']
+2026-12-11 13:37:47 CLI parsed compatible versions: []
+2026-12-11 13:37:48 📦 Using pre-downloaded tools from tools/rookie (2 files)
+2026-12-11 13:37:48 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 13:37:49 cli: INFO: Package name: com.google.android.apps.recorder
+2026-12-11 13:37:49 cli: Most common compatible versions:
+2026-12-11 13:37:49 cli: 	Any
+2026-12-11 13:37:49 cli: 
+2026-12-11 13:37:49 list-versions for com.google.android.apps.recorder took 1.5s
+2026-12-11 13:37:49 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.recorder', 'Most common compatible versions:', '\tAny']
+2026-12-11 13:37:49 CLI parsed compatible versions: []
+2026-12-11 13:37:49 🧩 Patch-compatible release identities for google-recorder: 
+2026-12-11 13:37:49 🔐 Trying fast gplaydl Google Play path: package=com.google.android.apps.recorder current release (no version candidate; no exact version requested)
+2026-12-11 13:37:52 ⚠️  Fast gplaydl failed for com.google.android.apps.recorder: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-11 13:37:52 🔐 Downloading current release through playfetch Google Play: package=com.google.android.apps.recorder device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-11 13:37:53 📥 playfetch payload progress: files=1 bytes=0
+2026-12-11 13:37:53 📥 playfetch payload progress: files=1 bytes=18874224
+2026-12-11 13:37:54 📥 playfetch payload progress: files=1 bytes=52936304
+2026-12-11 13:37:54 📥 playfetch payload progress: files=3 bytes=61800930
+2026-12-11 13:37:55 📥 playfetch payload progress: files=4 bytes=61872342
+2026-12-11 13:37:59 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:37:59 ✅ playfetch Google Play hashes and manifest verified: package=com.google.android.apps.recorder versionName=4.2.20261122.1036639304 versionCode=42458413 files=3
+2026-12-11 13:38:01 Observed signer certificate SHA-256 for com.google.android.apps.recorder-google-play.apks: ad574faaeda5563e6778e74ca4a094ab7f759ab0879cb42e85215ad4eb3eb4e8
+2026-12-11 13:38:01 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:38:01 🪪 Verified APK identity: package=com.google.android.apps.recorder versionName=4.2.20261122.1036639304 versionCode=42458413
+2026-12-11 13:38:02 📥 Staged integrity-checked APK cache candidate: com.google.android.apps.recorder 4.2.20261122.1036639304 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-11 13:38:02 🧾 Recorded base APK source: google-recorder 4.2.20261122.1036639304 -> aurora-google-play
+2026-12-11 13:38:02 ✅ Google Play selected as APK origin for google-recorder v4.2.20261122.1036639304
+2026-12-11 13:38:02 Downloaded google-recorder v4.2.20261122.1036639304 from the provider chain into base-apk-input/google-recorder-rookie-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-11 13:37:52 ⚠️  Fast gplaydl failed for com.google.android.apps.recorder: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the
+EOF

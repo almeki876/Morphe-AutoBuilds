@@ -1,0 +1,94 @@
+app=ilovepdf
+source=lain
+source_name=kiraio-moe
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+apk=ilovepdf-arm64-v8a-lain-v4.0.1.apk
+
+traceback_or_error_tail<<EOF
+Enabled: true
+
+Index: 42
+Name: Disable Ads
+Description: Disable banner ads. NOTICE: Use alongside the universal 'Change Google Maps API Key' patch to fix maps rendering issue.
+Enabled: true
+
+Index: 43
+Name: Unlock Premium
+Description: Enable UDisc premium features. NOTICE: Use alongside the universal 'Spoof Install Source' patch to fix the login issue and 'Change Google Maps API Key' patch to fix the maps not rendering.
+Enabled: true
+
+Index: 44
+Name: Spoof Install Source
+Description: Spoofs package installer checks to report the configured package name as the installation source. Default is Play Store.
+Enabled: false
+2026-12-11 13:54:38 enable_patches=[]  disable_patches=[]
+2026-12-11 13:54:39 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.6.3-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-ilovepdf-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-ilovepdf-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.4.0-dev.3.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/ilovepdf-arm64-v8a-patch-v4.0.1.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apks
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-ilovepdf-arm64-v8a/patching-1796997281449/merge/tmp_5dd67fa9
+INFO: Found modules: 5
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=false
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-ilovepdf-arm64-v8a/patching-1796997281449/merge/.build-input-arm64-v8a-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for com.ilovepdf.www v4.0.1...
+INFO: Skipping disabled: Override certificate pinning (default)
+INFO: Skipping disabled: Hide app icon (default)
+INFO: Skipping disabled: Change package name (default)
+INFO: Skipping disabled: Disable Pairip license check (default)
+INFO: Skipping disabled: Change Google Maps API Key (default)
+INFO: Skipping disabled: Spoof Install Source (default)
+INFO: Applying 1 patches...
+INFO: Deleting existing temporary files directory
+INFO: Executing patches
+INFO: Building instruction indexes for 119002 classes...
+INFO: Applied: Enable Premium
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Changed 4 of 119002 classes to mutable
+INFO: Writing 4 new classes to new DEX files
+INFO: Processing 4 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-ilovepdf-arm64-v8a/patching-1796997281449/patcher/patched/newDex
+INFO: Stripped 4 modified classes from 2 original DEX files
+INFO: Carried the baseline profile over to 6 DEX files
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 0 lib files
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/ilovepdf-arm64-v8a-patch-v4.0.1.apk
+INFO: Patching took 4.7 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-ilovepdf-arm64-v8a.json
+INFO: Update available: v2.7.0 (current: v2.6.3)
+Run 'morphe-desktop utility update' or download from https://github.com/MorpheApp/morphe-desktop/releases/tag/v2.7.0
+2026-12-11 13:54:48 Anddea custom icon proof skipped for ilovepdf-arm64-v8a-patch-v4.0.1.apk (APP_NAME='ilovepdf', SOURCE='lain')
+2026-12-11 13:54:48 Validated patched APK: 242880025 bytes (ABIs: arm64-v8a)
+2026-12-11 13:54:55 Normalized patched APK ZIP headers
+2026-12-11 13:54:56 Anddea custom icon proof skipped for ilovepdf-arm64-v8a-patch-v4.0.1.apk (APP_NAME='ilovepdf', SOURCE='lain')
+2026-12-11 13:54:56 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:54:56 patched output identity mismatch: verified com.ilovepdf.www 4.0.1 (4000001)
+2026-12-11 13:54:56 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-11 13:54:56 [SIZE] patched: 237333118 bytes (ilovepdf-arm64-v8a-patch-v4.0.1.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-11 13:55:00 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:55:00 signed output identity mismatch: verified com.ilovepdf.www 4.0.1 (4000001)
+2026-12-11 13:55:00 [SIZE] signed: 237874353 bytes (ilovepdf-arm64-v8a-lain-v4.0.1.apk)
+✅ APK built: ilovepdf-arm64-v8a-lain-v4.0.1.apk
+✅ Built arm64-v8a: ilovepdf-arm64-v8a-lain-v4.0.1.apk
+
+🎯 1 APK(s) built for 'ilovepdf':
+   📱 ilovepdf-arm64-v8a-lain-v4.0.1.apk
+EOF
+
+error_lines<<EOF
+2026-12-11 13:54:39 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

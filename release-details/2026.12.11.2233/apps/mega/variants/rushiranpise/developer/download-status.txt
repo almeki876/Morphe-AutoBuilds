@@ -1,0 +1,39 @@
+app=mega
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 13:36:24 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-11 13:36:26 cli: INFO: Package name: mega.privacy.android.app
+2026-12-11 13:36:26 cli: Most common compatible versions:
+2026-12-11 13:36:26 cli: 	16.12(262370820)(dcdf0a7f27) [versionCodes: ARM64_V8A=262370820, ARMEABI_V7A=262370820, X86_64=262370820, X86=262370820] (1 patch)
+2026-12-11 13:36:26 cli: 
+2026-12-11 13:36:26 list-versions for mega.privacy.android.app took 4.9s
+2026-12-11 13:36:26 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: mega.privacy.android.app', 'Most common compatible versions:', '\t16.12(262370820)(dcdf0a7f27) [versionCodes: ARM64_V8A=262370820, ARMEABI_V7A=262370820, X86_64=262370820, X86=262370820] (1 patch)']
+2026-12-11 13:36:26 CLI parsed compatible versions: ['16.12(262370820)(dcdf0a7f27)']
+2026-12-11 13:36:27 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-11 13:36:28 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 13:36:29 cli: INFO: Package name: mega.privacy.android.app
+2026-12-11 13:36:29 cli: Most common compatible versions:
+2026-12-11 13:36:29 cli: 	16.12(262370820)(dcdf0a7f27) [versionCodes: ARM64_V8A=262370820, ARMEABI_V7A=262370820, X86_64=262370820, X86=262370820] (1 patch)
+2026-12-11 13:36:29 cli: 
+2026-12-11 13:36:29 list-versions for mega.privacy.android.app took 1.8s
+2026-12-11 13:36:29 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: mega.privacy.android.app', 'Most common compatible versions:', '\t16.12(262370820)(dcdf0a7f27) [versionCodes: ARM64_V8A=262370820, ARMEABI_V7A=262370820, X86_64=262370820, X86=262370820] (1 patch)']
+2026-12-11 13:36:29 CLI parsed compatible versions: ['16.12(262370820)(dcdf0a7f27)']
+2026-12-11 13:36:35 APKPure history metadata status=200 package=mega.privacy.android.app
+2026-12-11 13:36:35 APKPure history metadata found 20 release row(s) for mega.privacy.android.app
+2026-12-11 13:36:36 APKPure CMS archive found 32 release row(s) for mega.privacy.android.app
+2026-12-11 13:36:36 ✓ APKPure resolved patch-required Android identity 16.12(262370820)(dcdf0a7f27) -> 262370820 (16.12(262370820)(dcdf0a7f27)) via CMS archive
+2026-12-11 13:36:36 🧩 Patch-compatible release identities for mega: 262370820 (16.12(262370820)(dcdf0a7f27))
+2026-12-11 13:36:51 📦 APK cache hit (GitHub): mega.privacy.android.app 16.12(262370820)(dcdf0a7f27) profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 13:36:53 Observed signer certificate SHA-256 for cached-mega-v16.12-262370820-dcdf0a7f27.apks: b7f9372b649f4c9d03f4cbc74c37b218e94b03cdf95fd8142d76225fe62393d9
+2026-12-11 13:36:55 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:36:56 🪪 Verified APK identity: package=mega.privacy.android.app versionName=16.12(262370820)(dcdf0a7f27) versionCode=262370820
+2026-12-11 13:36:56 🧾 Recorded base APK source: mega 16.12(262370820)(dcdf0a7f27) -> GitHub Base APK Cache (restored from cache)
+2026-12-11 13:36:56 ⚡ Exact Base APK cache hit for mega v16.12(262370820)(dcdf0a7f27); skipping Google Play, Tailscale, and mirror providers
+2026-12-11 13:36:57 Downloaded mega v16.12(262370820)(dcdf0a7f27) from the provider chain into base-apk-input/mega-rushiranpise-arm64-v8a.apks
+EOF

@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "proton-vpn-rushiranpise-arm64-v8a.apks",
+      "sha256": "9e385f25d3f1483d1eb37ee02f7c8d2c1b4dd86ae0f41020d45c9fce0bf059a3",
+      "size": 35498134,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 61,
+      "timeout": 3,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/9e385f25d3f1483d1eb37ee02f7c8d2c1b4dd86ae0f41020d45c9fce0bf059a3/detection",
+      "last_analysis_date": 1796696404,
+      "reanalyzed": false
+    }
+  ]
+}

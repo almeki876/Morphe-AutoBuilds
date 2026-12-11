@@ -1,0 +1,37 @@
+app=smartnews
+source=haukist
+source_name=haukist
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48792734675
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 13:45:50 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/haukist/morphe-data (JAR-adjacent)
+2026-12-11 13:45:51 cli: INFO: Package name: jp.gocro.smartnews.android
+2026-12-11 13:45:51 cli: Most common compatible versions:
+2026-12-11 13:45:51 cli: 	26.10.30 (3 patches)
+2026-12-11 13:45:51 cli: 
+2026-12-11 13:45:51 list-versions for jp.gocro.smartnews.android took 3.8s
+2026-12-11 13:45:51 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/haukist/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.gocro.smartnews.android', 'Most common compatible versions:', '\t26.10.30 (3 patches)']
+2026-12-11 13:45:51 CLI parsed compatible versions: ['26.10.30']
+2026-12-11 13:45:52 📦 Using pre-downloaded tools from tools/haukist (2 files)
+2026-12-11 13:45:52 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 13:45:53 cli: INFO: Package name: jp.gocro.smartnews.android
+2026-12-11 13:45:53 cli: Most common compatible versions:
+2026-12-11 13:45:53 cli: 	26.10.30 (3 patches)
+2026-12-11 13:45:53 cli: 
+2026-12-11 13:45:53 list-versions for jp.gocro.smartnews.android took 1.4s
+2026-12-11 13:45:53 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.gocro.smartnews.android', 'Most common compatible versions:', '\t26.10.30 (3 patches)']
+2026-12-11 13:45:53 CLI parsed compatible versions: ['26.10.30']
+2026-12-11 13:46:03 APKPure history metadata status=200 package=jp.gocro.smartnews.android
+2026-12-11 13:46:03 APKPure history metadata found 20 release row(s) for jp.gocro.smartnews.android
+2026-12-11 13:46:03 ✓ APKPure resolved patch-required Android identity 26.10.30 -> 1147 (26.10.30) via history API
+2026-12-11 13:46:03 🧩 Patch-compatible release identities for smartnews: 1147 (26.10.30)
+2026-12-11 13:46:18 📦 APK cache hit (GitHub): jp.gocro.smartnews.android 26.10.30 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 13:46:23 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:46:23 🪪 Verified APK identity: package=jp.gocro.smartnews.android versionName=26.10.30 versionCode=1147
+2026-12-11 13:46:24 🧾 Recorded base APK source: smartnews 26.10.30 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 13:46:24 ⚡ Exact Base APK cache hit for smartnews v26.10.30; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 13:46:24 Downloaded smartnews v26.10.30 from the provider chain into base-apk-input/smartnews-haukist-arm64-v8a.apks
+EOF
