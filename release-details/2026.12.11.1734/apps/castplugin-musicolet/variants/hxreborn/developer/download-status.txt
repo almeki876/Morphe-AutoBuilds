@@ -1,0 +1,43 @@
+app=castplugin-musicolet
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48745574521
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 08:42:49 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hxreborn/morphe-data (JAR-adjacent)
+2026-12-11 08:42:51 cli: INFO: Package name: in.krosbits.castplugin
+2026-12-11 08:42:51 cli: Most common compatible versions:
+2026-12-11 08:42:51 cli: 	1.9 [versionCodes: ARM64_V8A=9, ARMEABI_V7A=9, X86_64=9, X86=9] (1 patch)
+2026-12-11 08:42:51 cli: 
+2026-12-11 08:42:51 list-versions for in.krosbits.castplugin took 4.4s
+2026-12-11 08:42:51 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hxreborn/morphe-data (JAR-adjacent)', 'INFO: Package name: in.krosbits.castplugin', 'Most common compatible versions:', '\t1.9 [versionCodes: ARM64_V8A=9, ARMEABI_V7A=9, X86_64=9, X86=9] (1 patch)']
+2026-12-11 08:42:51 CLI parsed compatible versions: ['1.9']
+2026-12-11 08:42:54 📦 Using pre-downloaded tools from tools/hxreborn (10 files)
+2026-12-11 08:42:54 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 08:42:55 cli: INFO: Package name: in.krosbits.castplugin
+2026-12-11 08:42:55 cli: Most common compatible versions:
+2026-12-11 08:42:55 cli: 	1.9 [versionCodes: ARM64_V8A=9, ARMEABI_V7A=9, X86_64=9, X86=9] (1 patch)
+2026-12-11 08:42:55 cli: 
+2026-12-11 08:42:55 list-versions for in.krosbits.castplugin took 1.8s
+2026-12-11 08:42:55 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: in.krosbits.castplugin', 'Most common compatible versions:', '\t1.9 [versionCodes: ARM64_V8A=9, ARMEABI_V7A=9, X86_64=9, X86=9] (1 patch)']
+2026-12-11 08:42:55 CLI parsed compatible versions: ['1.9']
+2026-12-11 08:43:01 APKPure history metadata status=200 package=in.krosbits.castplugin
+2026-12-11 08:43:01 APKPure history metadata found 12 release row(s) for in.krosbits.castplugin
+2026-12-11 08:43:01 ✓ APKPure resolved patch-required Android identity 1.9 -> 9 (1.9) via history API
+2026-12-11 08:43:01 🧩 Patch-compatible release identities for castplugin-musicolet: 9 (1.9)
+2026-12-11 08:43:01 Request GET /repos/almeki876/Morphe-AutoBuilds failed with 403: Forbidden
+2026-12-11 08:43:01 Setting next backoff to 892.076022s
+2026-12-11 08:58:11 📦 APK cache hit (GitHub): in.krosbits.castplugin 1.9 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 08:58:12 ⚠️  Japanese resources: absent (recorded only; not gated): all nested APKs were inspected; no Japanese resources were found
+2026-12-11 08:58:12 🪪 Verified APK identity: package=in.krosbits.castplugin versionName=1.9 versionCode=9
+2026-12-11 08:58:12 🧾 Recorded base APK source: castplugin-musicolet 1.9 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 08:58:12 ⚡ Exact Base APK cache hit for castplugin-musicolet v1.9; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 08:58:12 Downloaded castplugin-musicolet v1.9 from the provider chain into base-apk-input/castplugin-musicolet-hxreborn-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-11 08:43:01 Request GET /repos/almeki876/Morphe-AutoBuilds failed with 403: Forbidden
+EOF

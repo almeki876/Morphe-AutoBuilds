@@ -1,0 +1,43 @@
+app=prime-video-android-tv
+source=ajstrick81-clone
+source_name=ajstrick81 (Clone)
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48745574521
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 08:39:45 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/ajstrick81-clone/morphe-data (JAR-adjacent)
+2026-12-11 08:39:46 cli: INFO: Package name: com.amazon.amazonvideo.livingroom
+2026-12-11 08:39:46 cli: Form factor: TV
+2026-12-11 08:39:46 cli: Most common compatible versions:
+2026-12-11 08:39:46 cli: 	6.23.23+v15.5.0.70-armv7a (5 patches)
+2026-12-11 08:39:46 cli: 	6.24.7+v16.0.0.332-allAbis (5 patches)
+2026-12-11 08:39:46 cli: 
+2026-12-11 08:39:46 list-versions for com.amazon.amazonvideo.livingroom took 3.7s
+2026-12-11 08:39:46 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/ajstrick81-clone/morphe-data (JAR-adjacent)', 'INFO: Package name: com.amazon.amazonvideo.livingroom', 'Form factor: TV', 'Most common compatible versions:', '\t6.23.23+v15.5.0.70-armv7a (5 patches)', '\t6.24.7+v16.0.0.332-allAbis (5 patches)']
+2026-12-11 08:39:46 CLI parsed compatible versions: ['6.24.7+v16.0.0.332-allAbis', '6.23.23+v15.5.0.70-armv7a']
+2026-12-11 08:39:47 📦 Using pre-downloaded tools from tools/ajstrick81-clone (4 files)
+2026-12-11 08:39:48 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 08:39:49 cli: INFO: Package name: com.amazon.amazonvideo.livingroom
+2026-12-11 08:39:49 cli: Form factor: TV
+2026-12-11 08:39:49 cli: Most common compatible versions:
+2026-12-11 08:39:49 cli: 	6.23.23+v15.5.0.70-armv7a (5 patches)
+2026-12-11 08:39:49 cli: 	6.24.7+v16.0.0.332-allAbis (5 patches)
+2026-12-11 08:39:49 cli: 
+2026-12-11 08:39:49 list-versions for com.amazon.amazonvideo.livingroom took 1.6s
+2026-12-11 08:39:49 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.amazon.amazonvideo.livingroom', 'Form factor: TV', 'Most common compatible versions:', '\t6.23.23+v15.5.0.70-armv7a (5 patches)', '\t6.24.7+v16.0.0.332-allAbis (5 patches)']
+2026-12-11 08:39:49 CLI parsed compatible versions: ['6.24.7+v16.0.0.332-allAbis', '6.23.23+v15.5.0.70-armv7a']
+2026-12-11 08:39:55 APKPure history metadata status=200 package=com.amazon.amazonvideo.livingroom
+2026-12-11 08:39:55 APKPure history metadata found 20 release row(s) for com.amazon.amazonvideo.livingroom
+2026-12-11 08:39:55 ✓ APKPure resolved patch-required Android identity 6.24.7+v16.0.0.332-allAbis -> 606024070 (6.24.7+v16.0.0.332-allAbis) via history API
+2026-12-11 08:39:55 ✓ APKPure resolved patch-required Android identity 6.23.23+v15.5.0.70-armv7a -> 606023231 (6.23.23+v15.5.0.70-armv7a) via history API
+2026-12-11 08:39:55 🧩 Patch-compatible release identities for prime-video-android-tv: 606024070 (6.24.7+v16.0.0.332-allAbis), 606023231 (6.23.23+v15.5.0.70-armv7a)
+2026-12-11 08:40:10 📦 APK cache hit (GitHub): com.amazon.amazonvideo.livingroom 6.24.7+v16.0.0.332-allAbis profile=apkpure-armeabi-v7a-generic-v1
+2026-12-11 08:40:16 Observed signer certificate SHA-256 for cached-prime-video-android-tv-v6.24.7-v16.0.0.332-allAbis.apk: 2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625
+2026-12-11 08:40:17 Japanese resources: present (aapt resource configuration)
+2026-12-11 08:40:17 🪪 Verified APK identity: package=com.amazon.amazonvideo.livingroom versionName=6.24.7+v16.0.0.332-allAbis versionCode=606024070
+2026-12-11 08:40:17 🧾 Recorded base APK source: prime-video-android-tv 6.24.7+v16.0.0.332-allAbis -> GitHub Base APK Cache (restored from cache)
+2026-12-11 08:40:17 ⚡ Exact Base APK cache hit for prime-video-android-tv v6.24.7+v16.0.0.332-allAbis; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 08:40:17 Downloaded prime-video-android-tv v6.24.7+v16.0.0.332-allAbis from the provider chain into base-apk-input/prime-video-android-tv-ajstrick81-clone-armeabi-v7a.apk
+EOF

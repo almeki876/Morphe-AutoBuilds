@@ -1,0 +1,35 @@
+{
+  "app_name": "wps-office",
+  "source": "gindoki19",
+  "patch_source": "gindoki19",
+  "source_name": "gindoki19",
+  "version": "26.11.1",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 1,
+  "applied_patches": [
+    "Unlock premium features"
+  ],
+  "excluded_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Google sign-in via MicroG RE",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "wps-office-arm64-v8a-gindoki19-v26.11.1.apk"
+  ]
+}

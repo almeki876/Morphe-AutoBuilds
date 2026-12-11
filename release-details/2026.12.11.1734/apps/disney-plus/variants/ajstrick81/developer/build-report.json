@@ -1,0 +1,30 @@
+{
+  "app_name": "disney-plus",
+  "source": "ajstrick81",
+  "patch_source": "ajstrick81",
+  "source_name": "ajstrick81",
+  "version": "26.16.0+rc2-2026.09.08",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 1,
+  "applied_patches": [
+    "Disney+ Android TV"
+  ],
+  "excluded_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "disney-plus-arm64-v8a-ajstrick81-v26.16.0-rc2-2026.09.08.apk"
+  ]
+}

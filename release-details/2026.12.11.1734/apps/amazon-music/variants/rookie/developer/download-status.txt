@@ -1,0 +1,39 @@
+app=amazon-music
+source=rookie
+source_name=RookieEnough
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48745574521
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 08:40:40 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)
+2026-12-11 08:40:42 cli: INFO: Package name: com.amazon.mp3
+2026-12-11 08:40:42 cli: Most common compatible versions:
+2026-12-11 08:40:42 cli: 	26.36.1 (5 patches)
+2026-12-11 08:40:42 cli: 
+2026-12-11 08:40:42 list-versions for com.amazon.mp3 took 4.0s
+2026-12-11 08:40:42 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)', 'INFO: Package name: com.amazon.mp3', 'Most common compatible versions:', '\t26.36.1 (5 patches)']
+2026-12-11 08:40:42 CLI parsed compatible versions: ['26.36.1']
+2026-12-11 08:40:43 📦 Using pre-downloaded tools from tools/rookie (2 files)
+2026-12-11 08:40:43 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 08:40:44 cli: INFO: Package name: com.amazon.mp3
+2026-12-11 08:40:44 cli: Most common compatible versions:
+2026-12-11 08:40:44 cli: 	26.36.1 (5 patches)
+2026-12-11 08:40:44 cli: 
+2026-12-11 08:40:44 list-versions for com.amazon.mp3 took 1.2s
+2026-12-11 08:40:44 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.amazon.mp3', 'Most common compatible versions:', '\t26.36.1 (5 patches)']
+2026-12-11 08:40:44 CLI parsed compatible versions: ['26.36.1']
+2026-12-11 08:40:51 APKPure history metadata status=200 package=com.amazon.mp3
+2026-12-11 08:40:51 APKPure history metadata found 20 release row(s) for com.amazon.mp3
+2026-12-11 08:40:51 APKPure CMS archive found 34 release row(s) for com.amazon.mp3
+2026-12-11 08:40:51 ✓ APKPure resolved patch-required Android identity 26.36.1 -> 526360110 (26.36.1) via CMS archive
+2026-12-11 08:40:51 🧩 Patch-compatible release identities for amazon-music: 526360110 (26.36.1)
+2026-12-11 08:41:09 📦 APK cache hit (GitHub): com.amazon.mp3 26.36.1 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 08:41:13 Observed signer certificate SHA-256 for cached-amazon-music-v26.36.1.apks: 2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625
+2026-12-11 08:41:16 Japanese resources: present (aapt resource configuration)
+2026-12-11 08:41:17 🪪 Verified APK identity: package=com.amazon.mp3 versionName=26.36.1 versionCode=526360110
+2026-12-11 08:41:19 🧾 Recorded base APK source: amazon-music 26.36.1 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 08:41:19 ⚡ Exact Base APK cache hit for amazon-music v26.36.1; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 08:41:20 Downloaded amazon-music v26.36.1 from the provider chain into base-apk-input/amazon-music-rookie-arm64-v8a.apks
+EOF

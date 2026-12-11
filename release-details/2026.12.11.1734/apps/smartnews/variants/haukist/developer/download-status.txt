@@ -1,0 +1,118 @@
+app=smartnews
+source=haukist
+source_name=haukist
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48745574521
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 08:42:32 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/haukist/morphe-data (JAR-adjacent)
+2026-12-11 08:42:33 cli: INFO: Package name: jp.gocro.smartnews.android
+2026-12-11 08:42:33 cli: Most common compatible versions:
+2026-12-11 08:42:33 cli: 	26.10.30 (3 patches)
+2026-12-11 08:42:33 cli: 
+2026-12-11 08:42:33 list-versions for jp.gocro.smartnews.android took 2.7s
+2026-12-11 08:42:33 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/haukist/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.gocro.smartnews.android', 'Most common compatible versions:', '\t26.10.30 (3 patches)']
+2026-12-11 08:42:33 CLI parsed compatible versions: ['26.10.30']
+2026-12-11 08:42:34 📦 Using pre-downloaded tools from tools/haukist (2 files)
+2026-12-11 08:42:34 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 08:42:35 cli: INFO: Package name: jp.gocro.smartnews.android
+2026-12-11 08:42:35 cli: Most common compatible versions:
+2026-12-11 08:42:35 cli: 	26.10.30 (3 patches)
+2026-12-11 08:42:35 cli: 
+2026-12-11 08:42:35 list-versions for jp.gocro.smartnews.android took 0.8s
+2026-12-11 08:42:35 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.gocro.smartnews.android', 'Most common compatible versions:', '\t26.10.30 (3 patches)']
+2026-12-11 08:42:35 CLI parsed compatible versions: ['26.10.30']
+2026-12-11 08:42:41 APKPure history metadata status=200 package=jp.gocro.smartnews.android
+2026-12-11 08:42:41 APKPure history metadata found 20 release row(s) for jp.gocro.smartnews.android
+2026-12-11 08:42:41 ✓ APKPure resolved patch-required Android identity 26.10.30 -> 1147 (26.10.30) via history API
+2026-12-11 08:42:41 🧩 Patch-compatible release identities for smartnews: 1147 (26.10.30)
+2026-12-11 08:42:59 gh release download failed (exit 1): HTTP 403: API rate limit exceeded for installation. If you reach out to GitHub Support for help, please include the request ID 6C51:2EFEE6:189940F:4688006:6B1BB793 and timestamp 2026-12-11 08:42:59 UTC. For more on scraping GitHub and how it may affect your rights, please review our Terms of Service (https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) (https://api.github.com/repos/almeki876/Morphe-AutoBuilds/releases/assets/863183876)
+2026-12-11 08:43:00 APK cache asset download failed: HTTP 403 rate limit from api.github.com; server asks to retry after 6s
+2026-12-11 08:43:00 gh release download failed (exit 1): HTTP 403: API rate limit exceeded for installation. If you reach out to GitHub Support for help, please include the request ID 6C54:F2623:16D0DA1:40C327A:6B1BB794 and timestamp 2026-12-11 08:43:00 UTC. For more on scraping GitHub and how it may affect your rights, please review our Terms of Service (https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) (https://api.github.com/repos/almeki876/Morphe-AutoBuilds/releases/tags/base-apk-cache-v4-ja-jp-px9a-split)
+2026-12-11 08:43:01 APK cache asset download failed: HTTP 403 rate limit from api.github.com; server asks to retry after 9s
+Traceback (most recent call last):
+  File "/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/scripts/download_apks.py", line 1206, in <module>
+    main()
+  File "/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/scripts/download_apks.py", line 1133, in main
+    input_apk, version = _download(app_name, source, arch)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/scripts/download_apks.py", line 703, in _download
+    _request_japan_first_handoff(app_name)
+  File "/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/scripts/download_apks.py", line 208, in _request_japan_first_handoff
+    raise RuntimeError(
+RuntimeError: smartnews is configured for japan-first egress; requesting the workflow Tailscale retry before Google Play/provider network access
+===== Japan fallback download =====
+2026-12-11 08:43:19 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/haukist/morphe-data (JAR-adjacent)
+2026-12-11 08:43:19 cli: INFO: Package name: jp.gocro.smartnews.android
+2026-12-11 08:43:19 cli: Most common compatible versions:
+2026-12-11 08:43:19 cli: 	26.10.30 (3 patches)
+2026-12-11 08:43:19 cli: 
+2026-12-11 08:43:19 list-versions for jp.gocro.smartnews.android took 0.9s
+2026-12-11 08:43:19 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/haukist/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.gocro.smartnews.android', 'Most common compatible versions:', '\t26.10.30 (3 patches)']
+2026-12-11 08:43:19 CLI parsed compatible versions: ['26.10.30']
+2026-12-11 08:43:20 📦 Using pre-downloaded tools from tools/haukist (2 files)
+2026-12-11 08:43:21 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 08:43:21 cli: INFO: Package name: jp.gocro.smartnews.android
+2026-12-11 08:43:21 cli: Most common compatible versions:
+2026-12-11 08:43:21 cli: 	26.10.30 (3 patches)
+2026-12-11 08:43:21 cli: 
+2026-12-11 08:43:21 list-versions for jp.gocro.smartnews.android took 0.9s
+2026-12-11 08:43:21 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.gocro.smartnews.android', 'Most common compatible versions:', '\t26.10.30 (3 patches)']
+2026-12-11 08:43:21 CLI parsed compatible versions: ['26.10.30']
+2026-12-11 08:44:21 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 5978874 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 6.2s
+2026-12-11 08:45:27 F-Droid index fetch failed for https://f-droid.org/repo/index-v2.json: Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 5454658 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-12-11 08:46:27 Request to https://f-droid.org/archive/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 6486715 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 8.8s
+2026-12-11 08:47:36 F-Droid index fetch failed for https://f-droid.org/archive/index-v2.json: Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 6093496 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-12-11 08:47:37 APKPure history metadata status=200 package=jp.gocro.smartnews.android
+2026-12-11 08:47:37 APKPure history metadata found 20 release row(s) for jp.gocro.smartnews.android
+2026-12-11 08:47:37 ✓ APKPure resolved patch-required Android identity 26.10.30 -> 1147 (26.10.30) via history API
+2026-12-11 08:47:37 🧩 Patch-compatible release identities for smartnews: 1147 (26.10.30)
+2026-12-11 08:47:38 Request GET /repos/almeki876/Morphe-AutoBuilds failed with 403: Forbidden
+2026-12-11 08:47:38 Setting next backoff to 615.273166s
+===== Final provider rescue =====
+2026-12-11 08:58:31 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/haukist/morphe-data (JAR-adjacent)
+2026-12-11 08:58:32 cli: INFO: Package name: jp.gocro.smartnews.android
+2026-12-11 08:58:32 cli: Most common compatible versions:
+2026-12-11 08:58:32 cli: 	26.10.30 (3 patches)
+2026-12-11 08:58:32 cli: 
+2026-12-11 08:58:32 list-versions for jp.gocro.smartnews.android took 0.9s
+2026-12-11 08:58:32 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/haukist/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.gocro.smartnews.android', 'Most common compatible versions:', '\t26.10.30 (3 patches)']
+2026-12-11 08:58:32 CLI parsed compatible versions: ['26.10.30']
+2026-12-11 08:58:33 📦 Using pre-downloaded tools from tools/haukist (2 files)
+2026-12-11 08:58:33 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 08:58:33 cli: INFO: Package name: jp.gocro.smartnews.android
+2026-12-11 08:58:33 cli: Most common compatible versions:
+2026-12-11 08:58:33 cli: 	26.10.30 (3 patches)
+2026-12-11 08:58:33 cli: 
+2026-12-11 08:58:33 list-versions for jp.gocro.smartnews.android took 0.8s
+2026-12-11 08:58:33 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.gocro.smartnews.android', 'Most common compatible versions:', '\t26.10.30 (3 patches)']
+2026-12-11 08:58:33 CLI parsed compatible versions: ['26.10.30']
+2026-12-11 08:58:41 APKPure history metadata status=200 package=jp.gocro.smartnews.android
+2026-12-11 08:58:41 APKPure history metadata found 20 release row(s) for jp.gocro.smartnews.android
+2026-12-11 08:58:41 ✓ APKPure resolved patch-required Android identity 26.10.30 -> 1147 (26.10.30) via history API
+2026-12-11 08:58:41 🧩 Patch-compatible release identities for smartnews: 1147 (26.10.30)
+2026-12-11 08:58:41 APK cache deleting corrupt staged asset baseapk-v2--p_anAuZ29jcm8uc21hcnRuZXdzLmFuZHJvaWQ--v_MjYuMTAuMzA--51cae48896346c49b98aca689384a60821e7bb8a95ff21b5c983322701b3f389--dp_aurora-google-play-arm64-v8a-generic-v1.apks
+2026-12-11 08:58:58 📦 APK cache hit (GitHub): jp.gocro.smartnews.android 26.10.30 profile=cache-arm64-v8a-generic-v1
+2026-12-11 08:59:00 Japanese resources: present (aapt resource configuration)
+2026-12-11 08:59:00 🪪 Verified APK identity: package=jp.gocro.smartnews.android versionName=26.10.30 versionCode=1147
+2026-12-11 08:59:01 🧾 Recorded base APK source: smartnews 26.10.30 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 08:59:01 ⚡ Exact Base APK cache hit for smartnews v26.10.30; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 08:59:01 Downloaded smartnews v26.10.30 from the provider chain into base-apk-input/smartnews-haukist-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-11 08:42:59 gh release download failed (exit 1): HTTP 403: API rate limit exceeded for installation. If you reach out to GitHub Support for help, please include the request ID 6C51:2EFEE6:189940F:4688006:6B1BB793 and timestamp 2026-12-11 08:42:59 UTC. For more on scraping GitHub and how it may affect your rights, please review our Terms of Service (https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) (https://api.github.com/repos/almeki876/Morphe-AutoBuilds/releas
+2026-12-11 08:43:00 APK cache asset download failed: HTTP 403 rate limit from api.github.com; server asks to retry after 6s
+2026-12-11 08:43:00 gh release download failed (exit 1): HTTP 403: API rate limit exceeded for installation. If you reach out to GitHub Support for help, please include the request ID 6C54:F2623:16D0DA1:40C327A:6B1BB794 and timestamp 2026-12-11 08:43:00 UTC. For more on scraping GitHub and how it may affect your rights, please review our Terms of Service (https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) (https://api.github.com/repos/almeki876/Morphe-AutoBuilds/release
+2026-12-11 08:43:01 APK cache asset download failed: HTTP 403 rate limit from api.github.com; server asks to retry after 9s
+Traceback (most recent call last):
+    raise RuntimeError(
+RuntimeError: smartnews is configured for japan-first egress; requesting the workflow Tailscale retry before Google Play/provider network access
+2026-12-11 08:44:21 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 5978874 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 6.2s
+2026-12-11 08:45:27 F-Droid index fetch failed for https://f-droid.org/repo/index-v2.json: Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 5454658 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-12-11 08:46:27 Request to https://f-droid.org/archive/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 6486715 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 8.8s
+2026-12-11 08:47:36 F-Droid index fetch failed for https://f-droid.org/archive/index-v2.json: Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 6093496 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-12-11 08:47:38 Request GET /repos/almeki876/Morphe-AutoBuilds failed with 403: Forbidden
+EOF

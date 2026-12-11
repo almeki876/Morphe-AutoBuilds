@@ -1,0 +1,38 @@
+app=xodo
+source=gindoki19
+source_name=ginDoki19
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48745574521
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 08:38:41 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/gindoki19/morphe-data (JAR-adjacent)
+2026-12-11 08:38:42 cli: INFO: Package name: com.xodo.pdf.reader
+2026-12-11 08:38:42 cli: Most common compatible versions:
+2026-12-11 08:38:42 cli: 	11.4.0 [versionCodes: ARMEABI_V7A=111040001, ARM64_V8A=211040001] (1 patch)
+2026-12-11 08:38:42 cli: 
+2026-12-11 08:38:42 list-versions for com.xodo.pdf.reader took 5.8s
+2026-12-11 08:38:42 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/gindoki19/morphe-data (JAR-adjacent)', 'INFO: Package name: com.xodo.pdf.reader', 'Most common compatible versions:', '\t11.4.0 [versionCodes: ARMEABI_V7A=111040001, ARM64_V8A=211040001] (1 patch)']
+2026-12-11 08:38:42 CLI parsed compatible versions: ['11.4.0']
+2026-12-11 08:38:43 📦 Using pre-downloaded tools from tools/gindoki19 (5 files)
+2026-12-11 08:38:44 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 08:38:44 cli: INFO: Package name: com.xodo.pdf.reader
+2026-12-11 08:38:44 cli: Most common compatible versions:
+2026-12-11 08:38:44 cli: 	11.4.0 [versionCodes: ARMEABI_V7A=111040001, ARM64_V8A=211040001] (1 patch)
+2026-12-11 08:38:44 cli: 
+2026-12-11 08:38:44 list-versions for com.xodo.pdf.reader took 1.1s
+2026-12-11 08:38:44 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.xodo.pdf.reader', 'Most common compatible versions:', '\t11.4.0 [versionCodes: ARMEABI_V7A=111040001, ARM64_V8A=211040001] (1 patch)']
+2026-12-11 08:38:44 CLI parsed compatible versions: ['11.4.0']
+2026-12-11 08:38:50 APKPure history metadata status=200 package=com.xodo.pdf.reader
+2026-12-11 08:38:50 APKPure history metadata found 20 release row(s) for com.xodo.pdf.reader
+2026-12-11 08:38:50 ✓ APKPure resolved patch-required Android identity 11.4.0 -> 211040001 (11.4.0) via history API
+2026-12-11 08:38:50 🧩 Patch-compatible release identities for xodo: 211040001 (11.4.0)
+2026-12-11 08:39:05 📦 APK cache hit (GitHub): com.xodo.pdf.reader 11.4.0 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 08:39:06 Observed signer certificate SHA-256 for cached-xodo-v11.4.0.apk: 4b64ff7b9eabd688754309e19167b3db49cd327577f37081c9bcbf19deab10a3
+2026-12-11 08:39:07 Japanese resources: present (aapt resource configuration)
+2026-12-11 08:39:07 🪪 Verified APK identity: package=com.xodo.pdf.reader versionName=11.4.0 versionCode=211040001
+2026-12-11 08:39:07 🧾 Recorded base APK source: xodo 11.4.0 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 08:39:07 ⚡ Exact Base APK cache hit for xodo v11.4.0; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 08:39:08 Downloaded xodo v11.4.0 from the provider chain into base-apk-input/xodo-gindoki19-arm64-v8a.apk
+EOF

@@ -1,0 +1,100 @@
+app=prime-video
+source=semicoloncolonel
+source_name=semicoloncolonel
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48745574521
+apk=prime-video-arm64-v8a-semicoloncolonel-v3.0.483.2247.apk
+
+traceback_or_error_tail<<EOF
+Description: Stops the app's analytics, session replay, and attribution services.
+Enabled: false
+2026-12-11 09:04:20 enable_patches=[]  disable_patches=[]
+2026-12-11 09:04:21 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.6.3-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-prime-video-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-prime-video-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.4.0-dev.7.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/prime-video-arm64-v8a-patch-v3.0.483.2247.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apk
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for com.amazon.avod.thirdpartyclient v3.0.483.2247...
+INFO: Skipping disabled: Hide Airship in-app messages (default)
+INFO: Skipping disabled: Hide Braze in-app messages (default)
+INFO: Skipping disabled: Hide Google Play rating prompt (default)
+INFO: Skipping disabled: Spoof signature (default)
+INFO: Skipping disabled: Block AppsFlyer (default)
+INFO: Skipping disabled: Block Adjust (default)
+INFO: Skipping disabled: Block Kochava (default)
+INFO: Skipping disabled: Auto-skip intro and recap (experimental) (default)
+INFO: Skipping disabled: Disable AI (default)
+INFO: Skipping disabled: Skip Are you still watching (experimental) (default)
+INFO: Skipping disabled: Block analytics & tracking (default)
+INFO: Skipping disabled: Strip tracking from shared links (experimental) (default)
+INFO: Skipping disabled: Disable auto-updates (default)
+INFO: Skipping disabled: Hide device identifiers (default)
+INFO: Skipping disabled: Reject OneTrust consent (default)
+INFO: Skipping disabled: Reject Sourcepoint consent (default)
+INFO: Applying 3 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 4748 files can be decoded
+INFO: Building instruction indexes for 90605 classes...
+INFO: Executing patches
+INFO: Applied: Hide rating prompt
+INFO: Applied: Rename shared permissions
+INFO: Applied: Skip ads
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 202 unchanged extension classes to 1 DEX files
+INFO: Changed 11 of 90807 classes to mutable
+INFO: Writing 11 new classes to new DEX files
+INFO: Processing 11 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-prime-video-arm64-v8a/patching-1796979863591/patcher/patched/newDex
+INFO: Stripped 11 modified classes from 4 original DEX files
+INFO: Carried the baseline profile over to 14 DEX files
+INFO: Compiling modified resources
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 0 lib files
+INFO: Decoded 0 of 4748 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 4487 unchanged archive entries, rebuilding 2 entries, dropping 0 entries, leaving out 19 replaced entries
+INFO: Resource APK scan: 200ms write: 1.2s
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/prime-video-arm64-v8a-patch-v3.0.483.2247.apk
+INFO: Patching took 6.9 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-prime-video-arm64-v8a.json
+2026-12-11 09:04:31 Anddea custom icon proof skipped for prime-video-arm64-v8a-patch-v3.0.483.2247.apk (APP_NAME='prime-video', SOURCE='semicoloncolonel')
+2026-12-11 09:04:31 Validated patched APK: 125213558 bytes (ABIs: arm64-v8a)
+2026-12-11 09:04:37 Normalized patched APK ZIP headers
+2026-12-11 09:04:38 Anddea custom icon proof skipped for prime-video-arm64-v8a-patch-v3.0.483.2247.apk (APP_NAME='prime-video', SOURCE='semicoloncolonel')
+2026-12-11 09:04:38 Japanese resources: present (aapt resource configuration)
+2026-12-11 09:04:38 patched output identity mismatch: verified com.amazon.avod.thirdpartyclient 3.0.483.2247 (483002247)
+2026-12-11 09:04:38 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-11 09:04:38 [SIZE] patched: 120607164 bytes (prime-video-arm64-v8a-patch-v3.0.483.2247.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-11 09:04:43 Japanese resources: present (aapt resource configuration)
+2026-12-11 09:04:43 signed output identity mismatch: verified com.amazon.avod.thirdpartyclient 3.0.483.2247 (483002247)
+2026-12-11 09:04:43 [SIZE] signed: 121408353 bytes (prime-video-arm64-v8a-semicoloncolonel-v3.0.483.2247.apk)
+✅ APK built: prime-video-arm64-v8a-semicoloncolonel-v3.0.483.2247.apk
+✅ Built arm64-v8a: prime-video-arm64-v8a-semicoloncolonel-v3.0.483.2247.apk
+
+🎯 1 APK(s) built for 'prime-video':
+   📱 prime-video-arm64-v8a-semicoloncolonel-v3.0.483.2247.apk
+EOF
+
+error_lines<<EOF
+Description: Stops Alexa's Bugsnag crash and error reports.
+Description: Lets the re-signed app start by passing Pairip's license check and skipping its error dialog.
+Description: Lets the re-signed app start by passing Pairip's license check and skipping its error dialog.
+Name: Skip age check errors
+Description: Opens the app without the "Error on Google Services" dialog when Google Play cannot check your age, such as on a phone without the Play Store. An age result from Google Play still applies.
+Description: Lets the re-signed app start by passing Pairip's license check and skipping its error dialog.
+2026-12-11 09:04:21 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

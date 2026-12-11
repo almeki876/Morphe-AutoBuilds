@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "release_tag": "2026.12.11.1734",
+  "exclusions": [
+    {
+      "app_name": "discord",
+      "source": "venus",
+      "verdict": "unknown",
+      "reason": "No VirusTotal scan result was recorded for discord-venus-arm64-v8a.apks.",
+      "base_files": [],
+      "final_files": [],
+      "malicious": 0,
+      "suspicious": 0,
+      "sha256": [],
+      "permalinks": [],
+      "failures": [],
+      "apk_files": [
+        "discord-arm64-v8a-venus-v351.11---Stable.apk"
+      ]
+    }
+  ]
+}

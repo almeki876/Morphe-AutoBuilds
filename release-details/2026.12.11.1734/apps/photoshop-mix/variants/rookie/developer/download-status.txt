@@ -1,0 +1,55 @@
+app=photoshop-mix
+source=rookie
+source_name=RookieEnough
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48745574521
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 08:36:47 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)
+2026-12-11 08:36:48 cli: INFO: Package name: com.adobe.photoshopmix
+2026-12-11 08:36:48 cli: Most common compatible versions:
+2026-12-11 08:36:48 cli: 	Any
+2026-12-11 08:36:48 cli: 
+2026-12-11 08:36:48 list-versions for com.adobe.photoshopmix took 3.6s
+2026-12-11 08:36:48 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adobe.photoshopmix', 'Most common compatible versions:', '\tAny']
+2026-12-11 08:36:48 CLI parsed compatible versions: []
+2026-12-11 08:36:49 📦 Using pre-downloaded tools from tools/rookie (2 files)
+2026-12-11 08:36:50 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 08:36:51 cli: INFO: Package name: com.adobe.photoshopmix
+2026-12-11 08:36:51 cli: Most common compatible versions:
+2026-12-11 08:36:51 cli: 	Any
+2026-12-11 08:36:51 cli: 
+2026-12-11 08:36:51 list-versions for com.adobe.photoshopmix took 1.3s
+2026-12-11 08:36:51 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adobe.photoshopmix', 'Most common compatible versions:', '\tAny']
+2026-12-11 08:36:51 CLI parsed compatible versions: []
+2026-12-11 08:36:51 🧩 Patch-compatible release identities for photoshop-mix: 
+2026-12-11 08:36:51 ⏭️  github: no config for photoshop-mix, skipping
+2026-12-11 08:36:51 ⏭️  fdroid: no config for photoshop-mix, skipping
+2026-12-11 08:36:51 ⚠️  apkmirror: CLI/patch version lookup failed for photoshop-mix, falling back to get_latest_version
+2026-12-11 08:37:03 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/adobe/photoshop-mix/
+2026-12-11 08:37:03 APKMirror discovery page recovered via browser: https://www.apkmirror.com/uploads/?appcategory=photoshop-mix
+2026-12-11 08:37:07 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.adobe.photoshopmix
+2026-12-11 08:37:10 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=photoshop-mix
+2026-12-11 08:37:10 ❌ apkmirror: could not resolve any version for photoshop-mix
+2026-12-11 08:37:10 ⚠️  apkpure: CLI/patch version lookup failed for photoshop-mix, falling back to get_latest_version
+2026-12-11 08:37:11 APKPure history metadata status=200 package=com.adobe.photoshopmix
+2026-12-11 08:37:11 APKPure history metadata found 19 release row(s) for com.adobe.photoshopmix
+2026-12-11 08:37:11 APKPure history API reports 57 (2.6.3) for photoshop-mix
+2026-12-11 08:37:11 🔍 apkpure: trying compatible version 2.6.3 for photoshop-mix
+2026-12-11 08:37:28 📦 APK cache hit (GitHub): com.adobe.photoshopmix 2.6.3 profile=apkpure-arm64-v8a-generic-v1
+2026-12-11 08:37:29 Observed signer certificate SHA-256 for cached-photoshop-mix-v2.6.3.apk: 1f6fc38867acb7c706925c6d23333077264a583bd92b0353396431dca837bb96
+2026-12-11 08:37:30 Japanese resources: present (aapt resource configuration)
+2026-12-11 08:37:30 🧾 Recorded base APK source: photoshop-mix 2.6.3 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 08:37:30 Observed signer certificate SHA-256 for cached-photoshop-mix-v2.6.3.apk: 1f6fc38867acb7c706925c6d23333077264a583bd92b0353396431dca837bb96
+2026-12-11 08:37:30 Japanese resources: present (aapt resource configuration)
+2026-12-11 08:37:30 🪪 Verified APK identity: package=com.adobe.photoshopmix versionName=2.6.3 versionCode=57
+2026-12-11 08:37:31 Downloaded photoshop-mix v2.6.3 from the provider chain into base-apk-input/photoshop-mix-rookie-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-11 08:36:51 ⚠️  apkmirror: CLI/patch version lookup failed for photoshop-mix, falling back to get_latest_version
+2026-12-11 08:37:10 ❌ apkmirror: could not resolve any version for photoshop-mix
+2026-12-11 08:37:10 ⚠️  apkpure: CLI/patch version lookup failed for photoshop-mix, falling back to get_latest_version
+EOF

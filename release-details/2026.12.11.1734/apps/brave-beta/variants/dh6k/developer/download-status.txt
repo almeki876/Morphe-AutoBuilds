@@ -1,0 +1,57 @@
+app=brave-beta
+source=dh6k
+source_name=dh6k
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48745574521
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 08:40:27 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/dh6k/morphe-data (JAR-adjacent)
+2026-12-11 08:40:28 cli: INFO: Package name: com.brave.browser_beta
+2026-12-11 08:40:28 cli: Most common compatible versions:
+2026-12-11 08:40:28 cli: 	Any
+2026-12-11 08:40:28 cli: 
+2026-12-11 08:40:28 list-versions for com.brave.browser_beta took 4.5s
+2026-12-11 08:40:28 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/dh6k/morphe-data (JAR-adjacent)', 'INFO: Package name: com.brave.browser_beta', 'Most common compatible versions:', '\tAny']
+2026-12-11 08:40:28 CLI parsed compatible versions: []
+2026-12-11 08:40:29 📦 Using pre-downloaded tools from tools/dh6k (2 files)
+2026-12-11 08:40:30 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 08:40:30 cli: INFO: Package name: com.brave.browser_beta
+2026-12-11 08:40:30 cli: Most common compatible versions:
+2026-12-11 08:40:30 cli: 	Any
+2026-12-11 08:40:30 cli: 
+2026-12-11 08:40:30 list-versions for com.brave.browser_beta took 1.0s
+2026-12-11 08:40:30 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.brave.browser_beta', 'Most common compatible versions:', '\tAny']
+2026-12-11 08:40:30 CLI parsed compatible versions: []
+2026-12-11 08:40:30 🧩 Patch-compatible release identities for brave-beta: 
+2026-12-11 08:40:30 🔐 Trying fast gplaydl Google Play path: package=com.brave.browser_beta current release (no version candidate; no exact version requested)
+2026-12-11 08:40:32 ⚠️  Fast gplaydl failed for com.brave.browser_beta: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-11 08:40:32 🔐 Downloading current release through playfetch Google Play: package=com.brave.browser_beta device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-11 08:40:33 📥 playfetch payload progress: files=1 bytes=0
+2026-12-11 08:40:34 📥 playfetch payload progress: files=1 bytes=25165632
+2026-12-11 08:40:34 📥 playfetch payload progress: files=1 bytes=62914080
+2026-12-11 08:40:35 📥 playfetch payload progress: files=1 bytes=98729232
+2026-12-11 08:40:35 📥 playfetch payload progress: files=1 bytes=127614016
+2026-12-11 08:40:36 📥 playfetch payload progress: files=1 bytes=157285200
+2026-12-11 08:40:36 📥 playfetch payload progress: files=1 bytes=186645104
+2026-12-11 08:40:37 📥 playfetch payload progress: files=1 bytes=208026064
+2026-12-11 08:40:37 📥 playfetch payload progress: files=1 bytes=243267776
+2026-12-11 08:40:38 📥 playfetch payload progress: files=2 bytes=271009922
+2026-12-11 08:40:38 📥 playfetch payload progress: files=2 bytes=281495602
+2026-12-11 08:40:39 📥 playfetch payload progress: files=3 bytes=281811339
+2026-12-11 08:40:39 📥 playfetch payload progress: files=5 bytes=284178549
+2026-12-11 08:41:01 Japanese resources: present (aapt resource configuration)
+2026-12-11 08:41:01 ✅ playfetch Google Play hashes and manifest verified: package=com.brave.browser_beta versionName=1.102.61 versionCode=430206104 files=4
+2026-12-11 08:41:05 Observed signer certificate SHA-256 for com.brave.browser_beta-google-play.apks: 9c2db70513515fdbfbbc585b3edf3d7123d4dc67c94ffd306361c1d79bbf18ac
+2026-12-11 08:41:09 Japanese resources: present (aapt resource configuration)
+2026-12-11 08:41:10 🪪 Verified APK identity: package=com.brave.browser_beta versionName=1.102.61 versionCode=430206104
+2026-12-11 08:41:11 📥 Staged integrity-checked APK cache candidate: com.brave.browser_beta 1.102.61 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-11 08:41:14 🧾 Recorded base APK source: brave-beta 1.102.61 -> aurora-google-play
+2026-12-11 08:41:14 ✅ Google Play selected as APK origin for brave-beta v1.102.61
+2026-12-11 08:41:15 Downloaded brave-beta v1.102.61 from the provider chain into base-apk-input/brave-beta-dh6k-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-11 08:40:32 ⚠️  Fast gplaydl failed for com.brave.browser_beta: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configura
+EOF

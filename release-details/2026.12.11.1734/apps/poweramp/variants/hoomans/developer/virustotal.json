@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "poweramp-hoomans-arm64-v8a.apks",
+      "sha256": "177c0bb12b93b8bc03d3c4e56d9cd7cb67e3dd002ae96bf31b902c75777d40fc",
+      "size": 12820704,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 61,
+      "timeout": 4,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/177c0bb12b93b8bc03d3c4e56d9cd7cb67e3dd002ae96bf31b902c75777d40fc/detection",
+      "last_analysis_date": 1796696454,
+      "reanalyzed": false
+    }
+  ]
+}

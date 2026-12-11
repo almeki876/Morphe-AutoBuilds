@@ -1,0 +1,40 @@
+app=twitch-android-tv
+source=ajstrick81
+source_name=ajstrick81
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48745574521
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 08:38:06 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/ajstrick81/morphe-data (JAR-adjacent)
+2026-12-11 08:38:07 cli: INFO: Package name: tv.twitch.android.app
+2026-12-11 08:38:07 cli: Form factor: TV
+2026-12-11 08:38:07 cli: Most common compatible versions:
+2026-12-11 08:38:07 cli: 	13.0.0.2 (1 patch)
+2026-12-11 08:38:07 cli: 
+2026-12-11 08:38:07 list-versions for tv.twitch.android.app took 5.1s
+2026-12-11 08:38:07 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/ajstrick81/morphe-data (JAR-adjacent)', 'INFO: Package name: tv.twitch.android.app', 'Form factor: TV', 'Most common compatible versions:', '\t13.0.0.2 (1 patch)']
+2026-12-11 08:38:07 CLI parsed compatible versions: ['13.0.0.2']
+2026-12-11 08:38:09 📦 Using pre-downloaded tools from tools/ajstrick81 (4 files)
+2026-12-11 08:38:09 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 08:38:10 cli: INFO: Package name: tv.twitch.android.app
+2026-12-11 08:38:10 cli: Form factor: TV
+2026-12-11 08:38:10 cli: Most common compatible versions:
+2026-12-11 08:38:10 cli: 	13.0.0.2 (1 patch)
+2026-12-11 08:38:10 cli: 
+2026-12-11 08:38:10 list-versions for tv.twitch.android.app took 1.2s
+2026-12-11 08:38:10 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: tv.twitch.android.app', 'Form factor: TV', 'Most common compatible versions:', '\t13.0.0.2 (1 patch)']
+2026-12-11 08:38:10 CLI parsed compatible versions: ['13.0.0.2']
+2026-12-11 08:38:15 APKPure history metadata status=200 package=tv.twitch.android.app
+2026-12-11 08:38:15 APKPure history metadata found 20 release row(s) for tv.twitch.android.app
+2026-12-11 08:38:15 ✓ APKPure resolved patch-required Android identity 13.0.0.2 -> 1100000018 (13.0.0.2) via history API
+2026-12-11 08:38:15 🧩 Patch-compatible release identities for twitch-android-tv: 1100000018 (13.0.0.2)
+2026-12-11 08:38:31 📦 APK cache hit (GitHub): tv.twitch.android.app 13.0.0.2 profile=apkmirror-arm64-v8a-generic-v1
+2026-12-11 08:38:38 Observed signer certificate SHA-256 for cached-twitch-android-tv-v13.0.0.2.apk: 1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53
+2026-12-11 08:38:39 Japanese resources: present (aapt resource configuration)
+2026-12-11 08:38:39 🪪 Verified APK identity: package=tv.twitch.android.app versionName=13.0.0.2 versionCode=1100000018
+2026-12-11 08:38:40 🧾 Recorded base APK source: twitch-android-tv 13.0.0.2 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 08:38:40 ⚡ Exact Base APK cache hit for twitch-android-tv v13.0.0.2; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 08:38:40 Downloaded twitch-android-tv v13.0.0.2 from the provider chain into base-apk-input/twitch-android-tv-ajstrick81-arm64-v8a.apk
+EOF

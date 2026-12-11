@@ -1,0 +1,38 @@
+app=musicolet
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48745574521
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 08:41:19 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hxreborn/morphe-data (JAR-adjacent)
+2026-12-11 08:41:21 cli: INFO: Package name: in.krosbits.musicolet
+2026-12-11 08:41:21 cli: Most common compatible versions:
+2026-12-11 08:41:21 cli: 	6.14.1 build540 [versionCodes: ARM64_V8A=54000, ARMEABI_V7A=54000, X86_64=54000, X86=54000] (1 patch)
+2026-12-11 08:41:21 cli: 
+2026-12-11 08:41:21 list-versions for in.krosbits.musicolet took 4.9s
+2026-12-11 08:41:21 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hxreborn/morphe-data (JAR-adjacent)', 'INFO: Package name: in.krosbits.musicolet', 'Most common compatible versions:', '\t6.14.1 build540 [versionCodes: ARM64_V8A=54000, ARMEABI_V7A=54000, X86_64=54000, X86=54000] (1 patch)']
+2026-12-11 08:41:21 CLI parsed compatible versions: ['6.14.1 build540']
+2026-12-11 08:41:25 📦 Using pre-downloaded tools from tools/hxreborn (10 files)
+2026-12-11 08:41:25 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 08:41:27 cli: INFO: Package name: in.krosbits.musicolet
+2026-12-11 08:41:27 cli: Most common compatible versions:
+2026-12-11 08:41:27 cli: 	6.14.1 build540 [versionCodes: ARM64_V8A=54000, ARMEABI_V7A=54000, X86_64=54000, X86=54000] (1 patch)
+2026-12-11 08:41:27 cli: 
+2026-12-11 08:41:27 list-versions for in.krosbits.musicolet took 2.9s
+2026-12-11 08:41:27 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: in.krosbits.musicolet', 'Most common compatible versions:', '\t6.14.1 build540 [versionCodes: ARM64_V8A=54000, ARMEABI_V7A=54000, X86_64=54000, X86=54000] (1 patch)']
+2026-12-11 08:41:27 CLI parsed compatible versions: ['6.14.1 build540']
+2026-12-11 08:41:34 APKPure history metadata status=200 package=in.krosbits.musicolet
+2026-12-11 08:41:34 APKPure history metadata found 20 release row(s) for in.krosbits.musicolet
+2026-12-11 08:41:34 ✓ APKPure resolved patch-required Android identity 6.14.1 build540 -> 54000 (6.14.1 build540) via history API
+2026-12-11 08:41:34 🧩 Patch-compatible release identities for musicolet: 54000 (6.14.1 build540)
+2026-12-11 08:41:50 📦 APK cache hit (GitHub): in.krosbits.musicolet 6.14.1 build540 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 08:41:52 Observed signer certificate SHA-256 for cached-musicolet-v6.14.1-build540.apks: 8a4d4121f541e3644c1fd1e5c3502eb4bea49792cafd26e600d413cd1f10851f
+2026-12-11 08:41:53 Japanese resources: present (aapt resource configuration)
+2026-12-11 08:41:53 🪪 Verified APK identity: package=in.krosbits.musicolet versionName=6.14.1 build540 versionCode=54000
+2026-12-11 08:41:53 🧾 Recorded base APK source: musicolet 6.14.1 build540 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 08:41:53 ⚡ Exact Base APK cache hit for musicolet v6.14.1 build540; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 08:41:53 Downloaded musicolet v6.14.1 build540 from the provider chain into base-apk-input/musicolet-hxreborn-arm64-v8a.apks
+EOF

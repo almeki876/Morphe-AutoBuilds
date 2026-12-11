@@ -1,0 +1,32 @@
+{
+  "app_name": "windy",
+  "source": "amfakh",
+  "patch_source": "amfakh",
+  "source_name": "amfakh",
+  "version": "51.5.0",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 3,
+  "applied_patches": [
+    "Disable analytics",
+    "GmsCore support",
+    "Premium unlock"
+  ],
+  "excluded_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "windy-arm64-v8a-amfakh-v51.5.0.apk"
+  ]
+}

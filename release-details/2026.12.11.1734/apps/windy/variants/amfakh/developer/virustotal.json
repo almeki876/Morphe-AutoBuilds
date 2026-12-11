@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "windy-amfakh-arm64-v8a.apks",
+      "sha256": "fffabae8e1f7ca427a2f931364f5de24b759f9db60fa09a20dcc2630be78299a",
+      "size": 39926470,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 55,
+      "timeout": 8,
+      "failure": 1,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/fffabae8e1f7ca427a2f931364f5de24b759f9db60fa09a20dcc2630be78299a/detection",
+      "last_analysis_date": 1796925017,
+      "reanalyzed": false
+    }
+  ]
+}
