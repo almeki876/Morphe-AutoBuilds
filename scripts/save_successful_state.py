@@ -32,6 +32,7 @@ OBTAINIUM_IMPORT_DIR = Path("obtainium")
 APP_STATUS_FILE = Path("Morphe-AutoBuilds-App-Status.md")
 APP_STATUS_JA_FILE = Path("Morphe-AutoBuilds-App-Status.ja.md")
 BUILD_RESULTS_DIR = Path("build-results")
+_MISSING = object()
 def _github_headers() -> dict[str, str]:
     return {
         "Accept": "application/vnd.github+json",
@@ -694,21 +695,27 @@ def _merge_concurrent_state(baseline: dict, desired: dict, fresh: dict) -> dict:
     merged = dict(fresh)
     all_keys = set(baseline) | set(desired)
     for key in all_keys:
-        before = baseline.get(key, object())
-        after = desired.get(key, object())
+        # One shared sentinel: a fresh object() per lookup made an
+        # absent key compare unequal to itself, so every newly
+        # recorded source looked like a concurrent remote change
+        # (run 48704819352 warnings naming '<object object ...>').
+        before = baseline.get(key, _MISSING)
+        after = desired.get(key, _MISSING)
         if before == after:
             continue
-        fresh_value = fresh.get(key, object())
+        fresh_value = fresh.get(key, _MISSING)
         both_moved = fresh_value != before and fresh_value != after
         if both_moved:
             # Both sides moved the same key during this run.  This
             # run's successful build stays authoritative, but the
             # overwrite must not be silent (S-04): name the key and
             # both values so the discarded write is visible.
+            shown_fresh = "<absent>" if fresh_value is _MISSING else repr(fresh_value)
+            shown_after = "<absent>" if after is _MISSING else repr(after)
             print(
                 f"::warning::State key {key!r} changed concurrently: "
-                f"remote advanced it to {fresh_value!r} while this run "
-                f"recorded {after!r}; keeping this run's value."
+                f"remote advanced it to {shown_fresh} while this run "
+                f"recorded {shown_after}; keeping this run's value."
             )
         if key in desired:
             if (
@@ -804,9 +811,48 @@ def _advance_provider_health() -> bool:
     return changed
 
 
+def _git_command(args: tuple[str, ...]) -> list[str]:
+    """Git argv, with one-shot credentials for network operations.
+
+    The checkout runs with persist-credentials: false (AC-08), so a
+    bare ``git push`` from this script has no credential and dies
+    with "could not read Username" (run 48704819352: the publish
+    loop retried that permanent auth failure 5 times, mislabelled
+    as main advancing).  The helper reads the token from this
+    process's environment at push time; the token itself never
+    appears in argv or .git/config.
+    """
+    command = ["git"]
+    if args and args[0] in ("fetch", "push"):
+        for name in ("GITHUB_TOKEN", "GH_TOKEN"):
+            if os.environ.get(name):
+                helper = (
+                    "!f() { test \"$1\" = get && "
+                    "{ echo username=x-access-token; "
+                    f"echo \"password=${name}\"; }}; }}; f"
+                )
+                command += ["-c", f"credential.helper={helper}"]
+                break
+    return [*command, *args]
+
+
+def _is_git_auth_error(output: str) -> bool:
+    lowered = output.lower()
+    return any(
+        marker in lowered
+        for marker in (
+            "could not read username",
+            "authentication failed",
+            "invalid username or password",
+            "permission to ",
+            "403",
+        )
+    )
+
+
 def _git(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["git", *args],
+        _git_command(args),
         check=check,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -889,6 +935,14 @@ def _publish_success_outputs_to_main(
             return
 
         last_error = (pushed.stdout or "git push failed").strip()
+        if _is_git_auth_error(last_error):
+            # Permanent: retrying cannot mint a credential, and
+            # labelling it "main advanced" hid the real cause for
+            # a whole run (48704819352).
+            raise RuntimeError(
+                "could not publish successful outputs: git push "
+                f"authentication failed: {last_error}"
+            )
         if attempt < attempts:
             delay = min(8, 2 ** (attempt - 1))
             print(

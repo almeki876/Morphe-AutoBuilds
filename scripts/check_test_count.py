@@ -163,7 +163,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # test_build_workflow_scripts) -- floor 2460 + 2 = 2462.
 # 2026-12-11 overnight watch: draft collect API waste (+3,
 # test_draft_api_waste) -- floor 2462 + 3 = 2465.
-MINIMUM_DISCOVERED_TESTS = 2465
+# 2026-12-11 persist publish auth: env credential helper for the
+# script's own git push, auth fail-fast, shared absent sentinel
+# (+5, test_persist_publish_auth) -- floor 2465 + 5 = 2470.
+MINIMUM_DISCOVERED_TESTS = 2470
 
 
 def main() -> int:
