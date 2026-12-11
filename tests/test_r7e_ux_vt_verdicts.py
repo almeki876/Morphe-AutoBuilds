@@ -274,8 +274,8 @@ class ReleaseBodyVerdictTests(unittest.TestCase):
     def test_render_adds_per_app_verdicts_with_details_links(self) -> None:
         published = self._render_with_fixtures()
         self.assertIn("## VirusTotal (app verdicts)", published)
-        # The release-level coverage statement is kept.
-        self.assertIn("## VirusTotal coverage", published)
+        # VT explanation lives in README, not in release notes.
+        self.assertNotIn("## VirusTotal coverage", published)
         self.assertIn("- Discord: unsafe — [details](", published)
         self.assertIn(
             "release-details/2026.12.10.0700/apps/discord/variants/venus/virustotal.md",
@@ -342,7 +342,7 @@ class DetailsNotesVerdictTests(unittest.TestCase):
             )
             notes = self._generate(root, args).read_text(encoding="utf-8")
         self.assertIn("## VirusTotal (app verdicts)", notes)
-        self.assertIn("## VirusTotal coverage", notes)
+        self.assertNotIn("## VirusTotal coverage", notes)
         self.assertIn(
             "- YouTube: unsafe — "
             "[details](https://github.com/example/repo/blob/main/"

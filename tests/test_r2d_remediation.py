@@ -81,13 +81,14 @@ class FinalScanCoverageTests(unittest.TestCase):
                 "not-scanned",
             )
 
-    def test_coverage_lines_never_imply_unscanned_coverage(self) -> None:
-        scanned = "\n".join(details._coverage_notes_lines("scanned"))
-        self.assertIn("were also scanned", scanned)
-        not_scanned = "\n".join(details._coverage_notes_lines("not-scanned"))
-        self.assertIn("were **not** scanned", not_scanned)
-        self.assertIn("does not mean the patched APK itself was scanned", not_scanned)
-
+    def test_vt_explanation_lives_in_readme_not_notes(self) -> None:
+        self.assertFalse(hasattr(details, "_coverage_notes_lines"))
+        readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("AhnLab-V3", readme)
+        self.assertIn("clean-tolerated", readme)
+        self.assertIn("detailed inspection", readme)
 
 class AppStatusTests(unittest.TestCase):
     def test_last_successful_releases_picks_newest_tag_per_app(self) -> None:

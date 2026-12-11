@@ -1034,6 +1034,7 @@ def create_release(tag: str, repository: str) -> None:
             exclusions_path=EXCLUSIONS_PATH,
             release_tag=tag,
             existing_exclusions=exclusions,
+            base_payload=virustotal_gate.load_report(VT_REPORT),
         )
         added = [
             item

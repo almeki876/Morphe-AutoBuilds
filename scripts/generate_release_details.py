@@ -787,49 +787,6 @@ def _final_scan_coverage(path: Path, tag: str) -> str:
     return "scanned"
 
 
-def _coverage_notes_lines(coverage: str) -> list[str]:
-    lines = [
-        "",
-        "## VirusTotal coverage",
-        "",
-        "Every app listed above passed the VirusTotal gate on its "
-        "unpatched base APK.",
-    ]
-    if coverage == "scanned":
-        lines.append(
-            "The final (patched) APKs in this release were also "
-            "scanned with VirusTotal before publication, and any app "
-            "whose final APK did not return a clean verdict was "
-            "withheld."
-        )
-    else:
-        lines.append(
-            "The final (patched) APKs in this release were **not** "
-            "scanned with VirusTotal; only their base APKs were "
-            "scanned. Inclusion in this release does not mean the "
-            "patched APK itself was scanned."
-        )
-    return lines
-
-
-def _coverage_index_lines(coverage: str) -> list[str]:
-    lines = [
-        "",
-        "## VirusTotal スキャン範囲",
-        "",
-        "収録アプリはすべて、未加工のベースAPKに対する VirusTotal ゲートを通過しています。",
-    ]
-    if coverage == "scanned":
-        lines.append(
-            "このリリースでは、パッチ適用後の最終APKも公開前に VirusTotal でスキャンされており、クリーンな判定が得られなかったアプリは除外されています。"
-        )
-    else:
-        lines.append(
-            "このリリースでは、パッチ適用後の最終APKに対する VirusTotal スキャンは行われていません（記録がありません）。スキャン対象はベースAPKのみです。収録されていること自体は、パッチ適用後APKがスキャン済みであることを意味しません。"
-        )
-    return lines
-
-
 def _exclusion_notes_lines(exclusions: list[dict]) -> list[str]:
     lines = [
         "",
@@ -837,7 +794,7 @@ def _exclusion_notes_lines(exclusions: list[dict]) -> list[str]:
         "",
         "The apps below were built successfully but withheld from this "
         "release because a VirusTotal scan — of the base APK or of the "
-        "final patched APK — did not return a clean verdict.",
+        "final patched APK — did not return a passing verdict.",
         "",
         "| App | Patch source | Verdict | Malicious | Suspicious | VirusTotal |",
         "| --- | --- | --- | ---: | ---: | --- |",
@@ -1039,7 +996,7 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
 
     origins = _load_origins(args.base_inputs)
     vt = _load_vt(args.virustotal)
-    final_coverage = _final_scan_coverage(
+    _final_coverage = _final_scan_coverage(
         getattr(args, "virustotal_final", Path("virustotal_final_results.json")),
         args.tag,
     )
@@ -1156,7 +1113,7 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
                 "",
                 "## VirusTotal により除外されたアプリ",
                 "",
-                "以下のアプリはビルドに成功しましたが、ベースAPKまたは最終（パッチ適用後）APKのVirusTotalスキャンでクリーンな判定が得られなかったため、このReleaseには含まれていません。",
+                "以下のアプリはビルドに成功しましたが、ベースAPKまたは最終（パッチ適用後）APKのVirusTotalスキャンで合格判定（clean / clean-tolerated）が得られなかったため、このReleaseには含まれていません。",
                 "",
                 "| App | Patch source | Verdict | Malicious | Suspicious |",
                 "| --- | --- | --- | ---: | ---: |",
@@ -1171,7 +1128,6 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
                 f"{int(item.get('malicious') or 0)} | "
                 f"{int(item.get('suspicious') or 0)} |"
             )
-    index_lines.extend(_coverage_index_lines(final_coverage))
     (release_dir / "README.md").write_text(
         "\n".join(index_lines) + "\n", encoding="utf-8"
     )
@@ -1182,7 +1138,7 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
     notes = [
         "## Included apps",
         "",
-        f"**収録アプリ数: {len(by_app)}**",
+        f"**Included apps: {len(by_app)}**",
         "",
         "| App | Version(s) | Patch source(s) |",
         "| --- | --- | --- |",
@@ -1201,7 +1157,6 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
         notes.append(
             f"| [{_label_app(app)}]({app_url}) | {versions} | {_safe(sources)} |"
         )
-    notes.extend(_coverage_notes_lines(final_coverage))
     # Per-app verdicts (E7-U5): the release body used to state scan
     # coverage only; each shipped variant now gets one verdict line
     # with a link to its virustotal.md.  The final report is read
@@ -1226,7 +1181,7 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
     )
     if exclusions:
         notes.extend(_exclusion_notes_lines(exclusions))
-    notes.extend(["", f"[Release details / 詳細]({release_index_url})"])
+    notes.extend(["", f"[Release details]({release_index_url})"])
     args.release_notes.write_text("\n".join(notes) + "\n", encoding="utf-8")
     return release_dir, args.release_notes
 

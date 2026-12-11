@@ -168,7 +168,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # (+5, test_persist_publish_auth) -- floor 2465 + 5 = 2470.
 # VT-gate attribution fault injection 2026-12-11 (+6,
 # test_vt_gate_attribution) -- floor 2470 + 6 = 2476.
-MINIMUM_DISCOVERED_TESTS = 2476
+# Detailed inspection before tolerating AhnLab-V3-only PUP
+# 2026-12-11 (+7, test_vt_detailed_inspection) -- floor
+# 2476 + 7 = 2483.
+MINIMUM_DISCOVERED_TESTS = 2483
 
 
 def main() -> int:

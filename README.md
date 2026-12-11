@@ -39,9 +39,11 @@ See the [Direct APK links](./Morphe-AutoBuilds-Direct-Download.md) for the combi
 
 ## Safety
 
-Before release, the project checks the **unmodified base APK** of every included app with VirusTotal. An app whose base APK cannot be scanned conclusively is not treated as a valid release and is withheld.
+Before release, the project checks the **unmodified base APK** of every included app with VirusTotal. An app whose base APK cannot be scanned conclusively, or whose base APK returns a malicious or otherwise non-passing verdict, is withheld.
 
-When the final scan is enabled (the default), the **final patched APKs** are also checked with VirusTotal before publication, and an app whose final APK does not return a clean verdict is withheld. The final scan can be disabled for emergency runs; each release's notes state whether its final patched APKs were scanned. Inclusion in a release therefore does not, by itself, mean the patched APK was scanned — only that its base APK passed.
+When the final scan is enabled (the default), the **final patched APKs** are also checked with VirusTotal before publication, and an app whose final APK returns a malicious or otherwise non-passing verdict is withheld. The final scan can be disabled for emergency runs. Inclusion in a release therefore does not, by itself, mean the patched APK was scanned — only that its base APK passed. Per-app verdicts are listed in each release's notes.
+
+One detection shape is treated as a false positive, but only after a detailed inspection: a sole generic `PUP/*` detection from AhnLab-V3, which flags re-signed patched APKs while other engines report clean. Before such an app may ship, the gate compares the patched APK against its base APK (the base must be plain clean, with no detection of its own), checks that no other engine corroborates the detection, that enough engines completed, and that the detection is the generic PUP shape. The inspection evidence is recorded for the run. Apps that pass are published and marked `clean-tolerated`, not `clean`; apps that fail any check are withheld.
 
 VirusTotal and automated validation cannot guarantee absolute safety. Review release information and perform your own verification when appropriate.
 

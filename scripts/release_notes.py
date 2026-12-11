@@ -459,100 +459,6 @@ def _final_scan_coverage(
     return "unknown"
 
 
-def _coverage_lines(
-    pairs: list[tuple[str, str]],
-    *,
-    tag: str = "",
-    base_payload: dict | None = None,
-    final_payload: dict | None = None,
-    final_gate_status: str = "pre-gate",
-) -> list[str]:
-    """Coverage statement reflecting the *actual* reports (HQ-C-17).
-
-    The base-gate pass claim is made only when a base report exists
-    and every shipped pair's recomputed base verdict passes; with no
-    report the notes say so instead of contradicting the per-app
-    "not scanned" lines in the same body.
-    """
-    coverage = _final_scan_coverage(final_payload, tag)
-    lines = ["", "## VirusTotal coverage", ""]
-    if not pairs:
-        lines.append(
-            "No apps are included in this release, so no VirusTotal "
-            "gate result applies."
-        )
-    elif base_payload is None:
-        lines.append(
-            "No VirusTotal report for the unpatched base APKs is "
-            "available to these notes, so the base-APK gate result "
-            "is not recorded here; the per-app verdicts below state "
-            "what was actually scanned."
-        )
-    else:
-        base_verdicts = _vt_pair_verdicts(pairs, base_payload, None, tag)
-        if all(is_passing_verdict(v) for v in base_verdicts.values()):
-            lines.append(
-                "Every app listed above passed the VirusTotal gate "
-                "on its unpatched base APK."
-            )
-        else:
-            lines.append(
-                "Not every app listed above has a passing VirusTotal "
-                "result on its unpatched base APK; see the per-app "
-                "verdicts below."
-            )
-    if coverage == "scanned":
-        lines.append(
-            "The final (patched) APKs in this release were also "
-            "scanned with VirusTotal before publication, and any app "
-            "whose final APK did not return a passing verdict was "
-            "withheld."
-        )
-    elif coverage == "not-scanned":
-        lines.append(
-            "The final (patched) APKs in this release were **not** "
-            "scanned with VirusTotal; only their base APKs were "
-            "scanned. Inclusion in this release does not mean the "
-            "patched APK itself was scanned."
-        )
-    elif coverage == "requested-unavailable":
-        lines.append(
-            "The final (patched) APK VirusTotal scan was requested, "
-            "but its report could not be downloaded or was not "
-            "usable for this release, so these notes cannot state "
-            "the final-APK coverage; the per-app verdicts below "
-            "fall back to the base-APK scan and may differ from the "
-            "final gate's outcome."
-        )
-    else:
-        lines.append(
-            "This release's notes do not record whether the final "
-            "(patched) APKs were scanned with VirusTotal."
-        )
-    # HQ-C-08 (notes side): the final gate runs after these notes
-    # are rendered in the workflow, so say plainly whether the
-    # included set already reflects its outcome.
-    if final_gate_status == "reflected":
-        lines.append(
-            "Final-gate status: reflected — the included set above "
-            "already reflects the final VirusTotal gate outcome."
-        )
-    elif coverage != "not-scanned":
-        lines.append(
-            "Final-gate status: pre-gate — these notes are rendered "
-            "before the final VirusTotal gate runs; its outcome is "
-            "recorded in virustotal_exclusions.json and may withhold "
-            "additional apps."
-        )
-    return lines
-
-
-# HQ-M-75: clean-tolerated is a passing verdict distinct from clean;
-# it must rank above clean (a tolerated detection is more
-# informative than plain clean) and below unknown/unsafe.
-_VERDICT_SEVERITY = {"clean": 0, TOLERATED_VERDICT: 1, "unknown": 2, "unsafe": 3}
-
-
 def _item_verdict(item: dict) -> str:
     """One scan result's verdict for display, recomputed (HQ-M-44).
 
@@ -589,6 +495,11 @@ def _item_verdict(item: dict) -> str:
         )
     except (TypeError, ValueError):
         return "unknown"
+
+
+# HQ-M-75: clean-tolerated is a passing verdict distinct from clean;
+# it must rank above clean and below unknown/unsafe.
+_VERDICT_SEVERITY = {"clean": 0, TOLERATED_VERDICT: 1, "unknown": 2, "unsafe": 3}
 
 
 def _vt_pair_verdicts(
@@ -1094,7 +1005,7 @@ def render(
     selected_pairs = sorted(
         {(str(item["app_name"]), str(item["source"])) for item in selected}
     )
-    final_withheld, final_verdicts, gate_status = _final_gate_outcome(
+    final_withheld, final_verdicts, _gate_status = _final_gate_outcome(
         selected_pairs, final_payload, tag
     )
     if final_withheld:
@@ -1152,16 +1063,6 @@ def render(
     lines.extend(
         _version_transition_lines(
             pairs, base_inputs=base_inputs, last_tags=last_tags
-        )
-    )
-
-    lines.extend(
-        _coverage_lines(
-            pairs,
-            tag=tag,
-            base_payload=base_payload,
-            final_payload=final_payload,
-            final_gate_status=gate_status,
         )
     )
 
@@ -1227,7 +1128,7 @@ def render(
                 f"| {apps_text} | {_source_cell(source, url)} | {verdicts} |"
             )
 
-    lines.extend(["", f"[Details / 詳細]({_readme_url()})"])
+    lines.extend(["", f"[Details]({_readme_url()})"])
     return "\n".join(lines) + "\n"
 
 

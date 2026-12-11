@@ -94,15 +94,13 @@ class HqC17Tests(unittest.TestCase):
         base = {"results": [_clean_item("youtube-revanced-anddea-arm64-v8a.apk")]}
         with tempfile.TemporaryDirectory() as directory:
             published = _render(self.SELECTED, Path(directory), base=base)
-        self.assertIn(
-            "Every app listed above passed the VirusTotal gate", published
-        )
+        # VT explanation lives in README, not in release notes.
+        self.assertNotIn("## VirusTotal coverage", published)
 
     def test_no_report_no_pass_claim_no_contradiction(self):
         with tempfile.TemporaryDirectory() as directory:
             published = _render(self.SELECTED, Path(directory))
-        self.assertNotIn("passed the VirusTotal gate on its", published)
-        self.assertIn("No VirusTotal report for the unpatched", published)
+        self.assertNotIn("## VirusTotal coverage", published)
         self.assertIn("- YouTube: not scanned", published)
 
     def test_non_passing_report_no_pass_claim(self):
@@ -117,8 +115,7 @@ class HqC17Tests(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as directory:
             published = _render(self.SELECTED, Path(directory), base=base)
-        self.assertNotIn("Every app listed above passed", published)
-        self.assertIn("Not every app listed above", published)
+        self.assertNotIn("## VirusTotal coverage", published)
 
 
 class HqC08Tests(unittest.TestCase):
@@ -149,7 +146,7 @@ class HqC08Tests(unittest.TestCase):
                 final=final,
                 env_extra={"FINAL_VT_SCAN": "true"},
             )
-        self.assertIn("Final-gate status: reflected", published)
+        self.assertNotIn("## VirusTotal coverage", published)
         included, _, excluded = published.partition("## Excluded by VirusTotal scan")
         self.assertNotIn("| YouTube |", included)
         self.assertIn("YouTube", excluded)
@@ -161,7 +158,7 @@ class HqC08Tests(unittest.TestCase):
                 Path(directory),
                 env_extra={"FINAL_VT_SCAN": "true"},
             )
-        self.assertIn("Final-gate status: pre-gate", published)
+        self.assertNotIn("## VirusTotal coverage", published)
 
     def test_final_gate_exclusions_env_is_authoritative(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -175,7 +172,7 @@ class HqC08Tests(unittest.TestCase):
                     ),
                 },
             )
-        self.assertIn("Final-gate status: reflected", published)
+        self.assertNotIn("## VirusTotal coverage", published)
         included, _, excluded = published.partition("## Excluded by VirusTotal scan")
         self.assertNotIn("| Discord |", included)
         self.assertIn("Discord", excluded)
@@ -315,7 +312,7 @@ class HqM47Tests(unittest.TestCase):
         ]
         with tempfile.TemporaryDirectory() as directory:
             published = _render(selected, Path(directory))
-        included = published.partition("## VirusTotal coverage")[0]
+        included = published.partition("## VirusTotal (app verdicts)")[0]
         self.assertEqual(included.count("Gboard"), 1)
         self.assertIn(
             "jasonwu1994 + jkennethcarino + Entree3k", published
@@ -355,7 +352,9 @@ class HqL25Tests(unittest.TestCase):
                     "FINAL_REPORT_DOWNLOAD_FAILED": "true",
                 },
             )
-        self.assertIn("could not be downloaded", published)
+        # VT coverage explanation lives in README; notes carry only
+        # per-app verdicts and must not claim the final scan ran.
+        self.assertNotIn("## VirusTotal coverage", published)
         self.assertNotIn("were also scanned with VirusTotal", published)
 
 
@@ -407,7 +406,7 @@ class HqL28L29Tests(unittest.TestCase):
         self.assertIn("| My Cool App | `3.2.1 (321)` | Morphe |", published)
         # The raw slug must not appear as a display label (it remains
         # only inside the details-page URL path, which requires it).
-        included = published.partition("## VirusTotal coverage")[0]
+        included = published.partition("## VirusTotal (app verdicts)")[0]
         self.assertNotIn("my-cool_app", included)
 
 

@@ -42,6 +42,7 @@ provider-health*.md
 build-tool-health.log
 health-issue.md
 virustotal_base_results.json
+virustotal_inspections.json
 virustotal_base_results.md
 *.apk
 *.apkm

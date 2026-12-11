@@ -40,7 +40,9 @@ from typing import Any, Iterable, Mapping
 from scripts.virustotal_report import (
     cache_max_age_seconds,
     derive_verdict,
+    inspect_tolerated_pup,
     is_passing_verdict,
+    tolerated_engines,
 )
 
 
@@ -395,8 +397,8 @@ def compute_exclusions(
             reasons: list[str] = []
             if non_clean:
                 reasons.append(
-                    "VirusTotal did not return a clean verdict for the "
-                    f"base APK (verdict: {verdict})."
+                    "VirusTotal did not return a passing verdict for "
+                    f"the base APK (verdict: {verdict})."
                 )
             if matched_failures:
                 reasons.append(
@@ -542,6 +544,8 @@ def compute_final_exclusions(
     pairs: Iterable[tuple[str, str]],
     *,
     artifact_root: Path,
+    base_payload: dict[str, Any] | None = None,
+    inspections_out: list[dict[str, Any]] | None = None,
 ) -> list[Exclusion]:
     """Decide which of ``pairs`` the final (patched-APK) scan withholds.
 
@@ -641,15 +645,82 @@ def compute_final_exclusions(
         non_clean = [
             item for item in matched if not is_passing_verdict(_effective_verdict(item))
         ]
+        # Detailed inspection before tolerating a sole AhnLab-V3
+        # generic PUP detection (owner instruction 2026-12-11):
+        # compare against the base APK, check every other engine and
+        # the detection shape, record the evidence, and withhold
+        # unless it is an isolated generic PUP with a clean base and
+        # no corroboration.
+        inspection_failures: list[str] = []
+        for item in matched:
+            if _effective_verdict(item) != "clean-tolerated":
+                continue
+            if "AhnLab-V3" not in tolerated_engines(item.get("engines")):
+                continue
+            base_items = [
+                entry
+                for entry in ((base_payload or {}).get("results") or [])
+                if isinstance(entry, dict)
+                and file_matches_pair(
+                    str(entry.get("file") or ""), app_name, source
+                )
+            ]
+            evidence = inspect_tolerated_pup(item, base_items)
+            evidence = {
+                "app_name": app_name,
+                "source": source,
+                "file": str(item.get("file") or ""),
+                "sha256": str(item.get("sha256") or ""),
+                "permalink": str(item.get("permalink") or ""),
+                **evidence,
+            }
+            if inspections_out is not None:
+                inspections_out.append(evidence)
+            print(
+                "VirusTotal detailed inspection "
+                f"{app_name} ({source}) {evidence['file']}: "
+                f"engine={evidence['engine']} "
+                f"detection={evidence['detection']} "
+                f"category={evidence['category']} "
+                f"completed={evidence['engines_completed']} "
+                f"base={evidence['base_verdicts']} "
+                f"tolerated={evidence['tolerated']}"
+                + (
+                    "; failed: " + "; ".join(evidence["failed_checks"])
+                    if evidence["failed_checks"] else ""
+                ),
+                flush=True,
+            )
+            if not evidence["tolerated"]:
+                inspection_failures.append(
+                    str(item.get("file") or "")
+                    + " ("
+                    + "; ".join(evidence["failed_checks"])
+                    + ")"
+                )
+        if inspection_failures:
+            non_clean = non_clean or matched[:1]
         if non_clean or matched_failures or unscanned or mismatched:
             verdict = (
-                _descriptive_verdict(non_clean[0]) if non_clean else "unknown"
+                "unsafe"
+                if inspection_failures
+                else _descriptive_verdict(non_clean[0])
+                if non_clean
+                else "unknown"
             )
             reasons: list[str] = []
-            if non_clean:
+            if inspection_failures:
                 reasons.append(
-                    "VirusTotal did not return a clean verdict for the "
-                    f"final (patched) APK (verdict: {verdict})."
+                    "Detailed inspection of the tolerated-detection "
+                    "candidate did not confirm an isolated generic "
+                    "PUP false positive for "
+                    + ", ".join(inspection_failures)
+                    + "."
+                )
+            elif non_clean:
+                reasons.append(
+                    "VirusTotal did not return a passing verdict for "
+                    f"the final (patched) APK (verdict: {verdict})."
                 )
             if matched_failures:
                 reasons.append(
@@ -1045,6 +1116,8 @@ def enforce_final_gate(
     release_tag: str = "",
     pairs: list[tuple[str, str]] | None = None,
     existing_exclusions: list[Exclusion] | None = None,
+    base_payload: dict[str, Any] | None = None,
+    inspections_path: Path = Path("virustotal_inspections.json"),
 ) -> list[Exclusion]:
     """Apply the final-scan gate and merge its decision with the base gate's.
 
@@ -1055,9 +1128,29 @@ def enforce_final_gate(
     """
     if pairs is None:
         pairs = _gate_pairs(artifact_root, report_root)
+    inspections: list[dict[str, Any]] = []
     final = compute_final_exclusions(
-        final_payload, pairs, artifact_root=artifact_root
+        final_payload,
+        pairs,
+        artifact_root=artifact_root,
+        base_payload=base_payload,
+        inspections_out=inspections,
     )
+    # Evidence record for every detailed inspection, tolerated or
+    # withheld, so the decision is auditable after the run.
+    temporary = inspections_path.with_name(
+        f".{inspections_path.name}.part"
+    )
+    temporary.write_text(
+        json.dumps(
+            {"release_tag": release_tag, "inspections": inspections},
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    temporary.replace(inspections_path)
     merged = merge_exclusions(list(existing_exclusions or []), final)
     _prune_excluded(final, artifact_root=artifact_root, release_dir=release_dir)
     withheld = {(item.app_name, item.source) for item in merged}

@@ -12,7 +12,7 @@ from __future__ import annotations
 import os
 import time
 from dataclasses import dataclass, fields
-from typing import Any, Mapping
+from typing import Any, Iterable, Mapping
 
 
 # Engine sets behind the verdict rule.  They live here, not in
@@ -64,6 +64,105 @@ def tolerated_engines(engines: Mapping[str, Any] | None) -> list[str]:
         )
     )
     return detected
+
+
+# Detailed inspection required before a sole AhnLab-V3 generic PUP
+# detection on a patched APK may be tolerated (owner instruction
+# 2026-12-11: 「それで引っかかるようなら詳しく検査して」).  Tolerance is
+# not automatic: the base APK must be plain clean, every other engine
+# must be non-detecting, enough engines must have completed, and the
+# detection must be the generic PUP/* shape.  Anything else withholds.
+MIN_INSPECTION_COMPLETED_ENGINES = 30
+
+
+def _item_counts(item: Mapping[str, Any]) -> dict[str, int]:
+    counts = {}
+    for key in ("malicious", "suspicious", "harmless", "undetected",
+                "timeout", "failure"):
+        value = item.get(key)
+        counts[key] = value if isinstance(value, int) and not isinstance(value, bool) else 0
+    return counts
+
+
+def _detected_engines(item: Mapping[str, Any]) -> dict[str, dict]:
+    engines = item.get("engines")
+    if not isinstance(engines, dict):
+        return {}
+    return {
+        engine: details
+        for engine, details in engines.items()
+        if isinstance(details, dict)
+        and details.get("category") in {"malicious", "suspicious"}
+    }
+
+
+def inspect_tolerated_pup(
+    final_item: Mapping[str, Any],
+    base_items: Iterable[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Inspect a tolerated-PUP candidate; return evidence + verdict.
+
+    ``tolerated`` is True only when every check passes.  The returned
+    dict is the recorded evidence (gate report / inspections file):
+    detection name and category, other-engine outcome, base verdicts,
+    and the list of failed checks when withheld.
+    """
+    counts = _item_counts(final_item)
+    completed = sum(counts[k] for k in
+                    ("malicious", "suspicious", "harmless", "undetected"))
+    detected = _detected_engines(final_item)
+    sole = next(iter(detected)) if len(detected) == 1 else None
+    details = detected.get(sole) if sole else {}
+    bases = list(base_items)
+    base_verdicts = []
+    base_detections = []
+    for base in bases:
+        bc = _item_counts(base)
+        base_verdicts.append(derive_verdict(
+            malicious=bc["malicious"], suspicious=bc["suspicious"],
+            harmless=bc["harmless"], undetected=bc["undetected"],
+            engines=base.get("engines") if isinstance(base.get("engines"), dict) else {},
+            failure=bc["failure"], timeout=bc["timeout"],
+        ))
+        base_detections.extend(sorted(_detected_engines(base)))
+    failed = []
+    if sole not in TOLERATED_PUP_ENGINES:
+        failed.append("sole detection is not AhnLab-V3")
+    if not str(details.get("result") or "").startswith("PUP/"):
+        failed.append("detection is not a generic PUP/* result")
+    if counts["malicious"] != 1 or counts["suspicious"] != 0:
+        failed.append("counts are not exactly one malicious, zero suspicious")
+    if completed < MIN_INSPECTION_COMPLETED_ENGINES:
+        failed.append(
+            f"only {completed} engines completed "
+            f"(< {MIN_INSPECTION_COMPLETED_ENGINES})")
+    if counts["failure"] + counts["timeout"] > completed // 4:
+        failed.append("too many engines failed or timed out")
+    if any(engine in MAJOR_ENGINES for engine in detected):
+        failed.append("a major engine corroborates the detection")
+    if not bases:
+        failed.append("no base-APK scan evidence to compare")
+    elif any(v != "clean" for v in base_verdicts):
+        failed.append(f"base APK verdict is not clean: {base_verdicts}")
+    if base_detections:
+        failed.append(
+            "base APK has its own detection(s): "
+            + ", ".join(sorted(set(base_detections))))
+    return {
+        "tolerated": not failed,
+        "engine": sole or "",
+        "detection": str(details.get("result") or ""),
+        "category": str(details.get("category") or ""),
+        "malicious": counts["malicious"],
+        "suspicious": counts["suspicious"],
+        "engines_completed": completed,
+        "engines_undetected_or_harmless": counts["undetected"] + counts["harmless"],
+        "engines_failed_or_timeout": counts["failure"] + counts["timeout"],
+        "other_engines_detecting": sorted(e for e in detected if e != sole),
+        "base_verdicts": base_verdicts,
+        "base_detections": sorted(set(base_detections)),
+        "failed_checks": failed,
+    }
 
 
 def verdict_label(result: "ScanResult") -> str:

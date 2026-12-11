@@ -110,6 +110,7 @@ KNOWN_TOP_LEVEL = frozenset(
         "tests",
         "tools-manifest.json",
         "virustotal_exclusions.json",
+        "virustotal_inspections.json",
     }
 )
 
