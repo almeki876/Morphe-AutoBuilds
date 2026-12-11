@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-11 22:03 JST
+- 最終更新日時: 2026-12-11 22:27 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -364,9 +364,9 @@
 
 ### Viber
 
-リリース `2026.12.11.1338`（0日前）
+リリース `2026.12.11.2219`（0日前）
 
-[Viber (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1338/viber-arm64-v8a-rookie-v26.1.2.0.apk)
+[Viber (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2219/viber-arm64-v8a-rookie-v26.1.2.0.apk)
 
 ### Amazon Music
 

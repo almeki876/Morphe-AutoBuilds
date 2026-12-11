@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-11 22:04 JST
+- Generated: 2026-12-11 22:28 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ Last built version and last successful release (date and time, JST) for every co
 | 1.1.1.1 | rushiranpise | `6.38.12` | 2026-12-11 21:46 | OK |
 | Word | rushiranpise | `2006247667 (16.0.20228.20090)` | 2026-12-11 16:16 | OK |
 | Windscribe VPN | rushiranpise | `4.5.2424` | 2026-12-11 16:16 | OK |
-| Viber | RookieEnough | `29.8.1.0` | 2026-12-11 18:33 | Not yet built |
+| Viber | RookieEnough | `29.8.1.0` | 2026-12-11 22:19 | Not yet built |
 | GitHub | amfakh | `958 (1.287.0)` | 2026-12-11 17:34 | Not yet built |
 | Lightroom Mobile | mightymichs | `711201110 (12.0.11)` | 2026-12-11 16:16 | OK |
 | Windy | amfakh | `5105000 (51.5.0)` | 2026-12-11 17:34 | Not yet built |

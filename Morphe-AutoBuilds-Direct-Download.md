@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-11 22:03 JST
+- Last updated: 2026-12-11 22:27 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -362,9 +362,9 @@ Release `2026.12.11.1338` (0 day(s) old)
 
 ### Viber
 
-Release `2026.12.11.1338` (0 day(s) old)
+Release `2026.12.11.2219` (0 day(s) old)
 
-[Viber (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.1338/viber-arm64-v8a-rookie-v26.1.2.0.apk)
+[Viber (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2219/viber-arm64-v8a-rookie-v26.1.2.0.apk)
 
 ### Amazon Music
 
