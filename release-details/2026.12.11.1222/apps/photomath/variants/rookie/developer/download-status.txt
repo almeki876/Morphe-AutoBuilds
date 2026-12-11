@@ -1,0 +1,46 @@
+app=photomath
+source=rookie
+source_name=RookieEnough
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48704819352
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 03:24:06 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)
+2026-12-11 03:24:06 cli: INFO: Package name: com.microblink.photomath
+2026-12-11 03:24:06 cli: Most common compatible versions:
+2026-12-11 03:24:06 cli: 	Any
+2026-12-11 03:24:06 cli: 
+2026-12-11 03:24:06 list-versions for com.microblink.photomath took 2.8s
+2026-12-11 03:24:06 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)', 'INFO: Package name: com.microblink.photomath', 'Most common compatible versions:', '\tAny']
+2026-12-11 03:24:06 CLI parsed compatible versions: []
+2026-12-11 03:24:07 📦 Using pre-downloaded tools from tools/rookie (2 files)
+2026-12-11 03:24:08 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 03:24:08 cli: INFO: Package name: com.microblink.photomath
+2026-12-11 03:24:08 cli: Most common compatible versions:
+2026-12-11 03:24:08 cli: 	Any
+2026-12-11 03:24:08 cli: 
+2026-12-11 03:24:08 list-versions for com.microblink.photomath took 1.0s
+2026-12-11 03:24:08 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.microblink.photomath', 'Most common compatible versions:', '\tAny']
+2026-12-11 03:24:08 CLI parsed compatible versions: []
+2026-12-11 03:24:08 🧩 Patch-compatible release identities for photomath: 
+2026-12-11 03:24:08 🔐 Trying fast gplaydl Google Play path: package=com.microblink.photomath current release (no version candidate; no exact version requested)
+2026-12-11 03:24:10 ⚠️  Fast gplaydl failed for com.microblink.photomath: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-11 03:24:10 🔐 Downloading current release through playfetch Google Play: package=com.microblink.photomath device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-11 03:24:11 📥 playfetch payload progress: files=1 bytes=0
+2026-12-11 03:24:12 📥 playfetch payload progress: files=2 bytes=15606096
+2026-12-11 03:24:12 📥 playfetch payload progress: files=4 bytes=17841763
+2026-12-11 03:24:14 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:24:14 ✅ playfetch Google Play hashes and manifest verified: package=com.microblink.photomath versionName=8.48.0 versionCode=70001016 files=3
+2026-12-11 03:24:15 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:24:15 🪪 Verified APK identity: package=com.microblink.photomath versionName=8.48.0 versionCode=70001016
+2026-12-11 03:24:15 📥 Staged integrity-checked APK cache candidate: com.microblink.photomath 8.48.0 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-11 03:24:15 🧾 Recorded base APK source: photomath 8.48.0 -> aurora-google-play
+2026-12-11 03:24:15 ✅ Google Play selected as APK origin for photomath v8.48.0
+2026-12-11 03:24:15 Downloaded photomath v8.48.0 from the provider chain into base-apk-input/photomath-rookie-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-11 03:24:10 ⚠️  Fast gplaydl failed for com.microblink.photomath: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configu
+EOF

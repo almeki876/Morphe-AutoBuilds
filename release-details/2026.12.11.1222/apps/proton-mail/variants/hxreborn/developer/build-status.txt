@@ -1,0 +1,98 @@
+app=proton-mail
+source=hxreborn
+source_name=hxreborn
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48704819352
+apk=proton-mail-arm64-v8a-hxreborn-v7.12.13.apk
+
+traceback_or_error_tail<<EOF
+Description: Removes ads and upgrade prompts, and enables Turbo Mode and color customization.
+Enabled: true
+
+Index: 758
+Name: Unlock Pro
+Description: Unlocks Pro features and removes ads.
+Enabled: true
+2026-12-11 03:33:29 enable_patches=[]  disable_patches=[]
+2026-12-11 03:33:29 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.6.3-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-proton-mail-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-proton-mail-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.103.0-dev.3.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/proton-mail-arm64-v8a-patch-v7.12.13.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apk
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for ch.protonmail.android v7.12.13...
+INFO: Skipping disabled: Override certificate pinning (default)
+INFO: Applying 12 patches...
+INFO: Deleting existing temporary files directory
+INFO: Executing patches
+INFO: Building instruction indexes for 21564 classes...
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 2784 files can be decoded
+INFO: Applied: AMOLED dark theme
+INFO: Applied: Custom accent color
+INFO: Applied: Hide layout components
+INFO: Applied: Hide upgrade promotions
+INFO: Applied: M3E loading indicator
+INFO: Applied: Material 3 switches
+INFO: Applied: Per-account notifications
+INFO: Applied: Remove 'Sent from' signature
+INFO: Applied: Remove free accounts limit
+INFO: Applied: Scheduled Trash and Spam deletion
+INFO: Applied: Swipe to switch accounts
+INFO: Applied: Unlock custom time picker
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 427 unchanged extension classes to 28 DEX files
+INFO: Changed 64 of 22011 classes to mutable
+INFO: Writing 64 new classes to new DEX files
+INFO: Processing 64 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-proton-mail-arm64-v8a/patching-1796960010891/patcher/patched/newDex
+INFO: Stripped 44 modified classes from 2 original DEX files
+INFO: Carried the baseline profile over to 3 DEX files
+INFO: Compiling modified resources
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 3 lib files
+INFO: Decoded 7 of 2784 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 3678 of 5599 values in 6 files, 40 resource files and 0 configurations of patches for ch.protonmail.android
+INFO: Reusing 2575 unchanged archive entries, rebuilding 42 entries, dropping 6 entries, leaving out 7 replaced entries
+INFO: Resource APK scan: 200ms write: 1.6s
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/proton-mail-arm64-v8a-patch-v7.12.13.apk
+INFO: Patching took 7.5 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-proton-mail-arm64-v8a.json
+2026-12-11 03:33:38 Anddea custom icon proof skipped for proton-mail-arm64-v8a-patch-v7.12.13.apk (APP_NAME='proton-mail', SOURCE='hxreborn')
+2026-12-11 03:33:38 Validated patched APK: 167817512 bytes (ABIs: arm64-v8a, armeabi-v7a, x86, x86_64)
+2026-12-11 03:33:39 Removed 22 non-target native libraries
+2026-12-11 03:33:40 Anddea custom icon proof skipped for proton-mail-arm64-v8a-patch-v7.12.13.apk (APP_NAME='proton-mail', SOURCE='hxreborn')
+2026-12-11 03:33:40 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:33:40 patched output identity mismatch: verified ch.protonmail.android 7.12.13 (19432)
+2026-12-11 03:33:40 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-11 03:33:40 [SIZE] patched: 69549211 bytes (proton-mail-arm64-v8a-patch-v7.12.13.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-11 03:33:43 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:33:43 signed output identity mismatch: verified ch.protonmail.android 7.12.13 (19432)
+2026-12-11 03:33:43 [SIZE] signed: 69818932 bytes (proton-mail-arm64-v8a-hxreborn-v7.12.13.apk)
+✅ APK built: proton-mail-arm64-v8a-hxreborn-v7.12.13.apk
+✅ Built arm64-v8a: proton-mail-arm64-v8a-hxreborn-v7.12.13.apk
+
+🎯 1 APK(s) built for 'proton-mail':
+   📱 proton-mail-arm64-v8a-hxreborn-v7.12.13.apk
+EOF
+
+error_lines<<EOF
+Description: Stores the local encryption key in the TEE instead of StrongBox. Prevents the Encryption error on devices whose StrongBox rejects the key.
+Description: Stops crash and error reports from reaching Sentry.
+Name: Explain Google Drive errors
+Description: Shows how to fix Google Drive backup and restore errors when GmsCore support is not applied.
+2026-12-11 03:33:29 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

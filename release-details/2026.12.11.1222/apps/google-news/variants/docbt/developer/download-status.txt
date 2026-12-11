@@ -1,0 +1,55 @@
+app=google-news
+source=docbt
+source_name=docbt
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48704819352
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 03:24:06 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/docbt/morphe-data (JAR-adjacent)
+2026-12-11 03:24:07 cli: Dec 11, 2026 3:24:07 AM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-11 03:24:07 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-11 03:24:07 cli:   Patched-Up 1.10.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/docbt/morphe-data/tmp/shadow/bundle-patches-1.10.0-189368683343.mpp)
+2026-12-11 03:24:07 cli:     - "Change package name" declared at app.docbt.patched_up.all.misc.packagename.ChangePackageNamePatchKt.<clinit>(ChangePackageNamePatch.kt:37)
+2026-12-11 03:24:07 cli: INFO: Package name: com.google.android.apps.magazines
+2026-12-11 03:24:07 cli: Most common compatible versions:
+2026-12-11 03:24:07 cli: 	5.163.0.947799485 (2 patches)
+2026-12-11 03:24:07 cli: 	5.161.0.931240252 (1 patch)
+2026-12-11 03:24:07 cli: 	5.158.0.908428942 (1 patch)
+2026-12-11 03:24:07 cli: 	5.156.0.892791979 (1 patch)
+2026-12-11 03:24:07 cli: 
+2026-12-11 03:24:07 list-versions for com.google.android.apps.magazines took 4.1s
+2026-12-11 03:24:07 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/docbt/morphe-data (JAR-adjacent)', 'Dec 11, 2026 3:24:07 AM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', '  Patched-Up 1.10.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/docbt/morphe-data/tmp/shadow/bundle-patches-1.10.0-189368683343.mpp)', '    - "Change package name" declared at app.docbt.patched_up.all.misc.packagename.ChangePackageNamePatchKt.<clinit>(ChangePackageNamePatch.kt:37)', 'INFO: Package name: com.google.android.apps.magazines', 'Most common compatible versions:', '\t5.163.0.947799485 (2 patches)', '\t5.161.0.931240252 (1 patch)', '\t5.158.0.908428942 (1 patch)', '\t5.156.0.892791979 (1 patch)']
+2026-12-11 03:24:07 CLI parsed compatible versions: ['5.163.0.947799485', '5.161.0.931240252', '5.158.0.908428942', '5.156.0.892791979']
+2026-12-11 03:24:08 📦 Using pre-downloaded tools from tools/docbt (2 files)
+2026-12-11 03:24:08 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 03:24:09 cli: Dec 11, 2026 3:24:09 AM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-11 03:24:09 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-11 03:24:09 cli:   Patched-Up 1.10.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.10.0-191482650395.mpp)
+2026-12-11 03:24:09 cli:     - "Change package name" declared at app.docbt.patched_up.all.misc.packagename.ChangePackageNamePatchKt.<clinit>(ChangePackageNamePatch.kt:37)
+2026-12-11 03:24:09 cli: INFO: Package name: com.google.android.apps.magazines
+2026-12-11 03:24:09 cli: Most common compatible versions:
+2026-12-11 03:24:09 cli: 	5.163.0.947799485 (2 patches)
+2026-12-11 03:24:09 cli: 	5.161.0.931240252 (1 patch)
+2026-12-11 03:24:09 cli: 	5.158.0.908428942 (1 patch)
+2026-12-11 03:24:09 cli: 	5.156.0.892791979 (1 patch)
+2026-12-11 03:24:09 cli: 
+2026-12-11 03:24:09 list-versions for com.google.android.apps.magazines took 1.0s
+2026-12-11 03:24:09 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'Dec 11, 2026 3:24:09 AM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', '  Patched-Up 1.10.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.10.0-191482650395.mpp)', '    - "Change package name" declared at app.docbt.patched_up.all.misc.packagename.ChangePackageNamePatchKt.<clinit>(ChangePackageNamePatch.kt:37)', 'INFO: Package name: com.google.android.apps.magazines', 'Most common compatible versions:', '\t5.163.0.947799485 (2 patches)', '\t5.161.0.931240252 (1 patch)', '\t5.158.0.908428942 (1 patch)', '\t5.156.0.892791979 (1 patch)']
+2026-12-11 03:24:09 CLI parsed compatible versions: ['5.163.0.947799485', '5.161.0.931240252', '5.158.0.908428942', '5.156.0.892791979']
+2026-12-11 03:24:14 APKPure history metadata status=200 package=com.google.android.apps.magazines
+2026-12-11 03:24:14 APKPure history metadata found 20 release row(s) for com.google.android.apps.magazines
+2026-12-11 03:24:14 APKPure CMS archive found 28 release row(s) for com.google.android.apps.magazines
+2026-12-11 03:24:14 ✓ APKPure resolved patch-required Android identity 5.163.0.947799485 -> 2022246488 (5.163.0.947799485) via CMS archive
+2026-12-11 03:24:14 ✓ APKPure resolved patch-required Android identity 5.161.0.931240252 -> 2022244226 (5.161.0.931240252) via CMS archive
+2026-12-11 03:24:14 ✓ APKPure resolved patch-required Android identity 5.158.0.908428942 -> 2022240965 (5.158.0.908428942) via CMS archive
+2026-12-11 03:24:14 ✓ APKPure resolved patch-required Android identity 5.156.0.892791979 -> 2022238697 (5.156.0.892791979) via CMS archive
+2026-12-11 03:24:14 🧩 Patch-compatible release identities for google-news: 2022246488 (5.163.0.947799485), 2022244226 (5.161.0.931240252), 2022240965 (5.158.0.908428942), 2022238697 (5.156.0.892791979)
+2026-12-11 03:24:30 📦 APK cache hit (GitHub): com.google.android.apps.magazines 5.163.0.947799485 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 03:24:30 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:24:31 🪪 Verified APK identity: package=com.google.android.apps.magazines versionName=5.163.0.947799485 versionCode=2022246488
+2026-12-11 03:24:31 🧾 Recorded base APK source: google-news 5.163.0.947799485 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 03:24:31 ⚡ Exact Base APK cache hit for google-news v5.163.0.947799485; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 03:24:31 Downloaded google-news v5.163.0.947799485 from the provider chain into base-apk-input/google-news-docbt-arm64-v8a.apks
+EOF

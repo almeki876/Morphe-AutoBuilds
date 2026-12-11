@@ -1,0 +1,53 @@
+app=youtube
+source=lavinhoque33
+source_name=lavinhoque33
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48704819352
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 03:23:58 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/lavinhoque33/morphe-data (JAR-adjacent)
+2026-12-11 03:24:00 cli: INFO: Package name: com.google.android.youtube
+2026-12-11 03:24:00 cli: Most common compatible versions:
+2026-12-11 03:24:00 cli: 	21.39.525 (111 patches)
+2026-12-11 03:24:00 cli: 	21.13.164 (111 patches)
+2026-12-11 03:24:00 cli: 	20.05.46 (111 patches)
+2026-12-11 03:24:00 cli: 
+2026-12-11 03:24:00 list-versions for com.google.android.youtube took 4.5s
+2026-12-11 03:24:00 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/lavinhoque33/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.youtube', 'Most common compatible versions:', '\t21.39.525 (111 patches)', '\t21.13.164 (111 patches)', '\t20.05.46 (111 patches)']
+2026-12-11 03:24:00 CLI parsed compatible versions: ['21.39.525', '21.13.164', '20.05.46']
+2026-12-11 03:24:02 📦 Using pre-downloaded tools from tools/lavinhoque33 (2 files)
+2026-12-11 03:24:03 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 03:24:04 cli: INFO: Package name: com.google.android.youtube
+2026-12-11 03:24:04 cli: Most common compatible versions:
+2026-12-11 03:24:04 cli: 	21.39.525 (111 patches)
+2026-12-11 03:24:04 cli: 	21.13.164 (111 patches)
+2026-12-11 03:24:04 cli: 	20.05.46 (111 patches)
+2026-12-11 03:24:04 cli: 
+2026-12-11 03:24:04 list-versions for com.google.android.youtube took 2.5s
+2026-12-11 03:24:04 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.youtube', 'Most common compatible versions:', '\t21.39.525 (111 patches)', '\t21.13.164 (111 patches)', '\t20.05.46 (111 patches)']
+2026-12-11 03:24:04 CLI parsed compatible versions: ['21.39.525', '21.13.164', '20.05.46']
+2026-12-11 03:24:10 APKPure history metadata status=200 package=com.google.android.youtube
+2026-12-11 03:24:10 APKPure history metadata found 20 release row(s) for com.google.android.youtube
+2026-12-11 03:24:12 APKPure CMS archive found 173 release row(s) for com.google.android.youtube
+2026-12-11 03:24:12 ✓ APKPure resolved patch-required Android identity 21.39.525 -> 1561299928 (21.39.525) via CMS archive
+2026-12-11 03:24:12 ✓ APKPure resolved patch-required Android identity 21.13.164 -> 1561063732 (21.13.164) via CMS archive
+2026-12-11 03:24:13 Uptodown API byPackagename status=526 package=com.google.android.youtube
+2026-12-11 03:24:13 Uptodown API package search status=526 package=com.google.android.youtube
+2026-12-11 03:24:14 Uptodown exact current metadata status=200 package=com.google.android.youtube
+2026-12-11 03:24:14 Uptodown exact current metadata status=200 package=com.google.android.youtube
+2026-12-11 03:24:14 Uptodown exact current metadata status=200 package=com.google.android.youtube
+2026-12-11 03:24:15 AndroidAPKsFree page status=410 at https://androidapksfree.com/?s=com-google-android-youtube
+2026-12-11 03:24:17 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube/youtube-20-05-46-release/
+2026-12-11 03:24:19 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube/
+2026-12-11 03:24:23 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.youtube+20.05.46
+2026-12-11 03:24:26 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=youtube+20.05.46
+2026-12-11 03:24:27 🧩 Patch-compatible release identities for youtube: 1561299928 (21.39.525), 1561063732 (21.13.164), 20.05.46
+2026-12-11 03:24:42 📦 APK cache hit (GitHub): com.google.android.youtube 21.13.164 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 03:24:44 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:24:44 🪪 Verified APK identity: package=com.google.android.youtube versionName=21.13.164 versionCode=1561063732
+2026-12-11 03:24:45 🧾 Recorded base APK source: youtube 21.13.164 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 03:24:45 ⚡ Exact Base APK cache hit for youtube v21.13.164; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 03:24:46 Downloaded youtube v21.13.164 from the provider chain into base-apk-input/youtube-lavinhoque33-arm64-v8a.apks
+EOF

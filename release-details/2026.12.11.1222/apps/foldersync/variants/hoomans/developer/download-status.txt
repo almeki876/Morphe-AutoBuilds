@@ -1,0 +1,41 @@
+app=foldersync
+source=hoomans
+source_name=arandomhooman
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48704819352
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 03:27:07 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hoomans/morphe-data (JAR-adjacent)
+2026-12-11 03:27:08 cli: INFO: Package name: dk.tacit.android.foldersync.lite
+2026-12-11 03:27:08 cli: Most common compatible versions:
+2026-12-11 03:27:08 cli: 	4.9.3 (1 patch)
+2026-12-11 03:27:08 cli: 	4.12.0 (1 patch)
+2026-12-11 03:27:08 cli: 
+2026-12-11 03:27:08 list-versions for dk.tacit.android.foldersync.lite took 3.4s
+2026-12-11 03:27:08 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hoomans/morphe-data (JAR-adjacent)', 'INFO: Package name: dk.tacit.android.foldersync.lite', 'Most common compatible versions:', '\t4.9.3 (1 patch)', '\t4.12.0 (1 patch)']
+2026-12-11 03:27:08 CLI parsed compatible versions: ['4.12.0', '4.9.3']
+2026-12-11 03:27:09 📦 Using pre-downloaded tools from tools/hoomans (2 files)
+2026-12-11 03:27:09 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 03:27:10 cli: INFO: Package name: dk.tacit.android.foldersync.lite
+2026-12-11 03:27:10 cli: Most common compatible versions:
+2026-12-11 03:27:10 cli: 	4.9.3 (1 patch)
+2026-12-11 03:27:10 cli: 	4.12.0 (1 patch)
+2026-12-11 03:27:10 cli: 
+2026-12-11 03:27:10 list-versions for dk.tacit.android.foldersync.lite took 1.0s
+2026-12-11 03:27:10 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: dk.tacit.android.foldersync.lite', 'Most common compatible versions:', '\t4.9.3 (1 patch)', '\t4.12.0 (1 patch)']
+2026-12-11 03:27:10 CLI parsed compatible versions: ['4.12.0', '4.9.3']
+2026-12-11 03:27:17 APKPure history metadata status=200 package=dk.tacit.android.foldersync.lite
+2026-12-11 03:27:17 APKPure history metadata found 20 release row(s) for dk.tacit.android.foldersync.lite
+2026-12-11 03:27:17 ✓ APKPure resolved patch-required Android identity 4.12.0 -> 2020100209 (4.12.0) via history API
+2026-12-11 03:27:18 APKPure CMS archive found 34 release row(s) for dk.tacit.android.foldersync.lite
+2026-12-11 03:27:18 ✓ APKPure resolved patch-required Android identity 4.9.3 -> 2020100204 (4.9.3) via CMS archive
+2026-12-11 03:27:18 🧩 Patch-compatible release identities for foldersync: 2020100209 (4.12.0), 2020100204 (4.9.3)
+2026-12-11 03:27:35 📦 APK cache hit (GitHub): dk.tacit.android.foldersync.lite 4.12.0 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 03:27:36 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:27:36 🪪 Verified APK identity: package=dk.tacit.android.foldersync.lite versionName=4.12.0 versionCode=2020100209
+2026-12-11 03:27:37 🧾 Recorded base APK source: foldersync 4.12.0 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 03:27:37 ⚡ Exact Base APK cache hit for foldersync v4.12.0; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 03:27:37 Downloaded foldersync v4.12.0 from the provider chain into base-apk-input/foldersync-hoomans-arm64-v8a.apks
+EOF

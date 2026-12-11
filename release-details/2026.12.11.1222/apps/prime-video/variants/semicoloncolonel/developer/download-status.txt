@@ -1,0 +1,74 @@
+app=prime-video
+source=semicoloncolonel
+source_name=semicoloncolonel
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48704819352
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 03:24:34 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/semicoloncolonel/morphe-data (JAR-adjacent)
+2026-12-11 03:24:35 cli: INFO: Package name: com.amazon.avod.thirdpartyclient
+2026-12-11 03:24:35 cli: Most common compatible versions:
+2026-12-11 03:24:35 cli: 	3.0.483.2247 [versionCodes: ARM64_V8A=483002247, ARMEABI_V7A=483002247, X86_64=483002247, X86=483002247] (3 patches)
+2026-12-11 03:24:35 cli: 	3.0.481.1947 [versionCodes: ARM64_V8A=481001947, ARMEABI_V7A=481001947, X86_64=481001947, X86=481001947] (3 patches)
+2026-12-11 03:24:35 cli: 	3.0.481.2447 [versionCodes: ARM64_V8A=481002447, ARMEABI_V7A=481002447, X86_64=481002447, X86=481002447] (3 patches)
+2026-12-11 03:24:35 cli: 	3.0.481.2847 [versionCodes: ARM64_V8A=481002847, ARMEABI_V7A=481002847, X86_64=481002847, X86=481002847] (3 patches)
+2026-12-11 03:24:35 cli: 	3.0.482.1447 [versionCodes: ARM64_V8A=482001447, ARMEABI_V7A=482001447, X86_64=482001447, X86=482001447] (3 patches)
+2026-12-11 03:24:35 cli: 	3.0.482.2147 [versionCodes: ARM64_V8A=482002147, ARMEABI_V7A=482002147, X86_64=482002147, X86=482002147] (3 patches)
+2026-12-11 03:24:35 cli: 	3.0.482.2447 [versionCodes: ARM64_V8A=482002447, ARMEABI_V7A=482002447, X86_64=482002447, X86=482002447] (3 patches)
+2026-12-11 03:24:35 cli: 	3.0.483.1847 [versionCodes: ARM64_V8A=483001847, ARMEABI_V7A=483001847, X86_64=483001847, X86=483001847] (3 patches)
+2026-12-11 03:24:35 cli: 	3.0.480.847 [versionCodes: ARM64_V8A=480000847, ARMEABI_V7A=480000847, X86_64=480000847, X86=480000847] (3 patches)
+2026-12-11 03:24:35 cli: 	3.0.480.747 [versionCodes: ARM64_V8A=480000747, ARMEABI_V7A=480000747, X86_64=480000747, X86=480000747] (3 patches)
+2026-12-11 03:24:35 cli: 	3.0.479.847 (3 patches)
+2026-12-11 03:24:35 cli: 	3.0.480.647 [versionCodes: ARM64_V8A=480000647, ARMEABI_V7A=480000647, X86_64=480000647, X86=480000647] (3 patches)
+2026-12-11 03:24:35 cli: 	3.0.477.1447 [versionCodes: ARM64_V8A=477001447, ARMEABI_V7A=477001447, X86_64=477001447, X86=477001447] (3 patches)
+2026-12-11 03:24:35 cli: 
+2026-12-11 03:24:35 list-versions for com.amazon.avod.thirdpartyclient took 6.0s
+2026-12-11 03:24:35 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/semicoloncolonel/morphe-data (JAR-adjacent)', 'INFO: Package name: com.amazon.avod.thirdpartyclient', 'Most common compatible versions:', '\t3.0.483.2247 [versionCodes: ARM64_V8A=483002247, ARMEABI_V7A=483002247, X86_64=483002247, X86=483002247] (3 patches)', '\t3.0.481.1947 [versionCodes: ARM64_V8A=481001947, ARMEABI_V7A=481001947, X86_64=481001947, X86=481001947] (3 patches)', '\t3.0.481.2447 [versionCodes: ARM64_V8A=481002447, ARMEABI_V7A=481002447, X86_64=481002447, X86=481002447] (3 patches)', '\t3.0.481.2847 [versionCodes: ARM64_V8A=481002847, ARMEABI_V7A=481002847, X86_64=481002847, X86=481002847] (3 patches)', '\t3.0.482.1447 [versionCodes: ARM64_V8A=482001447, ARMEABI_V7A=482001447, X86_64=482001447, X86=482001447] (3 patches)', '\t3.0.482.2147 [versionCodes: ARM64_V8A=482002147, ARMEABI_V7A=482002147, X86_64=482002147, X86=482002147] (3 patches)', '\t3.0.482.2447 [versionCodes: ARM64_V8A=482002447, ARMEABI_V7A=482002447, X86_64=482002447, X86=482002447] (3 patches)', '\t3.0.483.1847 [versionCodes: ARM64_V8A=483001847, ARMEABI_V7A=483001847, X86_64=483001847, X86=483001847] (3 patches)', '\t3.0.480.847 [versionCodes: ARM64_V8A=480000847, ARMEABI_V7A=480000847, X86_64=480000847, X86=480000847] (3 patches)', '\t3.0.480.747 [versionCodes: ARM64_V8A=480000747, ARMEABI_V7A=480000747, X86_64=480000747, X86=480000747] (3 patches)', '\t3.0.479.847 (3 patches)', '\t3.0.480.647 [versionCodes: ARM64_V8A=480000647, ARMEABI_V7A=480000647, X86_64=480000647, X86=480000647] (3 patches)', '\t3.0.477.1447 [versionCodes: ARM64_V8A=477001447, ARMEABI_V7A=477001447, X86_64=477001447, X86=477001447] (3 patches)']
+2026-12-11 03:24:35 CLI parsed compatible versions: ['3.0.483.2247', '3.0.483.1847', '3.0.482.2447', '3.0.482.2147', '3.0.482.1447', '3.0.481.2847', '3.0.481.2447', '3.0.481.1947', '3.0.480.847', '3.0.480.747', '3.0.480.647', '3.0.479.847', '3.0.477.1447']
+2026-12-11 03:24:37 📦 Using pre-downloaded tools from tools/semicoloncolonel (6 files)
+2026-12-11 03:24:37 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 03:24:38 cli: INFO: Package name: com.amazon.avod.thirdpartyclient
+2026-12-11 03:24:38 cli: Most common compatible versions:
+2026-12-11 03:24:38 cli: 	3.0.483.2247 [versionCodes: ARM64_V8A=483002247, ARMEABI_V7A=483002247, X86_64=483002247, X86=483002247] (3 patches)
+2026-12-11 03:24:38 cli: 	3.0.481.1947 [versionCodes: ARM64_V8A=481001947, ARMEABI_V7A=481001947, X86_64=481001947, X86=481001947] (3 patches)
+2026-12-11 03:24:38 cli: 	3.0.481.2447 [versionCodes: ARM64_V8A=481002447, ARMEABI_V7A=481002447, X86_64=481002447, X86=481002447] (3 patches)
+2026-12-11 03:24:38 cli: 	3.0.481.2847 [versionCodes: ARM64_V8A=481002847, ARMEABI_V7A=481002847, X86_64=481002847, X86=481002847] (3 patches)
+2026-12-11 03:24:38 cli: 	3.0.482.1447 [versionCodes: ARM64_V8A=482001447, ARMEABI_V7A=482001447, X86_64=482001447, X86=482001447] (3 patches)
+2026-12-11 03:24:38 cli: 	3.0.482.2147 [versionCodes: ARM64_V8A=482002147, ARMEABI_V7A=482002147, X86_64=482002147, X86=482002147] (3 patches)
+2026-12-11 03:24:38 cli: 	3.0.482.2447 [versionCodes: ARM64_V8A=482002447, ARMEABI_V7A=482002447, X86_64=482002447, X86=482002447] (3 patches)
+2026-12-11 03:24:38 cli: 	3.0.483.1847 [versionCodes: ARM64_V8A=483001847, ARMEABI_V7A=483001847, X86_64=483001847, X86=483001847] (3 patches)
+2026-12-11 03:24:38 cli: 	3.0.480.847 [versionCodes: ARM64_V8A=480000847, ARMEABI_V7A=480000847, X86_64=480000847, X86=480000847] (3 patches)
+2026-12-11 03:24:38 cli: 	3.0.480.747 [versionCodes: ARM64_V8A=480000747, ARMEABI_V7A=480000747, X86_64=480000747, X86=480000747] (3 patches)
+2026-12-11 03:24:38 cli: 	3.0.479.847 (3 patches)
+2026-12-11 03:24:38 cli: 	3.0.480.647 [versionCodes: ARM64_V8A=480000647, ARMEABI_V7A=480000647, X86_64=480000647, X86=480000647] (3 patches)
+2026-12-11 03:24:38 cli: 	3.0.477.1447 [versionCodes: ARM64_V8A=477001447, ARMEABI_V7A=477001447, X86_64=477001447, X86=477001447] (3 patches)
+2026-12-11 03:24:38 cli: 
+2026-12-11 03:24:38 list-versions for com.amazon.avod.thirdpartyclient took 1.5s
+2026-12-11 03:24:38 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.amazon.avod.thirdpartyclient', 'Most common compatible versions:', '\t3.0.483.2247 [versionCodes: ARM64_V8A=483002247, ARMEABI_V7A=483002247, X86_64=483002247, X86=483002247] (3 patches)', '\t3.0.481.1947 [versionCodes: ARM64_V8A=481001947, ARMEABI_V7A=481001947, X86_64=481001947, X86=481001947] (3 patches)', '\t3.0.481.2447 [versionCodes: ARM64_V8A=481002447, ARMEABI_V7A=481002447, X86_64=481002447, X86=481002447] (3 patches)', '\t3.0.481.2847 [versionCodes: ARM64_V8A=481002847, ARMEABI_V7A=481002847, X86_64=481002847, X86=481002847] (3 patches)', '\t3.0.482.1447 [versionCodes: ARM64_V8A=482001447, ARMEABI_V7A=482001447, X86_64=482001447, X86=482001447] (3 patches)', '\t3.0.482.2147 [versionCodes: ARM64_V8A=482002147, ARMEABI_V7A=482002147, X86_64=482002147, X86=482002147] (3 patches)', '\t3.0.482.2447 [versionCodes: ARM64_V8A=482002447, ARMEABI_V7A=482002447, X86_64=482002447, X86=482002447] (3 patches)', '\t3.0.483.1847 [versionCodes: ARM64_V8A=483001847, ARMEABI_V7A=483001847, X86_64=483001847, X86=483001847] (3 patches)', '\t3.0.480.847 [versionCodes: ARM64_V8A=480000847, ARMEABI_V7A=480000847, X86_64=480000847, X86=480000847] (3 patches)', '\t3.0.480.747 [versionCodes: ARM64_V8A=480000747, ARMEABI_V7A=480000747, X86_64=480000747, X86=480000747] (3 patches)', '\t3.0.479.847 (3 patches)', '\t3.0.480.647 [versionCodes: ARM64_V8A=480000647, ARMEABI_V7A=480000647, X86_64=480000647, X86=480000647] (3 patches)', '\t3.0.477.1447 [versionCodes: ARM64_V8A=477001447, ARMEABI_V7A=477001447, X86_64=477001447, X86=477001447] (3 patches)']
+2026-12-11 03:24:38 CLI parsed compatible versions: ['3.0.483.2247', '3.0.483.1847', '3.0.482.2447', '3.0.482.2147', '3.0.482.1447', '3.0.481.2847', '3.0.481.2447', '3.0.481.1947', '3.0.480.847', '3.0.480.747', '3.0.480.647', '3.0.479.847', '3.0.477.1447']
+2026-12-11 03:24:45 APKPure history metadata status=200 package=com.amazon.avod.thirdpartyclient
+2026-12-11 03:24:45 APKPure history metadata found 20 release row(s) for com.amazon.avod.thirdpartyclient
+2026-12-11 03:24:45 ✓ APKPure resolved patch-required Android identity 3.0.483.2247 -> 483002247 (3.0.483.2247) via history API
+2026-12-11 03:24:45 ✓ APKPure resolved patch-required Android identity 3.0.483.1847 -> 483001847 (3.0.483.1847) via history API
+2026-12-11 03:24:45 ✓ APKPure resolved patch-required Android identity 3.0.482.2447 -> 482002447 (3.0.482.2447) via history API
+2026-12-11 03:24:45 ✓ APKPure resolved patch-required Android identity 3.0.482.2147 -> 482002147 (3.0.482.2147) via history API
+2026-12-11 03:24:45 ✓ APKPure resolved patch-required Android identity 3.0.482.1447 -> 482001447 (3.0.482.1447) via history API
+2026-12-11 03:24:45 ✓ APKPure resolved patch-required Android identity 3.0.481.2847 -> 481002847 (3.0.481.2847) via history API
+2026-12-11 03:24:45 ✓ APKPure resolved patch-required Android identity 3.0.481.2447 -> 481002447 (3.0.481.2447) via history API
+2026-12-11 03:24:45 ✓ APKPure resolved patch-required Android identity 3.0.481.1947 -> 481001947 (3.0.481.1947) via history API
+2026-12-11 03:24:45 ✓ APKPure resolved patch-required Android identity 3.0.480.847 -> 480000847 (3.0.480.847) via history API
+2026-12-11 03:24:45 ✓ APKPure resolved patch-required Android identity 3.0.480.747 -> 480000747 (3.0.480.747) via history API
+2026-12-11 03:24:45 ✓ APKPure resolved patch-required Android identity 3.0.480.647 -> 480000647 (3.0.480.647) via history API
+2026-12-11 03:24:45 APKPure CMS archive found 31 release row(s) for com.amazon.avod.thirdpartyclient
+2026-12-11 03:24:45 ✓ APKPure resolved patch-required Android identity 3.0.479.847 -> 479000847 (3.0.479.847) via CMS archive
+2026-12-11 03:24:45 ✓ APKPure resolved patch-required Android identity 3.0.477.1447 -> 477001447 (3.0.477.1447) via CMS archive
+2026-12-11 03:24:45 🧩 Patch-compatible release identities for prime-video: 483002247 (3.0.483.2247), 483001847 (3.0.483.1847), 482002447 (3.0.482.2447), 482002147 (3.0.482.2147), 482001447 (3.0.482.1447), 481002847 (3.0.481.2847), 481002447 (3.0.481.2447), 481001947 (3.0.481.1947), 480000847 (3.0.480.847), 480000747 (3.0.480.747), 480000647 (3.0.480.647), 479000847 (3.0.479.847), 477001447 (3.0.477.1447)
+2026-12-11 03:25:07 📦 APK cache hit (GitHub): com.amazon.avod.thirdpartyclient 3.0.483.2247 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 03:25:08 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:25:08 🪪 Verified APK identity: package=com.amazon.avod.thirdpartyclient versionName=3.0.483.2247 versionCode=483002247
+2026-12-11 03:25:08 🧾 Recorded base APK source: prime-video 3.0.483.2247 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 03:25:08 ⚡ Exact Base APK cache hit for prime-video v3.0.483.2247; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 03:25:09 Downloaded prime-video v3.0.483.2247 from the provider chain into base-apk-input/prime-video-semicoloncolonel-arm64-v8a.apk
+EOF

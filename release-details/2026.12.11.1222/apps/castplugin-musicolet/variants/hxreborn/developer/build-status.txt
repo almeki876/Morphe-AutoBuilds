@@ -1,0 +1,110 @@
+app=castplugin-musicolet
+source=hxreborn
+source_name=hxreborn
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48704819352
+apk=castplugin-musicolet-universal-hxreborn-v1.9.apk
+
+traceback_or_error_tail<<EOF
+Description: Saves changes to files in local ZIP, 7z, and TAR archives. Requires Android 6.0 or later.
+Enabled: true
+
+Index: 755
+Name: Saved passwords
+Description: Saves and reuses archive passwords. Requires Android 6.0 or later.
+Enabled: true
+
+Index: 756
+Name: Unlock themes
+Description: Enables six color themes in settings.
+Enabled: true
+
+Index: 757
+Name: Unlock premium
+Description: Removes ads and upgrade prompts, and enables Turbo Mode and color customization.
+Enabled: true
+
+Index: 758
+Name: Unlock Pro
+Description: Unlocks Pro features and removes ads.
+Enabled: true
+2026-12-11 03:53:54 enable_patches=[]  disable_patches=[]
+2026-12-11 03:53:54 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.6.3-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-castplugin-musicolet-universal.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-castplugin-musicolet-universal -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.103.0-dev.3.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/castplugin-musicolet-universal-patch-v1.9.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-universal.apks
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-castplugin-musicolet-universal/patching-1796961236405/merge/tmp_700618aa
+INFO: Found modules: 2
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=false
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-castplugin-musicolet-universal/patching-1796961236405/merge/.build-input-universal-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for in.krosbits.castplugin v1.9...
+INFO: Skipping disabled: Override certificate pinning (default)
+INFO: Applying 1 patches...
+INFO: Deleting existing temporary files directory
+INFO: Executing patches
+INFO: Extracting raw resources on request
+INFO: Building instruction indexes for 78 classes...
+INFO: Applied: Remove app protection
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 8 unchanged extension classes to 2 DEX files
+INFO: Changed 37 of 86 classes to mutable
+INFO: Writing 37 new classes to new DEX files
+INFO: Processing 37 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-castplugin-musicolet-universal/patching-1796961236405/patcher/patched/newDex
+INFO: Stripped 37 modified classes from 1 original DEX files
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/castplugin-musicolet-universal-patch-v1.9.apk
+INFO: Patching took 2.0 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-castplugin-musicolet-universal.json
+2026-12-11 03:53:58 Anddea custom icon proof skipped for castplugin-musicolet-universal-patch-v1.9.apk (APP_NAME='castplugin-musicolet', SOURCE='hxreborn')
+2026-12-11 03:53:58 Validated patched APK: 99085 bytes (ABIs: none)
+2026-12-11 03:53:58 Normalized patched APK ZIP headers
+2026-12-11 03:53:58 Anddea custom icon proof skipped for castplugin-musicolet-universal-patch-v1.9.apk (APP_NAME='castplugin-musicolet', SOURCE='hxreborn')
+2026-12-11 03:53:58 ⚠️  Japanese resources: absent (recorded only; not gated): aapt completed but no Japanese resource configuration was found
+2026-12-11 03:53:58 patched output identity mismatch: verified in.krosbits.castplugin 1.9 (9)
+2026-12-11 03:53:58 Validated architecture-filtered APK (ABIs: none)
+2026-12-11 03:53:58 [SIZE] patched: 96822 bytes (castplugin-musicolet-universal-patch-v1.9.apk)
+2026-12-11 03:53:58 Patched APK is only 13.0% of the untouched patch input size (747536 -> 96822 bytes); review the patch output carefully
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-11 03:54:00 ⚠️  Japanese resources: absent (recorded only; not gated): aapt completed but no Japanese resource configuration was found
+2026-12-11 03:54:00 signed output identity mismatch: verified in.krosbits.castplugin 1.9 (9)
+2026-12-11 03:54:00 [SIZE] signed: 108626 bytes (castplugin-musicolet-universal-hxreborn-v1.9.apk)
+✅ APK built: castplugin-musicolet-universal-hxreborn-v1.9.apk
+✅ Built universal: castplugin-musicolet-universal-hxreborn-v1.9.apk
+2026-12-11 03:54:00 ⚠️  arm64-v8a failed, but universal fallback succeeded.
+
+🎯 1 APK(s) built for 'castplugin-musicolet':
+   📱 castplugin-musicolet-universal-hxreborn-v1.9.apk
+EOF
+
+error_lines<<EOF
+Description: Stores the local encryption key in the TEE instead of StrongBox. Prevents the Encryption error on devices whose StrongBox rejects the key.
+Description: Stops crash and error reports from reaching Sentry.
+Name: Explain Google Drive errors
+Description: Shows how to fix Google Drive backup and restore errors when GmsCore support is not applied.
+2026-12-11 03:53:40 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+2026-12-11 03:53:45 ❌ Build failed for 'castplugin-musicolet' [arm64-v8a]: patched output lost content versus the patch input: APK content regression in castplugin-musicolet-arm64-v8a-patch-v1.9.apk: native libraries for arm64-v8a present in input are missing from output
+Traceback (most recent call last):
+    raise AbiMismatchError(message)
+src.apk_validation.AbiMismatchError: APK content regression in castplugin-musicolet-arm64-v8a-patch-v1.9.apk: native libraries for arm64-v8a present in input are missing from output
+The above exception was the direct cause of the following exception:
+Traceback (most recent call last):
+Description: Stores the local encryption key in the TEE instead of StrongBox. Prevents the Encryption error on devices whose StrongBox rejects the key.
+Description: Stops crash and error reports from reaching Sentry.
+Name: Explain Google Drive errors
+Description: Shows how to fix Google Drive backup and restore errors when GmsCore support is not applied.
+2026-12-11 03:53:54 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+2026-12-11 03:54:00 ⚠️  arm64-v8a failed, but universal fallback succeeded.
+EOF

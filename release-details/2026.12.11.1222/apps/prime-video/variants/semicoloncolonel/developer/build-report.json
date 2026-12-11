@@ -1,0 +1,97 @@
+{
+  "app_name": "prime-video",
+  "source": "semicoloncolonel",
+  "patch_source": "semicoloncolonel",
+  "source_name": "semicoloncolonel",
+  "version": "3.0.483.2247",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 3,
+  "applied_patches": [
+    "Hide rating prompt",
+    "Rename shared permissions",
+    "Skip ads"
+  ],
+  "excluded_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Hide Airship in-app messages",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide Braze in-app messages",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide Google Play rating prompt",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Spoof signature",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Block AppsFlyer",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Block Adjust",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Block Kochava",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Auto-skip intro and recap",
+      "reason": "[runtime-skipped] experimental"
+    },
+    {
+      "name": "Disable AI",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Skip Are you still watching",
+      "reason": "[runtime-skipped] experimental"
+    },
+    {
+      "name": "Block analytics & tracking",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Strip tracking from shared links",
+      "reason": "[runtime-skipped] experimental"
+    },
+    {
+      "name": "Disable auto-updates",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide device identifiers",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Reject OneTrust consent",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Reject Sourcepoint consent",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "prime-video-arm64-v8a-semicoloncolonel-v3.0.483.2247.apk"
+  ]
+}

@@ -1,0 +1,68 @@
+app=brave-nightly
+source=dh6k
+source_name=dh6k
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48704819352
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 03:28:29 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/dh6k/morphe-data (JAR-adjacent)
+2026-12-11 03:28:30 cli: INFO: Package name: com.brave.browser_nightly
+2026-12-11 03:28:30 cli: Most common compatible versions:
+2026-12-11 03:28:30 cli: 	Any
+2026-12-11 03:28:30 cli: 
+2026-12-11 03:28:30 list-versions for com.brave.browser_nightly took 5.3s
+2026-12-11 03:28:30 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/dh6k/morphe-data (JAR-adjacent)', 'INFO: Package name: com.brave.browser_nightly', 'Most common compatible versions:', '\tAny']
+2026-12-11 03:28:30 CLI parsed compatible versions: []
+2026-12-11 03:28:31 📦 Using pre-downloaded tools from tools/dh6k (2 files)
+2026-12-11 03:28:32 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 03:28:32 cli: INFO: Package name: com.brave.browser_nightly
+2026-12-11 03:28:32 cli: Most common compatible versions:
+2026-12-11 03:28:32 cli: 	Any
+2026-12-11 03:28:32 cli: 
+2026-12-11 03:28:32 list-versions for com.brave.browser_nightly took 0.9s
+2026-12-11 03:28:32 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.brave.browser_nightly', 'Most common compatible versions:', '\tAny']
+2026-12-11 03:28:32 CLI parsed compatible versions: []
+2026-12-11 03:28:32 🧩 Patch-compatible release identities for brave-nightly: 
+2026-12-11 03:28:32 🔐 Trying fast gplaydl Google Play path: package=com.brave.browser_nightly current release (no version candidate; no exact version requested)
+2026-12-11 03:28:34 ⚠️  Fast gplaydl failed for com.brave.browser_nightly: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-11 03:28:34 🔐 Downloading current release through playfetch Google Play: package=com.brave.browser_nightly device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-11 03:29:03 ⚠️  playfetch failed for com.brave.browser_nightly: playfetch Google Play download failed: error: play delivery: HTTP 500: XVサーバーからの情報の取得中にエラーが発生しました。DF-DFERH-01
+
+hint: the metadata was readable but acquisition was refused, which is what a
+  storefront mismatch looks like: the title is published to a region this
+  request is not in. `info` works across storefronts; `pull` does not.
+    - check the storefront line in `info` -- that is the region you are in
+    - a Google account with no payment method on file takes its storefront
+      from the requesting IP, so an exit node in the right country changes it
+    - an account that does have a payment profile is fixed to its billing
+      country and no proxy will move it
+  -locale does not help here; it sets the language of the answer, not the
+  catalogue being asked.; trying apkeep
+2026-12-11 03:29:03 🔐 Downloading current release through apkeep Google Play: package=com.brave.browser_nightly device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-11 03:29:06 📥 apkeep payload progress: files=4 bytes=2605056
+2026-12-11 03:29:07 📥 apkeep payload progress: files=4 bytes=29102424
+2026-12-11 03:29:07 📥 apkeep payload progress: files=4 bytes=56512855
+2026-12-11 03:29:08 📥 apkeep payload progress: files=4 bytes=79122599
+2026-12-11 03:29:08 📥 apkeep payload progress: files=4 bytes=107229143
+2026-12-11 03:29:09 📥 apkeep payload progress: files=4 bytes=139005655
+2026-12-11 03:29:09 📥 apkeep payload progress: files=4 bytes=173395415
+2026-12-11 03:29:10 📥 apkeep payload progress: files=4 bytes=200461920
+2026-12-11 03:29:10 📥 apkeep payload progress: files=4 bytes=231918960
+2026-12-11 03:29:11 📥 apkeep payload progress: files=4 bytes=259181728
+2026-12-11 03:29:11 📥 apkeep payload progress: files=4 bytes=282736294
+2026-12-11 03:29:33 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:29:33 ✅ apkeep Google Play manifest verified: package=com.brave.browser_nightly versionName=1.103.26 versionCode=430302604
+2026-12-11 03:29:37 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:29:39 🪪 Verified APK identity: package=com.brave.browser_nightly versionName=1.103.26 versionCode=430302604
+2026-12-11 03:29:40 📥 Staged integrity-checked APK cache candidate: com.brave.browser_nightly 1.103.26 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-11 03:29:42 🧾 Recorded base APK source: brave-nightly 1.103.26 -> aurora-google-play
+2026-12-11 03:29:42 ✅ Google Play selected as APK origin for brave-nightly v1.103.26
+2026-12-11 03:29:44 Downloaded brave-nightly v1.103.26 from the provider chain into base-apk-input/brave-nightly-dh6k-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-11 03:28:34 ⚠️  Fast gplaydl failed for com.brave.browser_nightly: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the config
+2026-12-11 03:29:03 ⚠️  playfetch failed for com.brave.browser_nightly: playfetch Google Play download failed: error: play delivery: HTTP 500: XVサーバーからの情報の取得中にエラーが発生しました。DF-DFERH-01
+EOF

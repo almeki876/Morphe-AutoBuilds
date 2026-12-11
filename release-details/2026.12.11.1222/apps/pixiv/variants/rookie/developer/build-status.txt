@@ -1,0 +1,95 @@
+app=pixiv
+source=rookie
+source_name=RookieEnough
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48704819352
+apk=pixiv-arm64-v8a-rookie-v6.202.1.apk
+
+traceback_or_error_tail<<EOF
+Index: 65
+Name: Block Snowplow tracking
+Description: Blocks Snowplow analytics. See https://snowplow.io for more information.
+Enabled: true
+
+Index: 66
+Name: Disable Quick Edit
+Description: Prevents the Quick Edit prompt from popping up.
+Enabled: true
+
+Index: 67
+Name: Add route export
+Description: Allows exporting and downloading Strava routes as GPX or TCX files directly from the app.
+Enabled: true
+
+Index: 68
+Name: Unlock subscription features
+Description: Unlocks "Routes", "Matched Runs" and "Segment Efforts".
+Enabled: true
+
+Index: 69
+Name: Hide Ads
+Description: Hides ad banners between chats.
+Enabled: true
+
+Index: 70
+Name: Hide navigation buttons
+Description: Permanently hides navigation bar buttons, such as Explore and Marketplace.
+Enabled: false
+2026-12-11 03:48:49 enable_patches=[]  disable_patches=[]
+2026-12-11 03:48:50 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.6.3-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-pixiv-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-pixiv-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.6.6.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/pixiv-arm64-v8a-patch-v6.202.1.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apk
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for jp.pxv.android v6.202.1...
+INFO: Skipping disabled: Clone app (default)
+INFO: Applying 2 patches...
+INFO: Deleting existing temporary files directory
+INFO: Building instruction indexes for 40395 classes...
+INFO: Executing patches
+INFO: Applied: Hide ads
+INFO: Applied: Remove popular search time limit
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Changed 3 of 40395 classes to mutable
+INFO: Writing 3 new classes to new DEX files
+INFO: Processing 3 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-pixiv-arm64-v8a/patching-1796960931910/patcher/patched/newDex
+INFO: Stripped 3 modified classes from 1 original DEX files
+INFO: Carried the baseline profile over to 5 DEX files
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 0 lib files
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/pixiv-arm64-v8a-patch-v6.202.1.apk
+INFO: Patching took 1.9 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-pixiv-arm64-v8a.json
+2026-12-11 03:48:54 Anddea custom icon proof skipped for pixiv-arm64-v8a-patch-v6.202.1.apk (APP_NAME='pixiv', SOURCE='rookie')
+2026-12-11 03:48:54 Validated patched APK: 38937300 bytes (ABIs: arm64-v8a, armeabi-v7a, x86, x86_64)
+2026-12-11 03:48:56 Removed 28 non-target native libraries
+2026-12-11 03:48:56 Anddea custom icon proof skipped for pixiv-arm64-v8a-patch-v6.202.1.apk (APP_NAME='pixiv', SOURCE='rookie')
+2026-12-11 03:48:56 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:48:56 patched output identity mismatch: verified jp.pxv.android 6.202.1 (69581)
+2026-12-11 03:48:56 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-11 03:48:56 [SIZE] patched: 31786348 bytes (pixiv-arm64-v8a-patch-v6.202.1.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-11 03:48:59 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:48:59 signed output identity mismatch: verified jp.pxv.android 6.202.1 (69581)
+2026-12-11 03:48:59 [SIZE] signed: 32086789 bytes (pixiv-arm64-v8a-rookie-v6.202.1.apk)
+✅ APK built: pixiv-arm64-v8a-rookie-v6.202.1.apk
+✅ Built arm64-v8a: pixiv-arm64-v8a-rookie-v6.202.1.apk
+
+🎯 1 APK(s) built for 'pixiv':
+   📱 pixiv-arm64-v8a-rookie-v6.202.1.apk
+EOF
+
+error_lines<<EOF
+Description: Rename certain permissions shared across Amazon apps. Applying this patch can fix installation errors, but can also break features in certain apps.
+2026-12-11 03:48:50 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

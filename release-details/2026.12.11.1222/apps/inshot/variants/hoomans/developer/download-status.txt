@@ -1,0 +1,38 @@
+app=inshot
+source=hoomans
+source_name=arandomhooman
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48704819352
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 03:27:35 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hoomans/morphe-data (JAR-adjacent)
+2026-12-11 03:27:36 cli: INFO: Package name: com.camerasideas.instashot
+2026-12-11 03:27:36 cli: Most common compatible versions:
+2026-12-11 03:27:36 cli: 	2.214.1539 (1 patch)
+2026-12-11 03:27:36 cli: 
+2026-12-11 03:27:36 list-versions for com.camerasideas.instashot took 5.1s
+2026-12-11 03:27:36 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hoomans/morphe-data (JAR-adjacent)', 'INFO: Package name: com.camerasideas.instashot', 'Most common compatible versions:', '\t2.214.1539 (1 patch)']
+2026-12-11 03:27:36 CLI parsed compatible versions: ['2.214.1539']
+2026-12-11 03:27:37 📦 Using pre-downloaded tools from tools/hoomans (2 files)
+2026-12-11 03:27:38 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 03:27:39 cli: INFO: Package name: com.camerasideas.instashot
+2026-12-11 03:27:39 cli: Most common compatible versions:
+2026-12-11 03:27:39 cli: 	2.214.1539 (1 patch)
+2026-12-11 03:27:39 cli: 
+2026-12-11 03:27:39 list-versions for com.camerasideas.instashot took 1.2s
+2026-12-11 03:27:39 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.camerasideas.instashot', 'Most common compatible versions:', '\t2.214.1539 (1 patch)']
+2026-12-11 03:27:39 CLI parsed compatible versions: ['2.214.1539']
+2026-12-11 03:27:44 APKPure history metadata status=200 package=com.camerasideas.instashot
+2026-12-11 03:27:44 APKPure history metadata found 20 release row(s) for com.camerasideas.instashot
+2026-12-11 03:27:45 APKPure CMS archive found 30 release row(s) for com.camerasideas.instashot
+2026-12-11 03:27:45 ✓ APKPure resolved patch-required Android identity 2.214.1539 -> 1539 (2.214.1539) via CMS archive
+2026-12-11 03:27:45 🧩 Patch-compatible release identities for inshot: 1539 (2.214.1539)
+2026-12-11 03:28:03 📦 APK cache hit (GitHub): com.camerasideas.instashot 2.214.1539 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 03:28:08 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:28:08 🪪 Verified APK identity: package=com.camerasideas.instashot versionName=2.214.1539 versionCode=1539
+2026-12-11 03:28:09 🧾 Recorded base APK source: inshot 2.214.1539 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 03:28:09 ⚡ Exact Base APK cache hit for inshot v2.214.1539; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 03:28:09 Downloaded inshot v2.214.1539 from the provider chain into base-apk-input/inshot-hoomans-arm64-v8a.apks
+EOF

@@ -1,0 +1,37 @@
+app=gboard
+source=jason
+source_name=jasonwu1994 + jkennethcarino + Entree3k
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48704819352
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 03:30:44 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/jason/morphe-data (JAR-adjacent)
+2026-12-11 03:30:45 cli: INFO: Package name: com.google.android.inputmethod.latin
+2026-12-11 03:30:45 cli: Most common compatible versions:
+2026-12-11 03:30:45 cli: 	18.8.3.1022711984-release-arm64-v8a (46 patches)
+2026-12-11 03:30:45 cli: 
+2026-12-11 03:30:45 list-versions for com.google.android.inputmethod.latin took 3.8s
+2026-12-11 03:30:45 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/jason/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.inputmethod.latin', 'Most common compatible versions:', '\t18.8.3.1022711984-release-arm64-v8a (46 patches)']
+2026-12-11 03:30:45 CLI parsed compatible versions: ['18.8.3.1022711984-release-arm64-v8a']
+2026-12-11 03:30:46 📦 Using pre-downloaded tools from tools/jason (4 files)
+2026-12-11 03:30:46 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 03:30:47 cli: INFO: Package name: com.google.android.inputmethod.latin
+2026-12-11 03:30:47 cli: Most common compatible versions:
+2026-12-11 03:30:47 cli: 	18.8.3.1022711984-release-arm64-v8a (46 patches)
+2026-12-11 03:30:47 cli: 
+2026-12-11 03:30:47 list-versions for com.google.android.inputmethod.latin took 1.1s
+2026-12-11 03:30:47 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.inputmethod.latin', 'Most common compatible versions:', '\t18.8.3.1022711984-release-arm64-v8a (46 patches)']
+2026-12-11 03:30:47 CLI parsed compatible versions: ['18.8.3.1022711984-release-arm64-v8a']
+2026-12-11 03:30:53 APKPure history metadata status=200 package=com.google.android.inputmethod.latin
+2026-12-11 03:30:53 APKPure history metadata found 20 release row(s) for com.google.android.inputmethod.latin
+2026-12-11 03:30:53 ✓ APKPure resolved patch-required Android identity 18.8.3.1022711984-release-arm64-v8a -> 176125038 (18.8.3.1022711984-release-arm64-v8a) via history API
+2026-12-11 03:30:53 🧩 Patch-compatible release identities for gboard: 176125038 (18.8.3.1022711984-release-arm64-v8a)
+2026-12-11 03:31:09 📦 APK cache hit (GitHub): com.google.android.inputmethod.latin 18.8.3.1022711984-release-arm64-v8a profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 03:31:14 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:31:14 🪪 Verified APK identity: package=com.google.android.inputmethod.latin versionName=18.8.3.1022711984-release-arm64-v8a versionCode=176125038
+2026-12-11 03:31:18 🧾 Recorded base APK source: gboard 18.8.3.1022711984-release-arm64-v8a -> GitHub Base APK Cache (restored from cache)
+2026-12-11 03:31:18 ⚡ Exact Base APK cache hit for gboard v18.8.3.1022711984-release-arm64-v8a; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 03:31:19 Downloaded gboard v18.8.3.1022711984-release-arm64-v8a from the provider chain into base-apk-input/gboard-jason-arm64-v8a.apks
+EOF

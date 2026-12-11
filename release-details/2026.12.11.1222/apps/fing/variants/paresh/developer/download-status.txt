@@ -1,0 +1,38 @@
+app=fing
+source=paresh
+source_name=Paresh-Maheshwari
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48704819352
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 03:28:07 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/paresh/morphe-data (JAR-adjacent)
+2026-12-11 03:28:08 cli: INFO: Package name: com.overlook.android.fing
+2026-12-11 03:28:08 cli: Most common compatible versions:
+2026-12-11 03:28:08 cli: 	12.12.0 (1 patch)
+2026-12-11 03:28:08 cli: 
+2026-12-11 03:28:08 list-versions for com.overlook.android.fing took 4.4s
+2026-12-11 03:28:08 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/paresh/morphe-data (JAR-adjacent)', 'INFO: Package name: com.overlook.android.fing', 'Most common compatible versions:', '\t12.12.0 (1 patch)']
+2026-12-11 03:28:08 CLI parsed compatible versions: ['12.12.0']
+2026-12-11 03:28:09 📦 Using pre-downloaded tools from tools/paresh (2 files)
+2026-12-11 03:28:10 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 03:28:11 cli: INFO: Package name: com.overlook.android.fing
+2026-12-11 03:28:11 cli: Most common compatible versions:
+2026-12-11 03:28:11 cli: 	12.12.0 (1 patch)
+2026-12-11 03:28:11 cli: 
+2026-12-11 03:28:11 list-versions for com.overlook.android.fing took 1.7s
+2026-12-11 03:28:11 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.overlook.android.fing', 'Most common compatible versions:', '\t12.12.0 (1 patch)']
+2026-12-11 03:28:11 CLI parsed compatible versions: ['12.12.0']
+2026-12-11 03:28:20 APKPure history metadata status=200 package=com.overlook.android.fing
+2026-12-11 03:28:20 APKPure history metadata found 20 release row(s) for com.overlook.android.fing
+2026-12-11 03:28:22 APKPure CMS archive found 43 release row(s) for com.overlook.android.fing
+2026-12-11 03:28:22 ✓ APKPure resolved patch-required Android identity 12.12.0 -> 121200004 (12.12.0) via CMS archive
+2026-12-11 03:28:22 🧩 Patch-compatible release identities for fing: 121200004 (12.12.0)
+2026-12-11 03:28:37 📦 APK cache hit (GitHub): com.overlook.android.fing 12.12.0 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 03:28:38 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:28:38 🪪 Verified APK identity: package=com.overlook.android.fing versionName=12.12.0 versionCode=121200004
+2026-12-11 03:28:38 🧾 Recorded base APK source: fing 12.12.0 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 03:28:38 ⚡ Exact Base APK cache hit for fing v12.12.0; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 03:28:39 Downloaded fing v12.12.0 from the provider chain into base-apk-input/fing-paresh-arm64-v8a.apks
+EOF

@@ -1,0 +1,98 @@
+app=duolingo
+source=hxreborn
+source_name=hxreborn
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48704819352
+apk=duolingo-arm64-v8a-hxreborn-v6.108.3.apk
+
+traceback_or_error_tail<<EOF
+Description: Removes ads and upgrade prompts, and enables Turbo Mode and color customization.
+Enabled: true
+
+Index: 758
+Name: Unlock Pro
+Description: Unlocks Pro features and removes ads.
+Enabled: true
+2026-12-11 03:49:28 enable_patches=[]  disable_patches=[]
+2026-12-11 03:49:28 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.6.3-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-duolingo-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-duolingo-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.103.0-dev.3.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/duolingo-arm64-v8a-patch-v6.108.3.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apks
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-duolingo-arm64-v8a/patching-1796960971822/merge/tmp_5dd67fa9
+INFO: Found modules: 3
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=true
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-duolingo-arm64-v8a/patching-1796960971822/merge/.build-input-arm64-v8a-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for com.duolingo v6.108.3...
+INFO: Skipping disabled: Override certificate pinning (default)
+INFO: Skipping disabled: Enable debug mode (default)
+INFO: Skipping disabled: Disable dynamic app icon (default)
+INFO: Skipping disabled: Unlimited RampUp time (default)
+INFO: Applying 2 patches...
+INFO: Deleting existing temporary files directory
+INFO: Executing patches
+INFO: Building instruction indexes for 91115 classes...
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 18437 files can be decoded
+INFO: Applied: AMOLED dark theme
+INFO: Applied: Unlock premium
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 301 unchanged extension classes to 9 DEX files
+INFO: Changed 16 of 91420 classes to mutable
+INFO: Writing 16 new classes to new DEX files
+INFO: Processing 16 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-duolingo-arm64-v8a/patching-1796960971822/patcher/patched/newDex
+INFO: Stripped 12 modified classes from 5 original DEX files
+INFO: Carried the baseline profile over to 11 DEX files
+INFO: Compiling modified resources
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 0 lib files
+INFO: Decoded 1 of 18437 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 464 of 464 values in 2 files, 6 resource files and 0 configurations of patches for com.duolingo
+INFO: Reusing 18313 unchanged archive entries, rebuilding 8 entries, dropping 0 entries, leaving out 12 replaced entries
+INFO: Resource APK scan: 100ms write: 900ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/duolingo-arm64-v8a-patch-v6.108.3.apk
+INFO: Patching took 8.9 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-duolingo-arm64-v8a.json
+2026-12-11 03:49:43 Anddea custom icon proof skipped for duolingo-arm64-v8a-patch-v6.108.3.apk (APP_NAME='duolingo', SOURCE='hxreborn')
+2026-12-11 03:49:43 Validated patched APK: 181739418 bytes (ABIs: arm64-v8a)
+2026-12-11 03:49:56 Normalized patched APK ZIP headers
+2026-12-11 03:49:57 Anddea custom icon proof skipped for duolingo-arm64-v8a-patch-v6.108.3.apk (APP_NAME='duolingo', SOURCE='hxreborn')
+2026-12-11 03:49:59 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:49:59 patched output identity mismatch: verified com.duolingo 6.108.3 (2514)
+2026-12-11 03:49:59 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-11 03:49:59 [SIZE] patched: 179113840 bytes (duolingo-arm64-v8a-patch-v6.108.3.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-11 03:50:06 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:50:06 signed output identity mismatch: verified com.duolingo 6.108.3 (2514)
+2026-12-11 03:50:06 [SIZE] signed: 180583415 bytes (duolingo-arm64-v8a-hxreborn-v6.108.3.apk)
+✅ APK built: duolingo-arm64-v8a-hxreborn-v6.108.3.apk
+✅ Built arm64-v8a: duolingo-arm64-v8a-hxreborn-v6.108.3.apk
+
+🎯 1 APK(s) built for 'duolingo':
+   📱 duolingo-arm64-v8a-hxreborn-v6.108.3.apk
+EOF
+
+error_lines<<EOF
+Description: Stores the local encryption key in the TEE instead of StrongBox. Prevents the Encryption error on devices whose StrongBox rejects the key.
+Description: Stops crash and error reports from reaching Sentry.
+Name: Explain Google Drive errors
+Description: Shows how to fix Google Drive backup and restore errors when GmsCore support is not applied.
+2026-12-11 03:49:28 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

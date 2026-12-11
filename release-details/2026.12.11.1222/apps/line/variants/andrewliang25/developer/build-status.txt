@@ -1,0 +1,94 @@
+app=line
+source=andrewliang25
+source_name=andrewliang25
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48704819352
+apk=line-arm64-v8a-andrewliang25-v26.19.2.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: [Chat] Hide Events button
+INFO: Applied: [Chat] Hide LINE GIFT button
+INFO: Applied: [Chat] Hide Transfer button
+INFO: Applied: [Chat] Hide attach menu extra tools
+INFO: Applied: [Chat] Hide calendar buttons
+INFO: Applied: [Chat] Hide community button
+INFO: Applied: [Chat] Hide tips under messages
+INFO: Applied: [Chat] Keep chats unread
+INFO: Applied: [Chat] Keep unsent messages
+INFO: Applied: [Chat] Show who read messages
+INFO: Applied: [Fix] Restore Google login via MicroG-RE
+INFO: Applied: [Fix] Restore biometric login
+INFO: Applied: [Fix] Restore chat backup sign-in via MicroG-RE
+INFO: Applied: [Fix] Restore location maps via MicroG-RE
+INFO: Applied: [Fix] Restore push notifications
+INFO: Applied: [General] Andrew's Patch Setting
+INFO: Applied: [General] Block analytics
+INFO: Applied: [General] Custom font
+INFO: Applied: [General] Enable themes on sub devices
+INFO: Applied: [General] Hide Agent i buttons
+INFO: Applied: [General] Hide LINE AI image editing
+INFO: Applied: [General] Hide new item badges
+INFO: Applied: [General] Open links in external browser
+INFO: Applied: [General] Redirect LINE Pay
+INFO: Applied: [Home] Hide Home content feed
+INFO: Applied: [Home] Hide Home modules
+INFO: Applied: [Premium] Disable LINE Premium
+INFO: Applied: [Premium] Hide premium unsend upsells
+INFO: Applied: [Premium] Unlock app icons
+INFO: Applied: [Tab] Hide LINE TODAY tab
+INFO: Applied: [Tab] Hide OpenChat tab
+INFO: Applied: [Tab] Hide Shopping tab
+INFO: Applied: [Tab] Hide Wallet tab
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 1178 unchanged extension classes to 1 DEX files
+INFO: Changed 110 of 212302 classes to mutable
+INFO: Writing 110 new classes to new DEX files
+INFO: Processing 110 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-line-arm64-v8a/patching-1796961078817/patcher/patched/newDex
+INFO: Stripped 107 modified classes from 13 original DEX files
+INFO: Carried the baseline profile over to 15 DEX files
+INFO: Compiling modified resources
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 0 lib files
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 117 of 10668 values in 1 files, 3 resource files and 0 configurations of patches for jp.naver.line.android
+INFO: Reusing 13203 unchanged archive entries, rebuilding 5 entries, dropping 0 entries, leaving out 16 replaced entries
+INFO: Resource APK scan: 600ms write: 600ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/line-arm64-v8a-patch-v26.19.2.apk
+INFO: Patching took 30.1 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-line-arm64-v8a.json
+2026-12-11 03:51:51 Anddea custom icon proof skipped for line-arm64-v8a-patch-v26.19.2.apk (APP_NAME='line', SOURCE='andrewliang25')
+2026-12-11 03:51:51 Validated patched APK: 198559428 bytes (ABIs: arm64-v8a)
+2026-12-11 03:51:59 Normalized patched APK ZIP headers
+2026-12-11 03:51:59 Anddea custom icon proof skipped for line-arm64-v8a-patch-v26.19.2.apk (APP_NAME='line', SOURCE='andrewliang25')
+2026-12-11 03:52:01 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:52:01 patched output identity mismatch: verified jp.naver.line.android 26.19.2 (261920183)
+2026-12-11 03:52:01 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-11 03:52:01 [SIZE] patched: 193516134 bytes (line-arm64-v8a-patch-v26.19.2.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-11 03:52:08 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:52:08 signed output identity mismatch: verified jp.naver.line.android 26.19.2 (261920183)
+2026-12-11 03:52:08 [SIZE] signed: 195261210 bytes (line-arm64-v8a-andrewliang25-v26.19.2.apk)
+✅ APK built: line-arm64-v8a-andrewliang25-v26.19.2.apk
+✅ Built arm64-v8a: line-arm64-v8a-andrewliang25-v26.19.2.apk
+
+🎯 1 APK(s) built for 'line':
+   📱 line-arm64-v8a-andrewliang25-v26.19.2.apk
+EOF
+
+error_lines<<EOF
+2026-12-11 03:51:15 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

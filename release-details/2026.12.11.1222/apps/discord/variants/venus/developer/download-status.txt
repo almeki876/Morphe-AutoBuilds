@@ -1,0 +1,37 @@
+app=discord
+source=venus
+source_name=venus
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48704819352
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 03:28:59 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/venus/morphe-data (JAR-adjacent)
+2026-12-11 03:29:00 cli: INFO: Package name: com.discord
+2026-12-11 03:29:00 cli: Most common compatible versions:
+2026-12-11 03:29:00 cli: 	351.11 - Stable [versionCodes: ARM64_V8A=351011, ARMEABI_V7A=351011, X86_64=351011, X86=351011] (78 patches)
+2026-12-11 03:29:00 cli: 
+2026-12-11 03:29:00 list-versions for com.discord took 3.4s
+2026-12-11 03:29:00 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/venus/morphe-data (JAR-adjacent)', 'INFO: Package name: com.discord', 'Most common compatible versions:', '\t351.11 - Stable [versionCodes: ARM64_V8A=351011, ARMEABI_V7A=351011, X86_64=351011, X86=351011] (78 patches)']
+2026-12-11 03:29:00 CLI parsed compatible versions: ['351.11 - Stable']
+2026-12-11 03:29:01 📦 Using pre-downloaded tools from tools/venus (2 files)
+2026-12-11 03:29:02 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 03:29:02 cli: INFO: Package name: com.discord
+2026-12-11 03:29:02 cli: Most common compatible versions:
+2026-12-11 03:29:02 cli: 	351.11 - Stable [versionCodes: ARM64_V8A=351011, ARMEABI_V7A=351011, X86_64=351011, X86=351011] (78 patches)
+2026-12-11 03:29:02 cli: 
+2026-12-11 03:29:02 list-versions for com.discord took 1.4s
+2026-12-11 03:29:02 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.discord', 'Most common compatible versions:', '\t351.11 - Stable [versionCodes: ARM64_V8A=351011, ARMEABI_V7A=351011, X86_64=351011, X86=351011] (78 patches)']
+2026-12-11 03:29:02 CLI parsed compatible versions: ['351.11 - Stable']
+2026-12-11 03:29:08 APKPure history metadata status=200 package=com.discord
+2026-12-11 03:29:08 APKPure history metadata found 20 release row(s) for com.discord
+2026-12-11 03:29:08 ✓ APKPure resolved patch-required Android identity 351.11 - Stable -> 351011 (351.11 - Stable) via history API
+2026-12-11 03:29:08 🧩 Patch-compatible release identities for discord: 351011 (351.11 - Stable)
+2026-12-11 03:29:24 📦 APK cache hit (GitHub): com.discord 351.11 - Stable profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 03:29:30 Japanese resources: present (aapt resource configuration)
+2026-12-11 03:29:31 🪪 Verified APK identity: package=com.discord versionName=351.11 - Stable versionCode=351011
+2026-12-11 03:29:32 🧾 Recorded base APK source: discord 351.11 - Stable -> GitHub Base APK Cache (restored from cache)
+2026-12-11 03:29:32 ⚡ Exact Base APK cache hit for discord v351.11 - Stable; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 03:29:33 Downloaded discord v351.11 - Stable from the provider chain into base-apk-input/discord-venus-arm64-v8a.apks
+EOF
