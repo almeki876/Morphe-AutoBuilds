@@ -789,6 +789,26 @@ def download_required(source: str) -> tuple[list[Path], str]:
     if tools_dir.exists():
         cached = [f for f in tools_dir.iterdir()
                   if f.is_file() and not f.name.endswith(".asc") and f.stat().st_size > 0]
+        # 2026-12-11: manifest pins cover only named executables; a
+        # corrupt patch bundle restored from the Actions tools cache
+        # was used unverified (and could be re-uploaded into the
+        # draft cache, where a manifest would certify the damage).
+        # Structurally corrupt cache files are deleted and the leg
+        # falls through to a fresh verified download.
+        from src.patch_bundle_cache import verify_tool_file_bytes
+
+        corrupt = [f for f in cached if not verify_tool_file_bytes(f)]
+        for bad in corrupt:
+            logging.error(
+                "❌ Cached tool file %s is structurally corrupt; "
+                "deleting it and re-fetching",
+                bad,
+            )
+            bad.unlink(missing_ok=True)
+        if corrupt:
+            cached = [f for f in cached if f not in corrupt]
+            # A partial set must not be used as if complete.
+            cached = []
         offenders = _manifest_offenders(cached) if cached else []
         for bad in offenders:
             # A pinned executable that fails verification poisons the

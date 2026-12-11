@@ -86,6 +86,7 @@ class AssetRecord:
     name: str
     digest: str  # "sha256:..." or "" when the server reports none
     size: int
+    state: str = "uploaded"  # "starter" = interrupted upload
 
 
 @dataclass
@@ -216,7 +217,7 @@ def list_records(
             "gh", "api", "--paginate",
             f"repos/{repository}/releases/{release_id}/assets?per_page=100",
             "--jq",
-            '.[] | [.id, .name, (.digest // ""), (.size // 0)] | @tsv',
+            '.[] | [.id, .name, (.digest // ""), (.size // 0), (.state // "uploaded")] | @tsv',
         ],
         token=token,
     )
@@ -230,12 +231,14 @@ def list_records(
         if not line.strip():
             continue
         parts = line.split("\t")
-        if len(parts) != 4:
+        if len(parts) == 4:
+            parts.append("uploaded")
+        if len(parts) != 5:
             raise BackupError(
                 f"Malformed asset record for release {tag} in "
                 f"{repository}: {line!r}"
             )
-        asset_id, name, digest, size = parts
+        asset_id, name, digest, size, state = parts
         try:
             records.append(
                 AssetRecord(
@@ -243,6 +246,7 @@ def list_records(
                     name=name.strip(),
                     digest=digest.strip(),
                     size=int(size or 0),
+                    state=state.strip() or "uploaded",
                 )
             )
         except ValueError as error:
@@ -306,6 +310,23 @@ def _download_asset(
         timeout=TRANSFER_TIMEOUT_SECONDS,
     )
     size = partial.stat().st_size if partial.is_file() else -1
+    # Size alone does not prove the bytes: when the server reported
+    # a digest, the downloaded file must hash to it before it may
+    # be re-uploaded as the backup (or restored over the live cache).
+    if (
+        result.returncode == 0
+        and size == record.size
+        and record.digest.startswith("sha256:")
+    ):
+        import hashlib
+
+        actual = hashlib.sha256(partial.read_bytes()).hexdigest()
+        if actual != record.digest[7:].lower():
+            partial.unlink(missing_ok=True)
+            raise BackupError(
+                f"Downloaded asset {record.name} of {tag} from "
+                f"{repository} failed sha256 verification"
+            )
     if result.returncode != 0 or size != record.size:
         partial.unlink(missing_ok=True)
         raise BackupError(
@@ -371,8 +392,15 @@ def plan_changes(
     copy = [
         record.name
         for record in source
-        if record.name not in dest_by_name
-        or not _assets_match(record, dest_by_name[record.name])
+        # A starter source asset is an interrupted upload: mirroring
+        # it would poison the backup, and its presence must not
+        # cause the good backup copy to be deleted either.
+        if record.state == "uploaded"
+        and (
+            record.name not in dest_by_name
+            or dest_by_name[record.name].state != "uploaded"
+            or not _assets_match(record, dest_by_name[record.name])
+        )
     ]
     delete = [record for record in dest if record.name not in source_names]
     return copy, delete

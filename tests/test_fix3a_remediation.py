@@ -303,7 +303,10 @@ class BundleCacheHardeningTests(unittest.TestCase):
             root = Path(directory)
             source_dir = root / "stage"
             source_dir.mkdir()
-            payload = b"jar-bytes"
+            _raw = io.BytesIO()
+            with zipfile.ZipFile(_raw, "w") as _archive:
+                _archive.writestr("Tool.class", b"jar-bytes")
+            payload = _raw.getvalue()
             (source_dir / "tool.jar").write_bytes(payload)
             manifest = {
                 "source": "src",

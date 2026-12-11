@@ -16,17 +16,27 @@ Covers:
 
 import fnmatch
 import hashlib
+import io
 import json
 import os
 import tempfile
 import types
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
 from src import patch_bundle_cache
 from scripts import download_all_tools, resolve_build_tools, update_patch_bundle_cache
 from scripts.save_successful_state import _version_order_key
+
+
+def _bundle(marker: bytes) -> bytes:
+    """Real bundles are zips; fixtures must pass the structural gate."""
+    raw = io.BytesIO()
+    with zipfile.ZipFile(raw, "w") as archive:
+        archive.writestr("patches.txt", marker)
+    return raw.getvalue()
 
 
 def _manifest_bytes(source: str, tag: str, files: dict[str, bytes]) -> bytes:
@@ -87,7 +97,7 @@ def _restore_via_gh(remote, source="morphe"):
 
 class RestoreIntegrityTests(unittest.TestCase):
     def test_restore_rejects_tampered_bytes(self) -> None:
-        remote = _remote("morphe", {"v2.0.0": {"patches.mpp": b"good"}})
+        remote = _remote("morphe", {"v2.0.0": {"patches.mpp": _bundle(b"good")}})
         name = patch_bundle_cache.make_asset_name("morphe", "v2.0.0", "patches.mpp")
         remote[name] = b"evil"  # same length class, different bytes
         restored, dest_dir, tmp = _restore_via_gh(remote)
@@ -107,7 +117,7 @@ class RestoreIntegrityTests(unittest.TestCase):
             self.assertFalse((dest_dir / "patches.mpp").exists())
 
     def test_restore_rejects_incomplete_bundle(self) -> None:
-        files = {"patches.mpp": b"mpp", "patches-list.json": b"[]"}
+        files = {"patches.mpp": _bundle(b"mpp"), "patches-list.json": b"[]"}
         remote = _remote("morphe", {"v2.0.0": files})
         missing = patch_bundle_cache.make_asset_name(
             "morphe", "v2.0.0", "patches-list.json"
@@ -125,18 +135,18 @@ class RestoreIntegrityTests(unittest.TestCase):
         remote = _remote(
             "morphe",
             {
-                "v1.0.0": {"patches.mpp": b"old", "patches-list.json": b"[1]"},
-                "v2.0.0": {"patches.mpp": b"new"},
+                "v1.0.0": {"patches.mpp": _bundle(b"old"), "patches-list.json": b"[1]"},
+                "v2.0.0": {"patches.mpp": _bundle(b"new")},
             },
         )
         restored, dest_dir, tmp = _restore_via_gh(remote)
         with tmp:
             self.assertEqual(restored, ["patches.mpp"])
-            self.assertEqual((dest_dir / "patches.mpp").read_bytes(), b"new")
+            self.assertEqual((dest_dir / "patches.mpp").read_bytes(), _bundle(b"new"))
             self.assertFalse((dest_dir / "patches-list.json").exists())
 
     def test_restore_pygithub_path_verifies_manifest(self) -> None:
-        files = {"patches.mpp": b"mpp-bytes"}
+        files = {"patches.mpp": _bundle(b"mpp-bytes")}
         remote = _remote("morphe", {"v3.0.0": files})
         assets = []
         for asset_name, data in remote.items():
@@ -173,7 +183,7 @@ class RestoreIntegrityTests(unittest.TestCase):
                 )
             self.assertEqual(restored, ["patches.mpp"])
             self.assertEqual(
-                (dest_dir / "patches.mpp").read_bytes(), b"mpp-bytes"
+                (dest_dir / "patches.mpp").read_bytes(), _bundle(b"mpp-bytes")
             )
             # No .part or asset-named leftovers at the trusted names.
             self.assertEqual(
@@ -242,7 +252,7 @@ class ProducerHealingTests(unittest.TestCase):
     def test_identical_cached_bytes_are_kept(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             result, asset, fake_upload = self._run_main(
-                Path(tmp), b"same-bytes", b"same-bytes"
+                Path(tmp), _bundle(b"same"), _bundle(b"same")
             )
             self.assertEqual(result, 0)
             asset.delete_asset.assert_not_called()
@@ -257,7 +267,7 @@ class ProducerHealingTests(unittest.TestCase):
     def test_different_cached_bytes_are_replaced(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             result, asset, fake_upload = self._run_main(
-                Path(tmp), b"stale-bytes", b"fresh-bytes!"
+                Path(tmp), _bundle(b"stale"), _bundle(b"fresh")
             )
             self.assertEqual(result, 0)
             asset.delete_asset.assert_called_once()

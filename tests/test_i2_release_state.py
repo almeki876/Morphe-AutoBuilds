@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import io
 import json
 import os
 import sys
@@ -24,6 +25,7 @@ import tempfile
 import time
 import types
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -581,7 +583,10 @@ class BundleCacheGateTests(unittest.TestCase):
             root = Path(directory)
             tools_dir = root / "tools"
             (tools_dir / "morphe").mkdir(parents=True)
-            (tools_dir / "morphe" / "patches.mpp").write_bytes(b"x")
+            _raw = io.BytesIO()
+            with zipfile.ZipFile(_raw, "w") as _archive:
+                _archive.writestr("patches.txt", b"x")
+            (tools_dir / "morphe" / "patches.mpp").write_bytes(_raw.getvalue())
             fake_release = mock.Mock()
             fake_release.get_assets.return_value = []
             fake_release.tag_name = "patch-bundle-cache-v1"

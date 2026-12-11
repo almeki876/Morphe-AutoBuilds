@@ -162,7 +162,33 @@ def _remote_assets(repository: str, tag: str, token: str):
         if release is None:
             _RELEASE_ASSETS[cache_key] = None
             return None
-        assets = [(asset.name, asset.url) for asset in release.get_assets()]
+        assets = []
+        for asset in release.get_assets():
+            # Starter = interrupted upload, incomplete by definition;
+            # a digest contradicting the sha256 embedded in the asset
+            # name is provably corrupt stored bytes.  Neither may
+            # restore; both are recorded so the update job's sweep
+            # (and later legs) know the entry is poisoned.
+            if isinstance(getattr(asset, "state", None), str) and asset.state != "uploaded":
+                logging.warning(
+                    "APK cache ignoring incomplete (starter) asset %s",
+                    asset.name,
+                )
+                record_rejection(asset.name, "starter-asset")
+                continue
+            parsed = parse_asset_name(asset.name)
+            digest = str(getattr(asset, "digest", "") or "")
+            if parsed and digest.startswith("sha256:") and digest[7:].lower() != parsed[2]:
+                logging.warning(
+                    "APK cache ignoring digest-mismatched asset %s",
+                    asset.name,
+                )
+                record_rejection(asset.name, "digest-mismatch")
+                continue
+            if not getattr(asset, "size", 1):
+                record_rejection(asset.name, "empty-asset")
+                continue
+            assets.append((asset.name, asset.url))
     except GithubException as error:
         logging.warning("APK cache release listing failed; using providers: %s", error)
         return _RELEASE_LOOKUP_FAILED
@@ -294,6 +320,18 @@ def _validate(path: Path, expected_sha256: str | None = None) -> bool:
             return False
         with zipfile.ZipFile(path) as archive:
             names = {name.replace("\\", "/").lstrip("/") for name in archive.namelist()}
+            # 2026-12-11: the central directory alone does not prove
+            # the payload: a truncated/corrupt entry passed while
+            # its name/hash claim looked fine.  CRC-check every
+            # entry; corrupt bytes never restore or stage.
+            bad_entry = archive.testzip()
+            if bad_entry is not None:
+                logging.warning(
+                    "APK cache rejected corrupt archive %s (bad entry %s)",
+                    path,
+                    bad_entry,
+                )
+                return False
         is_apk = "AndroidManifest.xml" in names
         is_split_container = any(name.casefold().endswith(".apk") for name in names)
         if not is_apk and not is_split_container:
@@ -445,7 +483,7 @@ def _payload_abis(path: Path) -> set[str]:
 
 
 def _usable_candidate(
-    path: Path, *, arch: str | None = None
+    path: Path, *, arch: str | None = None, prevalidated: bool = False
 ) -> bool:
     if not parse_asset_name(path.name):
         return False
@@ -501,7 +539,7 @@ def _usable_candidate(
                 claimed_arch,
             )
             return False
-    return validate_asset(path)
+    return True if prevalidated else validate_asset(path)
 
 
 def restore(
@@ -517,7 +555,18 @@ def restore(
     prefix = _asset_prefix(package, version)
     if CACHE_DIR.exists():
         for candidate in sorted(CACHE_DIR.glob(f"{prefix}*"), key=_candidate_sort_key):
-            if _usable_candidate(candidate, arch=arch):
+            if not validate_asset(candidate):
+                # Provably corrupt local bytes: delete instead of
+                # leaving poison in the staging dir to be re-checked
+                # (and potentially re-uploaded) on every later run.
+                logging.warning(
+                    "APK cache deleting corrupt staged asset %s",
+                    candidate.name,
+                )
+                record_rejection(candidate.name, "corrupt-local", package, version)
+                candidate.unlink(missing_ok=True)
+                continue
+            if _usable_candidate(candidate, arch=arch, prevalidated=True):
                 restored = _copy_for_build(candidate, app_name, version)
                 logging.info("📦 APK cache hit (local): %s %s profile=%s", package, version, _asset_profile(candidate.name))
                 return restored
@@ -654,6 +703,40 @@ def evict(package: str, version: str, reason: str = 'gate-rejected') -> int:
             package,
             version,
         )
+    # 2026-12-11: local eviction alone left the poisoned remote
+    # asset in the draft, re-downloaded and re-rejected every run.
+    # Best-effort remote deletion; failure never fails the build
+    # (the recorded rejection still blocks restore locally, and the
+    # update job sweeps digest-mismatched/starter assets).
+    token = os.getenv("GITHUB_TOKEN")
+    repository = os.getenv("BASE_APK_CACHE_REPOSITORY") or os.getenv(
+        "GITHUB_REPOSITORY"
+    )
+    if token and repository:
+        try:
+            release = find_release(
+                Github(auth=Auth.Token(token)).get_repo(repository)
+            )
+            if release is not None:
+                for asset in release.get_assets():
+                    if asset.name.startswith(prefix):
+                        record_rejection(
+                            asset.name, reason, package, version
+                        )
+                        asset.delete_asset()
+                        removed += 1
+                        logging.warning(
+                            "🗑️  Deleted poisoned remote APK cache "
+                            "asset %s",
+                            asset.name,
+                        )
+        except Exception as error:
+            logging.warning(
+                "APK cache remote eviction failed for %s %s: %s",
+                package,
+                version,
+                error,
+            )
     return removed
 
 

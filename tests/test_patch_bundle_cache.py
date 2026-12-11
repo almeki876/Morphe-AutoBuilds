@@ -1,8 +1,10 @@
 import fnmatch
 import hashlib
+import io
 import json
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -10,6 +12,15 @@ from src import patch_bundle_cache
 from scripts import update_patch_bundle_cache
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _zip_bytes(entries: dict[str, bytes]) -> bytes:
+    """Real bundles are zips; fixtures must pass the structural gate."""
+    raw = io.BytesIO()
+    with zipfile.ZipFile(raw, "w") as archive:
+        for name, data in entries.items():
+            archive.writestr(name, data)
+    return raw.getvalue()
 
 
 def _remote_with_manifest(
@@ -148,7 +159,7 @@ class PatchBundleCacheTests(unittest.TestCase):
             source_dir = tools_dir / "morphe"
             source_dir.mkdir()
             mpp_file = source_dir / "patches-v2.mpp"
-            mpp_file.write_bytes(b"content")
+            mpp_file.write_bytes(_zip_bytes({"patches.txt": b"content"}))
 
             old_asset = mock.Mock()
             old_asset.name = "morphe--v1.0.0--patches-v1.mpp"
@@ -738,7 +749,9 @@ class R7B2ManifestlessDeadlockTests(unittest.TestCase):
             tools_dir = root / "tools"
             source_dir = tools_dir / "legacy-src"
             source_dir.mkdir(parents=True)
-            (source_dir / "patches.mpp").write_bytes(b"fresh local bytes")
+            (source_dir / "patches.mpp").write_bytes(
+                _zip_bytes({"patches.txt": b"fresh local bytes"})
+            )
             patch_config = root / "my-patch-config.json"
             patch_config.write_text(
                 json.dumps({"patch_list": self._PATCH_LIST}), encoding="utf-8"
@@ -804,7 +817,9 @@ class R7B2ManifestlessDeadlockTests(unittest.TestCase):
             self.assertNotIn("first_run_trust", manifest)
             self.assertEqual(
                 manifest["files"][0]["sha256"],
-                hashlib.sha256(b"fresh local bytes").hexdigest(),
+                hashlib.sha256(
+                    _zip_bytes({"patches.txt": b"fresh local bytes"})
+                ).hexdigest(),
             )
 
     def test_restore_still_refuses_manifest_less_bundle(self) -> None:

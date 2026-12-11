@@ -143,7 +143,15 @@ class UpdateBaseApkCacheMainTests(unittest.TestCase):
             existing = _candidate_file(root, "com.example.app", "1.0")
             fresh = _candidate_file(root, "com.example.app", "2.0")
             (root / (fresh.name + ".origin.json")).write_text("{}", encoding="utf-8")
-            release = FakeRelease([FakeAsset(existing.name, created_at=NOW)])
+            release = FakeRelease(
+                [
+                    FakeAsset(
+                        existing.name,
+                        size=existing.stat().st_size,
+                        created_at=NOW,
+                    )
+                ]
+            )
             # The candidate archives carry no Japanese resources; the
             # language gate itself is covered by the apk_cache suites.
             with mock.patch.object(apk_cache, "_contains_japanese", return_value=True):

@@ -35,16 +35,40 @@ def should_reupload(existing, path: Path) -> bool:
     provides one) matches the local file's actual digest.  A size
     alone is not a digest and is not trusted here.
     """
+    # Starter (interrupted upload) or size contradicting the local
+    # file is provably not the same bytes: replace it.  Previously
+    # "no digest reported" kept a starter asset forever, blocking
+    # the good upload under the same name.
+    if isinstance(getattr(existing, "state", None), str) and existing.state != "uploaded":
+        return True
+    remote_size = getattr(existing, "size", None)
+    if isinstance(remote_size, int) and remote_size != path.stat().st_size:
+        return True
     remote_digest = getattr(existing, "digest", None) or getattr(existing, "sha256", None)
     if not remote_digest: return False
     import hashlib
     local = hashlib.sha256(path.read_bytes()).hexdigest()
     return str(remote_digest).removeprefix("sha256:").lower() != local
 def verify_upload(release, path: Path) -> bool:
-    """HQ-H-17: post-upload size verification against a fresh listing."""
+    """Post-upload verification against a fresh listing.
+
+    State must be uploaded (a starter left by an interrupted
+    transfer is not a cached asset), size must match, and the
+    server digest, when reported, must equal the local sha256.
+    """
+    import hashlib
+
     for asset in release.get_assets():
         if asset.name == path.name:
-            return getattr(asset, "size", None) in (None, path.stat().st_size)
+            if isinstance(getattr(asset, "state", None), str) and asset.state != "uploaded":
+                return False
+            if getattr(asset, "size", None) not in (None, path.stat().st_size):
+                return False
+            digest = str(getattr(asset, "digest", "") or "")
+            if digest.startswith("sha256:"):
+                local = hashlib.sha256(path.read_bytes()).hexdigest()
+                return digest[7:].lower() == local
+            return True
     return False
 def upload_with_retry(release, path: Path) -> None:
     content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
@@ -165,6 +189,30 @@ def main() -> None:
         )
         logging.info("Created draft APK cache release %s", CACHE_TAG)
 
+    # Sweep provably-poisoned entries first: starter assets
+    # (interrupted uploads) and assets whose server digest
+    # contradicts the sha256 embedded in their name.  Left in
+    # place they block the good upload under the same name and are
+    # re-downloaded/re-rejected by every restore leg.
+    for asset in list(release.get_assets()):
+        parsed = parse_asset_name(asset.name)
+        digest = str(getattr(asset, "digest", "") or "")
+        poisoned = (
+            isinstance(getattr(asset, "state", None), str)
+            and asset.state != "uploaded"
+        ) or (
+            parsed
+            and digest.startswith("sha256:")
+            and digest[7:].lower() != parsed[2]
+        )
+        if poisoned:
+            logging.warning(
+                "Deleting poisoned cache asset %s (state=%s)",
+                asset.name,
+                getattr(asset, "state", "?"),
+            )
+            asset.delete_asset()
+
     existing = {asset.name: asset for asset in release.get_assets()}
     for path in _upload_candidates():
         if path.name in existing:
@@ -174,7 +222,28 @@ def main() -> None:
             existing[path.name].delete_asset()
         upload_with_retry(release, path)
         if not verify_upload(release, path):
-            logging.error("Post-upload verification failed for %s (HQ-H-17)", path.name)
+            # Never leave an unverified asset in the cache: delete
+            # it and retry once; a second failure leaves the entry
+            # absent (fresh download next run), not corrupt.
+            logging.error(
+                "Post-upload verification failed for %s; deleting "
+                "and retrying once",
+                path.name,
+            )
+            for asset in release.get_assets():
+                if asset.name == path.name:
+                    asset.delete_asset()
+            upload_with_retry(release, path)
+            if not verify_upload(release, path):
+                logging.error(
+                    "Post-upload verification failed again for %s; "
+                    "removing it from the cache",
+                    path.name,
+                )
+                for asset in release.get_assets():
+                    if asset.name == path.name:
+                        asset.delete_asset()
+                continue
         logging.info("Uploaded APK cache asset: %s", path.name)
 
     # Bound storage growth under the shared cache policy (W2-46):

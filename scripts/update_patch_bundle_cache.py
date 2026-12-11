@@ -358,6 +358,11 @@ def _existing_asset_matches(asset: Any, local_path: Path, token: str) -> bool | 
     API exposes the asset's digest, compare digests instead of
     downloading the whole asset on every run.
     """
+    # A starter asset is an interrupted upload; keeping it
+    # "unverified" forever blocked healing.  It provably is not the
+    # local bytes, so it is replaced like any differing asset.
+    if isinstance(getattr(asset, "state", None), str) and asset.state != "uploaded":
+        return False
     local_sha256 = _sha256_file(local_path)
     digest = getattr(asset, "digest", None)
     if isinstance(digest, str) and digest.startswith("sha256:"):
@@ -731,6 +736,18 @@ def main() -> int:
             # Find files to cache
             for file_path in source_dir.iterdir():
                 if not file_path.is_file() or not is_cacheable_tool_file(file_path.name):
+                    continue
+                # 2026-12-11: corrupt local bytes (e.g. from a damaged
+                # Actions cache) must never enter the draft cache,
+                # where the manifest would certify them as verified.
+                from src.patch_bundle_cache import verify_tool_file_bytes
+
+                if not verify_tool_file_bytes(file_path):
+                    logging.error(
+                        "  ❌ Local tool file %s is structurally corrupt; "
+                        "refusing to upload it to the cache",
+                        file_path,
+                    )
                     continue
 
                 asset_name = make_asset_name(source_name, tag, file_path.name)

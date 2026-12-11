@@ -142,7 +142,12 @@ ROOT = Path(__file__).resolve().parents[1]
 # DownloadApksTests (committed health state leaked an open github
 # circuit into validation) (+1, test_download_apks) -- floor
 # 2428 + 1 = 2429.
-MINIMUM_DISCOVERED_TESTS = 2429
+# 2026-12-11 cache-integrity hardening (さき order: corrupt cache
+# entries must not contaminate builds): structural CRC/JSON checks,
+# starter/digest-mismatch quarantine across base-APK, patch-bundle,
+# tools and backup caches (+20, test_cache_integrity) -- floor
+# 2429 + 20 = 2449.
+MINIMUM_DISCOVERED_TESTS = 2449
 
 
 def main() -> int:

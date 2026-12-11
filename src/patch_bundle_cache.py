@@ -218,6 +218,35 @@ def select_cached_tag(tags: Any) -> str | None:
     return ordered[0] if ordered else None
 
 
+def verify_tool_file_bytes(path: Path) -> bool:
+    """Structural integrity of one cacheable tool file (2026-12-11).
+
+    A sha256 manifest only proves the bytes match what was recorded
+    at upload; if corrupt bytes were uploaded (e.g. restored from a
+    damaged Actions cache and re-uploaded), the manifest certifies
+    the corruption.  Bundles/CLI jars are zips: every entry's CRC
+    must check out.  patches-list.json must parse as JSON.  Anything
+    else cacheable must at least be non-empty.
+    """
+    import zipfile
+
+    try:
+        if not path.is_file() or path.stat().st_size <= 0:
+            return False
+        name = path.name.casefold()
+        if name == "patches-list.json":
+            json.loads(path.read_text(encoding="utf-8"))
+            return True
+        if name.endswith((".mpp", ".rvp", ".jar")):
+            if not zipfile.is_zipfile(path):
+                return False
+            with zipfile.ZipFile(path) as archive:
+                return archive.testzip() is None
+        return True
+    except (OSError, ValueError, zipfile.BadZipFile):
+        return False
+
+
 def _sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -356,6 +385,17 @@ def _verify_and_install(
             actual_sha256 = _sha256_file(path)
         except OSError as e:
             logging.error("  ❌ Could not inspect restored %s: %s", name, e)
+            return []
+        if not verify_tool_file_bytes(path):
+            # Manifest matches but the bytes themselves are corrupt
+            # (corruption was uploaded and then certified): refuse.
+            logging.error(
+                "  ❌ Cached file %s for %s@%s is structurally corrupt; "
+                "refusing to restore the bundle",
+                name,
+                source_name,
+                tag,
+            )
             return []
         if actual_size != want_size or actual_sha256 != want_sha256:
             logging.error(
@@ -607,6 +647,16 @@ def restore_cached_bundle_with_tag(
             if rel:
                 assets_by_tag: dict[str, list[tuple[Any, str]]] = defaultdict(list)
                 for asset in rel.get_assets():
+                    # A starter asset is an interrupted upload: its
+                    # bytes are incomplete by definition and must
+                    # never be downloaded as a bundle member.
+                    if isinstance(getattr(asset, "state", None), str) and asset.state != "uploaded":
+                        logging.warning(
+                            "  ⚠️ Skipping incomplete (starter) cached "
+                            "asset %s",
+                            asset.name,
+                        )
+                        continue
                     parsed = parse_asset_name(asset.name)
                     if not parsed or parsed[0] != source_name:
                         continue
