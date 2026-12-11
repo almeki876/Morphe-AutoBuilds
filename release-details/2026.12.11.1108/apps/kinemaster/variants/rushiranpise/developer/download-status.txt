@@ -1,0 +1,38 @@
+app=kinemaster
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48695215191
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 02:09:43 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-11 02:09:44 cli: INFO: Package name: com.nexstreaming.app.kinemasterfree
+2026-12-11 02:09:44 cli: Most common compatible versions:
+2026-12-11 02:09:44 cli: 	8.1.13.36552.GP [versionCodes: ARM64_V8A=36552, ARMEABI_V7A=36552, X86_64=36552, X86=36552] (1 patch)
+2026-12-11 02:09:44 cli: 
+2026-12-11 02:09:44 list-versions for com.nexstreaming.app.kinemasterfree took 2.1s
+2026-12-11 02:09:44 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: com.nexstreaming.app.kinemasterfree', 'Most common compatible versions:', '\t8.1.13.36552.GP [versionCodes: ARM64_V8A=36552, ARMEABI_V7A=36552, X86_64=36552, X86=36552] (1 patch)']
+2026-12-11 02:09:44 CLI parsed compatible versions: ['8.1.13.36552.GP']
+2026-12-11 02:09:44 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-11 02:09:45 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 02:09:46 cli: INFO: Package name: com.nexstreaming.app.kinemasterfree
+2026-12-11 02:09:46 cli: Most common compatible versions:
+2026-12-11 02:09:46 cli: 	8.1.13.36552.GP [versionCodes: ARM64_V8A=36552, ARMEABI_V7A=36552, X86_64=36552, X86=36552] (1 patch)
+2026-12-11 02:09:46 cli: 
+2026-12-11 02:09:46 list-versions for com.nexstreaming.app.kinemasterfree took 1.9s
+2026-12-11 02:09:46 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.nexstreaming.app.kinemasterfree', 'Most common compatible versions:', '\t8.1.13.36552.GP [versionCodes: ARM64_V8A=36552, ARMEABI_V7A=36552, X86_64=36552, X86=36552] (1 patch)']
+2026-12-11 02:09:46 CLI parsed compatible versions: ['8.1.13.36552.GP']
+2026-12-11 02:09:52 APKPure history metadata status=200 package=com.nexstreaming.app.kinemasterfree
+2026-12-11 02:09:52 APKPure history metadata found 20 release row(s) for com.nexstreaming.app.kinemasterfree
+2026-12-11 02:09:53 APKPure CMS archive found 57 release row(s) for com.nexstreaming.app.kinemasterfree
+2026-12-11 02:09:53 ✓ APKPure resolved patch-required Android identity 8.1.13.36552.GP -> 36552 (8.1.13.36552.GP) via CMS archive
+2026-12-11 02:09:53 🧩 Patch-compatible release identities for kinemaster: 36552 (8.1.13.36552.GP)
+2026-12-11 02:10:08 📦 APK cache hit (GitHub): com.nexstreaming.app.kinemasterfree 8.1.13.36552.GP profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 02:10:10 Japanese resources: present (aapt resource configuration)
+2026-12-11 02:10:11 🪪 Verified APK identity: package=com.nexstreaming.app.kinemasterfree versionName=8.1.13.36552.GP versionCode=36552
+2026-12-11 02:10:12 🧾 Recorded base APK source: kinemaster 8.1.13.36552.GP -> GitHub Base APK Cache (restored from cache)
+2026-12-11 02:10:12 ⚡ Exact Base APK cache hit for kinemaster v8.1.13.36552.GP; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 02:10:12 Downloaded kinemaster v8.1.13.36552.GP from the provider chain into base-apk-input/kinemaster-rushiranpise-arm64-v8a.apks
+EOF

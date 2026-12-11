@@ -1,0 +1,38 @@
+app=threads
+source=durgesh0505
+source_name=durgesh0505
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48695215191
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 02:10:03 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/durgesh0505/morphe-data (JAR-adjacent)
+2026-12-11 02:10:04 cli: INFO: Package name: com.instagram.barcelona
+2026-12-11 02:10:04 cli: Most common compatible versions:
+2026-12-11 02:10:04 cli: 	434.0.0.41.74 (4 patches)
+2026-12-11 02:10:04 cli: 
+2026-12-11 02:10:04 list-versions for com.instagram.barcelona took 3.9s
+2026-12-11 02:10:04 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/durgesh0505/morphe-data (JAR-adjacent)', 'INFO: Package name: com.instagram.barcelona', 'Most common compatible versions:', '\t434.0.0.41.74 (4 patches)']
+2026-12-11 02:10:04 CLI parsed compatible versions: ['434.0.0.41.74']
+2026-12-11 02:10:04 📦 Using pre-downloaded tools from tools/durgesh0505 (2 files)
+2026-12-11 02:10:05 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 02:10:05 cli: INFO: Package name: com.instagram.barcelona
+2026-12-11 02:10:05 cli: Most common compatible versions:
+2026-12-11 02:10:05 cli: 	434.0.0.41.74 (4 patches)
+2026-12-11 02:10:05 cli: 
+2026-12-11 02:10:05 list-versions for com.instagram.barcelona took 1.2s
+2026-12-11 02:10:05 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.instagram.barcelona', 'Most common compatible versions:', '\t434.0.0.41.74 (4 patches)']
+2026-12-11 02:10:05 CLI parsed compatible versions: ['434.0.0.41.74']
+2026-12-11 02:10:12 APKPure history metadata status=200 package=com.instagram.barcelona
+2026-12-11 02:10:12 APKPure history metadata found 20 release row(s) for com.instagram.barcelona
+2026-12-11 02:10:13 APKPure CMS archive found 95 release row(s) for com.instagram.barcelona
+2026-12-11 02:10:13 APKPure CMS archive lists 3 versionCodes for 434.0.0.41.74 (no ABI metadata); trying 510406911 first, alternates 510406925, 510406926
+2026-12-11 02:10:13 🧩 Patch-compatible release identities for threads: 510406911 (434.0.0.41.74)
+2026-12-11 02:10:32 📦 APK cache hit (GitHub): com.instagram.barcelona 434.0.0.41.74 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 02:10:34 Japanese resources: present (aapt resource configuration)
+2026-12-11 02:10:35 🪪 Verified APK identity: package=com.instagram.barcelona versionName=434.0.0.41.74 versionCode=510406911
+2026-12-11 02:10:36 🧾 Recorded base APK source: threads 434.0.0.41.74 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 02:10:36 ⚡ Exact Base APK cache hit for threads v434.0.0.41.74; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 02:10:37 Downloaded threads v434.0.0.41.74 from the provider chain into base-apk-input/threads-durgesh0505-arm64-v8a.apks
+EOF
