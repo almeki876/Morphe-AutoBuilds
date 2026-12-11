@@ -87,7 +87,6 @@ jobs:
           # empty ("unset") so the runner environment cannot change
           # test outcomes; tests/__init__.py pins the full ambient
           # set in-process as well (R2-D-2).
-          FINAL_VT_SCAN: ""
           EXPECTED_MATRIX: ""
           MATRIX: ""
           RELEASE_TAG: ""

@@ -2,8 +2,8 @@
 
 D-3 (ambient environment): several production code paths branch on
 CI/workflow environment variables (``GITHUB_ACTIONS`` switches on the
-publish leg of save_successful_state; ``FINAL_VT_SCAN`` is a tri-state
-gate input; ``EXPECTED_MATRIX`` feeds the release gate; ...).  When
+publish leg of save_successful_state; ``EXPECTED_MATRIX`` feeds the
+release gate; ...).  When
 those variables leak in from the shell that launched pytest, test
 *behavior* — and, measurably, suite wall time (~22%) — depends on the
 ambient environment.  The fixture below clears the ambient set for
@@ -48,7 +48,6 @@ _AMBIENT_VARS = (
     "GH_TOKEN",
     # Workflow inputs / cross-job state the code branches on.
     "EXPECTED_MATRIX",
-    "FINAL_VT_SCAN",
     "MATRIX",
     "RELEASE_TAG",
     "RESOLVED_SOURCES",

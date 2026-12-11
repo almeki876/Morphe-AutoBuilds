@@ -521,6 +521,42 @@ class CacheRestorePolicyTests(unittest.TestCase):
         self.assertNotIn("require_japanese", restore.call_args.kwargs)
         self.assertNotIn("require_japanese", validate.call_args.kwargs)
 
+    def test_codeless_candidate_restores_with_file_code(self) -> None:
+        # viber 26.1.2.0 (run 48785185303): no resolver produced a
+        # versionCode, the cached base APK was skipped, and every
+        # provider then failed.  Restore must adopt the cached
+        # file's own manifest code and gate strictly on it.
+        from scripts import download_apks
+
+        candidate = VersionCandidate(name="26.1.2.0")
+        with tempfile.TemporaryDirectory() as directory:
+            cached = Path(directory) / "cached.apk"
+            cached.write_bytes(b"apk")
+            with mock.patch.object(
+                download_apks.versioning,
+                "discovered_version_code",
+                return_value=None,
+            ), mock.patch.object(
+                download_apks.apk_cache, "restore", return_value=cached
+            ), mock.patch.object(
+                download_apks.apk_identity,
+                "read_identity",
+                return_value=ApkIdentity(
+                    "com.viber.voip", "26.1.2.0", "2610200"
+                ),
+            ), mock.patch.object(
+                download_apks, "_validate_downloaded_identity"
+            ) as validate, mock.patch.object(
+                download_apks, "_record_cached_download"
+            ):
+                result = download_apks._restore_cached_candidate(
+                    "viber", "com.viber.voip", "arm64-v8a", [candidate]
+                )
+        self.assertEqual(result, (cached, "26.1.2.0"))
+        gated = validate.call_args.args[3]
+        self.assertEqual(gated.code, "2610200")
+        self.assertTrue(validate.call_args.kwargs["explicit_version"])
+
     def test_rejected_restore_evicts_remote_asset(self) -> None:
         from scripts import download_apks
 

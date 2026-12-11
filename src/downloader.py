@@ -1082,20 +1082,12 @@ def download_platform(
             *,
             explicit_version: bool = False,
         ) -> Path | None:
-            if explicit_version and not (candidate and candidate.code):
-                if not discovered_version_code(config.get("package", ""), version):
-                    # HQ #7: cannot prove the explicit version yet;
-                    # skip the restore without evicting (the file may
-                    # be genuine) and let the provider walk resolve
-                    # the code or the fresh-download gate stop the leg.
-                    logging.warning(
-                        "⚠️  %s: skipping cache restore for %s %s: "
-                        "explicit version has no resolved versionCode",
-                        platform,
-                        app_name,
-                        version,
-                    )
-                    return None
+            # No externally resolved versionCode: still restore.
+            # The cached file was staged only after passing the
+            # identity gate; below, its own manifest code is
+            # adopted (after package + versionName match) so the
+            # strict gate checks name AND code plus signer pin on
+            # the actual bytes (viber 26.1.2.0, run 48785185303).
             cached = apk_cache.restore(
                 config.get("package", ""),
                 version,
@@ -1118,9 +1110,44 @@ def download_platform(
                 # the cache-restore gate weaker than the fresh path, so a
                 # same-name/wrong-code asset passed restore and failed
                 # only downstream (or, for direct consumers, never).
+                gate_candidate = (
+                    candidate
+                    if candidate is not None
+                    else VersionCandidate(name=version)
+                )
+                if explicit_version and not gate_candidate.code:
+                    discovered = discovered_version_code(
+                        config.get("package", ""), version
+                    )
+                    if discovered:
+                        gate_candidate = VersionCandidate(
+                            name=gate_candidate.name, code=discovered
+                        )
+                    else:
+                        identity = apk_identity.read_identity(cached)
+                        if (
+                            identity.package_name
+                            != config.get("package", "")
+                            or not gate_candidate.name_matches(
+                                identity.version_name
+                            )
+                            or not identity.version_code
+                        ):
+                            raise apk_identity.ApkIdentityError(
+                                "cached APK identity "
+                                f"{identity.package_name} "
+                                f"{identity.version_name} "
+                                f"({identity.version_code or '?'}) "
+                                "does not match requested "
+                                f"{config.get('package', '')} {version}"
+                            )
+                        gate_candidate = VersionCandidate(
+                            name=gate_candidate.name,
+                            code=identity.version_code,
+                        )
                 _gate_downloaded(
                     cached,
-                    candidate if candidate is not None else VersionCandidate(name=version),
+                    gate_candidate,
                     explicit_version=explicit_version,
                 )
             except Exception as error:

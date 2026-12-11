@@ -2569,11 +2569,10 @@ def collect_assets(
         # plain APK assets carry no pair in their name; only the
         # build-status records say which (app, source) produced each
         # output.  A collect that asked for apks without
-        # build-results restored every APK under unattributed/, the
-        # final VirusTotal gate then found no APK for any pair,
-        # excluded all of them, and its prune deleted nothing -- the
-        # excluded APKs were published.  apks therefore always pulls
-        # build-results with it.
+        # build-results restored every APK under unattributed/, so
+        # no pair could be attributed and excluded APKs could be
+        # published.  apks therefore always pulls build-results
+        # with it.
         if "build-results" not in wanted:
             print(
                 "Collect: apks requested without build-results; "

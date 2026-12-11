@@ -196,7 +196,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # base-gate tests -- floor 2624 - 59 = 2565 (discovery-verified).
 # Ensure-draft id-resolution retry 2026-12-11 (+1,
 # test_api_cuts2) -- floor 2565 + 1 = 2566.
-MINIMUM_DISCOVERED_TESTS = 2566
+# Cache restore adopts file versionCode 2026-12-11 (+1,
+# test_w1b_gates) -- floor 2566 + 1 = 2567.
+MINIMUM_DISCOVERED_TESTS = 2567
 
 
 def main() -> int:

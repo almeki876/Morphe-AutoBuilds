@@ -26,7 +26,6 @@ class EnvPinningTests(unittest.TestCase):
             "GITHUB_ACTIONS",
             "GITHUB_REPOSITORY",
             "EXPECTED_MATRIX",
-            "FINAL_VT_SCAN",
             "RELEASE_TAG",
             "RESOLVED_SOURCES",
             "SOURCE_TAGS_JSON",

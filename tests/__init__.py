@@ -1,8 +1,7 @@
 """Test package bootstrap: pin the ambient environment (R2-D-2).
 
 Several production code paths branch on CI/workflow environment
-variables (``FINAL_VT_SCAN`` is a tri-state gate input in
-create_release; ``GITHUB_ACTIONS`` switches on publish/report legs;
+variables (``GITHUB_ACTIONS`` switches on publish/report legs;
 ``EXPECTED_MATRIX`` feeds the release selection; ...).  Under pytest,
 ``tests/conftest.py`` clears those variables per test — but the CI
 gate runs ``python3 -m unittest discover tests``, where conftest.py
@@ -42,7 +41,6 @@ _AMBIENT_VARS = (
     "GH_TOKEN",
     # Workflow inputs / cross-job state the code branches on.
     "EXPECTED_MATRIX",
-    "FINAL_VT_SCAN",
     "MATRIX",
     "RELEASE_TAG",
     "RESOLVED_SOURCES",

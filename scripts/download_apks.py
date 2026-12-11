@@ -358,19 +358,15 @@ def _restore_cached_candidate(
             discovered = versioning.discovered_version_code(package, version)
             if discovered:
                 candidate = VersionCandidate(name=candidate.name, code=discovered)
-            else:
-                # HQ #7: the strict gate cannot prove this explicit
-                # version without a resolved code. Skip the restore
-                # WITHOUT evicting -- the cached file may be genuine;
-                # a provider walk may still resolve the code, and if
-                # none does, the download gate stops the leg.
-                logging.warning(
-                    "Skipping cache restore for %s %s: explicit version "
-                    "has no resolved versionCode to gate against",
-                    app_name,
-                    version,
-                )
-                continue
+            # No externally resolved code (viber 26.1.2.0, run
+            # 48785185303: every resolver returned no-code and the
+            # cached base APK was skipped, then all providers
+            # failed).  The cached file was staged only after
+            # passing the identity gate, and its own manifest
+            # carries the versionCode: restore it and adopt that
+            # code below, after package + versionName match, so
+            # the strict gate still checks name AND code plus the
+            # signer pin on the actual bytes.
         # AO2-SRC-02: pass the per-app arch so arch-unknown legacy
         # assets cannot restore as hits on this path (E3/C-A9).
         cached = apk_cache.restore(
@@ -382,6 +378,23 @@ def _restore_cached_candidate(
         if cached is None:
             continue
         try:
+            if explicit_version and not candidate.code:
+                identity = apk_identity.read_identity(cached)
+                if (
+                    identity.package_name != package
+                    or not candidate.name_matches(identity.version_name)
+                    or not identity.version_code
+                ):
+                    raise apk_identity.ApkIdentityError(
+                        "cached APK identity "
+                        f"{identity.package_name} "
+                        f"{identity.version_name} "
+                        f"({identity.version_code or '?'}) does not "
+                        f"match requested {package} {version}"
+                    )
+                candidate = VersionCandidate(
+                    name=candidate.name, code=identity.version_code
+                )
             _validate_downloaded_identity(
                 app_name,
                 cached,
