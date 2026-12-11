@@ -1,8 +1,9 @@
 """HQ-R1 discriminating tests for scripts/release_notes.py.
 
-One test class per emergency-HQ item: HQ-C-16, HQ-C-17, HQ-C-08,
-HQ-H-28, HQ-M-43, HQ-M-44, HQ-M-47, HQ-M-75/LEG-08, HQ-L-25,
-HQ-L-28, HQ-L-29, HQ-L-30.
+One test class per emergency-HQ item: HQ-C-16, HQ-C-17,
+HQ-H-28, HQ-M-44, HQ-M-47, HQ-M-75/LEG-08, HQ-L-28, HQ-L-29,
+HQ-L-30.  (HQ-C-08/HQ-M-43/HQ-L-25 covered the final-APK scan,
+abolished 2026-12-11; patched APKs are not inspected.)
 """
 
 import json
@@ -31,13 +32,10 @@ def _clean_item(file, **overrides):
     return item
 
 
-def _render(selected, root, *, base=None, final=None, env_extra=None):
+def _render(selected, root, *, base=None, env_extra=None):
     base_path = root / "base.json"
-    final_path = root / "final.json"
     if base is not None:
         base_path.write_text(json.dumps(base), encoding="utf-8")
-    if final is not None:
-        final_path.write_text(json.dumps(final), encoding="utf-8")
     env = {"GITHUB_REPOSITORY": "example/repo", "RELEASE_TAG": TAG}
     if env_extra:
         env.update(env_extra)
@@ -51,7 +49,6 @@ def _render(selected, root, *, base=None, final=None, env_extra=None):
     ):
         return release_notes.render(
             base_path,
-            final_path,
             base_inputs=root / "no-base-inputs",
             last_tags=root / "no-last-tags.json",
         )
@@ -79,7 +76,6 @@ class HqC16Tests(unittest.TestCase):
                 os.environ.pop("EXPECTED_MATRIX", None)
                 published = release_notes.render(
                     root / "no-base.json",
-                    root / "no-final.json",
                     base_inputs=root / "no-base-inputs",
                     last_tags=root / "no-last-tags.json",
                 )
@@ -117,65 +113,6 @@ class HqC17Tests(unittest.TestCase):
             published = _render(self.SELECTED, Path(directory), base=base)
         self.assertNotIn("## VirusTotal coverage", published)
 
-
-class HqC08Tests(unittest.TestCase):
-    SELECTED = [
-        {"app_name": "youtube", "source": "revanced-anddea"},
-        {"app_name": "discord", "source": "venus"},
-    ]
-
-    def _final(self, verdict_counts):
-        return {
-            "provenance": {"release_tag": TAG},
-            "results": [
-                _clean_item(
-                    "youtube-arm64-v8a-revanced-anddea-v21.0.apk",
-                    **verdict_counts,
-                ),
-                _clean_item("discord-arm64-v8a-venus-v1.0.apk"),
-            ],
-            "failures": [],
-        }
-
-    def test_final_gate_withheld_reflected_in_notes(self):
-        final = self._final({"malicious": 2, "verdict": "unsafe"})
-        with tempfile.TemporaryDirectory() as directory:
-            published = _render(
-                self.SELECTED,
-                Path(directory),
-                final=final,
-                env_extra={"FINAL_VT_SCAN": "true"},
-            )
-        self.assertNotIn("## VirusTotal coverage", published)
-        included, _, excluded = published.partition("## Excluded by VirusTotal scan")
-        self.assertNotIn("| YouTube |", included)
-        self.assertIn("YouTube", excluded)
-
-    def test_pre_gate_status_marked_without_final_report(self):
-        with tempfile.TemporaryDirectory() as directory:
-            published = _render(
-                self.SELECTED,
-                Path(directory),
-                env_extra={"FINAL_VT_SCAN": "true"},
-            )
-        self.assertNotIn("## VirusTotal coverage", published)
-
-    def test_final_gate_exclusions_env_is_authoritative(self):
-        with tempfile.TemporaryDirectory() as directory:
-            published = _render(
-                self.SELECTED,
-                Path(directory),
-                env_extra={
-                    "FINAL_VT_SCAN": "true",
-                    "FINAL_GATE_EXCLUSIONS": json.dumps(
-                        [{"app_name": "discord", "source": "venus"}]
-                    ),
-                },
-            )
-        self.assertNotIn("## VirusTotal coverage", published)
-        included, _, excluded = published.partition("## Excluded by VirusTotal scan")
-        self.assertNotIn("| Discord |", included)
-        self.assertIn("Discord", excluded)
 
 
 class HqH28Tests(unittest.TestCase):
@@ -225,42 +162,6 @@ class HqH28Tests(unittest.TestCase):
             with mock.patch.dict(os.environ, {"RELEASE_TAG": TAG}):
                 self.assertEqual(self._pairs_in(root), set())
 
-
-class HqM43Tests(unittest.TestCase):
-    PAIRS = [("youtube", "revanced-anddea")]
-    BASE = {"results": [_clean_item("youtube-revanced-anddea-arm64-v8a.apk")]}
-    FINAL_ITEM = _clean_item(
-        "youtube-arm64-v8a-revanced-anddea-v21.0.apk",
-        malicious=2,
-        verdict="unsafe",
-    )
-
-    def test_unknown_provenance_not_trusted(self):
-        final = {"results": [self.FINAL_ITEM]}  # no provenance at all
-        verdicts = release_notes._vt_pair_verdicts(
-            self.PAIRS, self.BASE, final, TAG
-        )
-        self.assertEqual(verdicts[self.PAIRS[0]], "clean")
-
-    def test_empty_provenance_tag_not_trusted(self):
-        final = {
-            "provenance": {"release_tag": ""},
-            "results": [self.FINAL_ITEM],
-        }
-        verdicts = release_notes._vt_pair_verdicts(
-            self.PAIRS, self.BASE, final, TAG
-        )
-        self.assertEqual(verdicts[self.PAIRS[0]], "clean")
-
-    def test_matching_provenance_is_used(self):
-        final = {
-            "provenance": {"release_tag": TAG},
-            "results": [self.FINAL_ITEM],
-        }
-        verdicts = release_notes._vt_pair_verdicts(
-            self.PAIRS, self.BASE, final, TAG
-        )
-        self.assertEqual(verdicts[self.PAIRS[0]], "unsafe")
 
 
 class HqM44Tests(unittest.TestCase):
@@ -332,7 +233,6 @@ class HqM75Tests(unittest.TestCase):
             tag=TAG,
             repository="",
             base_payload={"results": [item]},
-            final_payload=None,
         )
         text = "\n".join(lines)
         self.assertIn("clean-tolerated", text)
@@ -340,22 +240,6 @@ class HqM75Tests(unittest.TestCase):
         self.assertIn("1 tolerated low-confidence detection", text)
         self.assertIn("counted as passing", text)
 
-
-class HqL25Tests(unittest.TestCase):
-    def test_download_failure_is_surfaced(self):
-        with tempfile.TemporaryDirectory() as directory:
-            published = _render(
-                [{"app_name": "youtube", "source": "revanced-anddea"}],
-                Path(directory),
-                env_extra={
-                    "FINAL_VT_SCAN": "true",
-                    "FINAL_REPORT_DOWNLOAD_FAILED": "true",
-                },
-            )
-        # VT coverage explanation lives in README; notes carry only
-        # per-app verdicts and must not claim the final scan ran.
-        self.assertNotIn("## VirusTotal coverage", published)
-        self.assertNotIn("were also scanned with VirusTotal", published)
 
 
 class HqL28L29Tests(unittest.TestCase):
@@ -382,7 +266,6 @@ class HqL28L29Tests(unittest.TestCase):
                 encoding="utf-8",
             )
             base_path = root / "no-base.json"
-            final_path = root / "no-final.json"
             env = {"GITHUB_REPOSITORY": "example/repo", "RELEASE_TAG": TAG}
             with (
                 mock.patch.object(
@@ -398,7 +281,6 @@ class HqL28L29Tests(unittest.TestCase):
             ):
                 published = release_notes.render(
                     base_path,
-                    final_path,
                     base_inputs=root / "base-inputs",
                     last_tags=root / "no-last-tags.json",
                 )

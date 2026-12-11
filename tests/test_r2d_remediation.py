@@ -2,8 +2,6 @@
 
 - R2-D-2: the ambient CI/workflow environment is pinned for the
   unittest gate by ``tests/__init__.py`` (the conftest equivalent).
-- W2-31/W3-08: release pages state the final-APK VirusTotal
-  coverage instead of implying it via "Included".
 - W3-13: the per-app status pages render from last-tags.json and
   the release-details archive.
 """
@@ -17,7 +15,6 @@ import unittest
 from pathlib import Path
 
 from scripts import generate_app_status_md as status
-from scripts import generate_release_details as details
 
 
 class EnvPinningTests(unittest.TestCase):
@@ -37,58 +34,6 @@ class EnvPinningTests(unittest.TestCase):
             self.assertNotIn(name, os.environ)
 
 
-class FinalScanCoverageTests(unittest.TestCase):
-    def _write_report(self, root: Path, payload: object) -> Path:
-        path = root / "virustotal_final_results.json"
-        path.write_text(json.dumps(payload), encoding="utf-8")
-        return path
-
-    def test_missing_report_is_not_scanned(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            missing = Path(directory) / "virustotal_final_results.json"
-            self.assertEqual(
-                details._final_scan_coverage(missing, "2026.01.01.0000"),
-                "not-scanned",
-            )
-
-    def test_report_with_matching_provenance_is_scanned(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            path = self._write_report(
-                Path(directory),
-                {
-                    "results": [],
-                    "failures": [],
-                    "provenance": {"release_tag": "2026.01.01.0000"},
-                },
-            )
-            self.assertEqual(
-                details._final_scan_coverage(path, "2026.01.01.0000"),
-                "scanned",
-            )
-
-    def test_report_for_another_release_is_not_scanned(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            path = self._write_report(
-                Path(directory),
-                {
-                    "results": [],
-                    "failures": [],
-                    "provenance": {"release_tag": "2025.12.31.2359"},
-                },
-            )
-            self.assertEqual(
-                details._final_scan_coverage(path, "2026.01.01.0000"),
-                "not-scanned",
-            )
-
-    def test_vt_explanation_lives_in_readme_not_notes(self) -> None:
-        self.assertFalse(hasattr(details, "_coverage_notes_lines"))
-        readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn("AhnLab-V3", readme)
-        self.assertIn("clean-tolerated", readme)
-        self.assertIn("detailed inspection", readme)
 
 class AppStatusTests(unittest.TestCase):
     def test_last_successful_releases_picks_newest_tag_per_app(self) -> None:

@@ -82,7 +82,6 @@ def _args() -> argparse.Namespace:
     parser.add_argument("--download-results", type=Path, default=Path("details-input/download"))
     parser.add_argument("--base-inputs", type=Path, default=Path("details-input/base"))
     parser.add_argument("--virustotal", type=Path, default=Path("virustotal_base_results.json"))
-    parser.add_argument("--virustotal-final", type=Path, default=Path("virustotal_final_results.json"))
     parser.add_argument("--virustotal-exclusions", type=Path, default=virustotal_gate.DEFAULT_EXCLUSIONS_PATH)
     parser.add_argument("--output-root", type=Path, default=Path("release-details"))
     parser.add_argument("--release-notes", type=Path, default=Path("release-notes-details.md"))
@@ -765,36 +764,14 @@ def _write_variant(
     )
 
 
-def _final_scan_coverage(path: Path, tag: str) -> str:
-    """``"scanned"`` when this release's final APKs were VT-scanned.
-
-    Reads the final-scan report the scan-final-apks job published on
-    the release (restored by the rebuild collect alongside the base
-    report).  A report whose provenance names a *different* release
-    tag is not evidence for this release (W2-31/W3-08); anything else
-    — missing, unreadable, not an object — means the final scan did
-    not run or left no record, and the pages must say so instead of
-    letting "Included" imply the patched APKs were scanned.
-    """
-    payload = _read_json(path)
-    if not isinstance(payload, dict):
-        return "not-scanned"
-    provenance = payload.get("provenance")
-    if isinstance(provenance, dict):
-        recorded_tag = str(provenance.get("release_tag") or "")
-        if recorded_tag and recorded_tag != tag:
-            return "not-scanned"
-    return "scanned"
-
-
 def _exclusion_notes_lines(exclusions: list[dict]) -> list[str]:
     lines = [
         "",
         "## Excluded by VirusTotal scan",
         "",
         "The apps below were built successfully but withheld from this "
-        "release because a VirusTotal scan — of the base APK or of the "
-        "final patched APK — did not return a passing verdict.",
+        "release because the VirusTotal scan of the base APK did not "
+        "return a passing verdict. Patched APKs are not re-inspected.",
         "",
         "| App | Patch source | Verdict | Malicious | Suspicious | VirusTotal |",
         "| --- | --- | --- | ---: | ---: | --- |",
@@ -996,10 +973,6 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
 
     origins = _load_origins(args.base_inputs)
     vt = _load_vt(args.virustotal)
-    _final_coverage = _final_scan_coverage(
-        getattr(args, "virustotal_final", Path("virustotal_final_results.json")),
-        args.tag,
-    )
     config = _load_patch_config()
 
     by_app: dict[str, list[dict]] = defaultdict(list)
@@ -1113,7 +1086,7 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
                 "",
                 "## VirusTotal により除外されたアプリ",
                 "",
-                "以下のアプリはビルドに成功しましたが、ベースAPKまたは最終（パッチ適用後）APKのVirusTotalスキャンで合格判定（clean / clean-tolerated）が得られなかったため、このReleaseには含まれていません。",
+                "以下のアプリはビルドに成功しましたが、ベースAPKのVirusTotalスキャンで合格判定（clean / clean-tolerated）が得られなかったため、このReleaseには含まれていません。パッチ適用後のAPKは再検査しません。",
                 "",
                 "| App | Patch source | Verdict | Malicious | Suspicious |",
                 "| --- | --- | --- | ---: | ---: |",
@@ -1157,14 +1130,9 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
         notes.append(
             f"| [{_label_app(app)}]({app_url}) | {versions} | {_safe(sources)} |"
         )
-    # Per-app verdicts (E7-U5): the release body used to state scan
-    # coverage only; each shipped variant now gets one verdict line
-    # with a link to its virustotal.md.  The final report is read
-    # from the workspace when the workflow downloaded it; without it
-    # the lines fall back to the base scan.
-    final_payload = virustotal_gate.load_report(
-        getattr(args, "virustotal_final", Path("virustotal_final_results.json"))
-    )
+    # Per-app verdicts (E7-U5): each shipped variant gets one
+    # verdict line from the base-APK scan, with a link to its
+    # virustotal.md.  Patched APKs are not VirusTotal-inspected.
     verdict_pairs = [
         (app, str(report.get("source") or ""))
         for app in sorted(by_app, key=lambda value: _label_app(value).casefold())
@@ -1176,7 +1144,6 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
             tag=args.tag,
             repository=args.repository,
             base_payload=vt,
-            final_payload=final_payload,
         )
     )
     if exclusions:

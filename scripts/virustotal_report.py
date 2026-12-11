@@ -68,15 +68,16 @@ def tolerated_engines(engines: Mapping[str, Any] | None) -> list[str]:
 
 
 # Detailed inspection required before ANY sole tolerated-engine
-# generic PUP detection may be tolerated, on the base gate and the
-# final gate alike (owner instruction 2026-12-11:
-# 「それで引っかかるようなら詳しく検査して」; audit ledger B-4 extended
-# it from AhnLab-V3/final-only to AhnLab-V3 + MaxSecure + Gridinsoft
-# on both paths).  Tolerance is not automatic: for a final APK the
-# base APK must be plain clean, every other engine must be
-# non-detecting, enough engines must have completed, and the
-# detection must be the generic PUP/PUA shape.  Anything else
-# withholds, and the evidence is recorded either way.
+# generic PUP detection on a base APK may be tolerated (owner
+# instruction 2026-12-11: 「それで引っかかるようなら詳しく検査して」;
+# audit ledger B-4 covers AhnLab-V3 + MaxSecure + Gridinsoft).
+# Patched APKs are not VirusTotal-inspected at all (owner decision
+# 2026-12-11: re-signing triggers generic repack detections), so
+# this inspection only ever runs on base-APK results.  Tolerance
+# is not automatic: every other engine must be non-detecting,
+# enough engines must have completed, and the detection must be
+# the generic PUP/PUA shape.  Anything else withholds, and the
+# evidence is recorded either way.
 MIN_INSPECTION_COMPLETED_ENGINES = 30
 
 

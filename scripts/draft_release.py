@@ -3061,16 +3061,6 @@ def collect_assets(
             tag, repository, "virustotal_exclusions.json",
             root / "virustotal_exclusions.json",
         )
-    if layout == "details" and "virustotal_final_results.json" in names:
-        # The generator states the release's final-APK scan coverage
-        # from this report (W2-31/W3-08): the scan-final-apks job
-        # published it as a plain asset, and without it a rebuild
-        # could not distinguish "final APKs scanned" from "not
-        # scanned" and would stay silent about the difference.
-        download_asset(
-            tag, repository, "virustotal_final_results.json",
-            root / "virustotal_final_results.json",
-        )
     if layout == "details" and not collected["build-results"]:
         # A published release carries no ci-transfer-* assets —
         # finalization is required to delete them all before
@@ -3365,8 +3355,8 @@ CACHE_RELEASE_TITLES = frozenset(
 # the longest dependency chain in build.yml, summed from the jobs'
 # own timeout-minutes values (prepare-release-tag 10 + prepare-
 # matrix 10 + download-tools 60 + build-apps 60 + upload-build-
-# outputs 30 + scan-final-apks 15 + create-release 300 + persist
-# 120 ≈ 605 min ≈ 10.1 h), plus a generous queueing allowance.
+# outputs 30 + create-release 300 + persist
+# 120 ≈ 590 min ≈ 9.9 h), plus a generous queueing allowance.
 # MIN_STALE_DRAFT_AGE must stay strictly above it; a unit test
 # enforces the inequality, so growing a job timeout past the bound
 # fails the suite instead of silently invalidating the sweep.

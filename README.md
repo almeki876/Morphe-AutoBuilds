@@ -39,11 +39,11 @@ See the [Direct APK links](./Morphe-AutoBuilds-Direct-Download.md) for the combi
 
 ## Safety
 
-Before release, the project checks the **unmodified base APK** of every included app with VirusTotal. An app whose base APK cannot be scanned conclusively, or whose base APK returns a malicious or otherwise non-passing verdict, is withheld.
+Before release, the project checks the **unmodified base APK** of every included app with VirusTotal. An app whose base APK cannot be scanned conclusively, or whose base APK returns a malicious or otherwise non-passing verdict, is withheld. Per-app verdicts are listed in each release's notes.
 
-When the final scan is enabled (the default), the **final patched APKs** are also checked with VirusTotal before publication, and an app whose final APK returns a malicious or otherwise non-passing verdict is withheld. The final scan can be disabled for emergency runs. Inclusion in a release therefore does not, by itself, mean the patched APK was scanned — only that its base APK passed. Per-app verdicts are listed in each release's notes.
+The **patched APKs are not re-inspected** with VirusTotal. Patching re-signs the APK, and the changed signature triggers generic repack/PUP detections from some engines even when the base APK is clean and the patch itself is unchanged, so a final-APK scan measures the re-signing rather than the app. Inclusion in a release therefore means the base APK passed VirusTotal inspection; it does not mean the patched APK was scanned.
 
-One detection shape is treated as a false positive, but only after a detailed inspection: a sole generic `PUP/*` detection from AhnLab-V3, which flags re-signed patched APKs while other engines report clean. Before such an app may ship, the gate compares the patched APK against its base APK (the base must be plain clean, with no detection of its own), checks that no other engine corroborates the detection, that enough engines completed, and that the detection is the generic PUP shape. The inspection evidence is recorded for the run. Apps that pass are published and marked `clean-tolerated`, not `clean`; apps that fail any check are withheld.
+One detection shape on a base APK is treated as a false positive, but only after a detailed inspection: a sole generic `PUP/*` detection from a low-confidence engine (AhnLab-V3, MaxSecure, or Gridinsoft) while other engines report clean. Before such an app may ship, the gate checks that no other engine corroborates the detection, that enough engines completed, and that the detection is the generic PUP shape. The inspection evidence is recorded for the run. Apps that pass are published and marked `clean-tolerated`, not `clean`; apps that fail any check are withheld.
 
 VirusTotal and automated validation cannot guarantee absolute safety. Review release information and perform your own verification when appropriate.
 

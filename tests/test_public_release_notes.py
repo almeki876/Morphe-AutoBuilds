@@ -162,7 +162,6 @@ class PublicReleaseNotesTests(unittest.TestCase):
         generate.assert_called_once_with(
             Path("release_notes.md"),
             Path("virustotal_base_results.json"),
-            Path("virustotal_final_results.json"),
         )
         legacy_render.assert_not_called()
 

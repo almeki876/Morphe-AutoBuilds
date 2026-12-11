@@ -1,7 +1,7 @@
 """Viability gate for downstream release phases (HQ-M-48).
 
 Counts successful (app, source) pairs from the collected build
-reports. When the count is zero, scan-final-apks and create-release
+reports. When the count is zero, create-release
 must be skipped (recorded as skipped by GitHub Actions) instead of
 starting expensive phases that can only fail; this job writes the
 summary note explaining the skip. Partial success is unchanged.
@@ -38,7 +38,7 @@ def main() -> int:
                 handle.write(
                     "## Build Viability: No Successful Pairs\n\n"
                     "Zero successful (app, source) pairs were built, so "
-                    "scan-final-apks and create-release are skipped "
+                    "create-release are skipped "
                     "(recorded as skipped) instead of starting phases "
                     "that cannot produce a release (HQ-M-48).\n"
                 )

@@ -197,110 +197,35 @@ class MainBranchPushSerializationTests(unittest.TestCase):
         self._assert_group(operations["jobs"]["update-tool-manifest"])
 
 
-class FinalVtScanTests(unittest.TestCase):
-    """RC-F: the final (patched) APK scan job and its fail-closed gate."""
+class BaseOnlyVtScanTests(unittest.TestCase):
+    """Patched APKs are not VT-inspected (owner decision 2026-12-11):
+    no final-scan job, no opt-out input, base scan unchanged."""
 
     @classmethod
     def setUpClass(cls) -> None:
         cls.build = _load("build.yml")
-        cls.job = cls.build["jobs"]["scan-final-apks"]
 
-    def test_opt_out_input_exists_and_defaults_on(self) -> None:
+    def test_no_final_scan_job_or_input(self) -> None:
+        self.assertNotIn("scan-final-apks", self.build["jobs"])
         inputs = _on_block(self.build)["workflow_dispatch"]["inputs"]
-        self.assertIn("final_vt_scan", inputs)
-        self.assertEqual(str(inputs["final_vt_scan"]["default"]), "true")
+        self.assertNotIn("final_vt_scan", inputs)
 
-    def test_job_scans_the_final_apks(self) -> None:
-        runs = "\n".join(
-            step.get("run", "") for step in self.job["steps"]
-        )
-        self.assertIn("scripts.scan_virustotal", runs)
-        self.assertIn("--directory all-apks", runs)
-        self.assertIn("virustotal_final_results.json", runs)
-        self.assertIn("draft_release collect", runs)
-        # Fail-closed key check: a dedicated step that exits non-zero
-        # when the secret is absent.
-        require = _step(self.job, name="Require VirusTotal API Key")
-        self.assertIn("VIRUSTOTAL_API_KEY", require["run"])
-        self.assertIn("exit 1", require["run"])
-        # The job itself is gated on the opt-out input.
-        self.assertIn("final_vt_scan", self.job["if"])
-
-    def test_create_release_not_skipped_by_scan_failure(self) -> None:
+    def test_create_release_does_not_need_a_scan_job(self) -> None:
         create_release = self.build["jobs"]["create-release"]
-        self.assertIn("scan-final-apks", create_release["needs"])
-        # Fundamental rule: scan infra failure must not skip CIR;
-        # per-pair gates withhold unscanned legs inside.
-        self.assertIn(
-            "needs.scan-final-apks.result != 'cancelled'",
-            create_release["if"],
-        )
-
-
-class M3bFinalScanGateWiringTests(unittest.TestCase):
-    """M3b / AO2-X-02 + AO2-WF-02: the final per-pair gate is inert
-    in production unless the workflow wiring lets it run, and a
-    scan-only failure must file an issue."""
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.build = _load("build.yml")
-        cls.scan = cls.build["jobs"]["scan-final-apks"]
-        cls.reporter = cls.build["jobs"]["report-build-failures"]
-
-    def test_final_scan_does_not_fail_on_unsafe(self) -> None:
-        # Without --no-fail-on-unsafe the scan job exits 1 on any
-        # unsafe final APK and the per-pair gate in create-release
-        # is unreachable.
-        step = _step(self.scan, name="Scan Final APKs with VirusTotal")
-        self.assertIn("--no-fail-on-unsafe", step["run"])
-        self.assertIn("virustotal_final_results.json", step["run"])
+        self.assertNotIn("scan-final-apks", create_release["needs"])
+        self.assertNotIn("scan-final-apks", create_release["if"])
 
     def test_base_scan_still_fails_on_unsafe(self) -> None:
-        # The flag belongs ONLY on the final scan: the base scan must
-        # keep failing the run on an unsafe base APK (default True).
-        build_apps = self.build["jobs"]["download-apps"]
+        # The base scan must keep failing the run on an unsafe base
+        # APK (scan_virustotal default --fail-on-unsafe).
+        download_apps = self.build["jobs"]["download-apps"]
         step = _step(
-            build_apps, name="Start Concurrent VirusTotal Base APK Scan"
+            download_apps, name="Start Concurrent VirusTotal Base APK Scan"
         )
         self.assertIn("scripts.scan_virustotal", step["run"])
         self.assertNotIn("--no-fail-on-unsafe", step["run"])
         self.assertNotIn("--fail-on-unsafe", step["run"])
 
-    def test_reporter_waits_for_the_final_scan(self) -> None:
-        self.assertIn("scan-final-apks", self.reporter["needs"])
-
-    def test_scan_only_failure_step(self) -> None:
-        step = _step(self.reporter, name="Report Scan-Only Failure")
-        self.assertIn("always()", step["if"])
-        self.assertIn(
-            "needs.scan-final-apks.result == 'failure'", step["if"]
-        )
-        self.assertIn(
-            'python3 scripts/report_build_failure.py --scan-result',
-            step["run"],
-        )
-        self.assertIn(
-            'needs.scan-final-apks.result', step["run"]
-        )
-        env = step["env"]
-        self.assertEqual(env["GH_TOKEN"], "${{ secrets.GITHUB_TOKEN }}")
-        self.assertEqual(env["GH_REPO"], "${{ github.repository }}")
-        self.assertIn("github.run_id", env["RUN_URL"])
-        self.assertEqual(
-            env["FINAL_VT_RESULT"], "${{ needs.scan-final-apks.result }}"
-        )
-
-    def test_handle_build_failure_scan_clause_stays(self) -> None:
-        # The fallback reporter's scan-only clause (second branch)
-        # stays live alongside the script-mode step: both dedup on
-        # the same exact issue title, so no duplicate issues, and
-        # removing either path must be a deliberate decision, not
-        # an accidental edit. The clause appears twice in the
-        # expression — once inside the first branch, once standalone.
-        clause = "needs.scan-final-apks.result == 'failure'"
-        expression = _load("build.yml")["jobs"]["handle-build-failure"]["if"]
-        self.assertEqual(expression.count(clause), 2)
 
 
 class CloseTokenContractTests(unittest.TestCase):

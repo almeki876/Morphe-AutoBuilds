@@ -265,7 +265,7 @@ def _vt_item(filename, engine=None, result="PUP/Android.Generic", **kw):
 
 
 class ToleratedInspectionAllPathsTests(unittest.TestCase):
-    """B-4: base+final, AhnLab/MaxSecure/Gridinsoft, evidence kept."""
+    """B-4: base gate, AhnLab/MaxSecure/Gridinsoft, evidence kept."""
 
     PAIR = [("gateapp", "morphe")]
 
@@ -307,30 +307,8 @@ class ToleratedInspectionAllPathsTests(unittest.TestCase):
         )
         self.assertEqual(len(exclusions), 1)
 
-    def test_final_gate_gridinsoft_clean_base_tolerated(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
-            artifact = root / "apk-gateapp-morphe"
-            artifact.mkdir(parents=True)
-            data = b"patched"
-            (artifact / "gateapp-arm64-v8a-morphe-v1.apk").write_bytes(data)
-            final = _vt_item(
-                "gateapp-arm64-v8a-morphe-v1.apk", "Gridinsoft",
-                sha=hashlib.sha256(data).hexdigest(),
-            )
-            base = _vt_item("gateapp-morphe-arm64-v8a.apk")
-            inspections = []
-            exclusions = virustotal_gate.compute_final_exclusions(
-                {"results": [final], "failures": []}, self.PAIR,
-                artifact_root=root,
-                base_payload={"results": [base]},
-                inspections_out=inspections,
-            )
-        self.assertEqual(exclusions, [])
-        self.assertEqual(inspections[0]["gate"], "final")
-        self.assertTrue(inspections[0]["tolerated"])
 
-    def test_inspections_file_merges_base_and_final(self):
+    def test_inspections_file_merges_existing(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "virustotal_inspections.json"
             virustotal_gate._write_inspections(
@@ -340,13 +318,13 @@ class ToleratedInspectionAllPathsTests(unittest.TestCase):
             )
             virustotal_gate._write_inspections(
                 path,
-                [{"gate": "final", "file": "b.apk", "sha256": "2"}],
+                [{"gate": "base", "file": "b.apk", "sha256": "2"}],
                 release_tag="tag", merge_existing=True,
             )
             payload = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(
-            {i["gate"] for i in payload["inspections"]},
-            {"base", "final"},
+            {i["file"] for i in payload["inspections"]},
+            {"a.apk", "b.apk"},
         )
 
 

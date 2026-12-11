@@ -46,7 +46,6 @@ When you run `build.yml` by hand (**Actions → Build and Release APKs → Run w
 | Input | Default | Effect |
 | --- | --- | --- |
 | `verify_mode` | `full` | `full` runs the normal build and release. `download-probe` only checks whether the base APKs of `updated_apps` can be downloaded; it does no patching, VirusTotal scan, release, or state updates. |
-| `final_vt_scan` | `true` | `true` scans the final patched APKs with VirusTotal before release; a failed or incomplete scan blocks the release. `false` skips the final scan, for emergency use only. |
 | `build_all_sources` | `false` | `true` builds every enabled app/source entry in `my-patch-config.json`. |
 | `updated_sources` | (empty) | Comma-separated patch sources to build incrementally. |
 | `updated_apps` | (empty) | Comma-separated apps whose base APK was updated; only those apps are built. |

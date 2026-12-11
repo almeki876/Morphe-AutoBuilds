@@ -999,70 +999,6 @@ def _failure_title(status: dict[str, str], report_root: Path) -> str:
     return f"[Build Failure] {app} - {source} - {phase} - v{version} - {summary}"
 
 
-def _scan_failure_body(run_url: str) -> str:
-    """Body for the generic failure issue when only the final VT scan failed.
-
-    The per-app reporter exits 0 when every app built green, so without
-    this mode a VirusTotal outage / missing key / scanner failure leaves
-    a red run with no issue at all (AO2-WF-02).  The body says so
-    explicitly: no per-app build failure was recorded for this run.
-    """
-    return f"""# Automated APK Build Failure Report
-
-## 概要
-
-各アプリのビルドは成功しましたが、最終APKのVirusTotalスキャンが失敗したため、リリースは公開されませんでした。
-
-- **対応が必要か:** 通常は不要です。VirusTotal側の障害や一時的なエラーの場合は、次回の定期実行（2日に1回）で自動的に再試行されます。
-- **次に起きること:** 再試行に成功すると、このIssueは自動的にクローズされます。
-
-The final VirusTotal scan of the patched APKs failed, so the release was blocked even though no per-app build failure was recorded for this run.
-
-- **Final VirusTotal Scan:** `failure`
-- **Workflow Run:** {run_url or "unknown"}
-
-## What failed
-
-The `scan-final-apks` job failed (VirusTotal outage, missing `VIRUSTOTAL_API_KEY`, scanner error, or missing result files). The per-app builds themselves were green — this issue exists because the detailed per-app reporter has nothing to file when no app failed, and a red run with no issue would otherwise go unnoticed.
-
-## Follow-up
-
-Inspect the `scan-final-apks` job log for this run, then re-run the workflow once VirusTotal is reachable (or dispatch with `final_vt_scan=false` for emergency use only).
-
-This issue is updated instead of duplicated when the scan fails again.
-"""
-
-
-def _report_scan_failure(scan_result: str, run_url: str) -> int:
-    """File/update the generic failure issue for a scan-only failure.
-
-    No-op (exit 0, no `gh` call) unless the final scan actually failed:
-    `success` means the scan passed, `skipped`/`cancelled` mean it never
-    ran (disabled via `final_vt_scan=false`, download-probe mode, or no
-    final APKs to scan) — none of those is a scan failure to report.
-    Filing is best-effort like the per-app path: a `gh` failure warns
-    and exits 0, and the handle-build-failure fallback in build.yml
-    remains the backstop for the red run.
-    """
-    result = (scan_result or "").strip().lower()
-    if result != "failure":
-        print(
-            "Final VirusTotal scan result is "
-            f"'{scan_result or 'unknown'}'; no scan-failure issue to file."
-        )
-        return 0
-    try:
-        _publish(SCAN_FAILURE_TITLE, _scan_failure_body(run_url), label="bug")
-    except subprocess.CalledProcessError as error:
-        details = (error.stderr or error.stdout or str(error)).strip()
-        print(
-            "Warning: could not file the scan-failure issue; the "
-            f"handle-build-failure fallback covers this run: {details}",
-            file=sys.stderr,
-        )
-    return 0
-
-
 def main() -> int:
     global DRY_RUN
     parser = argparse.ArgumentParser()
@@ -1079,21 +1015,6 @@ def main() -> int:
         help="Report successful releases with silently failed patches only.",
     )
     parser.add_argument(
-        "--scan-result",
-        default=None,
-        help="Result of the scan-final-apks job (success/failure/skipped/"
-        "cancelled). When 'failure', files/updates the generic "
-        "'Automated APK build workflow failed' issue even though no "
-        "per-app build failed. Defaults to the FINAL_VT_RESULT "
-        "environment variable.",
-    )
-    parser.add_argument(
-        "--run-url",
-        default=None,
-        help="URL of this workflow run, included in the scan-failure "
-        "issue. Defaults to the RUN_URL environment variable.",
-    )
-    parser.add_argument(
         "--commit-sha",
         default=None,
         help="Commit SHA the run built from, rendered in failure "
@@ -1105,18 +1026,6 @@ def main() -> int:
     if args.partial_only:
         print(f"Processed {_manage_partial_patch_failures(args.directory)} partial patch failure(s).")
         return 0
-    if args.scan_result is not None or "FINAL_VT_RESULT" in os.environ:
-        scan_result = (
-            args.scan_result
-            if args.scan_result is not None
-            else os.environ.get("FINAL_VT_RESULT", "")
-        )
-        run_url = (
-            args.run_url
-            if args.run_url is not None
-            else os.environ.get("RUN_URL", "")
-        )
-        return _report_scan_failure(scan_result, run_url)
     statuses = sorted(args.directory.rglob("*.txt"))
     failures = []
     cancelled = 0

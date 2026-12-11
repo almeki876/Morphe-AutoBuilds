@@ -111,54 +111,6 @@ class CheckExclusionFaultTests(unittest.TestCase):
             self.assertIn("skip_release=false", out)
 
 
-class FinalScanFaultTests(unittest.TestCase):
-    def test_missing_final_report_withholds_all_not_raise(self) -> None:
-        with mock.patch.object(
-            create_release.draft_release, "list_asset_names", return_value=[]
-        ):
-            payload = create_release._load_final_scan(
-                "tag", "o/r", scan_enabled=True
-            )
-        self.assertEqual(payload["results"], [])
-        self.assertTrue(payload["failures"])
-
-    def test_corrupt_final_report_withholds_all_not_raise(self) -> None:
-        with mock.patch.object(
-            create_release.draft_release,
-            "list_asset_names",
-            return_value=["virustotal_final_results.json"],
-        ), mock.patch.object(
-            create_release.draft_release,
-            "download_asset",
-            side_effect=RuntimeError("boom"),
-        ):
-            payload = create_release._load_final_scan(
-                "tag", "o/r", scan_enabled=True
-            )
-        self.assertEqual(payload["results"], [])
-
-    def test_stale_report_when_disabled_is_ignored(self) -> None:
-        with mock.patch.object(
-            create_release.draft_release,
-            "list_asset_names",
-            return_value=["virustotal_final_results.json"],
-        ):
-            payload = create_release._load_final_scan(
-                "tag", "o/r", scan_enabled=False
-            )
-        self.assertIsNone(payload)
-
-    def test_listing_failure_withholds_all_not_raise(self) -> None:
-        with mock.patch.object(
-            create_release.draft_release,
-            "list_asset_names",
-            side_effect=RuntimeError("rate limited"),
-        ):
-            payload = create_release._load_final_scan(
-                "tag", "o/r", scan_enabled=True
-            )
-        self.assertEqual(payload["results"], [])
-
 
 class ReconcileFaultTests(unittest.TestCase):
     def test_unapproved_assets_deleted_kept_survives(self) -> None:
@@ -325,9 +277,10 @@ class MergePrepareFaultTests(unittest.TestCase):
 
 class WorkflowGateTests(unittest.TestCase):
     def test_create_release_not_gated_on_scan_success(self) -> None:
+        # No final-scan job exists (patched APKs are not inspected);
+        # create-release must not wait on any scan job.
         text = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
-        self.assertNotIn("needs.scan-final-apks.result == 'success'", text)
-        self.assertIn("needs.scan-final-apks.result != 'cancelled'", text)
+        self.assertNotIn("scan-final-apks", text)
         self.assertIn("excluded_pairs", text)
         self.assertIn("published", text)
 

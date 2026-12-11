@@ -23,7 +23,6 @@ def _base_args(root: Path, build: Path, **overrides):
         download_results=root / "download",
         base_inputs=root / "base",
         virustotal=root / "vt.json",
-        virustotal_final=root / "vt-final.json",
         virustotal_exclusions=root / "no-exclusions.json",
         output_root=root / "release-details",
         release_notes=root / "notes.md",

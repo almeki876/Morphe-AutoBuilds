@@ -505,49 +505,6 @@ class PruneOverDeleteTests(unittest.TestCase):
             )
 
 
-class FinalRunAttemptTests(unittest.TestCase):
-    def _load(self, provenance):
-        payload = {"results": [], "failures": [], "provenance": provenance}
-        with (
-            mock.patch.object(
-                create_release.draft_release, "list_asset_names",
-                return_value=[create_release.VT_FINAL_REPORT.name],
-            ),
-            mock.patch.object(
-                create_release.draft_release, "download_asset",
-                return_value=None,
-            ),
-            mock.patch.object(
-                create_release.virustotal_gate, "load_final_report",
-                return_value=payload,
-            ),
-            mock.patch.dict(
-                os.environ,
-                {"GITHUB_RUN_ID": "42", "GITHUB_RUN_ATTEMPT": "2"},
-            ),
-        ):
-            return create_release._load_final_scan(
-                "2026-test", "owner/repo", scan_enabled=True
-            )
-
-    def test_missing_run_attempt_untrusted(self):
-        result = self._load({"run_id": "42", "release_tag": "2026-test"})
-        self.assertEqual(result["results"], [])
-        self.assertTrue(result["failures"])
-
-    def test_stale_run_attempt_untrusted(self):
-        result = self._load(
-            {"run_id": "42", "run_attempt": "1", "release_tag": "2026-test"}
-        )
-        self.assertEqual(result["results"], [])
-        self.assertTrue(result["failures"])
-
-    def test_current_run_attempt_trusted(self):
-        result = self._load(
-            {"run_id": "42", "run_attempt": "2", "release_tag": "2026-test"}
-        )
-        self.assertEqual(result["failures"], [])
-
 
 if __name__ == "__main__":
     unittest.main()

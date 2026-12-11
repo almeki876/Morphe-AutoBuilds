@@ -412,13 +412,11 @@ class ResumeStrengthTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "unexpected asset"):
             self._resume(self.COMPLETE + ["mystery.bin"])
 
-    def test_missing_final_report_refused(self) -> None:
+    def test_missing_final_report_resumes(self) -> None:
+        # Patched APKs are not VT-inspected (2026-12-11): a release
+        # without a final-scan report is complete, not refused.
         names = [n for n in self.COMPLETE if "final" not in n]
-        with mock.patch.object(
-            draft_release, "_draft_body", return_value="plain notes"
-        ):
-            with self.assertRaisesRegex(RuntimeError, "no final VirusTotal report"):
-                self._resume(names)
+        self._resume(names)
 
     def test_complete_release_resumes(self) -> None:
         self._resume(list(self.COMPLETE))

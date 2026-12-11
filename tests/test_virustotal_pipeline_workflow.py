@@ -12,20 +12,24 @@ from pathlib import Path
 
 BUILD_JOB_ORDER = [
     "download-tools",
+    "tripwire",
     "prepare-matrix",
     "prepare-release-tag",
     "ensure-draft-release",
     "download-apps",
     "build-apps",
+    "upload-build-outputs",
     "report-build-failures",
     "report-partial-patch-failures",
     "update-base-apk-cache",
-    "scan-final-apks",
+    "check-build-viability",
     "create-release",
+    "resume-draft-release",
     "persist-successful-state",
     "persist-provider-health",
     "close-resolved-issues",
     "handle-build-failure",
+    "report-run-summary",
 ]
 
 
@@ -61,12 +65,13 @@ class VirusTotalPipelineWorkflowTests(unittest.TestCase):
         )
         self.assertNotIn("scan-base-apks", download_section.split("steps:", 1)[0])
         # AC-01: the base scan runs in the download legs, in parallel
-        # with nothing else in that leg; the release still waits for
-        # the build legs and the final scan.
+        # with nothing else in that leg; the release waits for the
+        # build legs.  Patched APKs are not VT-inspected, so there
+        # is no final-scan job to wait for.
         self.assertIn("Start Concurrent VirusTotal Base APK Scan", download_section)
         self.assertIn("Wait for Concurrent VirusTotal Scan", download_section)
         self.assertIn(
-            "needs: [download-tools, prepare-matrix, prepare-release-tag, ensure-draft-release, build-apps, upload-build-outputs, scan-final-apks, check-build-viability]",
+            "needs: [download-tools, prepare-matrix, prepare-release-tag, ensure-draft-release, build-apps, upload-build-outputs, check-build-viability]",
             release_section,
         )
         self.assertIn("needs.build-apps.result != 'skipped'", release_section)

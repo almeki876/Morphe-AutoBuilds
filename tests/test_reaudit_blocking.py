@@ -1,6 +1,6 @@
 """Re-audit blocking orders 2026-12-11: B-1..B-5, E-B1/E-B2, C-low.
 
-B-1 final-gate duplicate hash candidates: ALL inspected, tolerated
+B-1 base-gate duplicate candidates: ALL inspected, tolerated
 heavier than clean.  B-2 generic-PUP shape anchored, concrete
 names rejected.  B-3 inspection evidence: prior merge tag-checked,
 corrupt prior withholds; tolerated without tag-matched evidence
@@ -60,62 +60,50 @@ def _final_tree(root: Path) -> tuple[str, str]:
     return name, hashlib.sha256(data).hexdigest()
 
 
-class FinalDuplicateCandidateTests(unittest.TestCase):
+class BaseDuplicateCandidateTests(unittest.TestCase):
     """B-1: [clean, tolerated] must inspect the tolerated entry."""
 
-    def _run(self, root, items, base):
+    NAME = "gateapp-morphe-arm64-v8a.apk"
+
+    def _run(self, items):
         inspections = []
-        exclusions = virustotal_gate.compute_final_exclusions(
+        exclusions = virustotal_gate.compute_exclusions(
             {"results": items, "failures": []}, PAIR,
-            artifact_root=root,
-            base_payload={"results": [base]} if base else None,
             inspections_out=inspections,
         )
         return exclusions, inspections
 
     def test_clean_then_tolerated_is_inspected_and_ships(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
-            name, sha = _final_tree(root)
-            clean = _vt_item(name, sha=sha)
-            tolerated = _vt_item(name, "Gridinsoft", sha=sha)
-            base = _vt_item("gateapp-morphe-arm64-v8a.apk")
-            exclusions, inspections = self._run(
-                root, [clean, tolerated], base
-            )
+        clean = _vt_item(self.NAME)
+        tolerated = _vt_item(self.NAME, "Gridinsoft")
+        exclusions, inspections = self._run([clean, tolerated])
         self.assertEqual(exclusions, [])
         self.assertEqual(len(inspections), 1)
         self.assertTrue(inspections[0]["tolerated"])
         self.assertEqual(inspections[0]["engine"], "Gridinsoft")
 
     def test_clean_then_uninspectable_tolerated_withholds(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
-            name, sha = _final_tree(root)
-            clean = _vt_item(name, sha=sha)
-            tolerated = _vt_item(name, "Gridinsoft", sha=sha)
-            # No base evidence: inspection cannot confirm the
-            # tolerated detection, so the pair withholds even
-            # though a clean duplicate exists.
-            exclusions, inspections = self._run(
-                root, [clean, tolerated], None
-            )
+        clean = _vt_item(self.NAME)
+        tolerated = _vt_item(self.NAME, "Gridinsoft", undetected=51)
+        tolerated["harmless"] = 0
+        tolerated["timeout"] = 12
+        tolerated["failure"] = 2
+        exclusions, inspections = self._run([clean, tolerated])
         self.assertEqual(len(exclusions), 1)
         self.assertIn("Detailed inspection", exclusions[0].reason)
         self.assertEqual(len(inspections), 1)
         self.assertFalse(inspections[0]["tolerated"])
 
     def test_tolerated_then_clean_also_inspected(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
-            name, sha = _final_tree(root)
-            clean = _vt_item(name, sha=sha)
-            tolerated = _vt_item(name, "MaxSecure", sha=sha)
-            exclusions, inspections = self._run(
-                root, [tolerated, clean], None
-            )
+        clean = _vt_item(self.NAME)
+        tolerated = _vt_item(self.NAME, "MaxSecure", undetected=51)
+        tolerated["harmless"] = 0
+        tolerated["timeout"] = 12
+        tolerated["failure"] = 2
+        exclusions, inspections = self._run([tolerated, clean])
         self.assertEqual(len(exclusions), 1)
         self.assertEqual(len(inspections), 1)
+
 
 
 class GenericPupAnchorTests(unittest.TestCase):
@@ -186,37 +174,6 @@ class InspectionEvidenceTests(unittest.TestCase):
                     path, [], release_tag="tag", merge_existing=True
                 )
 
-    def test_corrupt_prior_withholds_every_pair_at_final_gate(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
-            name, sha = _final_tree(root)
-            release_dir = root / "release-apks"
-            release_dir.mkdir()
-            (release_dir / name).write_bytes(b"patched")
-            inspections_path = root / "virustotal_inspections.json"
-            inspections_path.write_text("{corrupt", encoding="utf-8")
-            exclusions_path = root / "virustotal_exclusions.json"
-            merged = virustotal_gate.enforce_final_gate(
-                final_payload={
-                    "results": [_vt_item(name, sha=sha)],
-                    "failures": [],
-                },
-                artifact_root=root,
-                report_root=root / "build-results",
-                release_dir=release_dir,
-                exclusions_path=exclusions_path,
-                release_tag="tag",
-                pairs=PAIR,
-                inspections_path=inspections_path,
-            )
-            self.assertEqual(
-                [(e.app_name, e.source) for e in merged], PAIR
-            )
-            self.assertFalse((release_dir / name).exists())
-            recorded = json.loads(
-                exclusions_path.read_text(encoding="utf-8")
-            )
-            self.assertEqual(len(recorded["exclusions"]), 1)
 
     def _evidence_setup(self, root: Path, inspections_text):
         report = root / "virustotal_base_results.json"
@@ -240,9 +197,7 @@ class InspectionEvidenceTests(unittest.TestCase):
             with patches, self.assertRaisesRegex(
                 RuntimeError, "inspection"
             ):
-                create_release._require_inspection_evidence(
-                    "tag", final_payload=None
-                )
+                create_release._require_inspection_evidence("tag")
 
     def test_tolerated_with_foreign_tag_evidence_blocks(self):
         with tempfile.TemporaryDirectory() as d:
@@ -259,9 +214,7 @@ class InspectionEvidenceTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with patches, self.assertRaises(RuntimeError):
-                create_release._require_inspection_evidence(
-                    "tag", final_payload=None
-                )
+                create_release._require_inspection_evidence("tag")
 
     def test_tolerated_with_tag_matched_evidence_passes(self):
         with tempfile.TemporaryDirectory() as d:
@@ -279,9 +232,7 @@ class InspectionEvidenceTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with patches:
-                create_release._require_inspection_evidence(
-                    "tag", final_payload=None
-                )  # no raise
+                create_release._require_inspection_evidence("tag")  # no raise
 
     def test_no_tolerated_no_evidence_needed(self):
         with tempfile.TemporaryDirectory() as d:
@@ -299,9 +250,7 @@ class InspectionEvidenceTests(unittest.TestCase):
                 VT_REPORT=report,
                 VT_INSPECTIONS=root / "missing.json",
             ):
-                create_release._require_inspection_evidence(
-                    "tag", final_payload=None
-                )  # no raise
+                create_release._require_inspection_evidence("tag")  # no raise
 
 
 class StaleKnownExtraTests(unittest.TestCase):
@@ -601,12 +550,12 @@ class ResumeWorkflowTests(unittest.TestCase):
             self.resume,
         )
 
-    def test_resume_input_documents_final_vt_scan(self):
+    def test_resume_input_documents_base_gate(self):
         inputs = self.workflow.split("resume_draft_tag:", 1)[1]
         description = inputs.split("description:", 1)[1].split(
             "\n", 1
         )[0]
-        self.assertIn("final_vt_scan", description)
+        self.assertNotIn("final_vt_scan", description)
         self.assertIn("verify_mode=full", description)
 
     def test_resume_input_not_shell_expanded(self):

@@ -149,14 +149,16 @@ class ViabilityTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Successful build pairs: 0", result.stdout)
 
-    def test_scan_gated_on_nonzero_pairs_create_not(self):
+    def test_create_not_gated_on_viability_pairs(self):
         build = (ROOT / ".github/workflows/build.yml").read_text()
         self.assertIn("check-build-viability", build)
-        # scan carries the viability condition; create-release must
-        # not (a viability miscount must not skip publication).
+        # No job carries the viability condition as a gate:
+        # create-release must not be skipped by a viability
+        # miscount (patched APKs are not VT-inspected, so there is
+        # no scan job to gate either).
         self.assertEqual(
             build.count("needs.check-build-viability.outputs.successful_pairs != '0'"),
-            1,
+            0,
         )
 
 

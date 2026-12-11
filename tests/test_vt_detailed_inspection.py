@@ -1,10 +1,10 @@
 """Detailed inspection before tolerating AhnLab-V3-only PUP.
 
-Owner instruction 2026-12-11: when a patched APK trips the sole
-AhnLab-V3 generic PUP detection, inspect in detail before tolerating
-— base vs patched, every other engine, detection name/category —
-record the evidence, and withhold unless it is an isolated generic
-PUP with a clean base and no corroboration.
+Owner instruction 2026-12-11: when a base APK trips the sole
+AhnLab-V3 generic PUP detection, inspect in detail before
+tolerating — every other engine, detection name/category — record
+the evidence, and withhold unless it is an isolated generic PUP
+with no corroboration.  Patched APKs are not inspected at all.
 """
 
 import hashlib
@@ -88,40 +88,47 @@ class InspectToleratedPupTests(unittest.TestCase):
         self.assertFalse(inspect_tolerated_pup(final, [_base()])["tolerated"])
 
 
-class FinalGateInspectionTests(unittest.TestCase):
-    def _run_gate(self, base_payload):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            artifact = root / "apk-youtube-morphe"
-            artifact.mkdir(parents=True)
-            name = "youtube-arm64-v8a-morphe-v1.apk"
-            data = b"patched-bytes"
-            (artifact / name).write_bytes(data)
-            sha = hashlib.sha256(data).hexdigest()
-            final = _final(sha=sha)
-            final["verdict"] = "clean-tolerated"
-            inspections = []
-            exclusions = virustotal_gate.compute_final_exclusions(
-                {"results": [final], "failures": []},
-                [("youtube", "morphe")],
-                artifact_root=root,
-                base_payload=base_payload,
-                inspections_out=inspections,
-            )
-            return exclusions, inspections
+class BaseGateInspectionTests(unittest.TestCase):
+    """The base gate detailed-inspects tolerated base detections.
+
+    Patched APKs are not VirusTotal-inspected (owner decision
+    2026-12-11), so this is the only inspection path.
+    """
+
+    def _run_gate(self, item):
+        inspections = []
+        exclusions = virustotal_gate.compute_exclusions(
+            {"results": [item], "failures": []},
+            [("youtube", "morphe")],
+            inspections_out=inspections,
+        )
+        return exclusions, inspections
+
+    def _tolerated_base(self, **kw):
+        item = _item(
+            "youtube-morphe-arm64-v8a.apk",
+            malicious=1, engines=dict(AHNLAB), **kw,
+        )
+        item["verdict"] = "clean-tolerated"
+        return item
 
     def test_gate_publishes_after_passing_inspection(self):
-        exclusions, inspections = self._run_gate(
-            {"results": [_base()]})
+        exclusions, inspections = self._run_gate(self._tolerated_base())
         self.assertEqual(exclusions, [])
         self.assertEqual(len(inspections), 1)
         self.assertTrue(inspections[0]["tolerated"])
+        self.assertEqual(inspections[0]["gate"], "base")
 
     def test_gate_withholds_when_inspection_fails(self):
-        exclusions, inspections = self._run_gate(None)
+        # 52 completed, 14 failed/timed out: one over the limit
+        # (the recorded camscanner/dyno counts).
+        exclusions, inspections = self._run_gate(
+            self._tolerated_base(
+                undetected=51, harmless=0, timeout=12, failure=2))
         self.assertEqual(len(exclusions), 1)
         self.assertIn("Detailed inspection", exclusions[0].reason)
         self.assertFalse(inspections[0]["tolerated"])
+
 
 
 if __name__ == "__main__":

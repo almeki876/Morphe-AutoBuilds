@@ -412,53 +412,6 @@ def _readme_url() -> str:
     return f"https://github.com/{repository}#readme"
 
 
-def _final_report_usable(final_payload: dict | None, tag: str) -> bool:
-    """Whether a final-scan report is evidence for *this* release.
-
-    HQ-M-43 (fail closed): provenance must be present and its
-    ``release_tag`` must be non-empty and equal to this release's
-    tag.  Unknown provenance is *not* trusted — a leftover report
-    from a previous release must not drive this release's verdicts.
-    """
-    if not isinstance(final_payload, dict):
-        return False
-    provenance = final_payload.get("provenance")
-    if not isinstance(provenance, dict):
-        return False
-    recorded = str(provenance.get("release_tag") or "")
-    return bool(recorded) and bool(tag) and recorded == tag
-
-
-def _final_scan_coverage(
-    final_payload: dict | None = None, tag: str = ""
-) -> str:
-    """Whether this release's final (patched) APKs were VT-scanned.
-
-    Returns ``"scanned"``, ``"not-scanned"``, ``"unknown"`` or
-    ``"requested-unavailable"``.  W2-31/W3-08: the notes must state
-    the coverage explicitly, because the "Included APKs" heading
-    alone implies the patched APKs themselves were scanned, while
-    the gate that always runs covers only the base APK.
-
-    HQ-C-17: a "scanned" claim requires the actual final report,
-    usable for this release (HQ-M-43) — the ``FINAL_VT_SCAN``
-    workflow input alone is not evidence the scan's report reached
-    these notes.  HQ-L-25: a report-download failure
-    (``FINAL_REPORT_DOWNLOAD_FAILED``) is surfaced as
-    ``"requested-unavailable"``, never silently degraded.
-    """
-    raw = os.environ.get("FINAL_VT_SCAN", "").strip().lower()
-    if raw == "false":
-        return "not-scanned"
-    if _truthy(os.environ.get("FINAL_REPORT_DOWNLOAD_FAILED")):
-        return "requested-unavailable"
-    if _final_report_usable(final_payload, tag):
-        return "scanned"
-    if raw == "true":
-        return "requested-unavailable"
-    return "unknown"
-
-
 def _item_verdict(item: dict) -> str:
     """One scan result's verdict for display, recomputed (HQ-M-44).
 
@@ -509,17 +462,14 @@ _VERDICT_SEVERITY = {"clean": 0, TOLERATED_VERDICT: 1, "unknown": 2, "unsafe": 3
 def _vt_pair_verdicts(
     pairs: list[tuple[str, str]],
     base_payload: dict | None,
-    final_payload: dict | None,
-    tag: str,
+    tag: str = "",
 ) -> dict[tuple[str, str], str]:
     """``{(app, source): verdict}`` for the shipped pairs (E7-U5).
 
-    The final (patched-APK) scan wins where it has a result for the
-    pair, else the base scan; a pair with a result in neither is
-    ``"not scanned"``.  When several files of a pair were scanned, the
-    worst verdict wins.  A final report whose provenance names a
-    different release tag is not evidence for this release (same rule
-    as the coverage statement) and is ignored.
+    Verdicts come from the base-APK scan only: patched APKs are not
+    VirusTotal-inspected (owner decision 2026-12-11).  A pair with
+    no base-scan result is ``"not scanned"``.  When several files
+    of a pair were scanned, the worst verdict wins.
     """
 
     def _worse(current: str, candidate: str) -> str:
@@ -529,42 +479,24 @@ def _vt_pair_verdicts(
             return candidate
         return current
 
-    final_by_pair: dict[tuple[str, str], str] = {}
-    final = final_payload if isinstance(final_payload, dict) else {}
-    # HQ-M-43: unknown provenance is not trusted (fail closed).
-    final_usable = _final_report_usable(final_payload, tag)
-    if final_usable:
-        for item in final.get("results") or []:
-            if not isinstance(item, dict):
-                continue
-            pair = virustotal_gate.final_file_pair(str(item.get("file") or ""))
-            if pair is None:
-                continue
-            verdict = _item_verdict(item)
-            if pair in final_by_pair:
-                final_by_pair[pair] = _worse(final_by_pair[pair], verdict)
-            else:
-                final_by_pair[pair] = verdict
-
     base = base_payload if isinstance(base_payload, dict) else {}
     base_results = base.get("results") or []
     verdicts: dict[tuple[str, str], str] = {}
     for app, source in pairs:
-        verdict = final_by_pair.get((app, source))
-        if verdict is None:
-            for item in base_results:
-                if not isinstance(item, dict):
-                    continue
-                if not virustotal_gate.file_matches_pair(
-                    str(item.get("file") or ""), app, source
-                ):
-                    continue
-                candidate = _item_verdict(item)
-                verdict = (
-                    candidate
-                    if verdict is None
-                    else _worse(verdict, candidate)
-                )
+        verdict = None
+        for item in base_results:
+            if not isinstance(item, dict):
+                continue
+            if not virustotal_gate.file_matches_pair(
+                str(item.get("file") or ""), app, source
+            ):
+                continue
+            candidate = _item_verdict(item)
+            verdict = (
+                candidate
+                if verdict is None
+                else _worse(verdict, candidate)
+            )
         verdicts[(app, source)] = verdict or "not scanned"
     return verdicts
 
@@ -572,66 +504,47 @@ def _vt_pair_verdicts(
 def _vt_pair_tolerated_details(
     pairs: list[tuple[str, str]],
     base_payload: dict | None,
-    final_payload: dict | None,
-    tag: str,
+    tag: str = "",
 ) -> dict[tuple[str, str], tuple[list[str], int]]:
     """Tolerated-detection details per pair (HQ-M-75).
 
     ``{pair: (engine names, tolerated detection count)}`` for pairs
     whose displayed verdict is ``clean-tolerated``, taken from the
-    same report (final wins, else base) that produced the verdict.
+    base-APK report that produced the verdict.
     """
-    verdicts = _vt_pair_verdicts(pairs, base_payload, final_payload, tag)
+    verdicts = _vt_pair_verdicts(pairs, base_payload, tag)
     details: dict[tuple[str, str], tuple[list[str], int]] = {}
-
-    def _collect(payload: dict | None, *, final: bool) -> None:
-        if not isinstance(payload, dict):
-            return
-        if final and not _final_report_usable(payload, tag):
-            return
-        for item in payload.get("results") or []:
-            if not isinstance(item, dict):
-                continue
-            if final:
-                pair = virustotal_gate.final_file_pair(
-                    str(item.get("file") or "")
+    if not isinstance(base_payload, dict):
+        return details
+    for item in base_payload.get("results") or []:
+        if not isinstance(item, dict):
+            continue
+        pair = next(
+            (
+                candidate
+                for candidate in pairs
+                if virustotal_gate.file_matches_pair(
+                    str(item.get("file") or ""),
+                    candidate[0],
+                    candidate[1],
                 )
-            else:
-                pair = next(
-                    (
-                        candidate
-                        for candidate in pairs
-                        if virustotal_gate.file_matches_pair(
-                            str(item.get("file") or ""),
-                            candidate[0],
-                            candidate[1],
-                        )
-                    ),
-                    None,
-                )
-            if pair is None or verdicts.get(pair) != TOLERATED_VERDICT:
-                continue
-            if _item_verdict(item) != TOLERATED_VERDICT:
-                continue
-            engines = item.get("engines")
-            names, count = details.get(pair, ([], 0))
-            merged = sorted(set(names) | set(tolerated_engines(
-                engines if isinstance(engines, dict) else None
-            )))
-            try:
-                malicious = int(item.get("malicious") or 0)
-            except (TypeError, ValueError):
-                malicious = 0
-            details[pair] = (merged, count + malicious)
-
-    _collect(base_payload, final=False)
-    final_details: dict[tuple[str, str], tuple[list[str], int]] = {}
-    if _final_report_usable(final_payload, tag):
-        saved = details
-        details = final_details
-        _collect(final_payload, final=True)
-        for pair, value in saved.items():
-            details.setdefault(pair, value)
+            ),
+            None,
+        )
+        if pair is None or verdicts.get(pair) != TOLERATED_VERDICT:
+            continue
+        if _item_verdict(item) != TOLERATED_VERDICT:
+            continue
+        engines = item.get("engines")
+        names, count = details.get(pair, ([], 0))
+        merged = sorted(set(names) | set(tolerated_engines(
+            engines if isinstance(engines, dict) else None
+        )))
+        try:
+            malicious = int(item.get("malicious") or 0)
+        except (TypeError, ValueError):
+            malicious = 0
+        details[pair] = (merged, count + malicious)
     return details
 
 
@@ -663,7 +576,6 @@ def _vt_verdict_lines(
     tag: str,
     repository: str,
     base_payload: dict | None,
-    final_payload: dict | None,
 ) -> list[str]:
     """Per-app VirusTotal verdicts for the release body (E7-U5).
 
@@ -671,10 +583,8 @@ def _vt_verdict_lines(
     ``virustotal.md`` in the release-details tree.  Without a
     repository slug there is no link target, so the line is plain text.
     """
-    verdicts = _vt_pair_verdicts(pairs, base_payload, final_payload, tag)
-    tolerated = _vt_pair_tolerated_details(
-        pairs, base_payload, final_payload, tag
-    )
+    verdicts = _vt_pair_verdicts(pairs, base_payload, tag)
+    tolerated = _vt_pair_tolerated_details(pairs, base_payload, tag)
     ordered = sorted(
         pairs,
         key=lambda pair: (
@@ -894,52 +804,6 @@ def _excluded_pairs() -> set[tuple[str, str]]:
     }
 
 
-def _final_gate_outcome(
-    pairs: list[tuple[str, str]],
-    final_payload: dict | None,
-    tag: str,
-) -> tuple[set[tuple[str, str]], dict[tuple[str, str], str], str]:
-    """Final-gate outcome as far as the notes can know it (HQ-C-08).
-
-    Returns ``(withheld_pairs, verdict_by_pair, status)``.  The
-    workflow renders these notes *before* ``create_release`` runs
-    the final gate, so:
-
-    * an explicit ``FINAL_GATE_EXCLUSIONS`` env value (a JSON array
-      of ``{"app_name", "source"}`` objects) is authoritative when
-      the workflow provides it;
-    * otherwise, when the final scan ran (``FINAL_VT_SCAN=true``)
-      and a usable final report is present, the gate's own rule is
-      applied here — a pair whose recomputed final verdict does not
-      pass, or which has no final-scan entry at all, is withheld;
-    * otherwise the status is ``"pre-gate"`` and the notes say so.
-    """
-    raw = os.environ.get("FINAL_GATE_EXCLUSIONS", "").strip()
-    if raw:
-        try:
-            parsed = json.loads(raw)
-        except json.JSONDecodeError:
-            parsed = None
-        if isinstance(parsed, list):
-            withheld = {
-                (str(item.get("app_name") or ""), str(item.get("source") or ""))
-                for item in parsed
-                if isinstance(item, dict)
-            }
-            return withheld & set(pairs), {}, "reflected"
-    if not _truthy(os.environ.get("FINAL_VT_SCAN")):
-        return set(), {}, "pre-gate"
-    if not _final_report_usable(final_payload, tag):
-        return set(), {}, "pre-gate"
-    verdicts = _vt_pair_verdicts(pairs, None, final_payload, tag)
-    withheld = {
-        pair
-        for pair in pairs
-        if not is_passing_verdict(verdicts.get(pair, "not scanned"))
-    }
-    return withheld, verdicts, "reflected"
-
-
 def _normalize_selected(selected: list[dict]) -> list[dict]:
     """Collapse Gboard's sources to the single jason identity (HQ-M-47).
 
@@ -973,7 +837,6 @@ def _normalize_selected(selected: list[dict]) -> list[dict]:
 
 def render(
     vt_results: Path = Path("virustotal_base_results.json"),
-    vt_final: Path = Path("virustotal_final_results.json"),
     base_inputs: Path = Path("base-apk-inputs"),
     last_tags: Path = Path("last-tags.json"),
 ) -> str:
@@ -984,7 +847,6 @@ def render(
 
     tag = _release_tag_from_previous_step()
     base_payload = virustotal_gate.load_report(vt_results)
-    final_payload = virustotal_gate.load_report(vt_final)
 
     records_list = _exclusion_records()
     excluded = {
@@ -1001,28 +863,6 @@ def render(
             item
             for item in selected
             if (str(item["app_name"]), str(item["source"])) not in excluded
-        ]
-
-    # HQ-C-08 (notes side): reflect the final gate outcome where it
-    # is knowable at render time; otherwise the coverage section
-    # marks the notes as pre-gate.
-    selected_pairs = sorted(
-        {(str(item["app_name"]), str(item["source"])) for item in selected}
-    )
-    final_withheld, final_verdicts, _gate_status = _final_gate_outcome(
-        selected_pairs, final_payload, tag
-    )
-    if final_withheld:
-        withheld = withheld + [
-            item
-            for item in selected
-            if (str(item["app_name"]), str(item["source"])) in final_withheld
-        ]
-        selected = [
-            item
-            for item in selected
-            if (str(item["app_name"]), str(item["source"]))
-            not in final_withheld
         ]
 
     pairs = sorted(
@@ -1080,7 +920,6 @@ def render(
             tag=tag,
             repository=os.environ.get("GITHUB_REPOSITORY", "").strip(),
             base_payload=base_payload,
-            final_payload=final_payload,
         )
     )
 
@@ -1091,9 +930,9 @@ def render(
                 "## Excluded by VirusTotal scan",
                 "",
                 "The apps below were built successfully but withheld from "
-                "this release because a VirusTotal scan — of the base APK "
-                "or of the final patched APK — did not return a passing "
-                "verdict (clean or clean-tolerated).",
+                "this release because the VirusTotal scan of the base APK "
+                "did not return a passing verdict (clean or "
+                "clean-tolerated). Patched APKs are not re-inspected.",
                 "",
                 "| Apps | Patch source | Verdict |",
                 "| --- | --- | --- |",
@@ -1121,7 +960,6 @@ def render(
                     {
                         str(
                             records.get((app, source), {}).get("verdict")
-                            or final_verdicts.get((app, source))
                             or "unknown"
                         )
                         for app in apps
@@ -1265,7 +1103,6 @@ def _commit_release_details(release_dir: Path, release_tag: str) -> None:
 def _generate_and_publish_release_details(
     output: Path,
     vt_results: Path = Path("virustotal_base_results.json"),
-    vt_final: Path = Path("virustotal_final_results.json"),
 ) -> bool:
     if not _release_ci_inputs_available():
         return False
@@ -1295,7 +1132,6 @@ def _generate_and_publish_release_details(
         # without a second artifact-download phase.
         base_inputs=Path("all-apks"),
         virustotal=vt_results,
-        virustotal_final=vt_final,
         virustotal_exclusions=virustotal_gate.DEFAULT_EXCLUSIONS_PATH,
         output_root=Path("release-details"),
         release_notes=output,
@@ -1375,12 +1211,6 @@ def main(argv: list[str] | None = None) -> None:
         default=Path("virustotal_base_results.json"),
         help="merged base-APK VirusTotal report (default: %(default)s)",
     )
-    parser.add_argument(
-        "--vt-final",
-        type=Path,
-        default=Path("virustotal_final_results.json"),
-        help="final-APK VirusTotal report (default: %(default)s)",
-    )
     # Programmatic callers (tests) pass nothing and get the defaults;
     # the CLI entry point below passes sys.argv[1:] explicitly, so
     # running under pytest never inherits pytest's own argv.
@@ -1389,16 +1219,14 @@ def main(argv: list[str] | None = None) -> None:
 
     _apply_virustotal_gate()
 
-    if _generate_and_publish_release_details(
-        output, args.vt_results, args.vt_final
-    ):
+    if _generate_and_publish_release_details(output, args.vt_results):
         print(f"Linked release notes generated: {output}")
         return
 
     # Local/tests/fallback behavior stays compatible with the previous notes
     # generator when release artifacts are not present.
     output.write_text(
-        _fit_release_notes(render(args.vt_results, args.vt_final)),
+        _fit_release_notes(render(args.vt_results)),
         encoding="utf-8",
     )
     print(f"Release notes generated: {output}")

@@ -75,12 +75,8 @@ on:
         description: 'Confirm a full build: must be true when build_all_sources is true (HQ-C-12)'
         required: false
         default: 'false'
-      final_vt_scan:
-        description: 'true = scan the final patched APKs with VirusTotal before release (fail-closed: a failed or incomplete scan blocks the release); false = skip the final scan (emergency use only)'
-        required: false
-        default: 'true'
       resume_draft_tag:
-        description: 'Resume-from-draft: publish this existing draft tag WITHOUT downloading/building/scanning again (collect -> VT gates -> create-release only). Requires verify_mode=full (download-probe never publishes). final_vt_scan still applies on resume: true (default) requires the draft final VT report and runs the final gate on it; false skips the final gate and any stale final report on the draft is ignored and removed. Empty = normal run.'
+        description: 'Resume-from-draft: publish this existing draft tag WITHOUT downloading/building/scanning again (collect -> base-APK VT gate -> create-release only). Requires verify_mode=full (download-probe never publishes). Empty = normal run.'
         required: false
         default: ''
 
@@ -1372,11 +1368,7 @@ jobs:
 
   report-build-failures:
     name: Report Per-App Build Failures
-    # scan-final-apks (AO2-WF-02): per-app issue filing waits for the
-    # final scan so a scan-only failure can be reported by this job
-    # too. The scan takes up to 60 min; per-app issues are not
-    # time-critical.
-    needs: [prepare-matrix, prepare-release-tag, ensure-draft-release, build-apps, upload-build-outputs, scan-final-apks]
+    needs: [prepare-matrix, prepare-release-tag, ensure-draft-release, build-apps, upload-build-outputs]
     # No job-level concurrency group (W2-42 / C7-06): a job-level
     # group REPLACES the workflow-level build-and-release group for
     # this job, punching a hole in the run serialization. Overlapping
@@ -1463,20 +1455,6 @@ jobs:
           GITHUB_SHA: ${{ github.sha }}
         run: python3 scripts/report_build_failure.py --directory failure-results
 
-      # AO2-WF-02: a scan-only failure (builds green, final VT scan
-      # red) used to file no issue at all — the per-app reporter
-      # exits 0 and handle-build-failure's first branch stays silent.
-      # The script mode files/updates the same generic issue title
-      # handle-build-failure uses, so the two paths dedup on the
-      # exact title and never create a second issue.
-      - name: Report Scan-Only Failure
-        if: ${{ always() && needs.scan-final-apks.result == 'failure' }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          FINAL_VT_RESULT: ${{ needs.scan-final-apks.result }}
-        run: python3 scripts/report_build_failure.py --scan-result "${{ needs.scan-final-apks.result }}"
 
       # Archive pruning runs ONCE per run here, not in every leg:
       # per-leg pruning listed the archive's full asset set ~92
@@ -1660,21 +1638,6 @@ jobs:
             echo "- Collect shared inputs: ${COLLECT_OUTCOME}"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # Final-APK VirusTotal scan (RC-F / M-08): the per-leg scan inside
-  # build-apps covers the BASE apk (the ingredient); the APK users
-  # actually install — patched and re-signed — was never scanned.
-  # This aggregating job restores the run's final APKs from the draft
-  # and scans them in one process (one VT rate-limit budget, one
-  # shared hash cache).  It is fail-closed: no API key, a scanner
-  # failure, or missing result files fail the job, and create-release
-  # below refuses to run unless this job succeeded (or the scan was
-  # explicitly disabled via the final_vt_scan input).  An unsafe
-  # verdict does NOT fail this job (see --no-fail-on-unsafe below):
-  # the per-pair gate that withholds a malicious final APK lives in
-  # create_release.py / virustotal_gate.py (scripts side); this job
-  # publishes virustotal_final_results.json/.md onto the draft as
-  # plain assets so they ship with the release.
-
       - name: Upload API Count (update-base-apk-cache)
         if: always()
         continue-on-error: true
@@ -1687,6 +1650,10 @@ jobs:
           retention-days: 1
           overwrite: true
 
+  # VirusTotal inspection covers the base APKs only (per-leg scan
+  # in download-apps, gate in create-release).  Patched APKs are
+  # not re-inspected: re-signing triggers generic repack detections
+  # (owner decision 2026-12-11).
   check-build-viability:
     name: Check Build Viability
     needs: [prepare-release-tag, build-apps, upload-build-outputs]
@@ -1721,229 +1688,9 @@ jobs:
         id: viability
         run: python3 scripts/build_viability.py
 
-  scan-final-apks:
-    name: VirusTotal Scan of Final Patched APKs
-    needs: [prepare-matrix, prepare-release-tag, ensure-draft-release, build-apps, upload-build-outputs, check-build-viability]
-    if: >-
-      ${{
-        !cancelled() &&
-        github.event.inputs.verify_mode != 'download-probe' &&
-        github.event.inputs.final_vt_scan != 'false' &&
-        needs.build-apps.result != 'skipped' &&
-        needs.check-build-viability.outputs.successful_pairs != '0'
-      }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    permissions:
-      contents: write
-    env:
-      MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
-      MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
-      MORPHE_API_COUNT_JOB: scan-final-apks
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-
-      - name: Setup Python project
-        uses: ./.github/actions/setup-python-project
-        with:
-          install-dependencies: 'true'
-
-      - name: Require VirusTotal API Key
-        id: vt-key
-        continue-on-error: true
-        env:
-          VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
-        run: |
-          if [ -z "$VIRUSTOTAL_API_KEY" ]; then
-            echo "::error::VIRUSTOTAL_API_KEY is not configured; the final-APK scan is fail-closed and blocks the release. Configure the secret or dispatch with final_vt_scan=false."
-            exit 1
-          fi
-
-      - name: Download Leg Status Artifacts
-        continue-on-error: true
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          pattern: leg-status-*
-          path: leg-artifacts
-
-      - name: Download Leg Meta Artifacts
-        continue-on-error: true
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          pattern: leg-meta-*
-          path: leg-meta-artifacts
-
-      - name: Collect Leg Status and Leg Meta Artifacts
-        continue-on-error: true
-        run: >-
-          python3 scripts/collect_leg_artifacts.py
-          --artifacts-dir leg-artifacts
-          --leg-meta-dir leg-meta-artifacts
-          --only apks,download-results,base-manifests,vt-chunks
-          --summary-file leg-meta-summary.json
-          --root .
-
-      - name: Collect Final APKs from Draft Release
-        id: collect-final-apks
-        continue-on-error: true
-        env:
-          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
-          MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          legs=$(python3 -c "import json; print(json.load(open('leg-meta-summary.json')).get('legs', 0))" 2>/dev/null || echo 0)
-          expected=$(python3 -c "import json, os; print(len(json.loads(os.environ.get('MATRIX') or '[]')))")
-          if [ "$legs" -ge "$expected" ] && [ "$expected" -gt 0 ]; then
-            python3 -m scripts.draft_release collect --root . --only apks,build-results --skip-leg-meta-bundles
-          else
-            python3 -m scripts.draft_release collect --root . --only apks,build-results
-          fi
-
-      - name: Require At Least One Final APK
-        id: require-final-apk
-        continue-on-error: true
-        run: |
-          count=$(find all-apks -name '*.apk' -type f | wc -l)
-          echo "Final APKs collected: $count"
-          if [ "$count" -eq 0 ]; then
-            echo "::error::No final APKs were collected from the draft release; refusing to scan an empty set."
-            exit 1
-          fi
-
-      - name: Restore Final VirusTotal Hash Cache
-        id: vt-final-cache-restore
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: .cache/virustotal-final
-          key: virustotal-final-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            virustotal-final-v1-${{ runner.os }}-
-
-      # --no-fail-on-unsafe (AO2-X-02): an unsafe final APK must NOT
-      # fail this job — the per-pair gate in create-release withholds
-      # it instead. Without the flag the job exits 1 on any unsafe
-      # verdict and the gate is unreachable. Scanner failures still
-      # fail the job with exit 2: --fail-on-failure defaults on and is
-      # independent of --no-fail-on-unsafe (C5-04), as does a missing
-      # key, and the Require Final Scan Results step below re-checks
-      # the report's failures list. VT_SCAN_BUDGET_SECONDS bounds the
-      # whole scan (C5-08) so its worst case fits this job's timeout.
-      - name: Scan Final APKs with VirusTotal
-        id: scan-final
-        continue-on-error: true
-        env:
-          VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
-          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
-          VT_WORKERS: '4'
-          VT_REQUEST_INTERVAL_SECONDS: '8'
-          VT_POLL_INTERVAL_SECONDS: '30'
-          VT_ANALYSIS_TIMEOUT_SECONDS: '2700'
-          VT_MAX_RETRIES: '6'
-          VT_MAX_ANALYSIS_AGE_DAYS: '90'
-          VT_SCAN_BUDGET_SECONDS: '2700'
-        run: |
-          python3 -m scripts.scan_virustotal \
-            --directory all-apks \
-            --cache ./.cache/virustotal-final/hash-results.json \
-            --title "VirusTotal final APK scan results (after patching)" \
-            --markdown virustotal_final_results.md \
-            --json virustotal_final_results.json \
-            --no-fail-on-unsafe
-
-      - name: Save Final VirusTotal Hash Cache
-        if: always() && hashFiles('.cache/virustotal-final/hash-results.json') != ''
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: .cache/virustotal-final
-          # Content-addressed (E7-L5): same rationale as the per-leg
-          # save above — an unchanged cache saves under an
-          # already-existing key (a no-op), a changed cache creates
-          # exactly one new entry. The `if:` already requires
-          # hash-results.json to exist.
-          key: virustotal-final-v1-${{ runner.os }}-${{ hashFiles('.cache/virustotal-final/hash-results.json') }}
-
-      - name: Require Final Scan Results
-        id: require-scan-results
-        continue-on-error: true
-        run: |
-          test -f virustotal_final_results.json || { echo "::error::Final VirusTotal scan produced no JSON report."; exit 1; }
-          test -f virustotal_final_results.md || { echo "::error::Final VirusTotal scan produced no Markdown report."; exit 1; }
-          python3 -c "
-          import json, sys
-          payload = json.load(open('virustotal_final_results.json', encoding='utf-8'))
-          failures = payload.get('failures') or []
-          if failures:
-              print(f'::error::Final VirusTotal scan recorded {len(failures)} failure(s); the scan is fail-closed.')
-              sys.exit(1)
-          "
-
-      - name: Upload Final VirusTotal Results to Draft Release
-        id: upload-final-results
-        if: ${{ !cancelled() && hashFiles('virustotal_final_results.json') != '' }}
-        continue-on-error: true
-        timeout-minutes: 10
-        env:
-          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 -m scripts.draft_release upload -- virustotal_final_results.json virustotal_final_results.md
-
-      # HQ4 #18: the critical steps above are continue-on-error so the
-      # report/cache still get saved and uploaded on partial failure,
-      # but that made the whole job green on a missing key, a failed
-      # scan, or a failed upload.  Aggregate their outcomes here: any
-      # failure fails this job (create-release still runs -- its
-      # per-pair gate withholds unscanned legs -- and the failure
-      # reporters file the issue).  Skipped is not a failure: the
-      # upload legitimately skips when no report was produced, which
-      # Require Final Scan Results already failed on.
-      - name: Fail if Final Scan Steps Failed
-        if: ${{ !cancelled() }}
-        env:
-          KEY_OUTCOME: ${{ steps.vt-key.outcome }}
-          COLLECT_OUTCOME: ${{ steps.collect-final-apks.outcome }}
-          REQUIRE_APK_OUTCOME: ${{ steps.require-final-apk.outcome }}
-          SCAN_OUTCOME: ${{ steps.scan-final.outcome }}
-          REQUIRE_RESULTS_OUTCOME: ${{ steps.require-scan-results.outcome }}
-          UPLOAD_OUTCOME: ${{ steps.upload-final-results.outcome }}
-        run: |
-          failed=""
-          for pair in \
-            "Require VirusTotal API Key:$KEY_OUTCOME" \
-            "Collect Final APKs from Draft Release:$COLLECT_OUTCOME" \
-            "Require At Least One Final APK:$REQUIRE_APK_OUTCOME" \
-            "Scan Final APKs with VirusTotal:$SCAN_OUTCOME" \
-            "Require Final Scan Results:$REQUIRE_RESULTS_OUTCOME" \
-            "Upload Final VirusTotal Results to Draft Release:$UPLOAD_OUTCOME"; do
-            if [ "${pair##*:}" = "failure" ]; then
-              failed="$failed ${pair%:*};"
-            fi
-          done
-          if [ -n "$failed" ]; then
-            echo "::error::Final VirusTotal scan job failed step(s):$failed The per-pair gate in create-release withholds unscanned legs; this job must not report green."
-            exit 1
-          fi
-
-      - name: Upload API Count (scan-final-apks)
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: api-count-scan-final-apks
-          path: |
-            api-count.jsonl
-          if-no-files-found: warn
-          retention-days: 1
-          overwrite: true
-
   create-release:
     name: Create Integrated Release
-    needs: [download-tools, prepare-matrix, prepare-release-tag, ensure-draft-release, build-apps, upload-build-outputs, scan-final-apks, check-build-viability]
+    needs: [download-tools, prepare-matrix, prepare-release-tag, ensure-draft-release, build-apps, upload-build-outputs, check-build-viability]
     # No job-level concurrency group (W2-42 / C7-06): this job's own
     # group used to replace the workflow-level build-and-release lock
     # for the heaviest tail of the run (300-min timeout, tens of GB),
@@ -1967,19 +1714,18 @@ jobs:
       MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
       MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
       MORPHE_API_COUNT_JOB: create-release
-    # Fundamental rule (2026-12-11): a failed/skipped scan job or a
-    # viability miscount must not skip publication.  The per-pair
-    # VirusTotal gates inside create_release withhold every unscanned
-    # or non-clean leg (fail-closed per leg, with exclusion issues);
-    # only the proven-clean rest publishes.
+    # Fundamental rule (2026-12-11): a viability miscount must not
+    # skip publication.  The per-pair base-APK VirusTotal gate
+    # inside create_release withholds every unscanned or non-clean
+    # leg (fail-closed per leg, with exclusion issues); only the
+    # proven-clean rest publishes.
     if: >-
       ${{
         !cancelled() &&
         github.event.inputs.verify_mode != 'download-probe' &&
         needs.download-tools.result == 'success' &&
         needs.prepare-matrix.result == 'success' &&
-        needs.build-apps.result != 'skipped' &&
-        needs.scan-final-apks.result != 'cancelled' 
+        needs.build-apps.result != 'skipped'
       }}
     permissions:
       contents: write
@@ -2155,28 +1901,6 @@ jobs:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
         run: echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Download Final VirusTotal Report
-        continue-on-error: true
-        timeout-minutes: 10
-        # The per-app verdicts in the release notes (E7-U5) need the
-        # final scan's report in the workspace.  The scan-final-apks
-        # job published it onto the draft, but the collect step above
-        # does not restore it (build layout), so fetch the plain asset
-        # here.  Skipped when the final scan was disabled — there is
-        # no report to fetch then — or when the release is skipped.
-        # HQ4 #15: fetch by numeric asset id via draft_release, never
-        # `gh release download <tag>`: by-tag lookup 404s for drafts,
-        # so the old command always failed and the notes silently fell
-        # back to the base scan.  --optional distinguishes "asset
-        # absent" (::warning::, notes degrade to base verdicts; the
-        # create-release gate still withholds unscanned legs) from
-        # "asset present but download failed" (::error:: + non-zero).
-        if: ${{ github.event.inputs.final_vt_scan != 'false' && steps.check-apks.outputs.skip_release == 'false' }}
-        env:
-          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 -m scripts.draft_release download-asset virustotal_final_results.json --optional
 
       - name: Generate Release Notes
         continue-on-error: true
@@ -2185,10 +1909,6 @@ jobs:
         env:
           EXPECTED_MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}
           SOURCE_TAGS_JSON: ${{ needs.download-tools.outputs.resolved-tags }}
-          # The notes state this release's final-APK VirusTotal
-          # coverage from the same input create-release enforces
-          # (W2-31/W3-08).
-          FINAL_VT_SCAN: ${{ github.event.inputs.final_vt_scan }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # release_notes commits the release-details archive to
@@ -2201,8 +1921,7 @@ jobs:
           # the persisted credential).
           git config --local credential.helper '!f() { test "$1" = get && { echo username=x-access-token; echo "password=$GH_TOKEN"; }; }; f'
           python3 -m scripts.release_notes \
-            --vt-results virustotal_base_results.json \
-            --vt-final virustotal_final_results.json
+            --vt-results virustotal_base_results.json
 
       - name: Snapshot Rate Limit Before Publish
         continue-on-error: true
@@ -2222,7 +1941,6 @@ jobs:
           RELEASE_TAG: ${{ steps.tag.outputs.release_tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           EXPECTED_MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}
-          FINAL_VT_SCAN: ${{ github.event.inputs.final_vt_scan }}
         run: python3 -m scripts.create_release
 
       # Finalization deleted every ci-transfer-* asset from the draft,
@@ -2437,7 +2155,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ github.event.inputs.resume_draft_tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          FINAL_VT_SCAN: ${{ github.event.inputs.final_vt_scan }}
         run: python3 -m scripts.create_release
 
 
@@ -2798,7 +2515,6 @@ jobs:
       - prepare-matrix
       - build-apps
       - upload-build-outputs
-      - scan-final-apks
       - create-release
       - report-build-failures
       - update-base-apk-cache
@@ -2813,11 +2529,6 @@ jobs:
     # not succeed, but a post-release failure (cache update, persist,
     # issue close) must fire it even when the reporter succeeded —
     # the reporter finishes before those jobs even start.
-    # A scan-only failure (AO2-WF-02) belongs in the second branch
-    # too: when builds are green the detailed reporter exits 0, so
-    # the first branch stays silent while the run is still red from
-    # a VT outage or missing key — without this clause no issue
-    # would be filed at all.
     if: >-
       ${{
         always() &&
@@ -2830,10 +2541,8 @@ jobs:
              needs.prepare-matrix.result == 'failure' ||
              needs.prepare-matrix.result == 'cancelled' ||
              needs.build-apps.result == 'failure' ||
-             needs.scan-final-apks.result == 'failure' ||
              needs.create-release.result == 'failure')
           ) ||
-          needs.scan-final-apks.result == 'failure' ||
           needs.update-base-apk-cache.result == 'failure' ||
           needs.persist-successful-state.result == 'failure' ||
           needs.persist-provider-health.result == 'failure' ||
@@ -2868,7 +2577,6 @@ jobs:
           MATRIX_RESULT: ${{ needs.prepare-matrix.result }}
           BUILD_RESULT: ${{ needs.build-apps.result }}
           UPLOAD_RESULT: ${{ needs.upload-build-outputs.result }}
-          FINAL_VT_RESULT: ${{ needs.scan-final-apks.result }}
           RELEASE_RESULT: ${{ needs.create-release.result }}
           REPORT_RESULT: ${{ needs.report-build-failures.result }}
           CACHE_RESULT: ${{ needs.update-base-apk-cache.result }}
@@ -2895,7 +2603,6 @@ jobs:
           - **Prepare Matrix**: ${MATRIX_RESULT}
           - **Build Apps**: ${BUILD_RESULT}
           - **Upload Build Outputs**: ${UPLOAD_RESULT}
-          - **Final VirusTotal Scan**: ${FINAL_VT_RESULT}
           - **Create Release**: ${RELEASE_RESULT}
           - **Detailed Reporter**: ${REPORT_RESULT}
           - **Update Base APK Cache**: ${CACHE_RESULT}
@@ -2949,7 +2656,7 @@ jobs:
     # opened/updated with the structured classification instead of
     # the run failing silently at scale. No job-level concurrency
     # group (W2-42): the workflow-level group serializes runs.
-    needs: [prepare-matrix, prepare-release-tag, ensure-draft-release, build-apps, upload-build-outputs, scan-final-apks, create-release]
+    needs: [prepare-matrix, prepare-release-tag, ensure-draft-release, build-apps, upload-build-outputs, create-release]
     # E7-O5: this reporter no longer shares fate with
     # prepare-matrix — it runs on always() and renders "matrix
     # unavailable" when no matrix was supplied, so a

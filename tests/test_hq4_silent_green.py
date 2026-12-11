@@ -77,10 +77,6 @@ class ZeroApkCreateReleaseTests(unittest.TestCase):
                     create_release.draft_release,
                     "remove_incomplete_assets", return_value=[],
                 ),
-                mock.patch.object(create_release, "_final_scan_enabled",
-                                  return_value=False),
-                mock.patch.object(create_release, "_load_final_scan",
-                                  return_value=None),
                 mock.patch.object(
                     create_release.virustotal_gate, "enforce_release_gate",
                     return_value=[],
@@ -141,40 +137,9 @@ class PostPublishTests(unittest.TestCase):
         self.assertIs(step.get("continue-on-error"), True)
 
 
-class ScanFinalAggregateTests(unittest.TestCase):
-    CRITICAL = {
-        "Require VirusTotal API Key": "vt-key",
-        "Collect Final APKs from Draft Release": "collect-final-apks",
-        "Require At Least One Final APK": "require-final-apk",
-        "Scan Final APKs with VirusTotal": "scan-final",
-        "Require Final Scan Results": "require-scan-results",
-        "Upload Final VirusTotal Results to Draft Release":
-            "upload-final-results",
-    }
 
-    def test_aggregate_step_checks_every_critical_outcome(self):
-        for name, step_id in self.CRITICAL.items():
-            self.assertEqual(_step("scan-final-apks", name).get("id"), step_id)
-        aggregate = _step("scan-final-apks", "Fail if Final Scan Steps Failed")
-        self.assertNotEqual(aggregate.get("continue-on-error"), True)
-        env = " ".join(str(value) for value in aggregate["env"].values())
-        for step_id in self.CRITICAL.values():
-            self.assertIn(f"steps.{step_id}.outcome", env)
-        self.assertIn("exit 1", aggregate["run"])
-        # Aggregate runs after the upload step it judges.
-        names = [s.get("name") for s in BUILD["jobs"]["scan-final-apks"]["steps"]]
-        self.assertGreater(
-            names.index("Fail if Final Scan Steps Failed"),
-            names.index("Upload Final VirusTotal Results to Draft Release"),
-        )
-
-
-class FinalReportFetchTests(unittest.TestCase):
-    def test_workflow_fetches_by_id_not_by_tag(self):
-        step = _step("create-release", "Download Final VirusTotal Report")
-        self.assertIn("scripts.draft_release download-asset", step["run"])
-        self.assertIn("virustotal_final_results.json", step["run"])
-        self.assertNotIn("gh release download", step["run"])
+class OptionalDownloadAssetTests(unittest.TestCase):
+    """draft_release download-asset --optional CLI contract."""
 
     def _run_cli(self, *, names, download_side_effect=None):
         env = {"RELEASE_TAG": "t", "GITHUB_REPOSITORY": "o/r"}

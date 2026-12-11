@@ -77,22 +77,24 @@ class PruneFallbackTests(unittest.TestCase):
 
 
 class UnattributedSweepTests(unittest.TestCase):
-    def test_final_gate_never_publishes_unattributed_apk(self):
+    def test_base_gate_never_publishes_unattributed_apk(self):
+        # Patched APKs are not VT-inspected; the base gate's sweep
+        # is what keeps an unattributed APK out of the release.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             release = root / "release-apks"
             release.mkdir()
             stray = release / "youtube-music-arm64-v8a-morphe-v9.15.51.apk"
             stray.write_bytes(b"apk")
-            merged = virustotal_gate.enforce_final_gate(
-                final_payload={"results": [], "failures": []},
+            exclusions = virustotal_gate.enforce_release_gate(
+                vt_report=root / "virustotal_base_results.json",
                 artifact_root=root / "all-apks",
                 report_root=root / "build-results",
                 release_dir=release,
                 exclusions_path=root / "virustotal_exclusions.json",
                 pairs=[("youtube-music", "morphe")],
             )
-            self.assertEqual(len(merged), 1)
+            self.assertEqual(len(exclusions), 1)
             self.assertFalse(stray.exists())
 
     def test_sweep_keeps_claimed_apks(self):

@@ -47,8 +47,6 @@ from scripts.export_virustotal_cache import export_cache
 
 RELEASE_DIR = Path("release-apks")
 VT_REPORT = Path("virustotal_base_results.json")
-VT_FINAL_REPORT = Path("virustotal_final_results.json")
-VT_FINAL_REPORT_MD = Path("virustotal_final_results.md")
 VT_REPORT_MD = Path("virustotal_base_results.md")
 VT_INSPECTIONS = Path("virustotal_inspections.json")
 VT_CACHE = Path("virustotal-cache-v1.json")
@@ -66,8 +64,12 @@ KNOWN_EXTRA_ASSETS = {
     SHA256SUMS.name,
     VT_REPORT.name,
     "virustotal_base_results.md",
-    VT_FINAL_REPORT.name,
-    VT_FINAL_REPORT_MD.name,
+    # Legacy: releases published before the final-APK VirusTotal
+    # scan was abolished (2026-12-11) carry these; resume must not
+    # refuse them as unexpected.  New drafts never produce them and
+    # reconcile deletes them (they are not in _allowed_extra_assets).
+    "virustotal_final_results.json",
+    "virustotal_final_results.md",
     EXCLUSIONS_PATH.name,
     VT_INSPECTIONS.name,
 }
@@ -524,178 +526,6 @@ def _report_exclusions_on_failure_path(
     return ""
 
 
-def _final_scan_enabled() -> bool | None:
-    """The workflow's ``final_vt_scan`` input, as a tri-state.
-
-    ``True``/``False`` when FINAL_VT_SCAN is set explicitly; ``None``
-    when it is unset (older callers), in which case the historical
-    asset-presence behaviour applies.
-    """
-    raw = os.environ.get("FINAL_VT_SCAN", "").strip().lower()
-    if raw == "true":
-        return True
-    if raw == "false":
-        return False
-    if raw:
-        # Audit m-5: an unrecognised value used to fall through to
-        # the historical asset-presence behaviour — a fail-open for a
-        # mistyped workflow input.  Fail loudly instead.
-        raise RuntimeError(
-            f"FINAL_VT_SCAN has an unrecognised value {raw!r}; "
-            "expected 'true' or 'false'."
-        )
-    return None
-
-
-def _untrusted_final_payload(reason: str) -> dict[str, Any]:
-    """Final-gate payload that withholds every pair (unscanned)."""
-    print(f"::error::{reason} Withholding every pair at the final gate.")
-    return {"results": [], "failures": [reason]}
-
-
-def _load_final_scan(
-    tag: str,
-    repository: str,
-    *,
-    scan_enabled: bool | None = None,
-) -> dict[str, Any] | None:
-    """Return the parsed final-scan report, or None when the scan was disabled.
-
-    Presence is read from the draft itself via the cross-checked asset
-    listing: the scan-final-apks job uploads
-    ``virustotal_final_results.json`` onto the draft when it runs, and
-    create-release only runs when that job succeeded or the scan was
-    explicitly disabled — so the asset's presence on the draft is the
-    scan's own record, not a flag that can drift from it.  The report
-    is downloaded from the draft (the authoritative copy) and parsed
-    strictly here, BEFORE the base gate prunes anything: a corrupt
-    final report must fail before any deletion, local or remote.
-
-    The scan must not be skippable silently (C5-05): when the
-    workflow says the scan was enabled but the asset is missing, that
-    is an error, not a skip; when the scan was disabled but a report
-    is present, the report is stale evidence from another context and
-    also an error.  A present report must carry provenance tying it
-    to this release tag and this workflow run — release tags are
-    minute-granular, so a leftover report from a different run with
-    the same tag must not be trusted.
-    """
-    try:
-        names = draft_release.list_asset_names(tag, repository)
-    except Exception as error:  # noqa: BLE001 - withhold all, publish none
-        print(f"::error::Final-scan report listing failed ({error}); "
-              "withholding every pair at the final gate.")
-        return {"results": [], "failures": [f"final scan report unavailable: {error}"]}
-    if VT_FINAL_REPORT.name not in names:
-        if scan_enabled:
-            # Infra failure != detection (2026-12-11 fundamental
-            # rule): a missing report withholds every pair at the
-            # final gate (unscanned = excluded + issue) instead of
-            # refusing the whole release at this layer.
-            print(
-                "::error::Final VirusTotal scan was enabled but "
-                f"{VT_FINAL_REPORT.name} is not on draft {tag}; "
-                "withholding every pair at the final gate."
-            )
-            return {"results": [], "failures": ["final scan report missing"]}
-        print(
-            "Final VirusTotal scan did not run for this release; "
-            "skipping the final-APK gate (the base-APK gate still applies).",
-            flush=True,
-        )
-        return None
-    if scan_enabled is False:
-        print(
-            f"::warning::{VT_FINAL_REPORT.name} is present on draft "
-            f"{tag} although the final scan was disabled; ignoring "
-            "the stale report (base gate still applies)."
-        )
-        return None
-    try:
-        draft_release.download_asset(
-            tag, repository, VT_FINAL_REPORT.name, VT_FINAL_REPORT
-        )
-        payload = virustotal_gate.load_final_report(VT_FINAL_REPORT)
-    except Exception as error:  # noqa: BLE001 - corrupt = unscanned
-        print(f"::error::Final VirusTotal report unusable ({error}); "
-              "withholding every pair at the final gate.")
-        return {"results": [], "failures": [f"final scan report unusable: {error}"]}
-    provenance = payload.get("provenance")
-    if scan_enabled:
-        # Audit D4/B-06/m-5: when the scan was enabled, provenance is
-        # REQUIRED — the old code checked fields only when a provenance
-        # dict happened to be present and each value non-empty, so a
-        # provenance-less report (a shape the producer itself can emit
-        # when env vars are unset) was trusted unconditionally.
-        if not isinstance(provenance, dict):
-            return _untrusted_final_payload(
-                "Final VirusTotal report carries no provenance; "
-                "refusing to trust a report that cannot be tied to "
-                "this release and run."
-            )
-        recorded_tag = str(provenance.get("release_tag") or "")
-        if recorded_tag != tag:
-            return _untrusted_final_payload(
-                "Final VirusTotal report provenance names release tag "
-                f"{recorded_tag!r}, not {tag!r}; refusing to use a "
-                "report produced for a different release."
-            )
-        recorded_run = str(provenance.get("run_id") or "")
-        current_run = os.environ.get("GITHUB_RUN_ID", "").strip()
-        # Resume-from-draft (E-2): the operator explicitly dispatched
-        # this tag; its reports were produced by the ORIGINAL run.
-        # Provenance must still be complete and name this tag, but
-        # the run/attempt are the original run's by construction.
-        resume = os.environ.get("MORPHE_RESUME_DRAFT", "") == "1"
-        if not recorded_run or (
-            current_run and recorded_run != current_run and not resume
-        ):
-            return _untrusted_final_payload(
-                "Final VirusTotal report provenance names workflow run "
-                f"{recorded_run!r}, not the current run {current_run!r}; "
-                "refusing to use a report produced by a different run."
-            )
-        # HQ2 #22: run_attempt is required, not optional — a report
-        # from an earlier attempt of the same run (before a re-run
-        # rebuilt the APKs) must not be accepted by omission.
-        recorded_attempt = str(provenance.get("run_attempt") or "")
-        current_attempt = os.environ.get("GITHUB_RUN_ATTEMPT", "").strip()
-        if not recorded_attempt or (
-            current_attempt and recorded_attempt != current_attempt
-            and not resume
-        ):
-            return _untrusted_final_payload(
-                "Final VirusTotal report provenance names run attempt "
-                f"{recorded_attempt!r}, not the current attempt "
-                f"{current_attempt!r}."
-            )
-    elif isinstance(provenance, dict):
-        recorded_tag = str(provenance.get("release_tag") or "")
-        if recorded_tag and recorded_tag != tag:
-            return _untrusted_final_payload(
-                "Final VirusTotal report provenance names release tag "
-                f"{recorded_tag!r}, not {tag!r}; refusing to use a "
-                "report produced for a different release."
-            )
-        recorded_run = str(provenance.get("run_id") or "")
-        current_run = os.environ.get("GITHUB_RUN_ID", "").strip()
-        if recorded_run and current_run and recorded_run != current_run:
-            return _untrusted_final_payload(
-                "Final VirusTotal report provenance names workflow run "
-                f"{recorded_run!r}, not the current run {current_run!r}; "
-                "refusing to use a report produced by a different run."
-            )
-        recorded_attempt = str(provenance.get("run_attempt") or "")
-        current_attempt = os.environ.get("GITHUB_RUN_ATTEMPT", "").strip()
-        if recorded_attempt and current_attempt and recorded_attempt != current_attempt:
-            return _untrusted_final_payload(
-                "Final VirusTotal report provenance names run attempt "
-                f"{recorded_attempt!r}, not the current attempt "
-                f"{current_attempt!r}."
-            )
-    return payload
-
-
 def _verify_published_apk_digests(
     tag: str, repository: str, apk_names: set[str]
 ) -> None:
@@ -851,10 +681,7 @@ def _verify_resume_integrity_contents(tag: str, repository: str) -> None:
 
     Presence alone is not verification: the exclusions file, the VT
     cache and the base report must PARSE as the JSON documents the
-    persist/reporting steps will consume, and the final-scan report
-    must be present — unless the published notes carry the
-    explicit scan-disabled disclaimer, the only legitimate way a
-    finalized release lacks one.
+    persist/reporting steps will consume.
     """
     import tempfile
 
@@ -878,17 +705,10 @@ def _verify_resume_integrity_contents(tag: str, repository: str) -> None:
                     "an unexpected JSON shape; refusing to resume "
                     "(HQ-H-34)."
                 )
-    names = set(draft_release.list_asset_names(tag, repository))
-    if VT_FINAL_REPORT.name not in names:
-        body = draft_release._draft_body(tag, repository)
-        if "final (patched) APK VirusTotal scan was disabled" not in body:
-            raise RuntimeError(
-                f"Release {tag} is published but carries no final "
-                f"VirusTotal report ({VT_FINAL_REPORT.name}) and its "
-                "notes do not record the scan as disabled; it cannot "
-                "be verified to publish-gate strength. Refusing to "
-                "resume (HQ-H-34)."
-            )
+    # Patched APKs are not VirusTotal-inspected (owner decision
+    # 2026-12-11); no final-scan report is required here.  The
+    # base report is in the required integrity set checked by the
+    # caller.
 
 
 def resume_published_release(tag: str, repository: str) -> None:
@@ -1161,17 +981,15 @@ def _inspections_match_tag(tag: str) -> bool:
 def _allowed_extra_assets(
     tag: str,
     *,
-    final_payload: dict[str, Any] | None,
     cache_count: int,
 ) -> set[str]:
     """Non-APK assets this release legitimately carries (B-4).
 
     Exactly the integrity record create_release produces/uploads
-    for THIS tag and run, plus the final-scan Markdown the scan
-    job uploaded when the final scan ran.  Anything else on the
-    draft -- a stale inspections file, a final report left by a
-    scan-disabled context, a cache that was not generated -- is
-    deleted by reconcile and refused by the exact-set verify.
+    for THIS tag and run.  Anything else on the draft -- a stale
+    inspections file, a legacy final-scan report, a cache that
+    was not generated -- is deleted by reconcile and refused by
+    the exact-set verify.
     """
     allowed = {
         SHA256SUMS.name,
@@ -1184,45 +1002,34 @@ def _allowed_extra_assets(
         allowed.add(VT_INSPECTIONS.name)
     if cache_count and VT_CACHE.is_file() and VT_CACHE.stat().st_size:
         allowed.add(VT_CACHE.name)
-    if final_payload is not None:
-        allowed.add(VT_FINAL_REPORT.name)
-        allowed.add(VT_FINAL_REPORT_MD.name)
     return allowed
 
 
-def _require_inspection_evidence(
-    tag: str,
-    *,
-    final_payload: dict[str, Any] | None,
-) -> None:
+def _require_inspection_evidence(tag: str) -> None:
     """Block publishing when a tolerated detection lacks evidence.
 
     Re-audit B-3: the inspections file used to join the integrity
     set only when it happened to exist and match the tag; when it
     was missing/corrupt/foreign, a release carrying tolerated
     single-engine PUP detections published with no inspection
-    evidence at all.  Now: if any base- or final-report entry
+    evidence at all.  Now: if any base-report entry
     recomputes to clean-tolerated, the evidence file is REQUIRED,
     must name this tag, and must carry an entry for every such
     file+hash -- otherwise publishing is blocked.
     """
     tolerated: set[tuple[str, str]] = set()
-    payloads: list[dict[str, Any] | None] = [
-        virustotal_gate.load_report(VT_REPORT),
-        final_payload,
-    ]
-    for payload in payloads:
-        for item in (payload or {}).get("results") or []:
-            if isinstance(item, dict) and (
-                virustotal_gate._effective_verdict(item)
-                == "clean-tolerated"
-            ):
-                tolerated.add(
-                    (
-                        str(item.get("file") or ""),
-                        str(item.get("sha256") or ""),
-                    )
+    payload = virustotal_gate.load_report(VT_REPORT)
+    for item in (payload or {}).get("results") or []:
+        if isinstance(item, dict) and (
+            virustotal_gate._effective_verdict(item)
+            == "clean-tolerated"
+        ):
+            tolerated.add(
+                (
+                    str(item.get("file") or ""),
+                    str(item.get("sha256") or ""),
                 )
+            )
     if not tolerated:
         return
     evidence: set[tuple[str, str]] = set()
@@ -1350,21 +1157,13 @@ def create_release(tag: str, repository: str) -> None:
     # so this is also the earliest full-scale sanity check.
     remote_assets = set(draft_release.list_asset_names(tag, repository))
 
-    # The final scan's own record (AO2-01/AO2-X-02): whether the
-    # final-APK scan ran is decided from the draft, and a corrupt
-    # final report fails here — before the base gate prunes anything
-    # and before any draft asset is deleted.  An enabled scan with a
-    # missing report is an error, not a skip (C5-05).
-    scan_enabled = _final_scan_enabled()
-    final_payload = _load_final_scan(
-        tag, repository, scan_enabled=scan_enabled
-    )
-
     # VirusTotal gate: withhold every app whose base APK did not come back
     # clean (or could not be conclusively scanned) before anything is
     # published.  Only the flagged apps are removed; the rest of the
     # release proceeds.  The decision is recorded in
-    # virustotal_exclusions.json and in the release notes.
+    # virustotal_exclusions.json and in the release notes.  Patched
+    # APKs are not re-inspected (owner decision 2026-12-11:
+    # re-signing triggers generic repack detections).
     exclusions = virustotal_gate.enforce_release_gate(
         vt_report=VT_REPORT,
         artifact_root=ARTIFACT_ROOT,
@@ -1374,37 +1173,6 @@ def create_release(tag: str, repository: str) -> None:
         release_tag=tag,
         base_inputs_root=BASE_INPUTS_DIR,
     )
-    if final_payload is not None:
-        # Final gate: withhold every app whose final (patched) APK did
-        # not come back clean.  This runs BEFORE the release-apks
-        # enumeration below, so withheld APKs are excluded from
-        # keep_names and deleted from the draft by the existing
-        # deletion loop.  Its decision merges into the same single
-        # virustotal_exclusions.json as the base gate's.
-        base_pairs = {(item.app_name, item.source) for item in exclusions}
-        exclusions = virustotal_gate.enforce_final_gate(
-            final_payload=final_payload,
-            artifact_root=ARTIFACT_ROOT,
-            report_root=REPORT_ROOT,
-            release_dir=RELEASE_DIR,
-            exclusions_path=EXCLUSIONS_PATH,
-            release_tag=tag,
-            existing_exclusions=exclusions,
-            base_payload=virustotal_gate.load_report(VT_REPORT),
-        )
-        added = [
-            item
-            for item in exclusions
-            if (item.app_name, item.source) not in base_pairs
-        ]
-        if added:
-            print(
-                "Final VirusTotal gate withheld "
-                f"{len(added)} additional app(s) from this release: "
-                + ", ".join(
-                    f"{item.app_name} ({item.source})" for item in added
-                )
-            )
     if exclusions:
         print(
             f"VirusTotal gate withheld {len(exclusions)} app(s) from this release: "
@@ -1470,7 +1238,7 @@ def create_release(tag: str, repository: str) -> None:
     keep_names = {path.name for path in apks}
     # B-3: a tolerated detection without tag-matched inspection
     # evidence blocks publishing here, before any deletion/upload.
-    _require_inspection_evidence(tag, final_payload=final_payload)
+    _require_inspection_evidence(tag)
 
     # Everything fallible and non-destructive happens BEFORE the first
     # deletion.  Destructive cleanup used to precede the fallible cache
@@ -1489,20 +1257,18 @@ def create_release(tag: str, repository: str) -> None:
             "SHA256SUMS.txt.\n",
             encoding="utf-8",
         )
-    if final_payload is None and scan_enabled is False:
-        # The final scan was explicitly disabled for this run: record
-        # that in the published notes (C5-05) so the absence of a
-        # final verdict is visible to readers instead of silent.
-        # Idempotent (HQ-L-26): a second invocation in the same
-        # workspace used to append the disclaimer twice.
-        existing_notes = RELEASE_NOTES.read_text(encoding="utf-8")
-        if "final (patched) APK VirusTotal scan was disabled" not in existing_notes:
-            with RELEASE_NOTES.open("a", encoding="utf-8") as notes:
-                notes.write(
-                    "\n> Note: The final (patched) APK VirusTotal scan was "
-                    "disabled for this release; only the base-APK "
-                    "VirusTotal gate was applied.\n"
-                )
+    # Record the inspection scope in the published notes: base APKs
+    # are VirusTotal-inspected, patched APKs are not re-inspected
+    # (owner decision 2026-12-11).  Idempotent (HQ-L-26).
+    existing_notes = RELEASE_NOTES.read_text(encoding="utf-8")
+    if "patched APKs are not re-inspected" not in existing_notes:
+        with RELEASE_NOTES.open("a", encoding="utf-8") as notes:
+            notes.write(
+                "\n> Note: VirusTotal inspection covers the base "
+                "(unpatched) APKs; patched APKs are not re-inspected "
+                "because re-signing triggers generic repack "
+                "detections.\n"
+            )
     try:
         count = export_cache(VT_REPORT, VT_CACHE)
     except Exception as error:  # noqa: BLE001 - cache is an extra
@@ -1597,7 +1363,7 @@ def create_release(tag: str, repository: str) -> None:
     # B-4: the exact non-APK set this release may carry; stale
     # known extras outside it are deleted by reconcile below.
     allowed_extras = _allowed_extra_assets(
-        tag, final_payload=final_payload, cache_count=count
+        tag, cache_count=count
     )
     # Reconcile the draft to the approved set: unapproved assets
     # are deleted, kept APKs synced/proven per-file, unprovable
@@ -1695,18 +1461,6 @@ def create_release(tag: str, repository: str) -> None:
     # No stale-cache special case: reconcile already deleted a
     # cache asset this release did not generate (B-4), because it
     # is outside allowed_extras.
-    if final_payload is not None:
-        # HQ-L-23: the final VT report joins the digest-verified
-        # integrity set — previously it shipped with no verifiable
-        # digest at all.  The payload was parsed from this file,
-        # so its absence now means the evidence was lost: block.
-        if not VT_FINAL_REPORT.is_file():
-            raise RuntimeError(
-                f"Final VirusTotal report {VT_FINAL_REPORT} was "
-                "loaded but is no longer on disk; refusing to "
-                "publish without the final-scan evidence."
-            )
-        integrity_files[VT_FINAL_REPORT.name] = VT_FINAL_REPORT
 
     # Final verification immediately before publishing (emergency
     # HQ 2026-12-11 #1/#2): still a draft, exact approved APK set,

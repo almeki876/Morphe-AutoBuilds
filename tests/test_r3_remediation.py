@@ -580,14 +580,6 @@ class JapaneseIssueSummaryTests(unittest.TestCase):
         # Summary precedes the English diagnostic sections.
         self.assertLess(body.index("## 概要"), body.index("## Hypothesis"))
 
-    def test_scan_body_has_japanese_summary(self) -> None:
-        from scripts import report_build_failure
-
-        body = report_build_failure._scan_failure_body(
-            "https://example.invalid/run/1"
-        )
-        self.assertIn("## 概要", body)
-        self.assertIn("公開されませんでした", body)
 
 
 if __name__ == "__main__":

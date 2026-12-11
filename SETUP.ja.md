@@ -42,7 +42,6 @@ Actions画面では、通常ビルド、全アプリの手動ビルド、CI、�
 | 入力 | 既定値 | 効果 |
 | --- | --- | --- |
 | `verify_mode` | `full` | `full` は通常のビルドと公開。`download-probe` は `updated_apps` のbase APKが取得できるかだけを確認し、パッチ・VirusTotal検査・公開・状態更新は行いません。 |
-| `final_vt_scan` | `true` | `true` は公開前にパッチ適用後の最終APKをVirusTotalで検査し、失敗または未完了なら公開を止めます。`false` は最終検査を省略します（緊急時のみ）。 |
 | `build_all_sources` | `false` | `true` は `my-patch-config.json` の有効なアプリ・パッチソースをすべてビルドします。 |
 | `updated_sources` | （空） | 差分ビルドするパッチソースをカンマ区切りで指定します。 |
 | `updated_apps` | （空） | base APKが更新されたアプリをカンマ区切りで指定します。指定したアプリだけをビルドします。 |

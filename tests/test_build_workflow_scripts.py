@@ -1493,8 +1493,8 @@ class ResumeReportsExclusionsTests(unittest.TestCase):
         "app.apk", "SHA256SUMS.txt",
         "virustotal-cache-v1.json", "virustotal_exclusions.json",
         "virustotal_base_results.json", "virustotal_base_results.md",
-        # HQ-H-34: resume now verifies to publish-gate strength, so
-        # a complete release includes the final VT report too.
+        # Legacy final VT report assets (pre-2026-12-11 releases)
+        # must not make resume refuse a complete published release.
         "virustotal_final_results.json", "virustotal_final_results.md",
     ]
 
@@ -1673,7 +1673,6 @@ BUILD_JOB_ORDER = [
     "report-partial-patch-failures",
     "update-base-apk-cache",
     "check-build-viability",
-    "scan-final-apks",
     "create-release",
     "resume-draft-release",
     "persist-successful-state",
@@ -2053,7 +2052,6 @@ class HandleBuildFailureConditionTests(unittest.TestCase):
         "prepare-matrix",
         "build-apps",
         "upload-build-outputs",
-        "scan-final-apks",
         "create-release",
         "report-build-failures",
         "update-base-apk-cache",
@@ -2146,35 +2144,7 @@ class HandleBuildFailureConditionTests(unittest.TestCase):
             )
         )
 
-    def test_final_scan_failure_with_reporter_failure_fires(self) -> None:
-        # RC-F: a failed final-APK scan blocks create-release; if the
-        # detailed reporter also failed, the fallback must still file.
-        self.assertTrue(
-            self._fires(
-                **{
-                    "scan-final-apks": "failure",
-                    "create-release": "skipped",
-                    "report-build-failures": "failure",
-                }
-            )
-        )
 
-    def test_scan_only_failure_fires_despite_reporter_success(self) -> None:
-        # AO2-WF-02: a VT outage / missing key with green builds —
-        # the detailed reporter exits 0 (it does not need the scan
-        # job), create-release is skipped, and the run is still red.
-        # The fallback must file; before the fix the first branch
-        # stayed silent (reporter == 'success') and the second had
-        # no scan clause, so no issue existed at all.
-        self.assertTrue(
-            self._fires(
-                **{
-                    "scan-final-apks": "failure",
-                    "create-release": "skipped",
-                    "report-build-failures": "success",
-                }
-            )
-        )
 
     def test_reporter_failure_without_any_job_failure_does_not_fire(self) -> None:
         self.assertFalse(

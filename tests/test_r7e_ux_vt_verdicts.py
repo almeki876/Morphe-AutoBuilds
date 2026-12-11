@@ -1,8 +1,8 @@
 """E7-U5: the release body carries one VirusTotal verdict per shipped app.
 
-Verdicts come from the final scan where present, else the base scan;
-"not scanned" when neither has a result.  Each line links to that
-variant's virustotal.md in the release-details tree.
+Verdicts come from the base-APK scan only (patched APKs are not
+inspected); "not scanned" when it has no result.  Each line links
+to that variant's virustotal.md in the release-details tree.
 """
 
 import argparse
@@ -40,31 +40,6 @@ BASE_PAYLOAD = {
         {
             "file": "gboard-jason-arm64-v8a.apk",
             "sha256": "cc",
-            "malicious": 0,
-            "suspicious": 0,
-            "harmless": 60,
-            "undetected": 10,
-            "verdict": "clean",
-        },
-    ],
-    "failures": [],
-}
-
-FINAL_PAYLOAD = {
-    "provenance": {"release_tag": "2026.12.10.0700"},
-    "results": [
-        {
-            "file": "youtube-arm64-v8a-revanced-anddea-v21.0.apk",
-            "sha256": "dd",
-            "malicious": 1,
-            "suspicious": 0,
-            "harmless": 60,
-            "undetected": 10,
-            "verdict": "unsafe",
-        },
-        {
-            "file": "gboard-arm64-v8a-jason-v18.8.3-release-arm64-v8a.apk",
-            "sha256": "ee",
             "malicious": 0,
             "suspicious": 0,
             "harmless": 60,
@@ -114,18 +89,14 @@ class FinalFilePairTests(unittest.TestCase):
 
 
 class PairVerdictTests(unittest.TestCase):
-    def test_final_scan_wins_where_present_else_base(self) -> None:
-        # youtube has a final result (unsafe) AND a base result
-        # (clean): the final verdict wins.
+    def test_base_scan_verdicts(self) -> None:
         verdicts = release_notes._vt_pair_verdicts(
-            PAIRS, BASE_PAYLOAD, FINAL_PAYLOAD, "2026.12.10.0700"
+            PAIRS, BASE_PAYLOAD, "2026.12.10.0700"
         )
-        self.assertEqual(verdicts[("youtube", "revanced-anddea")], "unsafe")
-        # discord has no final result: the base verdict applies.
+        self.assertEqual(verdicts[("youtube", "revanced-anddea")], "clean")
         self.assertEqual(verdicts[("discord", "venus")], "unsafe")
-        # gboard is clean in both scans.
         self.assertEqual(verdicts[("gboard", "jason")], "clean")
-        # tiktok is in neither report.
+        # tiktok has no base-scan result.
         self.assertEqual(verdicts[("tiktok", "rushiranpise")], "not scanned")
 
     def test_worst_verdict_wins_within_a_pair(self) -> None:
@@ -151,17 +122,9 @@ class PairVerdictTests(unittest.TestCase):
             "failures": [],
         }
         verdicts = release_notes._vt_pair_verdicts(
-            [("discord", "venus")], base, None, "2026.12.10.0700"
+            [("discord", "venus")], base, "2026.12.10.0700"
         )
         self.assertEqual(verdicts[("discord", "venus")], "unsafe")
-
-    def test_final_report_for_another_tag_is_ignored(self) -> None:
-        verdicts = release_notes._vt_pair_verdicts(
-            PAIRS, BASE_PAYLOAD, FINAL_PAYLOAD, "2026.12.09.1200"
-        )
-        # The final report names 2026.12.10.0700, so youtube falls back
-        # to its clean base verdict.
-        self.assertEqual(verdicts[("youtube", "revanced-anddea")], "clean")
 
     def test_missing_verdict_is_recomputed_from_counts(self) -> None:
         base = {
@@ -178,7 +141,7 @@ class PairVerdictTests(unittest.TestCase):
             "failures": [],
         }
         verdicts = release_notes._vt_pair_verdicts(
-            [("discord", "venus")], base, None, "2026.12.10.0700"
+            [("discord", "venus")], base, "2026.12.10.0700"
         )
         self.assertEqual(verdicts[("discord", "venus")], "clean")
 
@@ -188,11 +151,10 @@ class PairVerdictTests(unittest.TestCase):
             tag="2026.12.10.0700",
             repository="example/repo",
             base_payload=BASE_PAYLOAD,
-            final_payload=FINAL_PAYLOAD,
         )
         self.assertIn("## VirusTotal (app verdicts)", lines)
         self.assertIn(
-            "- YouTube: unsafe — "
+            "- YouTube: clean — "
             "[details](https://github.com/example/repo/blob/main/"
             "release-details/2026.12.10.0700/apps/youtube/variants/"
             "revanced-anddea/virustotal.md)",
@@ -212,7 +174,6 @@ class PairVerdictTests(unittest.TestCase):
             tag="2026.12.10.0700",
             repository="",
             base_payload=BASE_PAYLOAD,
-            final_payload=None,
         )
         self.assertIn("- Discord: unsafe", lines)
         self.assertNotIn("github.com", "\n".join(lines))
@@ -223,7 +184,6 @@ class PairVerdictTests(unittest.TestCase):
             tag="2026.12.10.0700",
             repository="example/repo",
             base_payload=BASE_PAYLOAD,
-            final_payload=None,
         )
         self.assertIn(
             "- YouTube (Morphe): not scanned — "
@@ -250,8 +210,6 @@ class ReleaseBodyVerdictTests(unittest.TestCase):
             root = Path(directory)
             base_path = root / "base.json"
             base_path.write_text(json.dumps(BASE_PAYLOAD), encoding="utf-8")
-            final_path = root / "final.json"
-            final_path.write_text(json.dumps(FINAL_PAYLOAD), encoding="utf-8")
             with (
                 mock.patch.object(
                     release_notes,
@@ -269,7 +227,7 @@ class ReleaseBodyVerdictTests(unittest.TestCase):
                 ),
                 mock.patch.dict(os.environ, env),
             ):
-                return release_notes.render(base_path, final_path)
+                return release_notes.render(base_path)
 
     def test_render_adds_per_app_verdicts_with_details_links(self) -> None:
         published = self._render_with_fixtures()
@@ -281,7 +239,7 @@ class ReleaseBodyVerdictTests(unittest.TestCase):
             "release-details/2026.12.10.0700/apps/discord/variants/venus/virustotal.md",
             published,
         )
-        self.assertIn("- YouTube: unsafe — [details](", published)
+        self.assertIn("- YouTube: clean — [details](", published)
 
     def test_render_without_a_repository_has_plain_text_verdicts(self) -> None:
         published = self._render_with_fixtures({"GITHUB_REPOSITORY": ""})
@@ -326,8 +284,6 @@ class DetailsNotesVerdictTests(unittest.TestCase):
             (root / "last-tags.json").write_text("{}", encoding="utf-8")
             vt_path = root / "vt.json"
             vt_path.write_text(json.dumps(BASE_PAYLOAD), encoding="utf-8")
-            final_path = root / "vt-final.json"
-            final_path.write_text(json.dumps(FINAL_PAYLOAD), encoding="utf-8")
             args = argparse.Namespace(
                 tag="2026.12.10.0700",
                 repository="example/repo",
@@ -336,7 +292,6 @@ class DetailsNotesVerdictTests(unittest.TestCase):
                 download_results=root / "downloads",
                 base_inputs=root / "base",
                 virustotal=vt_path,
-                virustotal_final=final_path,
                 output_root=root / "release-details",
                 release_notes=root / "notes.md",
             )
@@ -344,7 +299,7 @@ class DetailsNotesVerdictTests(unittest.TestCase):
         self.assertIn("## VirusTotal (app verdicts)", notes)
         self.assertNotIn("## VirusTotal coverage", notes)
         self.assertIn(
-            "- YouTube: unsafe — "
+            "- YouTube: clean — "
             "[details](https://github.com/example/repo/blob/main/"
             "release-details/2026.12.10.0700/apps/youtube/variants/"
             "revanced-anddea/virustotal.md)",

@@ -1,9 +1,10 @@
 """VirusTotal release gate for the integrated release.
 
-The per-app VirusTotal scans judge the *base* APK (before patching).  Until
-now nothing on the release path consumed those verdicts: a base APK flagged
-malicious or suspicious, or one whose scan never produced a conclusive
-result, was still patched, signed and published.
+The per-app VirusTotal scans judge the *base* APK (before patching) only.
+Owner decision 2026-12-11: the patched (final) APK is not re-inspected --
+re-signing triggers generic repack/PUP detections on otherwise clean
+builds, and every final-gate exclusion that day had a clean base APK.
+The base gate below is the whole VirusTotal publish decision.
 
 This module is the single place that turns the merged VirusTotal report
 (``virustotal_base_results.json``) into a per-app publish decision:
@@ -75,10 +76,10 @@ def file_matches_pair(filename: str, app_name: str, source: str) -> bool:
 # (the release-asset name in src/__main__.py), so unlike base files they
 # carry no "{app}-{source}-" prefix to match on.  This pattern is the
 # same shape as ASSET_RE in scripts/generate_direct_download_md.py — a
-# test keeps the two in sync — and attributes a final-scan result to
-# its (app, source) pair for display (the release body's per-app
-# verdicts).  It is NOT a gate decision: the final gate attributes by
-# exact file name + SHA-256 (compute_final_exclusions).
+# test keeps the two in sync — and attributes a final APK file name
+# to its (app, source) pair for display/pruning.  It is NOT a gate
+# decision: patched APKs are not VirusTotal-inspected (see module
+# docstring).
 FINAL_APK_RE = re.compile(
     r"^(?P<app>.+?)-(?P<arch>universal|arm64-v8a|armeabi-v7a|x86_64|x86)-"
     r"(?P<source>.+?)-v(?P<version>.+)\.apk$",
@@ -456,9 +457,8 @@ def _write_inspections(
 ) -> None:
     """Write the inspection-evidence file atomically.
 
-    With ``merge_existing`` (the final gate), evidence already
-    recorded by the base gate in the same workspace is kept: the
-    published file must carry BOTH gates' inspections (B-4).
+    With ``merge_existing``, evidence already recorded in the same
+    workspace is kept alongside the new inspections (B-4).
 
     The prior file is evidence, not a cache (re-audit B-3): when it
     exists it must parse, carry an inspections list, and name THIS
@@ -528,6 +528,16 @@ def _write_inspections(
         encoding="utf-8",
     )
     temporary.replace(inspections_path)
+
+
+def _failure_names_file(failure: str, filename: str) -> bool:
+    """True when a scan-failure string names this base APK file.
+
+    Failures are recorded by the scanner as ``"<file>: <detail>"``.
+    The ``":"`` guard keeps ``YouTube.apk`` from matching a failure
+    for ``YouTube.apk2``.
+    """
+    return failure == filename or failure.startswith(f"{filename}:")
 
 
 def compute_exclusions(
@@ -639,11 +649,9 @@ def compute_exclusions(
         non_clean = [
             item for item in matched if not is_passing_verdict(_effective_verdict(item))
         ]
-        # B-4: a tolerated single-engine generic PUP on the BASE
-        # gate needs the same detailed inspection as the final
-        # gate (previously only AhnLab-V3 on the final gate was
-        # inspected; MaxSecure/Gridinsoft and the whole base path
-        # were tolerated on the verdict alone).
+        # B-4: a tolerated single-engine generic PUP on the base
+        # gate needs detailed inspection before it may ship
+        # (AhnLab-V3, MaxSecure and Gridinsoft alike).
         inspection_failures = _inspect_tolerated_items(
             matched,
             app_name=app_name,
@@ -718,347 +726,6 @@ def compute_exclusions(
                 )
             )
     return exclusions
-
-
-class FinalReportError(RuntimeError):
-    """A final-scan report that cannot be trusted as gate evidence."""
-
-
-def load_final_report(path: Path) -> dict[str, Any]:
-    """Parse the final-scan report strictly; any defect raises.
-
-    The final gate withholds APKs from a published release, so a
-    report that cannot be read, is not a JSON object, or whose
-    ``results``/``failures`` are not lists — or that holds a result
-    entry with no file name — must fail loudly here.  It must never
-    degrade to "no evidence" (which the base gate's ``load_report``
-    returns as None and then withholds everything — the wrong
-    direction here, since create_release has already decided the scan
-    ran) and never let a malformed entry pass as clean.
-    """
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError as error:
-        raise FinalReportError(
-            f"Final VirusTotal report {path} is missing."
-        ) from error
-    except (OSError, json.JSONDecodeError) as error:
-        raise FinalReportError(
-            f"Final VirusTotal report {path} is unreadable: {error}"
-        ) from error
-    if not isinstance(payload, dict):
-        raise FinalReportError(
-            f"Final VirusTotal report {path} is not a JSON object."
-        )
-    results = payload.get("results")
-    failures = payload.get("failures")
-    if not isinstance(results, list):
-        raise FinalReportError(
-            f"Final VirusTotal report {path} has no results list."
-        )
-    if not isinstance(failures, list):
-        raise FinalReportError(
-            f"Final VirusTotal report {path} has no failures list."
-        )
-    for item in results:
-        if not isinstance(item, dict) or not str(item.get("file") or ""):
-            raise FinalReportError(
-                f"Final VirusTotal report {path} has a result entry "
-                "with no file name."
-            )
-    for item in failures:
-        if not isinstance(item, str):
-            raise FinalReportError(
-                f"Final VirusTotal report {path} has a non-string "
-                "failure entry."
-            )
-    return payload
-
-
-def _failure_names_file(failure: str, filename: str) -> bool:
-    """True when a scan-failure string names this final APK file.
-
-    Failures are recorded by the scanner as ``"<file>: <detail>"``.
-    The ``":"`` guard keeps ``YouTube.apk`` from matching a failure
-    for ``YouTube.apk2``.
-    """
-    return failure == filename or failure.startswith(f"{filename}:")
-
-
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def _final_apk_hashes(
-    artifact_root: Path, app_name: str, source: str
-) -> dict[str, str | None]:
-    """SHA-256 of each final APK of a pair, keyed by file name.
-
-    The value is ``None`` when two files in the pair's artifact tree
-    share a basename but differ in bytes: the scanner identifies
-    results by basename too, so such a name cannot be attributed to
-    one set of bytes and must not be trusted (C5-02).
-    """
-    artifact = artifact_root / f"apk-{app_name}-{source}"
-    hashes: dict[str, str | None] = {}
-    if not artifact.is_dir():
-        return hashes
-    for path in sorted(artifact.rglob("*.apk")):
-        digest = _sha256_file(path)
-        if path.name in hashes and hashes[path.name] != digest:
-            hashes[path.name] = None
-        else:
-            hashes[path.name] = digest
-    return hashes
-
-
-def compute_final_exclusions(
-    payload: dict[str, Any],
-    pairs: Iterable[tuple[str, str]],
-    *,
-    artifact_root: Path,
-    base_payload: dict[str, Any] | None = None,
-    inspections_out: list[dict[str, Any]] | None = None,
-) -> list[Exclusion]:
-    """Decide which of ``pairs`` the final (patched-APK) scan withholds.
-
-    The final scan reports one ScanResult-shaped item per final APK
-    file, so a pair is matched by its final APK file names
-    (:func:`release_apk_names`), not by the base-APK prefix rule: the
-    final file names carry no app/source prefix to match on.  A pair
-    is withheld when any of its final APKs has a non-clean recomputed
-    verdict, when a scan failure names one of its files, or when any
-    of its files has no final-scan entry at all (fail closed).  A pair
-    with no final APK in the artifact tree at all is withheld too:
-    its final files cannot be verified.
-
-    Attribution is by SHA-256, not by name alone (C5-02): an entry
-    only counts for a file when its recorded ``sha256`` equals the
-    hash of the bytes actually in the artifact tree, so a same-name
-    replacement cannot inherit a clean verdict.  When the report
-    holds several entries for one file, the worst verdict wins —
-    the old first-entry-wins collapse could let a clean duplicate
-    mask a malicious one.
-    """
-    results = payload.get("results")
-    if not isinstance(results, list):
-        results = []
-    failures = payload.get("failures")
-    if not isinstance(failures, list):
-        failures = []
-    by_file: dict[str, list[dict[str, Any]]] = {}
-    for item in results:
-        if isinstance(item, dict) and str(item.get("file") or ""):
-            by_file.setdefault(str(item.get("file")), []).append(item)
-
-    exclusions: list[Exclusion] = []
-    for app_name, source in pairs:
-        expected = release_apk_names(artifact_root, app_name, source)
-        if not expected:
-            exclusions.append(
-                Exclusion(
-                    app_name=app_name,
-                    source=source,
-                    verdict="unknown",
-                    reason=(
-                        "No final APK was found for this app, so no "
-                        "final VirusTotal scan result exists for it."
-                    ),
-                )
-            )
-            continue
-        actual_hashes = _final_apk_hashes(artifact_root, app_name, source)
-        matched_failures = [
-            failure
-            for failure in failures
-            if isinstance(failure, str)
-            and any(
-                _failure_names_file(failure, name) for name in expected
-            )
-        ]
-
-        def failure_named(name: str) -> bool:
-            return any(
-                _failure_names_file(failure, name)
-                for failure in matched_failures
-            )
-
-        matched: list[dict[str, Any]] = []
-        # Every hash-verified candidate, not just each file's worst:
-        # detailed inspection must see ALL of them (re-audit B-1).
-        all_candidates: list[dict[str, Any]] = []
-        unscanned: list[str] = []
-        mismatched: list[str] = []
-        for name in expected:
-            actual = actual_hashes.get(name)
-            candidates = [
-                item
-                for item in by_file.get(name, [])
-                if actual is not None
-                and str(item.get("sha256") or "") == actual
-            ]
-            if candidates:
-                # Worst verdict wins among hash-verified duplicates,
-                # and clean-tolerated is HEAVIER than plain clean
-                # (re-audit B-1): both pass, so the old
-                # non-clean-or-first collapse let a [clean, tolerated]
-                # duplicate pair ship on the clean entry while the
-                # tolerated detection was never inspected and left
-                # no evidence.
-                all_candidates.extend(candidates)
-                matched.append(
-                    max(
-                        candidates,
-                        key=lambda item: _VERDICT_WEIGHT.get(
-                            _effective_verdict(item), 2
-                        ),
-                    )
-                )
-            elif failure_named(name):
-                continue
-            elif by_file.get(name) or actual is None:
-                # Entries exist but none matches the actual bytes
-                # (or the name is ambiguous in the tree): the scan
-                # evidence cannot be trusted for this file.
-                mismatched.append(name)
-            else:
-                unscanned.append(name)
-        non_clean = [
-            item for item in matched if not is_passing_verdict(_effective_verdict(item))
-        ]
-        # B-4: detailed inspection before tolerating ANY sole
-        # tolerated-engine generic PUP (AhnLab-V3, MaxSecure,
-        # Gridinsoft): compare against the base APK, check every
-        # other engine and the detection shape, record the
-        # evidence, and withhold unless it is an isolated generic
-        # PUP with a clean base and no corroboration.
-        base_items = [
-            entry
-            for entry in ((base_payload or {}).get("results") or [])
-            if isinstance(entry, dict)
-            and file_matches_pair(
-                str(entry.get("file") or ""), app_name, source
-            )
-        ]
-        # ALL hash-verified candidates are inspected, not only each
-        # file's worst entry (re-audit B-1): a tolerated duplicate
-        # hiding behind a clean one still gets its inspection and
-        # evidence, and a failed inspection withholds the pair.
-        inspection_failures = _inspect_tolerated_items(
-            all_candidates,
-            app_name=app_name,
-            source=source,
-            gate="final",
-            base_items=base_items,
-            require_base_evidence=True,
-            inspections_out=inspections_out,
-        )
-        if inspection_failures:
-            non_clean = non_clean or matched[:1]
-        if non_clean or matched_failures or unscanned or mismatched:
-            verdict = (
-                "unsafe"
-                if inspection_failures
-                else _descriptive_verdict(non_clean[0])
-                if non_clean
-                else "unknown"
-            )
-            reasons: list[str] = []
-            if inspection_failures:
-                reasons.append(
-                    "Detailed inspection of the tolerated-detection "
-                    "candidate did not confirm an isolated generic "
-                    "PUP false positive for "
-                    + ", ".join(inspection_failures)
-                    + "."
-                )
-            elif non_clean:
-                reasons.append(
-                    "VirusTotal did not return a passing verdict for "
-                    f"the final (patched) APK (verdict: {verdict})."
-                )
-            if matched_failures:
-                reasons.append(
-                    "The final VirusTotal scan could not be completed "
-                    "for this app's final APK."
-                )
-            if unscanned:
-                reasons.append(
-                    "No final VirusTotal scan result was recorded for "
-                    f"{', '.join(unscanned)}."
-                )
-            if mismatched:
-                reasons.append(
-                    "The final VirusTotal scan result for "
-                    f"{', '.join(mismatched)} does not match the "
-                    "APK's SHA-256, so it cannot be trusted for "
-                    "this file."
-                )
-            exclusions.append(
-                Exclusion(
-                    app_name=app_name,
-                    source=source,
-                    verdict=verdict,
-                    reason=" ".join(reasons),
-                    final_files=[
-                        str(item.get("file") or "") for item in matched
-                    ],
-                    malicious=sum(
-                        _count(item, "malicious") for item in matched
-                    ),
-                    suspicious=sum(
-                        _count(item, "suspicious") for item in matched
-                    ),
-                    sha256=[
-                        str(item.get("sha256") or "") for item in matched
-                    ],
-                    permalinks=[
-                        str(item.get("permalink") or "") for item in matched
-                    ],
-                    failures=matched_failures,
-                )
-            )
-    return exclusions
-
-
-def merge_exclusions(
-    base: list[Exclusion], final: list[Exclusion]
-) -> list[Exclusion]:
-    """Merge base-gate and final-gate exclusions into one decision list.
-
-    A pair withheld by both gates appears once, so
-    ``virustotal_exclusions.json`` stays the single record the release
-    notes, the rebuild job and the persist leg all read.  The base
-    entry's evidence (base files, base hashes) is kept; the final
-    verdict is adopted only when the base verdict carries no
-    information (``"unknown"``), in which case the final counts come
-    with it; reasons, final file names and failures are combined.
-    """
-    merged = list(base)
-    by_pair = {(item.app_name, item.source): item for item in merged}
-    for item in final:
-        existing = by_pair.get((item.app_name, item.source))
-        if existing is None:
-            merged.append(item)
-            by_pair[(item.app_name, item.source)] = item
-            continue
-        if existing.verdict == "unknown" and item.verdict != "unknown":
-            existing.verdict = item.verdict
-            existing.malicious = item.malicious
-            existing.suspicious = item.suspicious
-        if item.reason and item.reason not in existing.reason:
-            existing.reason = f"{existing.reason} {item.reason}".strip()
-        for name in item.final_files:
-            if name not in existing.final_files:
-                existing.final_files.append(name)
-        for failure in item.failures:
-            if failure not in existing.failures:
-                existing.failures.append(failure)
-    return merged
 
 
 def _gate_pairs(
@@ -1368,78 +1035,6 @@ def apply_exclusions(
     return exclusions
 
 
-def enforce_final_gate(
-    *,
-    final_payload: dict[str, Any],
-    artifact_root: Path,
-    report_root: Path,
-    release_dir: Path,
-    exclusions_path: Path = DEFAULT_EXCLUSIONS_PATH,
-    release_tag: str = "",
-    pairs: list[tuple[str, str]] | None = None,
-    existing_exclusions: list[Exclusion] | None = None,
-    base_payload: dict[str, Any] | None = None,
-    inspections_path: Path = Path("virustotal_inspections.json"),
-) -> list[Exclusion]:
-    """Apply the final-scan gate and merge its decision with the base gate's.
-
-    Only the final gate's own exclusions are pruned here — the base
-    gate already pruned its pairs — but the file written is the
-    MERGED (base + final) decision, so ``virustotal_exclusions.json``
-    stays the single record of what was withheld from this release.
-    """
-    if pairs is None:
-        pairs = _gate_pairs(artifact_root, report_root)
-    inspections: list[dict[str, Any]] = []
-    final = compute_final_exclusions(
-        final_payload,
-        pairs,
-        artifact_root=artifact_root,
-        base_payload=base_payload,
-        inspections_out=inspections,
-    )
-    # Evidence record for every detailed inspection, tolerated or
-    # withheld, so the decision is auditable after the run; merged
-    # with the base gate's evidence from the same workspace (B-4).
-    try:
-        _write_inspections(
-            inspections_path, inspections,
-            release_tag=release_tag, merge_existing=True,
-        )
-    except InspectionsError as error:
-        # Re-audit B-3: corrupt/foreign prior evidence withholds
-        # EVERY pair -- which pairs it covered is exactly what
-        # cannot be proven -- instead of being silently dropped
-        # while tolerated detections ship evidence-less.
-        print(f"::error::{error} Withholding every pair.", flush=True)
-        final = [
-            Exclusion(
-                app_name=app_name,
-                source=source,
-                verdict="unknown",
-                reason=(
-                    "Prior VirusTotal detailed-inspection evidence "
-                    f"could not be trusted: {error}"
-                ),
-            )
-            for app_name, source in pairs
-        ]
-    merged = merge_exclusions(list(existing_exclusions or []), final)
-    _prune_excluded(final, artifact_root=artifact_root, release_dir=release_dir)
-    withheld = {(item.app_name, item.source) for item in merged}
-    _sweep_unattributed(
-        release_dir,
-        {
-            name
-            for pair in pairs
-            if pair not in withheld
-            for name in release_apk_names(artifact_root, pair[0], pair[1])
-        },
-    )
-    write_exclusions(exclusions_path, merged, release_tag=release_tag)
-    return merged
-
-
 def _provenance_mismatch(payload: dict[str, Any], release_tag: str) -> bool:
     """True when a report's provenance cannot tie it to this run/release.
 
@@ -1554,9 +1149,8 @@ def enforce_release_gate(
                 payload, pairs, expected_files=expected,
                 expected_hashes=hashes, inspections_out=inspections,
             )
-            # B-4 evidence for the base gate; the final gate merges
-            # its own into this file, and create_release ships it
-            # as a digest-verified integrity asset.
+            # B-4 evidence for the base gate; create_release ships
+            # it as a digest-verified integrity asset.
             _write_inspections(
                 inspections_path, inspections, release_tag=release_tag
             )

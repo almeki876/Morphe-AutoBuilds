@@ -181,7 +181,6 @@ class DownstreamOrderingTests(unittest.TestCase):
 
     def test_draft_consumers_need_the_upload_job(self) -> None:
         for job in (
-            "scan-final-apks",
             "create-release",
             "report-build-failures",
             "update-base-apk-cache",

@@ -513,58 +513,6 @@ class ScanExitContractTests(unittest.TestCase):
 # ---------------------------------------------------------------- create_release B-06/m-5
 
 
-class FinalScanProvenanceTests(unittest.TestCase):
-    def test_unrecognised_final_vt_scan_value_raises(self) -> None:
-        from scripts import create_release
-
-        with tempfile.TemporaryDirectory() as directory:
-            env_path = Path(directory) / "github_output"
-            env_path.write_text("")
-            with mock.patch.dict(
-                os.environ,
-                {
-                    "FINAL_VT_SCAN": "sometimes",
-                    "GITHUB_OUTPUT": str(env_path),
-                },
-                clear=False,
-            ):
-                with self.assertRaises(RuntimeError):
-                    create_release._final_scan_enabled()
-
-    def test_missing_provenance_withholds_all_when_scan_enabled(self) -> None:
-        from scripts import create_release, draft_release
-        from scripts.virustotal_gate import FinalReportError
-
-        tag = "2026.12.09.0000"
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            report_path = root / "virustotal_final_results.json"
-            report_path.write_text(json.dumps({"results": [], "failures": []}))
-
-            def fake_download(_t, _repo, _name, dest) -> None:
-                Path(dest).write_bytes(report_path.read_bytes())
-
-            cwd = os.getcwd()
-            os.chdir(root)
-            try:
-                with mock.patch.object(
-                    draft_release,
-                    "list_asset_names",
-                    lambda _t, _r: ["virustotal_final_results.json"],
-                ), mock.patch.object(
-                    draft_release, "download_asset", fake_download
-                ):
-                    payload = create_release._load_final_scan(
-                        tag, "owner/repo", scan_enabled=True
-                    )
-                    self.assertEqual(payload["results"], [])
-                    self.assertTrue(payload["failures"])
-            finally:
-                os.chdir(cwd)
-
-
-# ---------------------------------------------------------------- finalization M-1 + tag guard m-3
-
 
 class CheckReleaseAssetsTests(unittest.TestCase):
     def _run_main(self, root: Path, matrix: list) -> int:
