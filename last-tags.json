@@ -1,5 +1,5 @@
 {
-  "morphe": "v2.6.0-dev.6",
+  "morphe": "v2.6.0-dev.10",
   "morphe_cli": "v2.6.3",
   "anddea": "v4.3.0-dev.2",
   "rushiranpise": "v1.23.1",
@@ -49,7 +49,7 @@
   "apk_amazon-shopping": "32.20.2.100",
   "apk_google-news": "5.172.0.1036439826",
   "apk_google-photos": "8.4.0.1038368332",
-  "apk_google-recorder": "4.2.20261001.1019894446",
+  "apk_google-recorder": "42458413 (4.2.20261122.1036639304)",
   "apk_threads": "458.0.0.54.164",
   "apk_tiktok": "48.1.4",
   "apk_tumblr": "47.5.0.107",
@@ -80,7 +80,7 @@
   "apk_poweramp": "1031004 (build-1031-bundle-play)",
   "apk_ninja-vpn": "1.4.14",
   "apk_netflix-ninja": "25028 (13.0.1 build 25028)",
-  "apk_line": "15.15.1",
+  "apk_line": "261920183 (26.19.2)",
   "apk_speedtest": "7.1.6",
   "apk_sleep-as-android": "20261206",
   "apk_sd-maid-se": "2.2.3-rc0",
@@ -126,11 +126,13 @@
   "amfakh": "v2.28.0",
   "morphe_toolchain_digests": {
     "cli_tag": "v2.6.3",
-    "patch_tag": "v2.6.0-dev.6",
+    "patch_tag": "v2.6.0-dev.10",
     "cli_sha256": "21f8c7a3f92a809d1d0f1927e6cd132eb3c0b5cc044341f55a3892ae90254628",
-    "patch_sha256": "a4e74f2935019239e6b0e5e23704884560f2e412b2c5d3530bf7908d8a4ab6a0"
+    "patch_sha256": "36f397dcc3df2803ecfc3004e50cf5dce3d52fae96bc85db3dbcac92febf1bc9"
   },
   "rimixyz": "v1.14.0",
   "gindoki19": "v2.20.0",
-  "semicoloncolonel": "v1.4.0-dev.24"
+  "semicoloncolonel": "v1.4.0-dev.24",
+  "v4n1x": "v1.6.0",
+  "docbt": "v1.10.0"
 }
