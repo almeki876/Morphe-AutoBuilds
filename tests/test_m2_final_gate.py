@@ -406,7 +406,9 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
             paths, mocks, stack = self._patched(root, harness)
             try:
                 with mock.patch.dict(os.environ, {"FINAL_VT_SCAN": "true"}):
-                    create_release.create_release("2026-test", "owner/repo")
+                    # All withheld + nothing published = loud failure.
+                    with self.assertRaises(RuntimeError):
+                        create_release.create_release("2026-test", "owner/repo")
             finally:
                 stack.close()
             mocks["publish"].assert_not_called()
@@ -446,7 +448,8 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
             harness = _DraftHarness(final_results_text=json.dumps(final))
             paths, mocks, stack = self._patched(root, harness)
             try:
-                create_release.create_release("2026-test", "owner/repo")
+                with self.assertRaises(RuntimeError):
+                    create_release.create_release("2026-test", "owner/repo")
             finally:
                 stack.close()
             mocks["publish"].assert_not_called()
@@ -457,11 +460,12 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
             harness = _DraftHarness(final_results_text="{not json")
             paths, mocks, stack = self._patched(root, harness)
             try:
-                create_release.create_release("2026-test", "owner/repo")
+                with self.assertRaises(RuntimeError):
+                    create_release.create_release("2026-test", "owner/repo")
             finally:
                 stack.close()
             # Corrupt report = unscanned: every pair withheld,
-            # nothing published, clean skip instead of refusal.
+            # nothing published, loud failure instead of green skip.
             mocks["publish"].assert_not_called()
 
 

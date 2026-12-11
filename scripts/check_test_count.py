@@ -147,7 +147,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # starter/digest-mismatch quarantine across base-APK, patch-bundle,
 # tools and backup caches (+20, test_cache_integrity) -- floor
 # 2429 + 20 = 2449.
-MINIMUM_DISCOVERED_TESTS = 2449
+# 2026-12-11 silent no-publish fix: sole AhnLab-V3 generic PUP
+# detection tolerated as clean-tolerated; CIR fails loudly when
+# built legs publish nothing (+6, test_silent_no_publish) --
+# floor 2449 + 6 = 2455.
+MINIMUM_DISCOVERED_TESTS = 2455
 
 
 def main() -> int:

@@ -1890,6 +1890,17 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: python3 scripts/display_release_summary.py
 
+      # Built APKs but nothing publishable is a failure, never a
+      # green no-release run (2026-12-11 silent no-publish).
+      - name: Fail if Built Legs Published Nothing
+        if: >-
+          steps.check-apks.outputs.skip_release == 'true' &&
+          (steps.check-apks.outputs.excluded_pairs != '' ||
+          steps.check-fallback.outputs.excluded_pairs != '')
+        run: |
+          echo "::error::APKs were built but every leg was excluded; nothing was published."
+          exit 1
+
       # Per-phase durations (AO-WF-07 telemetry): collect, VT
       # consolidation, notes/create/publish, and total.
       - name: Report Finalization Phase Durations

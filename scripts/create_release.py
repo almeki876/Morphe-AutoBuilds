@@ -1058,13 +1058,21 @@ def create_release(tag: str, repository: str) -> None:
 
     apks = sorted(RELEASE_DIR.glob("*.apk"))
     if not apks:
-        # Every leg was withheld/excluded: clean skip with the
-        # exclusion issues filed, not a failed job (2026-12-11).
-        print("::warning::No publishable APKs remain after the "
-              "gates; skipping publication cleanly.")
+        # Every leg was withheld/excluded.  APKs were built, so a
+        # silent success without publication is forbidden
+        # (2026-12-11 targeted run: all five legs withheld by one
+        # generic PUP detection, job green, nothing published).
+        # File the exclusion issues, then fail loudly.
         _write_published_output(False)
         if exclusions:
             _report_exclusions()
+            raise RuntimeError(
+                "No publishable APKs remain after the gates; "
+                f"{len(exclusions)} leg(s) withheld and nothing "
+                "published. Failing loudly instead of reporting "
+                "success without a release."
+            )
+        print("::warning::No APKs were built; skipping publication.")
         return
     if not VT_REPORT.is_file() and VT_REPORT.name in remote_assets:
         # Stripped-draft recovery (HQ-H-33): an earlier finalization
@@ -1088,7 +1096,11 @@ def create_release(tag: str, repository: str) -> None:
         _write_published_output(False)
         if exclusions:
             _report_exclusions()
-        return
+        raise RuntimeError(
+            "VirusTotal report missing although APKs were built; "
+            "nothing published. Failing loudly instead of "
+            "reporting success without a release."
+        )
     keep_names = {path.name for path in apks}
 
     # Everything fallible and non-destructive happens BEFORE the first
@@ -1198,12 +1210,14 @@ def create_release(tag: str, repository: str) -> None:
     # legs excluded — the proven rest publishes (2026-12-11).
     apks = _reconcile_draft(tag, repository, apks)
     if not apks:
-        print("::warning::No APK survived draft reconciliation; "
-              "skipping publication cleanly.")
         _write_published_output(False)
         if exclusions:
             _report_exclusions()
-        return
+        raise RuntimeError(
+            "No APK survived draft reconciliation although APKs were built; "
+            "nothing published. Failing loudly instead of "
+            "reporting success without a release."
+        )
     keep_names = {path.name for path in apks}
 
     # The persist snapshot is assembled before the destructive
@@ -1255,12 +1269,14 @@ def create_release(tag: str, repository: str) -> None:
     # reconcile (transfer debris, extras) is deleted, not refused.
     apks = _reconcile_draft(tag, repository, apks)
     if not apks:
-        print("::warning::No APK survived final reconciliation; "
-              "skipping publication cleanly.")
         _write_published_output(False)
         if exclusions:
             _report_exclusions()
-        return
+        raise RuntimeError(
+            "No APK survived final reconciliation although APKs were built; "
+            "nothing published. Failing loudly instead of "
+            "reporting success without a release."
+        )
     keep_names = {path.name for path in apks}
 
     draft_release.publish_draft(

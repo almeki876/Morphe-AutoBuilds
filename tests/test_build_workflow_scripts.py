@@ -359,7 +359,7 @@ class CreateReleaseTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "published but incomplete"):
                     create_release.create_release("2026-test", "owner/repo")
 
-    def test_finalize_skips_cleanly_when_vt_report_missing(self) -> None:
+    def test_finalize_fails_loudly_when_vt_report_missing(self) -> None:
         # Run #9 died here with a bare FileNotFoundError from export_cache
         # after the collect step restored the APKs but no vt-report
         # transfer assets.  The failure must name the missing report and
@@ -397,7 +397,10 @@ class CreateReleaseTests(unittest.TestCase):
                 create_release.draft_release, "remove_incomplete_assets",
                 return_value=[],
             ), mock.patch.object(create_release.draft_release, "publish_draft") as publish:
-                create_release.create_release("2026-test", "owner/repo")
+                # APKs were built but nothing can publish: loud
+                # failure, never green-without-release (2026-12-11).
+                with self.assertRaises(RuntimeError):
+                    create_release.create_release("2026-test", "owner/repo")
                 publish.assert_not_called()
 
 

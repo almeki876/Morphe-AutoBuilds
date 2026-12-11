@@ -215,8 +215,15 @@ class DownloadApksTests(unittest.TestCase):
     @mock.patch("scripts.download_apks.downloader.download_platform")
     @mock.patch("scripts.download_apks.aurora_play.download_candidate")
     @mock.patch("scripts.download_apks.apk_identity.validate_identity")
+    @mock.patch(
+        "scripts.download_apks.provider_breaker.filter_chain",
+        side_effect=lambda chain, app=None: (list(chain), []),
+    )
+    @mock.patch("scripts.download_apks.provider_breaker.record_outcome")
     def test_adguard_falls_back_to_mirror_when_github_fails(
         self,
+        record_outcome: mock.Mock,
+        filter_chain: mock.Mock,
         validate_identity: mock.Mock,
         play_download: mock.Mock,
         download_platform: mock.Mock,

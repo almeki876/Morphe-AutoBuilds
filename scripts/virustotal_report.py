@@ -21,6 +21,13 @@ from typing import Any, Mapping
 # importing the scan client (which pulls in ``curl_cffi``).  The client
 # imports these names back, so there is exactly one definition.
 LOW_CONFIDENCE_ENGINES = {"MaxSecure", "Gridinsoft"}
+# AhnLab-V3 flags every patched/re-signed APK with the same generic
+# PUP detection (PUP/Android.Malct.1228668, observed 2026-12-11 on
+# five unrelated apps whose base APKs were clean and 60+ engines
+# undetected).  A sole AhnLab-V3 detection whose result is a PUP/*
+# generic is the same low-confidence shape as RC7-01; any other
+# AhnLab-V3 detection still blocks.
+TOLERATED_PUP_ENGINES = {"AhnLab-V3"}
 # Distinct verdict for the single low-confidence detection the
 # pipeline tolerates (RC7-01 / C5-07).  It used to collapse to plain
 # "clean", so a report row read "Malicious: 1" next to Result
@@ -48,7 +55,13 @@ def tolerated_engines(engines: Mapping[str, Any] | None) -> list[str]:
         for engine, details in (engines or {}).items()
         if isinstance(details, dict)
         and details.get("category") in {"malicious", "suspicious"}
-        and engine in LOW_CONFIDENCE_ENGINES
+        and (
+            engine in LOW_CONFIDENCE_ENGINES
+            or (
+                engine in TOLERATED_PUP_ENGINES
+                and str(details.get("result") or "").startswith("PUP/")
+            )
+        )
     )
     return detected
 
@@ -120,11 +133,20 @@ def derive_verdict(
         if isinstance(details, dict)
         and details.get("category") in {"malicious", "suspicious"}
     }
+    sole = next(iter(detected)) if len(detected) == 1 else None
+    sole_details = (engines or {}).get(sole) if sole else None
     only_low_confidence_malicious = (
         malicious == 1
         and suspicious == 0
-        and len(detected) == 1
-        and next(iter(detected)) in LOW_CONFIDENCE_ENGINES
+        and sole is not None
+        and (
+            sole in LOW_CONFIDENCE_ENGINES
+            or (
+                sole in TOLERATED_PUP_ENGINES
+                and isinstance(sole_details, dict)
+                and str(sole_details.get("result") or "").startswith("PUP/")
+            )
+        )
     )
     major_detection = any(
         engine in MAJOR_ENGINES
