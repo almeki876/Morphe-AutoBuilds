@@ -1531,7 +1531,18 @@ def _write_build_report(
     output_apks: list[str] | None = None,
 ) -> None:
     """Persist patch selection for the workflow's human-readable summary."""
-    failed_patches = list(dict.fromkeys(failed_patches or []))
+    # The CLI reports explicitly disabled, version-unsupported
+    # patches as failed; they were never requested to apply.
+    _disabled_names = {
+        disables[index + 1]
+        for index in range(0, len(disables), 2)
+        if index + 1 < len(disables)
+    }
+    failed_patches = [
+        name
+        for name in dict.fromkeys(failed_patches or [])
+        if name not in _disabled_names
+    ]
     required_patches = list(dict.fromkeys(required_patches or []))
     if applied_patches is None:
         # Before patch execution there is no actual CLI result yet. Keep the
