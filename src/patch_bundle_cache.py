@@ -708,6 +708,13 @@ def upload_with_retry(release: Any, path: Path, asset_name: str) -> bool:
             )
             return True
         except GithubException as e:
+            # Permanent cap rejection (2026-12-11 job-log archive):
+            # a full release stays full until pruned; retrying only
+            # burns time.  Transient errors keep their retries.
+            detail = str(e).lower()
+            if "file_count" in detail or "file count" in detail:
+                logging.error("Failed to upload %s (asset cap): %s", asset_name, e)
+                return False
             if attempt == 3:
                 logging.error("Failed to upload %s after 3 attempts: %s", asset_name, e)
                 return False

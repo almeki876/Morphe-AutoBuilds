@@ -57,7 +57,12 @@ def upload_with_retry(release, path: Path) -> None:
                 name=path.name,
             )
             return
-        except GithubException:
+        except GithubException as e:
+            # Permanent cap rejection (2026-12-11 job-log archive):
+            # fail fast instead of retrying a full release.
+            detail = str(e).lower()
+            if "file_count" in detail or "file count" in detail:
+                raise
             if attempt == 3:
                 raise
             time.sleep(5 * attempt)

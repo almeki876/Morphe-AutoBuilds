@@ -124,7 +124,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # churn removal, bounded upload deadline/parallelism, provider-
 # health force-add (+8, test_upload_incomplete_release) -- floor
 # 2394 + 8 = 2402.
-MINIMUM_DISCOVERED_TESTS = 2402
+# 2026-12-11 job-log archive asset cap: permanent file_count 422
+# fail-fast (draft_release + patch-bundle cache sibling), archive
+# count-cap prune keeping newest 800 (+7, test_archive_asset_cap)
+# -- floor 2402 + 7 = 2409.
+MINIMUM_DISCOVERED_TESTS = 2409
 
 
 def main() -> int:

@@ -242,6 +242,29 @@ def _is_rate_limit_detail(detail: str) -> bool:
     return "rate limit" in lowered or "secondary rate" in lowered
 
 
+def _is_permanent_upload_detail(detail: str) -> bool:
+    """Upload rejections no retry can clear (2026-12-11 archive cap).
+
+    The job-log-archive-v1 draft reached GitHub's 1,000-asset cap;
+    every leg's Archive Job Logs upload then got HTTP 422
+    ``file_count`` limited and burned ~147 s retrying the permanent
+    error 5 times with backoff, losing the evidence bundle anyway.
+    A full release stays full until something prunes it, and an
+    oversized file stays oversized, so these fail on the first
+    attempt.  Rate-limit and 5xx details are transient and keep
+    their retries; a bare 422 ``already_exists`` (a same-name race
+    --clobber normally absorbs) is deliberately NOT permanent.
+    """
+    lowered = detail.lower()
+    if _is_rate_limit_detail(lowered) or _is_transient_github_detail(lowered):
+        return False
+    if "file_count" in lowered or "file count" in lowered:
+        return True
+    if "too many assets" in lowered or "maximum number of assets" in lowered:
+        return True
+    return "http 413" in lowered or "file is too large" in lowered
+
+
 def _is_transient_github_detail(detail: str) -> bool:
     """GitHub-side 5xx / garbled-response failures worth a short retry.
 
@@ -1098,6 +1121,11 @@ def _upload_file(tag: str, repository: str, path: Path) -> None:
         detail = ""
         if last_error is not None:
             detail = (last_error.stderr or last_error.stdout or "")
+        if _is_permanent_upload_detail(detail):
+            # 2026-12-11: retrying a file_count 422 five times cost
+            # every leg ~147 s and still lost the bundle.  Fail fast;
+            # pruning (archive_job_logs --prune) is what reopens room.
+            break
         rate_limited = _is_rate_limit_detail(detail)
         # Installation rate limits reset hourly; the short backoff
         # below cannot wait them out, so rate-limited uploads get

@@ -125,6 +125,13 @@ ARCHIVE_TITLE = "Automated job log archive"
 # their bundles are kept 60 days.
 RETENTION_DAYS = 45
 REPORT_RETENTION_DAYS = 60
+# GitHub caps a release at 1,000 assets.  Age-only pruning let the
+# archive reach the cap (2026-12-11): every leg's upload then got a
+# permanent file_count 422 and the evidence was lost.  Cap pruning
+# keeps the newest MAX_ARCHIVE_ASSETS regardless of age; 800 leaves
+# headroom for one split run's ~184 bundles (2 per leg x ~92 legs)
+# before the next run's --prune.
+MAX_ARCHIVE_ASSETS = 800
 
 LOG_FILES = (
     "download-primary.log",
@@ -214,21 +221,35 @@ def assets_to_prune(
     retention_days: int = RETENTION_DAYS,
     report_retention_days: int = REPORT_RETENTION_DAYS,
     keep: set[str] | None = None,
+    max_assets: int = MAX_ARCHIVE_ASSETS,
 ) -> list[str]:
-    """Names of archive assets older than their retention window.
+    """Names of archive assets to delete: expired, then over-cap.
 
     Retention is tiered by bundle name (E7-O1): ``job-reports-…``
     bundles live ``report_retention_days``; every other bundle
     (``job-logs-…`` and anything unrecognised) lives
     ``retention_days``.  Assets whose creation time cannot be
-    parsed are never pruned: unknown age must not delete what
+    parsed are never age-pruned: unknown age must not delete what
     might be the only copy of a recent run's evidence.
+
+    Count cap (2026-12-11): after age pruning, if more than
+    ``max_assets`` remain, the oldest survivors are pruned too,
+    regardless of age, so the draft stays below GitHub's
+    1,000-asset release cap and uploads stop hitting permanent
+    file_count 422s.  Unknown-age assets sort oldest for the cap
+    only — the cap must hold even when ages are unparseable, and
+    release_info assets carry createdAt in practice.  ``keep``
+    assets count toward the cap but are never pruned.
     """
     keep = keep or set()
     doomed: list[str] = []
+    survivors: list[dict] = []
     for asset in assets:
         name = str(asset.get("name") or "")
-        if not name or name in keep:
+        if not name:
+            continue
+        if name in keep:
+            survivors.append(asset)
             continue
         retention = _retention_days_for_asset(
             name,
@@ -238,6 +259,19 @@ def assets_to_prune(
         created = _parse_created_at(asset.get("createdAt"))
         if created is not None and created < now - timedelta(days=retention):
             doomed.append(name)
+        else:
+            survivors.append(asset)
+    excess = len(survivors) - max_assets
+    if excess > 0:
+        def _age_key(asset: dict) -> tuple[bool, datetime]:
+            created = _parse_created_at(asset.get("createdAt"))
+            return (created is not None, created or now)
+
+        prunable = sorted(
+            (a for a in survivors if str(a.get("name") or "") not in keep),
+            key=_age_key,
+        )
+        doomed.extend(str(a.get("name")) for a in prunable[:excess])
     return doomed
 
 
@@ -338,10 +372,13 @@ def prune_archive() -> None:
         raise RuntimeError("GITHUB_REPOSITORY is required")
     info = draft_release.release_info(ARCHIVE_TAG, repository) or {}
     assets = info.get("assets") or []
+    # Age + count-cap pruning (MAX_ARCHIVE_ASSETS) in one pass;
+    # this --prune step (report-build-failures, once per run) is
+    # what keeps the archive below GitHub's 1,000-asset cap.
     doomed = assets_to_prune(assets, now=datetime.now(timezone.utc), keep=set())
     if doomed:
         draft_release.delete_assets(ARCHIVE_TAG, repository, doomed)
-        print(f"Pruned {len(doomed)} expired job-log bundle(s).")
+        print(f"Pruned {len(doomed)} expired/over-cap job-log bundle(s).")
     # W2-46: the archive footprint is accounted in the run record
     # (asset sizes come from the release view).
     total = sum(int(asset.get("size") or 0) for asset in assets)
