@@ -401,10 +401,14 @@ class PushTreeGuardTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(push_tree.main(["--tree", tmp]), 0)
 
-    def test_release_details_blocks_push(self) -> None:
+    def test_release_details_archive_passes(self) -> None:
+        # A7-11 originally flagged a stale candidate tree carrying
+        # the pre-cleanup archive; the pipeline itself regenerates
+        # and commits release-details on every publish, so its
+        # presence is legitimate state, not a leak.
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "release-details" / "x").mkdir(parents=True)
-            self.assertEqual(push_tree.main(["--tree", tmp]), 1)
+            self.assertEqual(push_tree.main(["--tree", tmp]), 0)
 
     def test_persist_inputs_blocks_push(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

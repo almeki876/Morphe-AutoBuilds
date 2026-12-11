@@ -59,9 +59,22 @@ class CheckPushTreeGuardTests(unittest.TestCase):
     def test_forbidden_paths_still_flagged(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "release-details").mkdir()
-            self.assertIn("release-details", check_tree(root))
+            (root / "persist-inputs").mkdir()
+            self.assertIn("persist-inputs", check_tree(root))
             self.assertEqual(main(["--tree", str(root)]), 1)
+
+    def test_release_details_is_known_state(self) -> None:
+        # The release pipeline commits the per-release archive to
+        # main on every publish; flagging it failed every Repository
+        # Validation run on main after the 2026.12.11.1108 publish
+        # recreated it.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "release-details" / "2026.12.11.1108").mkdir(
+                parents=True
+            )
+            self.assertEqual(check_tree(root), [])
+            self.assertEqual(check_tree(root, allow_git=True), [])
 
     # Latent-1: .git is rejected in a staging tree (the CLI default)
     # but allowed when the checked tree is a real checkout, as in CI.

@@ -154,7 +154,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-11 hybrid handoff (item C): build-status via 1-day
 # artifacts, APKs stay draft assets (+4,
 # test_leg_status_artifact_handoff) -- floor 2455 + 4 = 2459.
-MINIMUM_DISCOVERED_TESTS = 2459
+# 2026-12-11 validation fix: release-details is pipeline-committed
+# archive state, not a forbidden byproduct (+1,
+# test_check_push_tree) -- floor 2459 + 1 = 2460.
+MINIMUM_DISCOVERED_TESTS = 2460
 
 
 def main() -> int:
