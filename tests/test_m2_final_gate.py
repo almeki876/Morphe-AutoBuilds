@@ -399,20 +399,19 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
 
     # -- C5-05: the final scan must not be skippable silently --------
 
-    def test_enabled_scan_with_missing_report_raises(self) -> None:
+    def test_enabled_scan_with_missing_report_withholds_all(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             harness = _DraftHarness(final_results_present=False)
             paths, mocks, stack = self._patched(root, harness)
             try:
                 with mock.patch.dict(os.environ, {"FINAL_VT_SCAN": "true"}):
-                    with self.assertRaises(RuntimeError):
-                        create_release.create_release("2026-test", "owner/repo")
+                    create_release.create_release("2026-test", "owner/repo")
             finally:
                 stack.close()
             mocks["publish"].assert_not_called()
 
-    def test_disabled_scan_with_present_report_raises(self) -> None:
+    def test_disabled_scan_ignores_present_stale_report(self) -> None:
         final = _final_payload(
             [_scan_item("YouTube.apk", sha=_content_sha("YouTube.apk"))]
         )
@@ -422,11 +421,10 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
             paths, mocks, stack = self._patched(root, harness)
             try:
                 with mock.patch.dict(os.environ, {"FINAL_VT_SCAN": "false"}):
-                    with self.assertRaises(RuntimeError):
-                        create_release.create_release("2026-test", "owner/repo")
+                    create_release.create_release("2026-test", "owner/repo")
             finally:
                 stack.close()
-            mocks["publish"].assert_not_called()
+            mocks["publish"].assert_called_once()
 
     def test_disabled_scan_publishes_and_notes_the_disablement(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -438,7 +436,7 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
             notes = paths["notes"].read_text(encoding="utf-8")
             self.assertIn("disabled", notes)
 
-    def test_provenance_tag_mismatch_raises(self) -> None:
+    def test_provenance_tag_mismatch_withholds_all(self) -> None:
         final = _final_payload(
             [_scan_item("YouTube.apk", sha=_content_sha("YouTube.apk"))]
         )
@@ -448,30 +446,23 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
             harness = _DraftHarness(final_results_text=json.dumps(final))
             paths, mocks, stack = self._patched(root, harness)
             try:
-                with self.assertRaises(virustotal_gate.FinalReportError):
-                    create_release.create_release("2026-test", "owner/repo")
+                create_release.create_release("2026-test", "owner/repo")
             finally:
                 stack.close()
             mocks["publish"].assert_not_called()
 
-    def test_corrupt_final_report_raises_before_deletion(self) -> None:
+    def test_corrupt_final_report_withholds_all(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             harness = _DraftHarness(final_results_text="{not json")
             paths, mocks, stack = self._patched(root, harness)
             try:
-                with self.assertRaises(virustotal_gate.FinalReportError):
-                    create_release.create_release("2026-test", "owner/repo")
+                create_release.create_release("2026-test", "owner/repo")
             finally:
                 stack.close()
-
-            # Nothing was deleted, locally or on the draft, and
-            # nothing was published.
-            mocks["delete"].assert_not_called()
+            # Corrupt report = unscanned: every pair withheld,
+            # nothing published, clean skip instead of refusal.
             mocks["publish"].assert_not_called()
-            self.assertTrue((paths["release_dir"] / "YouTube.apk").exists())
-            self.assertTrue((paths["release_dir"] / "Gboard.apk").exists())
-            self.assertFalse(paths["exclusions"].exists())
 
 
 class VerifyReadyToPublishFinalAssetsTests(unittest.TestCase):

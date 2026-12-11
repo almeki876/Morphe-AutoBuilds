@@ -16,9 +16,19 @@ from pathlib import Path
 # sys.path) — so try the package import first and fall back to the
 # plain-module import.
 try:
-    from scripts.draft_release import download_asset, github_asset_name, release_info
+    from scripts.draft_release import (
+        download_asset,
+        github_asset_name,
+        list_asset_names,
+        release_info,
+    )
 except ImportError:  # plain-script run
-    from draft_release import download_asset, github_asset_name, release_info  # type: ignore[no-redef]
+    from draft_release import (  # type: ignore[no-redef]
+        download_asset,
+        github_asset_name,
+        list_asset_names,
+        release_info,
+    )
 
 
 REPORT_ROOT = Path("build-results")
@@ -191,6 +201,8 @@ def expected_output_apks(report_root: Path = REPORT_ROOT) -> set[str]:
             continue
         if str(payload.get("status") or "") != "success":
             continue
+        if not payload.get("app_name") or not payload.get("source"):
+            continue  # unattributed report proves nothing
         if (
             payload.get("lifecycle_status") == "success_partial"
             or payload.get("fully_applied") is False
@@ -233,9 +245,23 @@ def draft_asset_names() -> set[str] | None:
         return None
     if not info or not info.get("isDraft"):
         return None
+    # Cross-checked paginated listing, not the capped release view:
+    # past the view cap, present assets looked absent and collect
+    # losses were misread as upload-incomplete legs.
+    try:
+        return {
+            github_asset_name(name)
+            for name in list_asset_names(tag, repository)
+        }
+    except Exception as error:  # noqa: BLE001 - fall back to view
+        print(f"check_release_assets: draft listing failed for {tag}: {error}", file=sys.stderr)
+    assets = info.get("assets") or []
+    if len(assets) >= 100:
+        return None  # view may be truncated; cannot prove
     return {
         github_asset_name(str(asset.get("name") or ""))
-        for asset in info.get("assets") or []
+        for asset in assets
+        if asset.get("state") in (None, "uploaded")
     }
 
 
@@ -308,15 +334,57 @@ def expected_matrix() -> list | None:
     return parsed
 
 
+def _prune_release_apks(names: set[str]) -> list[str]:
+    """Remove named APKs from release-apks (excluded legs never ship)."""
+    removed: list[str] = []
+    if not RELEASE_DIR.is_dir():
+        return removed
+    for path in sorted(RELEASE_DIR.glob("*.apk")):
+        if github_asset_name(path.name) in names:
+            path.unlink()
+            removed.append(path.name)
+    return removed
+
+
+def _try_restore_missing(missing: list[str]) -> list[str]:
+    """Re-download collect-lost APKs from the draft; return still-missing."""
+    tag = os.environ.get("RELEASE_TAG", "").strip()
+    repository = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if not tag or not repository:
+        return missing
+    still: list[str] = []
+    for name in missing:
+        try:
+            RELEASE_DIR.mkdir(parents=True, exist_ok=True)
+            download_asset(tag, repository, name, RELEASE_DIR / name)
+            print(f"Restored collect-lost APK from draft: {name}")
+        except Exception as error:  # noqa: BLE001 - exclude leg instead
+            print(
+                f"::warning::Could not restore {name} from draft "
+                f"({error}); its leg will be excluded."
+            )
+            still.append(name)
+    return still
+
+
 def main() -> int:
+    """Exclude broken legs loudly; publish the rest (さき 2026-12-11).
+
+    Fundamental rule: no single leg, report, or collect anomaly may
+    refuse the whole release.  A pair whose outcome cannot be proven
+    (corrupt/lost report, missing or partial APKs, unreported) is
+    excluded, named in the ``excluded_pairs`` output for the issue
+    step, and its APKs are pruned so they cannot ship.  Identity
+    stays fail-closed per leg: an APK with no successful report
+    behind it is pruned, never shipped.  The only whole-release
+    stops left are "nothing publishable remains" (clean skip) and
+    the already-published resume route.
+    """
+    excluded: list[str] = []
     apks = sorted(path.name for path in RELEASE_DIR.glob("*.apk"))
-    total = len(apks)
-    print(f"Total APKs built: {total}")
-    if total == 0:
+    print(f"Total APKs built: {len(apks)}")
+    if not apks:
         if published_release_exists():
-            # Resume (audit A-C4): the release for this tag is
-            # already published; finalization's remaining work is
-            # the resume path inside create_release, not a rebuild.
             print(
                 "Release is already published; routing to the "
                 "resume path in create_release."
@@ -324,18 +392,17 @@ def main() -> int:
             write_output("skip_release", "false")
             write_output("resumed", "true")
             return 0
-        print("::error::No APK artifacts were produced. Refusing to report a successful release job.")
+        print(
+            "::warning::No APK artifacts were produced; skipping "
+            "this release cleanly instead of failing the job."
+        )
         write_output("skip_release", "true")
-        return 1
+        write_output("excluded_pairs", "all legs (no APKs collected)")
+        return 0
 
     expected = expected_output_apks()
     stripped_recovery = False
     if not expected:
-        # HQ-H-33 recovery: no build reports survived collect, but
-        # if the draft was already stripped by an earlier
-        # finalization attempt, its SHA256SUMS is the expected set
-        # and validation proceeds against it instead of failing
-        # closed on the missing reports below.
         stripped = stripped_draft_expected_apks()
         if stripped:
             print(
@@ -345,69 +412,42 @@ def main() -> int:
             )
             expected = stripped
             stripped_recovery = True
-    matrix = expected_matrix()
+    try:
+        matrix = expected_matrix()
+    except (ValueError, json.JSONDecodeError) as error:
+        print(f"::warning::EXPECTED_MATRIX unusable ({error}); "
+              "validating against build reports only.")
+        matrix = None
     reports, corrupt_reports = load_build_reports(REPORT_ROOT)
     if corrupt_reports:
-        # A build report that cannot be read or attributed is a
-        # failed validation, not a skipped file (C4-04): its pair's
-        # outcome is unknown, so no set comparison below can be
-        # trusted to notice what the pair produced or lost.
+        # Exclude, don't refuse: the corrupt report's pair surfaces
+        # as unreported below and is excluded; any APK claiming its
+        # name is pruned as unexpected (no proven report behind it).
         print(
-            "::error::Build report(s) could not be read or "
-            "attributed to an (app, source) pair: "
+            "::warning::Build report(s) could not be read or "
+            "attributed; their leg(s) are excluded: "
             + ", ".join(corrupt_reports)
         )
-        write_output("skip_release", "true")
-        return 1
+        excluded.extend(f"corrupt report {name}" for name in corrupt_reports)
     if not matrix:
-        # Fail closed (RC-C R-A6): without EXPECTED_MATRIX the whole
-        # missing/unexpected validation below is skipped and the step
-        # reports skip_release=false with no evidence — the workflow
-        # always supplies the variable to this step, so its absence
-        # (or an empty matrix alongside built APKs) is an anomaly.
         print(
-            "::error::EXPECTED_MATRIX is not set; refusing to "
-            "validate release assets without the expected build "
-            "matrix."
+            "::warning::EXPECTED_MATRIX is not set; validating "
+            "release assets against build reports only."
         )
-        write_output("skip_release", "true")
-        return 1
-    if matrix and not expected:
-        # AO-X-10: the run was supposed to build pairs, yet no
-        # successful build report survived to name their outputs.
-        # Passing here would leave prepare_release_assets' legacy
-        # glob fallback free to ship whatever happens to sit in
-        # release-apks/, so fail closed instead.
+    if matrix and not expected and not stripped_recovery:
         print(
-            "::error::EXPECTED_MATRIX lists "
-            f"{len(matrix)} build pair(s) but no successful build "
-            "reports were found; refusing to validate release assets "
-            "without them."
+            "::warning::No successful build reports were found; "
+            "no APK can be proven, so none will ship."
         )
-        write_output("skip_release", "true")
-        return 1
 
-    # Enumerate the matrix pairs themselves (C4-04): every pair the
-    # run was supposed to build must have a build report.  A pair
-    # whose report was lost in collect previously vanished from both
-    # the expected and the actual set — its APK could be lost with it
-    # and every gate stayed green.  (Pairs whose report exists but
-    # records failure are legitimate: they built nothing, and any APK
-    # claiming their name is caught by the unexpected check below.)
     matrix_pairs = {
         (str(item.get("app_name") or ""), str(item.get("source") or ""))
-        for item in matrix
+        for item in (matrix or [])
         if isinstance(item, dict)
     }
-    # Audit M-1: a pair whose DOWNLOAD failed is a known, recorded
-    # outcome — its leg exits before the build steps, so it produces
-    # a download-status record but no build report by design.  Count
-    # it as reported; the loud failure is reserved for pairs whose
-    # download succeeded (or whose outcome is recorded nowhere),
-    # which is the report-lost-in-collect case C4-04 targets.
     download_records = load_download_records()
     unreported = sorted(
-        f"{app} ({source})"
+        (app, source)
         for app, source in matrix_pairs
         if app
         and source
@@ -416,117 +456,113 @@ def main() -> int:
         and download_records.get((app, source), "success") == "success"
     )
     if unreported:
+        names = [f"{app} ({source})" for app, source in unreported]
         print(
-            "::error::No build report was collected for "
-            f"{len(unreported)} EXPECTED_MATRIX pair(s): "
-            + ", ".join(unreported)
-            + ". Refusing to validate a release whose build outcomes "
-            "are partially unknown."
+            "::warning::No build report was collected for "
+            f"{len(names)} pair(s); excluding them and publishing "
+            "the rest: " + ", ".join(names)
         )
-        write_output("skip_release", "true")
-        return 1
+        excluded.extend(names)
 
-    if expected or matrix is not None:
-        # Canonicalize BOTH sides through github_asset_name before
-        # any set operation: recorded names may carry spaces
-        # ("351.11 - Stable") while the files in release-apks carry
-        # the GitHub-sanitized asset names.  Comparing the raw
-        # recorded form against on-disk names reported the shipped
-        # Discord APK as "missing" — the run-#12 failure at this
-        # exact step.
-        expected_assets = {github_asset_name(name) for name in expected}
-        actual_assets = {github_asset_name(name) for name in apks}
-        missing = sorted(expected_assets - actual_assets)
-        if missing and not stripped_recovery:
-            # An APK absent from the draft as well means its upload
-            # leg never completed (cancelled/timed out after the
-            # status bundle uploaded): exclude that leg loudly and
-            # publish the rest, instead of refusing the whole
-            # release (2026-12-11 front run 48649207823: three legs
-            # lost to the Archive Job Logs timeout).  An APK that
-            # IS on the draft but missing here was lost by collect
-            # and stays fail-closed, as does any leg only partially
-            # uploaded, and any case where the draft cannot be
-            # inspected to prove which happened.
-            draft_names = draft_asset_names()
-            lost_in_collect = (
-                sorted(set(missing) & draft_names)
-                if draft_names is not None
-                else missing
-            )
-            if lost_in_collect:
-                print(
-                    "::error::APK(s) recorded as built successfully are "
-                    "missing from release-apks: " + ", ".join(missing)
-                )
-                write_output("skip_release", "true")
-                return 1
+    expected_assets = {github_asset_name(name) for name in expected}
+    actual_assets = {github_asset_name(name) for name in apks}
+    missing = sorted(expected_assets - actual_assets)
+    if missing:
+        # First try to heal collect losses from the draft itself.
+        draft_names = draft_asset_names()
+        on_draft = (
+            [name for name in missing if name in draft_names]
+            if draft_names is not None
+            else []
+        )
+        if on_draft:
+            still = _try_restore_missing(on_draft)
+            restored = set(on_draft) - set(still)
+            if restored:
+                actual_assets |= restored
+                missing = sorted(set(missing) - restored)
+        if missing:
+            # Upload-incomplete, partial, collect-lost-unrestorable,
+            # or unprovable: exclude the owning legs, prune any of
+            # their APKs that did arrive (never ship a partial leg),
+            # downgrade their reports, publish the rest.
             pair_outputs = successful_pair_outputs(reports)
             incomplete_pairs = {
                 pair
                 for pair, names in pair_outputs.items()
                 if names & set(missing)
             }
-            partial_pairs = sorted(
-                f"{app} ({source})"
-                for app, source in incomplete_pairs
-                if pair_outputs[(app, source)] & actual_assets
-            )
-            if partial_pairs:
+            prune_names: set[str] = set()
+            for pair in incomplete_pairs:
+                prune_names |= pair_outputs[pair] & actual_assets
+            removed = _prune_release_apks(prune_names)
+            if removed:
                 print(
-                    "::error::Build leg(s) only partially uploaded; "
-                    "refusing to ship a partial leg: "
-                    + ", ".join(partial_pairs)
+                    "::warning::Pruned partial-leg APK(s) so no "
+                    "partial leg ships: " + ", ".join(removed)
                 )
-                write_output("skip_release", "true")
-                return 1
+                actual_assets -= prune_names
             downgrade_upload_incomplete_reports(incomplete_pairs)
-            excluded = sorted(
+            names = sorted(
                 f"{app} ({source})" for app, source in incomplete_pairs
             )
+            if not names:
+                names = [f"missing APK {name}" for name in missing]
             print(
-                "::warning::Upload-incomplete leg(s) excluded from "
-                "this release (built successfully but the APK never "
-                "reached the draft; re-run them): "
-                + ", ".join(excluded)
+                "::warning::Leg(s) excluded from this release "
+                "(APK missing/partial/unprovable; re-run them): "
+                + ", ".join(names)
                 + " — missing APK(s): "
                 + ", ".join(missing)
             )
-            summary = os.getenv("GITHUB_STEP_SUMMARY")
-            if summary:
-                with Path(summary).open("a", encoding="utf-8") as handle:
-                    handle.write(
-                        "## Upload-incomplete legs excluded\n\n"
-                        "These legs built successfully but their APK "
-                        "upload never completed, so they are NOT in "
-                        "this release and must be re-run:\n\n"
-                        + "".join(f"- {pair}\n" for pair in excluded)
-                    )
-            write_output(
-                "upload_incomplete_pairs", ",".join(excluded)
-            )
+            excluded.extend(names)
+            write_output("upload_incomplete_pairs", ",".join(names))
             expected_assets -= set(missing)
-        elif missing:
-            print(
-                "::error::APK(s) recorded as built successfully are "
-                "missing from release-apks: " + ", ".join(missing)
-            )
-            write_output("skip_release", "true")
-            return 1
-        unexpected = sorted(actual_assets - expected_assets)
-        if unexpected:
-            # AO-X-10: an APK with no successful build report behind
-            # it is an error, not a warning — this layer sets
-            # skip_release and must not be the weakest link.
-            print(
-                "::error::APK(s) in release-apks have no successful "
-                "build report: " + ", ".join(unexpected)
-            )
-            write_output("skip_release", "true")
-            return 1
+            expected_assets -= prune_names
 
+    unexpected = sorted(actual_assets - expected_assets)
+    if unexpected:
+        # No successful report behind it: prune, never ship, but do
+        # not refuse the proven rest of the release.
+        removed = _prune_release_apks(set(unexpected))
+        print(
+            "::warning::APK(s) with no successful build report "
+            "pruned from this release: " + ", ".join(removed or unexpected)
+        )
+        excluded.extend(f"unproven APK {name}" for name in unexpected)
+        actual_assets -= set(unexpected)
+
+    remaining = sorted(path.name for path in RELEASE_DIR.glob("*.apk"))
+    if excluded:
+        write_output("excluded_pairs", ",".join(sorted(set(excluded))))
+        summary = os.getenv("GITHUB_STEP_SUMMARY")
+        if summary:
+            with Path(summary).open("a", encoding="utf-8") as handle:
+                handle.write(
+                    "## Legs excluded from this release\n\n"
+                    "These legs are NOT in this release and must be "
+                    "re-run:\n\n"
+                    + "".join(
+                        f"- {pair}\n" for pair in sorted(set(excluded))
+                    )
+                )
+    if not remaining:
+        print(
+            "::warning::No publishable APKs remain after exclusions; "
+            "skipping this release cleanly."
+        )
+        write_output("skip_release", "true")
+        return 0
     write_output("skip_release", "false")
-    subprocess.run([sys.executable, "-m", "scripts.release_metadata"], check=True)
+    try:
+        subprocess.run(
+            [sys.executable, "-m", "scripts.release_metadata"],
+            check=True,
+            timeout=120,
+        )
+    except Exception as error:  # noqa: BLE001 - notes metadata only
+        print(f"::warning::release_metadata failed ({error}); "
+              "publishing without it.")
     return 0
 
 

@@ -528,7 +528,7 @@ class FinalScanProvenanceTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     create_release._final_scan_enabled()
 
-    def test_missing_provenance_rejected_when_scan_enabled(self) -> None:
+    def test_missing_provenance_withholds_all_when_scan_enabled(self) -> None:
         from scripts import create_release, draft_release
         from scripts.virustotal_gate import FinalReportError
 
@@ -551,10 +551,11 @@ class FinalScanProvenanceTests(unittest.TestCase):
                 ), mock.patch.object(
                     draft_release, "download_asset", fake_download
                 ):
-                    with self.assertRaises(FinalReportError):
-                        create_release._load_final_scan(
-                            tag, "owner/repo", scan_enabled=True
-                        )
+                    payload = create_release._load_final_scan(
+                        tag, "owner/repo", scan_enabled=True
+                    )
+                    self.assertEqual(payload["results"], [])
+                    self.assertTrue(payload["failures"])
             finally:
                 os.chdir(cwd)
 
@@ -616,7 +617,7 @@ class CheckReleaseAssetsTests(unittest.TestCase):
             ]
             self.assertEqual(self._run_main(root, matrix), 0)
 
-    def test_unrecorded_pair_still_blocks(self) -> None:
+    def test_unrecorded_pair_excluded(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self._good_pair(root)
@@ -624,7 +625,7 @@ class CheckReleaseAssetsTests(unittest.TestCase):
                 {"app_name": "good", "source": "source"},
                 {"app_name": "ghost", "source": "source"},
             ]
-            self.assertEqual(self._run_main(root, matrix), 1)
+            self.assertEqual(self._run_main(root, matrix), 0)
 
 
 class GenerateReleaseTagGuardTests(unittest.TestCase):

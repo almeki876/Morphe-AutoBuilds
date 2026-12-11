@@ -122,7 +122,7 @@ class UploadIncompleteReleaseTests(unittest.TestCase):
             )
             self.assertEqual(kept["status"], "success")
 
-    def test_apk_on_draft_but_missing_locally_fails_closed(self) -> None:
+    def test_apk_on_draft_but_missing_locally_excludes_leg(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             code, output, _ = self._run(
                 Path(directory),
@@ -133,10 +133,14 @@ class UploadIncompleteReleaseTests(unittest.TestCase):
                 present_apks=["Good.apk"],
                 draft_assets=["Good.apk", "Lost.apk"],
             )
-            self.assertEqual(code, 1)
-            self.assertIn("skip_release=true", output)
+            # Fundamental rule: restore is attempted, failure
+            # excludes the leg; the proven rest publishes.
+            self.assertEqual(code, 0)
+            self.assertIn("skip_release=false", output)
+            self.assertIn("excluded_pairs=", output)
+            self.assertIn("lost (src)", output)
 
-    def test_unprovable_draft_state_fails_closed(self) -> None:
+    def test_unprovable_draft_state_excludes_leg(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             code, output, _ = self._run(
                 Path(directory),
@@ -147,10 +151,11 @@ class UploadIncompleteReleaseTests(unittest.TestCase):
                 present_apks=["Good.apk"],
                 draft_assets=None,
             )
-            self.assertEqual(code, 1)
-            self.assertIn("skip_release=true", output)
+            self.assertEqual(code, 0)
+            self.assertIn("skip_release=false", output)
+            self.assertIn("lost (src)", output)
 
-    def test_partially_uploaded_leg_fails_closed(self) -> None:
+    def test_partially_uploaded_leg_excluded_and_pruned(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             code, output, _ = self._run(
                 Path(directory),
@@ -162,10 +167,13 @@ class UploadIncompleteReleaseTests(unittest.TestCase):
                 present_apks=["Split-arm64.apk"],
                 draft_assets=["Split-arm64.apk"],
             )
-            self.assertEqual(code, 1)
+            self.assertEqual(code, 0)
             self.assertIn("skip_release=true", output)
+            self.assertFalse(
+                (Path(directory) / "release-apks" / "Split-arm64.apk").exists()
+            )
 
-    def test_unexpected_apk_still_fails_closed(self) -> None:
+    def test_unexpected_apk_pruned_rest_publishes(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             code, output, _ = self._run(
                 Path(directory),
@@ -175,8 +183,11 @@ class UploadIncompleteReleaseTests(unittest.TestCase):
                 present_apks=["Good.apk", "Stray.apk"],
                 draft_assets=["Good.apk", "Stray.apk"],
             )
-            self.assertEqual(code, 1)
-            self.assertIn("skip_release=true", output)
+            self.assertEqual(code, 0)
+            self.assertIn("skip_release=false", output)
+            self.assertFalse(
+                (Path(directory) / "release-apks" / "Stray.apk").exists()
+            )
 
 
 class ReleaseIdCacheTests(unittest.TestCase):

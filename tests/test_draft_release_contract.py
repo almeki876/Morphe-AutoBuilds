@@ -414,16 +414,19 @@ class ReadonlyRateLimitRetryTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertEqual(run_mock.call_count, 3)
 
-    def test_rate_limit_gives_up_after_attempt_cap(self) -> None:
+    def test_rate_limit_gives_up_at_budget(self) -> None:
         limited = self._result(1, "API rate limit exceeded for installation")
         with mock.patch.object(
             draft_release, "run", return_value=limited
         ) as run_mock, mock.patch.object(draft_release.time, "sleep"):
             result = draft_release.run_readonly(["gh", "api", "repos/o/r/releases"])
         self.assertEqual(result.returncode, 1)
-        self.assertEqual(
+        # Total read budget bounds the retries before the attempt
+        # cap: nested sleeps must not outlive the tail job.
+        self.assertLess(
             run_mock.call_count, draft_release.READ_RATE_LIMIT_ATTEMPTS
         )
+        self.assertGreaterEqual(run_mock.call_count, 2)
 
 
 if __name__ == "__main__":

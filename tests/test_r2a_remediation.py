@@ -153,7 +153,7 @@ class ResumeRoutingTests(unittest.TestCase):
     def test_total_zero_without_published_tag_skips(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             code, outputs = self._run_main(Path(directory), published=False)
-            self.assertEqual(code, 1)
+            self.assertEqual(code, 0)
             self.assertIn("skip_release=true", outputs)
             self.assertNotIn("resumed=true", outputs)
 

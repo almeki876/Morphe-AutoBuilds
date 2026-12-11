@@ -248,6 +248,12 @@ def merge_reports(
 ) -> int:
     results, failures, cache = load_chunk_results(directory)
     if not results and not failures:
+        # Remove stale outputs: a previous report left in place
+        # would be uploaded/trusted as this run's verdicts.
+        for stale in (output_json, output_markdown):
+            if stale.is_file():
+                stale.unlink()
+                print(f"Removed stale consolidated report {stale}.", flush=True)
         print(f"No VirusTotal scan reports found in {directory}; skipping consolidated report.", flush=True)
         return 0
 

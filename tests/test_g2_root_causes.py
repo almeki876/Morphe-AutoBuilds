@@ -291,7 +291,7 @@ class WithheldPairsStrictTests(unittest.TestCase):
 
 
 class PrepareMainFailClosedTests(unittest.TestCase):
-    def test_reports_present_but_no_success_raises(self) -> None:
+    def test_reports_present_but_no_success_collects_none(self) -> None:
         with tempfile.TemporaryDirectory() as directory, _Cwd(Path(directory)):
             root = Path(directory)
             (root / "build-results").mkdir()
@@ -300,12 +300,14 @@ class PrepareMainFailClosedTests(unittest.TestCase):
             )
             (root / "all-apks").mkdir()
             (root / "all-apks" / "Stray.apk").write_bytes(b"apk")
-            with self.assertRaises(RuntimeError):
-                prepare_release_assets.main()
+            self.assertEqual(prepare_release_assets.main(), 0)
+            self.assertFalse(
+                (root / "release-apks" / "Stray.apk").exists()
+            )
 
 
 class CheckMainFailClosedTests(unittest.TestCase):
-    def test_missing_expected_matrix_fails(self) -> None:
+    def test_missing_expected_matrix_prunes_unproven(self) -> None:
         with tempfile.TemporaryDirectory() as directory, _Cwd(Path(directory)):
             root = Path(directory)
             (root / "release-apks").mkdir()
@@ -314,7 +316,9 @@ class CheckMainFailClosedTests(unittest.TestCase):
             env = {"GITHUB_OUTPUT": str(output)}
             with mock.patch.dict(os.environ, env, clear=True):
                 code = check_release_assets.main()
-            self.assertEqual(code, 1)
+            # No matrix and no reports: nothing is proven, the APK
+            # is pruned and the release skips cleanly.
+            self.assertEqual(code, 0)
             self.assertIn("skip_release=true", output.read_text(encoding="utf-8"))
 
 

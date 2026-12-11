@@ -54,6 +54,8 @@ def recorded_output_apks(report_root: Path) -> set[str]:
             continue
         if str(payload.get("status") or "") != "success":
             continue
+        if not payload.get("app_name") or not payload.get("source"):
+            continue  # unattributed report proves nothing
         if (
             payload.get("lifecycle_status") == "success_partial"
             or payload.get("fully_applied") is False
@@ -68,7 +70,11 @@ def recorded_output_apks(report_root: Path) -> set[str]:
     for path in sorted(report_root.glob("*.txt")):
         status: str | None = None
         apks: list[str] = []
-        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        for line in lines:
             if "<<EOF" in line:
                 # Everything past the first heredoc marker is free-form
                 # log text, not key=value fields.
@@ -112,16 +118,29 @@ def collect_apks(
             continue
         previous = seen.get(apk.name)
         if previous is not None:
-            # Two build outputs with the same file name: copying both
-            # would silently ship whichever came last under that name.
-            raise RuntimeError(
-                f"Duplicate APK file name {apk.name!r} in {source}: "
-                f"{previous} and {apk}. Refusing to collect ambiguous "
-                "release assets."
+            # Ambiguous duplicate: quarantine BOTH copies (the leg
+            # is excluded downstream) instead of refusing the
+            # whole release (2026-12-11 fundamental rule).
+            print(
+                f"::warning::Duplicate APK file name {apk.name!r} "
+                f"({previous} and {apk}); quarantining both copies."
             )
+            target = destination / apk.name
+            if target.is_file():
+                target.unlink()
+            collected = [c for c in collected if c.name != apk.name]
+            seen[apk.name] = apk
+            continue
         seen[apk.name] = apk
         target = destination / apk.name
-        shutil.copy2(apk, target)
+        try:
+            shutil.copy2(apk, target)
+        except OSError as error:
+            print(f"::warning::Could not copy {apk} ({error}); "
+                  "its leg will be excluded downstream.")
+            if target.is_file():
+                target.unlink()
+            continue
         collected.append(target)
     return collected
 
@@ -151,11 +170,12 @@ def main() -> int:
         # fallback remains only when there is no report directory at
         # all (a local or legacy flow with nothing to distinguish
         # recorded outputs from strays).
-        raise RuntimeError(
-            f"Build reports exist under {report_root} but none "
-            "recorded a successful build output. Refusing to collect "
-            "APKs without the recorded-output filter."
+        print(
+            f"::warning::Build reports exist under {report_root} "
+            "but none recorded a successful build output; "
+            "collecting no APKs (clean skip downstream)."
         )
+        allowed = {"__none__"}
     collected = collect_apks(
         Path("all-apks"),
         Path("release-apks"),

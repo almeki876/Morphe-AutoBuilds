@@ -293,18 +293,35 @@ def _rate_limit_sleep(attempt: int) -> None:
 
 
 def run_readonly(command: list[str], *, timeout: float = 300) -> subprocess.CompletedProcess[str]:
-    """Run a read-only gh call, waiting out rate limits and GitHub 5xx."""
-    result = run(command, check=False, timeout=timeout)
+    """Run a read-only gh call, waiting out rate limits and GitHub 5xx.
+
+    Bounded by a total budget (DRAFT_READ_BUDGET_SECONDS, default
+    600): nested retries used to stack to ~83 minutes per read,
+    outliving the job timeout that was supposed to bound them and
+    converting a rate limit into a cancelled tail job.
+    """
+    budget = float(os.environ.get("DRAFT_READ_BUDGET_SECONDS", "600"))
+    deadline = time.monotonic() + budget
+    result = run(command, check=False, timeout=min(timeout, budget))
     attempt = 1
     while result.returncode != 0 and attempt < READ_RATE_LIMIT_ATTEMPTS:
         detail = (result.stderr or result.stdout or "")
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
         if _is_rate_limit_detail(detail):
-            _rate_limit_sleep(attempt)
+            delay = min(900.0, 60.0 * 2 ** (attempt - 1)) + random.uniform(0, 30)
         elif _is_transient_github_detail(detail):
-            time.sleep(min(120.0, 10.0 * 2 ** (attempt - 1)) + random.uniform(0, 10))
+            delay = min(120.0, 10.0 * 2 ** (attempt - 1)) + random.uniform(0, 10)
         else:
             break
-        result = run(command, check=False, timeout=timeout)
+        if delay >= remaining:
+            break
+        time.sleep(delay)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        result = run(command, check=False, timeout=min(timeout, remaining))
         attempt += 1
     return result
 
@@ -940,7 +957,9 @@ def _paginated_asset_records(tag: str, repository: str) -> list[tuple[str, str]]
         [
             "gh", "api", "--paginate",
             f"repos/{repository}/releases/{release_id}/assets?per_page=100",
-            "--jq", '.[] | [.name, (.digest // "")] | @tsv',
+            "--jq",
+            '.[] | select(.state == "uploaded" or .state == null) '
+            '| [.name, (.digest // "")] | @tsv',
         ],
     )
     if result.returncode != 0:
@@ -1301,6 +1320,9 @@ def delete_asset(tag: str, repository: str, asset_name: str) -> None:
             )
             return
         except subprocess.CalledProcessError as exc:
+            detail_text = ((exc.stderr or "") or (exc.stdout or "")).lower()
+            if "not found" in detail_text or "404" in detail_text:
+                return  # already gone: deletion is idempotent
             last_error = exc
             if attempt < 2:
                 time.sleep(_delete_retry_delay(exc))
@@ -2044,6 +2066,7 @@ def collect_assets(
     # Bytes are None for legacy per-file assets not yet downloaded;
     # bundle entries arrive verified by read_transfer_bundle.
     entries: list[tuple[str, str, str, str, str, bytes | None]] = []
+    collect_failures: list[str] = []
     with tempfile.TemporaryDirectory(prefix="morphe-collect-") as staging:
         staging_dir = Path(staging)
         for name in names:
@@ -2052,21 +2075,29 @@ def collect_assets(
                 continue
             app, source, bundle_filename = bundle
             if bundle_filename not in TRANSFER_BUNDLES:
-                # An unrecognised bundle's contents cannot be known
-                # from its name, so skipping it could silently drop
-                # a wanted payload.  Fail loudly instead.
-                raise RuntimeError(
-                    f"Draft release {tag} has unknown transfer bundle "
-                    f"asset {name}; refusing to collect past a payload "
-                    "whose contents cannot be determined."
-                )
+                # Unknown bundle: quarantine this leg (downstream
+                # exclusion names it unreported) instead of refusing
+                # the whole collect (2026-12-11 fundamental rule).
+                print(f"::warning::Unknown transfer bundle {name} "
+                      "quarantined; its leg will be excluded.")
+                collect_failures.append(name)
+                continue
             if not bundle_needed(bundle_filename):
                 continue
             downloaded = staging_dir / name
-            download_asset(tag, repository, name, downloaded)
-            for kind, filename, data in read_transfer_bundle(
-                downloaded, bundle_filename
-            ):
+            try:
+                download_asset(tag, repository, name, downloaded)
+                bundle_entries = read_transfer_bundle(
+                    downloaded, bundle_filename
+                )
+            except Exception as error:  # noqa: BLE001 - quarantine leg
+                if pair is not None:
+                    raise
+                print(f"::warning::Bundle {name} quarantined "
+                      f"({error}); its leg will be excluded.")
+                collect_failures.append(name)
+                continue
+            for kind, filename, data in bundle_entries:
                 entries.append((name, app, source, kind, filename, data))
         for name in names:
             if not name or name == "virustotal-cache-v1.json":
@@ -2173,11 +2204,22 @@ def collect_assets(
                     collected[group].append(target)
             return targets
 
+        def place_quarantined(entry) -> None:
+            try:
+                place_entry(*entry)
+            except Exception as error:  # noqa: BLE001 - quarantine leg
+                if pair is not None:
+                    raise
+                print(f"::warning::Collect entry {entry[0]} "
+                      f"quarantined ({error}); its leg will be "
+                      "excluded downstream.")
+                collect_failures.append(entry[0])
+
         # apk-sources metadata first: provenance for the release notes.
         if "apks" in wanted:
             for entry in entries:
                 if entry[3] == KIND_APK_SOURCES:
-                    place_entry(*entry)
+                    place_quarantined(entry)
         apk_asset_sources: dict[str, str] = {}
         apk_owner = (
             _apk_owners(root / dirs["apks"], apk_asset_sources)
@@ -2197,7 +2239,7 @@ def collect_assets(
                 if entry[3] != KIND_BUILD_STATUS:
                     continue
                 _asset, app, source, _kind, filename, _data = entry
-                place_entry(*entry)
+                place_quarantined(entry)
                 target = root / dirs["build-results"] / filename
                 for output_name in _recorded_output_apks(target):
                     # Registers both the recorded local name and the
@@ -2210,7 +2252,7 @@ def collect_assets(
                     )
 
         for entry in entries:
-            place_entry(*entry)
+            place_quarantined(entry)
 
         # Plain-named payload assets (the patched APKs).  Transfer
         # assets -- including the unbundled base APK -- were handled
@@ -2229,7 +2271,16 @@ def collect_assets(
                 else:
                     app, source = owner
                     target = root / dirs["apks"] / f"apk-{app}-{source}" / name
-                download_asset(tag, repository, name, target)
+                try:
+                    download_asset(tag, repository, name, target)
+                except Exception as error:  # noqa: BLE001 - exclude leg
+                    if pair is not None:
+                        raise
+                    print(f"::warning::APK {name} could not be "
+                          f"collected ({error}); its leg will be "
+                          "excluded downstream.")
+                    collect_failures.append(name)
+                    continue
                 collected["apks"].append(target)
 
 
@@ -2281,23 +2332,33 @@ def collect_assets(
         if any(not target.is_file() for target in targets)
     )
     if missing:
-        raise RuntimeError(
+        message = (
             f"Collect from draft release {tag} did not restore "
-            f"{len(missing)} transfer asset(s): {', '.join(missing)}. "
-            f"Expected them under {root}; release assets seen: "
-            f"{', '.join(names)}"
+            f"{len(missing)} transfer asset(s): {', '.join(missing)}."
         )
+        if pair is not None:
+            raise RuntimeError(message)
+        print(f"::warning::{message} Their legs will be excluded "
+              "downstream; the rest proceeds.")
     unparsed = sorted(
         name for name in names
         if name.startswith(TRANSFER_PREFIX)
         and parse_transfer_asset_name(name) is None
     )
     if unparsed:
-        raise RuntimeError(
+        message = (
             f"Draft release {tag} has transfer asset(s) whose names do not "
             "parse as ci-transfer-<kind>--<app>--<source>--<file>: "
             f"{', '.join(unparsed)}"
         )
+        if pair is not None:
+            raise RuntimeError(message)
+        print(f"::warning::{message} Quarantined; affected legs "
+              "will be excluded downstream.")
+    if collect_failures:
+        print(f"::warning::Collect quarantined "
+              f"{len(set(collect_failures))} asset(s): "
+              + ", ".join(sorted(set(collect_failures))))
     return collected
 
 

@@ -22,7 +22,7 @@ class RecordedOutputApksTests(unittest.TestCase):
             root = Path(directory)
             (root / "a-x.json").write_text(
                 json.dumps(
-                    {"status": "success", "output_apks": ["A.apk"]}
+                    {"app_name": "a", "source": "x", "status": "success", "output_apks": ["A.apk"]}
                 ),
                 encoding="utf-8",
             )
@@ -99,7 +99,7 @@ class CollectApksFilterTests(unittest.TestCase):
             )
             self.assertEqual(len(collected), 3)
 
-    def test_duplicate_check_still_applies_to_collected_files(self) -> None:
+    def test_duplicate_quarantine_applies_to_collected_files(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "all-apks"
@@ -107,10 +107,10 @@ class CollectApksFilterTests(unittest.TestCase):
                 folder = source / sub
                 folder.mkdir(parents=True)
                 (folder / "Same.apk").write_bytes(b"x")
-            with self.assertRaisesRegex(RuntimeError, "Duplicate APK"):
-                prepare_release_assets.collect_apks(
-                    source, root / "release-apks", {"Same.apk"}
-                )
+            collected = prepare_release_assets.collect_apks(
+                source, root / "release-apks", {"Same.apk"}
+            )
+            self.assertEqual(collected, [])
 
 
 if __name__ == "__main__":

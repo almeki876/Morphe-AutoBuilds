@@ -448,7 +448,7 @@ class CheckReleaseAssetsPairTests(unittest.TestCase):
         ):
             return check_release_assets.main(), output
 
-    def test_missing_pair_report_fails_loudly(self) -> None:
+    def test_missing_pair_report_excluded(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             code, output = self._main(
@@ -458,10 +458,11 @@ class CheckReleaseAssetsPairTests(unittest.TestCase):
                 [{"app_name": "a", "source": "x"},
                  {"app_name": "b", "source": "y"}],
             )
-            self.assertEqual(code, 1)
-            self.assertIn("skip_release=true", output.read_text(encoding="utf-8"))
+            self.assertEqual(code, 0)
+            self.assertIn("skip_release=false", output.read_text(encoding="utf-8"))
+            self.assertIn("b (y)", output.read_text(encoding="utf-8"))
 
-    def test_corrupt_report_fails_loudly(self) -> None:
+    def test_corrupt_report_excluded(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             code, output = self._main(
@@ -469,10 +470,10 @@ class CheckReleaseAssetsPairTests(unittest.TestCase):
                 {"a-x.json": "{not json"},
                 [{"app_name": "a", "source": "x"}],
             )
-            self.assertEqual(code, 1)
+            self.assertEqual(code, 0)
             self.assertIn("skip_release=true", output.read_text(encoding="utf-8"))
 
-    def test_unattributed_report_fails_loudly(self) -> None:
+    def test_unattributed_report_excluded(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             code, output = self._main(
@@ -480,7 +481,7 @@ class CheckReleaseAssetsPairTests(unittest.TestCase):
                 {"a-x.json": {"status": "success", "output_apks": ["A.apk"]}},
                 [{"app_name": "a", "source": "x"}],
             )
-            self.assertEqual(code, 1)
+            self.assertEqual(code, 0)
             self.assertIn("skip_release=true", output.read_text(encoding="utf-8"))
 
     def test_complete_pair_set_passes(self) -> None:
@@ -504,7 +505,12 @@ def _raw_expected(report_root: Path) -> set[str]:
             payload = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
-        if isinstance(payload, dict) and payload.get("status") == "success":
+        if (
+            isinstance(payload, dict)
+            and payload.get("status") == "success"
+            and payload.get("app_name")
+            and payload.get("source")
+        ):
             for item in payload.get("output_apks") or []:
                 if isinstance(item, str) and item:
                     names.add(Path(item).name)

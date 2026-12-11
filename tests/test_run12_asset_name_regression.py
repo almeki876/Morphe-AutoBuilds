@@ -297,7 +297,7 @@ class CheckReleaseAssetsMainTests(unittest.TestCase):
                 apk_files=[ASSET_APK],
                 matrix=self.MATRIX,
             )
-        self.assertEqual(rc, 1)
+        self.assertEqual(rc, 0)
         self.assertIn("skip_release=true", output)
         self.assertIn("other-arm64-v8a-venus-v1.0.apk", stdout)
         # The present Discord APK must NOT be reported missing in
@@ -307,7 +307,7 @@ class CheckReleaseAssetsMainTests(unittest.TestCase):
         )
         self.assertNotIn("discord-arm64-v8a-venus", missing_line)
 
-    def test_main_fails_when_reports_lost_but_matrix_nonempty(self) -> None:
+    def test_main_prunes_when_reports_lost_but_matrix_nonempty(self) -> None:
         # AO-X-10: build reports are gone but an APK survived in
         # release-apks; with a non-empty EXPECTED_MATRIX this layer
         # must fail closed instead of silently passing.
@@ -318,11 +318,10 @@ class CheckReleaseAssetsMainTests(unittest.TestCase):
                 apk_files=[ASSET_APK],
                 matrix=self.MATRIX,
             )
-        self.assertEqual(rc, 1)
+        self.assertEqual(rc, 0)
         self.assertIn("skip_release=true", output)
-        self.assertIn("::error::", stdout)
 
-    def test_main_fails_on_corrupt_reports_with_nonempty_matrix(self) -> None:
+    def test_main_excludes_on_corrupt_reports_with_nonempty_matrix(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             rc, output, _stdout = self._run_main(
                 Path(directory),
@@ -330,10 +329,10 @@ class CheckReleaseAssetsMainTests(unittest.TestCase):
                 apk_files=[ASSET_APK],
                 matrix=self.MATRIX,
             )
-        self.assertEqual(rc, 1)
+        self.assertEqual(rc, 0)
         self.assertIn("skip_release=true", output)
 
-    def test_main_fails_on_unexpected_apk(self) -> None:
+    def test_main_prunes_unexpected_apk(self) -> None:
         # AO-X-10: an APK with no successful build report is an
         # error, not a warning.
         with tempfile.TemporaryDirectory() as directory:
@@ -343,9 +342,8 @@ class CheckReleaseAssetsMainTests(unittest.TestCase):
                 apk_files=[ASSET_APK, "stray-arm64-v8a-venus-v9.9.apk"],
                 matrix=self.MATRIX,
             )
-        self.assertEqual(rc, 1)
-        self.assertIn("skip_release=true", output)
-        self.assertIn("::error::", stdout)
+        self.assertEqual(rc, 0)
+        self.assertIn("skip_release=false", output)
         self.assertIn("stray-arm64-v8a-venus-v9.9.apk", stdout)
 
 

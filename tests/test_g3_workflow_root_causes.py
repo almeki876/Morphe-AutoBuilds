@@ -226,13 +226,15 @@ class FinalVtScanTests(unittest.TestCase):
         # The job itself is gated on the opt-out input.
         self.assertIn("final_vt_scan", self.job["if"])
 
-    def test_create_release_gates_on_the_scan(self) -> None:
+    def test_create_release_not_skipped_by_scan_failure(self) -> None:
         create_release = self.build["jobs"]["create-release"]
         self.assertIn("scan-final-apks", create_release["needs"])
+        # Fundamental rule: scan infra failure must not skip CIR;
+        # per-pair gates withhold unscanned legs inside.
         self.assertIn(
-            "needs.scan-final-apks.result == 'success'", create_release["if"]
+            "needs.scan-final-apks.result != 'cancelled'",
+            create_release["if"],
         )
-        self.assertIn("final_vt_scan", create_release["if"])
 
 
 class M3bFinalScanGateWiringTests(unittest.TestCase):

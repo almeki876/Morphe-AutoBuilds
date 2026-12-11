@@ -468,7 +468,7 @@ class CreateReleaseSafetyTests(unittest.TestCase):
                     "tag", "owner/repo", {"App.apk"}
                 )
 
-    def test_failed_cache_export_deletes_nothing(self) -> None:
+    def test_failed_cache_export_publishes_without_cache(self) -> None:
         # Ordering (RC-03): the fallible, non-destructive preparation
         # runs before any deletion, so a failure leaves the draft
         # exactly as the build jobs left it.
@@ -513,11 +513,37 @@ class CreateReleaseSafetyTests(unittest.TestCase):
                 ),
                 mock.patch.object(create_release.draft_release, "delete_asset") as delete,
                 mock.patch.object(create_release.draft_release, "publish_draft") as publish,
+                mock.patch.object(
+                    create_release.draft_release, "upload_asset"
+                ),
+                mock.patch.object(
+                    create_release.draft_release,
+                    "list_asset_records",
+                    side_effect=lambda _t, _r: [
+                        (
+                            "App.apk",
+                            "sha256:"
+                            + __import__("hashlib").sha256(
+                                (release_dir / "App.apk").read_bytes()
+                            ).hexdigest(),
+                        )
+                    ],
+                ),
+                mock.patch.object(
+                    create_release.draft_release,
+                    "remove_transfer_assets",
+                    return_value=[],
+                ),
+                mock.patch.object(
+                    create_release.draft_release,
+                    "remove_incomplete_assets",
+                    return_value=[],
+                ),
             ):
-                with self.assertRaisesRegex(RuntimeError, "export boom"):
-                    create_release.create_release("tag", "owner/repo")
-            delete.assert_not_called()
-            publish.assert_not_called()
+                # Cache export is an extra, not a gate: publish
+                # proceeds without the portable cache.
+                create_release.create_release("tag", "owner/repo")
+            publish.assert_called_once()
 
 
 # ---------------------------------------------------------------------------
@@ -788,29 +814,30 @@ class StateGuardTests(unittest.TestCase):
 
 
 class ReleaseAssetCheckTests(unittest.TestCase):
-    def test_collect_apks_rejects_duplicate_names(self) -> None:
+    def test_collect_apks_quarantines_duplicate_names(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for sub in ("a", "b"):
                 folder = root / "all-apks" / sub
                 folder.mkdir(parents=True)
                 (folder / "Same.apk").write_bytes(b"x")
-            with self.assertRaisesRegex(RuntimeError, "Duplicate APK"):
-                prepare_release_assets.collect_apks(
-                    root / "all-apks", root / "release-apks"
-                )
+            collected = prepare_release_assets.collect_apks(
+                root / "all-apks", root / "release-apks"
+            )
+            self.assertEqual(collected, [])
+            self.assertFalse((root / "release-apks" / "Same.apk").exists())
 
     def test_expected_output_apks_only_from_successful_reports(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "a-x.json").write_text(
                 json.dumps(
-                    {"status": "success", "output_apks": ["A.apk", "B.apk"]}
+                    {"app_name": "a", "source": "x", "status": "success", "output_apks": ["A.apk", "B.apk"]}
                 ),
                 encoding="utf-8",
             )
             (root / "b-y.json").write_text(
-                json.dumps({"status": "failure", "output_apks": ["C.apk"]}),
+                json.dumps({"app_name": "b", "source": "y", "status": "failure", "output_apks": ["C.apk"]}),
                 encoding="utf-8",
             )
             self.assertEqual(

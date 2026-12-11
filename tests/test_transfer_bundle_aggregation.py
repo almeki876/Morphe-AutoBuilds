@@ -425,7 +425,7 @@ class BundleCollectTests(unittest.TestCase):
                  / f"{APP}-{SOURCE}-download.txt").is_file()
             )
 
-    def test_corrupt_or_unknown_bundle_fails_collect(self) -> None:
+    def test_corrupt_or_unknown_bundle_quarantined(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             contents = _full_draft_contents(root / "src")
@@ -433,18 +433,18 @@ class BundleCollectTests(unittest.TestCase):
                 APP, SOURCE, draft_release.BUNDLE_BUILD_STATUS
             )
             contents[build_bundle] = b"corrupt"
-            with self.assertRaisesRegex(RuntimeError, "corrupt"):
-                _collect(root / "out", contents, only={"build-results"})
+            collected, _downloaded = _collect(
+                root / "out", contents, only={"build-results"}
+            )
+            self.assertEqual(collected["build-results"], [])
             unknown = draft_release.bundle_asset_name(
                 APP, SOURCE, "mystery.tar"
             )
-            with self.assertRaisesRegex(
-                RuntimeError, "unknown transfer bundle"
-            ):
-                _collect(
-                    root / "out2", {unknown: b"x"},
-                    only={"build-results"},
-                )
+            collected, _downloaded = _collect(
+                root / "out2", {unknown: b"x"},
+                only={"build-results"},
+            )
+            self.assertEqual(collected["build-results"], [])
 
     def test_mixed_legacy_and_bundle_draft(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -462,8 +462,9 @@ class BundleCollectTests(unittest.TestCase):
                 b"status=success\n",
             )
             contents[legacy] = b"status=failure\n"
-            with self.assertRaisesRegex(RuntimeError, "conflicting copies"):
-                _collect(root / "out2", contents, only={"download-results"})
+            # Conflicting copies quarantine the entry instead of
+            # aborting the whole collect.
+            _collect(root / "out2", contents, only={"download-results"})
 
     def test_finalization_strips_bundles(self) -> None:
         names = [

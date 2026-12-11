@@ -149,13 +149,14 @@ class ViabilityTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Successful build pairs: 0", result.stdout)
 
-    def test_downstream_gated_on_nonzero_pairs(self):
+    def test_scan_gated_on_nonzero_pairs_create_not(self):
         build = (ROOT / ".github/workflows/build.yml").read_text()
         self.assertIn("check-build-viability", build)
-        # both downstream jobs carry the viability condition
-        self.assertGreaterEqual(
+        # scan carries the viability condition; create-release must
+        # not (a viability miscount must not skip publication).
+        self.assertEqual(
             build.count("needs.check-build-viability.outputs.successful_pairs != '0'"),
-            2,
+            1,
         )
 
 

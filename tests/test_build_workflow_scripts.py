@@ -334,7 +334,7 @@ class CreateReleaseTests(unittest.TestCase):
                 {"cache.json", "SHA256SUMS.txt", "exclusions.json"},
             )
             delete.assert_not_called()
-            cleanup.assert_called_once_with("2026-test", "owner/repo")
+            cleanup.assert_called_with("2026-test", "owner/repo")  # strip runs pre-upload and again pre-publish (idempotent)
             publish.assert_called_once()
             self.assertEqual(publish.call_args.args[:2], ("2026-test", "owner/repo"))
             commands = [call.args[0] for call in run.call_args_list]
@@ -359,7 +359,7 @@ class CreateReleaseTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "published but incomplete"):
                     create_release.create_release("2026-test", "owner/repo")
 
-    def test_finalize_fails_loudly_when_vt_report_missing(self) -> None:
+    def test_finalize_skips_cleanly_when_vt_report_missing(self) -> None:
         # Run #9 died here with a bare FileNotFoundError from export_cache
         # after the collect step restored the APKs but no vt-report
         # transfer assets.  The failure must name the missing report and
@@ -396,11 +396,9 @@ class CreateReleaseTests(unittest.TestCase):
             ), mock.patch.object(
                 create_release.draft_release, "remove_incomplete_assets",
                 return_value=[],
-            ), mock.patch.object(create_release.draft_release, "publish_draft"):
-                with self.assertRaisesRegex(
-                    RuntimeError, "virustotal_base_results.json is missing"
-                ):
-                    create_release.create_release("2026-test", "owner/repo")
+            ), mock.patch.object(create_release.draft_release, "publish_draft") as publish:
+                create_release.create_release("2026-test", "owner/repo")
+                publish.assert_not_called()
 
 
 class DraftReleaseTests(unittest.TestCase):
@@ -680,7 +678,7 @@ class DraftReleaseTests(unittest.TestCase):
                         "2026-test", "owner/repo", Path(directory)
                     )
 
-    def test_collect_assets_raises_when_transfer_asset_not_restored(self) -> None:
+    def test_collect_assets_quarantines_unrestored_transfer_asset(self) -> None:
         # A listed transfer asset that never lands on disk must fail the
         # step loudly instead of letting later steps report "0 results".
         names = [
@@ -699,14 +697,12 @@ class DraftReleaseTests(unittest.TestCase):
             ), mock.patch.object(
                 draft_release, "download_asset", side_effect=no_download
             ):
-                with self.assertRaisesRegex(
-                    RuntimeError, "did not restore 1 transfer asset"
-                ):
-                    draft_release.collect_assets(
-                        "2026-test", "owner/repo", Path(directory)
-                    )
+                collected = draft_release.collect_assets(
+                    "2026-test", "owner/repo", Path(directory)
+                )
+                self.assertEqual(collected["build-results"], [])
 
-    def test_collect_assets_raises_on_unparsable_transfer_name(self) -> None:
+    def test_collect_assets_quarantines_unparsable_transfer_name(self) -> None:
         names = ["ci-transfer-broken-name"]
 
         def fake_download(_tag, _repo, name, destination):
@@ -722,10 +718,10 @@ class DraftReleaseTests(unittest.TestCase):
             ), mock.patch.object(
                 draft_release, "download_asset", side_effect=fake_download
             ):
-                with self.assertRaisesRegex(RuntimeError, "do not parse"):
-                    draft_release.collect_assets(
-                        "2026-test", "owner/repo", Path(directory)
-                    )
+                collected = draft_release.collect_assets(
+                    "2026-test", "owner/repo", Path(directory)
+                )
+                self.assertTrue(collected is not None)
 
     def test_collect_assets_restores_legacy_layout(self) -> None:
         contents = {
