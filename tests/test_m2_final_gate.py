@@ -294,6 +294,13 @@ class CreateReleaseFinalGateTests(unittest.TestCase):
         )
         stack.enter_context(
             mock.patch.object(
+                create_release.draft_release,
+                "remove_incomplete_assets",
+                return_value=[],
+            )
+        )
+        stack.enter_context(
+            mock.patch.object(
                 create_release.draft_release, "publish_draft", publish
             )
         )

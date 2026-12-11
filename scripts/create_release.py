@@ -1053,6 +1053,17 @@ def create_release(tag: str, repository: str) -> None:
     removed = draft_release.remove_transfer_assets(tag, repository)
     if removed:
         print(f"Removed {len(removed)} transfer asset(s) from the draft")
+    # Starter records (uploads that never completed, e.g. a
+    # rate-limited APK upload) hold no bytes and are excluded from
+    # every listing; delete them here so the published release never
+    # carries a broken asset.  The missing leg itself is reported by
+    # the upload-incomplete issue path, never by failing the release.
+    incomplete = draft_release.remove_incomplete_assets(tag, repository)
+    if incomplete:
+        print(
+            f"Removed {len(incomplete)} incomplete (starter) "
+            f"asset(s) from the draft: {', '.join(incomplete)}"
+        )
 
     # The integrity record this release publishes (C4-12): all four
     # files were produced and uploaded above, so the final check can

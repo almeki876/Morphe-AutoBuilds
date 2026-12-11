@@ -808,6 +808,12 @@ def _release_info_by_id(tag: str, repository: str, release_id: str) -> dict:
                 "name": str(asset.get("name") or ""),
                 "size": int(asset.get("size") or 0),
                 "createdAt": str(asset.get("created_at") or ""),
+                # Upload state ("uploaded" / "starter"): a starter
+                # asset is an upload that never completed (2026-12-11
+                # back run: rate-limited photoshop-mix upload left a
+                # starter record); its bytes are not downloadable, so
+                # asset listings must be able to tell it apart.
+                "state": str(asset.get("state") or ""),
             }
             for asset in payload.get("assets") or []
             if isinstance(asset, dict)
@@ -861,7 +867,17 @@ def _paginated_asset_names(tag: str, repository: str) -> list[str]:
         [
             "gh", "api", "--paginate",
             f"repos/{repository}/releases/{release_id}/assets?per_page=100",
-            "--jq", ".[].name",
+            # Only completed uploads are assets anyone can collect:
+            # a "starter" record is an upload that died mid-flight
+            # (rate limit, runner loss); listing it made collect try
+            # to download bytes that do not exist and fail the whole
+            # VirusTotal/finalize tail (2026-12-11 back run
+            # 48674028296, photoshop-mix).  The leg is simply missing
+            # -- partial publication + issue, per the missing-leg
+            # policy -- and finalization deletes the starter record
+            # via remove_incomplete_assets before publishing.
+            "--jq",
+            '.[] | select(.state == "uploaded" or .state == null) | .name',
         ],
     )
     if result.returncode != 0:
@@ -872,6 +888,41 @@ def _paginated_asset_names(tag: str, repository: str) -> list[str]:
     return [
         line.strip() for line in result.stdout.splitlines() if line.strip()
     ]
+
+
+def list_incomplete_asset_names(tag: str, repository: str) -> list[str]:
+    """Names of assets whose upload never completed (state != uploaded).
+
+    These records hold no downloadable bytes.  Finalization deletes
+    them before publishing so a published release never carries a
+    broken starter asset; a listing failure raises (fail closed)
+    rather than publishing past an unverifiable asset set.
+    """
+    release_id = _release_id(tag, repository)
+    result = run_readonly(
+        [
+            "gh", "api", "--paginate",
+            f"repos/{repository}/releases/{release_id}/assets?per_page=100",
+            "--jq",
+            '.[] | select(.state != "uploaded" and .state != null) | .name',
+        ],
+    )
+    if result.returncode != 0:
+        raise ReleaseInfoError(
+            f"Could not list incomplete assets of release {tag} in "
+            f"{repository}: {(result.stderr or '').strip()}"
+        )
+    return [
+        line.strip() for line in result.stdout.splitlines() if line.strip()
+    ]
+
+
+def remove_incomplete_assets(tag: str, repository: str) -> list[str]:
+    """Delete starter (never-completed upload) assets; return removed."""
+    names = list_incomplete_asset_names(tag, repository)
+    if not names:
+        return []
+    return delete_assets(tag, repository, names)
 
 
 def _paginated_asset_records(tag: str, repository: str) -> list[tuple[str, str]]:
@@ -1379,9 +1430,22 @@ def list_asset_names(tag: str, repository: str) -> list[str]:
     info = release_info(tag, repository)
     if info is None:
         return []
-    view_names = [
-        str(asset.get("name") or "") for asset in info.get("assets") or []
-    ]
+    view_names = []
+    for asset in info.get("assets") or []:
+        # Exclude never-completed uploads when the view carries the
+        # state (the by-id draft path does; gh release view does
+        # not, and published releases carry no starter records in
+        # practice -- finalization deletes them before publishing).
+        state = str(asset.get("state") or "")
+        if state and state != "uploaded":
+            print(
+                f"::warning::Asset {asset.get('name')} on release "
+                f"{tag} is in state {state!r} (upload never "
+                "completed); treating the leg as missing.",
+                flush=True,
+            )
+            continue
+        view_names.append(str(asset.get("name") or ""))
     paginated: list[str] | None = None
     last_error: ReleaseInfoError | None = None
     for attempt in range(1, ASSET_LIST_ATTEMPTS + 1):
@@ -3027,6 +3091,12 @@ def main(argv: list[str] | None = None) -> int:
         removed = remove_transfer_assets(tag, repository)
         if removed:
             print(f"Removed {len(removed)} transfer asset(s)")
+        incomplete = remove_incomplete_assets(tag, repository)
+        if incomplete:
+            print(
+                f"Removed {len(incomplete)} incomplete (starter) "
+                f"asset(s): {', '.join(incomplete)}"
+            )
         repo_root = str(Path(__file__).resolve().parents[1])
         if repo_root not in sys.path:
             sys.path.insert(0, repo_root)

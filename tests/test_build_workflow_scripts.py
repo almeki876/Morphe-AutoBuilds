@@ -305,6 +305,9 @@ class CreateReleaseTests(unittest.TestCase):
         ) as delete, mock.patch.object(
             create_release.draft_release, "remove_transfer_assets", return_value=[]
         ) as cleanup, mock.patch.object(
+            create_release.draft_release, "remove_incomplete_assets",
+            return_value=[],
+        ), mock.patch.object(
             create_release.draft_release, "publish_draft"
         ) as publish, mock.patch.object(create_release, "run") as run:
             create_release.create_release("2026-test", "owner/repo")
@@ -390,6 +393,9 @@ class CreateReleaseTests(unittest.TestCase):
                 create_release.virustotal_gate, "enforce_release_gate", return_value=[]
             ), mock.patch.object(
                 create_release.draft_release, "remove_transfer_assets", return_value=[]
+            ), mock.patch.object(
+                create_release.draft_release, "remove_incomplete_assets",
+                return_value=[],
             ), mock.patch.object(create_release.draft_release, "publish_draft"):
                 with self.assertRaisesRegex(
                     RuntimeError, "virustotal_base_results.json is missing"

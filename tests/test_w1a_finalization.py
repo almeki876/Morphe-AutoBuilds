@@ -190,6 +190,10 @@ class CreateReleaseDeletionSetTests(unittest.TestCase):
                     create_release.draft_release, "remove_transfer_assets",
                     return_value=[],
                 ),
+                mock.patch.object(
+                    create_release.draft_release, "remove_incomplete_assets",
+                    return_value=[],
+                ),
                 mock.patch.object(create_release.draft_release, "publish_draft") as publish,
             ):
                 create_release.create_release("t", "o/r")

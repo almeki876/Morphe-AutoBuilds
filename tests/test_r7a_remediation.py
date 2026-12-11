@@ -344,6 +344,8 @@ class PublishGateTests(unittest.TestCase):
                 # assets and re-verifies like the workflow path.
                 draft_release, "remove_transfer_assets", return_value=[]
             ), mock.patch.object(
+                draft_release, "remove_incomplete_assets", return_value=[]
+            ), mock.patch.object(
                 draft_release, "list_asset_names", return_value=["app.apk"]
             ), mock.patch(
                 "scripts.create_release.verify_ready_to_publish"

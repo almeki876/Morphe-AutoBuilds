@@ -238,5 +238,75 @@ class ListAssetNamesCrossCheckTests(unittest.TestCase):
                 )
 
 
+class StarterAssetTests(unittest.TestCase):
+    """2026-12-11 back run 48674028296: a rate-limited APK upload
+    left a "starter" asset record; collect listed it, tried to
+    download bytes that do not exist, and the VirusTotal tail (and
+    with it the whole release) failed.  Starter records are missing
+    legs, not collectable assets, and finalization deletes them."""
+
+    def test_view_starter_asset_is_excluded(self) -> None:
+        info = {
+            "isDraft": True,
+            "assets": [
+                {"name": "a.apk", "state": "uploaded"},
+                {"name": "photoshop-mix.apk", "state": "starter"},
+                {"name": "b.apk"},
+            ],
+        }
+        with (
+            mock.patch.object(
+                draft_release, "release_info", return_value=info
+            ),
+            mock.patch.object(
+                draft_release, "_paginated_asset_names",
+                return_value=["a.apk", "b.apk"],
+            ),
+            redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(
+                draft_release.list_asset_names("t", "o/r"),
+                ["a.apk", "b.apk"],
+            )
+
+    def test_paginated_listing_selects_uploaded_only(self) -> None:
+        result = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout="a.apk\n", stderr=""
+        )
+        with (
+            mock.patch.object(
+                draft_release, "_release_id", return_value="42"
+            ),
+            mock.patch.object(
+                draft_release, "run_readonly", return_value=result
+            ) as run_readonly,
+        ):
+            self.assertEqual(
+                draft_release._paginated_asset_names("t", "o/r"),
+                ["a.apk"],
+            )
+        jq = run_readonly.call_args[0][0][-1]
+        self.assertIn('select(.state == "uploaded"', jq)
+
+    def test_remove_incomplete_assets_deletes_starters(self) -> None:
+        with (
+            mock.patch.object(
+                draft_release, "list_incomplete_asset_names",
+                return_value=["photoshop-mix.apk"],
+            ),
+            mock.patch.object(
+                draft_release, "delete_assets",
+                return_value=["photoshop-mix.apk"],
+            ) as delete_assets,
+        ):
+            self.assertEqual(
+                draft_release.remove_incomplete_assets("t", "o/r"),
+                ["photoshop-mix.apk"],
+            )
+        delete_assets.assert_called_once_with(
+            "t", "o/r", ["photoshop-mix.apk"]
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

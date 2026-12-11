@@ -343,6 +343,11 @@ class CreateReleaseClobberTests(unittest.TestCase):
                     "remove_transfer_assets",
                     return_value=[],
                 ),
+                mock.patch.object(
+                    create_release.draft_release,
+                    "remove_incomplete_assets",
+                    return_value=[],
+                ),
                 mock.patch.object(create_release, "verify_ready_to_publish"),
                 mock.patch.object(create_release.draft_release, "publish_draft"),
             ):

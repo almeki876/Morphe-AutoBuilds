@@ -128,7 +128,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # fail-fast (draft_release + patch-bundle cache sibling), archive
 # count-cap prune keeping newest 800 (+7, test_archive_asset_cap)
 # -- floor 2402 + 7 = 2409.
-MINIMUM_DISCOVERED_TESTS = 2409
+# 2026-12-11 starter-asset exclusion: never-completed uploads are
+# missing legs, not collectable assets (+3, test_m2_asset_names)
+# -- floor 2409 + 3 = 2412.
+MINIMUM_DISCOVERED_TESTS = 2412
 
 
 def main() -> int:
