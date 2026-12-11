@@ -1,0 +1,37 @@
+app=adobe-scan
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48699819142
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 02:56:07 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-11 02:56:08 cli: INFO: Package name: com.adobe.scan.android
+2026-12-11 02:56:08 cli: Most common compatible versions:
+2026-12-11 02:56:08 cli: 	26.08.01 (1 patch)
+2026-12-11 02:56:08 cli: 
+2026-12-11 02:56:08 list-versions for com.adobe.scan.android took 3.5s
+2026-12-11 02:56:08 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adobe.scan.android', 'Most common compatible versions:', '\t26.08.01 (1 patch)']
+2026-12-11 02:56:08 CLI parsed compatible versions: ['26.08.01']
+2026-12-11 02:56:09 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-11 02:56:10 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 02:56:11 cli: INFO: Package name: com.adobe.scan.android
+2026-12-11 02:56:11 cli: Most common compatible versions:
+2026-12-11 02:56:11 cli: 	26.08.01 (1 patch)
+2026-12-11 02:56:11 cli: 
+2026-12-11 02:56:11 list-versions for com.adobe.scan.android took 1.8s
+2026-12-11 02:56:11 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adobe.scan.android', 'Most common compatible versions:', '\t26.08.01 (1 patch)']
+2026-12-11 02:56:11 CLI parsed compatible versions: ['26.08.01']
+2026-12-11 02:56:18 APKPure history metadata status=200 package=com.adobe.scan.android
+2026-12-11 02:56:18 APKPure history metadata found 20 release row(s) for com.adobe.scan.android
+2026-12-11 02:56:18 ✓ APKPure resolved patch-required Android identity 26.08.01 -> 262512929 (26.08.01) via history API
+2026-12-11 02:56:18 🧩 Patch-compatible release identities for adobe-scan: 262512929 (26.08.01)
+2026-12-11 02:56:37 📦 APK cache hit (GitHub): com.adobe.scan.android 26.08.01 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 02:56:39 Japanese resources: present (aapt resource configuration)
+2026-12-11 02:56:40 🪪 Verified APK identity: package=com.adobe.scan.android versionName=26.08.01 versionCode=262512929
+2026-12-11 02:56:41 🧾 Recorded base APK source: adobe-scan 26.08.01 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 02:56:41 ⚡ Exact Base APK cache hit for adobe-scan v26.08.01; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 02:56:42 Downloaded adobe-scan v26.08.01 from the provider chain into base-apk-input/adobe-scan-rushiranpise-arm64-v8a.apks
+EOF
