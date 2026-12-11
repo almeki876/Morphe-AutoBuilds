@@ -1,0 +1,64 @@
+app=youtube-music
+source=lavinhoque33
+source_name=lavinhoque33
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48714391838
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 04:40:12 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/lavinhoque33/morphe-data (JAR-adjacent)
+2026-12-11 04:40:13 cli: INFO: Package name: com.google.android.apps.youtube.music
+2026-12-11 04:40:13 cli: Most common compatible versions:
+2026-12-11 04:40:13 cli: 	9.40.51 (67 patches)
+2026-12-11 04:40:13 cli: 	9.15.51 (67 patches)
+2026-12-11 04:40:13 cli: 	8.30.54 (66 patches)
+2026-12-11 04:40:13 cli: 	8.28.54 (66 patches)
+2026-12-11 04:40:13 cli: 	8.12.54 (66 patches)
+2026-12-11 04:40:13 cli: 
+2026-12-11 04:40:13 list-versions for com.google.android.apps.youtube.music took 3.8s
+2026-12-11 04:40:13 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/lavinhoque33/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.youtube.music', 'Most common compatible versions:', '\t9.40.51 (67 patches)', '\t9.15.51 (67 patches)', '\t8.30.54 (66 patches)', '\t8.28.54 (66 patches)', '\t8.12.54 (66 patches)']
+2026-12-11 04:40:13 CLI parsed compatible versions: ['9.40.51', '9.15.51', '8.30.54', '8.28.54', '8.12.54']
+2026-12-11 04:40:15 📦 Using pre-downloaded tools from tools/lavinhoque33 (2 files)
+2026-12-11 04:40:15 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 04:40:16 cli: INFO: Package name: com.google.android.apps.youtube.music
+2026-12-11 04:40:16 cli: Most common compatible versions:
+2026-12-11 04:40:16 cli: 	9.40.51 (67 patches)
+2026-12-11 04:40:16 cli: 	9.15.51 (67 patches)
+2026-12-11 04:40:16 cli: 	8.30.54 (66 patches)
+2026-12-11 04:40:16 cli: 	8.28.54 (66 patches)
+2026-12-11 04:40:16 cli: 	8.12.54 (66 patches)
+2026-12-11 04:40:16 cli: 
+2026-12-11 04:40:16 list-versions for com.google.android.apps.youtube.music took 1.8s
+2026-12-11 04:40:16 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.youtube.music', 'Most common compatible versions:', '\t9.40.51 (67 patches)', '\t9.15.51 (67 patches)', '\t8.30.54 (66 patches)', '\t8.28.54 (66 patches)', '\t8.12.54 (66 patches)']
+2026-12-11 04:40:16 CLI parsed compatible versions: ['9.40.51', '9.15.51', '8.30.54', '8.28.54', '8.12.54']
+2026-12-11 04:40:23 APKPure history metadata status=200 package=com.google.android.apps.youtube.music
+2026-12-11 04:40:23 APKPure history metadata found 20 release row(s) for com.google.android.apps.youtube.music
+2026-12-11 04:40:23 APKPure CMS archive found 65 release row(s) for com.google.android.apps.youtube.music
+2026-12-11 04:40:23 APKPure CMS archive lists 2 versionCodes for 9.40.51 (no ABI metadata); trying 94051230 first, alternates 94051240
+2026-12-11 04:40:23 ✓ APKPure resolved patch-required Android identity 9.15.51 -> 91551240 (9.15.51) via CMS archive
+2026-12-11 04:40:23 ✓ APKPure resolved patch-required Android identity 8.30.54 -> 83054240 (8.30.54) via CMS archive
+2026-12-11 04:40:24 Uptodown API byPackagename status=526 package=com.google.android.apps.youtube.music
+2026-12-11 04:40:24 Uptodown API package search status=526 package=com.google.android.apps.youtube.music
+2026-12-11 04:40:24 AndroidAPKsFree page status=410 at https://androidapksfree.com/?s=com-google-android-apps-youtube-music
+2026-12-11 04:40:35 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube-music/
+2026-12-11 04:40:35 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube-music/youtube-music-8-28-54-release/
+2026-12-11 04:40:39 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.apps.youtube.music+8.28.54
+2026-12-11 04:40:43 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=youtube-music+8.28.54
+2026-12-11 04:40:46 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube-music/youtube-music-8-12-54-release/
+2026-12-11 04:40:50 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.apps.youtube.music+8.12.54
+2026-12-11 04:40:53 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=youtube-music+8.12.54
+2026-12-11 04:40:55 🧩 Patch-compatible release identities for youtube-music: 94051230 (9.40.51), 91551240 (9.15.51), 83054240 (8.30.54), 8.28.54, 8.12.54
+2026-12-11 04:40:55 Request GET /repos/almeki876/Morphe-AutoBuilds failed with 403: Forbidden
+2026-12-11 04:40:55 Setting next backoff to 452.357795s
+2026-12-11 04:48:44 📦 APK cache hit (GitHub): com.google.android.apps.youtube.music 9.15.51 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 04:48:46 Japanese resources: present (aapt resource configuration)
+2026-12-11 04:48:46 🪪 Verified APK identity: package=com.google.android.apps.youtube.music versionName=9.15.51 versionCode=91551240
+2026-12-11 04:48:46 🧾 Recorded base APK source: youtube-music 9.15.51 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 04:48:46 ⚡ Exact Base APK cache hit for youtube-music v9.15.51; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 04:48:47 Downloaded youtube-music v9.15.51 from the provider chain into base-apk-input/youtube-music-lavinhoque33-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-11 04:40:55 Request GET /repos/almeki876/Morphe-AutoBuilds failed with 403: Forbidden
+EOF

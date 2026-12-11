@@ -1,0 +1,98 @@
+app=youtube-music
+source=lavinhoque33
+source_name=lavinhoque33
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48714391838
+apk=youtube-music-arm64-v8a-lavinhoque33-v9.15.51.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: SponsorBlock
+WARN: "Spoof app version" is not supported in this version. Use YouTube Music versions up to 8.03.
+INFO: Applied: Spoof app version
+INFO: Applied: Spoof app version for lyrics
+INFO: Applied: Spoof video streams
+WARN: Music light theme: inline Comments styling requires the newer engagement panel footer.
+WARN: Music light theme: the Home full-bleed contrast hook requires the 9.40+ backdrop layout.
+INFO: Applied: Third-party lyrics
+Dec 11, 2026 4:57:50 AM app.morphe.patches.music.interaction.crossfade.PcmAudioPatchKt installPcmCrossfade
+INFO: Installed concrete Lceg; PCM adapter after silence/speed; covered 4 coordinator sink branches and native cold/warm player factory.
+Dec 11, 2026 4:57:50 AM app.morphe.patches.music.interaction.crossfade.PlaybackFadeHooksKt installPlaybackFades
+INFO: Hooked Ldad; pause/play/flush, the track release runnable, the seek and the player work loop.
+INFO: Owned native graph: coordinator=Lauih; factory=Lauiu;->a(Lauih;Lcrx;I)Landroidx/media3/exoplayer/ExoPlayer; player=Lcrh; state=Lauih;->w:Laukk; collector=Lauih;->c:Lctr; listeners=Lcrh;->h:Lcgd; release=called decorators=1 PCM-branches=4
+INFO: Applied: Track crossfade
+INFO: Applied: Video effects
+INFO: Prefer original audio stream: Latoi;->b, Laozl;->P()Z, request/ABR, SABR capability and plain chunk source hooked.
+INFO: Applied: Video playback
+INFO: Applied: Visual preferences icons for YouTube Music
+INFO: Applied: Watch history
+INFO: Applied: Translations for YouTube Music
+INFO: Applied: Theme
+INFO: StreamSwap: preserved locally issued streaming data through the client spoof constructor.
+INFO: AudioFirst: tap hook rewrites Lboht;
+INFO: OfflineQueueActions: 1 local resolver scope Lkdk;->c(Lboht;Ljava/util/Map;)V; 1 metadata future Lohq;->a(Lboht;Ljava/util/concurrent/Executor;)Lcom/google/common/util/concurrent/ListenableFuture; in Lnyo;->patch_jamLocalEnqueue(Lboht;)V; result Loil; via Lnor;->a(Lbxxg;)Lnox;; 1 native completion gate Lnyl;->patch_jamLocalSuccess(Ljava/lang/Object;)V; 1 Up Next click; 1 native occurrence commit; 1 native occurrence publisher
+INFO: OfflineQueueActions: 1 isolated token-free Add to queue lookup Lohq;->rvxLookupSongMenu(Lboht;Ljava/util/concurrent/Executor;Lj$/util/Optional;)Lcom/google/common/util/concurrent/ListenableFuture; in Lohq;
+INFO: QueueAddTail: 1 page append Lnyd;->a(Ljava/lang/Object;)V at 115, 1 Shuffle reply Lnyb;->A(Laoyp;)V, lane Lazav;->fb(IILjava/util/Collection;)V, Lazav;->fh(IIII)V, edits fh/fi
+INFO: OfflineQueueActions: 1 optional Jam native edge Lnyo;->c(Lboht;)V
+INFO: OfflinePlayerActions: installed native player menu for Music 9.15.51
+INFO: Applied: Downloads
+INFO: Applied: Custom branding for YouTube Music
+INFO: Applied: Settings for YouTube Music
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 12941 unchanged extension classes to 2 DEX files
+INFO: Changed 827 of 77660 classes to mutable
+INFO: Writing 827 new classes to new DEX files
+INFO: Processing 827 classes in parallel (4 threads)
+INFO: Wrote 3 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-youtube-music-arm64-v8a/patching-1796965052907/patcher/patched/newDex
+INFO: Stripped 775 modified classes from 5 original DEX files
+INFO: Carried the baseline profile over to 5 DEX files
+INFO: Compiling modified resources
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 0 lib files
+INFO: Decoded 57 of 3673 files on request
+INFO: Unescaping strings
+INFO: Post-processing package name change
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 21162 of 22636 values in 25 files, 922 resource files and 0 configurations of patches for com.google.android.apps.youtube.music
+INFO: Reusing 3593 unchanged archive entries, rebuilding 924 entries, dropping 0 entries, leaving out 8 replaced entries
+INFO: Resource APK scan: 600ms write: 800ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/youtube-music-arm64-v8a-patch-v9.15.51.apk
+INFO: Patching took 24.2 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-youtube-music-arm64-v8a.json
+2026-12-11 04:57:58 Anddea custom icon proof skipped for youtube-music-arm64-v8a-patch-v9.15.51.apk (APP_NAME='youtube-music', SOURCE='lavinhoque33')
+2026-12-11 04:57:58 Validated patched APK: 79439772 bytes (ABIs: arm64-v8a)
+2026-12-11 04:58:02 Normalized patched APK ZIP headers
+2026-12-11 04:58:02 Anddea custom icon proof skipped for youtube-music-arm64-v8a-patch-v9.15.51.apk (APP_NAME='youtube-music', SOURCE='lavinhoque33')
+2026-12-11 04:58:02 Japanese resources: present (aapt resource configuration)
+2026-12-11 04:58:02 patched output identity mismatch: verified anddea.youtube.music 9.15.51 (91551240)
+2026-12-11 04:58:02 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-11 04:58:02 [SIZE] patched: 77383595 bytes (youtube-music-arm64-v8a-patch-v9.15.51.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-11 04:58:07 Japanese resources: present (aapt resource configuration)
+2026-12-11 04:58:07 signed output identity mismatch: verified anddea.youtube.music 9.15.51 (91551240)
+2026-12-11 04:58:07 [SIZE] signed: 77990433 bytes (youtube-music-arm64-v8a-lavinhoque33-v9.15.51.apk)
+✅ APK built: youtube-music-arm64-v8a-lavinhoque33-v9.15.51.apk
+✅ Built arm64-v8a: youtube-music-arm64-v8a-lavinhoque33-v9.15.51.apk
+
+🎯 1 APK(s) built for 'youtube-music':
+   📱 youtube-music-arm64-v8a-lavinhoque33-v9.15.51.apk
+EOF
+
+error_lines<<EOF
+2026-12-11 04:57:30 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+INFO: PlayerFallback: Onesie body read Latxa;->run()V; owner Latxb;; exception v0
+INFO: PlayerFallback: Onesie first failure Latsu;->b(Lckj;)J; controller Latry;; scalar Latvg;->c(Laiza;Ljava/lang/String;Laphq;Ljava/lang/Exception;)V
+INFO: PlayerFallback: paired Lazol;->b(Lazmi;Ljava/lang/String;Lazmn;Z)Landroid/util/Pair;; packed Lazol;->d(Lazmi;Ljava/lang/String;Lazmn;Z)Lazvg;; native on-error Lcjld;->U(Lcjnc;)Lcjld;
+INFO: WarmStartQueueGuard: failed or empty warm start restores from the device in Lofp;
+EOF

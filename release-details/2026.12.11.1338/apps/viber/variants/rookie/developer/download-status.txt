@@ -1,0 +1,55 @@
+app=viber
+source=rookie
+source_name=RookieEnough
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48714391838
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 04:40:16 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)
+2026-12-11 04:40:17 cli: INFO: Package name: com.viber.voip
+2026-12-11 04:40:17 cli: Most common compatible versions:
+2026-12-11 04:40:17 cli: 	25.9.2.0 (1 patch)
+2026-12-11 04:40:17 cli: 	26.1.2.0 (1 patch)
+2026-12-11 04:40:17 cli: 
+2026-12-11 04:40:17 list-versions for com.viber.voip took 4.0s
+2026-12-11 04:40:17 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)', 'INFO: Package name: com.viber.voip', 'Most common compatible versions:', '\t25.9.2.0 (1 patch)', '\t26.1.2.0 (1 patch)']
+2026-12-11 04:40:17 CLI parsed compatible versions: ['26.1.2.0', '25.9.2.0']
+2026-12-11 04:40:18 📦 Using pre-downloaded tools from tools/rookie (2 files)
+2026-12-11 04:40:19 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 04:40:19 cli: INFO: Package name: com.viber.voip
+2026-12-11 04:40:19 cli: Most common compatible versions:
+2026-12-11 04:40:19 cli: 	25.9.2.0 (1 patch)
+2026-12-11 04:40:19 cli: 	26.1.2.0 (1 patch)
+2026-12-11 04:40:19 cli: 
+2026-12-11 04:40:19 list-versions for com.viber.voip took 1.2s
+2026-12-11 04:40:19 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.viber.voip', 'Most common compatible versions:', '\t25.9.2.0 (1 patch)', '\t26.1.2.0 (1 patch)']
+2026-12-11 04:40:19 CLI parsed compatible versions: ['26.1.2.0', '25.9.2.0']
+2026-12-11 04:40:26 APKPure history metadata status=200 package=com.viber.voip
+2026-12-11 04:40:26 APKPure history metadata found 20 release row(s) for com.viber.voip
+2026-12-11 04:40:27 APKPure CMS archive found 25 release row(s) for com.viber.voip
+2026-12-11 04:40:28 AndroidAPKsFree page status=410 at https://androidapksfree.com/?s=com-viber-voip
+2026-12-11 04:40:38 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/viber-media-s-a-r-l/viber/rakuten-viber-messenger-26-1-2-0-release/
+2026-12-11 04:40:38 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/viber-media-s-a-r-l/viber/rakuten-viber-messenger-26-1-2-release/
+2026-12-11 04:40:42 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/viber-media-s-a-r-l/viber/
+2026-12-11 04:40:45 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.viber.voip+26.1.2.0
+2026-12-11 04:40:49 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=viber+26.1.2.0
+2026-12-11 04:40:53 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/viber-media-s-a-r-l/viber/rakuten-viber-messenger-25-9-2-0-release/
+2026-12-11 04:40:56 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/viber-media-s-a-r-l/viber/rakuten-viber-messenger-25-9-2-release/
+2026-12-11 04:41:00 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.viber.voip+25.9.2.0
+2026-12-11 04:41:03 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=viber+25.9.2.0
+2026-12-11 04:41:05 🧩 Patch-compatible release identities for viber: 26.1.2.0, 25.9.2.0
+2026-12-11 04:41:05 Request GET /repos/almeki876/Morphe-AutoBuilds failed with 403: Forbidden
+2026-12-11 04:41:05 Setting next backoff to 442.23091s
+2026-12-11 04:48:50 📦 APK cache hit (GitHub): com.viber.voip 26.1.2.0 profile=apkmirror-arm64-v8a-generic-v1
+2026-12-11 04:48:55 Japanese resources: present (aapt resource configuration)
+2026-12-11 04:48:55 🪪 Verified APK identity: package=com.viber.voip versionName=26.1.2.0 versionCode=1261020
+2026-12-11 04:48:56 🧾 Recorded base APK source: viber 26.1.2.0 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 04:48:56 ⚡ Exact Base APK cache hit for viber v26.1.2.0; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 04:48:57 Downloaded viber v26.1.2.0 from the provider chain into base-apk-input/viber-rookie-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-11 04:41:05 Request GET /repos/almeki876/Morphe-AutoBuilds failed with 403: Forbidden
+EOF

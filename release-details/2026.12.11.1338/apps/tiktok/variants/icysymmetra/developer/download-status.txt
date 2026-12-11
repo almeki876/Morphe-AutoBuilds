@@ -1,0 +1,38 @@
+app=tiktok
+source=icysymmetra
+source_name=icysymmetra
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48714391838
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 04:40:08 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/icysymmetra/morphe-data (JAR-adjacent)
+2026-12-11 04:40:09 cli: INFO: Package name: com.zhiliaoapp.musically
+2026-12-11 04:40:09 cli: Most common compatible versions:
+2026-12-11 04:40:09 cli: 	47.4.3 [versionCodes: ARM64_V8A=2024704030, ARMEABI_V7A=2024704030, X86_64=2024704030, X86=2024704030] (118 patches)
+2026-12-11 04:40:09 cli: 
+2026-12-11 04:40:09 list-versions for com.zhiliaoapp.musically took 2.1s
+2026-12-11 04:40:09 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/icysymmetra/morphe-data (JAR-adjacent)', 'INFO: Package name: com.zhiliaoapp.musically', 'Most common compatible versions:', '\t47.4.3 [versionCodes: ARM64_V8A=2024704030, ARMEABI_V7A=2024704030, X86_64=2024704030, X86=2024704030] (118 patches)']
+2026-12-11 04:40:09 CLI parsed compatible versions: ['47.4.3']
+2026-12-11 04:40:10 📦 Using pre-downloaded tools from tools/icysymmetra (3 files)
+2026-12-11 04:40:11 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 04:40:12 cli: INFO: Package name: com.zhiliaoapp.musically
+2026-12-11 04:40:12 cli: Most common compatible versions:
+2026-12-11 04:40:12 cli: 	47.4.3 [versionCodes: ARM64_V8A=2024704030, ARMEABI_V7A=2024704030, X86_64=2024704030, X86=2024704030] (118 patches)
+2026-12-11 04:40:12 cli: 
+2026-12-11 04:40:12 list-versions for com.zhiliaoapp.musically took 1.8s
+2026-12-11 04:40:12 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.zhiliaoapp.musically', 'Most common compatible versions:', '\t47.4.3 [versionCodes: ARM64_V8A=2024704030, ARMEABI_V7A=2024704030, X86_64=2024704030, X86=2024704030] (118 patches)']
+2026-12-11 04:40:12 CLI parsed compatible versions: ['47.4.3']
+2026-12-11 04:40:30 APKPure history metadata status=200 package=com.zhiliaoapp.musically
+2026-12-11 04:40:30 APKPure history metadata found 20 release row(s) for com.zhiliaoapp.musically
+2026-12-11 04:40:33 APKPure CMS archive found 221 release row(s) for com.zhiliaoapp.musically
+2026-12-11 04:40:33 ✓ APKPure resolved patch-required Android identity 47.4.3 -> 2024704030 (47.4.3) via CMS archive
+2026-12-11 04:40:33 🧩 Patch-compatible release identities for tiktok: 2024704030 (47.4.3)
+2026-12-11 04:40:55 📦 APK cache hit (GitHub): com.zhiliaoapp.musically 47.4.3 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 04:40:59 Japanese resources: present (aapt resource configuration)
+2026-12-11 04:41:01 🪪 Verified APK identity: package=com.zhiliaoapp.musically versionName=47.4.3 versionCode=2024704030
+2026-12-11 04:41:04 🧾 Recorded base APK source: tiktok 47.4.3 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 04:41:04 ⚡ Exact Base APK cache hit for tiktok v47.4.3; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 04:41:06 Downloaded tiktok v47.4.3 from the provider chain into base-apk-input/tiktok-icysymmetra-arm64-v8a.apks
+EOF

@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "tiktok-icysymmetra-arm64-v8a.apks",
+      "sha256": "68251cff498d408f3f5108d21384f8aa8f3b875c23fe91a01303916a1eeef124",
+      "size": 211531165,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 43,
+      "timeout": 21,
+      "failure": 1,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/68251cff498d408f3f5108d21384f8aa8f3b875c23fe91a01303916a1eeef124/detection",
+      "last_analysis_date": 1796925021,
+      "reanalyzed": false
+    }
+  ]
+}
