@@ -1,0 +1,38 @@
+app=1-1-1-1
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48785185303
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 12:48:18 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-11 12:48:19 cli: INFO: Package name: com.cloudflare.onedotonedotonedotone
+2026-12-11 12:48:19 cli: Most common compatible versions:
+2026-12-11 12:48:19 cli: 	6.38.11 [versionCodes: ARM64_V8A=5703, ARMEABI_V7A=5703, X86_64=5703, X86=5703] (2 patches)
+2026-12-11 12:48:19 cli: 
+2026-12-11 12:48:19 list-versions for com.cloudflare.onedotonedotonedotone took 2.1s
+2026-12-11 12:48:19 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: com.cloudflare.onedotonedotonedotone', 'Most common compatible versions:', '\t6.38.11 [versionCodes: ARM64_V8A=5703, ARMEABI_V7A=5703, X86_64=5703, X86=5703] (2 patches)']
+2026-12-11 12:48:19 CLI parsed compatible versions: ['6.38.11']
+2026-12-11 12:48:20 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-11 12:48:20 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 12:48:21 cli: INFO: Package name: com.cloudflare.onedotonedotonedotone
+2026-12-11 12:48:21 cli: Most common compatible versions:
+2026-12-11 12:48:21 cli: 	6.38.11 [versionCodes: ARM64_V8A=5703, ARMEABI_V7A=5703, X86_64=5703, X86=5703] (2 patches)
+2026-12-11 12:48:21 cli: 
+2026-12-11 12:48:21 list-versions for com.cloudflare.onedotonedotonedotone took 1.4s
+2026-12-11 12:48:21 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.cloudflare.onedotonedotonedotone', 'Most common compatible versions:', '\t6.38.11 [versionCodes: ARM64_V8A=5703, ARMEABI_V7A=5703, X86_64=5703, X86=5703] (2 patches)']
+2026-12-11 12:48:21 CLI parsed compatible versions: ['6.38.11']
+2026-12-11 12:48:28 APKPure history metadata status=200 package=com.cloudflare.onedotonedotonedotone
+2026-12-11 12:48:28 APKPure history metadata found 20 release row(s) for com.cloudflare.onedotonedotonedotone
+2026-12-11 12:48:28 ✓ APKPure resolved patch-required Android identity 6.38.11 -> 5703 (6.38.11) via history API
+2026-12-11 12:48:28 🧩 Patch-compatible release identities for 1-1-1-1: 5703 (6.38.11)
+2026-12-11 12:48:43 📦 APK cache hit (GitHub): com.cloudflare.onedotonedotonedotone 6.38.11 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 12:48:45 Observed signer certificate SHA-256 for cached-1-1-1-1-v6.38.11.apks: 273a3a5e09dc720d3b3945162e724d9a69b21fc542bed7457f115966b145e8bc
+2026-12-11 12:48:45 Japanese resources: present (aapt resource configuration)
+2026-12-11 12:48:46 🪪 Verified APK identity: package=com.cloudflare.onedotonedotonedotone versionName=6.38.11 versionCode=5703
+2026-12-11 12:48:46 🧾 Recorded base APK source: 1-1-1-1 6.38.11 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 12:48:46 ⚡ Exact Base APK cache hit for 1-1-1-1 v6.38.11; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 12:48:46 Downloaded 1-1-1-1 v6.38.11 from the provider chain into base-apk-input/1-1-1-1-rushiranpise-arm64-v8a.apks
+EOF

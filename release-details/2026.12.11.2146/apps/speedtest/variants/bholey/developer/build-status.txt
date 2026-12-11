@@ -1,0 +1,94 @@
+app=speedtest
+source=bholey
+source_name=BholeyKaBhakt
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48785185303
+apk=speedtest-arm64-v8a-bholey-v7.1.4.apk
+
+traceback_or_error_tail<<EOF
+Index: 33
+Name: Unlock Pro
+Description: null
+Enabled: true
+
+Index: 34
+Name: Backup & Restore
+Description: null
+Enabled: true
+
+Index: 35
+Name: Unlock Premium
+Description: null
+Enabled: true
+2026-12-11 13:00:11 enable_patches=[]  disable_patches=[]
+2026-12-11 13:00:12 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.6.3-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-speedtest-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-speedtest-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-2.17.0.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/speedtest-arm64-v8a-patch-v7.1.4.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apk
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for org.zwanoo.android.speedtest v7.1.4...
+INFO: Skipping disabled: Custom name and icon (default)
+INFO: Skipping disabled: Bypass ADB/Developer Options Detection (default)
+INFO: Skipping disabled: Disable Firebase(Google) Analytics (default)
+INFO: Skipping disabled: Disable Facebook SDK Tracking (default)
+INFO: Applying 2 patches...
+INFO: Deleting existing temporary files directory
+INFO: Executing patches
+INFO: Building instruction indexes for 48644 classes...
+INFO: Applied: AdFree Account
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 2481 files can be decoded
+INFO: Applied: Disable Logging(analytics)
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Changed 3 of 48644 classes to mutable
+INFO: Writing 3 new classes to new DEX files
+INFO: Processing 3 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-speedtest-arm64-v8a/patching-1796994013586/patcher/patched/newDex
+INFO: Stripped 3 modified classes from 1 original DEX files
+INFO: Carried the baseline profile over to 5 DEX files
+INFO: Compiling modified resources
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 0 lib files
+INFO: Decoded 0 of 2481 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 2181 unchanged archive entries, rebuilding 2 entries, dropping 0 entries, leaving out 6 replaced entries
+INFO: Resource APK scan: 100ms write: 300ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/speedtest-arm64-v8a-patch-v7.1.4.apk
+INFO: Patching took 3.3 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-speedtest-arm64-v8a.json
+INFO: Update available: v2.7.0 (current: v2.6.3)
+Run 'morphe-desktop utility update' or download from https://github.com/MorpheApp/morphe-desktop/releases/tag/v2.7.0
+2026-12-11 13:00:17 Anddea custom icon proof skipped for speedtest-arm64-v8a-patch-v7.1.4.apk (APP_NAME='speedtest', SOURCE='bholey')
+2026-12-11 13:00:17 Validated patched APK: 29791817 bytes (ABIs: arm64-v8a)
+2026-12-11 13:00:20 Normalized patched APK ZIP headers
+2026-12-11 13:00:20 Anddea custom icon proof skipped for speedtest-arm64-v8a-patch-v7.1.4.apk (APP_NAME='speedtest', SOURCE='bholey')
+2026-12-11 13:00:20 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:00:20 patched output identity mismatch: verified org.zwanoo.android.speedtest 7.1.4 (265370)
+2026-12-11 13:00:20 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-11 13:00:20 [SIZE] patched: 29489151 bytes (speedtest-arm64-v8a-patch-v7.1.4.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-11 13:00:23 Japanese resources: present (aapt resource configuration)
+2026-12-11 13:00:23 signed output identity mismatch: verified org.zwanoo.android.speedtest 7.1.4 (265370)
+2026-12-11 13:00:23 [SIZE] signed: 29672080 bytes (speedtest-arm64-v8a-bholey-v7.1.4.apk)
+✅ APK built: speedtest-arm64-v8a-bholey-v7.1.4.apk
+✅ Built arm64-v8a: speedtest-arm64-v8a-bholey-v7.1.4.apk
+
+🎯 1 APK(s) built for 'speedtest':
+   📱 speedtest-arm64-v8a-bholey-v7.1.4.apk
+EOF
+
+error_lines<<EOF
+2026-12-11 13:00:12 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF
