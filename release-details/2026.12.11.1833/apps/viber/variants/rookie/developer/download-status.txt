@@ -1,0 +1,188 @@
+app=viber
+source=rookie
+source_name=RookieEnough
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48754759814
+
+traceback_or_error_tail<<EOF
+  213.2/217.0 MB (98%)
+  213.3/217.0 MB (98%)
+  213.4/217.0 MB (98%)
+  213.4/217.0 MB (98%)
+  213.5/217.0 MB (98%)
+  213.6/217.0 MB (98%)
+  213.6/217.0 MB (98%)
+  213.7/217.0 MB (98%)
+  213.8/217.0 MB (98%)
+  213.8/217.0 MB (98%)
+  213.9/217.0 MB (98%)
+  213.9/217.0 MB (98%)
+  214.0/217.0 MB (98%)
+  214.1/217.0 MB (98%)
+  214.1/217.0 MB (98%)
+  214.2/217.0 MB (98%)
+  214.2/217.0 MB (98%)
+  214.3/217.0 MB (98%)
+  214.4/217.0 MB (98%)
+  214.4/217.0 MB (98%)
+  214.5/217.0 MB (98%)
+  214.6/217.0 MB (98%)
+  214.6/217.0 MB (98%)
+  214.7/217.0 MB (98%)
+  214.8/217.0 MB (98%)
+  214.8/217.0 MB (98%)
+  214.9/217.0 MB (99%)
+  214.9/217.0 MB (99%)
+  215.0/217.0 MB (99%)
+  215.1/217.0 MB (99%)
+  215.1/217.0 MB (99%)
+  215.2/217.0 MB (99%)
+  215.2/217.0 MB (99%)
+  215.3/217.0 MB (99%)
+  215.4/217.0 MB (99%)
+  215.4/217.0 MB (99%)
+  215.5/217.0 MB (99%)
+  215.6/217.0 MB (99%)
+  215.6/217.0 MB (99%)
+  215.7/217.0 MB (99%)
+  215.8/217.0 MB (99%)
+  215.8/217.0 MB (99%)
+  215.9/217.0 MB (99%)
+  215.9/217.0 MB (99%)
+  216.0/217.0 MB (99%)
+  216.1/217.0 MB (99%)
+  216.1/217.0 MB (99%)
+  216.2/217.0 MB (99%)
+  216.2/217.0 MB (99%)
+  216.3/217.0 MB (99%)
+  216.4/217.0 MB (99%)
+  216.4/217.0 MB (99%)
+  216.5/217.0 MB (99%)
+  216.6/217.0 MB (99%)
+  216.6/217.0 MB (99%)
+  216.7/217.0 MB (99%)
+  216.8/217.0 MB (99%)
+  216.8/217.0 MB (99%)
+  216.9/217.0 MB (99%)
+  216.9/217.0 MB (99%)
+  217.0/217.0 MB (100%)
+2026-12-11 09:38:44 Fetched release: V1.4.9
+2026-12-11 09:38:44 URL: https://release-assets.githubusercontent.com/github-production-release-asset/576398953/c64f423b-578f-44d0-9c3c-d016189acc1e [7733037/7733037] -> "APKEditor-1.4.9.jar" [1]
+2026-12-11 09:38:44 🔒 APKEditor V1.4.9 verified against tools manifest
+2026-12-11 09:39:06 ✓ merged split APK bundle into standalone APK before identity validation
+2026-12-11 09:39:09 ⚠️  justapk fallback returned a mismatched APK for viber: apksigner could not verify com.viber.voip-26.1.2.0-merged.apk: DOES NOT VERIFY
+ERROR: APK Signature Scheme v3 signer #1: APK integrity check failed. CHUNKED_SHA256 digest mismatch. Expected: <db9919eff2d70f96a44e0b44079540d07421422d66fe5d1e747fffdea37dedf3>, actual: <9aadf6a11a3fc78b19036900e3ee0e1f9ac011d9761da6ce3b130cb3d813864b>
+Email: *** Token (or AUTH Token): Could not log in to Google Play.  Please check your credentials and try again later. Invalid payload.
+2026-12-11 09:39:10 ⚠️  apkeep fallback failed for viber: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.viber.voip@26.1.2.0', '.']' returned non-zero exit status 1.
+2026-12-11 09:39:10 ⚠️  fdroid-archive fallback failed for viber: com.viber.voip is not present in the F-Droid Archive index
+2026-12-11 09:39:11 ⚠️  browser fallback failed for viber: browser discovery failed: browser-apkmirror: no APKMirror release page found for viber 26.1.2.0
+2026-12-11 09:39:11 ❌ download_error_code=APK_DOWNLOAD_FAILED
+Traceback (most recent call last):
+  File "/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/scripts/download_apks.py", line 1206, in <module>
+    main()
+  File "/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/scripts/download_apks.py", line 1133, in main
+    input_apk, version = _download(app_name, source, arch)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/scripts/download_apks.py", line 1060, in _download
+    raise failure
+RuntimeError: all APK fallbacks failed for viber: provider errors: apkmirror: exhausted 2 compatible version candidate(s) in 0.1s: 26.1.2.0 (0.0s): ValueError: provider returned no download link; 25.9.2.0 (0.0s): ValueError: provider returned no download link; github: no config for viber; fdroid: no config for viber; apkpure: exhausted 2 compatible version candidate(s) in 39.3s: 26.1.2.0 (19.7s): ValueError: provider returned no download link; 25.9.2.0 (19.6s): ValueError: provider returned no download link; softonic: no config for viber; aptoide: exhausted 2 compatible version candidate(s) in 1.2s: 26.1.2.0 (0.8s): ValueError: 26.1.2.0: ValueError: aptoide: version '26.1.2.0' not found for package 'com.viber.voip'; 25.9.2.0 (0.4s): ValueError: 25.9.2.0: ValueError: aptoide: version '25.9.2.0' not found for package 'com.viber.voip'; apkcombo: exhausted 2 compatible version candidate(s) in 0.8s: 26.1.2.0 (0.7s): ValueError: apkcombo: version '26.1.2.0' not found for viber; 25.9.2.0 (0.1s): ValueError: apkcombo: version '25.9.2.0' not found for viber; androidapksfree: no config for viber; identity errors: aurora-google-play: all Google Play download paths failed. gplaydl: current Google Play release 1290801 (29.8.1.0) does not match requested 26.1.2.0; skipping current-release probe; playfetch-current-probe: current Google Play release 1290801 (29.8.1.0) does not match requested 26.1.2.0; skipping current-release probe; apkeep-current-probe: current Google Play release 1290801 (29.8.1.0) does not match requested 26.1.2.0; skipping current-release probe; fresh-profile-gplaydl: explicit version identity cannot be proven: no versionCode was resolved for 26.1.2.0; refusing to gate on the versionName alone; aurora-google-play: all Google Play download paths failed. gplaydl: current Google Play release 1290801 (29.8.1.0) does not match requested 25.9.2.0; skipping current-release probe; playfetch-current-probe: current Google Play release 1290801 (29.8.1.0) does not match requested 25.9.2.0; skipping current-release probe; apkeep-current-probe: current Google Play release 1290801 (29.8.1.0) does not match requested 25.9.2.0; skipping current-release probe; fresh-profile-gplaydl: explicit version identity cannot be proven: no versionCode was resolved for 25.9.2.0; refusing to gate on the versionName alone; justapk: apksigner could not verify com.viber.voip-26.1.2.0-merged.apk: DOES NOT VERIFY
+ERROR: APK Signature Scheme v3 signer #1: APK integrity check failed. CHUNKED_SHA256 digest mismatch. Expected: <db9919eff2d70f96a44e0b44079540d07421422d66fe5d1e747fffdea37dedf3>, actual: <9aadf6a11a3fc78b19036900e3ee0e1f9ac011d9761da6ce3b130cb3d813864b>; justapk: apksigner could not verify com.viber.voip-26.1.2.0-merged.apk: DOES NOT VERIFY
+ERROR: APK Signature Scheme v3 signer #1: APK integrity check failed. CHUNKED_SHA256 digest mismatch. Expected: <db9919eff2d70f96a44e0b44079540d07421422d66fe5d1e747fffdea37dedf3>, actual: <9aadf6a11a3fc78b19036900e3ee0e1f9ac011d9761da6ce3b130cb3d813864b>; apkeep: CalledProcessError: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.viber.voip@26.1.2.0', '.']' returned non-zero exit status 1.; fdroid-archive: ValueError: com.viber.voip is not present in the F-Droid Archive index; browser: BrowserFallbackError: browser discovery failed: browser-apkmirror: no APKMirror release page found for viber 26.1.2.0
+===== Japan fallback download =====
+2026-12-11 09:39:22 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)
+2026-12-11 09:39:23 cli: INFO: Package name: com.viber.voip
+2026-12-11 09:39:23 cli: Most common compatible versions:
+2026-12-11 09:39:23 cli: 	25.9.2.0 (1 patch)
+2026-12-11 09:39:23 cli: 	26.1.2.0 (1 patch)
+2026-12-11 09:39:23 cli: 
+2026-12-11 09:39:23 list-versions for com.viber.voip took 1.5s
+2026-12-11 09:39:23 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)', 'INFO: Package name: com.viber.voip', 'Most common compatible versions:', '\t25.9.2.0 (1 patch)', '\t26.1.2.0 (1 patch)']
+2026-12-11 09:39:23 CLI parsed compatible versions: ['26.1.2.0', '25.9.2.0']
+2026-12-11 09:39:24 📦 Using pre-downloaded tools from tools/rookie (2 files)
+2026-12-11 09:39:25 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 09:39:26 cli: INFO: Package name: com.viber.voip
+2026-12-11 09:39:26 cli: Most common compatible versions:
+2026-12-11 09:39:26 cli: 	25.9.2.0 (1 patch)
+2026-12-11 09:39:26 cli: 	26.1.2.0 (1 patch)
+2026-12-11 09:39:26 cli: 
+2026-12-11 09:39:26 list-versions for com.viber.voip took 1.5s
+2026-12-11 09:39:26 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.viber.voip', 'Most common compatible versions:', '\t25.9.2.0 (1 patch)', '\t26.1.2.0 (1 patch)']
+2026-12-11 09:39:26 CLI parsed compatible versions: ['26.1.2.0', '25.9.2.0']
+2026-12-11 09:40:26 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 19313616 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 7.1s
+2026-12-11 09:41:33 F-Droid index fetch failed for https://f-droid.org/repo/index-v2.json: Failed to perform, curl: (28) Operation timed out after 60001 milliseconds with 22901210 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-12-11 09:42:28 APKPure history metadata status=200 package=com.viber.voip
+2026-12-11 09:42:28 APKPure history metadata found 20 release row(s) for com.viber.voip
+2026-12-11 09:42:30 APKPure CMS archive found 25 release row(s) for com.viber.voip
+2026-12-11 09:42:31 Patch identity lookup via androidapksfree failed for viber: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-11 09:42:33 APKMirror release resolved directly: https://www.apkmirror.com/apk/viber-media-s-a-r-l/viber/rakuten-viber-messenger-26-1-2-0-release/
+2026-12-11 09:42:33 ✓ APKMirror resolved patch-required Android identity 26.1.2.0 -> 1261020 (26.1.2.0)
+2026-12-11 09:42:36 APKMirror release resolved directly: https://www.apkmirror.com/apk/viber-media-s-a-r-l/viber/rakuten-viber-messenger-25-9-2-0-release/
+2026-12-11 09:42:36 ✓ APKMirror resolved patch-required Android identity 25.9.2.0 -> 1259020 (25.9.2.0)
+2026-12-11 09:42:36 🧩 Patch-compatible release identities for viber: 1261020 (26.1.2.0), 1259020 (25.9.2.0)
+2026-12-11 09:44:59 📦 APK cache hit (GitHub): com.viber.voip 26.1.2.0 profile=apkmirror-arm64-v8a-generic-v1
+2026-12-11 09:45:04 Japanese resources: present (aapt resource configuration)
+2026-12-11 09:45:04 🪪 Verified APK identity: package=com.viber.voip versionName=26.1.2.0 versionCode=1261020
+2026-12-11 09:45:05 🧾 Recorded base APK source: viber 26.1.2.0 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 09:45:05 ⚡ Exact Base APK cache hit for viber v26.1.2.0; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 09:45:06 Downloaded viber v26.1.2.0 from the provider chain into base-apk-input/viber-rookie-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-11 09:34:47 Patch identity lookup via androidapksfree failed for viber: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-11 09:35:23 Google Play versionCode lookup via androidapksfree failed for com.viber.voip 26.1.2.0: interactive bot protection already detected for androidapksfree.com
+2026-12-11 09:36:12 🪪 could not dynamically resolve Android versionCode for com.viber.voip 26.1.2.0; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 26.1.2.0); apkpure: no-code (returned 26.1.2.0); uptodown: no-code (returned 26.1.2.0); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned 26.1.2.0); aptoide: no-code (returned 26.1.2.0); ap
+2026-12-11 09:36:12 ⚠️  Could not dynamically resolve versionCode for com.viber.voip 26.1.2.0: could not dynamically resolve Android versionCode for com.viber.voip 26.1.2.0; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 26.1.2.0); apkpure: no-code (returned 26.1.2.0); uptodown: no-code (returned 26.1.2.0); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirr
+2026-12-11 09:36:12 ⚠️  No versionCode available for com.viber.voip candidate 26.1.2.0: dynamic versionCode resolution failed (see warning above). Google Play cannot be asked for this exact version; every Play path below fetches the current release only and relies on manifest identity verification to reject a mismatch.
+2026-12-11 09:36:14 ⚠️  Fast gplaydl failed for com.viber.voip: current Google Play release 1290801 (29.8.1.0) does not match requested 26.1.2.0; skipping current-release probe; trying playfetch
+2026-12-11 09:36:47 ⚠️  Google Play rescue download failed for viber (26.1.2.0): RuntimeError: all Google Play download paths failed. gplaydl: current Google Play release 1290801 (29.8.1.0) does not match requested 26.1.2.0; skipping current-release probe; playfetch-current-probe: current Google Play release 1290801 (29.8.1.0) does not match requested 26.1.2.0; skipping current-release probe; apkeep-current-probe: current Google Play release 1290801 (29.8.1.0) does not match requested 26.1.2.0; 
+2026-12-11 09:36:49 Google Play versionCode lookup via androidapksfree failed for com.viber.voip 25.9.2.0: interactive bot protection already detected for androidapksfree.com
+2026-12-11 09:37:05 🪪 could not dynamically resolve Android versionCode for com.viber.voip 25.9.2.0; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 25.9.2.0); apkpure: no-code (returned 25.9.2.0); uptodown: no-code (returned 25.9.2.0); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned 25.9.2.0); aptoide: no-code (returned 25.9.2.0); ap
+2026-12-11 09:37:05 ⚠️  Could not dynamically resolve versionCode for com.viber.voip 25.9.2.0: could not dynamically resolve Android versionCode for com.viber.voip 25.9.2.0; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 25.9.2.0); apkpure: no-code (returned 25.9.2.0); uptodown: no-code (returned 25.9.2.0); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirr
+2026-12-11 09:37:05 ⚠️  No versionCode available for com.viber.voip candidate 25.9.2.0: dynamic versionCode resolution failed (see warning above). Google Play cannot be asked for this exact version; every Play path below fetches the current release only and relies on manifest identity verification to reject a mismatch.
+2026-12-11 09:37:05 ⚠️  Fast gplaydl failed for com.viber.voip: current Google Play release 1290801 (29.8.1.0) does not match requested 25.9.2.0; skipping current-release probe; trying playfetch
+2026-12-11 09:37:35 ⚠️  Google Play rescue download failed for viber (25.9.2.0): RuntimeError: all Google Play download paths failed. gplaydl: current Google Play release 1290801 (29.8.1.0) does not match requested 25.9.2.0; skipping current-release probe; playfetch-current-probe: current Google Play release 1290801 (29.8.1.0) does not match requested 25.9.2.0; skipping current-release probe; apkeep-current-probe: current Google Play release 1290801 (29.8.1.0) does not match requested 25.9.2.0; 
+2026-12-11 09:37:35 ⚠️  apkmirror: compatible version 26.1.2.0 failed for viber after 0.0s: ValueError: provider returned no download link
+2026-12-11 09:37:35 ⚠️  apkmirror: compatible version 25.9.2.0 failed for viber after 0.0s: ValueError: provider returned no download link
+2026-12-11 09:37:35 ❌ apkmirror: exhausted 2 compatible version candidate(s) for viber in 0.1s
+2026-12-11 09:37:36 Google Play versionCode lookup via androidapksfree failed for com.viber.voip 26.1.2.0: interactive bot protection already detected for androidapksfree.com
+2026-12-11 09:37:52 🪪 could not dynamically resolve Android versionCode for com.viber.voip 26.1.2.0; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 26.1.2.0); apkpure: no-code (returned 26.1.2.0); uptodown: no-code (returned 26.1.2.0); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned 26.1.2.0); aptoide: no-code (returned 26.1.2.0); ap
+2026-12-11 09:37:52 APKPure could not resolve a versionCode for com.viber.voip 26.1.2.0; the history route is unavailable: versionCode resolution for APKPure history lookup for viber failed: could not dynamically resolve Android versionCode for com.viber.voip 26.1.2.0; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 26.1.2.0); apkpure: no-code (returned 26.1.2.0); uptodown: no-code (returned 26.1.2.0); androidapksfree: error (B
+2026-12-11 09:37:54 APKPure direct endpoints failed for viber 26.1.2.0: APK: incompatible filename Rakuten Viber Messenger_29.8.1.0_APKPure.apk; XAPK: incompatible filename Rakuten Viber Messenger_29.8.1.0_APKPure.xapk
+2026-12-11 09:37:54 Failed to fetch download link for viber v26.1.2.0: interactive bot protection returned HTTP 403 for https://apkpure.com/rakuten-viber-messenger/com.viber.voip/download/26.1.2.0
+2026-12-11 09:37:54 ⚠️  apkpure: compatible version 26.1.2.0 failed for viber after 19.7s: ValueError: provider returned no download link
+2026-12-11 09:37:55 Google Play versionCode lookup via androidapksfree failed for com.viber.voip 25.9.2.0: interactive bot protection already detected for androidapksfree.com
+2026-12-11 09:38:13 🪪 could not dynamically resolve Android versionCode for com.viber.voip 25.9.2.0; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 25.9.2.0); apkpure: no-code (returned 25.9.2.0); uptodown: no-code (returned 25.9.2.0); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned 25.9.2.0); aptoide: no-code (returned 25.9.2.0); ap
+2026-12-11 09:38:13 APKPure could not resolve a versionCode for com.viber.voip 25.9.2.0; the history route is unavailable: versionCode resolution for APKPure history lookup for viber failed: could not dynamically resolve Android versionCode for com.viber.voip 25.9.2.0; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 25.9.2.0); apkpure: no-code (returned 25.9.2.0); uptodown: no-code (returned 25.9.2.0); androidapksfree: error (B
+2026-12-11 09:38:14 APKPure direct endpoints failed for viber 25.9.2.0: APK: incompatible filename Rakuten Viber Messenger_29.8.1.0_APKPure.apk; XAPK: incompatible filename Rakuten Viber Messenger_29.8.1.0_APKPure.xapk
+2026-12-11 09:38:14 Failed to fetch download link for viber v25.9.2.0: interactive bot protection already detected for apkpure.com
+2026-12-11 09:38:14 ⚠️  apkpure: compatible version 25.9.2.0 failed for viber after 19.6s: ValueError: provider returned no download link
+2026-12-11 09:38:14 ❌ apkpure: exhausted 2 compatible version candidate(s) for viber in 39.3s
+2026-12-11 09:38:14 aptoide: public frontend lookup failed package=com.viber.voip locale=en: interactive bot protection returned HTTP 403 for https://viber.en.aptoide.com/versions
+2026-12-11 09:38:14 aptoide: public frontend lookup failed package=com.viber.voip locale=en: interactive bot protection already detected for viber.en.aptoide.com
+2026-12-11 09:38:15 ⚠️  aptoide: compatible version 26.1.2.0 failed for viber after 0.8s: ValueError: 26.1.2.0: ValueError: aptoide: version '26.1.2.0' not found for package 'com.viber.voip'
+2026-12-11 09:38:15 aptoide: public frontend lookup failed package=com.viber.voip locale=en: interactive bot protection already detected for viber.en.aptoide.com
+2026-12-11 09:38:15 aptoide: public frontend lookup failed package=com.viber.voip locale=en: interactive bot protection already detected for viber.en.aptoide.com
+2026-12-11 09:38:15 ⚠️  aptoide: compatible version 25.9.2.0 failed for viber after 0.4s: ValueError: 25.9.2.0: ValueError: aptoide: version '25.9.2.0' not found for package 'com.viber.voip'
+2026-12-11 09:38:15 ❌ aptoide: exhausted 2 compatible version candidate(s) for viber in 1.2s
+2026-12-11 09:38:16 ⚠️  apkcombo: compatible version 26.1.2.0 failed for viber after 0.7s: ValueError: apkcombo: version '26.1.2.0' not found for viber
+2026-12-11 09:38:16 ⚠️  apkcombo: compatible version 25.9.2.0 failed for viber after 0.1s: ValueError: apkcombo: version '25.9.2.0' not found for viber
+2026-12-11 09:38:16 ❌ apkcombo: exhausted 2 compatible version candidate(s) for viber in 0.8s
+2026-12-11 09:38:17 Google Play versionCode lookup via androidapksfree failed for com.viber.voip 26.1.2.0: interactive bot protection already detected for androidapksfree.com
+2026-12-11 09:38:34 🪪 could not dynamically resolve Android versionCode for com.viber.voip 26.1.2.0; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 26.1.2.0); apkpure: no-code (returned 26.1.2.0); uptodown: no-code (returned 26.1.2.0); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned 26.1.2.0); aptoide: no-code (returned 26.1.2.0); ap
+2026-12-11 09:38:34 Could not dynamically resolve a versionCode for viber 26.1.2.0; the explicit-version identity gate will stop this leg rather than validate on the versionName alone: versionCode resolution for identity validation of viber via fallback failed: could not dynamically resolve Android versionCode for com.viber.voip 26.1.2.0; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 26.1.2.0); apkpure: no-code (returned 26.1
+  apk20 failed: [apk20] Package not found: com.viber.voip
+  fdroid failed: [fdroid] Package not found: com.viber.voip
+ERROR: APK Signature Scheme v3 signer #1: APK integrity check failed. CHUNKED_SHA256 digest mismatch. Expected: <db9919eff2d70f96a44e0b44079540d07421422d66fe5d1e747fffdea37dedf3>, actual: <9aadf6a11a3fc78b19036900e3ee0e1f9ac011d9761da6ce3b130cb3d813864b>
+2026-12-11 09:39:10 ⚠️  apkeep fallback failed for viber: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.viber.voip@26.1.2.0', '.']' returned non-zero exit status 1.
+2026-12-11 09:39:10 ⚠️  fdroid-archive fallback failed for viber: com.viber.voip is not present in the F-Droid Archive index
+2026-12-11 09:39:11 ⚠️  browser fallback failed for viber: browser discovery failed: browser-apkmirror: no APKMirror release page found for viber 26.1.2.0
+2026-12-11 09:39:11 ❌ download_error_code=APK_DOWNLOAD_FAILED
+Traceback (most recent call last):
+RuntimeError: all APK fallbacks failed for viber: provider errors: apkmirror: exhausted 2 compatible version candidate(s) in 0.1s: 26.1.2.0 (0.0s): ValueError: provider returned no download link; 25.9.2.0 (0.0s): ValueError: provider returned no download link; github: no config for viber; fdroid: no config for viber; apkpure: exhausted 2 compatible version candidate(s) in 39.3s: 26.1.2.0 (19.7s): ValueError: provider returned no download link; 25.9.2.0 (19.6s): ValueError: provider returned no d
+ERROR: APK Signature Scheme v3 signer #1: APK integrity check failed. CHUNKED_SHA256 digest mismatch. Expected: <db9919eff2d70f96a44e0b44079540d07421422d66fe5d1e747fffdea37dedf3>, actual: <9aadf6a11a3fc78b19036900e3ee0e1f9ac011d9761da6ce3b130cb3d813864b>; justapk: apksigner could not verify com.viber.voip-26.1.2.0-merged.apk: DOES NOT VERIFY
+ERROR: APK Signature Scheme v3 signer #1: APK integrity check failed. CHUNKED_SHA256 digest mismatch. Expected: <db9919eff2d70f96a44e0b44079540d07421422d66fe5d1e747fffdea37dedf3>, actual: <9aadf6a11a3fc78b19036900e3ee0e1f9ac011d9761da6ce3b130cb3d813864b>; apkeep: CalledProcessError: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.viber.voip@26.1.2.0', '.']' returned non-zero exit status 1.; fdroid-archive: ValueError: com.viber.voip is not present i
+2026-12-11 09:40:26 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 19313616 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 7.1s
+2026-12-11 09:41:33 F-Droid index fetch failed for https://f-droid.org/repo/index-v2.json: Failed to perform, curl: (28) Operation timed out after 60001 milliseconds with 22901210 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2026-12-11 09:42:31 Patch identity lookup via androidapksfree failed for viber: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+EOF

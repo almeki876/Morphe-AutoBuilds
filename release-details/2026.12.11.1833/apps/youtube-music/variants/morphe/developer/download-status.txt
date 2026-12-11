@@ -1,0 +1,42 @@
+app=youtube-music
+source=morphe
+source_name=Morphe
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48754759814
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 09:34:30 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/morphe/morphe-data (JAR-adjacent)
+2026-12-11 09:34:31 cli: INFO: Package name: com.google.android.apps.youtube.music
+2026-12-11 09:34:31 cli: Most common compatible versions:
+2026-12-11 09:34:31 cli: 	9.35.54 (67 patches)
+2026-12-11 09:34:31 cli: 	9.15.51 (67 patches)
+2026-12-11 09:34:31 cli: 
+2026-12-11 09:34:31 list-versions for com.google.android.apps.youtube.music took 4.0s
+2026-12-11 09:34:31 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/morphe/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.youtube.music', 'Most common compatible versions:', '\t9.35.54 (67 patches)', '\t9.15.51 (67 patches)']
+2026-12-11 09:34:31 CLI parsed compatible versions: ['9.35.54', '9.15.51']
+2026-12-11 09:34:33 📦 Using pre-downloaded tools from tools/morphe (5 files)
+2026-12-11 09:34:34 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 09:34:35 cli: INFO: Package name: com.google.android.apps.youtube.music
+2026-12-11 09:34:35 cli: Most common compatible versions:
+2026-12-11 09:34:35 cli: 	9.35.54 (67 patches)
+2026-12-11 09:34:35 cli: 	9.15.51 (67 patches)
+2026-12-11 09:34:35 cli: 
+2026-12-11 09:34:35 list-versions for com.google.android.apps.youtube.music took 1.8s
+2026-12-11 09:34:35 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.youtube.music', 'Most common compatible versions:', '\t9.35.54 (67 patches)', '\t9.15.51 (67 patches)']
+2026-12-11 09:34:35 CLI parsed compatible versions: ['9.35.54', '9.15.51']
+2026-12-11 09:34:40 APKPure history metadata status=200 package=com.google.android.apps.youtube.music
+2026-12-11 09:34:40 APKPure history metadata found 20 release row(s) for com.google.android.apps.youtube.music
+2026-12-11 09:34:41 APKPure CMS archive found 65 release row(s) for com.google.android.apps.youtube.music
+2026-12-11 09:34:41 APKPure CMS archive lists 2 versionCodes for 9.35.54 (no ABI metadata); trying 93554230 first, alternates 93554240
+2026-12-11 09:34:41 ✓ APKPure resolved patch-required Android identity 9.15.51 -> 91551240 (9.15.51) via CMS archive
+2026-12-11 09:34:41 🧩 Patch-compatible release identities for youtube-music: 93554230 (9.35.54), 91551240 (9.15.51)
+2026-12-11 09:35:01 📦 APK cache hit (GitHub): com.google.android.apps.youtube.music 9.15.51 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 09:35:02 Observed signer certificate SHA-256 for cached-youtube-music-v9.15.51.apks: 6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1, a2a1ad7ba7f41dfca4514e2afeb90691719af6d0fdbed4b09bbf0ed897701ceb
+2026-12-11 09:35:04 Japanese resources: present (aapt resource configuration)
+2026-12-11 09:35:04 🪪 Verified APK identity: package=com.google.android.apps.youtube.music versionName=9.15.51 versionCode=91551240
+2026-12-11 09:35:04 🧾 Recorded base APK source: youtube-music 9.15.51 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 09:35:04 ⚡ Exact Base APK cache hit for youtube-music v9.15.51; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 09:35:05 Downloaded youtube-music v9.15.51 from the provider chain into base-apk-input/youtube-music-morphe-arm64-v8a.apks
+EOF

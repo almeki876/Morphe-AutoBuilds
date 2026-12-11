@@ -1,0 +1,112 @@
+app=claude
+source=proteus
+source_name=proteus
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48754759814
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 09:34:58 📦 Using pre-downloaded tools from tools/proteus (2 files)
+2026-12-11 09:35:01 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 09:35:02 cli: INFO: Package name: com.anthropic.claude
+2026-12-11 09:35:02 cli: Most common compatible versions:
+2026-12-11 09:35:02 cli: 	1.261023.20 [versionCodes: ARM64_V8A=26102320, ARMEABI_V7A=26102320, X86_64=26102320, X86=26102320] (1 patch)
+2026-12-11 09:35:02 cli: 
+2026-12-11 09:35:02 list-versions for com.anthropic.claude took 4.7s
+2026-12-11 09:35:02 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.anthropic.claude', 'Most common compatible versions:', '\t1.261023.20 [versionCodes: ARM64_V8A=26102320, ARMEABI_V7A=26102320, X86_64=26102320, X86=26102320] (1 patch)']
+2026-12-11 09:35:02 CLI parsed compatible versions: ['1.261023.20']
+2026-12-11 09:35:09 APKPure history metadata status=200 package=com.anthropic.claude
+2026-12-11 09:35:09 APKPure history metadata found 20 release row(s) for com.anthropic.claude
+2026-12-11 09:35:09 APKPure CMS archive found 0 release row(s) for com.anthropic.claude
+2026-12-11 09:35:10 Uptodown API byPackagename status=526 package=com.anthropic.claude
+2026-12-11 09:35:10 Uptodown API package search status=526 package=com.anthropic.claude
+2026-12-11 09:35:10 Patch identity lookup via androidapksfree failed for claude: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-11 09:35:25 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.anthropic.claude+1.261023.20
+2026-12-11 09:35:26 Patch identity lookup via apkcombo failed for claude: interactive bot protection returned HTTP 403 for https://apkcombo.com/com.anthropic.claude/com.anthropic.claude/old-versions/
+2026-12-11 09:35:26 🧩 Patch-compatible release identities for claude: 1.261023.20
+2026-12-11 09:35:26 Skipping cache restore for claude 1.261023.20: explicit version has no resolved versionCode to gate against
+2026-12-11 09:35:26 🪪 Google Play resolved versionCode 26102320 from CLI [versionCodes: ...] for com.anthropic.claude 1.261023.20
+2026-12-11 09:35:26 versionCode resolution source for com.anthropic.claude 1.261023.20: patch-cli-metadata
+2026-12-11 09:35:26 🔐 Trying fast gplaydl Google Play path: package=com.anthropic.claude exact-versionCode=26102320 (1.261023.20)
+2026-12-11 09:35:27 ⚠️  Fast gplaydl failed for com.anthropic.claude: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-11 09:35:27 🔐 Downloading current release through playfetch Google Play: package=com.anthropic.claude device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-11 09:35:28 📥 playfetch payload progress: files=1 bytes=0
+2026-12-11 09:35:28 📥 playfetch payload progress: files=1 bytes=4194272
+2026-12-11 09:35:29 📥 playfetch payload progress: files=1 bytes=27262768
+2026-12-11 09:35:29 📥 playfetch payload progress: files=1 bytes=39845584
+2026-12-11 09:35:30 📥 playfetch payload progress: files=1 bytes=54525536
+2026-12-11 09:35:30 📥 playfetch payload progress: files=1 bytes=67108352
+2026-12-11 09:35:31 📥 playfetch payload progress: files=2 bytes=68068822
+2026-12-11 09:35:31 📥 playfetch payload progress: files=3 bytes=74492701
+2026-12-11 09:35:32 📥 playfetch payload progress: files=4 bytes=75320303
+2026-12-11 09:35:32 📥 playfetch payload progress: files=5 bytes=75384848
+2026-12-11 09:35:43 Japanese resources: present (aapt resource configuration)
+2026-12-11 09:35:43 ✅ playfetch Google Play hashes and manifest verified: package=com.anthropic.claude versionName=1.261209.19 versionCode=26120919 files=4
+2026-12-11 09:35:45 ⚠️  playfetch current release did not satisfy exact 26102320 (1.261023.20) for com.anthropic.claude; trying apkeep
+2026-12-11 09:35:45 🔐 Downloading current release through apkeep Google Play: package=com.anthropic.claude device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-11 09:35:48 📥 apkeep payload progress: files=4 bytes=17921270
+2026-12-11 09:35:49 📥 apkeep payload progress: files=4 bytes=60150920
+2026-12-11 09:35:49 📥 apkeep payload progress: files=4 bytes=75381742
+2026-12-11 09:36:00 Japanese resources: present (aapt resource configuration)
+2026-12-11 09:36:00 ✅ apkeep Google Play manifest verified: package=com.anthropic.claude versionName=1.261209.19 versionCode=26120919
+2026-12-11 09:36:01 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-11 09:36:21    clone/patch/build finished in 20s
+2026-12-11 09:36:26    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 3s
+2026-12-11 09:36:29 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-11 09:36:29 🔐 Retrying Google Play with a fresh local JP device profile: package=com.anthropic.claude exact-versionCode=26102320 (1.261023.20)
+2026-12-11 09:36:31 📥 gplaydl payload progress: files=3 bytes=764604
+2026-12-11 09:36:32 📥 gplaydl payload progress: files=4 bytes=12094671
+2026-12-11 09:36:32 📥 gplaydl payload progress: files=4 bytes=14330913
+2026-12-11 09:36:33 📥 gplaydl payload progress: files=4 bytes=16111432
+2026-12-11 09:36:34 📥 gplaydl payload progress: files=4 bytes=16933567
+2026-12-11 09:36:34 📥 gplaydl payload progress: files=4 bytes=19339312
+2026-12-11 09:36:35 📥 gplaydl payload progress: files=4 bytes=24724853
+2026-12-11 09:36:35 📥 gplaydl payload progress: files=4 bytes=25686653
+2026-12-11 09:36:36 📥 gplaydl payload progress: files=4 bytes=26685769
+2026-12-11 09:36:36 📥 gplaydl payload progress: files=4 bytes=28050822
+2026-12-11 09:36:37 📥 gplaydl payload progress: files=4 bytes=30577742
+2026-12-11 09:36:37 📥 gplaydl payload progress: files=4 bytes=33702273
+2026-12-11 09:36:38 📥 gplaydl payload progress: files=4 bytes=34048795
+2026-12-11 09:36:38 📥 gplaydl payload progress: files=4 bytes=34573476
+2026-12-11 09:36:39 📥 gplaydl payload progress: files=4 bytes=35169122
+2026-12-11 09:36:39 📥 gplaydl payload progress: files=4 bytes=35753149
+2026-12-11 09:36:40 📥 gplaydl payload progress: files=4 bytes=36237489
+2026-12-11 09:36:40 📥 gplaydl payload progress: files=4 bytes=36476906
+2026-12-11 09:36:41 📥 gplaydl payload progress: files=4 bytes=36596500
+2026-12-11 09:36:41 📥 gplaydl payload progress: files=4 bytes=36832795
+2026-12-11 09:36:42 📥 gplaydl payload progress: files=4 bytes=36949139
+2026-12-11 09:36:42 📥 gplaydl payload progress: files=4 bytes=37062101
+2026-12-11 09:36:43 📥 gplaydl payload progress: files=4 bytes=37182408
+2026-12-11 09:36:45 📥 gplaydl payload progress: files=4 bytes=37301389
+2026-12-11 09:36:46 📥 gplaydl payload progress: files=4 bytes=41299028
+2026-12-11 09:36:47 📥 gplaydl payload progress: files=4 bytes=41983099
+2026-12-11 09:36:48 📥 gplaydl payload progress: files=4 bytes=43913236
+2026-12-11 09:36:48 📥 gplaydl payload progress: files=4 bytes=45758078
+2026-12-11 09:36:49 📥 gplaydl payload progress: files=4 bytes=49987951
+2026-12-11 09:36:49 📥 gplaydl payload progress: files=4 bytes=51615645
+2026-12-11 09:36:50 📥 gplaydl payload progress: files=4 bytes=54567329
+2026-12-11 09:36:50 📥 gplaydl payload progress: files=4 bytes=55305588
+2026-12-11 09:36:51 📥 gplaydl payload progress: files=4 bytes=55518342
+2026-12-11 09:36:51 📥 gplaydl payload progress: files=4 bytes=55782530
+2026-12-11 09:36:52 📥 gplaydl payload progress: files=4 bytes=56112144
+2026-12-11 09:36:52 📥 gplaydl payload progress: files=4 bytes=56376829
+2026-12-11 09:36:53 📥 gplaydl payload progress: files=4 bytes=56574754
+2026-12-11 09:36:53 📥 gplaydl payload progress: files=4 bytes=56758826
+2026-12-11 09:36:54 📥 gplaydl payload progress: files=4 bytes=56965506
+2026-12-11 09:36:54 📥 gplaydl payload progress: files=4 bytes=57032097
+2026-12-11 09:36:55 📥 gplaydl payload progress: files=4 bytes=58104040
+2026-12-11 09:36:55 gplaydl collected 4 APK file(s) for com.anthropic.claude: com.anthropic.claude-26102320-config.arm64_v8a.apk, com.anthropic.claude-26102320-config.ja.apk, com.anthropic.claude-26102320-config.xxhdpi.apk, com.anthropic.claude-26102320.apk
+2026-12-11 09:37:02 Japanese resources: present (aapt resource configuration)
+2026-12-11 09:37:03 🪪 Verified APK identity: package=com.anthropic.claude versionName=1.261023.20 versionCode=26102320
+2026-12-11 09:37:03 📥 Staged integrity-checked APK cache candidate: com.anthropic.claude 1.261023.20 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-11 09:37:04 🧾 Recorded base APK source: claude 1.261023.20 -> aurora-google-play
+2026-12-11 09:37:04 ✅ Google Play selected as APK origin for claude v1.261023.20
+2026-12-11 09:37:04 Downloaded claude v1.261023.20 from the provider chain into base-apk-input/claude-proteus-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-11 09:35:10 Patch identity lookup via androidapksfree failed for claude: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-11 09:35:26 Patch identity lookup via apkcombo failed for claude: interactive bot protection returned HTTP 403 for https://apkcombo.com/com.anthropic.claude/com.anthropic.claude/old-versions/
+2026-12-11 09:35:27 ⚠️  Fast gplaydl failed for com.anthropic.claude: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurati
+EOF

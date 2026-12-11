@@ -1,0 +1,94 @@
+app=discord
+source=venus
+source_name=venus
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48754759814
+apk=discord-arm64-v8a-venus-v351.11---Stable.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: Material You colors
+INFO: Applied: Message highlights
+INFO: Applied: Mutual group DMs
+INFO: Applied: Pastel name colors
+INFO: Applied: Pause invites
+INFO: Applied: Platform spoof
+INFO: Applied: Preview servers without joining
+INFO: Applied: Read all button
+INFO: Applied: Remove anything
+INFO: Applied: Reply without pinging
+INFO: Applied: Send Nitro stickers and emojis as links
+INFO: Applied: Send audio as voice messages
+INFO: Applied: Send long messages
+INFO: Applied: Server info
+INFO: Applied: Show device indicators
+INFO: Applied: Show file sizes when attaching
+INFO: Applied: Show hidden channels
+INFO: Applied: Show owner and mod tags
+INFO: Applied: Show timeout duration
+INFO: Applied: Skip delete confirmation
+INFO: Applied: Skip pin confirmation
+INFO: Applied: Tap mentions to open profiles
+INFO: Applied: Translate messages
+INFO: Applied: Unlock Discord experiments
+INFO: Applied: Unlock Nitro themes
+INFO: Applied: Unlock app icons
+INFO: Applied: Use your phone's emojis
+INFO: Applied: Use your phone's font
+INFO: Applied: User activity notifications
+INFO: Applied: User and server reviews
+INFO: Applied: Venus button on profile bar
+INFO: Applied: Venus settings
+INFO: Applied: View raw data
+INFO: Applied: Voice channel options
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 59 unchanged extension classes to 10 DEX files
+INFO: Changed 56 of 18959 classes to mutable
+INFO: Writing 56 new classes to new DEX files
+INFO: Processing 56 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-discord-arm64-v8a/patching-1796982426663/patcher/patched/newDex
+INFO: Stripped 56 modified classes from 2 original DEX files
+INFO: Carried the baseline profile over to 5 DEX files
+INFO: Compiling modified resources
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 0 lib files
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 10791 unchanged archive entries, rebuilding 2 entries, dropping 1 entries, leaving out 9 replaced entries
+INFO: Resource APK scan: 100ms write: 500ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/discord-arm64-v8a-patch-v351.11---Stable.apk
+INFO: Patching took 10.0 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-discord-arm64-v8a.json
+2026-12-11 09:47:19 Anddea custom icon proof skipped for discord-arm64-v8a-patch-v351.11---Stable.apk (APP_NAME='discord', SOURCE='venus')
+2026-12-11 09:47:19 Validated patched APK: 202235434 bytes (ABIs: arm64-v8a)
+2026-12-11 09:47:22 Normalized patched APK ZIP headers
+2026-12-11 09:47:23 Anddea custom icon proof skipped for discord-arm64-v8a-patch-v351.11---Stable.apk (APP_NAME='discord', SOURCE='venus')
+2026-12-11 09:47:23 Japanese resources: present (aapt resource configuration)
+2026-12-11 09:47:23 patched output identity mismatch: verified com.discord 351.11 - Stable (351011)
+2026-12-11 09:47:23 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-11 09:47:23 [SIZE] patched: 200748269 bytes (discord-arm64-v8a-patch-v351.11---Stable.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-11 09:47:29 Japanese resources: present (aapt resource configuration)
+2026-12-11 09:47:29 signed output identity mismatch: verified com.discord 351.11 - Stable (351011)
+2026-12-11 09:47:29 [SIZE] signed: 202032464 bytes (discord-arm64-v8a-venus-v351.11---Stable.apk)
+✅ APK built: discord-arm64-v8a-venus-v351.11---Stable.apk
+✅ Built arm64-v8a: discord-arm64-v8a-venus-v351.11---Stable.apk
+
+🎯 1 APK(s) built for 'discord':
+   📱 discord-arm64-v8a-venus-v351.11---Stable.apk
+EOF
+
+error_lines<<EOF
+2026-12-11 09:47:04 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

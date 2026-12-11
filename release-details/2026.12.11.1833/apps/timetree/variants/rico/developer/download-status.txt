@@ -1,0 +1,52 @@
+app=timetree
+source=rico
+source_name=rico
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48754759814
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 09:34:57 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rico/morphe-data (JAR-adjacent)
+2026-12-11 09:34:58 cli: INFO: Package name: works.jubilee.timetree
+2026-12-11 09:34:58 cli: Most common compatible versions:
+2026-12-11 09:34:58 cli: 	Any
+2026-12-11 09:34:58 cli: 
+2026-12-11 09:34:58 list-versions for works.jubilee.timetree took 5.4s
+2026-12-11 09:34:58 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rico/morphe-data (JAR-adjacent)', 'INFO: Package name: works.jubilee.timetree', 'Most common compatible versions:', '\tAny']
+2026-12-11 09:34:58 CLI parsed compatible versions: []
+2026-12-11 09:34:59 📦 Using pre-downloaded tools from tools/rico (2 files)
+2026-12-11 09:34:59 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 09:35:00 cli: INFO: Package name: works.jubilee.timetree
+2026-12-11 09:35:00 cli: Most common compatible versions:
+2026-12-11 09:35:00 cli: 	Any
+2026-12-11 09:35:00 cli: 
+2026-12-11 09:35:00 list-versions for works.jubilee.timetree took 0.9s
+2026-12-11 09:35:00 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: works.jubilee.timetree', 'Most common compatible versions:', '\tAny']
+2026-12-11 09:35:00 CLI parsed compatible versions: []
+2026-12-11 09:35:00 🧩 Patch-compatible release identities for timetree: 
+2026-12-11 09:35:00 🔐 Trying fast gplaydl Google Play path: package=works.jubilee.timetree current release (no version candidate; no exact version requested)
+2026-12-11 09:35:02 ⚠️  Fast gplaydl failed for works.jubilee.timetree: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-11 09:35:02 🔐 Downloading current release through playfetch Google Play: package=works.jubilee.timetree device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-11 09:35:03 📥 playfetch payload progress: files=1 bytes=0
+2026-12-11 09:35:03 📥 playfetch payload progress: files=1 bytes=12484528
+2026-12-11 09:35:04 📥 playfetch payload progress: files=1 bytes=41942720
+2026-12-11 09:35:04 📥 playfetch payload progress: files=1 bytes=75496896
+2026-12-11 09:35:05 📥 playfetch payload progress: files=2 bytes=80838718
+2026-12-11 09:35:05 📥 playfetch payload progress: files=2 bytes=86917134
+2026-12-11 09:35:06 📥 playfetch payload progress: files=2 bytes=91111406
+2026-12-11 09:35:06 📥 playfetch payload progress: files=3 bytes=91817257
+2026-12-11 09:35:07 📥 playfetch payload progress: files=4 bytes=93910267
+2026-12-11 09:35:17 Japanese resources: present (aapt resource configuration)
+2026-12-11 09:35:17 ✅ playfetch Google Play hashes and manifest verified: package=works.jubilee.timetree versionName=15.38.0 versionCode=153800 files=3
+2026-12-11 09:35:19 Japanese resources: present (aapt resource configuration)
+2026-12-11 09:35:20 🪪 Verified APK identity: package=works.jubilee.timetree versionName=15.38.0 versionCode=153800
+2026-12-11 09:35:20 📥 Staged integrity-checked APK cache candidate: works.jubilee.timetree 15.38.0 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-11 09:35:21 🧾 Recorded base APK source: timetree 15.38.0 -> aurora-google-play
+2026-12-11 09:35:21 ✅ Google Play selected as APK origin for timetree v15.38.0
+2026-12-11 09:35:21 Downloaded timetree v15.38.0 from the provider chain into base-apk-input/timetree-rico-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-11 09:35:02 ⚠️  Fast gplaydl failed for works.jubilee.timetree: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configura
+EOF
