@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "speedtest-rushiranpise-arm64-v8a.apk",
+      "sha256": "ae5d184a301dea3b168448bdfaba19b07d8ce342d70b02d8e96c55867328bc85",
+      "size": 29586283,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 67,
+      "timeout": 0,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/ae5d184a301dea3b168448bdfaba19b07d8ce342d70b02d8e96c55867328bc85/detection",
+      "last_analysis_date": 1793314704,
+      "reanalyzed": false
+    }
+  ]
+}

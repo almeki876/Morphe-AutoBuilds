@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "slack-slick-arm64-v8a.apks",
+      "sha256": "f4d27b177c4a12818542dcc7e1ae6b7d70920c4fd4fe6fefb474e314f454f7bf",
+      "size": 73794195,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 61,
+      "timeout": 5,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/f4d27b177c4a12818542dcc7e1ae6b7d70920c4fd4fe6fefb474e314f454f7bf/detection",
+      "last_analysis_date": 1796921196,
+      "reanalyzed": false
+    }
+  ]
+}

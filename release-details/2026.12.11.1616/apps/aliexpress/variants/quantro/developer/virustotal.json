@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "aliexpress-quantro-arm64-v8a.apks",
+      "sha256": "e36da34af35b6124d8dab43ce2c16101f522f9100a27c7545b0cac5ea127351d",
+      "size": 32381518,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 59,
+      "timeout": 6,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/e36da34af35b6124d8dab43ce2c16101f522f9100a27c7545b0cac5ea127351d/detection",
+      "last_analysis_date": 1796920704,
+      "reanalyzed": false
+    }
+  ]
+}

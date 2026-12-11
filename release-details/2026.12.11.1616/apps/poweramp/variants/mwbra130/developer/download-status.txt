@@ -1,0 +1,37 @@
+app=poweramp
+source=mwbra130
+source_name=mwbra130
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48734569057
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 07:21:49 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/mwbra130/morphe-data (JAR-adjacent)
+2026-12-11 07:21:50 cli: INFO: Package name: com.maxmpz.audioplayer
+2026-12-11 07:21:50 cli: Most common compatible versions:
+2026-12-11 07:21:50 cli: 	build-1031-bundle-play (1 patch)
+2026-12-11 07:21:50 cli: 
+2026-12-11 07:21:50 list-versions for com.maxmpz.audioplayer took 3.9s
+2026-12-11 07:21:50 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/mwbra130/morphe-data (JAR-adjacent)', 'INFO: Package name: com.maxmpz.audioplayer', 'Most common compatible versions:', '\tbuild-1031-bundle-play (1 patch)']
+2026-12-11 07:21:50 CLI parsed compatible versions: ['build-1031-bundle-play']
+2026-12-11 07:21:51 📦 Using pre-downloaded tools from tools/mwbra130 (2 files)
+2026-12-11 07:21:52 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 07:21:52 cli: INFO: Package name: com.maxmpz.audioplayer
+2026-12-11 07:21:52 cli: Most common compatible versions:
+2026-12-11 07:21:52 cli: 	build-1031-bundle-play (1 patch)
+2026-12-11 07:21:52 cli: 
+2026-12-11 07:21:52 list-versions for com.maxmpz.audioplayer took 1.4s
+2026-12-11 07:21:52 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.maxmpz.audioplayer', 'Most common compatible versions:', '\tbuild-1031-bundle-play (1 patch)']
+2026-12-11 07:21:52 CLI parsed compatible versions: ['build-1031-bundle-play']
+2026-12-11 07:21:58 APKPure history metadata status=200 package=com.maxmpz.audioplayer
+2026-12-11 07:21:58 APKPure history metadata found 20 release row(s) for com.maxmpz.audioplayer
+2026-12-11 07:21:58 ✓ APKPure resolved patch-required Android identity build-1031-bundle-play -> 1031004 (build-1031-bundle-play) via history API
+2026-12-11 07:21:58 🧩 Patch-compatible release identities for poweramp: 1031004 (build-1031-bundle-play)
+2026-12-11 07:22:13 📦 APK cache hit (GitHub): com.maxmpz.audioplayer build-1031-bundle-play profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 07:22:16 Japanese resources: present (aapt resource configuration)
+2026-12-11 07:22:16 🪪 Verified APK identity: package=com.maxmpz.audioplayer versionName=build-1031-bundle-play versionCode=1031004
+2026-12-11 07:22:16 🧾 Recorded base APK source: poweramp build-1031-bundle-play -> GitHub Base APK Cache (restored from cache)
+2026-12-11 07:22:16 ⚡ Exact Base APK cache hit for poweramp vbuild-1031-bundle-play; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 07:22:17 Downloaded poweramp vbuild-1031-bundle-play from the provider chain into base-apk-input/poweramp-mwbra130-arm64-v8a.apks
+EOF

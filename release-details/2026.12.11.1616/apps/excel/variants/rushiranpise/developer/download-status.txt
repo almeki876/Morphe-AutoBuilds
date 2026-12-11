@@ -1,0 +1,37 @@
+app=excel
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48734569057
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 07:23:18 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-11 07:23:20 cli: INFO: Package name: com.microsoft.office.excel
+2026-12-11 07:23:20 cli: Most common compatible versions:
+2026-12-11 07:23:20 cli: 	16.0.20228.20090 [versionCodes: ARM64_V8A=2006247667, ARMEABI_V7A=2006247667, X86_64=2006247667, X86=2006247667] (1 patch)
+2026-12-11 07:23:20 cli: 
+2026-12-11 07:23:20 list-versions for com.microsoft.office.excel took 4.8s
+2026-12-11 07:23:20 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: com.microsoft.office.excel', 'Most common compatible versions:', '\t16.0.20228.20090 [versionCodes: ARM64_V8A=2006247667, ARMEABI_V7A=2006247667, X86_64=2006247667, X86=2006247667] (1 patch)']
+2026-12-11 07:23:20 CLI parsed compatible versions: ['16.0.20228.20090']
+2026-12-11 07:23:21 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-11 07:23:22 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 07:23:23 cli: INFO: Package name: com.microsoft.office.excel
+2026-12-11 07:23:23 cli: Most common compatible versions:
+2026-12-11 07:23:23 cli: 	16.0.20228.20090 [versionCodes: ARM64_V8A=2006247667, ARMEABI_V7A=2006247667, X86_64=2006247667, X86=2006247667] (1 patch)
+2026-12-11 07:23:23 cli: 
+2026-12-11 07:23:23 list-versions for com.microsoft.office.excel took 1.7s
+2026-12-11 07:23:23 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.microsoft.office.excel', 'Most common compatible versions:', '\t16.0.20228.20090 [versionCodes: ARM64_V8A=2006247667, ARMEABI_V7A=2006247667, X86_64=2006247667, X86=2006247667] (1 patch)']
+2026-12-11 07:23:23 CLI parsed compatible versions: ['16.0.20228.20090']
+2026-12-11 07:23:29 APKPure history metadata status=200 package=com.microsoft.office.excel
+2026-12-11 07:23:29 APKPure history metadata found 20 release row(s) for com.microsoft.office.excel
+2026-12-11 07:23:29 ✓ APKPure resolved patch-required Android identity 16.0.20228.20090 -> 2006247667 (16.0.20228.20090) via history API
+2026-12-11 07:23:29 🧩 Patch-compatible release identities for excel: 2006247667 (16.0.20228.20090)
+2026-12-11 07:23:49 📦 APK cache hit (GitHub): com.microsoft.office.excel 16.0.20228.20090 profile=apkpure-arm64-v8a-generic-v1
+2026-12-11 07:23:51 Japanese resources: present (aapt resource configuration)
+2026-12-11 07:23:51 🪪 Verified APK identity: package=com.microsoft.office.excel versionName=16.0.20228.20090 versionCode=2006247667
+2026-12-11 07:23:51 🧾 Recorded base APK source: excel 16.0.20228.20090 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 07:23:51 ⚡ Exact Base APK cache hit for excel v16.0.20228.20090; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 07:23:52 Downloaded excel v16.0.20228.20090 from the provider chain into base-apk-input/excel-rushiranpise-arm64-v8a.apk
+EOF

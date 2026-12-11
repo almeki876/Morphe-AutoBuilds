@@ -1,0 +1,114 @@
+app=tasker
+source=heval
+source_name=heval
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48734569057
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 07:24:26 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)
+2026-12-11 07:24:27 cli: WARN: No compatible versions found in: tools/heval/patches-3.4.0-dev.5.mpp
+2026-12-11 07:24:27 list-versions for net.dinglisch.android.taskerm took 4.3s
+2026-12-11 07:24:27 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)', 'WARN: No compatible versions found in: tools/heval/patches-3.4.0-dev.5.mpp']
+2026-12-11 07:24:28 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)
+2026-12-11 07:24:30 cli: INFO: Index: 12
+2026-12-11 07:24:30 cli: Name: Remove screenshot restriction
+2026-12-11 07:24:30 cli: Description: Allows screenshots and screen recording in apps that block them.
+2026-12-11 07:24:30 cli: Enabled: false
+2026-12-11 07:24:30 Patch compatibility is unrestricted (no version constraint); using the latest release
+2026-12-11 07:24:33 📦 Using pre-downloaded tools from tools/heval (2 files)
+2026-12-11 07:24:34 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 07:24:35 cli: WARN: No compatible versions found in: patches-3.4.0-dev.5.mpp
+2026-12-11 07:24:36 list-versions for net.dinglisch.android.taskerm took 2.2s
+2026-12-11 07:24:36 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'WARN: No compatible versions found in: patches-3.4.0-dev.5.mpp']
+2026-12-11 07:24:36 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 07:24:38 cli: INFO: Index: 12
+2026-12-11 07:24:38 cli: Name: Remove screenshot restriction
+2026-12-11 07:24:38 cli: Description: Allows screenshots and screen recording in apps that block them.
+2026-12-11 07:24:38 cli: Enabled: false
+2026-12-11 07:24:38 Patch compatibility is unrestricted (no version constraint); using the latest release
+2026-12-11 07:24:38 🔐 Trying fast gplaydl Google Play path: package=net.dinglisch.android.taskerm current release (no version candidate; no exact version requested)
+2026-12-11 07:24:45 ⚠️  Fast gplaydl failed for net.dinglisch.android.taskerm: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-11 07:24:45 🔐 Downloading current release through playfetch Google Play: package=net.dinglisch.android.taskerm device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-11 07:24:47 ⚠️  playfetch failed for net.dinglisch.android.taskerm: playfetch Google Play download failed: error: play purchase: HTTP 400: XVサーバーからの情報の取得中にエラーが発生しました。DF-DFERH-01
+
+hint: the metadata was readable but acquisition was refused, which is what a
+  storefront mismatch looks like: the title is published to a region this
+  request is not in. `info` works across storefronts; `pull` does not.
+    - check the storefront line in `info` -- that is the region you are in
+    - a Google account with no payment method on file takes its storefront
+      from the requesting IP, so an exit node in the right country changes it
+    - an account that does have a payment profile is fixed to its billing
+      country and no proxy will move it
+  -locale does not help here; it sets the language of the answer, not the
+  catalogue being asked.; trying apkeep
+2026-12-11 07:24:47 🔐 Downloading current release through apkeep Google Play: package=net.dinglisch.android.taskerm device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-11 07:24:48 ⚠️  apkeep failed for net.dinglisch.android.taskerm: apkeep Google Play fallback produced no usable APKs: Downloading net.dinglisch.android.taskerm from Google Play...; trying fresh-profile gplaydl safety net
+2026-12-11 07:24:48 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-11 07:25:15    clone/patch/build finished in 27s
+2026-12-11 07:25:19    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 4s
+2026-12-11 07:25:22 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-11 07:25:22 🔐 Retrying Google Play with a fresh local JP device profile: package=net.dinglisch.android.taskerm current release (no version candidate; no exact version requested)
+2026-12-11 07:25:52 ⚠️  Google Play rescue download failed for tasker (current): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; playfetch: playfetch Google Play download failed: error: play purchase: HTTP 400: XVサーバーからの情報の取得中にエラーが発生しました。DF-DFERH-01
+
+hint: the metadata was readable but acquisition was refused, which is what a
+  storefront mismatch looks like: the title is published to a region this
+  request is not in. `info` works across storefronts; `pull` does not.
+    - check the storefront line in `info` -- that is the region you are in
+    - a Google account with no payment method on file takes its storefront
+      from the requesting IP, so an exit node in the right country changes it
+    - an account that does have a payment profile is fixed to its billing
+      country and no proxy will move it
+  -locale does not help here; it sets the language of the answer, not the
+  catalogue being asked.; apkeep: apkeep Google Play fallback produced no usable APKs: Downloading net.dinglisch.android.taskerm from Google Play...; fresh-profile-gplaydl: fresh-profile gplaydl exited non-zero: 2026-12-11 07:25:49 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-11 07:25:49 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=net.dinglisch.android.taskerm&ot=1&vc=5455 "HTTP/1.1 200 OK"
+2026-12-11 07:25:49 HTTP Request: POST http://127.0.0.1:33661/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-11 07:25:49 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=net.dinglisch.android.taskerm "HTTP/1.1 200 OK"
+2026-12-11 07:25:50 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-11 07:25:50 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=net.dinglisch.android.taskerm&ot=1&vc=5455 "HTTP/1.1 400 Bad Request"
+2026-12-11 07:25:50 HTTP Request: POST http://127.0.0.1:33661/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-11 07:25:50 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=net.dinglisch.android.taskerm "HTTP/1.1 200 OK"
+2026-12-11 07:25:51 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-11 07:25:51 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=net.dinglisch.android.taskerm&ot=1&vc=5455 "HTTP/1.1 200 OK"
+2026-12-11 07:25:51 HTTP Request: POST http://127.0.0.1:33661/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-11 07:25:51 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=net.dinglisch.android.taskerm "HTTP/1.1 200 OK"
+2026-12-11 07:25:52 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-11 07:25:52 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=net.dinglisch.android.taskerm&ot=1&vc=5455 "HTTP/1.1 200 OK"
+The account could not acquire net.dinglisch.android.taskerm with any fresh 
+priority device profile (Pv:not-purchased, D2:not-purchased, eV:not-purchased, 
+iq:not-purchased, Fj:not-purchased, HE:not-purchased, VP:not-purchased, 
+Hb:not-purchased, p6:not-purchased, B1:not-purchased, 1Z:not-purchased, 
+7M:not-supported, 8r:not-purchased, F-:not-purchased, L8:not-purchased, 
+Yc:not-purchased, b2:PlayAPIError, lv:not-purchased, wD:not-purchased).; trying next candidate or fallback downloaders
+2026-12-11 07:25:52 ⚠️  apkmirror: CLI/patch version lookup failed for tasker, falling back to get_latest_version
+2026-12-11 07:26:03 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/joaomgcd/tasker/
+2026-12-11 07:26:04 APKMirror discovery page recovered via browser: https://www.apkmirror.com/uploads/?appcategory=tasker
+2026-12-11 07:26:07 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=net.dinglisch.android.taskerm
+2026-12-11 07:26:11 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=tasker
+2026-12-11 07:26:11 ❌ apkmirror: could not resolve any version for tasker
+2026-12-11 07:26:11 ⏭️  github: no config for tasker, skipping
+2026-12-11 07:26:11 ⏭️  fdroid: no config for tasker, skipping
+2026-12-11 07:26:11 ⚠️  apkpure: CLI/patch version lookup failed for tasker, falling back to get_latest_version
+2026-12-11 07:26:11 APKPure history metadata status=200 package=net.dinglisch.android.taskerm
+2026-12-11 07:26:11 APKPure history metadata found 10 release row(s) for net.dinglisch.android.taskerm
+2026-12-11 07:26:11 APKPure history API reports 5443 (6.6.18) for tasker
+2026-12-11 07:26:11 🔍 apkpure: trying compatible version 6.6.18 for tasker
+2026-12-11 07:26:26 📦 APK cache hit (GitHub): net.dinglisch.android.taskerm 6.6.18 profile=apkpure-arm64-v8a-generic-v1
+2026-12-11 07:26:28 Japanese resources: present (aapt resource configuration)
+2026-12-11 07:26:29 🧾 Recorded base APK source: tasker 6.6.18 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 07:26:30 Japanese resources: present (aapt resource configuration)
+2026-12-11 07:26:30 🪪 Verified APK identity: package=net.dinglisch.android.taskerm versionName=6.6.18 versionCode=5443
+2026-12-11 07:26:30 Downloaded tasker v6.6.18 from the provider chain into base-apk-input/tasker-heval-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-11 07:24:45 ⚠️  Fast gplaydl failed for net.dinglisch.android.taskerm: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the co
+2026-12-11 07:24:47 ⚠️  playfetch failed for net.dinglisch.android.taskerm: playfetch Google Play download failed: error: play purchase: HTTP 400: XVサーバーからの情報の取得中にエラーが発生しました。DF-DFERH-01
+2026-12-11 07:24:48 ⚠️  apkeep failed for net.dinglisch.android.taskerm: apkeep Google Play fallback produced no usable APKs: Downloading net.dinglisch.android.taskerm from Google Play...; trying fresh-profile gplaydl safety net
+2026-12-11 07:25:52 ⚠️  Google Play rescue download failed for tasker (current): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes 
+Yc:not-purchased, b2:PlayAPIError, lv:not-purchased, wD:not-purchased).; trying next candidate or fallback downloaders
+2026-12-11 07:25:52 ⚠️  apkmirror: CLI/patch version lookup failed for tasker, falling back to get_latest_version
+2026-12-11 07:26:11 ❌ apkmirror: could not resolve any version for tasker
+2026-12-11 07:26:11 ⚠️  apkpure: CLI/patch version lookup failed for tasker, falling back to get_latest_version
+EOF

@@ -1,0 +1,37 @@
+app=accubattery
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48734569057
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 07:21:14 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-11 07:21:16 cli: INFO: Package name: com.digibites.accubattery
+2026-12-11 07:21:16 cli: Most common compatible versions:
+2026-12-11 07:21:16 cli: 	2.1.8 [versionCodes: ARM64_V8A=201008, ARMEABI_V7A=201008, X86_64=201008, X86=201008] (1 patch)
+2026-12-11 07:21:16 cli: 
+2026-12-11 07:21:16 list-versions for com.digibites.accubattery took 5.3s
+2026-12-11 07:21:16 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: com.digibites.accubattery', 'Most common compatible versions:', '\t2.1.8 [versionCodes: ARM64_V8A=201008, ARMEABI_V7A=201008, X86_64=201008, X86=201008] (1 patch)']
+2026-12-11 07:21:16 CLI parsed compatible versions: ['2.1.8']
+2026-12-11 07:21:17 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-11 07:21:17 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 07:21:18 cli: INFO: Package name: com.digibites.accubattery
+2026-12-11 07:21:18 cli: Most common compatible versions:
+2026-12-11 07:21:18 cli: 	2.1.8 [versionCodes: ARM64_V8A=201008, ARMEABI_V7A=201008, X86_64=201008, X86=201008] (1 patch)
+2026-12-11 07:21:18 cli: 
+2026-12-11 07:21:18 list-versions for com.digibites.accubattery took 1.3s
+2026-12-11 07:21:18 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.digibites.accubattery', 'Most common compatible versions:', '\t2.1.8 [versionCodes: ARM64_V8A=201008, ARMEABI_V7A=201008, X86_64=201008, X86=201008] (1 patch)']
+2026-12-11 07:21:18 CLI parsed compatible versions: ['2.1.8']
+2026-12-11 07:21:25 APKPure history metadata status=200 package=com.digibites.accubattery
+2026-12-11 07:21:25 APKPure history metadata found 20 release row(s) for com.digibites.accubattery
+2026-12-11 07:21:25 ✓ APKPure resolved patch-required Android identity 2.1.8 -> 201008 (2.1.8) via history API
+2026-12-11 07:21:25 🧩 Patch-compatible release identities for accubattery: 201008 (2.1.8)
+2026-12-11 07:21:42 📦 APK cache hit (GitHub): com.digibites.accubattery 2.1.8 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 07:21:42 Japanese resources: present (aapt resource configuration)
+2026-12-11 07:21:42 🪪 Verified APK identity: package=com.digibites.accubattery versionName=2.1.8 versionCode=201008
+2026-12-11 07:21:43 🧾 Recorded base APK source: accubattery 2.1.8 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 07:21:43 ⚡ Exact Base APK cache hit for accubattery v2.1.8; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 07:21:43 Downloaded accubattery v2.1.8 from the provider chain into base-apk-input/accubattery-rushiranpise-arm64-v8a.apk
+EOF

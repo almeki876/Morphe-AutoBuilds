@@ -1,0 +1,48 @@
+app=audio-editor
+source=mightymichs
+source_name=mightymichs
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48734569057
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 07:24:11 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/mightymichs/morphe-data (JAR-adjacent)
+2026-12-11 07:24:13 cli: Dec 11, 2026 7:24:12 AM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-11 07:24:13 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-11 07:24:13 cli:   MightyMich's Patches 1.21.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/mightymichs/morphe-data/tmp/shadow/bundle-patches-1.21.0-55102956821.mpp)
+2026-12-11 07:24:13 cli:     - "Bypass in-app purchase" declared at mightymich.morphe.patches.universal.BypassInAppPurchaseKt.<clinit>(BypassInAppPurchase.kt:25)
+2026-12-11 07:24:13 cli: INFO: Package name: audioeditor.musiceditor.soundeditor.songeditor
+2026-12-11 07:24:13 cli: Most common compatible versions:
+2026-12-11 07:24:13 cli: 	2.01.64.0916 (1 patch)
+2026-12-11 07:24:13 cli: 	2.01.65.1014 (1 patch)
+2026-12-11 07:24:13 cli: 
+2026-12-11 07:24:13 list-versions for audioeditor.musiceditor.soundeditor.songeditor took 4.5s
+2026-12-11 07:24:13 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/mightymichs/morphe-data (JAR-adjacent)', 'Dec 11, 2026 7:24:12 AM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', "  MightyMich's Patches 1.21.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/mightymichs/morphe-data/tmp/shadow/bundle-patches-1.21.0-55102956821.mpp)", '    - "Bypass in-app purchase" declared at mightymich.morphe.patches.universal.BypassInAppPurchaseKt.<clinit>(BypassInAppPurchase.kt:25)', 'INFO: Package name: audioeditor.musiceditor.soundeditor.songeditor', 'Most common compatible versions:', '\t2.01.64.0916 (1 patch)', '\t2.01.65.1014 (1 patch)']
+2026-12-11 07:24:13 CLI parsed compatible versions: ['2.01.65.1014', '2.01.64.0916']
+2026-12-11 07:24:14 📦 Using pre-downloaded tools from tools/mightymichs (3 files)
+2026-12-11 07:24:14 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 07:24:15 cli: Dec 11, 2026 7:24:15 AM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-11 07:24:15 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-11 07:24:15 cli:   MightyMich's Patches 1.21.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.21.0-57740935700.mpp)
+2026-12-11 07:24:15 cli:     - "Bypass in-app purchase" declared at mightymich.morphe.patches.universal.BypassInAppPurchaseKt.<clinit>(BypassInAppPurchase.kt:25)
+2026-12-11 07:24:15 cli: INFO: Package name: audioeditor.musiceditor.soundeditor.songeditor
+2026-12-11 07:24:15 cli: Most common compatible versions:
+2026-12-11 07:24:15 cli: 	2.01.64.0916 (1 patch)
+2026-12-11 07:24:15 cli: 	2.01.65.1014 (1 patch)
+2026-12-11 07:24:15 cli: 
+2026-12-11 07:24:15 list-versions for audioeditor.musiceditor.soundeditor.songeditor took 1.4s
+2026-12-11 07:24:15 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'Dec 11, 2026 7:24:15 AM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', "  MightyMich's Patches 1.21.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.21.0-57740935700.mpp)", '    - "Bypass in-app purchase" declared at mightymich.morphe.patches.universal.BypassInAppPurchaseKt.<clinit>(BypassInAppPurchase.kt:25)', 'INFO: Package name: audioeditor.musiceditor.soundeditor.songeditor', 'Most common compatible versions:', '\t2.01.64.0916 (1 patch)', '\t2.01.65.1014 (1 patch)']
+2026-12-11 07:24:15 CLI parsed compatible versions: ['2.01.65.1014', '2.01.64.0916']
+2026-12-11 07:24:21 APKPure history metadata status=200 package=audioeditor.musiceditor.soundeditor.songeditor
+2026-12-11 07:24:21 APKPure history metadata found 20 release row(s) for audioeditor.musiceditor.soundeditor.songeditor
+2026-12-11 07:24:21 ✓ APKPure resolved patch-required Android identity 2.01.65.1014 -> 10206 (2.01.65.1014) via history API
+2026-12-11 07:24:21 ✓ APKPure resolved patch-required Android identity 2.01.64.0916 -> 10204 (2.01.64.0916) via history API
+2026-12-11 07:24:21 🧩 Patch-compatible release identities for audio-editor: 10206 (2.01.65.1014), 10204 (2.01.64.0916)
+2026-12-11 07:24:36 📦 APK cache hit (GitHub): audioeditor.musiceditor.soundeditor.songeditor 2.01.65.1014 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 07:24:38 Japanese resources: present (aapt resource configuration)
+2026-12-11 07:24:39 🪪 Verified APK identity: package=audioeditor.musiceditor.soundeditor.songeditor versionName=2.01.65.1014 versionCode=10206
+2026-12-11 07:24:39 🧾 Recorded base APK source: audio-editor 2.01.65.1014 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 07:24:39 ⚡ Exact Base APK cache hit for audio-editor v2.01.65.1014; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 07:24:40 Downloaded audio-editor v2.01.65.1014 from the provider chain into base-apk-input/audio-editor-mightymichs-arm64-v8a.apks
+EOF

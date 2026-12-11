@@ -1,0 +1,57 @@
+app=ffmpeg-media-encoder
+source=shuhaibnc
+source_name=shuhaibnc
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48734569057
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 07:25:05 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/shuhaibnc/morphe-data (JAR-adjacent)
+2026-12-11 07:25:06 cli: Dec 11, 2026 7:25:05 AM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-11 07:25:06 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-11 07:25:06 cli:   Shuhaib's Patches 1.19.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/shuhaibnc/morphe-data/tmp/shadow/bundle-patches-1.19.0-104747296880.mpp)
+2026-12-11 07:25:06 cli:     - "Remove all receivers" declared at app.template.patches.universal.removereceivers.RemoveReceiversKt.<clinit>(RemoveReceivers.kt:15)
+2026-12-11 07:25:06 cli:     - "Fake System Time" declared at app.template.patches.universal.stoptime.TimeStopKt.<clinit>(TimeStop.kt:13)
+2026-12-11 07:25:06 cli: INFO: Package name: com.silentlexx.ffmpeggui
+2026-12-11 07:25:06 cli: Most common compatible versions:
+2026-12-11 07:25:06 cli: 	Any
+2026-12-11 07:25:06 cli: 
+2026-12-11 07:25:06 list-versions for com.silentlexx.ffmpeggui took 3.8s
+2026-12-11 07:25:06 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/shuhaibnc/morphe-data (JAR-adjacent)', 'Dec 11, 2026 7:25:05 AM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', "  Shuhaib's Patches 1.19.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/shuhaibnc/morphe-data/tmp/shadow/bundle-patches-1.19.0-104747296880.mpp)", '    - "Remove all receivers" declared at app.template.patches.universal.removereceivers.RemoveReceiversKt.<clinit>(RemoveReceivers.kt:15)', '    - "Fake System Time" declared at app.template.patches.universal.stoptime.TimeStopKt.<clinit>(TimeStop.kt:13)', 'INFO: Package name: com.silentlexx.ffmpeggui', 'Most common compatible versions:', '\tAny']
+2026-12-11 07:25:06 Patch compatibility is unrestricted (any); using the latest release
+2026-12-11 07:25:08 📦 Using pre-downloaded tools from tools/shuhaibnc (2 files)
+2026-12-11 07:25:08 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 07:25:09 cli: Dec 11, 2026 7:25:09 AM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-11 07:25:09 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-11 07:25:09 cli:   Shuhaib's Patches 1.19.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.19.0-107801694544.mpp)
+2026-12-11 07:25:09 cli:     - "Remove all receivers" declared at app.template.patches.universal.removereceivers.RemoveReceiversKt.<clinit>(RemoveReceivers.kt:15)
+2026-12-11 07:25:09 cli:     - "Fake System Time" declared at app.template.patches.universal.stoptime.TimeStopKt.<clinit>(TimeStop.kt:13)
+2026-12-11 07:25:09 cli: INFO: Package name: com.silentlexx.ffmpeggui
+2026-12-11 07:25:09 cli: Most common compatible versions:
+2026-12-11 07:25:09 cli: 	Any
+2026-12-11 07:25:09 cli: 
+2026-12-11 07:25:09 list-versions for com.silentlexx.ffmpeggui took 1.0s
+2026-12-11 07:25:09 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'Dec 11, 2026 7:25:09 AM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', "  Shuhaib's Patches 1.19.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.19.0-107801694544.mpp)", '    - "Remove all receivers" declared at app.template.patches.universal.removereceivers.RemoveReceiversKt.<clinit>(RemoveReceivers.kt:15)', '    - "Fake System Time" declared at app.template.patches.universal.stoptime.TimeStopKt.<clinit>(TimeStop.kt:13)', 'INFO: Package name: com.silentlexx.ffmpeggui', 'Most common compatible versions:', '\tAny']
+2026-12-11 07:25:09 Patch compatibility is unrestricted (any); using the latest release
+2026-12-11 07:25:09 🔐 Trying fast gplaydl Google Play path: package=com.silentlexx.ffmpeggui current release (no version candidate; no exact version requested)
+2026-12-11 07:25:12 ⚠️  Fast gplaydl failed for com.silentlexx.ffmpeggui: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-11 07:25:12 🔐 Downloading current release through playfetch Google Play: package=com.silentlexx.ffmpeggui device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-11 07:25:13 📥 playfetch payload progress: files=1 bytes=0
+2026-12-11 07:25:13 📥 playfetch payload progress: files=1 bytes=10485680
+2026-12-11 07:25:14 📥 playfetch payload progress: files=2 bytes=24876029
+2026-12-11 07:25:14 📥 playfetch payload progress: files=2 bytes=40899469
+2026-12-11 07:25:15 📥 playfetch payload progress: files=4 bytes=50365323
+2026-12-11 07:25:19 Japanese resources: present (aapt resource configuration)
+2026-12-11 07:25:19 ✅ playfetch Google Play hashes and manifest verified: package=com.silentlexx.ffmpeggui versionName=6.1.3_1 versionCode=6131 files=3
+2026-12-11 07:25:20 Japanese resources: present (aapt resource configuration)
+2026-12-11 07:25:21 🪪 Verified APK identity: package=com.silentlexx.ffmpeggui versionName=6.1.3_1 versionCode=6131
+2026-12-11 07:25:21 📥 Staged integrity-checked APK cache candidate: com.silentlexx.ffmpeggui 6.1.3_1 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-11 07:25:21 🧾 Recorded base APK source: ffmpeg-media-encoder 6.1.3_1 -> aurora-google-play
+2026-12-11 07:25:21 ✅ Google Play selected as APK origin for ffmpeg-media-encoder v6.1.3_1
+2026-12-11 07:25:21 Downloaded ffmpeg-media-encoder v6.1.3_1 from the provider chain into base-apk-input/ffmpeg-media-encoder-shuhaibnc-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-11 07:25:12 ⚠️  Fast gplaydl failed for com.silentlexx.ffmpeggui: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configu
+EOF

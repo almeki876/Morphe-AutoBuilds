@@ -1,0 +1,37 @@
+app=xrecorder
+source=rimixyz
+source_name=rimixyz
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48734569057
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 07:20:46 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rimixyz/morphe-data (JAR-adjacent)
+2026-12-11 07:20:47 cli: INFO: Package name: videoeditor.videorecorder.screenrecorder
+2026-12-11 07:20:47 cli: Most common compatible versions:
+2026-12-11 07:20:47 cli: 	2.5.6.1 [versionCodes: ARM64_V8A=2561002, ARMEABI_V7A=2561002, X86_64=2561002, X86=2561002] (4 patches)
+2026-12-11 07:20:47 cli: 
+2026-12-11 07:20:47 list-versions for videoeditor.videorecorder.screenrecorder took 3.2s
+2026-12-11 07:20:47 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rimixyz/morphe-data (JAR-adjacent)', 'INFO: Package name: videoeditor.videorecorder.screenrecorder', 'Most common compatible versions:', '\t2.5.6.1 [versionCodes: ARM64_V8A=2561002, ARMEABI_V7A=2561002, X86_64=2561002, X86=2561002] (4 patches)']
+2026-12-11 07:20:47 CLI parsed compatible versions: ['2.5.6.1']
+2026-12-11 07:20:48 📦 Using pre-downloaded tools from tools/rimixyz (7 files)
+2026-12-11 07:20:48 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 07:20:49 cli: INFO: Package name: videoeditor.videorecorder.screenrecorder
+2026-12-11 07:20:49 cli: Most common compatible versions:
+2026-12-11 07:20:49 cli: 	2.5.6.1 [versionCodes: ARM64_V8A=2561002, ARMEABI_V7A=2561002, X86_64=2561002, X86=2561002] (4 patches)
+2026-12-11 07:20:49 cli: 
+2026-12-11 07:20:49 list-versions for videoeditor.videorecorder.screenrecorder took 1.2s
+2026-12-11 07:20:49 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: videoeditor.videorecorder.screenrecorder', 'Most common compatible versions:', '\t2.5.6.1 [versionCodes: ARM64_V8A=2561002, ARMEABI_V7A=2561002, X86_64=2561002, X86=2561002] (4 patches)']
+2026-12-11 07:20:49 CLI parsed compatible versions: ['2.5.6.1']
+2026-12-11 07:20:56 APKPure history metadata status=200 package=videoeditor.videorecorder.screenrecorder
+2026-12-11 07:20:56 APKPure history metadata found 20 release row(s) for videoeditor.videorecorder.screenrecorder
+2026-12-11 07:20:56 ✓ APKPure resolved patch-required Android identity 2.5.6.1 -> 2561002 (2.5.6.1) via history API
+2026-12-11 07:20:56 🧩 Patch-compatible release identities for xrecorder: 2561002 (2.5.6.1)
+2026-12-11 07:21:13 📦 APK cache hit (GitHub): videoeditor.videorecorder.screenrecorder 2.5.6.1 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 07:21:14 Japanese resources: present (aapt resource configuration)
+2026-12-11 07:21:14 🪪 Verified APK identity: package=videoeditor.videorecorder.screenrecorder versionName=2.5.6.1 versionCode=2561002
+2026-12-11 07:21:14 🧾 Recorded base APK source: xrecorder 2.5.6.1 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 07:21:14 ⚡ Exact Base APK cache hit for xrecorder v2.5.6.1; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 07:21:14 Downloaded xrecorder v2.5.6.1 from the provider chain into base-apk-input/xrecorder-rimixyz-arm64-v8a.apks
+EOF

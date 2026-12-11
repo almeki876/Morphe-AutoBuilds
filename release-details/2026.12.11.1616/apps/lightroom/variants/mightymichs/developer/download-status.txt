@@ -1,0 +1,59 @@
+app=lightroom
+source=mightymichs
+source_name=mightymichs
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48734569057
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 07:20:37 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/mightymichs/morphe-data (JAR-adjacent)
+2026-12-11 07:20:38 cli: Dec 11, 2026 7:20:38 AM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-11 07:20:38 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-11 07:20:38 cli:   MightyMich's Patches 1.21.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/mightymichs/morphe-data/tmp/shadow/bundle-patches-1.21.0-119629552036.mpp)
+2026-12-11 07:20:38 cli:     - "Bypass in-app purchase" declared at mightymich.morphe.patches.universal.BypassInAppPurchaseKt.<clinit>(BypassInAppPurchase.kt:25)
+2026-12-11 07:20:38 cli: INFO: Package name: com.adobe.lrmobile
+2026-12-11 07:20:38 cli: Most common compatible versions:
+2026-12-11 07:20:38 cli: 	12.0.11 (3 patches)
+2026-12-11 07:20:38 cli: 	12.0.02 (3 patches)
+2026-12-11 07:20:38 cli: 
+2026-12-11 07:20:38 list-versions for com.adobe.lrmobile took 4.6s
+2026-12-11 07:20:38 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/mightymichs/morphe-data (JAR-adjacent)', 'Dec 11, 2026 7:20:38 AM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', "  MightyMich's Patches 1.21.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/mightymichs/morphe-data/tmp/shadow/bundle-patches-1.21.0-119629552036.mpp)", '    - "Bypass in-app purchase" declared at mightymich.morphe.patches.universal.BypassInAppPurchaseKt.<clinit>(BypassInAppPurchase.kt:25)', 'INFO: Package name: com.adobe.lrmobile', 'Most common compatible versions:', '\t12.0.11 (3 patches)', '\t12.0.02 (3 patches)']
+2026-12-11 07:20:38 CLI parsed compatible versions: ['12.0.11', '12.0.02']
+2026-12-11 07:20:39 📦 Using pre-downloaded tools from tools/mightymichs (3 files)
+2026-12-11 07:20:39 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 07:20:40 cli: Dec 11, 2026 7:20:40 AM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-11 07:20:40 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-11 07:20:40 cli:   MightyMich's Patches 1.21.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.21.0-121841055007.mpp)
+2026-12-11 07:20:40 cli:     - "Bypass in-app purchase" declared at mightymich.morphe.patches.universal.BypassInAppPurchaseKt.<clinit>(BypassInAppPurchase.kt:25)
+2026-12-11 07:20:40 cli: INFO: Package name: com.adobe.lrmobile
+2026-12-11 07:20:40 cli: Most common compatible versions:
+2026-12-11 07:20:40 cli: 	12.0.11 (3 patches)
+2026-12-11 07:20:40 cli: 	12.0.02 (3 patches)
+2026-12-11 07:20:40 cli: 
+2026-12-11 07:20:40 list-versions for com.adobe.lrmobile took 1.0s
+2026-12-11 07:20:40 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'Dec 11, 2026 7:20:40 AM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', "  MightyMich's Patches 1.21.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.21.0-121841055007.mpp)", '    - "Bypass in-app purchase" declared at mightymich.morphe.patches.universal.BypassInAppPurchaseKt.<clinit>(BypassInAppPurchase.kt:25)', 'INFO: Package name: com.adobe.lrmobile', 'Most common compatible versions:', '\t12.0.11 (3 patches)', '\t12.0.02 (3 patches)']
+2026-12-11 07:20:40 CLI parsed compatible versions: ['12.0.11', '12.0.02']
+2026-12-11 07:20:47 Uptodown API byPackagename status=526 package=com.adobe.lrmobile
+2026-12-11 07:20:47 Uptodown API package search status=526 package=com.adobe.lrmobile
+2026-12-11 07:20:50 Uptodown exact current metadata status=200 package=com.adobe.lrmobile
+2026-12-11 07:20:50 VirusTotal exact-hash metadata status=404 package=com.adobe.lrmobile
+2026-12-11 07:20:50 Uptodown exact current metadata status=200 package=com.adobe.lrmobile
+2026-12-11 07:20:51 AndroidAPKsFree page status=410 at https://androidapksfree.com/?s=com-adobe-lrmobile
+2026-12-11 07:21:10 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/adobe/lightroom/lightroom-photo-video-editor-12-0-11-release/
+2026-12-11 07:21:10 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/adobe/lightroom/
+2026-12-11 07:21:14 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.adobe.lrmobile+12.0.11
+2026-12-11 07:21:17 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=lightroom+12.0.11
+2026-12-11 07:21:21 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/adobe/lightroom/lightroom-photo-video-editor-12-0-02-release/
+2026-12-11 07:21:24 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.adobe.lrmobile+12.0.02
+2026-12-11 07:21:28 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=lightroom+12.0.02
+2026-12-11 07:21:29 ✓ Aptoide resolved patch-required Android identity 12.0.11 -> 711201110 (12.0.11)
+2026-12-11 07:21:29 ✓ Aptoide resolved patch-required Android identity 12.0.02 -> 711201010 (12.0.02)
+2026-12-11 07:21:29 🧩 Patch-compatible release identities for lightroom: 711201110 (12.0.11), 711201010 (12.0.02)
+2026-12-11 07:21:50 📦 APK cache hit (GitHub): com.adobe.lrmobile 12.0.11 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 07:21:56 Japanese resources: present (aapt resource configuration)
+2026-12-11 07:21:57 🪪 Verified APK identity: package=com.adobe.lrmobile versionName=12.0.11 versionCode=711201110
+2026-12-11 07:21:59 🧾 Recorded base APK source: lightroom 12.0.11 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 07:21:59 ⚡ Exact Base APK cache hit for lightroom v12.0.11; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 07:22:00 Downloaded lightroom v12.0.11 from the provider chain into base-apk-input/lightroom-mightymichs-arm64-v8a.apks
+EOF

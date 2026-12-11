@@ -1,0 +1,35 @@
+app=windscribe-vpn
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48734569057
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 07:20:01 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-11 07:20:02 cli: INFO: Package name: com.windscribe.vpn
+2026-12-11 07:20:02 cli: Most common compatible versions:
+2026-12-11 07:20:02 cli: 	4.3.2360 [versionCodes: ARM64_V8A=2360, ARMEABI_V7A=2360, X86_64=2360, X86=2360] (1 patch)
+2026-12-11 07:20:02 cli: 
+2026-12-11 07:20:02 list-versions for com.windscribe.vpn took 3.6s
+2026-12-11 07:20:02 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: com.windscribe.vpn', 'Most common compatible versions:', '\t4.3.2360 [versionCodes: ARM64_V8A=2360, ARMEABI_V7A=2360, X86_64=2360, X86=2360] (1 patch)']
+2026-12-11 07:20:02 CLI parsed compatible versions: ['4.3.2360']
+2026-12-11 07:20:03 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-11 07:20:04 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 07:20:05 cli: INFO: Package name: com.windscribe.vpn
+2026-12-11 07:20:05 cli: Most common compatible versions:
+2026-12-11 07:20:05 cli: 	4.3.2360 [versionCodes: ARM64_V8A=2360, ARMEABI_V7A=2360, X86_64=2360, X86=2360] (1 patch)
+2026-12-11 07:20:05 cli: 
+2026-12-11 07:20:05 list-versions for com.windscribe.vpn took 1.4s
+2026-12-11 07:20:05 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.windscribe.vpn', 'Most common compatible versions:', '\t4.3.2360 [versionCodes: ARM64_V8A=2360, ARMEABI_V7A=2360, X86_64=2360, X86=2360] (1 patch)']
+2026-12-11 07:20:05 CLI parsed compatible versions: ['4.3.2360']
+2026-12-11 07:20:08 ✓ F-Droid resolved patch-required Android identity 4.3.2360 -> 2360 (4.3)
+2026-12-11 07:20:08 🧩 Patch-compatible release identities for windscribe-vpn: 2360 (4.3)
+2026-12-11 07:20:25 📦 APK cache hit (GitHub): com.windscribe.vpn 4.3 profile=cache-arm64-v8a-generic-v1
+2026-12-11 07:20:26 Japanese resources: present (aapt resource configuration)
+2026-12-11 07:20:26 🪪 Verified APK identity: package=com.windscribe.vpn versionName=4.3 versionCode=2360
+2026-12-11 07:20:26 🧾 Recorded base APK source: windscribe-vpn 4.3 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 07:20:26 ⚡ Exact Base APK cache hit for windscribe-vpn v4.3; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 07:20:26 Downloaded windscribe-vpn v4.3 from the provider chain into base-apk-input/windscribe-vpn-rushiranpise-arm64-v8a.apk
+EOF

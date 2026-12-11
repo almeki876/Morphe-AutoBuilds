@@ -1,0 +1,38 @@
+app=kahoot
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48734569057
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 07:21:40 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-11 07:21:41 cli: INFO: Package name: no.mobitroll.kahoot.android
+2026-12-11 07:21:41 cli: Most common compatible versions:
+2026-12-11 07:21:41 cli: 	6.6.7 [versionCodes: ARM64_V8A=3246, ARMEABI_V7A=3246, X86_64=3246, X86=3246] (1 patch)
+2026-12-11 07:21:41 cli: 
+2026-12-11 07:21:41 list-versions for no.mobitroll.kahoot.android took 1.9s
+2026-12-11 07:21:41 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: no.mobitroll.kahoot.android', 'Most common compatible versions:', '\t6.6.7 [versionCodes: ARM64_V8A=3246, ARMEABI_V7A=3246, X86_64=3246, X86=3246] (1 patch)']
+2026-12-11 07:21:41 CLI parsed compatible versions: ['6.6.7']
+2026-12-11 07:21:42 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-11 07:21:42 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 07:21:43 cli: INFO: Package name: no.mobitroll.kahoot.android
+2026-12-11 07:21:43 cli: Most common compatible versions:
+2026-12-11 07:21:43 cli: 	6.6.7 [versionCodes: ARM64_V8A=3246, ARMEABI_V7A=3246, X86_64=3246, X86=3246] (1 patch)
+2026-12-11 07:21:43 cli: 
+2026-12-11 07:21:43 list-versions for no.mobitroll.kahoot.android took 1.4s
+2026-12-11 07:21:43 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: no.mobitroll.kahoot.android', 'Most common compatible versions:', '\t6.6.7 [versionCodes: ARM64_V8A=3246, ARMEABI_V7A=3246, X86_64=3246, X86=3246] (1 patch)']
+2026-12-11 07:21:43 CLI parsed compatible versions: ['6.6.7']
+2026-12-11 07:21:50 APKPure history metadata status=200 package=no.mobitroll.kahoot.android
+2026-12-11 07:21:50 APKPure history metadata found 20 release row(s) for no.mobitroll.kahoot.android
+2026-12-11 07:21:51 APKPure CMS archive found 29 release row(s) for no.mobitroll.kahoot.android
+2026-12-11 07:21:51 ✓ APKPure resolved patch-required Android identity 6.6.7 -> 3246 (6.6.7) via CMS archive
+2026-12-11 07:21:51 🧩 Patch-compatible release identities for kahoot: 3246 (6.6.7)
+2026-12-11 07:22:10 📦 APK cache hit (GitHub): no.mobitroll.kahoot.android 6.6.7 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 07:22:12 Japanese resources: present (aapt resource configuration)
+2026-12-11 07:22:13 🪪 Verified APK identity: package=no.mobitroll.kahoot.android versionName=6.6.7 versionCode=3246
+2026-12-11 07:22:13 🧾 Recorded base APK source: kahoot 6.6.7 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 07:22:13 ⚡ Exact Base APK cache hit for kahoot v6.6.7; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 07:22:14 Downloaded kahoot v6.6.7 from the provider chain into base-apk-input/kahoot-rushiranpise-arm64-v8a.apks
+EOF

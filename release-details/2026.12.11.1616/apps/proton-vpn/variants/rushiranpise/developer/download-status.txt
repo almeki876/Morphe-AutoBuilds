@@ -1,0 +1,35 @@
+app=proton-vpn
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48734569057
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 07:18:23 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-11 07:18:24 cli: INFO: Package name: ch.protonvpn.android
+2026-12-11 07:18:24 cli: Most common compatible versions:
+2026-12-11 07:18:24 cli: 	5.19.78.0 [versionCodes: ARM64_V8A=605197800, ARMEABI_V7A=605197800, X86_64=605197800, X86=605197800] (1 patch)
+2026-12-11 07:18:24 cli: 
+2026-12-11 07:18:24 list-versions for ch.protonvpn.android took 3.6s
+2026-12-11 07:18:24 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: ch.protonvpn.android', 'Most common compatible versions:', '\t5.19.78.0 [versionCodes: ARM64_V8A=605197800, ARMEABI_V7A=605197800, X86_64=605197800, X86=605197800] (1 patch)']
+2026-12-11 07:18:24 CLI parsed compatible versions: ['5.19.78.0']
+2026-12-11 07:18:25 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-11 07:18:26 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 07:18:26 cli: INFO: Package name: ch.protonvpn.android
+2026-12-11 07:18:26 cli: Most common compatible versions:
+2026-12-11 07:18:26 cli: 	5.19.78.0 [versionCodes: ARM64_V8A=605197800, ARMEABI_V7A=605197800, X86_64=605197800, X86=605197800] (1 patch)
+2026-12-11 07:18:26 cli: 
+2026-12-11 07:18:26 list-versions for ch.protonvpn.android took 1.4s
+2026-12-11 07:18:26 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: ch.protonvpn.android', 'Most common compatible versions:', '\t5.19.78.0 [versionCodes: ARM64_V8A=605197800, ARMEABI_V7A=605197800, X86_64=605197800, X86=605197800] (1 patch)']
+2026-12-11 07:18:26 CLI parsed compatible versions: ['5.19.78.0']
+2026-12-11 07:18:32 ✓ F-Droid resolved patch-required Android identity 5.19.78.0 -> 605197800 (5.19.78.0)
+2026-12-11 07:18:32 🧩 Patch-compatible release identities for proton-vpn: 605197800 (5.19.78.0)
+2026-12-11 07:18:50 📦 APK cache hit (GitHub): ch.protonvpn.android 5.19.78.0 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-11 07:18:52 Japanese resources: present (aapt resource configuration)
+2026-12-11 07:18:52 🪪 Verified APK identity: package=ch.protonvpn.android versionName=5.19.78.0 versionCode=605197800
+2026-12-11 07:18:52 🧾 Recorded base APK source: proton-vpn 5.19.78.0 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 07:18:52 ⚡ Exact Base APK cache hit for proton-vpn v5.19.78.0; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 07:18:52 Downloaded proton-vpn v5.19.78.0 from the provider chain into base-apk-input/proton-vpn-rushiranpise-arm64-v8a.apks
+EOF

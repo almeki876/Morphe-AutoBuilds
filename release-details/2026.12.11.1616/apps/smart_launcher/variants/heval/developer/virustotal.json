@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "smart_launcher-heval-arm64-v8a.apks",
+      "sha256": "f1bd6d51fe601a45bf9e72a31c42b5d2ac5744b3866529b9497b687bd0c33aab",
+      "size": 15132133,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 63,
+      "timeout": 1,
+      "failure": 1,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/f1bd6d51fe601a45bf9e72a31c42b5d2ac5744b3866529b9497b687bd0c33aab/detection",
+      "last_analysis_date": 1796867779,
+      "reanalyzed": false
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "ffmpeg-media-encoder-shuhaibnc-arm64-v8a.apks",
+      "sha256": "5c518f3ffa6608241489fe91b7cf5872e4bc0a5215a2cd96a3002c8b24fd8c3f",
+      "size": 35177724,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 62,
+      "timeout": 2,
+      "failure": 1,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/5c518f3ffa6608241489fe91b7cf5872e4bc0a5215a2cd96a3002c8b24fd8c3f/detection",
+      "last_analysis_date": 1796907095,
+      "reanalyzed": false
+    }
+  ]
+}

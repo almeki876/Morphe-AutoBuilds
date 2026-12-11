@@ -1,0 +1,37 @@
+app=word
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48734569057
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-11 07:20:03 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-11 07:20:05 cli: INFO: Package name: com.microsoft.office.word
+2026-12-11 07:20:05 cli: Most common compatible versions:
+2026-12-11 07:20:05 cli: 	16.0.20228.20090 [versionCodes: ARM64_V8A=2006247667, ARMEABI_V7A=2006247667, X86_64=2006247667, X86=2006247667] (1 patch)
+2026-12-11 07:20:05 cli: 
+2026-12-11 07:20:05 list-versions for com.microsoft.office.word took 5.3s
+2026-12-11 07:20:05 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: com.microsoft.office.word', 'Most common compatible versions:', '\t16.0.20228.20090 [versionCodes: ARM64_V8A=2006247667, ARMEABI_V7A=2006247667, X86_64=2006247667, X86=2006247667] (1 patch)']
+2026-12-11 07:20:05 CLI parsed compatible versions: ['16.0.20228.20090']
+2026-12-11 07:20:06 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-11 07:20:06 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-11 07:20:07 cli: INFO: Package name: com.microsoft.office.word
+2026-12-11 07:20:07 cli: Most common compatible versions:
+2026-12-11 07:20:07 cli: 	16.0.20228.20090 [versionCodes: ARM64_V8A=2006247667, ARMEABI_V7A=2006247667, X86_64=2006247667, X86=2006247667] (1 patch)
+2026-12-11 07:20:07 cli: 
+2026-12-11 07:20:07 list-versions for com.microsoft.office.word took 1.4s
+2026-12-11 07:20:07 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.microsoft.office.word', 'Most common compatible versions:', '\t16.0.20228.20090 [versionCodes: ARM64_V8A=2006247667, ARMEABI_V7A=2006247667, X86_64=2006247667, X86=2006247667] (1 patch)']
+2026-12-11 07:20:07 CLI parsed compatible versions: ['16.0.20228.20090']
+2026-12-11 07:20:14 APKPure history metadata status=200 package=com.microsoft.office.word
+2026-12-11 07:20:14 APKPure history metadata found 20 release row(s) for com.microsoft.office.word
+2026-12-11 07:20:14 ✓ APKPure resolved patch-required Android identity 16.0.20228.20090 -> 2006247667 (16.0.20228.20090) via history API
+2026-12-11 07:20:14 🧩 Patch-compatible release identities for word: 2006247667 (16.0.20228.20090)
+2026-12-11 07:20:35 📦 APK cache hit (GitHub): com.microsoft.office.word 16.0.20228.20090 profile=apkpure-arm64-v8a-generic-v1
+2026-12-11 07:20:37 Japanese resources: present (aapt resource configuration)
+2026-12-11 07:20:37 🪪 Verified APK identity: package=com.microsoft.office.word versionName=16.0.20228.20090 versionCode=2006247667
+2026-12-11 07:20:38 🧾 Recorded base APK source: word 16.0.20228.20090 -> GitHub Base APK Cache (restored from cache)
+2026-12-11 07:20:38 ⚡ Exact Base APK cache hit for word v16.0.20228.20090; skipping Google Play, Tailscale, and mirror providers
+2026-12-11 07:20:38 Downloaded word v16.0.20228.20090 from the provider chain into base-apk-input/word-rushiranpise-arm64-v8a.apk
+EOF

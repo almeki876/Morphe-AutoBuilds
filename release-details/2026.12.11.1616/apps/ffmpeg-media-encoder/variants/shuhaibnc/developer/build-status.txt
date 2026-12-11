@@ -1,0 +1,94 @@
+app=ffmpeg-media-encoder
+source=shuhaibnc
+source_name=shuhaibnc
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48734569057
+apk=ffmpeg-media-encoder-arm64-v8a-shuhaibnc-v6.1.3_1.apk
+
+traceback_or_error_tail<<EOF
+Description: Adds amoled dark graphics to the app.
+Enabled: true
+
+Index: 30
+Name: Remove Unwanted Promotional Icons and Ads
+Description: Removes bloated promotional icons and ads from the home screen.
+Enabled: true
+
+Index: 31
+Name: Enable Premium
+Description: Unlocks Premium mode, map themes, rivers, mountains, deserts, oceanic trenches, oceanic currents, lakes, islands and winds
+Enabled: true
+
+Index: 32
+Name: Unlock Yatse Pro
+Description: Unlocks lifetime access to Yatse Pro Unlocker.
+Enabled: true
+2026-12-11 07:33:02 enable_patches=[]  disable_patches=[]
+2026-12-11 07:33:02 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.6.3-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-ffmpeg-media-encoder-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-ffmpeg-media-encoder-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.19.0.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/ffmpeg-media-encoder-arm64-v8a-patch-v6.1.3_1.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apks
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-ffmpeg-media-encoder-arm64-v8a/patching-1796974384280/merge/tmp_5dd67fa9
+INFO: Found modules: 3
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=true
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-ffmpeg-media-encoder-arm64-v8a/patching-1796974384280/merge/.build-input-arm64-v8a-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+WARN: Universal patches must be declared with default false, so they are loaded with default false:
+  Shuhaib's Patches 1.19.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.19.0-88721729756.mpp)
+    - "Remove all receivers" declared at app.template.patches.universal.removereceivers.RemoveReceiversKt.<clinit>(RemoveReceivers.kt:15)
+    - "Fake System Time" declared at app.template.patches.universal.stoptime.TimeStopKt.<clinit>(TimeStop.kt:13)
+INFO: Filtering patches for com.silentlexx.ffmpeggui v6.1.3_1...
+INFO: Skipping disabled: Hide launcher icon (default)
+INFO: Skipping disabled: Remove all receivers (default)
+INFO: Skipping disabled: Fake System Time (default)
+INFO: Applying 1 patches...
+INFO: Deleting existing temporary files directory
+INFO: Executing patches
+INFO: Building instruction indexes for 22488 classes...
+INFO: Applied: Remove Ads of FFmpeg
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Changed 1 of 22488 classes to mutable
+INFO: Writing 1 new classes to new DEX files
+INFO: Processing 1 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-ffmpeg-media-encoder-arm64-v8a/patching-1796974384280/patcher/patched/newDex
+INFO: Stripped 1 modified classes from 1 original DEX files
+INFO: Carried the baseline profile over to 1 DEX files
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 0 lib files
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/ffmpeg-media-encoder-arm64-v8a-patch-v6.1.3_1.apk
+INFO: Patching took 2.3 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-ffmpeg-media-encoder-arm64-v8a.json
+2026-12-11 07:33:07 Anddea custom icon proof skipped for ffmpeg-media-encoder-arm64-v8a-patch-v6.1.3_1.apk (APP_NAME='ffmpeg-media-encoder', SOURCE='shuhaibnc')
+2026-12-11 07:33:07 Validated patched APK: 37397351 bytes (ABIs: arm64-v8a)
+2026-12-11 07:33:10 Normalized patched APK ZIP headers
+2026-12-11 07:33:11 Anddea custom icon proof skipped for ffmpeg-media-encoder-arm64-v8a-patch-v6.1.3_1.apk (APP_NAME='ffmpeg-media-encoder', SOURCE='shuhaibnc')
+2026-12-11 07:33:11 Japanese resources: present (aapt resource configuration)
+2026-12-11 07:33:11 patched output identity mismatch: verified com.silentlexx.ffmpeggui 6.1.3_1 (6131)
+2026-12-11 07:33:11 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-11 07:33:11 [SIZE] patched: 36537826 bytes (ffmpeg-media-encoder-arm64-v8a-patch-v6.1.3_1.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-11 07:33:14 Japanese resources: present (aapt resource configuration)
+2026-12-11 07:33:14 signed output identity mismatch: verified com.silentlexx.ffmpeggui 6.1.3_1 (6131)
+2026-12-11 07:33:14 [SIZE] signed: 36632839 bytes (ffmpeg-media-encoder-arm64-v8a-shuhaibnc-v6.1.3_1.apk)
+✅ APK built: ffmpeg-media-encoder-arm64-v8a-shuhaibnc-v6.1.3_1.apk
+✅ Built arm64-v8a: ffmpeg-media-encoder-arm64-v8a-shuhaibnc-v6.1.3_1.apk
+
+🎯 1 APK(s) built for 'ffmpeg-media-encoder':
+   📱 ffmpeg-media-encoder-arm64-v8a-shuhaibnc-v6.1.3_1.apk
+EOF
+
+error_lines<<EOF
+2026-12-11 07:33:02 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

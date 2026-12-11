@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "adguard-rushiranpise-arm64-v8a.apk",
+      "sha256": "df4a0d0e6252fba2d8b803f5a1305afdb3f0b8400b346be313155248e6a70a64",
+      "size": 63806900,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 64,
+      "timeout": 2,
+      "failure": 0,
+      "unsupported": 7,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/df4a0d0e6252fba2d8b803f5a1305afdb3f0b8400b346be313155248e6a70a64/detection",
+      "last_analysis_date": 1796639781,
+      "reanalyzed": false
+    }
+  ]
+}
