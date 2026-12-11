@@ -702,6 +702,15 @@ class ReleaseInfoError(RuntimeError):
 # until the 30-minute job timeout cancelled them (2026-12-11 front
 # run 48649207823, three APK uploads lost).
 _RELEASE_ID_CACHE: dict[tuple[str, str], str] = {}
+# Releases this process has SEEN as drafts.  By-tag gh lookups
+# (release view/download) 404 for drafts, so once a release is known
+# to be a draft those probes are pure API waste: back run
+# 48704819352 (2026-12-11) lost 8+ build legs when the installation
+# quota ran dry at collect, and every leg was spending calls on a
+# doomed by-tag download probe per asset plus a second paginated
+# asset listing to resolve ids the first listing already carried.
+_KNOWN_DRAFT_RELEASES: set[tuple[str, str]] = set()
+_asset_id_cache: dict[tuple[str, str], dict[str, int]] = {}
 
 
 def _list_release_records(repository: str) -> list[dict]:
@@ -756,6 +765,8 @@ def find_release_record(tag: str, repository: str) -> dict | None:
     for record in _list_release_records(repository):
         if str(record.get("tag_name") or "") == tag:
             _RELEASE_ID_CACHE[(repository, tag)] = str(record["id"])
+            if record.get("draft"):
+                _KNOWN_DRAFT_RELEASES.add((repository, tag))
             return record
     return None
 
@@ -797,7 +808,10 @@ def release_info(tag: str, repository: str) -> dict | None:
         if record is None:
             return None
         return _release_info_by_id(tag, repository, str(record["id"]))
-    return json.loads(result.stdout)
+    info = json.loads(result.stdout)
+    if isinstance(info, dict) and info.get("isDraft"):
+        _KNOWN_DRAFT_RELEASES.add((repository, tag))
+    return info
 
 
 def _release_info_by_id(tag: str, repository: str, release_id: str) -> dict:
@@ -812,6 +826,8 @@ def _release_info_by_id(tag: str, repository: str, release_id: str) -> dict:
             f"{release_id} but fetching it by id failed: {by_id_detail}"
         )
     payload = json.loads(by_id.stdout)
+    if payload.get("draft"):
+        _KNOWN_DRAFT_RELEASES.add((repository, tag))
     return {
         "isDraft": bool(payload.get("draft")),
         "tagName": str(payload.get("tag_name") or tag),
@@ -894,7 +910,8 @@ def _paginated_asset_names(tag: str, repository: str) -> list[str]:
             # policy -- and finalization deletes the starter record
             # via remove_incomplete_assets before publishing.
             "--jq",
-            '.[] | select(.state == "uploaded" or .state == null) | .name',
+            '.[] | select(.state == "uploaded" or .state == null) '
+            '| [.id, .name] | @tsv',
         ],
     )
     if result.returncode != 0:
@@ -902,9 +919,24 @@ def _paginated_asset_names(tag: str, repository: str) -> list[str]:
             f"Could not list assets of release {tag} in {repository}: "
             f"{(result.stderr or '').strip()}"
         )
-    return [
-        line.strip() for line in result.stdout.splitlines() if line.strip()
-    ]
+    names: list[str] = []
+    mapping: dict[str, int] = {}
+    for line in result.stdout.splitlines():
+        if not line.strip():
+            continue
+        raw_id, sep, name = line.partition("\t")
+        if sep and raw_id.strip().isdigit():
+            mapping[name.strip()] = int(raw_id.strip())
+            names.append(name.strip())
+        else:
+            # Tolerate a name-only listing (older gh / test doubles):
+            # names stay authoritative, ids just are not cached.
+            names.append(line.strip())
+    if mapping:
+        # The listing already paid for every asset id; _asset_id
+        # must not paginate the same endpoint again per collect.
+        _asset_id_cache[(tag, repository)] = mapping
+    return names
 
 
 def list_incomplete_asset_names(tag: str, repository: str) -> list[str]:
@@ -1583,8 +1615,6 @@ def list_asset_records(
     return [(name, digests.get(name) or None) for name in names]
 
 
-_asset_id_cache: dict[tuple[str, str], dict[str, int]] = {}
-
 
 def _asset_id(tag: str, repository: str, asset_name: str) -> int | None:
     """The numeric REST id of one asset, via the paginated endpoint.
@@ -1656,6 +1686,22 @@ def _download_asset_by_id(repository: str, asset_id: int, destination: Path) -> 
     return None
 
 
+def _try_download_by_id(
+    tag: str, repository: str, asset_name: str, destination: Path
+) -> tuple[bool, str]:
+    """One numeric-id download attempt; (True, "") or (False, detail)."""
+    try:
+        asset_id = _asset_id(tag, repository, asset_name)
+    except ReleaseInfoError as error:
+        return False, f"asset id resolution failed: {error}"
+    if asset_id is None:
+        return False, f"asset {asset_name} not listed on release {tag}"
+    id_error = _download_asset_by_id(repository, asset_id, destination)
+    if id_error is None:
+        return True, ""
+    return False, f"download by asset id {asset_id} failed: {id_error}"
+
+
 def download_asset(tag: str, repository: str, asset_name: str, destination: Path) -> None:
     """Download one asset, with bounded retries and backoff (HQ-H-31).
 
@@ -1668,57 +1714,57 @@ def download_asset(tag: str, repository: str, asset_name: str, destination: Path
     """
     destination.parent.mkdir(parents=True, exist_ok=True)
     last_detail = ""
-    id_fallback_tried = False
     attempt = 0
     while True:
         attempt += 1
-        try:
-            result = run(
-                [
-                    "gh", "release", "download", tag,
-                    "--repo", repository,
-                    "--pattern", asset_name,
-                    "--dir", str(destination.parent),
-                    "--clobber",
-                ],
-                check=False,
+        result = None
+        if (repository, tag) in _KNOWN_DRAFT_RELEASES:
+            # Known draft: the by-tag probe can only 404.  Go
+            # straight to the numeric-id download (2026-12-11 back
+            # run 48704819352: per-asset doomed probes helped drain
+            # the installation quota at collect).
+            ok, last_detail = _try_download_by_id(
+                tag, repository, asset_name, destination
             )
-        except subprocess.TimeoutExpired:
-            last_detail = "download timed out"
-            result = None
-        if (
-            result is not None
-            and result.returncode != 0
-            and not id_fallback_tried
-            and "not found" in (result.stderr or result.stdout or "").lower()
-        ):
-            # By-tag resolution 404s for DRAFT releases: the release
-            # and the asset may well exist.  Resolve the asset's
-            # numeric id (drafts are visible in the releases list)
-            # and download by id instead of retrying a lookup that
-            # can never succeed.
-            id_fallback_tried = True
+            if ok:
+                return
+        else:
             try:
-                asset_id = _asset_id(tag, repository, asset_name)
-            except ReleaseInfoError as error:
-                asset_id = None
-                last_detail = (
-                    f"by-tag download reported not found and asset "
-                    f"id resolution failed: {error}"
+                result = run(
+                    [
+                        "gh", "release", "download", tag,
+                        "--repo", repository,
+                        "--pattern", asset_name,
+                        "--dir", str(destination.parent),
+                        "--clobber",
+                    ],
+                    check=False,
                 )
-            if asset_id is not None:
-                id_error = _download_asset_by_id(repository, asset_id, destination)
-                if id_error is None:
+            except subprocess.TimeoutExpired:
+                last_detail = "download timed out"
+                result = None
+            if (
+                result is not None
+                and result.returncode != 0
+                and "not found" in (result.stderr or result.stdout or "").lower()
+            ):
+                # By-tag resolution 404s for DRAFT releases: the
+                # release and the asset may well exist.  Resolve the
+                # asset's numeric id (drafts are visible in the
+                # releases list) and download by id instead of
+                # retrying a lookup that can never succeed.  From
+                # here on this process knows it is a draft, so later
+                # assets/attempts skip the probe entirely.
+                _KNOWN_DRAFT_RELEASES.add((repository, tag))
+                ok, detail = _try_download_by_id(
+                    tag, repository, asset_name, destination
+                )
+                if ok:
                     return
                 last_detail = (
-                    f"by-tag download reported not found; download "
-                    f"by asset id {asset_id} failed: {id_error}"
+                    f"by-tag download reported not found; {detail}"
                 )
-                if _is_rate_limit_detail(id_error):
-                    # Retry the id path after the rate-limit wait
-                    # instead of giving up on the fallback.
-                    id_fallback_tried = False
-            result = None
+                result = None
         if result is not None and result.returncode == 0:
             downloaded = destination.parent / asset_name
             if downloaded != destination and downloaded.is_file():

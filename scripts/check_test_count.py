@@ -161,7 +161,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # save_successful_state (+1, test_successful_state_cli) and
 # ensure_draft surfaces the gh create error (+1,
 # test_build_workflow_scripts) -- floor 2460 + 2 = 2462.
-MINIMUM_DISCOVERED_TESTS = 2462
+# 2026-12-11 overnight watch: draft collect API waste (+3,
+# test_draft_api_waste) -- floor 2462 + 3 = 2465.
+MINIMUM_DISCOVERED_TESTS = 2465
 
 
 def main() -> int:
