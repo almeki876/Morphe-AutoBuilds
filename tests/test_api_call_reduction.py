@@ -274,6 +274,41 @@ class ApiReductionTests(unittest.TestCase):
         operations = (ROOT / ".github/workflows/operations.yml").read_text()
         self.assertIn("check_dispatch_quota.py", operations)
 
+    def test_operations_dispatch_leg_estimate_parses_comma_apps(self) -> None:
+        # Regression (2026-12-12 scheduled run 48859874933): the leg
+        # estimate json.loads-ed the comma-joined UPDATED_APPS
+        # ("claude,tasker") and crashed before dispatching any build.
+        operations = (ROOT / ".github/workflows/operations.yml").read_text()
+        legs_lines = [
+            line.strip()
+            for line in operations.splitlines()
+            if line.strip().startswith("legs=$(python3 -c")
+        ]
+        self.assertEqual(len(legs_lines), 1)
+        cases = [
+            # (UPDATED_APPS, UPDATED_SOURCES, expected legs)
+            ("claude,tasker", "", "2"),
+            ("claude", "", "1"),
+            ("claude, tasker,", "", "2"),
+            ("", "", "92"),
+            # A source update expands to an unknown leg count here,
+            # so it is budgeted as a full run even with APK updates.
+            ("claude,tasker", "ajstrick81,rimixyz", "92"),
+            ("", "ajstrick81", "92"),
+        ]
+        for apps, sources, expected in cases:
+            with self.subTest(apps=apps, sources=sources):
+                result = subprocess.run(
+                    ["bash", "-c", legs_lines[0] + '; printf %s "$legs"'],
+                    env={
+                        **os.environ,
+                        "UPDATED_APPS": apps,
+                        "UPDATED_SOURCES": sources,
+                    },
+                    check=True, text=True, capture_output=True,
+                )
+                self.assertEqual(result.stdout, expected)
+
 
 class NinetyTwoLegFixtureTests(unittest.TestCase):
     """92-leg call counts: old pattern vs aggregated pattern.

@@ -346,7 +346,12 @@ jobs:
           # scheduled check re-detects the updates and dispatches
           # then.  An unreadable quota (exit 2) does not defer:
           # low headroom must be proven, not assumed.
-          legs=$(python3 -c 'import json,os; apps=json.loads(os.environ.get("UPDATED_APPS") or "[]"); print(len(apps) if isinstance(apps,list) and apps else 92)')
+          # UPDATED_APPS is comma-joined (the prepare_matrix contract),
+          # not JSON -- json.loads on it crashed the 2026-12-12
+          # scheduled dispatch before any build started. A source
+          # update expands to an unknown number of matrix legs at
+          # this point, so budget it as a full run.
+          legs=$(python3 -c 'import os; apps=[a for a in os.environ.get("UPDATED_APPS", "").split(",") if a.strip()]; print(92 if os.environ.get("UPDATED_SOURCES", "").strip() or not apps else len(apps))')
           set +e
           python3 scripts/check_dispatch_quota.py --legs "$legs"
           quota_status=$?
