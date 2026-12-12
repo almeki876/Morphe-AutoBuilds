@@ -204,7 +204,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # inventory) -- floor 2567 + 28 = 2595.
 # Morphe YouTube versionCode regression 2026-12-12 (+1,
 # test_morphe_youtube_version_code) -- floor 2604.
-MINIMUM_DISCOVERED_TESTS = 2604
+MINIMUM_DISCOVERED_TESTS = 2605
 
 
 def main() -> int:

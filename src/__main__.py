@@ -2631,6 +2631,16 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
                 "Removed split-required manifest markers (%s) so the single APK installs.",
                 ", ".join(removed_split_markers),
             )
+        if source == "morphe" and app_name in ("youtube", "youtube-music"):
+            # Earlier releases carried versionCode INT_MAX (the bundle's
+            # Change version code default, since removed upstream).
+            # Shipping the stock code again is a downgrade Android
+            # rejects (STATUS_FAILURE_INVALID), so pin INT_MAX here.
+            try:
+                manifest_split_fix.rewrite_version_code(output_apk, 2147483647)
+            except manifest_split_fix.ManifestSplitFixError as error:
+                raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
+            logging.info("Pinned versionCode to 2147483647 for %s.", app_name)
         _align_apk(output_apk)
         _sign_apk(output_apk, signed_apk, app_name)
         output_apk.unlink(missing_ok=True)

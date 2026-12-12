@@ -270,6 +270,106 @@ def _find_split_attributes(manifest: bytes) -> list[str]:
     return strip_split_attributes(manifest)[1]
 
 
+def set_version_code(manifest: bytes, code: int) -> bytes:
+    """Return the manifest with the root ``versionCode`` set to ``code``.
+
+    Morphe's bundle dropped its Change version code patch, so YouTube /
+    YouTube Music shipped the stock versionCode again -- lower than the
+    INT_MAX code earlier releases carried, which Android rejects as a
+    downgrade (STATUS_FAILURE_INVALID). Pinning the code here keeps
+    updates installable. Only the typed integer value of the existing
+    ``versionCode`` attribute changes; a manifest without one is an
+    error, never silently shipped.
+    """
+    try:
+        return _set_version_code_impl(manifest, code)
+    except ManifestSplitFixError:
+        raise
+    except (struct.error, IndexError, OverflowError) as error:
+        raise ManifestSplitFixError(
+            f"manifest is malformed: {error}"
+        ) from error
+
+
+def _set_version_code_impl(manifest: bytes, code: int) -> bytes:
+    if len(manifest) < 16:
+        raise ManifestSplitFixError("manifest is too small to be binary XML")
+    magic, _, total = struct.unpack_from("<HHI", manifest, 0)
+    if magic != _RES_XML or total != len(manifest):
+        raise ManifestSplitFixError("manifest is not well-formed binary XML")
+
+    pool_offset: int | None = None
+    offset = 8
+    while offset + 8 <= len(manifest):
+        chunk_type, _, chunk_size = struct.unpack_from("<HHI", manifest, offset)
+        if chunk_size < 8 or offset + chunk_size > len(manifest):
+            raise ManifestSplitFixError("corrupt chunk size in manifest")
+        if chunk_type == _RES_STRING_POOL:
+            pool_offset = offset
+        elif chunk_type == _START_ELEMENT:
+            if pool_offset is None:
+                raise ManifestSplitFixError("string pool missing before first element")
+            (name_index,) = struct.unpack_from(
+                "<I", manifest, offset + _ELEMENT_HEADER + 4
+            )
+            if _read_pool_string(manifest, pool_offset, name_index) != "manifest":
+                raise ManifestSplitFixError("root element is not <manifest>")
+            base = offset + _ELEMENT_HEADER
+            (_, _, attr_start, attr_size, attr_count, _, _, _) = (
+                struct.unpack_from("<IIHHHHHH", manifest, base)
+            )
+            if attr_size != _ATTR_SIZE or attr_start != _ELEMENT_FIXED:
+                raise ManifestSplitFixError(
+                    "unexpected attribute layout on <manifest>"
+                )
+            attrs_at = base + attr_start
+            if attrs_at + attr_count * _ATTR_SIZE > offset + chunk_size:
+                raise ManifestSplitFixError(
+                    "attributes overrun the <manifest> chunk"
+                )
+            for i in range(attr_count):
+                at = attrs_at + i * _ATTR_SIZE
+                (attr_name,) = struct.unpack_from("<I", manifest, at + 4)
+                if attr_name == _NO_INDEX:
+                    continue
+                if _read_pool_string(manifest, pool_offset, attr_name) != "versionCode":
+                    continue
+                out = bytearray(manifest)
+                # rawValue: no string form; typed value: INT_DEC (0x10).
+                struct.pack_into("<I", out, at + 8, _NO_INDEX)
+                struct.pack_into("<HBBI", out, at + 12, 8, 0, 0x10, code)
+                return bytes(out)
+            raise ManifestSplitFixError("<manifest> has no versionCode attribute")
+        offset += chunk_size
+    raise ManifestSplitFixError("no root element in manifest")
+
+
+def rewrite_version_code(apk: Path, code: int) -> None:
+    """Set the APK manifest's versionCode in place, before align/sign."""
+    fixed = set_version_code(read_manifest(apk), code)
+    _rewrite_apk_manifest(apk, fixed)
+
+
+def _rewrite_apk_manifest(apk: Path, fixed: bytes) -> None:
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{apk.name}.", suffix=".tmp", dir=apk.parent)
+    os.close(fd)
+    tmp = Path(tmp_name)
+    try:
+        with zipfile.ZipFile(apk) as src, zipfile.ZipFile(tmp, "w") as dst:
+            for info in src.infolist():
+                data = fixed if info.filename == MANIFEST else src.read(info.filename)
+                clone = zipfile.ZipInfo(info.filename, date_time=info.date_time)
+                clone.compress_type = info.compress_type
+                clone.external_attr = info.external_attr
+                clone.create_system = info.create_system
+                dst.writestr(clone, data)
+        tmp.replace(apk)
+    except Exception as error:
+        raise ManifestSplitFixError(f"could not rewrite {apk}: {error}") from error
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def strip_required_splits(apk: Path) -> list[str]:
     """Remove split-required markers in place. Returns the removed names.
 
