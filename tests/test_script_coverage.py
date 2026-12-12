@@ -78,6 +78,34 @@ class DetectVersionPinnedTests(unittest.TestCase):
         )
         self.assertEqual((kind, failed), ("free", True))
 
+    def test_get_package_falls_back_to_app_metadata(self) -> None:
+        # Regression (2026-12-12 scheduled run): claude and
+        # countdown-widget have no apps/<provider>/ config, only
+        # app-metadata/<app>.json, so get_package returned None and
+        # both were misclassified as free-version (APK watch) apps.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "apps").mkdir()
+            (root / "app-metadata").mkdir()
+            (root / "app-metadata" / "claude.json").write_text(
+                json.dumps({"package": "com.anthropic.claude"}),
+                encoding="utf-8",
+            )
+            with mock.patch.object(
+                detect_version_pinned, "APPS_DIR", root / "apps"
+            ), mock.patch.object(
+                detect_version_pinned,
+                "APP_METADATA_DIR",
+                root / "app-metadata",
+            ):
+                self.assertEqual(
+                    detect_version_pinned.get_package("claude"),
+                    "com.anthropic.claude",
+                )
+                self.assertIsNone(
+                    detect_version_pinned.get_package("ghost")
+                )
+
     def test_unknown_package_means_free_and_failed(self) -> None:
         with mock.patch.object(detect_version_pinned, "get_package", return_value=None):
             self.assertEqual(

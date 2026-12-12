@@ -29,6 +29,7 @@ from src import utils
 TOOLS_DIR   = pathlib.Path("tools")
 SOURCES_DIR = pathlib.Path("sources")
 APPS_DIR    = pathlib.Path("apps")
+APP_METADATA_DIR = pathlib.Path("app-metadata")
 
 # 「バージョン制約を判定できなかった」ことを表す例外。無ければ汎用 Exception で代用。
 LookupErrorType = getattr(utils, "SupportedVersionLookupError", Exception)
@@ -83,16 +84,33 @@ def find_cli_and_bundle(tool_name: str):
 
 
 def get_package(app_name: str) -> str | None:
-    """apps/*/アプリ.json から package 名を取得"""
-    if not APPS_DIR.is_dir():
-        return None
-    for platform_dir in sorted(APPS_DIR.iterdir()):
-        config_path = platform_dir / f"{app_name}.json"
-        if config_path.exists():
-            try:
-                return json.loads(config_path.read_text(encoding="utf-8")).get("package")
-            except Exception:
-                continue
+    """apps/*/アプリ.json、無ければ app-metadata/アプリ.json から package 名を取得。
+
+    claude / countdown-widget のように provider 設定を持たず
+    app-metadata にだけ package があるアプリは、apps/ だけを見ると
+    「package 不明」で全バージョン対応扱いになり、推奨バージョン固定
+    なのに APK 更新検出に入ってしまう（2026-12-12 の定期実行）。
+    """
+    if APPS_DIR.is_dir():
+        for platform_dir in sorted(APPS_DIR.iterdir()):
+            config_path = platform_dir / f"{app_name}.json"
+            if config_path.exists():
+                try:
+                    package = json.loads(
+                        config_path.read_text(encoding="utf-8")
+                    ).get("package")
+                except Exception:
+                    continue
+                if package:
+                    return package
+    metadata_path = APP_METADATA_DIR / f"{app_name}.json"
+    if metadata_path.exists():
+        try:
+            return json.loads(
+                metadata_path.read_text(encoding="utf-8")
+            ).get("package")
+        except Exception:
+            return None
     return None
 
 
