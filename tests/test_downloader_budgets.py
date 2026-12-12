@@ -159,10 +159,15 @@ class DownloadPlatformBudgetTests(unittest.TestCase):
 
     def test_chain_budget_skips_remaining_candidates(self) -> None:
         calls: list[str] = []
+        # Fake clock: each attempt advances time by exactly 0.4s.
+        # Wall-clock versions of this test flaked under CI load,
+        # where per-attempt overhead (progress snapshot scans of
+        # the repo tree) ate the scheduling slack (2026-12-12).
+        clock = [1000.0]
 
         def resolver(candidate, app_name, config):
             calls.append(candidate.name)
-            time.sleep(0.4)
+            clock[0] += 0.4
             raise ValueError("no link")
 
         provider_module = mock.Mock()
@@ -174,10 +179,9 @@ class DownloadPlatformBudgetTests(unittest.TestCase):
             VersionCandidate(name="4.0"),
         ]
 
-        # The progress watcher polls every 0.5s by default, which
-        # quantizes each 0.4s attempt to ~0.5s and eats the slack;
-        # poll faster so attempt durations track the sleep.
-        with mock.patch.object(downloader, "_PROGRESS_POLL_SECONDS", 0.05):
+        with mock.patch.object(
+            downloader.time, "monotonic", lambda: clock[0]
+        ):
             result = self._run_platform(
                 provider_module,
                 candidates,
@@ -188,9 +192,7 @@ class DownloadPlatformBudgetTests(unittest.TestCase):
         self.assertIsNone(result.filepath)
         # Three 0.4s attempts fit the 1.44s chain budget (an attempt
         # starts only with >=0.25s remaining, i.e. elapsed < 1.19s);
-        # the fourth is skipped. The earlier 1.0s/3-candidate shape
-        # left only 0.35s of scheduling slack before the second
-        # attempt and flaked under CI load (2026-12-12).
+        # the fourth, at elapsed 1.2s, is skipped.
         self.assertEqual(calls, ["1.0", "2.0", "3.0"])
         self.assertIn("chain budget exhausted", result.reason or "")
 
