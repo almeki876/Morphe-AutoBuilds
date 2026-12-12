@@ -2641,6 +2641,21 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             except manifest_split_fix.ManifestSplitFixError as error:
                 raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
             logging.info("Pinned versionCode to 2147483647 for %s.", app_name)
+        # extractNativeLibs=false maps .so files straight out of the
+        # APK, so every native library must be stored uncompressed.
+        # A patch-added library left deflated (Morphe YouTube's
+        # libass.so) makes PackageInstaller reject the APK with
+        # STATUS_FAILURE_INVALID despite a valid signature.
+        try:
+            stored_libs = manifest_split_fix.store_native_libs(output_apk)
+        except manifest_split_fix.ManifestSplitFixError as error:
+            raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
+        if stored_libs:
+            logging.info(
+                "Stored native libraries uncompressed (%s) for "
+                "extractNativeLibs=false.",
+                ", ".join(stored_libs),
+            )
         _align_apk(output_apk)
         _sign_apk(output_apk, signed_apk, app_name)
         output_apk.unlink(missing_ok=True)
@@ -2666,6 +2681,19 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
                 "APK_VALIDATION_FAILED",
                 "signed APK still declares split-required manifest attributes: "
                 + ", ".join(leftover_split_markers),
+            )
+        try:
+            bad_libs = manifest_split_fix.uninstallable_native_libs(signed_apk)
+        except manifest_split_fix.ManifestSplitFixError as error:
+            raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
+        if bad_libs:
+            # Same rule: compressed .so + extractNativeLibs=false is
+            # STATUS_FAILURE_INVALID on device, however clean the
+            # signature and alignment look here.
+            raise BuildFailure(
+                "APK_VALIDATION_FAILED",
+                "signed APK has compressed native libraries with "
+                "extractNativeLibs=false: " + ", ".join(bad_libs),
             )
         logging.info("[SIZE] signed: %d bytes (%s)", signed_apk.stat().st_size, signed_apk.name)
 

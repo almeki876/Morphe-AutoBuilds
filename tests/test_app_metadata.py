@@ -451,6 +451,16 @@ class MergeFlagRunBuildBehaviorTests(unittest.TestCase):
                 return_value=[],
             ),
             mock.patch.object(
+                build_main.manifest_split_fix,
+                "store_native_libs",
+                return_value=[],
+            ),
+            mock.patch.object(
+                build_main.manifest_split_fix,
+                "uninstallable_native_libs",
+                return_value=[],
+            ),
+            mock.patch.object(
                 build_main,
                 "getenv",
                 side_effect=lambda name, default=None: {

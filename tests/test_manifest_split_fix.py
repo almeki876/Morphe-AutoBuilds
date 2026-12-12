@@ -102,6 +102,82 @@ class StripRequiredSplitsTests(unittest.TestCase):
             self.assertEqual(clean.read_bytes(), before)
 
 
+def _manifest_with_application(extract: bool | None) -> bytes:
+    names = ["manifest", "package", "versionCode", "application", "extractNativeLibs"]
+    pool = _pool(names)
+
+    def element(name_idx: int, attrs: list[bytes]) -> bytes:
+        body = struct.pack(
+            "<IIHHHHHH", 0xFFFFFFFF, name_idx, 20, 20, len(attrs), 0, 0, 0
+        ) + b"".join(attrs)
+        return struct.pack("<HHIII", 0x0102, 16, 16 + len(body), 1, 0xFFFFFFFF) + body
+
+    def end(name_idx: int) -> bytes:
+        body = struct.pack("<II", 0xFFFFFFFF, name_idx)
+        return struct.pack("<HHIII", 0x0103, 16, 16 + len(body), 1, 0xFFFFFFFF) + body
+
+    app_attrs = (
+        []
+        if extract is None
+        else [_attr(4, dtype=0x12, data=0xFFFFFFFF if extract else 0)]
+    )
+    body = (
+        pool
+        + element(0, [_attr(1), _attr(2, data=7)])
+        + element(3, app_attrs)
+        + end(3)
+        + end(0)
+    )
+    return struct.pack("<HHI", 3, 8, 8 + len(body)) + body
+
+
+def _make_apk_with_lib(path: Path, manifest: bytes) -> None:
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("AndroidManifest.xml", manifest)
+        archive.writestr(
+            "lib/arm64-v8a/libass.so", b"\x7fELF" + b"x" * 4096, zipfile.ZIP_DEFLATED
+        )
+        archive.writestr(
+            "lib/arm64-v8a/libok.so", b"\x7fELF" + b"y" * 64, zipfile.ZIP_STORED
+        )
+        archive.writestr("classes.dex", b"dex\n035\0" + b"x" * 64, zipfile.ZIP_DEFLATED)
+
+
+class StoreNativeLibsTests(unittest.TestCase):
+    def test_extract_false_stores_compressed_libs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            apk = Path(tmp) / "yt.apk"
+            _make_apk_with_lib(apk, _manifest_with_application(False))
+            self.assertIs(fix.extract_native_libs(fix.read_manifest(apk)), False)
+            self.assertEqual(
+                fix.uninstallable_native_libs(apk), ["lib/arm64-v8a/libass.so"]
+            )
+            self.assertEqual(
+                fix.store_native_libs(apk), ["lib/arm64-v8a/libass.so"]
+            )
+            self.assertEqual(fix.uninstallable_native_libs(apk), [])
+            with zipfile.ZipFile(apk) as archive:
+                self.assertIsNone(archive.testzip())
+                types = {i.filename: i.compress_type for i in archive.infolist()}
+                self.assertEqual(types["lib/arm64-v8a/libass.so"], zipfile.ZIP_STORED)
+                self.assertEqual(types["classes.dex"], zipfile.ZIP_DEFLATED)
+                self.assertEqual(
+                    archive.read("lib/arm64-v8a/libass.so"), b"\x7fELF" + b"x" * 4096
+                )
+            # Idempotent: nothing left to store.
+            self.assertEqual(fix.store_native_libs(apk), [])
+
+    def test_extract_true_or_absent_leaves_apk_untouched(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for extract in (True, None):
+                apk = Path(tmp) / f"app-{extract}.apk"
+                _make_apk_with_lib(apk, _manifest_with_application(extract))
+                before = apk.read_bytes()
+                self.assertEqual(fix.uninstallable_native_libs(apk), [])
+                self.assertEqual(fix.store_native_libs(apk), [])
+                self.assertEqual(apk.read_bytes(), before)
+
+
 class PipelineWiringTests(unittest.TestCase):
     def test_build_strips_before_alignment_and_checks_after_signing(self) -> None:
         text = (Path(__file__).resolve().parents[1] / "src" / "__main__.py").read_text(encoding="utf-8")
@@ -110,6 +186,16 @@ class PipelineWiringTests(unittest.TestCase):
         sign = text.index("_sign_apk(output_apk, signed_apk, app_name)")
         check = text.index("manifest_split_fix.required_split_attributes(signed_apk)")
         self.assertLess(strip, align)
+        self.assertLess(align, sign)
+        self.assertLess(sign, check)
+
+    def test_build_stores_native_libs_before_alignment_and_checks_after_signing(self) -> None:
+        text = (Path(__file__).resolve().parents[1] / "src" / "__main__.py").read_text(encoding="utf-8")
+        store = text.index("manifest_split_fix.store_native_libs(output_apk)")
+        align = text.index("_align_apk(output_apk)")
+        sign = text.index("_sign_apk(output_apk, signed_apk, app_name)")
+        check = text.index("manifest_split_fix.uninstallable_native_libs(signed_apk)")
+        self.assertLess(store, align)
         self.assertLess(align, sign)
         self.assertLess(sign, check)
 

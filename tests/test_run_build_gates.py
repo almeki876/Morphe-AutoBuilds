@@ -84,6 +84,8 @@ class _Harness:
             mock.patch.object(build_main, "_sign_apk", side_effect=self.fake_sign),
             mock.patch.object(build_main.manifest_split_fix, "strip_required_splits", return_value=[]),
             mock.patch.object(build_main.manifest_split_fix, "required_split_attributes", return_value=[]),
+            mock.patch.object(build_main.manifest_split_fix, "store_native_libs", return_value=[]),
+            mock.patch.object(build_main.manifest_split_fix, "uninstallable_native_libs", return_value=[]),
         ]
 
 

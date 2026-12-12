@@ -350,6 +350,141 @@ def rewrite_version_code(apk: Path, code: int) -> None:
     _rewrite_apk_manifest(apk, fixed)
 
 
+def extract_native_libs(manifest: bytes) -> bool | None:
+    """``android:extractNativeLibs`` on ``<application>``; None if absent."""
+    try:
+        return _extract_native_libs_impl(manifest)
+    except ManifestSplitFixError:
+        raise
+    except (struct.error, IndexError, OverflowError) as error:
+        raise ManifestSplitFixError(
+            f"manifest is malformed: {error}"
+        ) from error
+
+
+def _extract_native_libs_impl(manifest: bytes) -> bool | None:
+    if len(manifest) < 16:
+        raise ManifestSplitFixError("manifest is too small to be binary XML")
+    magic, _, total = struct.unpack_from("<HHI", manifest, 0)
+    if magic != _RES_XML or total != len(manifest):
+        raise ManifestSplitFixError("manifest is not well-formed binary XML")
+
+    pool_offset: int | None = None
+    offset = 8
+    while offset + 8 <= len(manifest):
+        chunk_type, _, chunk_size = struct.unpack_from("<HHI", manifest, offset)
+        if chunk_size < 8 or offset + chunk_size > len(manifest):
+            raise ManifestSplitFixError("corrupt chunk size in manifest")
+        if chunk_type == _RES_STRING_POOL:
+            pool_offset = offset
+        elif chunk_type == _START_ELEMENT:
+            if pool_offset is None:
+                raise ManifestSplitFixError("string pool missing before first element")
+            (name_index,) = struct.unpack_from(
+                "<I", manifest, offset + _ELEMENT_HEADER + 4
+            )
+            if _read_pool_string(manifest, pool_offset, name_index) == "application":
+                base = offset + _ELEMENT_HEADER
+                (_, _, attr_start, attr_size, attr_count, _, _, _) = (
+                    struct.unpack_from("<IIHHHHHH", manifest, base)
+                )
+                if attr_size != _ATTR_SIZE or attr_start != _ELEMENT_FIXED:
+                    raise ManifestSplitFixError(
+                        "unexpected attribute layout on <application>"
+                    )
+                attrs_at = base + attr_start
+                if attrs_at + attr_count * _ATTR_SIZE > offset + chunk_size:
+                    raise ManifestSplitFixError(
+                        "attributes overrun the <application> chunk"
+                    )
+                for i in range(attr_count):
+                    at = attrs_at + i * _ATTR_SIZE
+                    (attr_name,) = struct.unpack_from("<I", manifest, at + 4)
+                    if attr_name == _NO_INDEX:
+                        continue
+                    if _read_pool_string(manifest, pool_offset, attr_name) != (
+                        "extractNativeLibs"
+                    ):
+                        continue
+                    # Typed value at +12: size(2) zero(1) type(1) data(4);
+                    # TYPE_INT_BOOLEAN is 0x12, data is 0 / 0xFFFFFFFF.
+                    if manifest[at + 15] != 0x12:
+                        raise ManifestSplitFixError(
+                            "extractNativeLibs is not a boolean attribute"
+                        )
+                    (data,) = struct.unpack_from("<I", manifest, at + 16)
+                    return data != 0
+                return None
+        offset += chunk_size
+    return None
+
+
+def compressed_native_libs(apk: Path) -> list[str]:
+    """``lib/<abi>/*.so`` entries stored compressed in the APK."""
+    try:
+        with zipfile.ZipFile(apk) as archive:
+            return [
+                info.filename
+                for info in archive.infolist()
+                if info.filename.startswith("lib/")
+                and info.filename.endswith(".so")
+                and info.compress_type != zipfile.ZIP_STORED
+            ]
+    except (OSError, zipfile.BadZipFile) as error:
+        raise ManifestSplitFixError(f"cannot read {apk}: {error}") from error
+
+
+def uninstallable_native_libs(apk: Path) -> list[str]:
+    """Compressed native libs Android will refuse, or [] if installable.
+
+    With ``extractNativeLibs=false`` the installer maps ``.so`` files
+    straight out of the APK, so each one must be stored uncompressed
+    (and page-aligned, which zipalign then provides). A compressed
+    library -- e.g. one a patch bundle adds, like Morphe YouTube's
+    libass.so -- makes PackageInstaller reject the whole APK with
+    STATUS_FAILURE_INVALID even though the signature verifies and
+    zipalign is happy. With extraction enabled (the default) the
+    libraries are unpacked at install time, so compression is fine.
+    """
+    if extract_native_libs(read_manifest(apk)) is not False:
+        return []
+    return compressed_native_libs(apk)
+
+
+def store_native_libs(apk: Path) -> list[str]:
+    """Store compressed native libs uncompressed when required.
+
+    Returns the entry names rewritten; the APK is untouched when
+    nothing needs it. Callers must run this BEFORE zip alignment and
+    signing: alignment then page-aligns the stored libraries.
+    """
+    targets = uninstallable_native_libs(apk)
+    if not targets:
+        return []
+    wanted = frozenset(targets)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{apk.name}.", suffix=".tmp", dir=apk.parent)
+    os.close(fd)
+    tmp = Path(tmp_name)
+    try:
+        with zipfile.ZipFile(apk) as src, zipfile.ZipFile(tmp, "w") as dst:
+            for info in src.infolist():
+                clone = zipfile.ZipInfo(info.filename, date_time=info.date_time)
+                clone.compress_type = (
+                    zipfile.ZIP_STORED
+                    if info.filename in wanted
+                    else info.compress_type
+                )
+                clone.external_attr = info.external_attr
+                clone.create_system = info.create_system
+                dst.writestr(clone, src.read(info.filename))
+        tmp.replace(apk)
+    except Exception as error:
+        raise ManifestSplitFixError(f"could not rewrite {apk}: {error}") from error
+    finally:
+        tmp.unlink(missing_ok=True)
+    return targets
+
+
 def _rewrite_apk_manifest(apk: Path, fixed: bytes) -> None:
     fd, tmp_name = tempfile.mkstemp(prefix=f".{apk.name}.", suffix=".tmp", dir=apk.parent)
     os.close(fd)
