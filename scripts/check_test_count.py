@@ -202,7 +202,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # test_efficiency_audit2: scheduled-run watch, tripwire firing
 # proof, tail proof gate, integration backlog, API partial-count
 # inventory) -- floor 2567 + 28 = 2595.
-MINIMUM_DISCOVERED_TESTS = 2601
+# Morphe YouTube versionCode regression 2026-12-12 (+1,
+# test_morphe_youtube_version_code) -- floor 2604.
+MINIMUM_DISCOVERED_TESTS = 2604
 
 
 def main() -> int:

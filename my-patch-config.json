@@ -12,7 +12,15 @@
     {
       "app_name": "youtube",
       "source": "morphe",
+      "force_enable": [
+        "Change version code"
+      ],
       "options": [
+        {
+          "patch": "Change version code",
+          "key": "versionCode",
+          "value": "2147483647"
+        },
         {
           "patch": "Hide Shorts components",
           "key": "hideShortsAppShortcut",
@@ -223,7 +231,16 @@
     {
       "app_name": "youtube-music",
       "source": "morphe",
-      "options": [],
+      "force_enable": [
+        "Change version code"
+      ],
+      "options": [
+        {
+          "patch": "Change version code",
+          "key": "versionCode",
+          "value": "2147483647"
+        }
+      ],
       "disable": []
     },
     {
