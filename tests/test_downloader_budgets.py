@@ -171,18 +171,27 @@ class DownloadPlatformBudgetTests(unittest.TestCase):
             VersionCandidate(name="1.0"),
             VersionCandidate(name="2.0"),
             VersionCandidate(name="3.0"),
+            VersionCandidate(name="4.0"),
         ]
 
-        result = self._run_platform(
-            provider_module,
-            candidates,
-            DOWNLOAD_PROVIDER_TIMEOUT="0",
-            DOWNLOAD_TOTAL_TIMEOUT="1.0",
-        )
+        # The progress watcher polls every 0.5s by default, which
+        # quantizes each 0.4s attempt to ~0.5s and eats the slack;
+        # poll faster so attempt durations track the sleep.
+        with mock.patch.object(downloader, "_PROGRESS_POLL_SECONDS", 0.05):
+            result = self._run_platform(
+                provider_module,
+                candidates,
+                DOWNLOAD_PROVIDER_TIMEOUT="0",
+                DOWNLOAD_TOTAL_TIMEOUT="1.44",
+            )
 
         self.assertIsNone(result.filepath)
-        # Two attempts fit in the 1.0s chain budget; the third is skipped.
-        self.assertEqual(calls, ["1.0", "2.0"])
+        # Three 0.4s attempts fit the 1.44s chain budget (an attempt
+        # starts only with >=0.25s remaining, i.e. elapsed < 1.19s);
+        # the fourth is skipped. The earlier 1.0s/3-candidate shape
+        # left only 0.35s of scheduling slack before the second
+        # attempt and flaked under CI load (2026-12-12).
+        self.assertEqual(calls, ["1.0", "2.0", "3.0"])
         self.assertIn("chain budget exhausted", result.reason or "")
 
     def test_attempt_durations_recorded_in_reason(self) -> None:

@@ -72,8 +72,12 @@ def _base_payload() -> dict:
         "failures": [],
         # HQ2 #5: complete provenance, as production merge emits.
         "provenance": {
-            "run_id": "1",
-            "run_attempt": "1",
+            # Match the ambient run: on a workflow rerun
+            # GITHUB_RUN_ATTEMPT is 2+, and a fixture pinned to
+            # attempt 1 trips the gate's fail-closed provenance
+            # check, withholding every pair (2026-12-12).
+            "run_id": os.environ.get("GITHUB_RUN_ID") or "1",
+            "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT") or "1",
             "release_tag": "2026-test",
         },
     }
