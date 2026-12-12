@@ -1,0 +1,94 @@
+app=youtube-music
+source=revanced-anddea
+source_name=Anddea
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48983034855
+apk=youtube-music-arm64-v8a-revanced-anddea-v9.15.51.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: Hide account components
+INFO: Applied: Hide action bar components
+WARN: "Enable smooth transition animation" is not supported in this version. Use YouTube Music 8.30.54 or earlier.
+WARN: "Restore old comments popup panels" is not supported in this version. Use YouTube Music 8.30.54 or earlier.
+INFO: Applied: Hide ads
+INFO: Applied: Hide layout components
+INFO: Applied: Hide overlay filter
+INFO: Applied: Hide player overlay filter
+INFO: Applied: Navigation bar components
+INFO: Applied: Player components
+INFO: Applied: PoToken provider
+INFO: Applied: Remove background playback restrictions
+INFO: Applied: Remove viewer discretion dialog
+INFO: Applied: Restore old style library shelf
+INFO: Applied: Return YouTube Dislike
+INFO: Applied: Return YouTube Username
+INFO: Applied: Sanitize sharing links
+INFO: Applied: Settings menu filter
+INFO: Applied: Skip silence
+INFO: Applied: SponsorBlock
+INFO: Applied: Spoof app version for lyrics
+INFO: Applied: Spoof video streams
+INFO: Applied: Theme
+INFO: Applied: Third-party lyrics
+INFO: Applied: Track crossfade
+INFO: Applied: Translations for YouTube Music
+INFO: Applied: Video playback
+INFO: Applied: Watch history
+INFO: Applied: Visual preferences icons for YouTube Music
+INFO: Applied: Custom branding for YouTube Music
+INFO: Applied: Settings for YouTube Music
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 10293 unchanged extension classes to 2 DEX files
+INFO: Changed 594 of 74979 classes to mutable
+INFO: Writing 594 new classes to new DEX files
+INFO: Processing 594 classes in parallel (4 threads)
+INFO: Wrote 2 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-youtube-music-arm64-v8a/patching-1797084707710/patcher/patched/newDex
+INFO: Stripped 575 modified classes from 5 original DEX files
+INFO: Carried the baseline profile over to 5 DEX files
+INFO: Compiling modified resources
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 0 lib files
+INFO: Decoded 15 of 3673 files on request
+INFO: Unescaping strings
+INFO: Post-processing package name change
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 18630 of 20104 values in 20 files, 721 resource files and 0 configurations of patches for com.google.android.apps.youtube.music
+INFO: Reusing 3595 unchanged archive entries, rebuilding 723 entries, dropping 0 entries, leaving out 8 replaced entries
+INFO: Resource APK scan: 400ms write: 700ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/youtube-music-arm64-v8a-patch-v9.15.51.apk
+INFO: Patching took 11.6 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-youtube-music-arm64-v8a.json
+INFO: Update available: v2.7.0 (current: v2.6.3)
+Run 'morphe-desktop utility update' or download from https://github.com/MorpheApp/morphe-desktop/releases/tag/v2.7.0
+2026-12-12 14:12:00 Validated patched APK: 77458154 bytes (ABIs: arm64-v8a)
+2026-12-12 14:12:02 Normalized patched APK ZIP headers
+2026-12-12 14:12:03 Japanese resources: present (aapt resource configuration)
+2026-12-12 14:12:03 patched output identity mismatch: verified bill.youtube.music 9.15.51 (91551240)
+2026-12-12 14:12:03 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-12 14:12:03 [SIZE] patched: 75495483 bytes (youtube-music-arm64-v8a-patch-v9.15.51.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-12 14:12:06 Japanese resources: present (aapt resource configuration)
+2026-12-12 14:12:06 signed output identity mismatch: verified bill.youtube.music 9.15.51 (91551240)
+2026-12-12 14:12:06 [SIZE] signed: 76090811 bytes (youtube-music-arm64-v8a-revanced-anddea-v9.15.51.apk)
+✅ APK built: youtube-music-arm64-v8a-revanced-anddea-v9.15.51.apk
+✅ Built arm64-v8a: youtube-music-arm64-v8a-revanced-anddea-v9.15.51.apk
+
+🎯 1 APK(s) built for 'youtube-music':
+   📱 youtube-music-arm64-v8a-revanced-anddea-v9.15.51.apk
+EOF
+
+error_lines<<EOF
+2026-12-12 14:11:45 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

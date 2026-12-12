@@ -1,0 +1,94 @@
+app=youtube-music
+source=morphe
+source_name=Morphe
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48983034855
+apk=youtube-music-arm64-v8a-morphe-v9.15.51.apk
+
+traceback_or_error_tail<<EOF
+Dec 12, 2026 2:11:57 PM app.morphe.patches.all.misc.resources.AddResourcesPatchKt addResourcesPatch$lambda$0$0$addTranslations
+WARNING: !!! Provided app does not contain all region localizations. Locale: AppLocale(srcLocale='values-sr-rSP', destLocale='values-sr', isBuiltInLanguage=true) does not exist in provided app file: res/values-sr/strings.xml
+Dec 12, 2026 2:11:57 PM app.morphe.patches.all.misc.resources.AddResourcesPatchKt addResourcesPatch$lambda$0$0$addTranslations
+WARNING: !!! Provided app does not contain all region localizations. Locale: AppLocale(srcLocale='values-sv-rSE', destLocale='values-sv', isBuiltInLanguage=true) does not exist in provided app file: res/values-sv/strings.xml
+Dec 12, 2026 2:11:57 PM app.morphe.patches.all.misc.resources.AddResourcesPatchKt addResourcesPatch$lambda$0$0$addTranslations
+WARNING: !!! Provided app does not contain all region localizations. Locale: AppLocale(srcLocale='values-sw-rKE', destLocale='values-sw', isBuiltInLanguage=true) does not exist in provided app file: res/values-sw/strings.xml
+Dec 12, 2026 2:11:58 PM app.morphe.patches.all.misc.resources.AddResourcesPatchKt addResourcesPatch$lambda$0$0$addTranslations
+WARNING: !!! Provided app does not contain all region localizations. Locale: AppLocale(srcLocale='values-ta-rIN', destLocale='values-ta', isBuiltInLanguage=true) does not exist in provided app file: res/values-ta/strings.xml
+Dec 12, 2026 2:11:58 PM app.morphe.patches.all.misc.resources.AddResourcesPatchKt addResourcesPatch$lambda$0$0$addTranslations
+WARNING: !!! Provided app does not contain all region localizations. Locale: AppLocale(srcLocale='values-te-rIN', destLocale='values-te', isBuiltInLanguage=true) does not exist in provided app file: res/values-te/strings.xml
+Dec 12, 2026 2:11:58 PM app.morphe.patches.all.misc.resources.AddResourcesPatchKt addResourcesPatch$lambda$0$0$addTranslations
+WARNING: !!! Provided app does not contain all region localizations. Locale: AppLocale(srcLocale='values-th-rTH', destLocale='values-th', isBuiltInLanguage=true) does not exist in provided app file: res/values-th/strings.xml
+Dec 12, 2026 2:11:58 PM app.morphe.patches.all.misc.resources.AddResourcesPatchKt addResourcesPatch$lambda$0$0$addTranslations
+WARNING: !!! Provided app does not contain all region localizations. Locale: AppLocale(srcLocale='values-tr-rTR', destLocale='values-tr', isBuiltInLanguage=true) does not exist in provided app file: res/values-tr/strings.xml
+Dec 12, 2026 2:11:58 PM app.morphe.patches.all.misc.resources.AddResourcesPatchKt addResourcesPatch$lambda$0$0$addTranslations
+WARNING: !!! Provided app does not contain all region localizations. Locale: AppLocale(srcLocale='values-uk-rUA', destLocale='values-uk', isBuiltInLanguage=true) does not exist in provided app file: res/values-uk/strings.xml
+Dec 12, 2026 2:11:58 PM app.morphe.patches.all.misc.resources.AddResourcesPatchKt addResourcesPatch$lambda$0$0$addTranslations
+WARNING: !!! Provided app does not contain all region localizations. Locale: AppLocale(srcLocale='values-ur-rIN', destLocale='values-ur', isBuiltInLanguage=true) does not exist in provided app file: res/values-ur/strings.xml
+Dec 12, 2026 2:11:58 PM app.morphe.patches.all.misc.resources.AddResourcesPatchKt addResourcesPatch$lambda$0$0$addTranslations
+WARNING: !!! Provided app does not contain all region localizations. Locale: AppLocale(srcLocale='values-uz-rUZ', destLocale='values-uz', isBuiltInLanguage=true) does not exist in provided app file: res/values-uz/strings.xml
+Dec 12, 2026 2:11:58 PM app.morphe.patches.all.misc.resources.AddResourcesPatchKt addResourcesPatch$lambda$0$0$addTranslations
+WARNING: !!! Provided app does not contain all region localizations. Locale: AppLocale(srcLocale='values-vi-rVN', destLocale='values-vi', isBuiltInLanguage=true) does not exist in provided app file: res/values-vi/strings.xml
+Dec 12, 2026 2:11:58 PM app.morphe.patches.all.misc.resources.AddResourcesPatchKt addResourcesPatch$lambda$0$0$addTranslations
+WARNING: !!! Provided app does not contain all region localizations. Locale: AppLocale(srcLocale='values-zh-rCN', destLocale='values-zh-rCN', isBuiltInLanguage=true) does not exist in provided app file: res/values-zh-rCN/strings.xml
+Dec 12, 2026 2:11:58 PM app.morphe.patches.all.misc.resources.AddResourcesPatchKt addResourcesPatch$lambda$0$0$addTranslations
+WARNING: !!! Provided app does not contain all region localizations. Locale: AppLocale(srcLocale='values-zh-rTW', destLocale='values-zh-rTW', isBuiltInLanguage=true) does not exist in provided app file: res/values-zh-rTW/strings.xml
+Dec 12, 2026 2:11:58 PM app.morphe.patches.all.misc.resources.AddResourcesPatchKt addResourcesPatch$lambda$0$0$addTranslations
+WARNING: !!! Provided app does not contain all region localizations. Locale: AppLocale(srcLocale='values-zu-rZA', destLocale='values-zu', isBuiltInLanguage=true) does not exist in provided app file: res/values-zu/strings.xml
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 9278 unchanged extension classes to 4 DEX files
+INFO: Changed 465 of 73991 classes to mutable
+INFO: Writing 465 new classes to new DEX files
+INFO: Processing 465 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-youtube-music-arm64-v8a/patching-1797084712398/patcher/patched/newDex
+INFO: Stripped 419 modified classes from 5 original DEX files
+INFO: Carried the baseline profile over to 4 DEX files
+INFO: Compiling modified resources
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 0 lib files
+INFO: Decoded 0 of 3673 files on request
+INFO: Unescaping strings
+INFO: Post-processing package name change
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 2541 of 2541 values in 83 files, 153 resource files and 271 configurations of patches for com.google.android.apps.youtube.music
+INFO: Reusing 3595 unchanged archive entries, rebuilding 155 entries, dropping 0 entries, leaving out 8 replaced entries
+INFO: Resource APK scan: 200ms write: 700ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/youtube-music-arm64-v8a-patch-v9.15.51.apk
+INFO: Patching took 8.0 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-youtube-music-arm64-v8a.json
+INFO: Update available: v2.7.0 (current: v2.6.3)
+Run 'morphe-desktop utility update' or download from https://github.com/MorpheApp/morphe-desktop/releases/tag/v2.7.0
+2026-12-12 14:12:01 Anddea custom icon proof skipped for youtube-music-arm64-v8a-patch-v9.15.51.apk (APP_NAME='youtube-music', SOURCE='morphe')
+2026-12-12 14:12:01 Validated patched APK: 76538371 bytes (ABIs: arm64-v8a)
+2026-12-12 14:12:04 Normalized patched APK ZIP headers
+2026-12-12 14:12:05 Anddea custom icon proof skipped for youtube-music-arm64-v8a-patch-v9.15.51.apk (APP_NAME='youtube-music', SOURCE='morphe')
+2026-12-12 14:12:05 Japanese resources: present (aapt resource configuration)
+2026-12-12 14:12:05 patched output identity mismatch: verified app.morphe.android.apps.youtube.music 9.15.51 (91551240)
+2026-12-12 14:12:05 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-12 14:12:05 [SIZE] patched: 73782501 bytes (youtube-music-arm64-v8a-patch-v9.15.51.apk)
+2026-12-12 14:12:08 Pinned versionCode to 2147483647 for youtube-music.
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-12 14:12:12 Japanese resources: present (aapt resource configuration)
+2026-12-12 14:12:12 signed output identity mismatch: verified app.morphe.android.apps.youtube.music 9.15.51 (2147483647)
+2026-12-12 14:12:12 [SIZE] signed: 74341044 bytes (youtube-music-arm64-v8a-morphe-v9.15.51.apk)
+✅ APK built: youtube-music-arm64-v8a-morphe-v9.15.51.apk
+✅ Built arm64-v8a: youtube-music-arm64-v8a-morphe-v9.15.51.apk
+
+🎯 1 APK(s) built for 'youtube-music':
+   📱 youtube-music-arm64-v8a-morphe-v9.15.51.apk
+EOF
+
+error_lines<<EOF
+2026-12-12 14:11:49 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF
