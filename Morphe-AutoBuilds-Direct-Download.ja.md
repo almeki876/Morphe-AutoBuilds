@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-12 23:15 JST
+- 最終更新日時: 2026-12-13 08:53 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -64,9 +64,9 @@
 
 ### YouTube
 
-リリース `2026.12.12.2307`（0日前）
+リリース `2026.12.13.0847`（0日前）
 
-[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.2307/youtube-arm64-v8a-morphe-v21.23.492.apk)
+[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.0847/youtube-arm64-v8a-morphe-v21.23.492.apk)
 
 ### YouTube Music
 
@@ -78,9 +78,9 @@
 
 ### YouTube
 
-リリース `2026.12.12.2307`（0日前）
+リリース `2026.12.13.0847`（0日前）
 
-[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.2307/youtube-arm64-v8a-revanced-anddea-v21.13.164.apk)
+[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.0847/youtube-arm64-v8a-revanced-anddea-v21.13.164.apk)
 
 ### YouTube Music
 
@@ -92,9 +92,9 @@
 
 ### YouTube
 
-リリース `2026.12.12.2307`（0日前）
+リリース `2026.12.13.0847`（0日前）
 
-[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.2307/youtube-arm64-v8a-lavinhoque33-v21.13.164.apk)
+[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.0847/youtube-arm64-v8a-lavinhoque33-v21.13.164.apk)
 
 ### YouTube Music
 
@@ -106,115 +106,115 @@
 
 ### AdGuard
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [AdGuard (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/adguard-arm64-v8a-rushiranpise-v4.14.68.apk)
 
 ### Proton VPN
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Proton VPN (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/proton-vpn-arm64-v8a-rushiranpise-v5.19.78.0.apk)
 
 ### MEGA
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [MEGA (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/mega-arm64-v8a-rushiranpise-v16.12-262370820-dcdf0a7f27.apk)
 
 ### Amazon Shopping
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Amazon Shopping (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/amazon-shopping-arm64-v8a-rushiranpise-v32.19.0.100.apk)
 
 ### 1.1.1.1
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [1.1.1.1 (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/1-1-1-1-arm64-v8a-rushiranpise-v6.38.11.apk)
 
 ### Word
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Word (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/word-arm64-v8a-rushiranpise-v16.0.20228.20090.apk)
 
 ### Windscribe VPN
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Windscribe VPN (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/windscribe-vpn-universal-rushiranpise-v4.3.2360.apk) · [Windscribe VPN (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/windscribe-vpn-arm64-v8a-rushiranpise-v4.3.apk)
 
 ### Adobe Scan
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Adobe Scan (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/adobe-scan-arm64-v8a-rushiranpise-v26.08.01.apk)
 
 ### AccuBattery
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [AccuBattery (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/accubattery-arm64-v8a-rushiranpise-v2.1.8.apk)
 
 ### KineMaster
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [KineMaster (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/kinemaster-arm64-v8a-rushiranpise-v8.1.13.36552.GP.apk)
 
 ### Kahoot!
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Kahoot! (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/kahoot-arm64-v8a-rushiranpise-v6.6.7.apk)
 
 ### Ninja VPN
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Ninja VPN (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/ninja-vpn-arm64-v8a-rushiranpise-v1.4.7.apk)
 
 ### Speedtest
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Speedtest (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/speedtest-arm64-v8a-rushiranpise-v7.1.2.apk)
 
 ### SD Maid SE
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [SD Maid SE (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/sd-maid-se-arm64-v8a-rushiranpise-v2.0.3-rc0.apk)
 
 ### File Manager
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [File Manager (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/file-manager-arm64-v8a-rushiranpise-v3.8.2.apk)
 
 ### Excel
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Excel (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/excel-arm64-v8a-rushiranpise-v16.0.20228.20090.apk)
 
 ### Call Recorder
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Call Recorder (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/call-recorder-arm64-v8a-rushiranpise-v2.4.281.apk)
 
 ### CamScanner
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [CamScanner (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/camscanner-arm64-v8a-rushiranpise-v7.24.5.2608200000.apk)
 
 ### Countdown Widget
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Countdown Widget (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/countdown-widget-arm64-v8a-rushiranpise-v3.2.0.apk)
 
@@ -222,7 +222,7 @@
 
 ### Prime Video
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Prime Video (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/prime-video-arm64-v8a-semicoloncolonel-v3.0.483.2247.apk)
 
@@ -230,25 +230,25 @@
 
 ### Duolingo
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Duolingo (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/duolingo-arm64-v8a-hxreborn-v6.108.3.apk)
 
 ### Proton Mail
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Proton Mail (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/proton-mail-arm64-v8a-hxreborn-v7.12.13.apk)
 
 ### Musicolet
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Musicolet (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/musicolet-arm64-v8a-hxreborn-v6.14.1-build540.apk)
 
 ### Musicolet Cast Plugin
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Musicolet Cast Plugin (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/castplugin-musicolet-universal-hxreborn-v1.9.apk) · [Musicolet Cast Plugin (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/castplugin-musicolet-arm64-v8a-hxreborn-v1.9.apk)
 
@@ -256,19 +256,19 @@
 
 ### Nova Launcher
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Nova Launcher (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/nova-arm64-v8a-morning-entree-v88600-8.8.6.apk)
 
 ### Gboard
 
-リリース `2026-08-20_23-55-JST`（113日前）
+リリース `2026-08-20_23-55-JST`（114日前）
 
 [Gboard (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/gboard-arm64-v8a-morning-entree-v18.0.3.954559732-beta-arm64-v8a.apk)
 
 ### Sleep as Android
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Sleep as Android (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/sleep-as-android-arm64-v8a-morning-entree-v20260616.apk)
 
@@ -276,7 +276,7 @@
 
 ### Smart Launcher
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Smart Launcher (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/smart_launcher-arm64-v8a-heval-v6.6-build-030.apk)
 
@@ -290,7 +290,7 @@
 
 ### SoundCloud
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [SoundCloud (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/soundcloud-arm64-v8a-v4n1x-v2026.11.20-release.apk)
 
@@ -298,13 +298,13 @@
 
 ### WPS Office
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [WPS Office (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/wps-office-arm64-v8a-gindoki19-v26.11.1.apk)
 
 ### Xodo
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Xodo (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/xodo-arm64-v8a-gindoki19-v11.4.0.apk)
 
@@ -312,13 +312,13 @@
 
 ### ゆうちょ通帳
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [ゆうちょ通帳 (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/yuucho-tsucho-arm64-v8a-rushiranpise-universal-v24.0.0.apk)
 
 ### ゆうちょ認証
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [ゆうちょ認証 (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/yuucho-ninsho-arm64-v8a-rushiranpise-universal-v18.0.0.apk)
 
@@ -326,7 +326,7 @@
 
 ### Crunchyroll
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Crunchyroll (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/crunchyroll-arm64-v8a-nekogryphou-v3.125.0.apk)
 
@@ -334,43 +334,43 @@
 
 ### Photomath
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Photomath (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-07-23_20-09-JST/photomath-universal-rookie-v8.47.1.apk) · [Photomath (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/photomath-arm64-v8a-rookie-v8.48.0.apk)
 
 ### Pixiv
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Pixiv (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-07_14-35-JST/pixiv-universal-rookie-v6.141.1.apk) · [Pixiv (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/pixiv-arm64-v8a-rookie-v6.202.1.apk)
 
 ### Adobe Photoshop Mix
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Adobe Photoshop Mix (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/photoshop-mix-arm64-v8a-rookie-v2.6.3.apk)
 
 ### Google Photos
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Google Photos (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/google-photos-arm64-v8a-rookie-v7.92.0.977185651.apk)
 
 ### Google Recorder
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Google Recorder (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/google-recorder-arm64-v8a-rookie-v4.2.20261122.1036639304.apk)
 
 ### Viber
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Viber (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/viber-arm64-v8a-rookie-v26.1.2.0.apk)
 
 ### Amazon Music
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Amazon Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/amazon-music-arm64-v8a-rookie-v26.36.1.apk)
 
@@ -378,7 +378,7 @@
 
 ### Google News
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Google News (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/google-news-arm64-v8a-docbt-v5.163.0.947799485.apk)
 
@@ -386,7 +386,7 @@
 
 ### Threads
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Threads (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/threads-arm64-v8a-durgesh0505-v434.0.0.41.74.apk)
 
@@ -394,7 +394,7 @@
 
 ### TikTok
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [TikTok (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/tiktok-arm64-v8a-icysymmetra-v47.4.3.apk)
 
@@ -402,37 +402,37 @@
 
 ### Tumblr
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Tumblr (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/tumblr-arm64-v8a-hoomans-v45.8.0.110.apk)
 
 ### Twitch
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Twitch (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/twitch-arm64-v8a-hoomans-v30.7.2.apk)
 
 ### Adobe Acrobat
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Adobe Acrobat (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/adobe-acrobat-arm64-v8a-hoomans-v26.7.1.47181.apk)
 
 ### FolderSync
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [FolderSync (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/foldersync-arm64-v8a-hoomans-v4.12.0.apk)
 
 ### InShot
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [InShot (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/inshot-arm64-v8a-hoomans-v2.214.1539.apk)
 
 ### Poweramp
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Poweramp (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/poweramp-arm64-v8a-hoomans-vbuild-1025-bundle-play.apk)
 
@@ -466,13 +466,13 @@
 
 ### GitHub
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [GitHub (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/github-arm64-v8a-amfakh-v1.287.0.apk)
 
 ### Windy
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Windy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/windy-arm64-v8a-amfakh-v51.5.0.apk)
 
@@ -480,13 +480,13 @@
 
 ### Lightroom Mobile
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Lightroom Mobile (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/lightroom-arm64-v8a-mightymichs-v12.0.11.apk)
 
 ### Audio Editor
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Audio Editor (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/audio-editor-arm64-v8a-mightymichs-v2.01.65.1014.apk)
 
@@ -502,7 +502,7 @@
 
 ### Alarmy
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Alarmy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/alarmy-arm64-v8a-fluffy-v26.32.1.apk)
 
@@ -510,7 +510,7 @@
 
 ### AliExpress
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [AliExpress (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/aliexpress-arm64-v8a-quantro-v8.162.8.apk)
 
@@ -518,7 +518,7 @@
 
 ### KineStop
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [KineStop (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/kinestop-arm64-v8a-shaun-the-sheep-patches-v5.1.apk)
 
@@ -526,7 +526,7 @@
 
 ### iLovePDF
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [iLovePDF (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/ilovepdf-arm64-v8a-lain-v4.0.1.apk)
 
@@ -534,7 +534,7 @@
 
 ### Gboard
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Gboard (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk)
 
@@ -542,7 +542,7 @@
 
 ### Gboard
 
-リリース `2026-08-20_23-55-JST`（113日前）
+リリース `2026-08-20_23-55-JST`（114日前）
 
 [Gboard (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/gboard-arm64-v8a-adobo-v18.0.3.954559732-beta-arm64-v8a.apk)
 
@@ -558,7 +558,7 @@
 
 ### Poweramp
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Poweramp (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/poweramp-arm64-v8a-mwbra130-vbuild-1031-bundle-play.apk)
 
@@ -574,7 +574,7 @@
 
 ### Speedtest
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Speedtest (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/speedtest-arm64-v8a-bholey-v7.1.4.apk)
 
@@ -582,7 +582,7 @@
 
 ### Fing
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Fing (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/fing-arm64-v8a-paresh-v12.12.0.apk)
 
@@ -590,19 +590,19 @@
 
 ### Brave
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Brave (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-09-05_06-02-JST/brave-universal-dh6k-v1.94.119.apk) · [Brave (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/brave-arm64-v8a-dh6k-v1.100.62.apk)
 
 ### Brave Beta
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Brave Beta (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/brave-beta-arm64-v8a-dh6k-v1.102.61.apk)
 
 ### Brave Nightly
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Brave Nightly (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/brave-nightly-arm64-v8a-dh6k-v1.103.26.apk)
 
@@ -610,7 +610,7 @@
 
 ### Bitwarden
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Bitwarden (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/bitwarden-universal-zimza1abim-v2026.10.1.apk) · [Bitwarden (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/bitwarden-arm64-v8a-zimza1abim-v2026.11.1.apk)
 
@@ -618,7 +618,7 @@
 
 ### Discord
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Discord (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/discord-universal-venus-v351.11.-.Stable.apk) · [Discord (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/discord-arm64-v8a-venus-v351.11---Stable.apk)
 
@@ -626,7 +626,7 @@
 
 ### CamScanner
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [CamScanner (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/camscanner-universal-dyno-v7.27.0.2609220000.apk) · [CamScanner (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/camscanner-arm64-v8a-dyno-v7.27.0.2609220000.apk)
 
@@ -634,7 +634,7 @@
 
 ### ChatGPT
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [ChatGPT (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/chatgpt-universal-proteus-v1.2026.293.apk) · [ChatGPT (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/chatgpt-arm64-v8a-proteus-v1.2026.293.apk)
 
@@ -648,7 +648,7 @@
 
 ### Yahoo! Transit
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Yahoo! Transit (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/yahoo-transit-arm64-v8a-ayufa-v8.5.8.apk)
 
@@ -656,7 +656,7 @@
 
 ### Slack
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Slack (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/slack-universal-slick-v26.11.30.0.apk) · [Slack (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/slack-arm64-v8a-slick-v26.11.30.0.apk)
 
@@ -664,7 +664,7 @@
 
 ### SmartNews
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [SmartNews (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/smartnews-universal-haukist-v26.10.30.apk) · [SmartNews (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/smartnews-arm64-v8a-haukist-v26.10.30.apk)
 
@@ -672,7 +672,7 @@
 
 ### File Manager
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [File Manager (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/file-manager-arm64-v8a-dieroboter-v3.8.5.apk)
 
@@ -680,7 +680,7 @@
 
 ### TimeTree
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [TimeTree (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/timetree-arm64-v8a-rico-v15.38.0.apk)
 
@@ -688,12 +688,12 @@
 
 ### FFmpeg Media Encoder
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [FFmpeg Media Encoder (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/ffmpeg-media-encoder-arm64-v8a-shuhaibnc-v6.1.3_1.apk)
 
 ### Video to MP3
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.11.2233`（1日前）
 
 [Video to MP3 (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/video-to-mp3-arm64-v8a-shuhaibnc-v2.2.7.1.apk)
