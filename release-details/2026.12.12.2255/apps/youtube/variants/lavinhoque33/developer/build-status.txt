@@ -1,0 +1,94 @@
+app=youtube
+source=lavinhoque33
+source_name=lavinhoque33
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48981636466
+apk=youtube-arm64-v8a-lavinhoque33-v21.13.164.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: Snack bar components
+INFO: Applied: SponsorBlock
+INFO: Applied: Spoof app version
+INFO: Applied: Spoof video streams
+INFO: Applied: Spoof watch history
+INFO: Applied: Swipe controls
+INFO: Applied: Theme
+WARN: A separate toolbar Companion button is not supported on this YouTube version.
+INFO: Applied: Toolbar components
+INFO: Applied: Translate live chat
+INFO: Applied: Ungroup notifications
+INFO: Applied: Unlock queue
+INFO: Applied: Video delay
+INFO: Applied: Video effects
+INFO: Applied: Video playback
+INFO: Applied: Visual preferences icons for YouTube
+INFO: Applied: Voice Over Translation
+INFO: Applied: Wide search bar
+INFO: Applied: Translations for YouTube
+INFO: Applied: Shorts icon style
+INFO: Applied: Reload video
+INFO: Applied: Player icon style
+INFO: Applied: Overlay buttons
+INFO: Applied: Enable debug logging
+INFO: Applied: Custom branding for YouTube
+INFO: Applied: Add to queue
+INFO: YouTube icon style: 70 mapped icons, 25 rounded RVX fallbacks.
+INFO: YouTube RVX entry icon: magic wand.
+INFO: Applied: Settings for YouTube
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 15233 unchanged extension classes to 3 DEX files
+INFO: Changed 1122 of 65519 classes to mutable
+INFO: Writing 1122 new classes to new DEX files
+INFO: Processing 1122 classes in parallel (4 threads)
+INFO: Wrote 4 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-youtube-arm64-v8a/patching-1797084016146/patcher/patched/newDex
+INFO: Stripped 1038 modified classes from 6 original DEX files
+INFO: Carried the baseline profile over to 10 DEX files
+INFO: Compiling modified resources
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 0 lib files
+INFO: Decoded 2047 of 8373 files on request
+INFO: Unescaping strings
+INFO: Post-processing package name change
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 72490 of 75451 values in 35 files, 4470 resource files and 0 configurations of patches for com.google.android.youtube
+INFO: Reusing 8203 unchanged archive entries, rebuilding 4472 entries, dropping 0 entries, leaving out 9 replaced entries
+INFO: Resource APK scan: 1s write: 2s
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/youtube-arm64-v8a-patch-v21.13.164.apk
+INFO: Patching took 25.0 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-youtube-arm64-v8a.json
+INFO: Update available: v2.7.0 (current: v2.6.3)
+Run 'morphe-desktop utility update' or download from https://github.com/MorpheApp/morphe-desktop/releases/tag/v2.7.0
+2026-12-12 14:00:42 Anddea custom icon proof skipped for youtube-arm64-v8a-patch-v21.13.164.apk (APP_NAME='youtube', SOURCE='lavinhoque33')
+2026-12-12 14:00:42 Validated patched APK: 136142871 bytes (ABIs: arm64-v8a)
+2026-12-12 14:00:47 Normalized patched APK ZIP headers
+2026-12-12 14:00:47 Anddea custom icon proof skipped for youtube-arm64-v8a-patch-v21.13.164.apk (APP_NAME='youtube', SOURCE='lavinhoque33')
+2026-12-12 14:00:48 Japanese resources: present (aapt resource configuration)
+2026-12-12 14:00:48 patched output identity mismatch: verified anddea.youtube 21.13.164 (1561063732)
+2026-12-12 14:00:48 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-12 14:00:48 [SIZE] patched: 133145390 bytes (youtube-arm64-v8a-patch-v21.13.164.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-12 14:00:52 Japanese resources: present (aapt resource configuration)
+2026-12-12 14:00:52 signed output identity mismatch: verified anddea.youtube 21.13.164 (1561063732)
+2026-12-12 14:00:52 [SIZE] signed: 134496680 bytes (youtube-arm64-v8a-lavinhoque33-v21.13.164.apk)
+✅ APK built: youtube-arm64-v8a-lavinhoque33-v21.13.164.apk
+✅ Built arm64-v8a: youtube-arm64-v8a-lavinhoque33-v21.13.164.apk
+
+🎯 1 APK(s) built for 'youtube':
+   📱 youtube-arm64-v8a-lavinhoque33-v21.13.164.apk
+EOF
+
+error_lines<<EOF
+2026-12-12 14:00:14 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF
