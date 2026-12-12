@@ -94,7 +94,11 @@
     "48792734675|tasker|heval|apkpure|1|2026-12-11T13:47:03.937424+00:00": "2026-12-11T13:47:03.937424+00:00",
     "48792734675|timetree|rico|google-play|1|2026-12-11T13:46:27.950664+00:00": "2026-12-11T13:46:27.950664+00:00",
     "48792734675|yuucho-ninsho|rushiranpise-universal|google-play|1|2026-12-11T13:38:40.672768+00:00": "2026-12-11T13:38:40.672768+00:00",
-    "48792734675|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-11T13:40:00.901325+00:00": "2026-12-11T13:40:00.901325+00:00"
+    "48792734675|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-11T13:40:00.901325+00:00": "2026-12-11T13:40:00.901325+00:00",
+    "48904208777|tasker|heval|apkmirror|0|2026-12-12T00:19:58.532122+00:00": "2026-12-12T00:19:58.532122+00:00",
+    "48904208777|tasker|heval|apkpure|1|2026-12-12T00:20:19.292391+00:00": "2026-12-12T00:20:19.292391+00:00",
+    "48904208777|tasker|heval|fdroid|0|2026-12-12T00:19:58.532293+00:00": "2026-12-12T00:19:58.532293+00:00",
+    "48904208777|tasker|heval|github|0|2026-12-12T00:19:58.532230+00:00": "2026-12-12T00:19:58.532230+00:00"
   },
   "apps": {
     "brave": {
@@ -490,39 +494,39 @@
     "tasker": {
       "providers": {
         "apkmirror": {
-          "consecutive_failures": 2,
-          "failures": 2,
+          "consecutive_failures": 3,
+          "failures": 3,
           "gate_rejections": 0,
-          "last_outcome_at": "2026-12-11T12:49:49.115663+00:00",
+          "last_outcome_at": "2026-12-12T00:19:58.532122+00:00",
           "last_success_at": null,
-          "opened_at": null,
+          "opened_at": "2026-12-12T00:19:58.532122+00:00",
           "successes": 0
         },
         "apkpure": {
           "consecutive_failures": 0,
           "failures": 0,
           "gate_rejections": 0,
-          "last_outcome_at": "2026-12-11T13:47:03.937424+00:00",
-          "last_success_at": "2026-12-11T13:47:03.937424+00:00",
+          "last_outcome_at": "2026-12-12T00:20:19.292391+00:00",
+          "last_success_at": "2026-12-12T00:20:19.292391+00:00",
           "opened_at": null,
-          "successes": 3
+          "successes": 4
         },
         "fdroid": {
-          "consecutive_failures": 2,
-          "failures": 2,
+          "consecutive_failures": 3,
+          "failures": 3,
           "gate_rejections": 0,
-          "last_outcome_at": "2026-12-11T12:49:49.115880+00:00",
+          "last_outcome_at": "2026-12-12T00:19:58.532293+00:00",
           "last_success_at": null,
-          "opened_at": null,
+          "opened_at": "2026-12-12T00:19:58.532293+00:00",
           "successes": 0
         },
         "github": {
-          "consecutive_failures": 2,
-          "failures": 2,
+          "consecutive_failures": 3,
+          "failures": 3,
           "gate_rejections": 0,
-          "last_outcome_at": "2026-12-11T12:49:49.115794+00:00",
+          "last_outcome_at": "2026-12-12T00:19:58.532230+00:00",
           "last_success_at": null,
-          "opened_at": null,
+          "opened_at": "2026-12-12T00:19:58.532230+00:00",
           "successes": 0
         },
         "google-play": {
@@ -703,18 +707,18 @@
       "total_successes": 0
     },
     "apkmirror": {
-      "consecutive_failures": 5,
-      "last_outcome_at": "2026-12-11T12:50:53.258860+00:00",
-      "opened_at": "2026-12-11T12:50:53.258860+00:00",
-      "total_failures": 10,
+      "consecutive_failures": 6,
+      "last_outcome_at": "2026-12-12T00:19:58.532122+00:00",
+      "opened_at": "2026-12-12T00:19:58.532122+00:00",
+      "total_failures": 11,
       "total_successes": 2
     },
     "apkpure": {
       "consecutive_failures": 0,
-      "last_outcome_at": "2026-12-11T13:47:03.937424+00:00",
+      "last_outcome_at": "2026-12-12T00:20:19.292391+00:00",
       "opened_at": null,
       "total_failures": 4,
-      "total_successes": 9
+      "total_successes": 10
     },
     "aptoide": {
       "consecutive_failures": 3,
@@ -724,17 +728,17 @@
       "total_successes": 0
     },
     "fdroid": {
-      "consecutive_failures": 9,
-      "last_outcome_at": "2026-12-11T12:50:53.259042+00:00",
-      "opened_at": "2026-12-11T12:50:53.259042+00:00",
-      "total_failures": 9,
+      "consecutive_failures": 10,
+      "last_outcome_at": "2026-12-12T00:19:58.532293+00:00",
+      "opened_at": "2026-12-12T00:19:58.532293+00:00",
+      "total_failures": 10,
       "total_successes": 0
     },
     "github": {
-      "consecutive_failures": 9,
-      "last_outcome_at": "2026-12-11T12:50:53.258957+00:00",
-      "opened_at": "2026-12-11T12:50:53.258957+00:00",
-      "total_failures": 9,
+      "consecutive_failures": 10,
+      "last_outcome_at": "2026-12-12T00:19:58.532230+00:00",
+      "opened_at": "2026-12-12T00:19:58.532230+00:00",
+      "total_failures": 10,
       "total_successes": 0
     },
     "google-play": {

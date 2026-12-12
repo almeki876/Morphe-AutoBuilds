@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-11 23:17 JST
+- 最終更新日時: 2026-12-12 09:26 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -282,9 +282,9 @@
 
 ### Tasker
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.12.0917`（0日前）
 
-[Tasker (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/tasker-arm64-v8a-heval-v6.6.18.apk)
+[Tasker (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/tasker-arm64-v8a-heval-v6.6.18.apk)
 
 ## [V4n1X](https://github.com/V4n1X/morphe-patches)
 
@@ -440,27 +440,27 @@
 
 ### Twitch (Android TV)
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.12.0917`（0日前）
 
-[Twitch (Android TV) (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/twitch-android-tv-arm64-v8a-ajstrick81-v13.0.0.2.apk)
+[Twitch (Android TV) (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/twitch-android-tv-arm64-v8a-ajstrick81-v13.0.0.2.apk)
 
 ### Prime Video (Android TV)
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.12.0917`（0日前）
 
-[Prime Video (Android TV) (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/prime-video-android-tv-arm64-v8a-ajstrick81-v6.23.23%2Bv15.5.0.70-armv7a.apk) · [Prime Video (Android TV) (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/prime-video-android-tv-armeabi-v7a-ajstrick81-v6.24.7-v16.0.0.332-allAbis.apk)
+[Prime Video (Android TV) (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/prime-video-android-tv-arm64-v8a-ajstrick81-v6.23.23%2Bv15.5.0.70-armv7a.apk) · [Prime Video (Android TV) (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/prime-video-android-tv-armeabi-v7a-ajstrick81-v6.24.7-v16.0.0.332-allAbis.apk)
 
 ### Netflix
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.12.0917`（0日前）
 
-[Netflix (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/netflix-ninja-arm64-v8a-ajstrick81-v13.0.1.build.25028.apk) · [Netflix (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
+[Netflix (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/netflix-ninja-arm64-v8a-ajstrick81-v13.0.1.build.25028.apk) · [Netflix (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
 
 ### Disney+
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.12.0917`（0日前）
 
-[Disney+ (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/disney-plus-universal-ajstrick81-v26.16.0%2Brc2-2026.09.08.apk) · [Disney+ (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/disney-plus-arm64-v8a-ajstrick81-v26.16.0-rc2-2026.09.08.apk)
+[Disney+ (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/disney-plus-universal-ajstrick81-v26.16.0%2Brc2-2026.09.08.apk) · [Disney+ (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/disney-plus-arm64-v8a-ajstrick81-v26.16.0-rc2-2026.09.08.apk)
 
 ## [amfakh](https://github.com/amfakh/fakh-patches)
 
@@ -494,9 +494,9 @@
 
 ### XRecorder
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.12.0917`（0日前）
 
-[XRecorder (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/xrecorder-arm64-v8a-rimixyz-v2.5.6.1.apk)
+[XRecorder (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/xrecorder-arm64-v8a-rimixyz-v2.5.6.1.apk)
 
 ## [rabilrbl](https://github.com/rabilrbl/fluffy-patches)
 
@@ -550,9 +550,9 @@
 
 ### Prime Video (Android TV)
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.12.0917`（0日前）
 
-[Prime Video (Android TV) (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/prime-video-android-tv-armeabi-v7a-ajstrick81-clone-v6.24.7-v16.0.0.332-allAbis.apk)
+[Prime Video (Android TV) (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/prime-video-android-tv-armeabi-v7a-ajstrick81-clone-v6.24.7-v16.0.0.332-allAbis.apk)
 
 ## [mwbra130](https://github.com/mwbra130/Retro-Bowl-College)
 
@@ -566,9 +566,9 @@
 
 ### LINE
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.12.0917`（0日前）
 
-[LINE (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/line-arm64-v8a-andrewliang25-v26.19.2.apk)
+[LINE (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/line-arm64-v8a-andrewliang25-v26.19.2.apk)
 
 ## [BholeyKaBhakt](https://github.com/BholeyKaBhakt/android-patches-xtra)
 
@@ -640,9 +640,9 @@
 
 ### Claude
 
-リリース `2026.12.11.2233`（0日前）
+リリース `2026.12.12.0917`（0日前）
 
-[Claude (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/claude-arm64-v8a-proteus-v1.261023.20.apk)
+[Claude (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/claude-arm64-v8a-proteus-v1.261023.20.apk)
 
 ## [ayufa](https://github.com/Ayufa/ayufa-patches)
 
