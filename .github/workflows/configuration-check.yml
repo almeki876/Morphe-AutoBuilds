@@ -68,6 +68,16 @@ jobs:
             --output /tmp/workflow-health.md
           cat /tmp/workflow-health.md >> "$GITHUB_STEP_SUMMARY"
 
+      # Efficiency audit #2 firing proofs: the tripwire is not
+      # "standing" until it has demonstrably tripped, and the
+      # tail-proof gate must decide its synthetic scenarios as
+      # specified. Both are pure, synthetic and fast.
+      - name: Tripwire Firing Proof
+        run: python3 scripts/tripwire_monitor.py --self-test
+
+      - name: Tail Proof Gate Self-Check
+        run: python3 scripts/tail_proof_gate.py --self-check
+
       - name: Validate Configuration
         run: python3 scripts/validate_repository.py
 

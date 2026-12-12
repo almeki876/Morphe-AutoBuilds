@@ -28,6 +28,7 @@ class RepositoryOrganizationTests(unittest.TestCase):
         "build-all-apps.yml": "Build All Apps",
         "configuration-check.yml": "Repository Validation",
         "operations.yml": "Repository Operations",
+        "scheduled-run-watch.yml": "Scheduled Run Watch",
     }
 
     # Workflows that run Python and must use the shared setup action.

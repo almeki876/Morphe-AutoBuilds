@@ -11,6 +11,12 @@ This generator reconciles the catalog with the configuration:
   display name and id, so the diff stays reviewable.
 - Every entry's APK filter is regenerated from its target with the
   canonical rule in :func:`apk_filter`, which repairs stale filters.
+- Every entry's ``enableVirusTotalScan`` setting is forced off.  The
+  pipeline already VirusTotal-gates the original APK server-side
+  before patching; a second, client-side scan in Obtainium/ObtainX
+  is fail-safe and blocks patched APKs that carry a generic PUP
+  detection (e.g. AhnLab-V3 on YouTube), surfacing as
+  ``failureInvalid`` even though the APK filter matched.
 - Targets without a button gain one (derived name, deterministic id);
   buttons whose target disappeared are removed.
 
@@ -179,22 +185,57 @@ def _entry_filter(payload: dict) -> str:
     return json.loads(payload["additionalSettings"])["apkFilterRegEx"]
 
 
-def _with_filter(payload: dict, apk_filter_value: str) -> dict:
-    """Replace only the apkFilterRegEx value inside the settings string.
+def _with_setting(payload: dict, key: str, value: object) -> dict:
+    """Replace only one setting's value inside the settings string.
 
     The rest of the nested JSON string keeps its original formatting, so
     regenerating a button does not reformat unrelated settings.
     """
     updated = copy.deepcopy(payload)
     settings_text = updated["additionalSettings"]
-    match = re.search(r'"apkFilterRegEx"\s*:\s*', settings_text)
+    match = re.search(rf'"{re.escape(key)}"\s*:\s*', settings_text)
     if match is None:
-        raise ValueError("additionalSettings has no apkFilterRegEx")
+        raise ValueError(f"additionalSettings has no {key}")
     _old, consumed = json.JSONDecoder().raw_decode(settings_text[match.end() :])
     updated["additionalSettings"] = (
         settings_text[: match.end()]
-        + json.dumps(apk_filter_value)
+        + json.dumps(value)
         + settings_text[match.end() + consumed :]
+    )
+    return updated
+
+
+def _with_filter(payload: dict, apk_filter_value: str) -> dict:
+    return _with_setting(payload, "apkFilterRegEx", apk_filter_value)
+
+
+def _without_virustotal_scan(payload: dict) -> dict:
+    """Force ``enableVirusTotalScan`` off, preserving other settings.
+
+    Returns the payload unchanged when the setting is already
+    ``false`` so regeneration stays byte-stable.  A payload that
+    lacks the setting gains it (appended before the closing brace)
+    rather than inheriting the client's scan-on default.
+    """
+    settings = json.loads(payload["additionalSettings"])
+    if settings.get("enableVirusTotalScan") is False:
+        return payload
+    if "enableVirusTotalScan" in settings:
+        return _with_setting(payload, "enableVirusTotalScan", False)
+    updated = copy.deepcopy(payload)
+    settings_text = updated["additionalSettings"]
+    closing = settings_text.rfind("}")
+    if closing == -1:
+        raise ValueError("additionalSettings is not a JSON object")
+    prefix = settings_text[:closing].rstrip()
+    separator = "" if prefix.endswith("{") else ","
+    updated["additionalSettings"] = (
+        prefix
+        + separator
+        + json.dumps("enableVirusTotalScan")
+        + ":"
+        + json.dumps(False)
+        + settings_text[closing:]
     )
     return updated
 
@@ -306,7 +347,7 @@ def derive_name(
 
 
 def _new_payload(template: dict, app: str, source: str, name: str, filt: str) -> dict:
-    payload = _with_filter(template, filt)
+    payload = _without_virustotal_scan(_with_filter(template, filt))
     payload["id"] = "temp." + hashlib.sha256(f"{app}/{source}".encode()).hexdigest()[:24]
     payload["name"] = name
     # The template is an existing button, which may predate a
@@ -395,10 +436,13 @@ def render(
             canonical = apk_filter(
                 target[0], target[1], apps_for_source[target[1]], sources_for_app[target[0]]
             )
+            normalized = _without_virustotal_scan(entry["payload"])
             if _semantic_filter(_entry_filter(entry["payload"])) != _semantic_filter(
                 canonical
             ):
-                entry["payload"] = _with_filter(entry["payload"], canonical)
+                normalized = _with_filter(normalized, canonical)
+            if normalized != entry["payload"]:
+                entry["payload"] = normalized
                 entry["href"] = _encode_href(entry["payload"])
             entry["target"] = target
             kept.append(entry)

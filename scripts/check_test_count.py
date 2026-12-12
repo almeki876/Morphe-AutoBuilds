@@ -198,7 +198,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # test_api_cuts2) -- floor 2565 + 1 = 2566.
 # Cache restore adopts file versionCode 2026-12-11 (+1,
 # test_w1b_gates) -- floor 2566 + 1 = 2567.
-MINIMUM_DISCOVERED_TESTS = 2567
+# Efficiency audit #2 code-side orders 2026-12-12 (+28,
+# test_efficiency_audit2: scheduled-run watch, tripwire firing
+# proof, tail proof gate, integration backlog, API partial-count
+# inventory) -- floor 2567 + 28 = 2595.
+MINIMUM_DISCOVERED_TESTS = 2601
 
 
 def main() -> int:

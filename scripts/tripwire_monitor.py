@@ -304,6 +304,53 @@ def evaluate(jobs: list[dict]) -> dict | None:
     return None
 
 
+SELF_TEST_SIGNATURE = "Resolve Download Result"
+
+
+def synthetic_mass_failure_jobs() -> list[dict]:
+    """A synthetic mass-failure payload in the real jobs-API shape.
+
+    ``TRIP_THRESHOLD`` download legs fail at the same first failed
+    step and the rest of the window succeeds -- exactly the shape
+    the detector must trip on, built only from fields real payloads
+    carry (name/status/conclusion/steps/startedAt/id).
+    """
+    jobs = []
+    for index in range(TRIP_WINDOW):
+        failed = index < TRIP_THRESHOLD
+        jobs.append(
+            {
+                "id": 9000 + index,
+                "name": f"Download self-test-app-{index}",
+                "status": "completed",
+                "conclusion": "failure" if failed else "success",
+                "startedAt": f"2026-01-01T00:00:{index:02d}Z",
+                "steps": [
+                    {
+                        "name": SELF_TEST_SIGNATURE,
+                        "status": "completed",
+                        "conclusion": "failure" if failed else "success",
+                    }
+                ],
+            }
+        )
+    return jobs
+
+
+def self_test() -> dict:
+    """Firing proof (efficiency audit #2): the tripwire is not
+    "standing" until it has demonstrably fired.  Feeds the synthetic
+    mass-failure payload through the real ``evaluate`` detector and
+    asserts the trip decision and signature.  Raises AssertionError
+    when the detector does not trip as specified."""
+    verdict = evaluate(synthetic_mass_failure_jobs())
+    assert verdict is not None, "tripwire self-test: detector did not trip"
+    assert verdict["signature"] == SELF_TEST_SIGNATURE, verdict
+    assert verdict["count"] == TRIP_THRESHOLD, verdict
+    assert verdict["window"] == TRIP_WINDOW, verdict
+    return verdict
+
+
 def download_phase_complete(jobs: list[dict]) -> bool:
     legs = [job for job in jobs if _is_download_leg(job)]
     return bool(legs) and all(job.get("status") == "completed" for job in legs)
@@ -783,6 +830,12 @@ def monitor(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--self-test",
+        action="store_true",
+        help="firing proof: run the synthetic mass-failure payload "
+        "through the real detector; exit 0 only if it trips",
+    )
     parser.add_argument("--run-id", default=os.environ.get("GITHUB_RUN_ID", ""))
     parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     parser.add_argument(
@@ -801,6 +854,19 @@ def main(argv: list[str] | None = None) -> int:
         help="where to archive completed-job logs on a trip",
     )
     args = parser.parse_args(argv)
+    if args.self_test:
+        try:
+            verdict = self_test()
+        except AssertionError as error:
+            print(f"tripwire self-test FAILED: {error}", file=sys.stderr)
+            return 1
+        print(
+            "tripwire self-test proof: tripped "
+            f"signature={verdict['signature']!r} "
+            f"count={verdict['count']}/{verdict['window']} "
+            f"threshold={verdict['threshold']}"
+        )
+        return 0
     if not args.run_id or "/" not in args.repo:
         print("tripwire: --run-id and --repo (owner/name) are required", file=sys.stderr)
         return EXIT_GAVE_UP

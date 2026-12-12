@@ -1,0 +1,45 @@
+name: Scheduled Run Watch
+
+# Efficiency audit #2: a scheduled-run failure must be detected
+# within 15 minutes of the run completing. workflow_run is
+# event-driven, so this fires minutes after completion with no new
+# cron polling and no added scheduled load. The decision/dedupe
+# logic lives in scripts/scheduled_run_watch.py (unit-tested); this
+# workflow only feeds it the event payload.
+on:
+  workflow_run:
+    workflows:
+      - Repository Operations
+      - Build and Release APKs
+      - Build All Apps
+    types:
+      - completed
+
+# Least privilege: filing the alert issue is the only write. There
+# is deliberately no checkout (workflow_run runs with a privileged
+# token; checking out code is unnecessary attack surface) -- the
+# script is fetched from this repository at the default-branch SHA
+# this workflow itself runs from, over plain HTTPS.
+permissions:
+  issues: write
+
+concurrency:
+  group: scheduled-run-watch-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Alert on scheduled failure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check scheduled run outcome
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL \
+            "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/scripts/scheduled_run_watch.py" \
+            -o /tmp/scheduled_run_watch.py
+          python3 /tmp/scheduled_run_watch.py \
+            --event-file "$GITHUB_EVENT_PATH" \
+            --repo "${{ github.repository }}"

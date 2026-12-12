@@ -6,6 +6,8 @@ import urllib.parse
 from pathlib import Path
 
 from scripts.generate_obtainium_md import (
+    _encode_href,
+    _without_virustotal_scan,
     apk_filter,
     parse_catalog,
     render,
@@ -160,6 +162,149 @@ class ImportFileTests(unittest.TestCase):
             )
             with self.assertRaises(ValueError):
                 render("# empty\n", config_path=config_path, source_root=ROOT / "sources")
+
+
+def _settings(payload: dict) -> dict:
+    return json.loads(payload["additionalSettings"])
+
+
+class VirusTotalScanTests(unittest.TestCase):
+    """Client-side VT scanning must stay off (ObtainX failureInvalid).
+
+    The pipeline VirusTotal-gates the original APK server-side; a
+    client-side rescan is fail-safe and blocks patched APKs carrying
+    a generic PUP detection, so every generated entry forces
+    ``enableVirusTotalScan`` to ``false``.
+    """
+
+    def _catalog_text(self) -> str:
+        return (ROOT / "Morphe-AutoBuilds-Obtainium.md").read_text(encoding="utf-8")
+
+    def test_all_committed_entries_disable_virustotal_scan(self):
+        _header, sections = parse_catalog(self._catalog_text())
+        payloads = [e["payload"] for s in sections for e in s["entries"]]
+        payloads += json.loads(
+            (ROOT / "obtainium-apps.json").read_text(encoding="utf-8")
+        )["apps"]
+        for subset in sorted((ROOT / "obtainium").glob("*.json")):
+            payloads += json.loads(subset.read_text(encoding="utf-8"))["apps"]
+        self.assertTrue(payloads)
+        for payload in payloads:
+            self.assertIs(
+                _settings(payload)["enableVirusTotalScan"],
+                False,
+                payload["name"],
+            )
+
+    def test_regeneration_forces_scan_off_and_keeps_other_settings(self):
+        # Flip every button back to scan-on, the way the catalog was
+        # before the fix; regeneration must turn it off everywhere
+        # without touching any other setting byte.
+        _header, sections = parse_catalog(self._catalog_text())
+        originals = {e["payload"]["name"]: e["payload"] for s in sections for e in s["entries"]}
+        flipped = self._catalog_text().replace(
+            "enableVirusTotalScan%5C%22%3Afalse", "enableVirusTotalScan%5C%22%3Atrue"
+        ).replace(
+            "enableVirusTotalScan%5C%22:false", "enableVirusTotalScan%5C%22:true"
+        ).replace(
+            "enableVirusTotalScan%5C%22%3A%20false",
+            "enableVirusTotalScan%5C%22%3A%20true",
+        )
+        self.assertNotEqual(flipped, self._catalog_text())
+        files = render_import_files(
+            flipped, config_path=ROOT / "my-patch-config.json", source_root=ROOT / "sources"
+        )
+        for payload in json.loads(files["obtainium-apps.json"])["apps"]:
+            self.assertIs(_settings(payload)["enableVirusTotalScan"], False, payload["name"])
+            self.assertEqual(
+                payload["additionalSettings"],
+                originals[payload["name"]]["additionalSettings"],
+                payload["name"],
+            )
+
+    def test_new_button_inherits_scan_off_from_scan_on_template(self):
+        _header, sections = parse_catalog(self._catalog_text())
+        dh6k = next(s for s in sections if "dh6k" in s["url"])
+        brave = next(e for e in dh6k["entries"] if e["name"] == "Brave")
+        template = json.loads(json.dumps(brave["payload"]))
+        template["additionalSettings"] = template["additionalSettings"].replace(
+            '"enableVirusTotalScan":false', '"enableVirusTotalScan":true'
+        )
+        self.assertIs(_settings(template)["enableVirusTotalScan"], True)
+        text = (
+            f"## [{dh6k['label'] }]({dh6k['url']})\n\n"
+            f"### Brave\n\n<a href=\"{_encode_href(template)}\">"
+            '<img src="x" alt="Get it on Obtainium" width="180"></a>\n\n'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            config_path = Path(tmp) / "config.json"
+            config_path.write_text(
+                json.dumps(
+                    {
+                        "patch_list": [
+                            {"app_name": "brave", "source": "dh6k"},
+                            {"app_name": "brave-beta", "source": "dh6k"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            rendered = render(text, config_path=config_path, source_root=ROOT / "sources")
+        _header, rendered_sections = parse_catalog(rendered)
+        payloads = {e["name"]: e["payload"] for s in rendered_sections for e in s["entries"]}
+        self.assertEqual(sorted(payloads), ["Brave", "Brave Beta"])
+        for name, payload in payloads.items():
+            self.assertIs(_settings(payload)["enableVirusTotalScan"], False, name)
+
+    def test_missing_setting_is_added_off_and_false_is_byte_stable(self):
+        missing = {"additionalSettings": '{"apkFilterRegEx":"^x$"}'}
+        added = _without_virustotal_scan(missing)
+        self.assertIs(_settings(added)["enableVirusTotalScan"], False)
+        self.assertEqual(_settings(added)["apkFilterRegEx"], "^x$")
+        spaced = {
+            "additionalSettings": '{"enableVirusTotalScan": true, "apkFilterRegEx": "^x$"}'
+        }
+        self.assertEqual(
+            _without_virustotal_scan(spaced)["additionalSettings"],
+            '{"enableVirusTotalScan": false, "apkFilterRegEx": "^x$"}',
+        )
+        already_off = {"additionalSettings": '{"enableVirusTotalScan":false}'}
+        self.assertIs(_without_virustotal_scan(already_off), already_off)
+
+    def test_youtube_morphe_filters_match_real_assets_without_cross_matching(self):
+        # Real asset names from release 2026.12.11.2233; the filters
+        # were never the failure -- the client-side VT scan was.
+        apps = {
+            p["name"]: p
+            for p in json.loads((ROOT / "obtainium-apps.json").read_text(encoding="utf-8"))[
+                "apps"
+            ]
+        }
+        youtube = _settings(apps["YouTube (Morphe)"])["apkFilterRegEx"]
+        music = _settings(apps["YouTube Music (Morphe)"])["apkFilterRegEx"]
+        youtube_asset = "youtube-arm64-v8a-morphe-v21.23.492.apk"
+        music_asset = "youtube-music-arm64-v8a-morphe-v9.15.51.apk"
+        self.assertRegex(youtube_asset, youtube)
+        self.assertNotRegex(music_asset, youtube)
+        self.assertRegex(music_asset, music)
+        self.assertNotRegex(youtube_asset, music)
+
+    def test_regeneration_is_idempotent_and_matches_committed_files(self):
+        files = render_import_files(
+            self._catalog_text(),
+            config_path=ROOT / "my-patch-config.json",
+            source_root=ROOT / "sources",
+        )
+        again = render_import_files(
+            files["Morphe-AutoBuilds-Obtainium.md"],
+            config_path=ROOT / "my-patch-config.json",
+            source_root=ROOT / "sources",
+        )
+        self.assertEqual(files, again)
+        for relative, content in files.items():
+            self.assertEqual(
+                (ROOT / relative).read_text(encoding="utf-8"), content, relative
+            )
 
 
 if __name__ == "__main__":
