@@ -1,0 +1,56 @@
+app=tasker
+source=heval
+source_name=heval
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48904208777
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-12 00:19:32 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)
+2026-12-12 00:19:33 cli: WARN: No compatible versions found in: tools/heval/patches-3.4.0-dev.5.mpp
+2026-12-12 00:19:33 list-versions for net.dinglisch.android.taskerm took 4.4s
+2026-12-12 00:19:33 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)', 'WARN: No compatible versions found in: tools/heval/patches-3.4.0-dev.5.mpp']
+2026-12-12 00:19:33 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)
+2026-12-12 00:19:34 cli: INFO: Index: 12
+2026-12-12 00:19:34 cli: Name: Remove screenshot restriction
+2026-12-12 00:19:34 cli: Description: Allows screenshots and screen recording in apps that block them.
+2026-12-12 00:19:34 cli: Enabled: false
+2026-12-12 00:19:34 Patch compatibility is unrestricted (no version constraint); using the latest release
+2026-12-12 00:19:36 📦 Using pre-downloaded tools from tools/heval (2 files)
+2026-12-12 00:19:37 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-12 00:19:38 cli: WARN: No compatible versions found in: patches-3.4.0-dev.5.mpp
+2026-12-12 00:19:38 list-versions for net.dinglisch.android.taskerm took 1.3s
+2026-12-12 00:19:38 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'WARN: No compatible versions found in: patches-3.4.0-dev.5.mpp']
+2026-12-12 00:19:38 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-12 00:19:39 cli: INFO: Index: 12
+2026-12-12 00:19:39 cli: Name: Remove screenshot restriction
+2026-12-12 00:19:39 cli: Description: Allows screenshots and screen recording in apps that block them.
+2026-12-12 00:19:39 cli: Enabled: false
+2026-12-12 00:19:39 Patch compatibility is unrestricted (no version constraint); using the latest release
+2026-12-12 00:19:39 ⚠️  apkmirror: CLI/patch version lookup failed for tasker, falling back to get_latest_version
+2026-12-12 00:19:50 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/joaomgcd/tasker/
+2026-12-12 00:19:51 APKMirror discovery page recovered via browser: https://www.apkmirror.com/uploads/?appcategory=tasker
+2026-12-12 00:19:55 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=net.dinglisch.android.taskerm
+2026-12-12 00:19:58 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=tasker
+2026-12-12 00:19:58 ❌ apkmirror: could not resolve any version for tasker
+2026-12-12 00:19:58 ⏭️  github: no config for tasker, skipping
+2026-12-12 00:19:58 ⏭️  fdroid: no config for tasker, skipping
+2026-12-12 00:19:58 ⚠️  apkpure: CLI/patch version lookup failed for tasker, falling back to get_latest_version
+2026-12-12 00:19:58 APKPure history metadata status=200 package=net.dinglisch.android.taskerm
+2026-12-12 00:19:58 APKPure history metadata found 10 release row(s) for net.dinglisch.android.taskerm
+2026-12-12 00:19:58 APKPure history API reports 5443 (6.6.18) for tasker
+2026-12-12 00:19:58 🔍 apkpure: trying compatible version 6.6.18 for tasker
+2026-12-12 00:20:16 📦 APK cache hit (GitHub): net.dinglisch.android.taskerm 6.6.18 profile=apkpure-arm64-v8a-generic-v1
+2026-12-12 00:20:18 Japanese resources: present (aapt resource configuration)
+2026-12-12 00:20:18 🧾 Recorded base APK source: tasker 6.6.18 -> GitHub Base APK Cache (restored from cache)
+2026-12-12 00:20:19 Japanese resources: present (aapt resource configuration)
+2026-12-12 00:20:19 🪪 Verified APK identity: package=net.dinglisch.android.taskerm versionName=6.6.18 versionCode=5443
+2026-12-12 00:20:19 Downloaded tasker v6.6.18 from the provider chain into base-apk-input/tasker-heval-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-12 00:19:39 ⚠️  apkmirror: CLI/patch version lookup failed for tasker, falling back to get_latest_version
+2026-12-12 00:19:58 ❌ apkmirror: could not resolve any version for tasker
+2026-12-12 00:19:58 ⚠️  apkpure: CLI/patch version lookup failed for tasker, falling back to get_latest_version
+EOF

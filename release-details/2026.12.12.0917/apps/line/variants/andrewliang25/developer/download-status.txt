@@ -1,0 +1,73 @@
+app=line
+source=andrewliang25
+source_name=andrewliang25
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48904208777
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-12 00:19:30 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/andrewliang25/morphe-data (JAR-adjacent)
+2026-12-12 00:19:31 cli: INFO: Package name: jp.naver.line.android
+2026-12-12 00:19:31 cli: Most common compatible versions:
+2026-12-12 00:19:31 cli: 	26.16.0 [versionCodes: ARM64_V8A=261600106, ARMEABI_V7A=261600106, X86_64=261600106, X86=261600106] (42 patches)
+2026-12-12 00:19:31 cli: 	26.17.1 [versionCodes: ARM64_V8A=261710173, ARMEABI_V7A=261710173, X86_64=261710173, X86=261710173] (42 patches)
+2026-12-12 00:19:31 cli: 	26.18.2 [versionCodes: ARM64_V8A=261820153, ARMEABI_V7A=261820153, X86_64=261820153, X86=261820153] (42 patches)
+2026-12-12 00:19:31 cli: 	26.19.0 [versionCodes: ARM64_V8A=261900178, ARMEABI_V7A=261900178, X86_64=261900178, X86=261900178] (40 patches)
+2026-12-12 00:19:31 cli: 	26.19.2 [versionCodes: ARM64_V8A=261920183, ARMEABI_V7A=261920183, X86_64=261920183, X86=261920183] (40 patches)
+2026-12-12 00:19:31 cli: 
+2026-12-12 00:19:31 list-versions for jp.naver.line.android took 1.6s
+2026-12-12 00:19:31 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/andrewliang25/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.naver.line.android', 'Most common compatible versions:', '\t26.16.0 [versionCodes: ARM64_V8A=261600106, ARMEABI_V7A=261600106, X86_64=261600106, X86=261600106] (42 patches)', '\t26.17.1 [versionCodes: ARM64_V8A=261710173, ARMEABI_V7A=261710173, X86_64=261710173, X86=261710173] (42 patches)', '\t26.18.2 [versionCodes: ARM64_V8A=261820153, ARMEABI_V7A=261820153, X86_64=261820153, X86=261820153] (42 patches)', '\t26.19.0 [versionCodes: ARM64_V8A=261900178, ARMEABI_V7A=261900178, X86_64=261900178, X86=261900178] (40 patches)', '\t26.19.2 [versionCodes: ARM64_V8A=261920183, ARMEABI_V7A=261920183, X86_64=261920183, X86=261920183] (40 patches)']
+2026-12-12 00:19:31 CLI parsed compatible versions: ['26.19.2', '26.19.0', '26.18.2', '26.17.1', '26.16.0']
+2026-12-12 00:19:32 📦 Using pre-downloaded tools from tools/andrewliang25 (5 files)
+2026-12-12 00:19:33 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-12 00:19:34 cli: INFO: Package name: jp.naver.line.android
+2026-12-12 00:19:34 cli: Most common compatible versions:
+2026-12-12 00:19:34 cli: 	26.16.0 [versionCodes: ARM64_V8A=261600106, ARMEABI_V7A=261600106, X86_64=261600106, X86=261600106] (42 patches)
+2026-12-12 00:19:34 cli: 	26.17.1 [versionCodes: ARM64_V8A=261710173, ARMEABI_V7A=261710173, X86_64=261710173, X86=261710173] (42 patches)
+2026-12-12 00:19:34 cli: 	26.18.2 [versionCodes: ARM64_V8A=261820153, ARMEABI_V7A=261820153, X86_64=261820153, X86=261820153] (42 patches)
+2026-12-12 00:19:34 cli: 	26.19.0 [versionCodes: ARM64_V8A=261900178, ARMEABI_V7A=261900178, X86_64=261900178, X86=261900178] (40 patches)
+2026-12-12 00:19:34 cli: 	26.19.2 [versionCodes: ARM64_V8A=261920183, ARMEABI_V7A=261920183, X86_64=261920183, X86=261920183] (40 patches)
+2026-12-12 00:19:34 cli: 
+2026-12-12 00:19:34 list-versions for jp.naver.line.android took 1.4s
+2026-12-12 00:19:34 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.naver.line.android', 'Most common compatible versions:', '\t26.16.0 [versionCodes: ARM64_V8A=261600106, ARMEABI_V7A=261600106, X86_64=261600106, X86=261600106] (42 patches)', '\t26.17.1 [versionCodes: ARM64_V8A=261710173, ARMEABI_V7A=261710173, X86_64=261710173, X86=261710173] (42 patches)', '\t26.18.2 [versionCodes: ARM64_V8A=261820153, ARMEABI_V7A=261820153, X86_64=261820153, X86=261820153] (42 patches)', '\t26.19.0 [versionCodes: ARM64_V8A=261900178, ARMEABI_V7A=261900178, X86_64=261900178, X86=261900178] (40 patches)', '\t26.19.2 [versionCodes: ARM64_V8A=261920183, ARMEABI_V7A=261920183, X86_64=261920183, X86=261920183] (40 patches)']
+2026-12-12 00:19:34 CLI parsed compatible versions: ['26.19.2', '26.19.0', '26.18.2', '26.17.1', '26.16.0']
+2026-12-12 00:19:39 APKPure history metadata status=200 package=jp.naver.line.android
+2026-12-12 00:19:39 APKPure history metadata found 20 release row(s) for jp.naver.line.android
+2026-12-12 00:19:40 APKPure CMS archive found 42 release row(s) for jp.naver.line.android
+2026-12-12 00:19:40 Uptodown API byPackagename status=526 package=jp.naver.line.android
+2026-12-12 00:19:40 Uptodown API package search status=526 package=jp.naver.line.android
+2026-12-12 00:19:40 Patch identity lookup via androidapksfree failed for line: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-12 00:19:42 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/line-corporation/line/
+2026-12-12 00:19:44 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/line-corporation/line/line-26-19-2-release/
+2026-12-12 00:19:49 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=jp.naver.line.android+26.19.2
+2026-12-12 00:19:51 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=line+26.19.2
+2026-12-12 00:19:55 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/line-corporation/line/line-26-19-0-release/
+2026-12-12 00:19:58 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=jp.naver.line.android+26.19.0
+2026-12-12 00:20:02 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=line+26.19.0
+2026-12-12 00:20:05 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/line-corporation/line/line-26-18-2-release/
+2026-12-12 00:20:09 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=jp.naver.line.android+26.18.2
+2026-12-12 00:20:13 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=line+26.18.2
+2026-12-12 00:20:16 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/line-corporation/line/line-26-17-1-release/
+2026-12-12 00:20:20 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=jp.naver.line.android+26.17.1
+2026-12-12 00:20:23 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=line+26.17.1
+2026-12-12 00:20:26 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/line-corporation/line/line-26-16-0-release/
+2026-12-12 00:20:30 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=jp.naver.line.android+26.16.0
+2026-12-12 00:20:33 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=line+26.16.0
+2026-12-12 00:20:34 ✓ Aptoide resolved patch-required Android identity 26.19.2 -> 261920183 (26.19.2)
+2026-12-12 00:20:34 ✓ Aptoide resolved patch-required Android identity 26.19.0 -> 261900178 (26.19.0)
+2026-12-12 00:20:34 ✓ Aptoide resolved patch-required Android identity 26.18.2 -> 261820153 (26.18.2)
+2026-12-12 00:20:34 ✓ Aptoide resolved patch-required Android identity 26.17.1 -> 261710173 (26.17.1)
+2026-12-12 00:20:36 🧩 Patch-compatible release identities for line: 261920183 (26.19.2), 261900178 (26.19.0), 261820153 (26.18.2), 261710173 (26.17.1), 26.16.0
+2026-12-12 00:20:52 📦 APK cache hit (GitHub): jp.naver.line.android 26.19.2 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-12 00:20:56 Observed signer certificate SHA-256 for cached-line-v26.19.2.apks: e682fe0bcd60907dfed515e0b8a4de03aa1c281d111a07833986602b6098afd2, e6e8036e01234e919fbe9cf9ea5d210435cfc0542328641aa70a018f52f63cf8
+2026-12-12 00:21:01 Japanese resources: present (aapt resource configuration)
+2026-12-12 00:21:02 🪪 Verified APK identity: package=jp.naver.line.android versionName=26.19.2 versionCode=261920183
+2026-12-12 00:21:05 🧾 Recorded base APK source: line 26.19.2 -> GitHub Base APK Cache (restored from cache)
+2026-12-12 00:21:05 ⚡ Exact Base APK cache hit for line v26.19.2; skipping Google Play, Tailscale, and mirror providers
+2026-12-12 00:21:06 Downloaded line v26.19.2 from the provider chain into base-apk-input/line-andrewliang25-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-12 00:19:40 Patch identity lookup via androidapksfree failed for line: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+EOF

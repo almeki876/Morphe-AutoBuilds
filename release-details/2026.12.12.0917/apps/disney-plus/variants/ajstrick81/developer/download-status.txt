@@ -1,0 +1,43 @@
+app=disney-plus
+source=ajstrick81
+source_name=ajstrick81
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48904208777
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-12 00:19:45 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/ajstrick81/morphe-data (JAR-adjacent)
+2026-12-12 00:19:46 cli: INFO: Package name: com.disney.disneyplus
+2026-12-12 00:19:46 cli: Form factor: TV
+2026-12-12 00:19:46 cli: Most common compatible versions:
+2026-12-12 00:19:46 cli: 	26.16.0+rc2-2026.09.08 (1 patch)
+2026-12-12 00:19:46 cli: 	26.12.1+rc1-2026.07.15 (1 patch)
+2026-12-12 00:19:46 cli: 
+2026-12-12 00:19:46 list-versions for com.disney.disneyplus took 5.8s
+2026-12-12 00:19:46 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/ajstrick81/morphe-data (JAR-adjacent)', 'INFO: Package name: com.disney.disneyplus', 'Form factor: TV', 'Most common compatible versions:', '\t26.16.0+rc2-2026.09.08 (1 patch)', '\t26.12.1+rc1-2026.07.15 (1 patch)']
+2026-12-12 00:19:46 CLI parsed compatible versions: ['26.16.0+rc2-2026.09.08', '26.12.1+rc1-2026.07.15']
+2026-12-12 00:19:48 📦 Using pre-downloaded tools from tools/ajstrick81 (5 files)
+2026-12-12 00:19:49 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-12 00:19:50 cli: INFO: Package name: com.disney.disneyplus
+2026-12-12 00:19:50 cli: Form factor: TV
+2026-12-12 00:19:50 cli: Most common compatible versions:
+2026-12-12 00:19:50 cli: 	26.16.0+rc2-2026.09.08 (1 patch)
+2026-12-12 00:19:50 cli: 	26.12.1+rc1-2026.07.15 (1 patch)
+2026-12-12 00:19:50 cli: 
+2026-12-12 00:19:50 list-versions for com.disney.disneyplus took 1.5s
+2026-12-12 00:19:50 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.disney.disneyplus', 'Form factor: TV', 'Most common compatible versions:', '\t26.16.0+rc2-2026.09.08 (1 patch)', '\t26.12.1+rc1-2026.07.15 (1 patch)']
+2026-12-12 00:19:50 CLI parsed compatible versions: ['26.16.0+rc2-2026.09.08', '26.12.1+rc1-2026.07.15']
+2026-12-12 00:19:57 APKPure history metadata status=200 package=com.disney.disneyplus
+2026-12-12 00:19:57 APKPure history metadata found 20 release row(s) for com.disney.disneyplus
+2026-12-12 00:19:57 ✓ APKPure resolved patch-required Android identity 26.16.0+rc2-2026.09.08 -> 1788909180 (26.16.0+rc2-2026.09.08) via history API
+2026-12-12 00:19:57 ✓ APKPure resolved patch-required Android identity 26.12.1+rc1-2026.07.15 -> 1784077450 (26.12.1+rc1-2026.07.15) via history API
+2026-12-12 00:19:57 🧩 Patch-compatible release identities for disney-plus: 1788909180 (26.16.0+rc2-2026.09.08), 1784077450 (26.12.1+rc1-2026.07.15)
+2026-12-12 00:20:13 📦 APK cache hit (GitHub): com.disney.disneyplus 26.16.0+rc2-2026.09.08 profile=apkmirror-arm64-v8a-generic-v1
+2026-12-12 00:20:22 Observed signer certificate SHA-256 for cached-disney-plus-v26.16.0-rc2-2026.09.08.apk: b4d251e979ea974d8f070feb5ab69fc4c2873f4e8add421ff63ad5f2789d63d4
+2026-12-12 00:20:24 Japanese resources: present (aapt resource configuration)
+2026-12-12 00:20:24 🪪 Verified APK identity: package=com.disney.disneyplus versionName=26.16.0+rc2-2026.09.08 versionCode=1788909180
+2026-12-12 00:20:25 🧾 Recorded base APK source: disney-plus 26.16.0+rc2-2026.09.08 -> GitHub Base APK Cache (restored from cache)
+2026-12-12 00:20:25 ⚡ Exact Base APK cache hit for disney-plus v26.16.0+rc2-2026.09.08; skipping Google Play, Tailscale, and mirror providers
+2026-12-12 00:20:25 Downloaded disney-plus v26.16.0+rc2-2026.09.08 from the provider chain into base-apk-input/disney-plus-ajstrick81-arm64-v8a.apk
+EOF

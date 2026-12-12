@@ -1,0 +1,39 @@
+app=claude
+source=proteus
+source_name=proteus
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/48904208777
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-12 00:19:32 📦 Using pre-downloaded tools from tools/proteus (2 files)
+2026-12-12 00:19:36 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-12 00:19:37 cli: INFO: Package name: com.anthropic.claude
+2026-12-12 00:19:37 cli: Most common compatible versions:
+2026-12-12 00:19:37 cli: 	1.261023.20 [versionCodes: ARM64_V8A=26102320, ARMEABI_V7A=26102320, X86_64=26102320, X86=26102320] (1 patch)
+2026-12-12 00:19:37 cli: 
+2026-12-12 00:19:37 list-versions for com.anthropic.claude took 5.8s
+2026-12-12 00:19:37 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.anthropic.claude', 'Most common compatible versions:', '\t1.261023.20 [versionCodes: ARM64_V8A=26102320, ARMEABI_V7A=26102320, X86_64=26102320, X86=26102320] (1 patch)']
+2026-12-12 00:19:37 CLI parsed compatible versions: ['1.261023.20']
+2026-12-12 00:19:42 APKPure history metadata status=200 package=com.anthropic.claude
+2026-12-12 00:19:42 APKPure history metadata found 20 release row(s) for com.anthropic.claude
+2026-12-12 00:19:42 APKPure CMS archive found 0 release row(s) for com.anthropic.claude
+2026-12-12 00:19:43 Uptodown API byPackagename status=526 package=com.anthropic.claude
+2026-12-12 00:19:43 Uptodown API package search status=526 package=com.anthropic.claude
+2026-12-12 00:19:43 Patch identity lookup via androidapksfree failed for claude: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-12 00:20:03 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.anthropic.claude+1.261023.20
+2026-12-12 00:20:04 Patch identity lookup via apkcombo failed for claude: interactive bot protection returned HTTP 403 for https://apkcombo.com/com.anthropic.claude/com.anthropic.claude/old-versions/
+2026-12-12 00:20:04 🧩 Patch-compatible release identities for claude: 1.261023.20
+2026-12-12 00:20:21 📦 APK cache hit (GitHub): com.anthropic.claude 1.261023.20 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-12 00:20:23 Japanese resources: present (aapt resource configuration)
+2026-12-12 00:20:24 🪪 Verified APK identity: package=com.anthropic.claude versionName=1.261023.20 versionCode=26102320
+2026-12-12 00:20:24 🧾 Recorded base APK source: claude 1.261023.20 -> GitHub Base APK Cache (restored from cache)
+2026-12-12 00:20:24 ⚡ Exact Base APK cache hit for claude v1.261023.20; skipping Google Play, Tailscale, and mirror providers
+2026-12-12 00:20:25 Downloaded claude v1.261023.20 from the provider chain into base-apk-input/claude-proteus-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-12 00:19:43 Patch identity lookup via androidapksfree failed for claude: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-12 00:20:04 Patch identity lookup via apkcombo failed for claude: interactive bot protection returned HTTP 403 for https://apkcombo.com/com.anthropic.claude/com.anthropic.claude/old-versions/
+EOF
