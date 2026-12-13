@@ -207,7 +207,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # Compressed native libs + extractNativeLibs=false 2026-12-13 (+3,
 # test_manifest_split_fix StoreNativeLibsTests + wiring) -- floor
 # 2605 + 3 = 2608 (discovery-verified).
-MINIMUM_DISCOVERED_TESTS = 2608
+# Declared versionCode option must be force-enabled 2026-12-13 (+1,
+# test_morphe_youtube_version_code) -- floor 2608 + 1 = 2609.
+MINIMUM_DISCOVERED_TESTS = 2609
 
 
 def main() -> int:

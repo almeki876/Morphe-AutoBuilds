@@ -208,7 +208,8 @@
       ],
       "disable": [],
       "force_enable": [
-        "Custom branding for YouTube"
+        "Custom branding for YouTube",
+        "Change version code"
       ],
       "required": [
         "Custom branding for YouTube"
@@ -337,7 +338,8 @@
         "Hide overlay filter",
         "Hide player overlay filter",
         "Disable music video in album",
-        "Custom branding for YouTube Music"
+        "Custom branding for YouTube Music",
+        "Change version code"
       ],
       "required": [
         "Custom branding for YouTube Music"

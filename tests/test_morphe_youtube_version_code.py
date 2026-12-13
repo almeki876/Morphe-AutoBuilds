@@ -43,6 +43,34 @@ class SetVersionCodeTests(unittest.TestCase):
         self.assertEqual((size, zero, dtype), (8, 0, 0x10))
         self.assertEqual(data, 2147483647)
 
+    def test_declared_version_code_option_is_force_enabled(self) -> None:
+        # RVA / RVA Music (revanced-anddea) declared Change version
+        # code = INT_MAX in my-patch-config.json, but the patch is
+        # default-off in that bundle and was not force-enabled, so
+        # builds silently shipped the stock versionCode
+        # (1561063732 / 91551240, observed 2026.12.12.2307 and
+        # 2026.12.13.0847). A declared versionCode option must never
+        # be a dead option again.
+        import json
+
+        config = json.loads(
+            (ROOT / "my-patch-config.json").read_text(encoding="utf-8")
+        )
+        declared = 0
+        for entry in config["patch_list"]:
+            for option in entry.get("options", []):
+                if option.get("key") != "versionCode":
+                    continue
+                declared += 1
+                self.assertIn(
+                    option["patch"],
+                    entry.get("force_enable", []),
+                    f"{entry['app_name']}/{entry['source']}: "
+                    f"{option['patch']} option declared but not "
+                    "force-enabled",
+                )
+        self.assertGreaterEqual(declared, 2)
+
     def test_build_pins_before_alignment(self) -> None:
         text = (ROOT / "src" / "__main__.py").read_text(encoding="utf-8")
         pin = text.index("manifest_split_fix.rewrite_version_code(output_apk, 2147483647)")
