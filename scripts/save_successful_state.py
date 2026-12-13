@@ -32,6 +32,7 @@ OBTAINIUM_IMPORT_DIR = Path("obtainium")
 APP_STATUS_FILE = Path("Morphe-AutoBuilds-App-Status.md")
 APP_STATUS_JA_FILE = Path("Morphe-AutoBuilds-App-Status.ja.md")
 BUILD_RESULTS_DIR = Path("build-results")
+VERSION_CODE_FLOORS_FILE = Path("version-code-floors.json")
 _MISSING = object()
 def _github_headers() -> dict[str, str]:
     return {
@@ -126,6 +127,50 @@ def _refresh_app_status_catalog() -> None:
     for relative, content in render_files().items():
         write_text_atomic(Path(relative), content)
     print("Refreshed per-app status pages.")
+
+
+def _advance_version_code_floors(
+    root: Path = BUILD_RESULTS_DIR,
+    path: Path = VERSION_CODE_FLOORS_FILE,
+) -> bool:
+    """Record published versionCodes as per-package floors.
+
+    The build gate raises any APK below its package's historical
+    maximum; that maximum must advance with every publication or a
+    later older-base build could still regress below what users
+    already installed. Only successful build reports count.
+    """
+    from src.version_code_floor import load_floors, merge_floors
+
+    published: dict[str, int] = {}
+    withheld = withheld_pairs(root)
+    if root.is_dir():
+        for report_path in root.rglob("build-report.json"):
+            try:
+                report = json.loads(report_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(report, dict) or report.get("status") != "success":
+                continue
+            if (report.get("app_name"), report.get("source")) in withheld:
+                continue
+            package = report.get("output_package")
+            code = report.get("output_version_code")
+            if isinstance(package, str) and isinstance(code, int) and code > 0:
+                published[package] = max(published.get(package, 0), code)
+    if not published:
+        return False
+    floors = load_floors(path) if path.is_file() else {}
+    merged = merge_floors(floors, published)
+    if merged == floors:
+        return False
+    from src.atomic_write import write_text_atomic
+
+    write_text_atomic(
+        path, json.dumps(dict(sorted(merged.items())), indent=2) + "\n"
+    )
+    print(f"Advanced versionCode floors for {len(published)} package(s).")
+    return True
 
 
 def _read_state(path: Path = STATE_FILE) -> dict:
@@ -887,6 +932,7 @@ def _publish_success_outputs_to_main(
         # version; re-apply this run's outcomes (the outcomes
         # directory is untracked and survives the reset).
         _advance_provider_health()
+        _advance_version_code_floors()
         _refresh_direct_download_catalog()
         _refresh_obtainium_catalog()
         _refresh_app_status_catalog()
@@ -902,6 +948,7 @@ def _publish_success_outputs_to_main(
             str(OBTAINIUM_IMPORT_DIR),
             str(APP_STATUS_FILE),
             str(APP_STATUS_JA_FILE),
+            str(VERSION_CODE_FLOORS_FILE),
         )
 
         staged = _git(
@@ -918,6 +965,7 @@ def _publish_success_outputs_to_main(
             str(OBTAINIUM_IMPORT_DIR),
             str(APP_STATUS_FILE),
             str(APP_STATUS_JA_FILE),
+            str(VERSION_CODE_FLOORS_FILE),
             check=False,
         )
         if staged.returncode == 0:

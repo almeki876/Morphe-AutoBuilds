@@ -86,6 +86,8 @@ class _Harness:
             mock.patch.object(build_main.manifest_split_fix, "required_split_attributes", return_value=[]),
             mock.patch.object(build_main.manifest_split_fix, "store_native_libs", return_value=[]),
             mock.patch.object(build_main.manifest_split_fix, "uninstallable_native_libs", return_value=[]),
+            mock.patch.object(build_main.version_code_floor, "apply_floor", return_value=("com.example.myapp", 1, 0)),
+            mock.patch.object(build_main.version_code_floor, "verify_floor", return_value=("com.example.myapp", 1)),
         ]
 
 

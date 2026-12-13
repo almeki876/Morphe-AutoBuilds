@@ -461,6 +461,16 @@ class MergeFlagRunBuildBehaviorTests(unittest.TestCase):
                 return_value=[],
             ),
             mock.patch.object(
+                build_main.version_code_floor,
+                "apply_floor",
+                return_value=("com.example.myapp", 1, 0),
+            ),
+            mock.patch.object(
+                build_main.version_code_floor,
+                "verify_floor",
+                return_value=("com.example.myapp", 1),
+            ),
+            mock.patch.object(
                 build_main,
                 "getenv",
                 side_effect=lambda name, default=None: {

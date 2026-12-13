@@ -83,6 +83,7 @@ from src import (
     providers,
     run_budget,
     utils,
+    version_code_floor,
 )
 
 
@@ -1529,6 +1530,8 @@ def _write_build_report(
     applied_patches: list[str] | None = None,
     applying_count: int | None = None,
     output_apks: list[str] | None = None,
+    output_package: str | None = None,
+    output_version_code: int | None = None,
 ) -> None:
     """Persist patch selection for the workflow's human-readable summary."""
     # The CLI reports explicitly disabled, version-unsupported
@@ -1629,6 +1632,10 @@ def _write_build_report(
         # directory, so stray or rejected intermediates are never
         # picked up by name pattern.
         "output_apks": list(output_apks or []),
+        # Signed output identity, so the successful-state job can
+        # advance the versionCode floor registry after publication.
+        "output_package": output_package,
+        "output_version_code": output_version_code,
     }
     # Multi-arch builds write this same fixed path once per arch; merge
     # the recorded outputs across iterations instead of letting the
@@ -2641,6 +2648,26 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             except manifest_split_fix.ManifestSplitFixError as error:
                 raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
             logging.info("Pinned versionCode to 2147483647 for %s.", app_name)
+        # A patch bundle's supported-version pin can select an older
+        # base than a previous release shipped (AdGuard 4.16.1 ->
+        # 4.14.68). Android rejects the lower versionCode as a
+        # downgrade, so raise it to the package's published
+        # historical maximum before align/sign.
+        try:
+            floor_package, floor_code, floor_value = (
+                version_code_floor.apply_floor(output_apk)
+            )
+        except (
+            version_code_floor.VersionCodeFloorError,
+            manifest_split_fix.ManifestSplitFixError,
+        ) as error:
+            raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
+        if floor_value and floor_code == floor_value:
+            logging.info(
+                "versionCode floor for %s: %d (published maximum).",
+                floor_package,
+                floor_code,
+            )
         # extractNativeLibs=false maps .so files straight out of the
         # APK, so every native library must be stored uncompressed.
         # A patch-added library left deflated (Morphe YouTube's
@@ -2695,6 +2722,15 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
                 "signed APK has compressed native libraries with "
                 "extractNativeLibs=false: " + ", ".join(bad_libs),
             )
+        try:
+            output_package, output_version_code = (
+                version_code_floor.verify_floor(signed_apk)
+            )
+        except (
+            version_code_floor.VersionCodeFloorError,
+            manifest_split_fix.ManifestSplitFixError,
+        ) as error:
+            raise BuildFailure("APK_VALIDATION_FAILED", str(error)) from error
         logging.info("[SIZE] signed: %d bytes (%s)", signed_apk.stat().st_size, signed_apk.name)
 
     except Exception:
@@ -2719,6 +2755,8 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         applied_patches=applied_patches,
         applying_count=applying_count,
         output_apks=[signed_apk.name],
+        output_package=output_package,
+        output_version_code=output_version_code,
     )
     # HQ-H-07: emit the handover manifest (with digests) for the
     # upload side to verify against.

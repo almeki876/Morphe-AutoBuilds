@@ -350,6 +350,82 @@ def rewrite_version_code(apk: Path, code: int) -> None:
     _rewrite_apk_manifest(apk, fixed)
 
 
+def package_and_version_code(apk: Path) -> tuple[str, int]:
+    """Return (package, versionCode) from the root <manifest> element."""
+    manifest = read_manifest(apk)
+    try:
+        return _package_and_version_code_impl(manifest)
+    except ManifestSplitFixError:
+        raise
+    except (struct.error, IndexError, OverflowError) as error:
+        raise ManifestSplitFixError(
+            f"manifest is malformed: {error}"
+        ) from error
+
+
+def _package_and_version_code_impl(manifest: bytes) -> tuple[str, int]:
+    if len(manifest) < 16:
+        raise ManifestSplitFixError("manifest is too small to be binary XML")
+    magic, _, total = struct.unpack_from("<HHI", manifest, 0)
+    if magic != _RES_XML or total != len(manifest):
+        raise ManifestSplitFixError("manifest is not well-formed binary XML")
+    pool_offset: int | None = None
+    offset = 8
+    while offset + 8 <= len(manifest):
+        chunk_type, _, chunk_size = struct.unpack_from("<HHI", manifest, offset)
+        if chunk_size < 8 or offset + chunk_size > len(manifest):
+            raise ManifestSplitFixError("corrupt chunk size in manifest")
+        if chunk_type == _RES_STRING_POOL:
+            pool_offset = offset
+        elif chunk_type == _START_ELEMENT:
+            if pool_offset is None:
+                raise ManifestSplitFixError("string pool missing before first element")
+            (name_index,) = struct.unpack_from(
+                "<I", manifest, offset + _ELEMENT_HEADER + 4
+            )
+            if _read_pool_string(manifest, pool_offset, name_index) != "manifest":
+                raise ManifestSplitFixError("root element is not <manifest>")
+            base = offset + _ELEMENT_HEADER
+            (_, _, attr_start, attr_size, attr_count, _, _, _) = (
+                struct.unpack_from("<IIHHHHHH", manifest, base)
+            )
+            if attr_size != _ATTR_SIZE or attr_start != _ELEMENT_FIXED:
+                raise ManifestSplitFixError(
+                    "unexpected attribute layout on <manifest>"
+                )
+            attrs_at = base + attr_start
+            if attrs_at + attr_count * _ATTR_SIZE > offset + chunk_size:
+                raise ManifestSplitFixError(
+                    "attributes overrun the <manifest> chunk"
+                )
+            package: str | None = None
+            code: int | None = None
+            for i in range(attr_count):
+                at = attrs_at + i * _ATTR_SIZE
+                (attr_name,) = struct.unpack_from("<I", manifest, at + 4)
+                if attr_name == _NO_INDEX:
+                    continue
+                text = _read_pool_string(manifest, pool_offset, attr_name)
+                if text == "package":
+                    (raw_value,) = struct.unpack_from("<I", manifest, at + 8)
+                    if raw_value != _NO_INDEX:
+                        package = _read_pool_string(manifest, pool_offset, raw_value)
+                    elif manifest[at + 15] == 0x03:
+                        (data,) = struct.unpack_from("<I", manifest, at + 16)
+                        if data != _NO_INDEX:
+                            package = _read_pool_string(manifest, pool_offset, data)
+                elif text == "versionCode":
+                    (data,) = struct.unpack_from("<i", manifest, at + 16)
+                    code = data
+            if not package or code is None:
+                raise ManifestSplitFixError(
+                    "<manifest> lacks package or versionCode"
+                )
+            return package, code
+        offset += chunk_size
+    raise ManifestSplitFixError("no root element in manifest")
+
+
 def extract_native_libs(manifest: bytes) -> bool | None:
     """``android:extractNativeLibs`` on ``<application>``; None if absent."""
     try:
