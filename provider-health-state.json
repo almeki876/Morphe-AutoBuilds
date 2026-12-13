@@ -102,7 +102,8 @@
     "49061530783|tasker|heval|apkmirror|0|2026-12-13T03:34:28.892152+00:00": "2026-12-13T03:34:28.892152+00:00",
     "49061530783|tasker|heval|apkpure|1|2026-12-13T03:34:48.242817+00:00": "2026-12-13T03:34:48.242817+00:00",
     "49061530783|tasker|heval|fdroid|0|2026-12-13T03:34:28.892314+00:00": "2026-12-13T03:34:28.892314+00:00",
-    "49061530783|tasker|heval|github|0|2026-12-13T03:34:28.892257+00:00": "2026-12-13T03:34:28.892257+00:00"
+    "49061530783|tasker|heval|github|0|2026-12-13T03:34:28.892257+00:00": "2026-12-13T03:34:28.892257+00:00",
+    "49063060293|tasker|heval|apkpure|1|2026-12-13T03:52:09.879065+00:00": "2026-12-13T03:52:09.879065+00:00"
   },
   "apps": {
     "brave": {
@@ -510,10 +511,10 @@
           "consecutive_failures": 0,
           "failures": 0,
           "gate_rejections": 0,
-          "last_outcome_at": "2026-12-13T03:34:48.242817+00:00",
-          "last_success_at": "2026-12-13T03:34:48.242817+00:00",
+          "last_outcome_at": "2026-12-13T03:52:09.879065+00:00",
+          "last_success_at": "2026-12-13T03:52:09.879065+00:00",
           "opened_at": null,
-          "successes": 5
+          "successes": 6
         },
         "fdroid": {
           "consecutive_failures": 4,
@@ -719,10 +720,10 @@
     },
     "apkpure": {
       "consecutive_failures": 0,
-      "last_outcome_at": "2026-12-13T03:34:48.242817+00:00",
+      "last_outcome_at": "2026-12-13T03:52:09.879065+00:00",
       "opened_at": null,
       "total_failures": 4,
-      "total_successes": 11
+      "total_successes": 12
     },
     "aptoide": {
       "consecutive_failures": 3,
