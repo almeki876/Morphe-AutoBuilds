@@ -33,6 +33,7 @@ APP_STATUS_FILE = Path("Morphe-AutoBuilds-App-Status.md")
 APP_STATUS_JA_FILE = Path("Morphe-AutoBuilds-App-Status.ja.md")
 BUILD_RESULTS_DIR = Path("build-results")
 VERSION_CODE_FLOORS_FILE = Path("version-code-floors.json")
+_RECORDED_WITHHELD: set[tuple[str, str]] | None = None
 _MISSING = object()
 def _github_headers() -> dict[str, str]:
     return {
@@ -143,7 +144,18 @@ def _advance_version_code_floors(
     from src.version_code_floor import load_floors, merge_floors
 
     published: dict[str, int] = {}
-    withheld = withheld_pairs(root)
+    # The publish loop resets the tree to origin/main before calling
+    # this, which restores the committed (stale) exclusions file;
+    # withheld_pairs() rightly refuses it. main() records the real
+    # withheld set before the reset; use that when present.
+    withheld = _RECORDED_WITHHELD
+    if withheld is None:
+        try:
+            withheld = withheld_pairs(root)
+        except Exception as error:  # noqa: BLE001 - floors must not block persist
+            print(f"::warning::withheld lookup failed ({error}); "
+                  "advancing floors for all successful builds.")
+            withheld = set()
     if root.is_dir():
         for report_path in root.rglob("build-report.json"):
             try:
@@ -1040,6 +1052,7 @@ def prefer_complete_entry(entries: list[dict]) -> dict | None:
 
 
 def main() -> None:
+    global _RECORDED_WITHHELD
     baseline = _read_state()
     state = dict(baseline)
     failed_sources, failed_apps = build_outcomes()
@@ -1122,6 +1135,7 @@ def main() -> None:
     )
 
     withheld = withheld_pairs()
+    _RECORDED_WITHHELD = withheld
     if withheld:
         print(
             "VirusTotal gate withheld these pairs from the release; "
