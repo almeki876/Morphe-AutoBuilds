@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "windscribe-vpn-rushiranpise-arm64-v8a.apk",
+      "sha256": "fcdb00447206efbf485c1267899159537bbad7425a9a17300949e9f48bfc872d",
+      "size": 96715018,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 67,
+      "timeout": 0,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/fcdb00447206efbf485c1267899159537bbad7425a9a17300949e9f48bfc872d/detection",
+      "last_analysis_date": 1790728726,
+      "reanalyzed": false
+    }
+  ]
+}
