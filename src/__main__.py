@@ -255,6 +255,18 @@ def _declared_output_identity(
         # Disable auto-updates bumps versionCode by exactly
         # 10,000,000 (606024070 -> 616024070 observed live).
         codes.add(str(int(expected_version_code.strip()) + 10_000_000))
+    # The versionCode floor gate raises a below-maximum build to the
+    # package's published historical maximum before signing
+    # (AdGuard 10330100 -> 42421001, 2026-12-13); that exact code is
+    # a declared output identity, for the stock and renamed package.
+    try:
+        floors = version_code_floor.load_floors()
+    except version_code_floor.VersionCodeFloorError:
+        floors = {}
+    for candidate_package in {package} | packages:
+        floor = floors.get(candidate_package)
+        if floor:
+            codes.add(str(floor))
     packages.discard(package)
     return packages, codes
 

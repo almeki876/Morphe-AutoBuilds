@@ -580,7 +580,8 @@ class DeclaredOutputIdentityTests(unittest.TestCase):
             packages,
             {"dev.jason.com.google.android.inputmethod.latin"},
         )
-        self.assertEqual(codes, set())
+        # versionCode floor of the renamed package is declared too.
+        self.assertEqual(codes, {"176125038"})
 
     def test_google_news_docbt_default_rename_declared(self) -> None:
         from src.__main__ import PatchConfig, _declared_output_identity
@@ -593,7 +594,7 @@ class DeclaredOutputIdentityTests(unittest.TestCase):
         self.assertEqual(
             packages, {"com.google.android.apps.magazines.morphe"}
         )
-        self.assertEqual(codes, set())
+        self.assertEqual(codes, {"2022246488"})
         # Not declared for other sources.
         packages, _ = _declared_output_identity(
             "com.google.android.apps.magazines",
@@ -634,7 +635,19 @@ class DeclaredOutputIdentityTests(unittest.TestCase):
                 package, source, PatchConfig(app_name="x", source=source)
             )
             self.assertEqual(packages, expected, (package, source))
-            self.assertEqual(codes, set(), (package, source))
+            # Only versionCode-floor codes may be declared here.
+            from src import version_code_floor
+
+            floors = version_code_floor.load_floors()
+            self.assertEqual(
+                codes,
+                {
+                    str(floors[p])
+                    for p in {package} | expected
+                    if p in floors
+                },
+                (package, source),
+            )
             # Not declared for other sources.
             packages, _ = _declared_output_identity(
                 package, "docbt", PatchConfig(app_name="x", source="docbt")
@@ -654,7 +667,9 @@ class DeclaredOutputIdentityTests(unittest.TestCase):
             "ajstrick81",
             PatchConfig(app_name="prime-video-android-tv", source="ajstrick81"),
         )
-        self.assertEqual(codes, set())
+        # No bump without a gated code; the floor code (which equals
+        # the bumped code here) is still declared.
+        self.assertEqual(codes, {"616024070"})
 
     def test_morphe_youtube_default_version_code_declared(self) -> None:
         from src.__main__ import PatchConfig, _declared_output_identity

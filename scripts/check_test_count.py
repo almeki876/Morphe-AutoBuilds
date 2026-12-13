@@ -210,8 +210,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # Declared versionCode option must be force-enabled 2026-12-13 (+1,
 # test_morphe_youtube_version_code) -- floor 2608 + 1 = 2609.
 # versionCode floor registry/gate 2026-12-13 (+9,
-# test_version_code_floor) -- floor 2609 + 9 = 2618.
-MINIMUM_DISCOVERED_TESTS = 2618
+# test_version_code_floor) -- floor 2609 + 10 = 2619.
+MINIMUM_DISCOVERED_TESTS = 2619
 
 
 def main() -> int:

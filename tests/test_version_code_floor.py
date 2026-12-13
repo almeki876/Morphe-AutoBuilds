@@ -130,6 +130,18 @@ class VersionCodeFloorTests(unittest.TestCase):
         self.assertLess(apply_at, align_at)
         self.assertLess(align_at, verify_at)
 
+    def test_floor_code_is_declared_output_identity(self) -> None:
+        # Run 49061530783: the signed AdGuard APK at the floor code
+        # was rejected by the identity gate expecting the base code.
+        from src.__main__ import PatchConfig, _declared_output_identity
+
+        _, codes = _declared_output_identity(
+            "com.adguard.android",
+            "rushiranpise",
+            PatchConfig(app_name="adguard", source="rushiranpise"),
+        )
+        self.assertIn("42421001", codes)
+
     def test_successful_state_advances_floors(self) -> None:
         from scripts import save_successful_state as state
 
