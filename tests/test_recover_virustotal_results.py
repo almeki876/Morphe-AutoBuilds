@@ -8,10 +8,12 @@ gate keeps failing closed.
 """
 
 import json
+import os
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from scripts import recover_virustotal_results as recover_module
 from scripts import virustotal_gate
@@ -243,6 +245,111 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
         )
         self.assertEqual(appended, 0)
         self.assertEqual(self.report.read_text(encoding="utf-8"), before)
+
+    def test_missing_report_recovers_from_manifests_alone(self):
+        # Single-leg case: the scan wait was cut off, no chunk
+        # survived the merge, and merge_virustotal_reports deleted
+        # the consolidated report.  Recovery must start from the
+        # manifests instead of skipping.
+        self.report.unlink()
+        fake = FakeLookup(
+            {SHA_BRAVE: _attributes(), SHA_TASKER: _attributes()}
+        )
+        appended = recover_module.recover(
+            self.report,
+            self.markdown,
+            self.base_inputs,
+            api_key="test-key",
+            budget_seconds=60,
+            request_interval=0,
+            title="t",
+            lookup_factory=lambda: fake,
+            sleeper=lambda _seconds: None,
+            provenance={
+                "run_id": "42",
+                "run_attempt": "1",
+                "release_tag": "2026.12.14.2200",
+            },
+        )
+        self.assertEqual(appended, 2)
+        payload = json.loads(self.report.read_text(encoding="utf-8"))
+        self.assertEqual(
+            payload["provenance"]["release_tag"], "2026.12.14.2200"
+        )
+        self.assertTrue(self.markdown.is_file())
+        with mock.patch.dict(
+            os.environ,
+            {"GITHUB_RUN_ID": "42", "GITHUB_RUN_ATTEMPT": "1"},
+        ):
+            self.assertFalse(
+                virustotal_gate.provenance_mismatch(
+                    payload, "2026.12.14.2200"
+                )
+            )
+        exclusions = virustotal_gate.compute_exclusions(
+            payload,
+            [("brave", "dh6k"), ("tasker", "heval")],
+            expected_files=virustotal_gate.expected_base_files(
+                self.base_inputs
+            ),
+            expected_hashes=virustotal_gate.expected_base_hashes(
+                self.base_inputs
+            ),
+        )
+        self.assertEqual(exclusions, [])
+
+    def test_missing_report_unknown_hash_stays_withheld(self):
+        self.report.unlink()
+        fake = FakeLookup({SHA_BRAVE: None, SHA_TASKER: None})
+        appended = recover_module.recover(
+            self.report,
+            self.markdown,
+            self.base_inputs,
+            api_key="test-key",
+            budget_seconds=60,
+            request_interval=0,
+            title="t",
+            lookup_factory=lambda: fake,
+            sleeper=lambda _seconds: None,
+            provenance={
+                "run_id": "42",
+                "run_attempt": "1",
+                "release_tag": "2026.12.14.2200",
+            },
+        )
+        self.assertEqual(appended, 0)
+        # A truthful empty report is left behind; the gate still
+        # withholds every pair (fail-closed).
+        payload = json.loads(self.report.read_text(encoding="utf-8"))
+        self.assertEqual(payload["results"], [])
+        exclusions = virustotal_gate.compute_exclusions(
+            payload,
+            [("brave", "dh6k"), ("tasker", "heval")],
+            expected_files=virustotal_gate.expected_base_files(
+                self.base_inputs
+            ),
+            expected_hashes=virustotal_gate.expected_base_hashes(
+                self.base_inputs
+            ),
+        )
+        self.assertEqual(len(exclusions), 2)
+
+    def test_missing_report_and_manifests_skips_without_writing(self):
+        self.report.unlink()
+        appended = recover_module.recover(
+            self.report,
+            self.markdown,
+            self.root / "no-such-base-inputs",
+            api_key="test-key",
+            budget_seconds=60,
+            request_interval=0,
+            title="t",
+            lookup_factory=lambda: self.fail("must not build a client"),
+            sleeper=lambda _seconds: None,
+        )
+        self.assertEqual(appended, 0)
+        self.assertFalse(self.report.exists())
+
 
 
 if __name__ == "__main__":

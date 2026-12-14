@@ -1,6 +1,5 @@
 import os
 import logging
-from github import Auth, Github
 
 
 def create_http_session():
@@ -25,13 +24,26 @@ except ModuleNotFoundError:
 
 
 def __getattr__(name: str):
-    # PEP 562 lazy attribute: ``src.requests`` stays available for
-    # existing callers/tests when curl_cffi is installed, without a
-    # top-level import (HQ-L-38).
+    # PEP 562 lazy attributes: ``src.requests`` / ``src.gh`` stay
+    # available for existing callers/tests when curl_cffi / PyGithub
+    # are installed, without top-level imports (HQ-L-38).  The
+    # create-release job installs no third-party dependencies, yet
+    # release_notes reaches src.versioning through this package;
+    # an eager ``from github import ...`` killed it with
+    # ModuleNotFoundError whenever the VT report was missing and
+    # the notes fell back to the plain render path.
     if name == "requests":
         from curl_cffi import requests as _requests
 
         return _requests
+    if name == "gh":
+        from github import Auth, Github
+
+        client = (
+            Github(auth=Auth.Token(github_token)) if github_token else Github()
+        )
+        globals()["gh"] = client
+        return client
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
@@ -62,7 +74,7 @@ repository = os.getenv('GITHUB_REPOSITORY')
 
 # APKmirror base url
 base_url = "https://www.apkmirror.com"
-gh = Github(auth=Auth.Token(github_token)) if github_token else Github()
+# ``gh`` is created lazily by __getattr__ above (PyGithub may be absent).
 
 # Canonical gplaydl locale policy. Explicit GPLAYDL_LOCALES remains authoritative.
 DEFAULT_GPLAYDL_LOCALES = "en-US,ja"

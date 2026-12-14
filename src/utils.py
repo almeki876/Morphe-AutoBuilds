@@ -9,13 +9,25 @@ import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from typing import Callable, List, Optional
-from src import gh
+# ``gh`` (PyGithub client) is resolved lazily via module __getattr__
+# below: importing src.utils must not require PyGithub, because
+# src/__init__ installs the gboard adapter (which imports this
+# module) even in no-dependency jobs such as create-release.
 from sys import exit
 import subprocess
 from pathlib import Path
 from urllib.parse import urlparse, unquote, parse_qs, urlsplit
 from src.versioning import VersionCandidate, parse_candidates
 from src import cli_launch, console_output
+
+
+def __getattr__(name: str):
+    if name == "gh":
+        from src import gh as _gh
+
+        globals()["gh"] = _gh
+        return _gh
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 RETRYABLE_HTTP_STATUSES = frozenset({403, 408, 425, 429, 500, 502, 503, 504})
@@ -920,6 +932,12 @@ def _detect_github_release_once(
     *,
     include_prereleases: bool = True,
 ) -> dict:
+    # Honour a ``utils.gh`` assigned by tests/callers; otherwise
+    # resolve the lazy PyGithub client from the package.
+    gh = globals().get("gh")
+    if gh is None:
+        from src import gh
+
     repo_obj = gh.get_repo(f"{user}/{repo}")
 
     if tag in ["latest", "latest-tag"]:

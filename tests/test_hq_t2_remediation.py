@@ -208,6 +208,36 @@ class L38LazyCurlCffiTests(unittest.TestCase):
         self.assertIn("OK", result.stdout)
 
 
+class LazyPyGithubTests(unittest.TestCase):
+    def test_release_notes_render_without_pygithub_or_vt_report(self) -> None:
+        # create-release installs no third-party dependencies; when
+        # the merged VT report is missing, release_notes falls back
+        # to render(), which reaches src.versioning through the src
+        # package.  An eager PyGithub import in src/__init__ (or in
+        # src.utils, imported by the gboard adapter install) killed
+        # that path with ModuleNotFoundError.
+        repo_root = Path(__file__).resolve().parent.parent
+        probe = (
+            "import os, sys; "
+            "sys.modules['github'] = None; sys.modules['curl_cffi'] = None; "
+            "[os.environ.pop(k, None) for k in "
+            "('EXPECTED_MATRIX', 'RELEASE_TAG', 'GITHUB_OUTPUT')]; "
+            "from pathlib import Path; "
+            "from scripts import release_notes; "
+            "out = release_notes.render(Path('no-vt.json'), "
+            "Path('no-base-inputs'), Path('no-last-tags.json')); "
+            "assert 'Included APKs' in out, out; "
+            "from src.versioning import parse_candidate; "
+            "assert parse_candidate('1.2.3') is not None; "
+            "print('OK')"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", probe], cwd=repo_root, capture_output=True, text=True, timeout=120
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("OK", result.stdout)
+
+
 class L39ExitCodeTests(unittest.TestCase):
     def test_exit_codes_are_distinct(self) -> None:
         self.assertNotEqual(updater.EXIT_FAILED, updater.EXIT_INFRASTRUCTURE)

@@ -11,7 +11,12 @@ server-side while the build legs run.
 
 This step runs in the Create Integrated Release job after the chunk
 merge, where the base-input manifests (file name + SHA-256 per pair)
-are already collected.  For every expected base file that has neither
+are already collected.  When every leg's scan was cut off (the
+single-leg case) the merge produces no report at all; recovery then
+starts from an empty report stamped with this run's provenance, so
+the manifest hashes alone are enough to re-query.  Every entry in
+such a report was recovered in this job, which is what the
+provenance attests.  For every expected base file that has neither
 a scan entry nor a recorded failure in the merged report, it re-queries
 VirusTotal by hash -- no base APK bytes are present in this job, and
 none are needed: the download leg already uploaded the file.  A
@@ -266,6 +271,42 @@ def _missing_files(
     return missing
 
 
+def _provenance_from_env() -> dict[str, str] | None:
+    """This run's provenance, or None when any part is unknown."""
+    provenance = {
+        "run_id": os.environ.get("GITHUB_RUN_ID", "").strip(),
+        "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", "").strip(),
+        "release_tag": os.environ.get("RELEASE_TAG", "").strip(),
+    }
+    if not all(provenance.values()):
+        return None
+    return provenance
+
+
+def _write_report(
+    payload: dict[str, Any],
+    report_path: Path,
+    markdown_path: Path | None,
+    title: str,
+) -> None:
+    _atomic_write_text(
+        report_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    )
+    if markdown_path is not None:
+        results = payload.get("results")
+        scan_results: list[ScanResult] = []
+        if isinstance(results, list):
+            for item in results:
+                if isinstance(item, dict):
+                    obj = dict_to_scan_result(item)
+                    if obj is not None:
+                        scan_results.append(obj)
+        markdown = markdown_report(scan_results).replace(
+            "## VirusTotal scan results", f"## {title}", 1
+        )
+        _atomic_write_text(markdown_path, markdown)
+
+
 def recover(
     report_path: Path,
     markdown_path: Path | None,
@@ -276,21 +317,56 @@ def recover(
     request_interval: float,
     title: str,
     lookup_factory: Callable[[], VirusTotalLookup] | None = None,
+    provenance: dict[str, str] | None = None,
     clock: Callable[[], float] = time.monotonic,
     sleeper: Callable[[float], None] = time.sleep,
     wall_clock: Callable[[], float] = time.time,
 ) -> int:
     """Append recovered verdicts to the merged report; returns count."""
     payload = virustotal_gate.load_report(report_path)
+    synthesized = False
     if payload is None:
-        print("::warning::VirusTotal recovery skipped: merged report unavailable.")
-        return 0
+        # No chunk survived the merge (e.g. a single leg whose scan
+        # wait was cut off): the manifests still carry every expected
+        # file name + SHA-256, so recover from an empty report
+        # instead of skipping.  Provenance is stamped from this run
+        # because every entry this report will hold is recovered
+        # here; without complete provenance the gate withholds the
+        # pairs exactly as before (fail-closed).
+        if not base_inputs.is_dir():
+            print(
+                "::warning::VirusTotal recovery skipped: merged report "
+                "unavailable and no base-input manifests."
+            )
+            return 0
+        payload = {
+            "results": [],
+            "failures": [],
+            "cache": {"version": CACHE_VERSION, "results": {}},
+        }
+        stamp = provenance if provenance is not None else _provenance_from_env()
+        if stamp:
+            payload["provenance"] = dict(stamp)
+        else:
+            print(
+                "::warning::VirusTotal recovery: run provenance is "
+                "incomplete (GITHUB_RUN_ID/GITHUB_RUN_ATTEMPT/"
+                "RELEASE_TAG); a recovered report will be withheld "
+                "by the gate."
+            )
+        synthesized = True
+        print(
+            "VirusTotal recovery: merged report unavailable; "
+            "recovering from base-input manifests."
+        )
     if not base_inputs.is_dir():
         print("::warning::VirusTotal recovery skipped: no base-input manifests.")
         return 0
     missing = _missing_files(payload, base_inputs)
     if not missing:
         print("VirusTotal recovery: no missing scan results.")
+        if synthesized:
+            _write_report(payload, report_path, markdown_path, title)
         return 0
     if not api_key:
         print(
@@ -298,6 +374,8 @@ def recover(
             f"is not configured; {sum(len(v) for v in missing.values())} "
             "base file(s) remain unscanned and will be withheld."
         )
+        if synthesized:
+            _write_report(payload, report_path, markdown_path, title)
         return 0
 
     print(
@@ -387,6 +465,11 @@ def recover(
             "base file(s); the gate will withhold those pairs."
         )
     if not recovered:
+        if synthesized:
+            # Leave a truthful empty report (with provenance) so the
+            # gate/notes report "unknown verdict" for the expected
+            # files instead of "report unavailable"; still withheld.
+            _write_report(payload, report_path, markdown_path, title)
         return 0
 
     results = payload.get("results")
@@ -425,20 +508,7 @@ def recover(
             }
             cache_results[sha256] = cache_entry
 
-    _atomic_write_text(
-        report_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
-    )
-    if markdown_path is not None:
-        scan_results: list[ScanResult] = []
-        for item in results:
-            if isinstance(item, dict):
-                obj = dict_to_scan_result(item)
-                if obj is not None:
-                    scan_results.append(obj)
-        markdown = markdown_report(scan_results).replace(
-            "## VirusTotal scan results", f"## {title}", 1
-        )
-        _atomic_write_text(markdown_path, markdown)
+    _write_report(payload, report_path, markdown_path, title)
     print(
         f"VirusTotal recovery: appended {appended} recovered result(s) "
         f"to {report_path}."
