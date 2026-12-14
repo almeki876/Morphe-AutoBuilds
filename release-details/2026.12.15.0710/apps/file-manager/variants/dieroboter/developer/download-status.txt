@@ -1,0 +1,40 @@
+app=file-manager
+source=dieroboter
+source_name=dieroboter
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/49404383860
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-14 22:14:23 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/dieroboter/morphe-data (JAR-adjacent)
+2026-12-14 22:14:23 cli: INFO: Package name: com.alphainventor.filemanager
+2026-12-14 22:14:23 cli: Most common compatible versions:
+2026-12-14 22:14:23 cli: 	3.8.5 (4 patches)
+2026-12-14 22:14:23 cli: 
+2026-12-14 22:14:23 list-versions for com.alphainventor.filemanager took 2.4s
+2026-12-14 22:14:23 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/dieroboter/morphe-data (JAR-adjacent)', 'INFO: Package name: com.alphainventor.filemanager', 'Most common compatible versions:', '\t3.8.5 (4 patches)']
+2026-12-14 22:14:23 CLI parsed compatible versions: ['3.8.5']
+2026-12-14 22:14:25 📦 Using pre-downloaded tools from tools/dieroboter (5 files)
+2026-12-14 22:14:25 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-14 22:14:26 cli: INFO: Package name: com.alphainventor.filemanager
+2026-12-14 22:14:26 cli: Most common compatible versions:
+2026-12-14 22:14:26 cli: 	3.8.5 (4 patches)
+2026-12-14 22:14:26 cli: 
+2026-12-14 22:14:26 list-versions for com.alphainventor.filemanager took 1.0s
+2026-12-14 22:14:26 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.alphainventor.filemanager', 'Most common compatible versions:', '\t3.8.5 (4 patches)']
+2026-12-14 22:14:26 CLI parsed compatible versions: ['3.8.5']
+2026-12-14 22:14:33 Uptodown API byPackagename status=526 package=com.alphainventor.filemanager
+2026-12-14 22:14:33 Uptodown API package search status=526 package=com.alphainventor.filemanager
+2026-12-14 22:14:36 Uptodown exact current metadata status=200 package=com.alphainventor.filemanager
+2026-12-14 22:14:37 VirusTotal exact-hash metadata status=200 package=com.alphainventor.filemanager
+2026-12-14 22:14:39 VirusTotal bundled-file metadata status=200 package=com.alphainventor.filemanager
+2026-12-14 22:14:39 ✓ Resolved patch-required Android identity 3.8.5 -> 2403085 (3.8.5)
+2026-12-14 22:14:39 🧩 Patch-compatible release identities for file-manager: 2403085 (3.8.5)
+2026-12-14 22:14:56 📦 APK cache hit (GitHub): com.alphainventor.filemanager 3.8.5 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-14 22:14:57 Japanese resources: present (aapt resource configuration)
+2026-12-14 22:14:57 🪪 Verified APK identity: package=com.alphainventor.filemanager versionName=3.8.5 versionCode=2403085
+2026-12-14 22:14:57 🧾 Recorded base APK source: file-manager 3.8.5 -> GitHub Base APK Cache (restored from cache)
+2026-12-14 22:14:57 ⚡ Exact Base APK cache hit for file-manager v3.8.5; skipping Google Play, Tailscale, and mirror providers
+2026-12-14 22:14:57 Downloaded file-manager v3.8.5 from the provider chain into base-apk-input/file-manager-dieroboter-arm64-v8a.apk
+EOF
