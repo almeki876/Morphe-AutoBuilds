@@ -61,15 +61,19 @@ from scripts.virustotal_report import (
 API_BASE = "https://www.virustotal.com/api/v3"
 CACHE_VERSION = 1
 CACHE_ENGINE_CATEGORIES = frozenset({"malicious", "suspicious"})
-COUNT_KEYS = (
-    "malicious",
-    "suspicious",
-    "harmless",
-    "undetected",
-    "timeout",
-    "failure",
-    "unsupported",
-)
+# VirusTotal file records use the raw stat names on the right; the
+# merged report and ScanResult use the normalized names on the left.
+# In particular, a real record carries "type-unsupported", never
+# "unsupported", and confirmed timeouts are a separate raw count.
+STAT_ALIASES = {
+    "malicious": ("malicious",),
+    "suspicious": ("suspicious",),
+    "harmless": ("harmless",),
+    "undetected": ("undetected",),
+    "timeout": ("timeout", "confirmed-timeout"),
+    "failure": ("failure",),
+    "unsupported": ("type-unsupported",),
+}
 
 
 def _atomic_write_text(path: Path, text: str) -> None:
@@ -80,14 +84,26 @@ def _atomic_write_text(path: Path, text: str) -> None:
 
 def _stats(attributes: dict[str, Any]) -> dict[str, int]:
     raw = attributes.get("last_analysis_stats")
-    if not isinstance(raw, dict):
+    if not isinstance(raw, dict) or not raw:
+        return {}
+    # A partial record must not default a missing detection count to
+    # zero.  The remaining counts may be absent, as in the scan client.
+    if any(
+        key not in raw
+        for key in ("malicious", "suspicious", "harmless", "undetected")
+    ):
         return {}
     stats: dict[str, int] = {}
-    for key in COUNT_KEYS:
-        value = raw.get(key)
-        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-            return {}
-        stats[key] = value
+    for key, aliases in STAT_ALIASES.items():
+        total = 0
+        for alias in aliases:
+            if alias not in raw:
+                continue
+            value = raw[alias]
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                return {}
+            total += value
+        stats[key] = total
     return stats
 
 

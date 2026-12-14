@@ -51,9 +51,10 @@ def _attributes(**overrides):
             "suspicious": 0,
             "harmless": 0,
             "undetected": 60,
-            "timeout": 0,
+            "timeout": 1,
+            "confirmed-timeout": 2,
             "failure": 0,
-            "unsupported": 0,
+            "type-unsupported": 4,
         },
         "last_analysis_results": {
             "EngineA": {"category": "undetected", "result": None},
@@ -153,6 +154,8 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
         payload = json.loads(self.report.read_text(encoding="utf-8"))
         files = {item["file"]: item for item in payload["results"]}
         self.assertEqual(files["brave-dh6k-arm64-v8a.apks"]["verdict"], "clean")
+        self.assertEqual(files["brave-dh6k-arm64-v8a.apks"]["timeout"], 3)
+        self.assertEqual(files["brave-dh6k-arm64-v8a.apks"]["unsupported"], 4)
         self.assertIn(SHA_BRAVE, payload["cache"]["results"])
         self.assertTrue(self.markdown.is_file())
         exclusions = virustotal_gate.compute_exclusions(
@@ -178,8 +181,9 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
                 "harmless": 0,
                 "undetected": 0,
                 "timeout": 0,
+                "confirmed-timeout": 0,
                 "failure": 0,
-                "unsupported": 0,
+                "type-unsupported": 0,
             }
         )
         fake = FakeLookup({SHA_BRAVE: [queued, _attributes()]})
@@ -208,8 +212,9 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
                 "harmless": 0,
                 "undetected": 55,
                 "timeout": 0,
+                "confirmed-timeout": 0,
                 "failure": 0,
-                "unsupported": 0,
+                "type-unsupported": 0,
             },
             last_analysis_results={
                 "EngineA": {"category": "malicious", "result": "Trojan.X"},
@@ -374,8 +379,9 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
                 "harmless": 0,
                 "undetected": 0,
                 "timeout": 0,
+                "confirmed-timeout": 0,
                 "failure": 0,
-                "unsupported": 0,
+                "type-unsupported": 0,
             }
         )
         fake = FakeLookup({SHA_BRAVE: [queued, _attributes()]})
