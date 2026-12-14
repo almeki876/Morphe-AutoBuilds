@@ -478,9 +478,15 @@ def recover(
                     f"conclusive yet: {reason}; still polling.",
                     flush=True,
                 )
-            stats = _stats(attributes)
             date = _fresh_date(attributes, now=wall_clock(), max_age=max_age)
-            if stats and date is None and sha256 not in reanalysis_requested:
+            # A record with no last_analysis_stats at all (the
+            # disney-plus hash sat like that for over eight hours)
+            # never gets analysed by polling alone: the upload
+            # created the record but no analysis was queued, so
+            # request one explicitly, exactly as for a stale
+            # verdict.  A queued analysis carries a fresh date and
+            # is only polled.
+            if date is None and sha256 not in reanalysis_requested:
                 try:
                     client.reanalyze(sha256)
                     reanalysis_requested.add(sha256)
@@ -495,7 +501,10 @@ def recover(
                         f"for {sha256[:12]}...: {error}",
                         flush=True,
                     )
-                    del pending[sha256]
+                    # Do not ask again, but keep polling within the
+                    # budget: the analysis may still be queued
+                    # server-side even though the request failed.
+                    reanalysis_requested.add(sha256)
         if not pending or clock() >= deadline:
             break
         sleeper(min(30.0, max(0.0, deadline - clock())))

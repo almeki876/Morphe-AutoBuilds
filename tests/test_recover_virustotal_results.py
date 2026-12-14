@@ -353,6 +353,19 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
         self.assertFalse(self.report.exists())
 
 
+    def test_record_without_analysis_stats_requests_analysis(self):
+        # disney-plus 2026-12-14: the file record existed for over
+        # eight hours with no last_analysis_stats, so polling alone
+        # never produced a verdict.  Recovery must request an
+        # analysis for such a record, then poll for its result.
+        no_stats = _attributes()
+        del no_stats["last_analysis_stats"]
+        del no_stats["last_analysis_date"]
+        fake = FakeLookup({SHA_BRAVE: [no_stats, _attributes()]})
+        appended = self._recover(fake)
+        self.assertEqual(fake.reanalyzed, [SHA_BRAVE])
+        self.assertEqual(appended, 1)
+
     def test_queued_analysis_reason_is_logged(self):
         queued = _attributes(
             last_analysis_stats={
