@@ -1943,9 +1943,60 @@ class WorkflowHardeningTests(unittest.TestCase):
             "EGRESS_OUTCOME",
         ):
             self.assertIn(marker, block, marker)
-        # Skipped-after-failure counts as failure for the egress chain.
+        # Skipped-after-failure is still detected for the egress
+        # chain, but since 2026-12-14 (owner decision) an
+        # unreachable exit node degrades the check to the default
+        # route instead of failing the job: the Tailscale stages
+        # feed `degraded`, never `failed`, and the gate reports the
+        # state via warning + outputs for the notification issue.
         self.assertIn('TS_EXIT_OUTCOME" != "success"', block)
         self.assertIn('EGRESS_OUTCOME" != "success"', block)
+        self.assertIn('degraded="$degraded tailscale-connect"', block)
+        self.assertIn('degraded="$degraded tailscale-exit', block)
+        self.assertIn('degraded="$degraded japan-egress', block)
+        self.assertNotIn('failed="$failed tailscale', block)
+        self.assertNotIn('failed="$failed japan-egress', block)
+        self.assertIn("japan_egress_degraded=true", block)
+        self.assertIn("japan_egress_degraded=false", block)
+        self.assertIn("::warning::Japan exit node unreachable", block)
+        # Detection stages still fail the job.
+        self.assertIn('failed="$failed tools-download"', block)
+        self.assertIn('failed="$failed pinned-detection"', block)
+        self.assertIn('failed="$failed apk-version-check"', block)
+
+    def test_check_upstream_egress_degraded_issue_lifecycle(self) -> None:
+        # Degraded egress files/updates a notification issue whose
+        # wording matches reality (continued on the default route,
+        # job did not fail), and recovery closes it. The legacy
+        # failure issue closes on any completed check.
+        block = self.operations.split("\n  check-upstream:", 1)[1].split(
+            "\n  provider-health:", 1
+        )[0]
+        notify = block.split("- name: Open or Update Japan Egress Degraded Issue", 1)[
+            1
+        ].split("- name:", 1)[0]
+        self.assertIn("steps.stage-gate.outputs.japan_egress_degraded == 'true'", notify)
+        self.assertIn("steps.stage-gate.outcome == 'success'", notify)
+        self.assertIn(
+            "Japan exit node unreachable; upstream check continued on default route",
+            notify,
+        )
+        self.assertIn("既定経路で続行", notify)
+        close = block.split("- name: Close Recovered Upstream Check Issues", 1)[
+            1
+        ].split("- name:", 1)[0]
+        self.assertIn("steps.stage-gate.outcome == 'success'", close)
+        self.assertIn("Automated upstream check failed", close)
+        self.assertIn(
+            "Japan exit node unreachable; upstream check continued on default route",
+            close,
+        )
+        # Close runs before dispatch so a dispatch failure can
+        # still file a fresh failure issue afterwards.
+        self.assertLess(
+            block.index("- name: Close Recovered Upstream Check Issues"),
+            block.index("- name: Start Build for Detected Updates"),
+        )
 
     def test_check_upstream_stage_gate_runs_before_dispatch(self) -> None:
         # AO-WF-06: a failed stage must be able to prevent the build

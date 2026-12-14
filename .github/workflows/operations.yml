@@ -287,7 +287,13 @@ jobs:
       # (AO-WF-06).  The health flag alone is not a sufficient guard:
       # a killed or timed-out check leaves it empty, which the old
       # '== false' condition silently passed.
+      # Exception (owner decision 2026-12-14): an unreachable Japan
+      # exit node is NOT a stage failure. The check continues over
+      # the default route with a warning, a summary note, and a
+      # notification issue (below); update detection and build
+      # dispatch proceed. Only the detection stages fail this job.
       - name: Fail if Any Check Stage Failed
+        id: stage-gate
         if: ${{ always() && steps.depth.outputs.heavy == 'true' }}
         env:
           DL_OUTCOME: ${{ steps.dl-cli.outcome }}
@@ -305,23 +311,67 @@ jobs:
           if [ "$APKVER_OUTCOME" = "success" ] && [ "$APKVER_HEALTH" != "true" ]; then
             failed="$failed apk-version-health(flag=${APKVER_HEALTH:-empty})"
           fi
-          # Heavy mode requires Japan egress. The exit-node and
-          # verify steps are chained on the previous step's success,
-          # so a Tailscale failure leaves them "skipped" — that is a
-          # stage failure here, not a pass: APK resolution must not
-          # silently proceed over the wrong route.
-          [ "$TS_OUTCOME" = "failure" ] && failed="$failed tailscale-connect"
+          # Japan egress is preferred, not required (owner decision
+          # 2026-12-14): the exit-node and verify steps are chained
+          # on the previous step's success, so an unreachable exit
+          # node leaves them "skipped". That degrades the check to
+          # the default route — loudly, via the warning, summary,
+          # and notification issue — instead of failing the job and
+          # suppressing update detection and build dispatch.
+          degraded=""
+          [ "$TS_OUTCOME" = "failure" ] && degraded="$degraded tailscale-connect"
           if [ "$TS_EXIT_OUTCOME" != "success" ]; then
-            failed="$failed tailscale-exit(outcome=${TS_EXIT_OUTCOME:-empty})"
+            degraded="$degraded tailscale-exit(outcome=${TS_EXIT_OUTCOME:-empty})"
           fi
           if [ "$EGRESS_OUTCOME" != "success" ]; then
-            failed="$failed japan-egress(outcome=${EGRESS_OUTCOME:-empty})"
+            degraded="$degraded japan-egress(outcome=${EGRESS_OUTCOME:-empty})"
+          fi
+          if [ -n "$degraded" ]; then
+            echo "japan_egress_degraded=true" >> "$GITHUB_OUTPUT"
+            echo "degraded_stages=$degraded" >> "$GITHUB_OUTPUT"
+            echo "::warning::Japan exit node unreachable ($degraded); upstream check continued on the default route. APK version resolution may be affected by bot blocks or region differences."
+            {
+              echo "## Japan Egress Degraded"
+              echo
+              echo "The Japan exit node could not be used ($degraded), so this check ran over the default route. Update detection and build dispatch continued; APK version resolution may be affected by bot blocks or region differences."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "japan_egress_degraded=false" >> "$GITHUB_OUTPUT"
+            echo "degraded_stages=" >> "$GITHUB_OUTPUT"
           fi
           if [ -n "$failed" ]; then
             echo "::error::Upstream check stage failure(s):$failed. Failing this job so the failure is visible."
             exit 1
           fi
           echo "All check stages healthy."
+
+      - name: Close Recovered Upstream Check Issues
+        if: ${{ always() && steps.depth.outputs.heavy == 'true' && steps.stage-gate.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          DEGRADED: ${{ steps.stage-gate.outputs.japan_egress_degraded }}
+        run: |
+          # The detection stages completed, so the legacy failure
+          # issue closes (its body promises auto-close on a
+          # successful retry) even when Japan egress was degraded;
+          # that state is tracked by its own notification issue,
+          # which closes only once egress is healthy again. This
+          # runs before dispatch so a dispatch failure below can
+          # still file a fresh failure issue.
+          titles="Automated upstream check failed"
+          if [ "$DEGRADED" != "true" ]; then
+            titles="$titles
+          Japan exit node unreachable; upstream check continued on default route"
+          fi
+          printf '%s\n' "$titles" | while IFS= read -r title; do
+            [ -n "$title" ] || continue
+            issue=$(gh issue list --state open --search "$title in:title" --json number,title \
+              --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+            if [ -n "$issue" ]; then
+              gh issue close "$issue" --comment "Recovered automatically in run ${{ github.run_id }}."
+            fi
+          done
 
       - name: Start Build for Detected Updates
         id: dispatch
@@ -428,6 +478,27 @@ jobs:
           elif ! gh issue create --title "$title" --body-file upstream-failure-issue.md --label "bug"; then
             echo "::warning::Creating the failure issue with label 'bug' failed; retrying without a label."
             gh issue create --title "$title" --body-file upstream-failure-issue.md
+          fi
+
+      - name: Open or Update Japan Egress Degraded Issue
+        if: ${{ always() && steps.depth.outputs.heavy == 'true' && steps.stage-gate.outcome == 'success' && steps.stage-gate.outputs.japan_egress_degraded == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DEGRADED_STAGES: ${{ steps.stage-gate.outputs.degraded_stages }}
+        run: |
+          title="Japan exit node unreachable; upstream check continued on default route"
+          printf '# Japan Exit Node Unreachable\n\n## 概要\n\n出口ノードに繋がらず、日本経由の確認ができませんでした。更新チェックとビルド開始は既定経路で続行しております（ジョブは失敗しておりません）。\n\n- **影響:** APK版の解決がボット対策や地域差の影響を受ける可能性があります。\n- **対応:** 出口ノード機器（Galaxy A21）の電源とTailscaleの状態をご確認ください。\n- **次に起きること:** 次回実行で日本経由が回復すれば、このIssueは自動的にクローズされます。続く場合は、重複して起票せずこのIssueが更新されます。\n- **段階:**%s\n\nThe Japan exit node was unreachable, so the upstream check continued on the default route instead of failing. APK version resolution may be affected by bot blocks or region differences.\n\nWorkflow run: %s\n' "$DEGRADED_STAGES" "$RUN_URL" > japan-egress-degraded-issue.md
+          # Same label guard as the failure issue above.
+          gh label create bug --color "d73a4a" --description "Automated failure reports" --force >/dev/null 2>&1 || true
+          issue=$(gh issue list --state open --search "$title in:title" --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body-file japan-egress-degraded-issue.md
+          elif ! gh issue create --title "$title" --body-file japan-egress-degraded-issue.md --label "bug"; then
+            echo "::warning::Creating the degraded-egress issue with label 'bug' failed; retrying without a label."
+            gh issue create --title "$title" --body-file japan-egress-degraded-issue.md
           fi
 
   # Tool-pin auto-tracking (owner decision 2026-12-09): the pins in
