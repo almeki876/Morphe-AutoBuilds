@@ -307,6 +307,30 @@ def _write_report(
         _atomic_write_text(markdown_path, markdown)
 
 
+def _inconclusive_reason(
+    attributes: dict[str, Any], *, now: float, max_age: float
+) -> str:
+    """Why a hash lookup did not yield a verdict (for the job log).
+
+    Run 49295497240 polled for the full 600s budget with no log
+    line explaining what VirusTotal was returning, so the next
+    operator could not tell a queued analysis from a rejected
+    entry.  Every inconclusive state now names itself.
+    """
+    stats = _stats(attributes)
+    if not stats:
+        return "no last_analysis_stats in the file record yet"
+    if sum(stats.values()) == 0:
+        return "analysis queued or running (stats all zero)"
+    date = attributes.get("last_analysis_date")
+    if _fresh_date(attributes, now=now, max_age=max_age) is None:
+        return f"last analysis date {date!r} is missing, stale, or invalid"
+    return (
+        "fresh stats present but the entry failed validation "
+        f"(stats={stats})"
+    )
+
+
 def recover(
     report_path: Path,
     markdown_path: Path | None,
@@ -382,8 +406,15 @@ def recover(
         "VirusTotal recovery: re-querying "
         f"{len(missing)} missing base-APK hash(es) "
         f"({sum(len(v) for v in missing.values())} file(s)) "
-        f"within a {budget_seconds:.0f}s budget."
+        f"within a {budget_seconds:.0f}s budget.",
+        flush=True,
     )
+    for sha256 in sorted(missing):
+        print(
+            f"VirusTotal recovery: {sha256} "
+            f"({', '.join(sorted(missing[sha256]))})",
+            flush=True,
+        )
     client = (
         lookup_factory()
         if lookup_factory is not None
@@ -393,6 +424,7 @@ def recover(
     deadline = clock() + max(0.0, budget_seconds)
     recovered: dict[str, dict[str, Any]] = {}
     reanalysis_requested: set[str] = set()
+    last_reason: dict[str, str] = {}
     pending = dict(missing)
 
     while pending:
@@ -436,6 +468,16 @@ def recover(
                 del pending[sha256]
                 continue
             # Record exists but the analysis is queued or stale.
+            reason = _inconclusive_reason(
+                attributes, now=wall_clock(), max_age=max_age
+            )
+            if last_reason.get(sha256) != reason:
+                last_reason[sha256] = reason
+                print(
+                    f"VirusTotal recovery: {sha256[:12]}... not "
+                    f"conclusive yet: {reason}; still polling.",
+                    flush=True,
+                )
             stats = _stats(attributes)
             date = _fresh_date(attributes, now=wall_clock(), max_age=max_age)
             if stats and date is None and sha256 not in reanalysis_requested:

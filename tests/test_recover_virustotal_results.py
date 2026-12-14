@@ -7,6 +7,8 @@ pair as unknown.  Anything still inconclusive stays missing so the
 gate keeps failing closed.
 """
 
+import contextlib
+import io
 import json
 import os
 import tempfile
@@ -349,6 +351,27 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
         )
         self.assertEqual(appended, 0)
         self.assertFalse(self.report.exists())
+
+
+    def test_queued_analysis_reason_is_logged(self):
+        queued = _attributes(
+            last_analysis_stats={
+                "malicious": 0,
+                "suspicious": 0,
+                "harmless": 0,
+                "undetected": 0,
+                "timeout": 0,
+                "failure": 0,
+                "unsupported": 0,
+            }
+        )
+        fake = FakeLookup({SHA_BRAVE: [queued, _attributes()]})
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            appended = self._recover(fake)
+        self.assertEqual(appended, 1)
+        self.assertIn("analysis queued or running", out.getvalue())
+        self.assertIn(SHA_BRAVE, out.getvalue())
 
 
 
