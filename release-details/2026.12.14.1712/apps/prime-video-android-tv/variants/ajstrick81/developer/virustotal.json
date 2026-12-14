@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "prime-video-android-tv-ajstrick81-armeabi-v7a.apk",
+      "sha256": "57894f269e2cca7e67270e9c248dec302f9e077069a7cb3c99e86cab5dd2f4e3",
+      "size": 21849734,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 66,
+      "timeout": 0,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/57894f269e2cca7e67270e9c248dec302f9e077069a7cb3c99e86cab5dd2f4e3/detection",
+      "last_analysis_date": 1789822962,
+      "reanalyzed": false
+    }
+  ]
+}
