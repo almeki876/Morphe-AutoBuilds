@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-14 21:05 JST
+- 最終更新日時: 2026-12-14 21:43 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -394,9 +394,9 @@
 
 ### TikTok
 
-リリース `2026.12.11.2233`（2日前）
+リリース `2026.12.14.2121`（0日前）
 
-[TikTok (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/tiktok-arm64-v8a-icysymmetra-v47.4.3.apk)
+[TikTok (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.2121/tiktok-arm64-v8a-icysymmetra-v48.1.3.apk)
 
 ## [arandomhooman](https://github.com/arandomhooman/hoomans-morphe-patches)
 
@@ -590,9 +590,9 @@
 
 ### Brave
 
-リリース `2026.12.11.2233`（2日前）
+リリース `2026.12.14.2121`（0日前）
 
-[Brave (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-09-05_06-02-JST/brave-universal-dh6k-v1.94.119.apk) · [Brave (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/brave-arm64-v8a-dh6k-v1.100.62.apk)
+[Brave (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-09-05_06-02-JST/brave-universal-dh6k-v1.94.119.apk) · [Brave (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.2121/brave-arm64-v8a-dh6k-v1.101.63.apk)
 
 ### Brave Beta
 
@@ -656,9 +656,9 @@
 
 ### Slack
 
-リリース `2026.12.11.2233`（2日前）
+リリース `2026.12.14.2121`（0日前）
 
-[Slack (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/slack-universal-slick-v26.11.30.0.apk) · [Slack (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/slack-arm64-v8a-slick-v26.11.30.0.apk)
+[Slack (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/slack-universal-slick-v26.11.30.0.apk) · [Slack (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.2121/slack-arm64-v8a-slick-v26.12.20.0.apk)
 
 ## [haukist](https://github.com/haukist/morphe-patches-smartnews)
 
@@ -680,9 +680,9 @@
 
 ### TimeTree
 
-リリース `2026.12.11.2233`（2日前）
+リリース `2026.12.14.2121`（0日前）
 
-[TimeTree (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/timetree-arm64-v8a-rico-v15.38.0.apk)
+[TimeTree (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.2121/timetree-arm64-v8a-rico-v15.39.0.apk)
 
 ## [shuhaibnc](https://github.com/shuhaibnc/morphe-patches)
 

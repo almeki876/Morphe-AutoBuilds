@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-14 21:06 JST
+- Generated: 2026-12-14 21:44 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ Last built version and last successful release (date and time, JST) for every co
 | Google Photos | RookieEnough | `8.4.0.1038368332` | 2026-12-11 22:33 | Not yet built |
 | Google Recorder | RookieEnough | `42458413 (4.2.20261122.1036639304)` | 2026-12-11 22:33 | Not yet built |
 | Threads | durgesh0505 | `458.0.0.54.164` | 2026-12-13 12:50 | OK |
-| TikTok | icysymmetra | `48.1.4` | 2026-12-11 22:33 | Not yet built |
+| TikTok | icysymmetra | `48.1.4` | 2026-12-14 21:21 | Not yet built |
 | Tumblr | arandomhooman | `47.5.0.107` | 2026-12-11 22:33 | Not yet built |
 | Twitch | arandomhooman | `3007026 (30.7.2)` | 2026-12-11 22:33 | Not yet built |
 | Twitch (Android TV) | ajstrick81 | `13.0.0.3` | 2026-12-14 17:12 | Not yet built |
@@ -76,7 +76,7 @@ Last built version and last successful release (date and time, JST) for every co
 | File Manager | rushiranpise | `2403085 (3.8.5)` | 2026-12-14 17:12 | OK |
 | Excel | rushiranpise | `2006247667 (16.0.20228.20090)` | 2026-12-11 22:33 | OK |
 | Amazon Music | RookieEnough | `526360110 (26.36.1)` | 2026-12-11 22:33 | Not yet built |
-| Brave | dh6k | `430006204 (1.100.62)` | 2026-12-11 22:33 | Not yet built |
+| Brave | dh6k | `430106304 (1.101.63)` | 2026-12-14 21:21 | Not yet built |
 | Brave Beta | dh6k | `430206104 (1.102.61)` | 2026-12-11 22:33 | Not yet built |
 | Brave Nightly | dh6k | `430302604 (1.103.26)` | 2026-12-11 22:33 | Not yet built |
 | Call Recorder | rushiranpise | `2.4.294` | 2026-12-11 22:33 | OK |
@@ -90,11 +90,11 @@ Last built version and last successful release (date and time, JST) for every co
 | ChatGPT | proteus | `1.2026.335` | 2026-12-11 22:33 | Not yet built |
 | Claude | proteus | `1.261207.19` | 2026-12-12 09:17 | Not yet built |
 | Yahoo! Transit | ayufa | `481 (8.5.8)` | 2026-12-14 17:12 | Not yet built |
-| Slack | slick | `26.12.10.0` | 2026-12-11 22:33 | OK |
+| Slack | slick | `90016485 (26.12.20.0)` | 2026-12-14 21:21 | OK |
 | SmartNews | haukist | `1147 (26.10.30)` | 2026-12-11 22:33 | Not yet built |
 | File Manager | dieroboter | `2403085 (3.8.5)` | 2026-12-14 17:12 | OK |
 | Poweramp | arandomhooman | `1031004 (build-1031-bundle-play)` | 2026-12-11 22:33 | Not yet built |
-| TimeTree | rico | `153800 (15.38.0)` | 2026-12-11 22:33 | Not yet built |
+| TimeTree | rico | `153900 (15.39.0)` | 2026-12-14 21:21 | Not yet built |
 | Audio Editor | mightymichs | `2.01.67.1126` | 2026-12-11 22:33 | OK |
 | Musicolet Cast Plugin | hxreborn | `9 (1.9)` | 2026-12-14 17:12 | Not yet built |
 | Tasker | heval99 | `5443 (6.6.18)` | 2026-12-14 17:12 | OK |
@@ -163,7 +163,7 @@ Last built version and last successful release (date and time, JST) for every co
 - **File Manager**: Order: Google Play → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / Last successful: — / Basis: no history
 - **Excel**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / Last successful: — / Basis: no history
 - **Amazon Music**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / Last successful: — / Basis: no history
-- **Brave**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / Last successful: Google Play / Basis: Google Play ok 3 / fail 0 / gate-rejected 0
+- **Brave**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / Last successful: Google Play / Basis: Google Play ok 4 / fail 0 / gate-rejected 0
 - **Brave Beta**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / Last successful: Google Play / Basis: Google Play ok 2 / fail 0 / gate-rejected 0
 - **Brave Nightly**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / Last successful: Google Play / Basis: Google Play ok 2 / fail 0 / gate-rejected 0
 - **Call Recorder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / Last successful: — / Basis: no history
@@ -178,7 +178,7 @@ Last built version and last successful release (date and time, JST) for every co
 - **Yahoo! Transit**: Order: Google Play → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Slack**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **SmartNews**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
-- **TimeTree**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / Last successful: Google Play / Basis: Google Play ok 3 / fail 0 / gate-rejected 0
+- **TimeTree**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / Last successful: Google Play / Basis: Google Play ok 4 / fail 0 / gate-rejected 0
 - **Audio Editor**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / Last successful: — / Basis: no history
 - **Musicolet Cast Plugin**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / Last successful: — / Basis: no history
 - **Tasker**: Order: APKMirror → GitHub → F-Droid → Google Play → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / Last successful: APKPure / Basis: APKMirror ok 0 / fail 5 / gate-rejected 0; APKPure ok 7 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 5 / gate-rejected 0; GitHub ok 0 / fail 5 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0

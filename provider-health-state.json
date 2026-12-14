@@ -111,7 +111,9 @@
     "49240404840|tasker|heval|fdroid|0|2026-12-14T08:18:18.700338+00:00": "2026-12-14T08:18:18.700338+00:00",
     "49240404840|tasker|heval|github|0|2026-12-14T08:18:18.700275+00:00": "2026-12-14T08:18:18.700275+00:00",
     "49240404840|tiktok|icysymmetra|google-play|1|2026-12-14T08:18:25.218192+00:00": "2026-12-14T08:18:25.218192+00:00",
-    "49240404840|timetree|rico|google-play|1|2026-12-14T08:17:42.560638+00:00": "2026-12-14T08:17:42.560638+00:00"
+    "49240404840|timetree|rico|google-play|1|2026-12-14T08:17:42.560638+00:00": "2026-12-14T08:17:42.560638+00:00",
+    "49284368667|brave|dh6k|google-play|1|2026-12-14T12:24:14.164595+00:00": "2026-12-14T12:24:14.164595+00:00",
+    "49284368667|timetree|rico|google-play|1|2026-12-14T12:23:57.242152+00:00": "2026-12-14T12:23:57.242152+00:00"
   },
   "apps": {
     "brave": {
@@ -120,10 +122,10 @@
           "consecutive_failures": 0,
           "failures": 0,
           "gate_rejections": 0,
-          "last_outcome_at": "2026-12-14T08:16:28.668907+00:00",
-          "last_success_at": "2026-12-14T08:16:28.668907+00:00",
+          "last_outcome_at": "2026-12-14T12:24:14.164595+00:00",
+          "last_success_at": "2026-12-14T12:24:14.164595+00:00",
           "opened_at": null,
-          "successes": 3
+          "successes": 4
         }
       }
     },
@@ -598,10 +600,10 @@
           "consecutive_failures": 0,
           "failures": 0,
           "gate_rejections": 0,
-          "last_outcome_at": "2026-12-14T08:17:42.560638+00:00",
-          "last_success_at": "2026-12-14T08:17:42.560638+00:00",
+          "last_outcome_at": "2026-12-14T12:23:57.242152+00:00",
+          "last_success_at": "2026-12-14T12:23:57.242152+00:00",
           "opened_at": null,
-          "successes": 3
+          "successes": 4
         }
       }
     },
@@ -782,10 +784,10 @@
     },
     "google-play": {
       "consecutive_failures": 0,
-      "last_outcome_at": "2026-12-14T08:18:25.218192+00:00",
+      "last_outcome_at": "2026-12-14T12:24:14.164595+00:00",
       "opened_at": null,
       "total_failures": 16,
-      "total_successes": 26
+      "total_successes": 28
     },
     "softonic": {
       "consecutive_failures": 3,

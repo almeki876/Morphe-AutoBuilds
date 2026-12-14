@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
 
-- 生成日時: 2026-12-14 21:06 JST
+- 生成日時: 2026-12-14 21:44 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -35,7 +35,7 @@
 | Google Photos | RookieEnough | `8.4.0.1038368332` | 2026-12-11 22:33 | 未ビルド |
 | Google Recorder | RookieEnough | `42458413 (4.2.20261122.1036639304)` | 2026-12-11 22:33 | 未ビルド |
 | Threads | durgesh0505 | `458.0.0.54.164` | 2026-12-13 12:50 | OK |
-| TikTok | icysymmetra | `48.1.4` | 2026-12-11 22:33 | 未ビルド |
+| TikTok | icysymmetra | `48.1.4` | 2026-12-14 21:21 | 未ビルド |
 | Tumblr | arandomhooman | `47.5.0.107` | 2026-12-11 22:33 | 未ビルド |
 | Twitch | arandomhooman | `3007026 (30.7.2)` | 2026-12-11 22:33 | 未ビルド |
 | Twitch (Android TV) | ajstrick81 | `13.0.0.3` | 2026-12-14 17:12 | 未ビルド |
@@ -76,7 +76,7 @@
 | File Manager | rushiranpise | `2403085 (3.8.5)` | 2026-12-14 17:12 | OK |
 | Excel | rushiranpise | `2006247667 (16.0.20228.20090)` | 2026-12-11 22:33 | OK |
 | Amazon Music | RookieEnough | `526360110 (26.36.1)` | 2026-12-11 22:33 | 未ビルド |
-| Brave | dh6k | `430006204 (1.100.62)` | 2026-12-11 22:33 | 未ビルド |
+| Brave | dh6k | `430106304 (1.101.63)` | 2026-12-14 21:21 | 未ビルド |
 | Brave Beta | dh6k | `430206104 (1.102.61)` | 2026-12-11 22:33 | 未ビルド |
 | Brave Nightly | dh6k | `430302604 (1.103.26)` | 2026-12-11 22:33 | 未ビルド |
 | Call Recorder | rushiranpise | `2.4.294` | 2026-12-11 22:33 | OK |
@@ -90,11 +90,11 @@
 | ChatGPT | proteus | `1.2026.335` | 2026-12-11 22:33 | 未ビルド |
 | Claude | proteus | `1.261207.19` | 2026-12-12 09:17 | 未ビルド |
 | Yahoo! Transit | ayufa | `481 (8.5.8)` | 2026-12-14 17:12 | 未ビルド |
-| Slack | slick | `26.12.10.0` | 2026-12-11 22:33 | OK |
+| Slack | slick | `90016485 (26.12.20.0)` | 2026-12-14 21:21 | OK |
 | SmartNews | haukist | `1147 (26.10.30)` | 2026-12-11 22:33 | 未ビルド |
 | File Manager | dieroboter | `2403085 (3.8.5)` | 2026-12-14 17:12 | OK |
 | Poweramp | arandomhooman | `1031004 (build-1031-bundle-play)` | 2026-12-11 22:33 | 未ビルド |
-| TimeTree | rico | `153800 (15.38.0)` | 2026-12-11 22:33 | 未ビルド |
+| TimeTree | rico | `153900 (15.39.0)` | 2026-12-14 21:21 | 未ビルド |
 | Audio Editor | mightymichs | `2.01.67.1126` | 2026-12-11 22:33 | OK |
 | Musicolet Cast Plugin | hxreborn | `9 (1.9)` | 2026-12-14 17:12 | 未ビルド |
 | Tasker | heval99 | `5443 (6.6.18)` | 2026-12-14 17:12 | OK |
@@ -163,7 +163,7 @@
 - **File Manager**: 順位: Google Play → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: — / 根拠: 履歴なし
 - **Excel**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: — / 根拠: 履歴なし
 - **Amazon Music**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: — / 根拠: 履歴なし
-- **Brave**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: Google Play / 根拠: Google Play 成功3・失敗0・ゲート却下0
+- **Brave**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: Google Play / 根拠: Google Play 成功4・失敗0・ゲート却下0
 - **Brave Beta**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: Google Play / 根拠: Google Play 成功2・失敗0・ゲート却下0
 - **Brave Nightly**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: Google Play / 根拠: Google Play 成功2・失敗0・ゲート却下0
 - **Call Recorder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: — / 根拠: 履歴なし
@@ -178,7 +178,7 @@
 - **Yahoo! Transit**: 順位: Google Play → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Slack**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **SmartNews**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **TimeTree**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: Google Play / 根拠: Google Play 成功3・失敗0・ゲート却下0
+- **TimeTree**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: Google Play / 根拠: Google Play 成功4・失敗0・ゲート却下0
 - **Audio Editor**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: — / 根拠: 履歴なし
 - **Musicolet Cast Plugin**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: — / 根拠: 履歴なし
 - **Tasker**: 順位: APKMirror → GitHub → F-Droid → Google Play → APKPure → Uptodown → Softonic → Aptoide → APKCombo → AndroidAPKsFree / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗5・ゲート却下0; APKPure 成功7・失敗0・ゲート却下0; F-Droid 成功0・失敗5・ゲート却下0; GitHub 成功0・失敗5・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0
