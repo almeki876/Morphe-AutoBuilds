@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-14 17:33 JST
+- Generated: 2026-12-14 21:06 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Last built version and last successful release (date and time, JST) for every co
 | YouTube Music | lavinhoque33 | `9.47.53` | 2026-12-14 17:12 | Not yet built |
 | AdGuard | rushiranpise | `4.16.2` | 2026-12-13 12:50 | OK |
 | Prime Video | semicoloncolonel | `3.0.484.2547` | 2026-12-14 17:12 | Not yet built |
-| Duolingo | hxreborn | `2514 (6.108.3)` | 2026-12-11 22:33 | Not yet built |
+| Duolingo | hxreborn | `2514 (6.108.3)` | 2026-12-14 20:59 | Not yet built |
 | Nova Launcher | Entree3k | `9.0.6` | 2026-12-11 22:33 | OK |
 | Proton VPN | rushiranpise | `5.22.3.0` | 2026-12-11 22:33 | OK |
 | Smart Launcher | heval99 | `660300 (6.6 build 030)` | 2026-12-14 17:12 | OK |
