@@ -96,12 +96,18 @@ def _open_auto_issues() -> list[dict]:
             # report regardless of which token posted it (PAT, app token),
             # so accept it when title and body both match the CI format.
             or _has_machine_body(str(issue.get("body") or ""))
-            # VirusTotal exclusion bodies use the Japanese template,
-            # not the machine fields; their auto-generation marker is
-            # the acceptance signal instead.
+            # VirusTotal exclusion bodies do not carry the machine
+            # fields; their auto-generation marker is the acceptance
+            # signal instead.  Accept the legacy Japanese marker too,
+            # for issues filed before the text moved to English.
             or (
                 str(issue.get("title") or "").startswith("[VirusTotal Exclusion]")
-                and "このIssueは自動的に作成されました" in str(issue.get("body") or "")
+                and (
+                    "This issue was created automatically."
+                    in str(issue.get("body") or "")
+                    or "このIssueは自動的に作成されました"
+                    in str(issue.get("body") or "")
+                )
             )
         )
     ]

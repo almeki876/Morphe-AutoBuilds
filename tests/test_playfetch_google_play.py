@@ -37,7 +37,10 @@ class PlayfetchGooglePlayTests(unittest.TestCase):
 
         def fake_run(command, *, cwd=None, env=None):
             if command == ["/usr/bin/playfetch", "version"]:
-                return mock.Mock(returncode=0, stdout="playfetch v0.9.1\n")
+                from src import tool_manifest
+
+                version = tool_manifest.get_tool("playfetch").version
+                return mock.Mock(returncode=0, stdout=f"playfetch {version}\n")
             output = Path(command[command.index("-out") + 1])
             (output / "base.apk").write_bytes(apk)
             (output / "manifest.json").write_text(

@@ -596,11 +596,11 @@ class ReportVirustotalExclusionsTests(unittest.TestCase):
 
         self.assertEqual(count, 1)
         self.assertIn(
-            "[VirusTotal Exclusion] youtube (morphe) - VirusTotal判定によりリリースから除外",
+            "[VirusTotal Exclusion] youtube (morphe) - withheld from release",
             output,
         )
-        self.assertIn("## 概要", output)
-        self.assertIn("※このIssueは自動的に作成されました。", output)
+        self.assertIn("withheld from the release", output)
+        self.assertIn("This issue was created automatically.", output)
         self.assertIn("`malicious`", output)
 
 

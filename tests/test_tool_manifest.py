@@ -40,7 +40,11 @@ class ManifestLoadingTests(unittest.TestCase):
         pins = tool_manifest.load_manifest()
         self.assertEqual(pins["apkeditor"].version, "V1.4.9")
         self.assertEqual(pins["apkeditor"].user, "REAndroid")
-        self.assertEqual(pins["morphe-cli"].version, "v2.6.3")
+        # The exact CLI pin moves with verified auto-bumps; assert the
+        # pin is a concrete release whose asset name carries it.
+        cli = pins["morphe-cli"]
+        self.assertRegex(cli.version, r"^v\d+\.\d+\.\d+$")
+        self.assertIn(cli.version.lstrip("v"), next(iter(cli.assets)))
         self.assertTrue(pins["morphe-cli"].matches_repo("MorpheApp", "morphe-cli"))
         for pin in pins.values():
             for asset in pin.assets.values():
@@ -209,15 +213,16 @@ class ApplyToolManifestTests(unittest.TestCase):
         self.assertEqual(expected, {})
 
     def test_manifest_digest_overrides_published_digest(self) -> None:
-        expected = {"morphe-desktop-2.6.3-all.jar": ("sha256", "0" * 64)}
+        pin = tool_manifest.get_tool("morphe-cli")
+        asset_name = next(iter(pin.assets))
+        expected = {asset_name: ("sha256", "0" * 64)}
         error = download_all_tools.apply_tool_manifest(
-            expected, ["morphe-desktop-2.6.3-all.jar"], "MorpheApp", "morphe-cli"
+            expected, [asset_name], "MorpheApp", "morphe-cli"
         )
         self.assertIsNone(error)
-        pin = tool_manifest.get_tool("morphe-cli")
         self.assertEqual(
-            expected["morphe-desktop-2.6.3-all.jar"],
-            ("sha256", pin.assets["morphe-desktop-2.6.3-all.jar"].sha256),
+            expected[asset_name],
+            ("sha256", pin.assets[asset_name].sha256),
         )
 
     def test_unpinned_asset_from_pinned_repo_is_an_error(self) -> None:
@@ -241,8 +246,9 @@ class CacheKeyToolPinTests(unittest.TestCase):
 
     def test_tool_pins_are_recorded_from_manifest(self) -> None:
         pins = resolve_build_tools.tool_pins()
-        self.assertEqual(pins["morphe-cli"], "v2.6.3")
-        self.assertEqual(pins["apkeditor"], "V1.4.9")
+        manifest = tool_manifest.load_manifest()
+        self.assertEqual(pins["morphe-cli"], manifest["morphe-cli"].version)
+        self.assertEqual(pins["apkeditor"], manifest["apkeditor"].version)
 
 
 class ToolPinsWithoutSrcPackageTests(unittest.TestCase):
@@ -284,8 +290,13 @@ class ToolPinsWithoutSrcPackageTests(unittest.TestCase):
             0,
             f"tool_pins() failed without curl_cffi: {result.stderr}",
         )
-        self.assertIn("'morphe-cli': 'v2.6.3'", result.stdout)
-        self.assertIn("'apkeditor': 'V1.4.9'", result.stdout)
+        manifest = tool_manifest.load_manifest()
+        self.assertIn(
+            f"'morphe-cli': '{manifest['morphe-cli'].version}'", result.stdout
+        )
+        self.assertIn(
+            f"'apkeditor': '{manifest['apkeditor'].version}'", result.stdout
+        )
         self.assertIn("SRC_IMPORTED False", result.stdout)
 
 

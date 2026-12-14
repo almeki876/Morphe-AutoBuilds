@@ -174,8 +174,10 @@ class H19NoteTests(unittest.TestCase):
 class L37ConsolidationTests(unittest.TestCase):
     def test_play_and_actionlint_pins_live_in_manifest(self) -> None:
         pins = tool_manifest.load_manifest()
-        self.assertEqual(pins["playfetch"].assets["playfetch-v0.9.1-linux-amd64"].sha256,
-                         "7c91fa249309ee2e4105b12a7dedcbdba5d8c20d2f978442d59669c3e5350293")
+        playfetch = pins["playfetch"]
+        playfetch_asset = next(iter(playfetch.assets.values()))
+        self.assertIn(playfetch.version, playfetch_asset.url)
+        self.assertEqual(len(playfetch_asset.sha256), 64)
         self.assertEqual(pins["apkeep"].version, "1.1.0")
         self.assertEqual(pins["actionlint"].version, "v1.7.12")
         self.assertEqual(
@@ -186,7 +188,7 @@ class L37ConsolidationTests(unittest.TestCase):
     def test_install_clients_read_from_manifest_and_share_hash(self) -> None:
         pins = tool_manifest.load_manifest()
         by_name = {c.name: c for c in install_google_play_clients.CLIENTS}
-        self.assertEqual(by_name["playfetch"].sha256, pins["playfetch"].assets["playfetch-v0.9.1-linux-amd64"].sha256)
+        self.assertEqual(by_name["playfetch"].sha256, next(iter(pins["playfetch"].assets.values())).sha256)
         self.assertEqual(by_name["apkeep"].url, pins["apkeep"].assets["apkeep-x86_64-unknown-linux-gnu"].url)
         self.assertIs(install_google_play_clients.sha256_file, install_google_play_clients.tool_manifest.sha256_file)
 
@@ -229,7 +231,7 @@ class L39ExitCodeTests(unittest.TestCase):
                                 "version": "V1.4.9",
                                 "assets": {
                                     "APKEditor-1.4.9.jar": {
-                                        "url": "https://example.invalid/APKEditor-1.4.9.jar",
+                                        "url": "https://github.com/REAndroid/APKEditor/releases/download/V1.4.9/APKEditor-1.4.9.jar",
                                         "sha256": "a" * 64,
                                         "size": 3,
                                     }

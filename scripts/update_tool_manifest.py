@@ -16,6 +16,12 @@ new release (e.g. renamed beyond the version substitution) aborts
 the whole run: the manifest is left untouched and the exit code is
 non-zero, with a per-tool ledger explaining each verdict.
 
+Pins whose assets are not hosted on github.com (e.g. the GitLab
+paresh-patches source) are skipped, not failed: the GitHub API can
+never verify them, and failing on them would block every verified
+bump behind a permanent 404 (issue #1678).  Their pins stay
+fail-closed and are bumped by hand.
+
 Exit codes: 0 = every pin already current, nothing changed;
 3 = at least one pin was bumped and the manifest rewritten;
 1 = verification failed, nothing changed;
@@ -36,6 +42,7 @@ import os
 import re
 import sys
 import tempfile
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -83,7 +90,7 @@ def _candidate_asset_names(asset_name: str, old_tag: str, new_tag: str) -> list[
 @dataclass
 class ToolOutcome:
     name: str
-    status: str  # "current" | "bumped" | "failed"
+    status: str  # "current" | "bumped" | "failed" | "skipped"
     ledger: list[str] = field(default_factory=list)
     new_entry: dict[str, Any] | None = None
 
@@ -125,6 +132,23 @@ def evaluate_tool(
     pin: ToolPin, fetch_json: FetchJson, download: Download
 ) -> ToolOutcome:
     outcome = ToolOutcome(name=pin.name, status="current")
+    # Pins whose assets are not hosted on github.com (e.g. the GitLab
+    # paresh-patches source) can never be verified through the GitHub
+    # API: querying it returns 404 forever, and the all-or-nothing run
+    # then blocks every verified bump behind it (issue #1678).  Such
+    # pins stay fail-closed at their pinned digest and are bumped by
+    # hand; they are not a verification failure.
+    hosts = {
+        urllib.parse.urlparse(asset.url).hostname for asset in pin.assets.values()
+    }
+    if hosts != {"github.com"}:
+        outcome.status = "skipped"
+        outcome.ledger.append(
+            f"{pin.name}: pin {pin.version} is not auto-tracked "
+            f"(assets hosted on {', '.join(sorted(h or '?' for h in hosts))}, "
+            "not github.com); pin left unchanged"
+        )
+        return outcome
     api = f"https://api.github.com/repos/{pin.user}/{pin.repo}"
     try:
         release = fetch_json(f"{api}/releases/latest")

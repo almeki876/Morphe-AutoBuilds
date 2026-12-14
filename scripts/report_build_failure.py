@@ -418,10 +418,26 @@ def _open_issues() -> list[dict]:
     return _OPEN_ISSUES_CACHE
 
 
+# Titles whose identity is the "[Kind] app (source) - " prefix; the
+# suffix wording changed when issue text moved to English, so exact
+# matching would orphan the legacy Japanese-suffix issues and file
+# duplicates.  Prefix matching adopts them and _publish rewrites the
+# title/body in place.
+_PREFIX_IDENTITY_RE = re.compile(
+    r"^(\[(?:Partial Patch Failure|VirusTotal Exclusion)\] .+? \(.+?\) - )"
+)
+
+
 def _issue_number(title: str) -> str | None:
     for item in _open_issues():
         if item.get("title") == title:
             return str(item["number"])
+    match = _PREFIX_IDENTITY_RE.match(title)
+    if match:
+        prefix = match.group(1)
+        for item in _open_issues():
+            if str(item.get("title") or "").startswith(prefix):
+                return str(item["number"])
     return None
 
 
@@ -849,15 +865,14 @@ def _partial_patch_body(report: dict, status: dict[str, str]) -> str:
     source_url = str(report.get("patch_source_url") or _patch_source_url(source))
     failed = [str(item) for item in report.get("failed_patches", []) if str(item).strip()]
     failed_lines = "\n".join(f"  - `{name}`" for name in failed)
-    return f"""## 概要
-ビルドとリリースは完了しましたが、パッチ適用時に以下のパッチが指紋不一致等の理由でスキップされました。上流のパッチソース（リポジトリ）の対応状況を確認してください。
+    return f"""The build and release completed, but these patches were skipped (fingerprint mismatch or similar). Check the upstream patch source.
 
-- **対象アプリ**: {app} ({package})
-- **パッチソース**: {source_url}
-- **適用に失敗したパッチ**:
+- **App:** {app} ({package})
+- **Patch source:** {source_url}
+- **Patches that failed to apply:**
 {failed_lines}
 
-※このIssueは自動的に作成されました。
+This issue was created automatically.
 """
 
 
@@ -880,7 +895,7 @@ def _manage_partial_patch_failures(report_root: Path) -> int:
             continue
         app = str(report.get("app_name") or "unknown")
         source_name = str(report.get("source_name") or report.get("source") or "unknown")
-        title = f"[Partial Patch Failure] {app} ({source_name}) - 一部パッチ適用失敗"
+        title = f"[Partial Patch Failure] {app} ({source_name}) - some patches failed to apply"
         _publish(title, _partial_patch_body(report, statuses.get((report.get("app_name"), report.get("source")), {})))
         created += 1
     return created
@@ -957,13 +972,9 @@ def _body(status: dict[str, str], report_root: Path, commit_sha: str | None = No
 - **Job:** {job_url}
 - **Commit:** `{sha}`
 
-## 概要
+The {phase} phase failed for `{app}` (patch source: {source_name}).
 
-`{app}`（パッチソース: {source_name}）の {phase} フェーズでビルドが失敗しました。
-
-- **対応が必要か:** 通常は不要です。次回の定期実行（2日に1回）で自動的に再試行されます。
-- **次に起きること:** 再試行に成功すると、このIssueは自動的にクローズされます。失敗が続く場合は、重複して起票せずこのIssueが更新されます。
-- **詳しく知りたい場合:** 原因の推定は下の「Hypothesis」、生ログは「Raw log excerpt」を参照してください。
+No action is usually needed: the next scheduled run retries automatically, and this issue closes after a successful retry. Continued failures update this issue. See "Hypothesis" for the likely cause and "Raw log excerpt" for the raw log.
 
 ## Hypothesis
 

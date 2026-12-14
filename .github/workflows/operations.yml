@@ -466,7 +466,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           title="Automated upstream check failed"
-          printf '# Automated Upstream Check Failure\n\n## 概要\n\n上流（パッチソース／APK）の更新チェックが失敗しました。新しい更新は検出されていない可能性があります。\n\n- **対応が必要か:** 通常は不要です。次回の定期実行（2日に1回）で自動的に再試行されます。\n- **次に起きること:** 再試行に成功すると、このIssueは自動的にクローズされます。失敗が続く場合は、重複して起票せずこのIssueが更新されます。\n- **詳しく知りたい場合:** 失敗した工程は実行ログのステージサマリーを参照してください。\n\nThe upstream check run failed; see the stage summary in the run log.\n\nWorkflow run: %s\n' "$RUN_URL" > upstream-failure-issue.md
+          printf 'The upstream update check failed, so new updates may not have been detected.\n\nNo action is usually needed: the next scheduled run retries automatically, and this issue closes after a successful retry. Continued failures update this issue.\n\nSee the stage summary in the run log for the failed stage.\n\nWorkflow run: %s\n' "$RUN_URL" > upstream-failure-issue.md
           # Same label guard as build.yml (A2-F03): the "bug" label
           # is defined nowhere else, and a labeled create against a
           # missing label fails — losing the failure report itself.
@@ -489,7 +489,7 @@ jobs:
           DEGRADED_STAGES: ${{ steps.stage-gate.outputs.degraded_stages }}
         run: |
           title="Japan exit node unreachable; upstream check continued on default route"
-          printf '# Japan Exit Node Unreachable\n\n## 概要\n\n出口ノードに繋がらず、日本経由の確認ができませんでした。更新チェックとビルド開始は既定経路で続行しております（ジョブは失敗しておりません）。\n\n- **影響:** APK版の解決がボット対策や地域差の影響を受ける可能性があります。\n- **対応:** 出口ノード機器（Galaxy A21）の電源とTailscaleの状態をご確認ください。\n- **次に起きること:** 次回実行で日本経由が回復すれば、このIssueは自動的にクローズされます。続く場合は、重複して起票せずこのIssueが更新されます。\n- **段階:**%s\n\nThe Japan exit node was unreachable, so the upstream check continued on the default route instead of failing. APK version resolution may be affected by bot blocks or region differences.\n\nWorkflow run: %s\n' "$DEGRADED_STAGES" "$RUN_URL" > japan-egress-degraded-issue.md
+          printf 'The Japan exit node was unreachable, so the upstream check continued on the default route. The job did not fail.\n\n- **Impact:** APK version resolution may hit bot blocks or region differences.\n- **Action:** Check power and Tailscale on the exit node device (Galaxy A21).\n- **Next:** This issue closes automatically once the Japan route recovers. Continued degradation updates this issue.\n- **Degraded stages:**%s\n\nWorkflow run: %s\n' "$DEGRADED_STAGES" "$RUN_URL" > japan-egress-degraded-issue.md
           # Same label guard as the failure issue above.
           gh label create bug --color "d73a4a" --description "Automated failure reports" --force >/dev/null 2>&1 || true
           issue=$(gh issue list --state open --search "$title in:title" --json number,title \
@@ -628,9 +628,7 @@ jobs:
         run: |
           title="Tool manifest update could not be verified"
           {
-            echo "# Tool Manifest Update Not Applied"
-            echo
-            echo "A pinned-tool update was detected but its digest could not be verified via two independent routes (or the update check failed). The pin was NOT moved."
+            echo "A pinned-tool update could not be verified via two independent routes, so the pin was not moved."
             echo
             echo "Workflow run: $RUN_URL"
             echo

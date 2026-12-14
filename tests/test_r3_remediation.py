@@ -570,15 +570,17 @@ class JapaneseIssueSummaryTests(unittest.TestCase):
             "error_code": "APK_BUILD_FAILED",
         }
 
-    def test_per_app_body_has_japanese_summary(self) -> None:
+    def test_per_app_body_has_english_summary(self) -> None:
         from scripts import report_build_failure
 
         body = report_build_failure._body(self._status(), Path("."))
-        self.assertIn("## 概要", body)
-        self.assertIn("自動的に再試行", body)
-        self.assertIn("自動的にクローズ", body)
-        # Summary precedes the English diagnostic sections.
-        self.assertLess(body.index("## 概要"), body.index("## Hypothesis"))
+        self.assertIn("No action is usually needed", body)
+        self.assertIn("retries automatically", body)
+        self.assertIn("closes after a successful retry", body)
+        # Summary precedes the diagnostic sections.
+        self.assertLess(
+            body.index("No action is usually needed"), body.index("## Hypothesis")
+        )
 
 
 

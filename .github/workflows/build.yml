@@ -2624,16 +2624,9 @@ jobs:
         run: |
           title="Automated APK build workflow failed"
           cat <<EOF > build-failure-issue.md
-          # Automated APK Build Failure Report
+          The APK build/release run failed. See the job summary below for the failed stage.
 
-          ## 概要
-
-          APKの自動ビルド／リリースの実行が失敗しました。下の「Job Status Summary」で、失敗した工程を確認できます。
-
-          - **対応が必要か:** 通常は不要です。次回の定期実行（2日に1回）で自動的に再試行されます。アプリごとの詳細な失敗は、別途起票されるアプリ別Issueを参照してください。
-          - **次に起きること:** 再試行に成功すると、このIssueは自動的にクローズされます。
-
-          An error occurred during the APK build and release workflow run.
+          No action is usually needed: the next scheduled run retries automatically, and this issue closes after a successful retry. Per-app failures are tracked in separate issues.
 
           ## Job Status Summary
           - **Download Tools**: ${TOOLS_RESULT}

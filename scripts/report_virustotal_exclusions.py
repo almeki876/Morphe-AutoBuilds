@@ -117,7 +117,7 @@ def _load_exclusions_strict(
 
 
 def _issue_title(app: str, source: str) -> str:
-    return f"[VirusTotal Exclusion] {app} ({source}) - VirusTotal判定によりリリースから除外"
+    return f"[VirusTotal Exclusion] {app} ({source}) - withheld from release"
 
 
 def _issue_body(exclusion: dict, release_tag: str) -> str:
@@ -126,38 +126,37 @@ def _issue_body(exclusion: dict, release_tag: str) -> str:
     package = report_build_failure._configured_package(app) or "unknown"
     source_url = report_build_failure._patch_source_url(source)
     base_files = [str(name) for name in exclusion.get("base_files") or []]
-    base_lines = "\n".join(f"  - `{name}`" for name in base_files) or "  - (記録なし)"
+    base_lines = "\n".join(f"  - `{name}`" for name in base_files) or "  - (not recorded)"
     sha256 = [str(value) for value in exclusion.get("sha256") or []]
-    sha_lines = "\n".join(f"  - `{value}`" for value in sha256) or "  - (記録なし)"
+    sha_lines = "\n".join(f"  - `{value}`" for value in sha256) or "  - (not recorded)"
     permalinks = [str(value) for value in exclusion.get("permalinks") or []]
     permalink_lines = (
-        "\n".join(f"  - {value}" for value in permalinks) or "  - (記録なし)"
+        "\n".join(f"  - {value}" for value in permalinks) or "  - (not recorded)"
     )
     apk_files = [str(name) for name in exclusion.get("apk_files") or []]
-    apk_lines = "\n".join(f"  - `{name}`" for name in apk_files) or "  - (記録なし)"
+    apk_lines = "\n".join(f"  - `{name}`" for name in apk_files) or "  - (not recorded)"
     failures = [str(value) for value in exclusion.get("failures") or []]
     failure_section = ""
     if failures:
         failure_lines = "\n".join(f"  - {value}" for value in failures)
-        failure_section = f"\n- **スキャン失敗の記録**:\n{failure_lines}\n"
-    return f"""## 概要
-ビルドは完了しましたが、ベースAPKのVirusTotalスキャンでクリーンな判定が得られなかったため、このアプリは統合リリースから除外されました。配布元のAPKまたはパッチソースの対応状況を確認してください。
+        failure_section = f"\n- **Scan failures:**\n{failure_lines}\n"
+    return f"""The build completed, but this app was withheld from the release because the base APK did not get a clean VirusTotal verdict. Check the source APK and the patch source.
 
-- **対象アプリ**: {app} ({package})
-- **パッチソース**: {source_url}
-- **VirusTotal判定**: `{exclusion.get('verdict') or 'unknown'}`（malicious: {int(exclusion.get('malicious') or 0)} / suspicious: {int(exclusion.get('suspicious') or 0)}）
-- **判定理由**: {exclusion.get('reason') or 'unknown'}
-- **対象のベースAPK**:
+- **App:** {app} ({package})
+- **Patch source:** {source_url}
+- **VirusTotal verdict:** `{exclusion.get('verdict') or 'unknown'}` (malicious: {int(exclusion.get('malicious') or 0)} / suspicious: {int(exclusion.get('suspicious') or 0)})
+- **Reason:** {exclusion.get('reason') or 'unknown'}
+- **Base APK:**
 {base_lines}
-- **SHA-256**:
+- **SHA-256:**
 {sha_lines}
-- **VirusTotalレポート**:
+- **VirusTotal reports:**
 {permalink_lines}
-- **除外されたリリース資産**:
+- **Withheld release assets:**
 {apk_lines}
-- **リリース**: {release_tag or 'unknown'}
+- **Release:** {release_tag or 'unknown'}
 {failure_section}
-※このIssueは自動的に作成されました。
+This issue was created automatically.
 """
 
 

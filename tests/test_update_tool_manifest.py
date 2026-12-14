@@ -125,6 +125,74 @@ class UpdateToolManifestTests(unittest.TestCase):
             self.assertEqual(code, updater.EXIT_FAILED)
             self.assertEqual(path.read_text(encoding="utf-8"), before)
 
+    def test_non_github_pin_is_skipped_not_failed(self) -> None:
+        # Issue #1678: paresh-patches is hosted on GitLab, so the
+        # GitHub latest-release query 404s forever and the
+        # all-or-nothing run blocked verified bumps behind it.
+        with tempfile.TemporaryDirectory() as directory:
+            path = _manifest(Path(directory))
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data["tools"]["paresh-patches"] = {
+                "user": "Paresh-Maheshwari",
+                "repo": "paresh-patches",
+                "version": "v1.20.1",
+                "assets": {
+                    "patches-1.20.1.mpp": {
+                        "url": "https://gitlab.com/Paresh-Maheshwari/paresh-patches/-/releases/v1.20.1/downloads/patches-1.20.1.mpp",
+                        "sha256": "c" * 64,
+                        "size": 456,
+                    }
+                },
+            }
+            path.write_text(json.dumps(data), encoding="utf-8")
+
+            def fetch(url: str) -> dict:
+                if "paresh" in url:
+                    raise AssertionError("non-GitHub pin must not be queried")
+                return _release()
+
+            code = updater.run(
+                manifest=path,
+                fetch_json=fetch,
+                download=_download_ok,
+            )
+            self.assertEqual(code, updater.EXIT_BUMPED)
+            updated = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(updated["tools"]["apkeditor"]["version"], "V1.5.0")
+            self.assertEqual(
+                updated["tools"]["paresh-patches"]["version"], "v1.20.1"
+            )
+
+    def test_only_non_github_pin_is_current(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "tools-manifest.json"
+            data = {
+                "schema": 1,
+                "tools": {
+                    "paresh-patches": {
+                        "user": "Paresh-Maheshwari",
+                        "repo": "paresh-patches",
+                        "version": "v1.20.1",
+                        "assets": {
+                            "patches-1.20.1.mpp": {
+                                "url": "https://gitlab.com/Paresh-Maheshwari/paresh-patches/-/releases/v1.20.1/downloads/patches-1.20.1.mpp",
+                                "sha256": "c" * 64,
+                                "size": 456,
+                            }
+                        },
+                    }
+                },
+            }
+            path.write_text(json.dumps(data), encoding="utf-8")
+            before = path.read_text(encoding="utf-8")
+
+            def boom(_url: str) -> dict:
+                raise AssertionError("non-GitHub pin must not be queried")
+
+            code = updater.run(manifest=path, fetch_json=boom, download=_download_ok)
+            self.assertEqual(code, updater.EXIT_CURRENT)
+            self.assertEqual(path.read_text(encoding="utf-8"), before)
+
     def test_current_pin_is_a_no_op(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             path = _manifest(Path(directory))

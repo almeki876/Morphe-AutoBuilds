@@ -1,5 +1,5 @@
-name: Actions / release issue / Actions・Releaseの問題
-description: Report workflow, release, artifact catalog, or update problems / workflow・Release・成果物一覧・更新処理の問題を報告
+name: Actions / release issue
+description: Report workflow, release, artifact catalog, or update problems
 title: "[CI] "
 labels:
   - bug
@@ -7,32 +7,28 @@ body:
   - type: markdown
     attributes:
       value: |
-        English and Japanese reports are both welcome. / 英語・日本語どちらで報告しても構いません。
-
-        Attach screenshots or short, relevant log excerpts by dragging them into the description, pasting them, or using the attachment button. Do not attach APK files, credentials, access tokens, or personal data. Redact secrets and unrelated account/device information before uploading.
-
-        スクリーンショットや必要なログは、説明欄へのドラッグ＆ドロップ、貼り付け、または添付ボタンから追加できます。APK本体、認証情報、アクセストークン、個人情報は添付しないでください。アップロード前に秘密情報や無関係なアカウント・端末情報を伏せてください。
+        You may attach screenshots or short log excerpts. Do not attach APK files, credentials, tokens, or personal data.
 
   - type: dropdown
     id: area
     attributes:
-      label: Affected area / 問題の場所
+      label: Affected area
       options:
         - Build and Release APKs
-        - Build All Apps / 全アプリビルド
+        - Build All Apps
         - VirusTotal
-        - Release or assets / Release作成・asset
-        - Direct download catalog / 直リンク一覧
-        - Automatic issue reporting / Issue自動報告
-        - Other GitHub Actions / その他のGitHub Actions
+        - Release or assets
+        - Direct download catalog
+        - Automatic issue reporting
+        - Other GitHub Actions
     validations:
       required: true
 
   - type: textarea
     id: symptom
     attributes:
-      label: What happened? / 何が起きましたか？
-      description: Explain what you expected and what actually happened. / 期待した結果と実際の結果を書いてください。
+      label: What happened?
+      description: Explain what you expected and what actually happened.
     validations:
       required: true
 
@@ -40,24 +36,23 @@ body:
     id: run
     attributes:
       label: Actions run URL or number / job name
-      description: Actions run URLまたは番号 / job名
-      placeholder: 例：32673762225 / Scan Base APKs with VirusTotal
+      placeholder: "e.g. 49240404840 / Build duolingo with hxreborn"
 
   - type: input
     id: app_source
     attributes:
-      label: Related app or source / 関係するアプリ・ソース
-      description: Optional; fill this in only if the issue affects a specific app or patch source. / 特定のアプリやパッチソースに限る場合だけ入力してください。
-      placeholder: 例：YouTube / morphe
+      label: Related app or source
+      description: Optional; only if the issue affects a specific app or patch source.
+      placeholder: "e.g. YouTube / morphe"
 
   - type: textarea
     id: logs
     attributes:
-      label: Error, logs, or screenshots / エラー・ログ・スクリーンショット
-      description: Add only relevant excerpts and redact secrets before attaching. / 関連する部分だけ記載し、添付前に秘密情報を伏せてください。
+      label: Error, logs, or screenshots
+      description: Add only relevant excerpts and redact secrets before attaching.
 
   - type: textarea
     id: extra
     attributes:
-      label: Additional details / 補足
-      description: Include how often it happens or what changed beforehand. / 発生頻度や直前の変更を記載してください。
+      label: Additional details
+      description: Include how often it happens or what changed beforehand.

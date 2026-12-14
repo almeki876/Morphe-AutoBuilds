@@ -1992,7 +1992,7 @@ class WorkflowHardeningTests(unittest.TestCase):
             "Japan exit node unreachable; upstream check continued on default route",
             notify,
         )
-        self.assertIn("既定経路で続行", notify)
+        self.assertIn("continued on the default route", notify)
         close = block.split("- name: Close Recovered Upstream Check Issues", 1)[
             1
         ].split("- name:", 1)[0]

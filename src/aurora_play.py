@@ -41,6 +41,7 @@ from src import (
     play_version_resolver,
     providers,
     run_budget,
+    tool_manifest,
 )
 from src import DEFAULT_GPLAYDL_LOCALES
 from src.versioning import VersionCandidate
@@ -48,8 +49,14 @@ from src.versioning import VersionCandidate
 OFFICIAL_GPLAYDL_COMMAND = "gplaydl"
 OFFICIAL_APKEEP_COMMAND = "apkeep"
 OFFICIAL_PLAYFETCH_COMMAND = "playfetch"
-SUPPORTED_APKEEP_VERSION = "1.1.0"
-SUPPORTED_PLAYFETCH_VERSION = "v0.9.1"
+def _supported_tool_version(name: str) -> str:
+    """Exact client version this module accepts, from the pin manifest.
+
+    The manifest pin is the single source of truth: a verified pin
+    bump (manual or auto-tracked) must not leave a stale hardcoded
+    version here rejecting the newly pinned client.
+    """
+    return tool_manifest.get_tool(name).version
 APKEEP_GOOGLE_PLAY_OPTIONS = (
     "device=px_9a,locale=ja_JP,timezone=Asia/Tokyo,split_apk=true"
 )
@@ -676,7 +683,7 @@ def _download_with_playfetch_google_play(
 ) -> Path:
     executable = shutil.which(OFFICIAL_PLAYFETCH_COMMAND)
     if not executable:
-        raise FileNotFoundError(f"playfetch {SUPPORTED_PLAYFETCH_VERSION} is required for Google Play")
+        raise FileNotFoundError(f"playfetch {_supported_tool_version('playfetch')} is required for Google Play")
     email = os.getenv("GPLAY_EMAIL", "").strip()
     aas_token = os.getenv("GPLAY_AAS_TOKEN", "").strip()
     if not email or not aas_token:
@@ -692,10 +699,10 @@ def _download_with_playfetch_google_play(
         env.pop(name, None)
     version_result = _run([executable, "version"], env=env)
     version_output = " ".join((version_result.stdout or "").split())
-    if version_result.returncode != 0 or version_output != f"playfetch {SUPPORTED_PLAYFETCH_VERSION}":
+    if version_result.returncode != 0 or version_output != f"playfetch {_supported_tool_version('playfetch')}":
         raise RuntimeError(
             "Google Play download requires exactly playfetch "
-            f"{SUPPORTED_PLAYFETCH_VERSION}, found {version_output or 'unknown'}"
+            f"{_supported_tool_version('playfetch')}, found {version_output or 'unknown'}"
         )
 
     with tempfile.TemporaryDirectory(prefix="playfetch-google-play-", dir=output_dir) as tmp:
@@ -759,7 +766,7 @@ def _download_with_apkeep_google_play(
     executable = shutil.which(OFFICIAL_APKEEP_COMMAND)
     if not executable:
         raise FileNotFoundError(
-            f"apkeep {SUPPORTED_APKEEP_VERSION} is required for Google Play fallback"
+            f"apkeep {_supported_tool_version('apkeep')} is required for Google Play fallback"
         )
     env = os.environ.copy()
     for name in (
@@ -768,10 +775,10 @@ def _download_with_apkeep_google_play(
         env.pop(name, None)
     version_result = _run([executable, "--version"], env=env)
     version_output = " ".join((version_result.stdout or "").split())
-    if version_result.returncode != 0 or version_output != f"apkeep {SUPPORTED_APKEEP_VERSION}":
+    if version_result.returncode != 0 or version_output != f"apkeep {_supported_tool_version('apkeep')}":
         raise RuntimeError(
             "apkeep Google Play fallback requires exactly "
-            f"{SUPPORTED_APKEEP_VERSION}, found {version_output or 'unknown'}"
+            f"{_supported_tool_version('apkeep')}, found {version_output or 'unknown'}"
         )
     email = os.getenv("GPLAY_EMAIL", "").strip()
     aas_token = os.getenv("GPLAY_AAS_TOKEN", "").strip()
