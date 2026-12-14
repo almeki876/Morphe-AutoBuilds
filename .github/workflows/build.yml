@@ -732,8 +732,13 @@ jobs:
           # the whole tail in every matrix job.  The authoritative
           # VirusTotal gate runs later in create-release over the
           # consolidated report, and an app whose scan result is
-          # missing there is withheld (fail-closed).
-          VT_IN_JOB_WAIT_SECONDS: '120'
+          # missing there is withheld (fail-closed).  The cap is sized
+          # so the upload of a fresh, large base APK completes before
+          # finalization terminates the scanner (at 120s five legs of
+          # the 2026-12-14 run were still scanning and were withheld
+          # as unknown); verdicts that finish later are recovered by
+          # hash lookup in create-release.
+          VT_IN_JOB_WAIT_SECONDS: '300'
         run: |
           if [ -n "$VT_PID" ]; then
             echo "Waiting up to ${VT_IN_JOB_WAIT_SECONDS}s for VirusTotal scan (PID $VT_PID)..."
@@ -1829,6 +1834,22 @@ jobs:
             --output-json virustotal_base_results.json \
             --output-markdown virustotal_base_results.md
 
+      # The per-leg scan wait is capped in the download job; a fresh
+      # hash's analysis often completes server-side while the build
+      # legs run.  Re-query missing verdicts by hash here (the
+      # base-input manifests carry the SHA-256; no base bytes are
+      # needed) so a completed analysis is not withheld as unknown.
+      # Fail-soft: anything still missing is withheld by the gate
+      # exactly as before.
+      - name: Recover Missing VirusTotal Results
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+          VT_RECOVERY_BUDGET_SECONDS: '600'
+          VT_REQUEST_INTERVAL_SECONDS: '8'
+        run: python3 scripts/recover_virustotal_results.py
+
       # operations.yml rebuild-release-details downloads this report from
       # the published release by name; without it that task can never
       # succeed.  It is a plain release asset (not a ci-transfer-* asset),
@@ -2128,6 +2149,22 @@ jobs:
             --directory ./vt-chunks \
             --output-json virustotal_base_results.json \
             --output-markdown virustotal_base_results.md
+
+      # The per-leg scan wait is capped in the download job; a fresh
+      # hash's analysis often completes server-side while the build
+      # legs run.  Re-query missing verdicts by hash here (the
+      # base-input manifests carry the SHA-256; no base bytes are
+      # needed) so a completed analysis is not withheld as unknown.
+      # Fail-soft: anything still missing is withheld by the gate
+      # exactly as before.
+      - name: Recover Missing VirusTotal Results
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+          VT_RECOVERY_BUDGET_SECONDS: '600'
+          VT_REQUEST_INTERVAL_SECONDS: '8'
+        run: python3 scripts/recover_virustotal_results.py
 
       - name: Check if Any APKs Were Built
         timeout-minutes: 30

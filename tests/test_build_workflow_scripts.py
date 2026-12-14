@@ -1827,11 +1827,22 @@ class WorkflowHardeningTests(unittest.TestCase):
     def test_vt_in_job_wait_is_capped(self) -> None:
         block = _build_job_block(self.workflow, "download-apps")
         wait = block.split("- name: Wait for Concurrent VirusTotal Scan", 1)[1]
-        self.assertIn("VT_IN_JOB_WAIT_SECONDS: '120'", wait)
+        # 300s (raised from 120s on 2026-12-14): at 120s the upload of
+        # a fresh, large base APK was still running at finalization
+        # and five legs were withheld as unknown.  Verdicts that
+        # finish after the cap are recovered by hash lookup in
+        # create-release / resume-draft-release.
+        self.assertIn("VT_IN_JOB_WAIT_SECONDS: '300'", wait)
         self.assertIn("still running after", wait)
         self.assertNotIn(
             'while kill -0 "$VT_PID" 2>/dev/null; do', self.workflow
         )
+        for job in ("create-release", "resume-draft-release"):
+            block = _build_job_block(self.workflow, job)
+            self.assertIn("Recover Missing VirusTotal Results", block, job)
+            self.assertIn(
+                "python3 scripts/recover_virustotal_results.py", block, job
+            )
 
     def test_tools_cache_miss_rebuilds_instead_of_failing(self) -> None:
         self.assertNotIn("fail-on-cache-miss: true", self.workflow)

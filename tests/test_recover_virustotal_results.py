@@ -1,0 +1,249 @@
+"""Gate-time VirusTotal verdict recovery (scripts/recover_virustotal_results).
+
+The per-leg scan wait is capped in the download job; a fresh hash's
+analysis that finishes server-side during the build legs must be
+recovered by hash lookup in create-release instead of withholding the
+pair as unknown.  Anything still inconclusive stays missing so the
+gate keeps failing closed.
+"""
+
+import json
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+from scripts import recover_virustotal_results as recover_module
+from scripts import virustotal_gate
+
+SHA_BRAVE = "b" * 64
+SHA_TASKER = "c" * 64
+
+
+def _manifest(root: Path, app: str, source: str, name: str, sha: str) -> None:
+    directory = root / f"{app}-{source}"
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "manifest.json").write_text(
+        json.dumps(
+            {
+                "app_name": app,
+                "source": source,
+                "arch": "arm64-v8a",
+                "version": "1.0",
+                "path": f"base-apk-input/{name}",
+                "sha256": sha,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def _attributes(**overrides):
+    attributes = {
+        "size": 12345,
+        "last_analysis_date": int(time.time()) - 60,
+        "last_analysis_stats": {
+            "malicious": 0,
+            "suspicious": 0,
+            "harmless": 0,
+            "undetected": 60,
+            "timeout": 0,
+            "failure": 0,
+            "unsupported": 0,
+        },
+        "last_analysis_results": {
+            "EngineA": {"category": "undetected", "result": None},
+        },
+    }
+    attributes.update(overrides)
+    return attributes
+
+
+class FakeLookup:
+    def __init__(self, responses):
+        self.responses = responses
+        self.calls = []
+        self.reanalyzed = []
+
+    def lookup(self, sha256):
+        self.calls.append(sha256)
+        response = self.responses.get(sha256)
+        if isinstance(response, list):
+            return response.pop(0) if response else None
+        return response
+
+    def reanalyze(self, sha256):
+        self.reanalyzed.append(sha256)
+
+
+class RecoverVirusTotalResultsTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.report = self.root / "virustotal_base_results.json"
+        self.markdown = self.root / "virustotal_base_results.md"
+        self.base_inputs = self.root / "base-apk-inputs"
+        _manifest(
+            self.base_inputs, "brave", "dh6k",
+            "brave-dh6k-arm64-v8a.apks", SHA_BRAVE,
+        )
+        _manifest(
+            self.base_inputs, "tasker", "heval",
+            "tasker-heval-arm64-v8a.apk", SHA_TASKER,
+        )
+        self.report.write_text(
+            json.dumps(
+                {
+                    "results": [
+                        {
+                            "file": "tasker-heval-arm64-v8a.apk",
+                            "sha256": SHA_TASKER,
+                            "size": 999,
+                            "analysis_id": "",
+                            "malicious": 0,
+                            "suspicious": 0,
+                            "harmless": 0,
+                            "undetected": 60,
+                            "timeout": 0,
+                            "failure": 0,
+                            "unsupported": 0,
+                            "verdict": "clean",
+                            "method": "hash lookup",
+                            "engines": {},
+                            "permalink": "https://www.virustotal.com/gui/file/" + SHA_TASKER,
+                            "last_analysis_date": int(time.time()) - 120,
+                            "reanalyzed": False,
+                        }
+                    ],
+                    "failures": [],
+                    "cache": {"version": 1, "results": {}},
+                    "provenance": {
+                        "run_id": "1",
+                        "run_attempt": "1",
+                        "release_tag": "2026.12.14.1712",
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+
+    def _recover(self, fake, budget=60.0):
+        return recover_module.recover(
+            self.report,
+            self.markdown,
+            self.base_inputs,
+            api_key="test-key",
+            budget_seconds=budget,
+            request_interval=0,
+            title="VirusTotal base APK scan results (before patching)",
+            lookup_factory=lambda: fake,
+            sleeper=lambda _seconds: None,
+        )
+
+    def test_recovers_missing_verdict_and_gate_passes(self):
+        fake = FakeLookup({SHA_BRAVE: _attributes()})
+        appended = self._recover(fake)
+        self.assertEqual(appended, 1)
+        self.assertEqual(fake.calls, [SHA_BRAVE])
+        payload = json.loads(self.report.read_text(encoding="utf-8"))
+        files = {item["file"]: item for item in payload["results"]}
+        self.assertEqual(files["brave-dh6k-arm64-v8a.apks"]["verdict"], "clean")
+        self.assertIn(SHA_BRAVE, payload["cache"]["results"])
+        self.assertTrue(self.markdown.is_file())
+        exclusions = virustotal_gate.compute_exclusions(
+            payload,
+            [("brave", "dh6k"), ("tasker", "heval")],
+            expected_files=virustotal_gate.expected_base_files(self.base_inputs),
+            expected_hashes=virustotal_gate.expected_base_hashes(self.base_inputs),
+        )
+        self.assertEqual(exclusions, [])
+
+    def test_unknown_hash_stays_missing_fail_closed(self):
+        fake = FakeLookup({SHA_BRAVE: None})
+        appended = self._recover(fake)
+        self.assertEqual(appended, 0)
+        payload = json.loads(self.report.read_text(encoding="utf-8"))
+        self.assertEqual(len(payload["results"]), 1)
+
+    def test_queued_analysis_polls_until_conclusive(self):
+        queued = _attributes(
+            last_analysis_stats={
+                "malicious": 0,
+                "suspicious": 0,
+                "harmless": 0,
+                "undetected": 0,
+                "timeout": 0,
+                "failure": 0,
+                "unsupported": 0,
+            }
+        )
+        fake = FakeLookup({SHA_BRAVE: [queued, _attributes()]})
+        appended = self._recover(fake)
+        self.assertEqual(appended, 1)
+        self.assertEqual(len(fake.calls), 2)
+
+    def test_stale_analysis_requests_reanalysis(self):
+        stale = _attributes(last_analysis_date=int(time.time()) - 200 * 86400)
+        fake = FakeLookup({SHA_BRAVE: [stale, _attributes()]})
+        appended = self._recover(fake)
+        self.assertEqual(appended, 1)
+        self.assertEqual(fake.reanalyzed, [SHA_BRAVE])
+        payload = json.loads(self.report.read_text(encoding="utf-8"))
+        entry = [
+            item for item in payload["results"]
+            if item["file"] == "brave-dh6k-arm64-v8a.apks"
+        ][0]
+        self.assertTrue(entry["reanalyzed"])
+
+    def test_malicious_verdict_is_recorded_not_hidden(self):
+        malicious = _attributes(
+            last_analysis_stats={
+                "malicious": 5,
+                "suspicious": 0,
+                "harmless": 0,
+                "undetected": 55,
+                "timeout": 0,
+                "failure": 0,
+                "unsupported": 0,
+            },
+            last_analysis_results={
+                "EngineA": {"category": "malicious", "result": "Trojan.X"},
+            },
+        )
+        fake = FakeLookup({SHA_BRAVE: malicious})
+        appended = self._recover(fake)
+        self.assertEqual(appended, 1)
+        payload = json.loads(self.report.read_text(encoding="utf-8"))
+        entry = [
+            item for item in payload["results"]
+            if item["file"] == "brave-dh6k-arm64-v8a.apks"
+        ][0]
+        self.assertNotEqual(entry["verdict"], "clean")
+        exclusions = virustotal_gate.compute_exclusions(
+            payload,
+            [("brave", "dh6k")],
+            expected_files=virustotal_gate.expected_base_files(self.base_inputs),
+            expected_hashes=virustotal_gate.expected_base_hashes(self.base_inputs),
+        )
+        self.assertEqual(len(exclusions), 1)
+
+    def test_no_api_key_skips_without_touching_report(self):
+        before = self.report.read_text(encoding="utf-8")
+        appended = recover_module.recover(
+            self.report,
+            self.markdown,
+            self.base_inputs,
+            api_key="",
+            budget_seconds=60,
+            request_interval=0,
+            title="t",
+            lookup_factory=lambda: self.fail("must not build a client"),
+            sleeper=lambda _seconds: None,
+        )
+        self.assertEqual(appended, 0)
+        self.assertEqual(self.report.read_text(encoding="utf-8"), before)
+
+
+if __name__ == "__main__":
+    unittest.main()
