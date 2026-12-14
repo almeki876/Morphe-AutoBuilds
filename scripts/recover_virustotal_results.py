@@ -200,14 +200,32 @@ class VirusTotalLookup:
         attributes = payload.get("data", {}).get("attributes", {})
         return attributes if isinstance(attributes, dict) else {}
 
-    def reanalyze(self, sha256: str) -> None:
-        status, _payload = self._request(
+    def reanalyze(self, sha256: str) -> str:
+        status, payload = self._request(
             "POST", f"{API_BASE}/files/{quote(sha256)}/analyse"
         )
         if status not in (200, 201):
             raise RuntimeError(
                 f"VirusTotal reanalysis HTTP {status} for {sha256[:12]}"
             )
+        analysis_id = payload.get("data", {}).get("id")
+        if not isinstance(analysis_id, str) or not analysis_id:
+            raise RuntimeError(
+                f"VirusTotal reanalysis returned no analysis ID for {sha256[:12]}"
+            )
+        return analysis_id
+
+    def analysis(self, analysis_id: str) -> dict[str, Any] | None:
+        """Analysis attributes, or None while VT cannot see it yet."""
+        status, payload = self._request(
+            "GET", f"{API_BASE}/analyses/{quote(analysis_id, safe='')}"
+        )
+        if status == 404:
+            return None
+        if status != 200:
+            raise RuntimeError(f"VirusTotal analysis HTTP {status}")
+        attributes = payload.get("data", {}).get("attributes", {})
+        return attributes if isinstance(attributes, dict) else {}
 
 
 def _entry_for(
@@ -218,6 +236,7 @@ def _entry_for(
     now: float,
     max_age: float,
     reanalyzed: bool,
+    analysis_id: str = "",
 ) -> dict[str, Any] | None:
     """A merged-report result entry, or None when not conclusive/fresh."""
     stats = _stats(attributes)
@@ -232,7 +251,7 @@ def _entry_for(
         "file": filename,
         "sha256": sha256,
         "size": size if isinstance(size, int) and not isinstance(size, bool) and size >= 0 else 0,
-        "analysis_id": "",
+        "analysis_id": analysis_id,
         **stats,
         "verdict": derive_verdict(
             malicious=stats["malicious"],
@@ -440,6 +459,8 @@ def recover(
     deadline = clock() + max(0.0, budget_seconds)
     recovered: dict[str, dict[str, Any]] = {}
     reanalysis_requested: set[str] = set()
+    analysis_ids: dict[str, str] = {}
+    last_attributes: dict[str, dict[str, Any]] = {}
     last_reason: dict[str, str] = {}
     pending = dict(missing)
 
@@ -447,6 +468,62 @@ def recover(
         for sha256 in sorted(pending):
             if clock() >= deadline and recovered:
                 break
+            analysis_id = analysis_ids.get(sha256)
+            if analysis_id:
+                # Poll the analysis we requested, as the download-leg
+                # scanner does.  The file record can lag a completed
+                # analysis; discarding the ID left recovery unable to
+                # tell queued from completed-but-not-yet-reflected.
+                try:
+                    analysis = client.analysis(analysis_id)
+                except (RuntimeError, URLError, OSError) as error:
+                    print(
+                        f"::warning::VirusTotal recovery analysis lookup "
+                        f"failed for {sha256[:12]}...: {error}",
+                        flush=True,
+                    )
+                    continue
+                if analysis is None:
+                    reason = "requested analysis is not visible yet"
+                elif analysis.get("status") == "completed":
+                    attributes = dict(last_attributes.get(sha256, {}))
+                    attributes["last_analysis_date"] = analysis.get("date")
+                    attributes["last_analysis_stats"] = analysis.get("stats")
+                    attributes["last_analysis_results"] = analysis.get("results")
+                    entry = _entry_for(
+                        sorted(pending[sha256])[0],
+                        sha256,
+                        attributes,
+                        now=wall_clock(),
+                        max_age=max_age,
+                        reanalyzed=True,
+                        analysis_id=analysis_id,
+                    )
+                    if entry is not None:
+                        recovered[sha256] = entry
+                        del pending[sha256]
+                        continue
+                    reason = (
+                        "requested analysis completed but its stats/date "
+                        "were not conclusive; polling the file record"
+                    )
+                    del analysis_ids[sha256]
+                elif analysis.get("status") in {"queued", "in-progress"}:
+                    reason = f"requested analysis is {analysis['status']}"
+                else:
+                    reason = (
+                        "requested analysis returned unexpected status "
+                        f"{analysis.get('status')!r}; polling the file record"
+                    )
+                    del analysis_ids[sha256]
+                if last_reason.get(sha256) != reason:
+                    last_reason[sha256] = reason
+                    print(
+                        f"VirusTotal recovery: {sha256[:12]}... not "
+                        f"conclusive yet: {reason}; still polling.",
+                        flush=True,
+                    )
+                continue
             try:
                 attributes = client.lookup(sha256)
             except (RuntimeError, URLError, OSError) as error:
@@ -471,6 +548,7 @@ def recover(
                 )
                 del pending[sha256]
                 continue
+            last_attributes[sha256] = attributes
             entry = _entry_for(
                 sorted(pending[sha256])[0],
                 sha256,
@@ -495,16 +573,12 @@ def recover(
                     flush=True,
                 )
             date = _fresh_date(attributes, now=wall_clock(), max_age=max_age)
-            # A record with no last_analysis_stats at all (the
-            # disney-plus hash sat like that for over eight hours)
-            # never gets analysed by polling alone: the upload
-            # created the record but no analysis was queued, so
-            # request one explicitly, exactly as for a stale
-            # verdict.  A queued analysis carries a fresh date and
-            # is only polled.
+            # A missing or stale verdict never becomes fresh by
+            # polling the file record alone, so request an analysis
+            # explicitly and poll that analysis by ID.
             if date is None and sha256 not in reanalysis_requested:
                 try:
-                    client.reanalyze(sha256)
+                    analysis_ids[sha256] = client.reanalyze(sha256)
                     reanalysis_requested.add(sha256)
                     print(
                         f"VirusTotal recovery: requested fresh analysis "

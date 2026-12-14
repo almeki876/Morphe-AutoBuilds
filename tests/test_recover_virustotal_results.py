@@ -64,11 +64,33 @@ def _attributes(**overrides):
     return attributes
 
 
+def _analysis(status="completed"):
+    return {
+        "status": status,
+        "date": int(time.time()) - 30,
+        "stats": {
+            "malicious": 0,
+            "suspicious": 0,
+            "harmless": 0,
+            "undetected": 60,
+            "timeout": 1,
+            "confirmed-timeout": 2,
+            "failure": 0,
+            "type-unsupported": 4,
+        },
+        "results": {
+            "EngineA": {"category": "undetected", "result": None},
+        },
+    }
+
+
 class FakeLookup:
-    def __init__(self, responses):
+    def __init__(self, responses, analyses=None):
         self.responses = responses
+        self.analyses = analyses or {}
         self.calls = []
         self.reanalyzed = []
+        self.analysis_calls = []
 
     def lookup(self, sha256):
         self.calls.append(sha256)
@@ -79,6 +101,14 @@ class FakeLookup:
 
     def reanalyze(self, sha256):
         self.reanalyzed.append(sha256)
+        return f"analysis-{sha256[:12]}"
+
+    def analysis(self, analysis_id):
+        self.analysis_calls.append(analysis_id)
+        response = self.analyses.get(analysis_id)
+        if isinstance(response, list):
+            return response.pop(0) if response else None
+        return response
 
 
 class RecoverVirusTotalResultsTests(unittest.TestCase):
@@ -193,16 +223,24 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
 
     def test_stale_analysis_requests_reanalysis(self):
         stale = _attributes(last_analysis_date=int(time.time()) - 200 * 86400)
-        fake = FakeLookup({SHA_BRAVE: [stale, _attributes()]})
+        analysis_id = f"analysis-{SHA_BRAVE[:12]}"
+        fake = FakeLookup(
+            {SHA_BRAVE: [stale]},
+            {analysis_id: [_analysis("queued"), _analysis()]},
+        )
         appended = self._recover(fake)
         self.assertEqual(appended, 1)
         self.assertEqual(fake.reanalyzed, [SHA_BRAVE])
+        self.assertEqual(fake.analysis_calls, [analysis_id, analysis_id])
         payload = json.loads(self.report.read_text(encoding="utf-8"))
         entry = [
             item for item in payload["results"]
             if item["file"] == "brave-dh6k-arm64-v8a.apks"
         ][0]
         self.assertTrue(entry["reanalyzed"])
+        self.assertEqual(entry["analysis_id"], analysis_id)
+        self.assertEqual(entry["timeout"], 3)
+        self.assertEqual(entry["unsupported"], 4)
 
     def test_malicious_verdict_is_recorded_not_hidden(self):
         malicious = _attributes(
@@ -359,16 +397,20 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
 
 
     def test_record_without_analysis_stats_requests_analysis(self):
-        # disney-plus 2026-12-14: the file record existed for over
-        # eight hours with no last_analysis_stats, so polling alone
-        # never produced a verdict.  Recovery must request an
-        # analysis for such a record, then poll for its result.
+        # A record without stats/date never becomes conclusive by
+        # polling the file record alone.  Recovery must request an
+        # analysis for such a record, then poll that analysis.
         no_stats = _attributes()
         del no_stats["last_analysis_stats"]
         del no_stats["last_analysis_date"]
-        fake = FakeLookup({SHA_BRAVE: [no_stats, _attributes()]})
+        analysis_id = f"analysis-{SHA_BRAVE[:12]}"
+        fake = FakeLookup(
+            {SHA_BRAVE: [no_stats]},
+            {analysis_id: [_analysis()]},
+        )
         appended = self._recover(fake)
         self.assertEqual(fake.reanalyzed, [SHA_BRAVE])
+        self.assertEqual(fake.analysis_calls, [analysis_id])
         self.assertEqual(appended, 1)
 
     def test_queued_analysis_reason_is_logged(self):
