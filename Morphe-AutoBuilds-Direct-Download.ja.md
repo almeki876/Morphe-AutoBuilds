@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-13 12:57 JST
+- 最終更新日時: 2026-12-14 17:32 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -64,27 +64,27 @@
 
 ### YouTube
 
-リリース `2026.12.13.0847`（0日前）
+リリース `2026.12.14.1712`（0日前）
 
-[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.0847/youtube-arm64-v8a-morphe-v21.23.492.apk)
+[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/youtube-arm64-v8a-morphe-v21.23.492.apk)
 
 ### YouTube Music
 
-リリース `2026.12.12.2307`（1日前）
+リリース `2026.12.14.1712`（0日前）
 
-[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.2307/youtube-music-arm64-v8a-morphe-v9.15.51.apk)
+[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/youtube-music-arm64-v8a-morphe-v9.15.51.apk)
 
 ## [Anddea](https://github.com/anddea/revanced-patches)
 
 ### YouTube
 
-リリース `2026.12.13.0911`（0日前）
+リリース `2026.12.13.0911`（1日前）
 
 [YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.0911/youtube-arm64-v8a-revanced-anddea-v21.13.164.apk)
 
 ### YouTube Music
 
-リリース `2026.12.13.0911`（0日前）
+リリース `2026.12.13.0911`（1日前）
 
 [YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.0911/youtube-music-arm64-v8a-revanced-anddea-v9.15.51.apk)
 
@@ -92,21 +92,21 @@
 
 ### YouTube
 
-リリース `2026.12.13.0847`（0日前）
+リリース `2026.12.14.1712`（0日前）
 
-[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.0847/youtube-arm64-v8a-lavinhoque33-v21.13.164.apk)
+[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/youtube-arm64-v8a-lavinhoque33-v21.13.164.apk)
 
 ### YouTube Music
 
-リリース `2026.12.12.2307`（1日前）
+リリース `2026.12.14.1712`（0日前）
 
-[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.2307/youtube-music-arm64-v8a-lavinhoque33-v9.15.51.apk)
+[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/youtube-music-arm64-v8a-lavinhoque33-v9.15.51.apk)
 
 ## [rushiranpise](https://github.com/rushiranpise/morphe-patches)
 
 ### AdGuard
 
-リリース `2026.12.13.1250`（0日前）
+リリース `2026.12.13.1250`（1日前）
 
 [AdGuard (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.1250/adguard-arm64-v8a-rushiranpise-v4.14.68.apk)
 
@@ -142,7 +142,7 @@
 
 ### Windscribe VPN
 
-リリース `2026.12.13.1250`（0日前）
+リリース `2026.12.13.1250`（1日前）
 
 [Windscribe VPN (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/windscribe-vpn-universal-rushiranpise-v4.3.2360.apk) · [Windscribe VPN (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.1250/windscribe-vpn-arm64-v8a-rushiranpise-v4.3.apk)
 
@@ -190,7 +190,7 @@
 
 ### File Manager
 
-リリース `2026.12.13.1250`（0日前）
+リリース `2026.12.13.1250`（1日前）
 
 [File Manager (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.1250/file-manager-arm64-v8a-rushiranpise-v3.8.2.apk)
 
@@ -208,7 +208,7 @@
 
 ### CamScanner
 
-リリース `2026.12.13.1250`（0日前）
+リリース `2026.12.13.1250`（1日前）
 
 [CamScanner (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.1250/camscanner-arm64-v8a-rushiranpise-v7.24.5.2608200000.apk)
 
@@ -222,9 +222,9 @@
 
 ### Prime Video
 
-リリース `2026.12.11.2233`（2日前）
+リリース `2026.12.14.1712`（0日前）
 
-[Prime Video (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/prime-video-arm64-v8a-semicoloncolonel-v3.0.483.2247.apk)
+[Prime Video (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/prime-video-arm64-v8a-semicoloncolonel-v3.0.483.2247.apk)
 
 ## [hxreborn](https://github.com/hxreborn/morphe-patches)
 
@@ -236,21 +236,21 @@
 
 ### Proton Mail
 
-リリース `2026.12.11.2233`（2日前）
+リリース `2026.12.14.1712`（0日前）
 
-[Proton Mail (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/proton-mail-arm64-v8a-hxreborn-v7.12.13.apk)
+[Proton Mail (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/proton-mail-arm64-v8a-hxreborn-v7.12.13.apk)
 
 ### Musicolet
 
-リリース `2026.12.11.2233`（2日前）
+リリース `2026.12.14.1712`（0日前）
 
-[Musicolet (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/musicolet-arm64-v8a-hxreborn-v6.14.1-build540.apk)
+[Musicolet (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/musicolet-arm64-v8a-hxreborn-v6.14.1-build540.apk)
 
 ### Musicolet Cast Plugin
 
-リリース `2026.12.11.2233`（2日前）
+リリース `2026.12.14.1712`（0日前）
 
-[Musicolet Cast Plugin (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/castplugin-musicolet-universal-hxreborn-v1.9.apk) · [Musicolet Cast Plugin (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/castplugin-musicolet-arm64-v8a-hxreborn-v1.9.apk)
+[Musicolet Cast Plugin (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/castplugin-musicolet-universal-hxreborn-v1.9.apk) · [Musicolet Cast Plugin (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/castplugin-musicolet-arm64-v8a-hxreborn-v1.9.apk)
 
 ## [Entree3k](https://github.com/Entree3k/Morning-Entree-Patches)
 
@@ -268,7 +268,7 @@
 
 ### Sleep as Android
 
-リリース `2026.12.13.1250`（0日前）
+リリース `2026.12.13.1250`（1日前）
 
 [Sleep as Android (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.1250/sleep-as-android-arm64-v8a-morning-entree-v20260616.apk)
 
@@ -276,15 +276,15 @@
 
 ### Smart Launcher
 
-リリース `2026.12.11.2233`（2日前）
+リリース `2026.12.14.1712`（0日前）
 
-[Smart Launcher (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/smart_launcher-arm64-v8a-heval-v6.6-build-030.apk)
+[Smart Launcher (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/smart_launcher-arm64-v8a-heval-v6.6-build-030.apk)
 
 ### Tasker
 
-リリース `2026.12.13.1250`（0日前）
+リリース `2026.12.14.1712`（0日前）
 
-[Tasker (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.1250/tasker-arm64-v8a-heval-v6.6.18.apk)
+[Tasker (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/tasker-arm64-v8a-heval-v6.6.18.apk)
 
 ## [V4n1X](https://github.com/V4n1X/morphe-patches)
 
@@ -298,15 +298,15 @@
 
 ### WPS Office
 
-リリース `2026.12.11.2233`（2日前）
+リリース `2026.12.14.1712`（0日前）
 
-[WPS Office (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/wps-office-arm64-v8a-gindoki19-v26.11.1.apk)
+[WPS Office (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/wps-office-arm64-v8a-gindoki19-v26.11.1.apk)
 
 ### Xodo
 
-リリース `2026.12.11.2233`（2日前）
+リリース `2026.12.14.1712`（0日前）
 
-[Xodo (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/xodo-arm64-v8a-gindoki19-v11.4.0.apk)
+[Xodo (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/xodo-arm64-v8a-gindoki19-v11.4.0.apk)
 
 ## [rushiranpise universal](https://github.com/rushiranpise/Ri-Vanced-Universal-Morphe-Patches)
 
@@ -386,7 +386,7 @@
 
 ### Threads
 
-リリース `2026.12.13.1250`（0日前）
+リリース `2026.12.13.1250`（1日前）
 
 [Threads (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.1250/threads-arm64-v8a-durgesh0505-v434.0.0.41.74.apk)
 
@@ -440,25 +440,25 @@
 
 ### Twitch (Android TV)
 
-リリース `2026.12.12.0917`（1日前）
+リリース `2026.12.14.1712`（0日前）
 
-[Twitch (Android TV) (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/twitch-android-tv-arm64-v8a-ajstrick81-v13.0.0.2.apk)
+[Twitch (Android TV) (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/twitch-android-tv-arm64-v8a-ajstrick81-v13.0.0.2.apk)
 
 ### Prime Video (Android TV)
 
-リリース `2026.12.12.0917`（1日前）
+リリース `2026.12.14.1712`（0日前）
 
-[Prime Video (Android TV) (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/prime-video-android-tv-arm64-v8a-ajstrick81-v6.23.23%2Bv15.5.0.70-armv7a.apk) · [Prime Video (Android TV) (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/prime-video-android-tv-armeabi-v7a-ajstrick81-v6.24.7-v16.0.0.332-allAbis.apk)
+[Prime Video (Android TV) (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/prime-video-android-tv-arm64-v8a-ajstrick81-v6.23.23%2Bv15.5.0.70-armv7a.apk) · [Prime Video (Android TV) (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/prime-video-android-tv-armeabi-v7a-ajstrick81-v6.24.7-v16.0.0.332-allAbis.apk)
 
 ### Netflix
 
-リリース `2026.12.12.0917`（1日前）
+リリース `2026.12.14.1712`（0日前）
 
-[Netflix (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/netflix-ninja-arm64-v8a-ajstrick81-v13.0.1.build.25028.apk) · [Netflix (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
+[Netflix (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/netflix-ninja-arm64-v8a-ajstrick81-v13.0.1.build.25028.apk) · [Netflix (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
 
 ### Disney+
 
-リリース `2026.12.12.0917`（1日前）
+リリース `2026.12.12.0917`（2日前）
 
 [Disney+ (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/disney-plus-universal-ajstrick81-v26.16.0%2Brc2-2026.09.08.apk) · [Disney+ (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/disney-plus-arm64-v8a-ajstrick81-v26.16.0-rc2-2026.09.08.apk)
 
@@ -466,15 +466,15 @@
 
 ### GitHub
 
-リリース `2026.12.11.2233`（2日前）
+リリース `2026.12.14.1712`（0日前）
 
-[GitHub (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/github-arm64-v8a-amfakh-v1.287.0.apk)
+[GitHub (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/github-arm64-v8a-amfakh-v1.287.0.apk)
 
 ### Windy
 
-リリース `2026.12.11.2233`（2日前）
+リリース `2026.12.14.1712`（0日前）
 
-[Windy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/windy-arm64-v8a-amfakh-v51.5.0.apk)
+[Windy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/windy-arm64-v8a-amfakh-v51.5.0.apk)
 
 ## [mightymichs](https://github.com/mich111discord/MightyMichs-Patches)
 
@@ -494,9 +494,9 @@
 
 ### XRecorder
 
-リリース `2026.12.12.0917`（1日前）
+リリース `2026.12.14.1712`（0日前）
 
-[XRecorder (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/xrecorder-arm64-v8a-rimixyz-v2.5.6.1.apk)
+[XRecorder (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/xrecorder-arm64-v8a-rimixyz-v2.5.6.1.apk)
 
 ## [rabilrbl](https://github.com/rabilrbl/fluffy-patches)
 
@@ -534,9 +534,9 @@
 
 ### Gboard
 
-リリース `2026.12.11.2233`（2日前）
+リリース `2026.12.14.1712`（0日前）
 
-[Gboard (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk)
+[Gboard (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk)
 
 ## [jkennethcarino](https://github.com/jkennethcarino/adobo)
 
@@ -550,9 +550,9 @@
 
 ### Prime Video (Android TV)
 
-リリース `2026.12.12.0917`（1日前）
+リリース `2026.12.14.1712`（0日前）
 
-[Prime Video (Android TV) (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/prime-video-android-tv-armeabi-v7a-ajstrick81-clone-v6.24.7-v16.0.0.332-allAbis.apk)
+[Prime Video (Android TV) (armeabi-v7a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/prime-video-android-tv-armeabi-v7a-ajstrick81-clone-v6.24.7-v16.0.0.332-allAbis.apk)
 
 ## [mwbra130](https://github.com/mwbra130/Retro-Bowl-College)
 
@@ -566,7 +566,7 @@
 
 ### LINE
 
-リリース `2026.12.12.0917`（1日前）
+リリース `2026.12.12.0917`（2日前）
 
 [LINE (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/line-arm64-v8a-andrewliang25-v26.19.2.apk)
 
@@ -610,9 +610,9 @@
 
 ### Bitwarden
 
-リリース `2026.12.11.2233`（2日前）
+リリース `2026.12.14.1712`（0日前）
 
-[Bitwarden (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/bitwarden-universal-zimza1abim-v2026.10.1.apk) · [Bitwarden (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/bitwarden-arm64-v8a-zimza1abim-v2026.11.1.apk)
+[Bitwarden (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/bitwarden-universal-zimza1abim-v2026.10.1.apk) · [Bitwarden (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/bitwarden-arm64-v8a-zimza1abim-v2026.11.1.apk)
 
 ## [venus](https://github.com/VenusIsJaded/Venus-Patches)
 
@@ -626,7 +626,7 @@
 
 ### CamScanner
 
-リリース `2026.12.13.1250`（0日前）
+リリース `2026.12.13.1250`（1日前）
 
 [CamScanner (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/camscanner-universal-dyno-v7.27.0.2609220000.apk) · [CamScanner (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.1250/camscanner-arm64-v8a-dyno-v7.27.0.2609220000.apk)
 
@@ -640,7 +640,7 @@
 
 ### Claude
 
-リリース `2026.12.12.0917`（1日前）
+リリース `2026.12.12.0917`（2日前）
 
 [Claude (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/claude-arm64-v8a-proteus-v1.261023.20.apk)
 
@@ -648,9 +648,9 @@
 
 ### Yahoo! Transit
 
-リリース `2026.12.11.2233`（2日前）
+リリース `2026.12.14.1712`（0日前）
 
-[Yahoo! Transit (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.11.2233/yahoo-transit-arm64-v8a-ayufa-v8.5.8.apk)
+[Yahoo! Transit (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/yahoo-transit-arm64-v8a-ayufa-v8.5.8.apk)
 
 ## [slick](https://github.com/3kh0/slick-morphe)
 
@@ -672,9 +672,9 @@
 
 ### File Manager
 
-リリース `2026.12.13.1250`（0日前）
+リリース `2026.12.14.1712`（0日前）
 
-[File Manager (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.1250/file-manager-arm64-v8a-dieroboter-v3.8.5.apk)
+[File Manager (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.14.1712/file-manager-arm64-v8a-dieroboter-v3.8.5.apk)
 
 ## [rico](https://github.com/Rico957/timetree-ads-patch)
 
