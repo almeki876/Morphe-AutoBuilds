@@ -221,10 +221,13 @@ class FallbackVerificationTests(unittest.TestCase):
             self._prepare(self._state(digests=False))
 
     def test_prepare_rejects_bytes_not_matching_manifest_pin(self) -> None:
-        # The current last-tags pair has morphe_cli == the manifest pin
-        # (v2.6.3): bytes that are not the pinned jar must be rejected
-        # even though a digest entry exists for another pair.
-        state = self._state(cli_tag="v2.6.3")
+        # The current last-tags pair has morphe_cli == the manifest pin:
+        # bytes that are not the pinned jar must be rejected even
+        # though a digest entry exists for another pair.
+        from src import tool_manifest
+
+        pin = tool_manifest.get_tool("morphe-cli").version
+        state = self._state(cli_tag=pin)
         with self.assertRaises(RuntimeError):
             self._prepare(state)
 

@@ -9,6 +9,8 @@ body:
       value: |
         You may attach reference screenshots. Do not attach APK files, credentials, tokens, or personal data.
 
+        Reports in English and Japanese are welcome. アクセストークンや認証情報は添付しないでください。
+
   - type: dropdown
     id: request_type
     attributes:

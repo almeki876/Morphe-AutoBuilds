@@ -11,6 +11,8 @@ body:
 
         You may attach screenshots or short log excerpts. Do not attach APK files, credentials, tokens, or personal data.
 
+        Reports in English and Japanese are welcome. アクセストークンや認証情報は添付しないでください。
+
   - type: dropdown
     id: stage
     attributes:
