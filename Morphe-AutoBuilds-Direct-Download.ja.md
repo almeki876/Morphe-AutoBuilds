@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-15 07:23 JST
+- 最終更新日時: 2026-12-15 10:16 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -78,13 +78,13 @@
 
 ### YouTube
 
-リリース `2026.12.13.0911`（1日前）
+リリース `2026.12.13.0911`（2日前）
 
 [YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.0911/youtube-arm64-v8a-revanced-anddea-v21.13.164.apk)
 
 ### YouTube Music
 
-リリース `2026.12.13.0911`（1日前）
+リリース `2026.12.13.0911`（2日前）
 
 [YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.0911/youtube-music-arm64-v8a-revanced-anddea-v9.15.51.apk)
 
@@ -458,9 +458,9 @@
 
 ### Disney+
 
-リリース `2026.12.12.0917`（2日前）
+リリース `2026.12.15.1009`（0日前）
 
-[Disney+ (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/disney-plus-universal-ajstrick81-v26.16.0%2Brc2-2026.09.08.apk) · [Disney+ (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/disney-plus-arm64-v8a-ajstrick81-v26.16.0-rc2-2026.09.08.apk)
+[Disney+ (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/disney-plus-universal-ajstrick81-v26.16.0%2Brc2-2026.09.08.apk) · [Disney+ (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.1009/disney-plus-arm64-v8a-ajstrick81-v26.16.0-rc2-2026.09.08.apk)
 
 ## [amfakh](https://github.com/amfakh/fakh-patches)
 
@@ -640,7 +640,7 @@
 
 ### Claude
 
-リリース `2026.12.12.0917`（2日前）
+リリース `2026.12.12.0917`（3日前）
 
 [Claude (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/claude-arm64-v8a-proteus-v1.261023.20.apk)
 

@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-15 07:23 JST
+- Last updated: 2026-12-15 10:16 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -76,13 +76,13 @@ Release `2026.12.15.0710` (0 day(s) old)
 
 ### YouTube
 
-Release `2026.12.13.0911` (1 day(s) old)
+Release `2026.12.13.0911` (2 day(s) old)
 
 [YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.0911/youtube-arm64-v8a-revanced-anddea-v21.13.164.apk)
 
 ### YouTube Music
 
-Release `2026.12.13.0911` (1 day(s) old)
+Release `2026.12.13.0911` (2 day(s) old)
 
 [YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.13.0911/youtube-music-arm64-v8a-revanced-anddea-v9.15.51.apk)
 
@@ -456,9 +456,9 @@ Release `2026.12.14.1712` (0 day(s) old)
 
 ### Disney+
 
-Release `2026.12.12.0917` (2 day(s) old)
+Release `2026.12.15.1009` (0 day(s) old)
 
-[Disney+ (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/disney-plus-universal-ajstrick81-v26.16.0%2Brc2-2026.09.08.apk) · [Disney+ (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/disney-plus-arm64-v8a-ajstrick81-v26.16.0-rc2-2026.09.08.apk)
+[Disney+ (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/disney-plus-universal-ajstrick81-v26.16.0%2Brc2-2026.09.08.apk) · [Disney+ (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.1009/disney-plus-arm64-v8a-ajstrick81-v26.16.0-rc2-2026.09.08.apk)
 
 ## [amfakh](https://github.com/amfakh/fakh-patches)
 
@@ -638,7 +638,7 @@ Release `2026.12.11.2233` (3 day(s) old)
 
 ### Claude
 
-Release `2026.12.12.0917` (2 day(s) old)
+Release `2026.12.12.0917` (3 day(s) old)
 
 [Claude (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.12.0917/claude-arm64-v8a-proteus-v1.261023.20.apk)
 

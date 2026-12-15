@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-15 07:24 JST
+- Generated: 2026-12-15 10:17 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -82,7 +82,7 @@ Last built version and last successful release (date and time, JST) for every co
 | Call Recorder | rushiranpise | `2.4.294` | 2026-12-11 22:33 | OK |
 | CamScanner | rushiranpise | `7.30.5.2611260000` | 2026-12-13 12:50 | OK |
 | Countdown Widget | rushiranpise | `306 (3.2.0)` | 2026-12-11 22:33 | OK |
-| Disney+ | ajstrick81 | `26.22.0+rc3-2026.12.02` | 2026-12-12 09:17 | OK |
+| Disney+ | ajstrick81 | `26.22.0+rc3-2026.12.02` | 2026-12-15 10:09 | OK |
 | Musicolet | hxreborn | `6.15 build553` | 2026-12-15 07:10 | Not yet built |
 | Bitwarden | zimza1abim | `22056 (2026.11.1)` | 2026-12-14 17:12 | OK |
 | Discord | venus | `357.13 - Stable` | 2026-12-11 22:33 | Not yet built |
