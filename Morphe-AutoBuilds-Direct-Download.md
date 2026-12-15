@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-15 23:23 JST
+- Last updated: 2026-12-16 00:15 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -260,7 +260,7 @@ Release `2026.12.15.2220` (0 day(s) old)
 
 ### Gboard
 
-Release `2026-08-20_23-55-JST` (116 day(s) old)
+Release `2026-08-20_23-55-JST` (117 day(s) old)
 
 [Gboard (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/gboard-arm64-v8a-morning-entree-v18.0.3.954559732-beta-arm64-v8a.apk)
 
@@ -356,9 +356,9 @@ Release `2026.12.15.2220` (0 day(s) old)
 
 ### Google Recorder
 
-Release `2026.12.15.2220` (0 day(s) old)
+Release `2026.12.16.0008` (0 day(s) old)
 
-[Google Recorder (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.2220/google-recorder-arm64-v8a-rookie-v4.2.20261122.1036639304.apk)
+[Google Recorder (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.16.0008/google-recorder-arm64-v8a-rookie-v4.2.20261122.1036639304.apk)
 
 ### Viber
 
@@ -540,7 +540,7 @@ Release `2026.12.15.2220` (0 day(s) old)
 
 ### Gboard
 
-Release `2026-08-20_23-55-JST` (116 day(s) old)
+Release `2026-08-20_23-55-JST` (117 day(s) old)
 
 [Gboard (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/gboard-arm64-v8a-adobo-v18.0.3.954559732-beta-arm64-v8a.apk)
 

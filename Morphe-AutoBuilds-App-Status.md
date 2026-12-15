@@ -4,70 +4,70 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-15 23:24 JST
+- Generated: 2026-12-16 00:16 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
 | YouTube | Morphe | `21.49.127` | 2026-12-15 22:20 | OK |
 | YouTube | Anddea | `21.49.127` | 2026-12-15 22:20 | OK |
-| YouTube | lavinhoque33 | `21.49.127` | 2026-12-15 22:20 | Not yet built |
+| YouTube | lavinhoque33 | `21.49.127` | 2026-12-15 22:20 | OK |
 | YouTube Music | Morphe | `9.47.53` | 2026-12-15 22:20 | OK |
 | YouTube Music | Anddea | `9.47.53` | 2026-12-15 22:20 | OK |
-| YouTube Music | lavinhoque33 | `9.47.53` | 2026-12-15 22:20 | Not yet built |
+| YouTube Music | lavinhoque33 | `9.47.53` | 2026-12-15 22:20 | OK |
 | AdGuard | rushiranpise | `4.16.2` | 2026-12-15 22:20 | OK |
-| Prime Video | semicoloncolonel | `3.0.484.2547` | 2026-12-15 22:20 | Not yet built |
-| Duolingo | hxreborn | `2514 (6.108.3)` | 2026-12-15 22:20 | Not yet built |
+| Prime Video | semicoloncolonel | `3.0.484.2547` | 2026-12-15 22:20 | OK |
+| Duolingo | hxreborn | `2514 (6.108.3)` | 2026-12-15 22:20 | OK |
 | Nova Launcher | Entree3k | `9.0.6` | 2026-12-15 22:20 | OK |
 | Proton VPN | rushiranpise | `5.22.3.0` | 2026-12-15 22:20 | OK |
 | Smart Launcher | heval99 | `660300 (6.6 build 030)` | 2026-12-15 22:20 | OK |
-| SoundCloud | V4n1X | `2026.12.02-tv-release` | 2026-12-15 22:20 | Not yet built |
-| WPS Office | ginDoki19 | `26.11.2` | 2026-12-15 22:20 | Not yet built |
+| SoundCloud | V4n1X | `2026.12.02-tv-release` | 2026-12-15 22:20 | OK |
+| WPS Office | ginDoki19 | `26.11.2` | 2026-12-15 22:20 | OK |
 | MEGA | rushiranpise | `262370820 (16.12(262370820)(dcdf0a7f27))` | 2026-12-15 22:20 | OK |
-| Proton Mail | hxreborn | `19432 (7.12.13)` | 2026-12-15 22:20 | Not yet built |
+| Proton Mail | hxreborn | `19432 (7.12.13)` | 2026-12-15 22:20 | OK |
 | ゆうちょ通帳 | rushiranpise universal | `41 (24.0.0)` | 2026-12-15 22:20 | OK |
 | ゆうちょ認証 | rushiranpise universal | `105 (18.0.0)` | 2026-12-15 22:20 | OK |
 | Crunchyroll | NekoGryphou | `1215 (3.125.0)` | 2026-12-15 22:20 | OK |
-| Photomath | RookieEnough | `70001016 (8.48.0)` | 2026-12-15 22:20 | Not yet built |
-| Pixiv | RookieEnough | `6.207.0` | 2026-12-15 22:20 | Not yet built |
+| Photomath | RookieEnough | `70001016 (8.48.0)` | 2026-12-15 22:20 | OK |
+| Pixiv | RookieEnough | `6.207.0` | 2026-12-15 22:20 | OK |
 | Adobe Photoshop Mix | RookieEnough | `57 (2.6.3)` | 2026-12-11 22:33 | OK |
 | Amazon Shopping | rushiranpise | `32.20.2.100` | 2026-12-15 22:20 | OK |
-| Google News | docbt | `5.172.0.1036439826` | 2026-12-15 22:20 | Not yet built |
-| Google Photos | RookieEnough | `8.4.0.1038368332` | 2026-12-15 22:20 | Not yet built |
-| Google Recorder | RookieEnough | `42458413 (4.2.20261122.1036639304)` | 2026-12-15 22:20 | Not yet built |
+| Google News | docbt | `5.172.0.1036439826` | 2026-12-15 22:20 | OK |
+| Google Photos | RookieEnough | `8.4.0.1038368332` | 2026-12-15 22:20 | OK |
+| Google Recorder | RookieEnough | `42458413 (4.2.20261122.1036639304)` | 2026-12-16 00:08 | OK |
 | Threads | durgesh0505 | `458.0.0.54.164` | 2026-12-15 22:20 | OK |
-| TikTok | icysymmetra | `48.1.4` | 2026-12-15 22:20 | Not yet built |
-| Tumblr | arandomhooman | `47.5.0.107` | 2026-12-15 22:20 | Not yet built |
-| Twitch | arandomhooman | `3007026 (30.7.2)` | 2026-12-15 22:20 | Not yet built |
-| Twitch (Android TV) | ajstrick81 | `13.0.0.3` | 2026-12-15 22:20 | Not yet built |
+| TikTok | icysymmetra | `48.1.4` | 2026-12-15 22:20 | OK |
+| Tumblr | arandomhooman | `47.5.0.107` | 2026-12-15 22:20 | OK |
+| Twitch | arandomhooman | `3007026 (30.7.2)` | 2026-12-15 22:20 | OK |
+| Twitch (Android TV) | ajstrick81 | `13.0.0.3` | 2026-12-15 22:20 | OK |
 | 1.1.1.1 | rushiranpise | `6.38.12` | 2026-12-15 22:20 | OK |
 | Word | rushiranpise | `2006247667 (16.0.20228.20090)` | 2026-12-15 22:20 | OK |
 | Windscribe VPN | rushiranpise | `4.5.2424` | 2026-12-15 22:20 | OK |
-| Viber | RookieEnough | `29.8.1.0` | 2026-12-15 22:20 | Not yet built |
-| GitHub | amfakh | `958 (1.287.0)` | 2026-12-15 22:20 | Not yet built |
+| Viber | RookieEnough | `29.8.1.0` | 2026-12-15 22:20 | OK |
+| GitHub | amfakh | `958 (1.287.0)` | 2026-12-15 22:20 | OK |
 | Lightroom Mobile | mightymichs | `711201110 (12.0.11)` | 2026-12-15 22:20 | OK |
-| Windy | amfakh | `5105000 (51.5.0)` | 2026-12-15 22:20 | Not yet built |
-| Xodo | ginDoki19 | `211040001 (11.4.0)` | 2026-12-15 22:20 | Not yet built |
+| Windy | amfakh | `5105000 (51.5.0)` | 2026-12-15 22:20 | OK |
+| Xodo | ginDoki19 | `211040001 (11.4.0)` | 2026-12-15 22:20 | OK |
 | XRecorder | rimixyz | `2.5.7` | 2026-12-15 22:20 | OK |
-| Alarmy | rabilrbl | `26.44.3` | 2026-12-15 22:20 | Not yet built |
+| Alarmy | rabilrbl | `26.44.3` | 2026-12-15 22:20 | OK |
 | AliExpress | Quantro100 | `8.181.0` | 2026-12-15 22:20 | OK |
 | Adobe Scan | rushiranpise | `26.10.29` | 2026-12-15 22:20 | OK |
-| Adobe Acrobat | arandomhooman | `26.7.2.47401` | 2026-12-15 22:20 | Not yet built |
-| FolderSync | arandomhooman | `4.17.0` | 2026-12-15 22:20 | Not yet built |
+| Adobe Acrobat | arandomhooman | `26.7.2.47401` | 2026-12-15 22:20 | OK |
+| FolderSync | arandomhooman | `4.17.0` | 2026-12-15 22:20 | OK |
 | AccuBattery | rushiranpise | `201008 (2.1.8)` | 2026-12-15 22:20 | OK |
-| KineStop | shaun-the-sheep-patches | `5.6` | 2026-12-15 22:20 | Not yet built |
+| KineStop | shaun-the-sheep-patches | `5.6` | 2026-12-15 22:20 | OK |
 | KineMaster | rushiranpise | `8.2.20.37538.GP` | 2026-12-15 22:20 | OK |
 | Kahoot! | rushiranpise | `6.7.9.1` | 2026-12-15 22:20 | OK |
-| InShot | arandomhooman | `1539 (2.214.1539)` | 2026-12-15 22:20 | Not yet built |
+| InShot | arandomhooman | `1539 (2.214.1539)` | 2026-12-15 22:20 | OK |
 | iLovePDF | kiraio-moe | `4.3.0` | 2026-12-15 22:20 | OK |
 | Gboard | jasonwu1994 | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-15 22:20 | OK |
 | Gboard | jkennethcarino | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-15 22:20 | Not yet built |
 | Gboard | Entree3k | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-15 22:20 | Not yet built |
-| Prime Video (Android TV) | ajstrick81 | `6.24.15+v16.0.1.422-allAbis` | 2026-12-15 22:20 | Not yet built |
-| Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.15+v16.0.1.422-allAbis` | 2026-12-15 22:20 | Not yet built |
+| Prime Video (Android TV) | ajstrick81 | `6.24.15+v16.0.1.422-allAbis` | 2026-12-15 22:20 | OK |
+| Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.15+v16.0.1.422-allAbis` | 2026-12-15 22:20 | OK |
 | Poweramp | mwbra130 | `1031004 (build-1031-bundle-play)` | 2026-12-15 22:20 | OK |
 | Ninja VPN | rushiranpise | `1.4.14` | 2026-12-15 22:20 | OK |
-| Netflix | ajstrick81 | `25028 (13.0.1 build 25028)` | 2026-12-15 22:20 | Not yet built |
-| LINE | andrewliang25 | `261920183 (26.19.2)` | 2026-12-15 22:20 | Not yet built |
+| Netflix | ajstrick81 | `25028 (13.0.1 build 25028)` | 2026-12-15 22:20 | OK |
+| LINE | andrewliang25 | `261920183 (26.19.2)` | 2026-12-15 22:20 | OK |
 | Speedtest | BholeyKaBhakt | `7.1.6` | 2026-12-15 22:20 | OK |
 | Speedtest | rushiranpise | `7.1.6` | 2026-12-15 22:20 | OK |
 | Sleep as Android | Entree3k | `20261206` | 2026-12-15 22:20 | OK |
@@ -75,28 +75,28 @@ Last built version and last successful release (date and time, JST) for every co
 | Fing | Paresh-Maheshwari | `12.13.6` | 2026-12-11 22:33 | Not yet built |
 | File Manager | rushiranpise | `2403085 (3.8.5)` | 2026-12-15 22:20 | OK |
 | Excel | rushiranpise | `2006247667 (16.0.20228.20090)` | 2026-12-15 22:20 | OK |
-| Amazon Music | RookieEnough | `526360110 (26.36.1)` | 2026-12-15 22:20 | Not yet built |
-| Brave | dh6k | `430106304 (1.101.63)` | 2026-12-15 22:20 | Not yet built |
-| Brave Beta | dh6k | `430206904 (1.102.69)` | 2026-12-15 22:20 | Not yet built |
-| Brave Nightly | dh6k | `430303904 (1.103.39)` | 2026-12-15 22:20 | Not yet built |
+| Amazon Music | RookieEnough | `526360110 (26.36.1)` | 2026-12-15 22:20 | OK |
+| Brave | dh6k | `430106304 (1.101.63)` | 2026-12-15 22:20 | OK |
+| Brave Beta | dh6k | `430206904 (1.102.69)` | 2026-12-15 22:20 | OK |
+| Brave Nightly | dh6k | `430303904 (1.103.39)` | 2026-12-15 22:20 | OK |
 | Call Recorder | rushiranpise | `2.4.294` | 2026-12-15 22:20 | OK |
 | CamScanner | rushiranpise | `7.30.5.2611260000` | 2026-12-15 22:20 | OK |
 | Countdown Widget | rushiranpise | `306 (3.2.0)` | 2026-12-15 22:20 | OK |
 | Disney+ | ajstrick81 | `26.22.0+rc3-2026.12.02` | 2026-12-15 22:20 | OK |
-| Musicolet | hxreborn | `6.15 build553` | 2026-12-15 22:20 | Not yet built |
+| Musicolet | hxreborn | `6.15 build553` | 2026-12-15 22:20 | OK |
 | Bitwarden | zimza1abim | `22056 (2026.11.1)` | 2026-12-15 22:20 | OK |
-| Discord | venus | `357.13 - Stable` | 2026-12-15 22:20 | Not yet built |
+| Discord | venus | `357.13 - Stable` | 2026-12-15 22:20 | OK |
 | CamScanner | dyno | `7.30.5.2611260000` | 2026-12-15 22:20 | OK |
-| ChatGPT | proteus | `1.2026.335` | 2026-12-15 22:20 | Not yet built |
-| Claude | proteus | `1.261207.19` | 2026-12-15 22:20 | Not yet built |
-| Yahoo! Transit | ayufa | `481 (8.5.8)` | 2026-12-15 22:20 | Not yet built |
+| ChatGPT | proteus | `1.2026.335` | 2026-12-15 22:20 | OK |
+| Claude | proteus | `1.261207.19` | 2026-12-15 22:20 | OK |
+| Yahoo! Transit | ayufa | `481 (8.5.8)` | 2026-12-15 22:20 | OK |
 | Slack | slick | `90016485 (26.12.20.0)` | 2026-12-15 22:20 | OK |
-| SmartNews | haukist | `1147 (26.10.30)` | 2026-12-15 22:20 | Not yet built |
+| SmartNews | haukist | `1147 (26.10.30)` | 2026-12-15 22:20 | OK |
 | File Manager | dieroboter | `2403085 (3.8.5)` | 2026-12-15 22:20 | OK |
-| Poweramp | arandomhooman | `1031004 (build-1031-bundle-play)` | 2026-12-15 22:20 | Not yet built |
-| TimeTree | rico | `153900 (15.39.0)` | 2026-12-15 22:20 | Not yet built |
+| Poweramp | arandomhooman | `1031004 (build-1031-bundle-play)` | 2026-12-15 22:20 | OK |
+| TimeTree | rico | `153900 (15.39.0)` | 2026-12-15 22:20 | OK |
 | Audio Editor | mightymichs | `2.01.67.1126` | 2026-12-15 22:20 | OK |
-| Musicolet Cast Plugin | hxreborn | `9 (1.9)` | 2026-12-15 22:20 | Not yet built |
+| Musicolet Cast Plugin | hxreborn | `9 (1.9)` | 2026-12-15 22:20 | OK |
 | Tasker | heval99 | `5443 (6.6.18)` | 2026-12-15 22:20 | OK |
 | FFmpeg Media Encoder | shuhaibnc | `6131 (6.1.3_1)` | 2026-12-15 22:20 | OK |
 | Video to MP3 | shuhaibnc | `2.2.8` | 2026-12-15 22:20 | OK |
@@ -124,7 +124,7 @@ Last built version and last successful release (date and time, JST) for every co
 - **Amazon Shopping**: Order: Google Play → APKPure → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Google News**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Google Photos**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
-- **Google Recorder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 3 / fail 0 / gate-rejected 0
+- **Google Recorder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 4 / fail 0 / gate-rejected 0
 - **Threads**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **TikTok**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Tumblr**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
