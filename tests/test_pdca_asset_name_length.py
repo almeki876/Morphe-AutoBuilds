@@ -77,7 +77,7 @@ class AssetNameLengthTests(unittest.TestCase):
             ".apks",
         )
         self.assertTrue(_fits(name), name)
-        self.assertNotIn("~h", name)  # nothing was capped
+        self.assertNotIn("_h", name)  # nothing was capped
         parsed = apk_cache.parse_asset_name(name)
         self.assertEqual(parsed[0], package)
         self.assertEqual(parsed[1], version)
@@ -214,6 +214,198 @@ class StagedNameLengthTests(unittest.TestCase):
                 digest.startswith(apk_cache.parse_asset_name(staged.name)[2])
             )
 
+
+
+
+class GitHubSafeNameTests(unittest.TestCase):
+    """Run 49570066169: GitHub rewrote v4's "~" escape on upload.
+
+    The listing then held a different name than the uploaded one,
+    post-upload verification failed, the delete target was absent,
+    and the retry upload hit 422 already_exists.  Generated names
+    must use only [A-Za-z0-9._-], the set GitHub does not rewrite.
+    """
+
+    # The exact failing identity from run 49570066169.
+    RECORDER = (
+        "com.google.android.apps.recorder",
+        "4.2.20261122.1036639304",
+        "42458413",
+        "google-recorder",
+    )
+
+    def test_google_recorder_case_is_safe_and_roundtrips(self):
+        package, version, code, app = self.RECORDER
+        name = apk_cache.make_asset_name(
+            package,
+            version,
+            code,
+            app,
+            DIGEST,
+            apk_cache.delivery_profile("aurora-google-play", "arm64-v8a"),
+            ".apks",
+        )
+        self.assertRegex(name, r"^[A-Za-z0-9._-]+$")
+        self.assertNotIn("~", name)
+        self.assertTrue(_fits(name), name)
+        self.assertEqual(
+            apk_cache.parse_asset_name(name),
+            (package, version, DIGEST[:32], ".apks"),
+        )
+        self.assertEqual(
+            apk_cache.parse_asset_identity(name),
+            {"app_name": app, "version_code": code},
+        )
+        self.assertTrue(
+            any(
+                name.startswith(prefix)
+                for prefix in apk_cache._asset_prefixes(package, version)
+            )
+        )
+
+    def test_generated_names_use_only_safe_charset(self):
+        cases = [
+            # Hyphens/underscores/plus/space/tilde/non-ASCII in every
+            # field, plus over-cap fields (hash-marker path).
+            ("com.example_my-app", "1.0-beta+build 5~x", "7",
+             "my_app-x", ".apk"),
+            ("cn.wps.moffice_eng", "18.0", "1", "smart_launcher", ".apks"),
+            ("com." + "x" * 120, "9" * 80, "2147483647",
+             "sibling-" + "y" * 80 + "-tv", ".apks"),
+            ("jp.example.アプリ", "v1.0_リリース-2", "3", "アプリ-x", ".xapk"),
+        ]
+        for package, version, code, app, suffix in cases:
+            name = apk_cache.make_asset_name(
+                package,
+                version,
+                code,
+                app,
+                DIGEST,
+                apk_cache.delivery_profile("p" * 60, "arm64-v8a"),
+                suffix,
+            )
+            self.assertRegex(name, r"^[A-Za-z0-9._-]+$", name)
+            self.assertTrue(_fits(name), name)
+            self.assertLessEqual(
+                len(name.encode()), apk_cache.MAX_ASSET_NAME_BYTES
+            )
+            parsed = apk_cache.parse_asset_name(name)
+            self.assertIsNotNone(parsed, name)
+            self.assertTrue(
+                apk_cache.asset_field_matches(
+                    parsed[0], package, apk_cache.PACKAGE_FIELD_CAP
+                ),
+                name,
+            )
+            self.assertTrue(
+                apk_cache.asset_field_matches(
+                    parsed[1], version, apk_cache.VERSION_FIELD_CAP
+                ),
+                name,
+            )
+            identity = apk_cache.parse_asset_identity(name)
+            self.assertEqual(identity["version_code"], code)
+            self.assertTrue(
+                apk_cache.asset_field_matches(
+                    identity["app_name"], app, apk_cache.APP_FIELD_CAP
+                ),
+                name,
+            )
+
+    def test_legacy_v4_name_still_parses(self):
+        # A v4 file staged locally (never uploaded) remains readable.
+        package, version, code, app = self.RECORDER
+        name = (
+            "baseapk-v4--p_com.google.android.apps.recorder"
+            "--v_4.2.20261122.1036639304--c_42458413"
+            "--a_1google~-recorder--" + DIGEST[:32]
+            + "--dp_aurora-google-play-arm64-v8a-generic-v1.apks"
+        )
+        self.assertEqual(
+            apk_cache.parse_asset_name(name),
+            (package, version, DIGEST[:32], ".apks"),
+        )
+        self.assertEqual(
+            apk_cache.parse_asset_identity(name),
+            {"app_name": app, "version_code": code},
+        )
+
+    def test_sanitized_v4_asset_fails_closed(self):
+        # Whatever GitHub rewrote "~" to, the stored name must not
+        # parse as (or prefix-match) a usable identity: restore
+        # misses and the provider download proceeds.
+        package, version, _code, app = self.RECORDER
+        for replacement in (".", "-", "_", ""):
+            stored = (
+                "baseapk-v4--p_com.google.android.apps.recorder"
+                "--v_4.2.20261122.1036639304--c_42458413"
+                f"--a_1google{replacement}-recorder--" + DIGEST[:32]
+                + "--dp_aurora-google-play-arm64-v8a-generic-v1.apks"
+            )
+            self.assertIsNone(apk_cache.parse_asset_name(stored), stored)
+            self.assertFalse(
+                apk_cache._name_usable(
+                    stored,
+                    arch="arm64-v8a",
+                    rejected=set(),
+                    package=package,
+                    app_name=app,
+                    version_code="42458413",
+                ),
+                stored,
+            )
+        # A sanitized escape inside package/version also cannot
+        # prefix-match the v5 (or v4) search prefixes.
+        stored = (
+            "baseapk-v4--p_com.example.-app--v_1.0.-beta--c_7"
+            "--a_1my.-app--" + DIGEST[:32]
+            + "--dp_apkmirror-generic-v1.apk"
+        )
+        self.assertFalse(
+            any(
+                stored.startswith(prefix)
+                for prefix in apk_cache._asset_prefixes(
+                    "com.example-app", "1.0-beta"
+                )
+            )
+        )
+
+    def test_upload_candidates_skip_github_unsafe_names(self):
+        # A stale locally staged v4 file must not be re-uploaded
+        # into the rename/422 loop; the safe v5 sibling uploads.
+        from scripts import update_base_apk_cache
+
+        package, version, code, app = self.RECORDER
+        profile = apk_cache.delivery_profile(
+            "aurora-google-play", "arm64-v8a"
+        )
+        safe = apk_cache.make_asset_name(
+            package, version, code, app, DIGEST, profile, ".apks"
+        )
+        unsafe = safe.replace("baseapk-v5--", "baseapk-v4--").replace(
+            "google_mrecorder", "google~-recorder"
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in (safe, unsafe):
+                with zipfile.ZipFile(root / name, "w") as archive:
+                    archive.writestr("AndroidManifest.xml", b"manifest")
+            # validate_asset checks the embedded digest prefix;
+            # point both names at the real payload digest instead.
+            digest = hashlib.sha256((root / safe).read_bytes()).hexdigest()
+            renamed = []
+            for name in (safe, unsafe):
+                new = name.replace(DIGEST[:32], digest[:32])
+                (root / name).rename(root / new)
+                renamed.append(new)
+            safe, unsafe = renamed
+            old = update_base_apk_cache.UPLOAD_DIR
+            update_base_apk_cache.UPLOAD_DIR = root
+            try:
+                candidates = update_base_apk_cache._upload_candidates()
+            finally:
+                update_base_apk_cache.UPLOAD_DIR = old
+        self.assertEqual([path.name for path in candidates], [safe])
 
 if __name__ == "__main__":
     unittest.main()

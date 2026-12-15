@@ -15,6 +15,7 @@ from scripts.save_successful_state import _version_order_key
 from src import cache_policy
 from src.apk_cache import (
     CACHE_TAG,
+    SAFE_ASSET_NAME_RE,
     find_release,
     parse_asset_name,
     validate_asset,
@@ -171,6 +172,18 @@ def _upload_candidates() -> list[Path]:
         if not path.is_file() or path.name.endswith(".origin.json"):
             continue
         if not validate_asset(path):
+            continue
+        if not SAFE_ASSET_NAME_RE.fullmatch(path.name):
+            # GitHub renames asset filenames outside [A-Za-z0-9._-]
+            # on upload (legacy v4 "~" escapes, run 49570066169):
+            # the listing then holds a different name, verification
+            # fails, and the retry hits 422 already_exists.  Skip
+            # such a stale staged file instead of uploading it;
+            # the next stage() writes a safe v5 name.
+            logging.warning(
+                "Skipping cache candidate with GitHub-unsafe name: %s",
+                path.name,
+            )
             continue
         candidates.append(path)
         sidecar = _origin_sidecar(path)

@@ -71,7 +71,7 @@ _ASSET_RE_V3 = re.compile(
 # chars, longest app 22 (25 escaped), longest profile
 # (aurora-google-play-arm64-v8a-generic-v1) is 40, and version
 # names such as 4.2.20261122.103639304 are 22.  v2/v3 assets stay
-# readable; only new staging writes v4.
+# readable; v5 (below) inherits these caps and the length bound.
 _ASSET_FIELD = r"(?:[A-Za-z0-9._]|~-|~~|~[0-9A-Fa-f]{2}|~h[0-9a-f]{12})+"
 _ASSET_RE_V4 = re.compile(
     r"^baseapk-v4--p_(" + _ASSET_FIELD + r")--v_(" + _ASSET_FIELD + r")"
@@ -79,6 +79,34 @@ _ASSET_RE_V4 = re.compile(
     r"--([0-9a-f]{32})--dp_([A-Za-z0-9_~-]+)(\.[A-Za-z0-9]+)$",
     re.IGNORECASE,
 )
+# PDCA (google-recorder run 49570066169): v4's "~" escape broke the
+# GitHub round-trip.  GitHub renames release-asset filenames that
+# contain special / non-alphanumeric characters on upload (the same
+# sanitization patch_bundle_cache RC-A A3-F2 and
+# __main__._safe_artifact_part already defend against with the
+# [A-Za-z0-9._-] set), so the uploaded
+# "...--a_1google~-recorder--....apks" came back from the listing
+# under a different name: post-upload verification failed, the
+# delete target was absent from the listing, and the retry upload
+# hit 422 already_exists.  v5 keeps the v4 layout, caps and 128-bit
+# digest but escapes with "_" -- inside the safe set -- so a
+# generated name is composed only of [A-Za-z0-9._-] and survives
+# upload byte-identically: "-" -> "_m", "_" -> "__", any other
+# UTF-8 byte -> "_xHH", over-cap fields keep a head plus "_h" +
+# 48-bit hash.  v4 names stay readable (a locally staged v4 file
+# still parses; an already-uploaded v4 asset whose "~" GitHub
+# rewrote no longer parses or prefix-matches, so restore misses
+# and the provider download proceeds -- fail-closed, never a wrong
+# restore); only new staging writes v5.
+_ASSET_FIELD_V5 = r"(?:[A-Za-z0-9.]|__|_m|_x[0-9A-Fa-f]{2}|_h[0-9a-f]{12})+"
+_ASSET_RE_V5 = re.compile(
+    r"^baseapk-v5--p_(" + _ASSET_FIELD_V5 + r")--v_(" + _ASSET_FIELD_V5 + r")"
+    r"--c_(0|[0-9]+)--a_(0|1" + _ASSET_FIELD_V5 + r")"
+    r"--([0-9a-f]{32})--dp_([A-Za-z0-9_-]+)(\.[A-Za-z0-9]+)$",
+    re.IGNORECASE,
+)
+# Characters GitHub leaves untouched in a release-asset filename.
+SAFE_ASSET_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 MAX_ASSET_NAME_BYTES = 240
 PACKAGE_FIELD_CAP = 48
 VERSION_FIELD_CAP = 36
@@ -446,11 +474,11 @@ def _decode(value: str) -> str:
 
 
 def _escape_field(value: str) -> str:
-    """Literal v4 field encoding: safe bytes stay readable.
+    """Legacy v4 field encoding (read-only; see _ASSET_RE_V5 note).
 
-    ``[A-Za-z0-9._]`` pass through, ``-`` becomes ``~-`` (so a field
-    can never contain the ``--`` separator), ``~`` becomes ``~~``,
-    and every other UTF-8 byte becomes ``~XX`` hex.
+    Kept so restore/evict can still prefix-search v4 assets staged
+    before the "~" rename defect was found.  Never used to generate
+    a name that will be uploaded.
     """
     out = []
     for byte in value.encode("utf-8"):
@@ -466,8 +494,31 @@ def _escape_field(value: str) -> str:
     return "".join(out)
 
 
+def _escape_field_v5(value: str) -> str:
+    """Literal v5 field encoding inside [A-Za-z0-9._-].
+
+    ``[A-Za-z0-9.]`` pass through, ``-`` becomes ``_m`` (so a field
+    can never contain the ``--`` separator), ``_`` becomes ``__``,
+    and every other UTF-8 byte becomes ``_xHH`` hex.  The second
+    escape character (``_``/``m``/``x``) makes the code a prefix
+    code, and ``_h`` is reserved for the over-cap marker.
+    """
+    out = []
+    for byte in value.encode("utf-8"):
+        char = chr(byte)
+        if char.isascii() and (char.isalnum() or char == "."):
+            out.append(char)
+        elif char == "-":
+            out.append("_m")
+        elif char == "_":
+            out.append("__")
+        else:
+            out.append(f"_x{byte:02X}")
+    return "".join(out)
+
+
 def _unescape_field(value: str) -> str:
-    """Inverse of _escape_field; capped fields return as-is.
+    """Inverse of the legacy v4 _escape_field; capped as-is.
 
     A capped field (``<head>~h<12 hex>``) is an identity token, not
     the original value: it is returned unchanged so callers compare
@@ -494,35 +545,83 @@ def _unescape_field(value: str) -> str:
     return raw.decode("utf-8")
 
 
-def _cap_encoded(encoded: str, original: str, cap: int) -> str:
+def _unescape_field_v5(value: str) -> str:
+    """Inverse of _escape_field_v5; capped fields return as-is.
+
+    Strict: an escape the encoder never emits raises ValueError,
+    so a name GitHub (or anything else) rewrote fails to parse
+    instead of decoding to a guessed identity.
+    """
+    if re.search(r"_h[0-9a-f]{12}$", value):
+        return value
+    raw = bytearray()
+    index = 0
+    while index < len(value):
+        char = value[index]
+        if char != "_":
+            raw.extend(char.encode("utf-8"))
+            index += 1
+            continue
+        marker = value[index + 1 : index + 2]
+        if marker == "_":
+            raw.append(0x5F)
+            index += 2
+        elif marker == "m":
+            raw.append(0x2D)
+            index += 2
+        elif marker == "x":
+            raw.append(int(value[index + 2 : index + 4], 16))
+            index += 4
+        else:
+            raise ValueError(f"invalid v5 field escape in {value!r}")
+    return raw.decode("utf-8")
+
+
+def _cap_encoded(
+    encoded: str, original: str, cap: int, *, marker: str = "_h"
+) -> str:
     """Bound an encoded field to ``cap`` chars, hash-suffixed.
 
-    The "~h" marker cannot occur in _escape_field output (``h`` is
-    not a hex digit and only ``~-``/``~~``/``~XX`` are emitted), so
-    capped tokens are unambiguous.  The head is cut on an escape
-    boundary so the name still matches the v4 field grammar.
+    The marker (``_h`` for v5, ``~h`` for legacy v4) cannot occur
+    in encoder output, so capped tokens are unambiguous.  The head
+    is cut on an escape boundary so the name still matches the
+    field grammar.
     """
     if len(encoded) <= cap:
         return encoded
     head = encoded[: cap - 14]
-    head = re.sub(r"~[0-9A-Fa-f]?$", "", head)
+    if marker == "_h":
+        head = re.sub(r"_(?:x[0-9A-Fa-f]?)?$", "", head)
+    else:
+        head = re.sub(r"~[0-9A-Fa-f]?$", "", head)
     digest = hashlib.sha256(original.encode("utf-8")).hexdigest()[:12]
-    return f"{head}~h{digest}"
+    return f"{head}{marker}{digest}"
 
 
 def asset_field_token(value: str, cap: int) -> str:
     """What parse_asset_name/parse_asset_identity report for a field.
 
     The original value when it fits uncapped, otherwise the capped
-    identity token embedded in the v4 name.
+    identity token embedded in the v5 name.
     """
-    return _unescape_field(_cap_encoded(_escape_field(value), value, cap))
+    return _unescape_field_v5(
+        _cap_encoded(_escape_field_v5(value), value, cap)
+    )
+
+
+def _legacy_asset_field_token(value: str, cap: int) -> str:
+    """The capped identity token a legacy v4 name embeds."""
+    return _unescape_field(
+        _cap_encoded(_escape_field(value), value, cap, marker="~h")
+    )
 
 
 def asset_field_matches(parsed_value: str, original: str, cap: int) -> bool:
-    """True when a parsed v2/v3/v4 field denotes ``original``."""
-    return parsed_value == original or parsed_value == asset_field_token(
-        original, cap
+    """True when a parsed v2/v3/v4/v5 field denotes ``original``."""
+    return parsed_value in (
+        original,
+        asset_field_token(original, cap),
+        _legacy_asset_field_token(original, cap),
     )
 
 
@@ -553,14 +652,22 @@ def _profile_arch(profile: str | None) -> str | None:
 
 
 def parse_asset_name(name: str) -> tuple[str, str, str, str] | None:
-    """(package, versionName, sha256, suffix) for v2/v3/v4 assets.
+    """(package, versionName, sha256, suffix) for v2/v3/v4/v5 assets.
 
     The sha256 element is the full 64-hex digest for v2/v3 and its
-    first 32 hex chars (128 bits) for v4; consumers must
+    first 32 hex chars (128 bits) for v4/v5; consumers must
     prefix-compare it against a full digest.  Package/version are
     the original values, or the capped identity token (see
-    asset_field_token) when a v4 field exceeded its cap.
+    asset_field_token) when a v4/v5 field exceeded its cap.
     """
+    match = _ASSET_RE_V5.fullmatch(name)
+    if match:
+        try:
+            package = _unescape_field_v5(match.group(1))
+            version = _unescape_field_v5(match.group(2))
+        except (ValueError, UnicodeDecodeError):
+            return None
+        return package, version, match.group(5).lower(), match.group(7).lower()
     match = _ASSET_RE_V4.fullmatch(name)
     if match:
         try:
@@ -589,13 +696,28 @@ def parse_asset_name(name: str) -> tuple[str, str, str, str] | None:
 
 
 def parse_asset_identity(name: str) -> dict | None:
-    """App/versionCode identity embedded in a v3/v4 asset name.
+    """App/versionCode identity embedded in a v3/v4/v5 asset name.
 
     Returns None for legacy v2 assets (no identity recorded) and a
     dict with ``app_name`` / ``version_code`` (either may be None
-    when unknown at stage time) for v3/v4 assets.  A capped v4 app
-    field reports its identity token (see asset_field_token).
+    when unknown at stage time) for v3/v4/v5 assets.  A capped
+    v4/v5 app field reports its identity token (see
+    asset_field_token).
     """
+    match = _ASSET_RE_V5.fullmatch(name)
+    if match:
+        code = match.group(3)
+        app_segment = match.group(4)
+        app_name = None
+        if app_segment != "0":
+            try:
+                app_name = _unescape_field_v5(app_segment[1:])
+            except (ValueError, UnicodeDecodeError):
+                app_name = None
+        return {
+            "app_name": app_name,
+            "version_code": None if code == "0" else code,
+        }
     match = _ASSET_RE_V4.fullmatch(name)
     if match:
         code = match.group(3)
@@ -631,7 +753,11 @@ def _asset_profile(name: str) -> str | None:
     match = _ASSET_RE.fullmatch(name)
     if match:
         return match.group(4)
-    match = _ASSET_RE_V3.fullmatch(name) or _ASSET_RE_V4.fullmatch(name)
+    match = (
+        _ASSET_RE_V3.fullmatch(name)
+        or _ASSET_RE_V4.fullmatch(name)
+        or _ASSET_RE_V5.fullmatch(name)
+    )
     return match.group(6) if match else None
 
 
@@ -640,7 +766,12 @@ def _asset_prefix(package: str, version: str) -> str:
 
 
 def _v4_field(value: str, cap: int) -> str:
-    return _cap_encoded(_escape_field(value), value, cap)
+    """Legacy v4 field, for prefix-searching pre-v5 assets only."""
+    return _cap_encoded(_escape_field(value), value, cap, marker="~h")
+
+
+def _v5_field(value: str, cap: int) -> str:
+    return _cap_encoded(_escape_field_v5(value), value, cap)
 
 
 def _asset_prefixes(package: str, version: str) -> tuple[str, ...]:
@@ -650,6 +781,8 @@ def _asset_prefixes(package: str, version: str) -> tuple[str, ...]:
         f"baseapk-v3--p_{_encode(package)}--v_{_encode(version)}--",
         f"baseapk-v4--p_{_v4_field(package, PACKAGE_FIELD_CAP)}"
         f"--v_{_v4_field(version, VERSION_FIELD_CAP)}--",
+        f"baseapk-v5--p_{_v5_field(package, PACKAGE_FIELD_CAP)}"
+        f"--v_{_v5_field(version, VERSION_FIELD_CAP)}--",
     )
 
 
@@ -662,20 +795,24 @@ def make_asset_name(
     profile: str,
     suffix: str,
 ) -> str:
-    """The v4 asset name stage() writes; length-bounded by caps.
+    """The v5 asset name stage() writes; length-bounded by caps.
 
     ``digest`` is the full sha256 hex; only its first
-    DIGEST_HEX_LEN chars (128 bits) are embedded.
+    DIGEST_HEX_LEN chars (128 bits) are embedded.  Every character
+    is in [A-Za-z0-9._-], the set GitHub does not rewrite on
+    upload; the profile is delivery_profile output ([a-z0-9-])
+    plus the "_h" cap marker, and the suffix is ".<alnum>" by
+    stage()'s validation.
     """
     app_segment = (
-        f"1{_v4_field(app_name, APP_FIELD_CAP)}" if app_name else "0"
+        f"1{_v5_field(app_name, APP_FIELD_CAP)}" if app_name else "0"
     )
     code_segment = (
         version_code if version_code and version_code.isdigit() else "0"
     )
     return (
-        f"baseapk-v4--p_{_v4_field(package, PACKAGE_FIELD_CAP)}"
-        f"--v_{_v4_field(version, VERSION_FIELD_CAP)}"
+        f"baseapk-v5--p_{_v5_field(package, PACKAGE_FIELD_CAP)}"
+        f"--v_{_v5_field(version, VERSION_FIELD_CAP)}"
         f"--c_{code_segment}--a_{app_segment}"
         f"--{digest[:DIGEST_HEX_LEN]}"
         f"--dp_{_cap_encoded(profile, profile, PROFILE_FIELD_CAP)}"
@@ -1308,7 +1445,7 @@ def stage(
 ) -> Path | None:
     """Stage an integrity-checked provider APK.
 
-    The v4 asset name records the app and the manifest versionCode
+    The v5 asset name records the app and the manifest versionCode
     (P-28). Callers that know them pass them explicitly; otherwise
     the app is taken from this process's restore() hint or derived
     when the package maps to exactly one app, and the code is read
