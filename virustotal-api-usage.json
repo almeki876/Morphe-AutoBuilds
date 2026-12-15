@@ -1,0 +1,12 @@
+{
+  "days": {
+    "2026-12-15": {
+      "by_source": {
+        "recovery": 21,
+        "scan": 12
+      },
+      "total": 33
+    }
+  },
+  "version": 1
+}
