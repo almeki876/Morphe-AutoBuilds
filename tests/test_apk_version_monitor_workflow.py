@@ -23,13 +23,15 @@ class ApkVersionMonitorWorkflowTests(unittest.TestCase):
             self.workflow,
         )
 
-    def test_scheduled_operations_run_every_two_days(self) -> None:
-        # Once every two days (owner decision 2026-12-09, after the
-        # account was restored): the previous daily cadence was cut in
-        # half to keep the automated-activity profile low, while the
-        # run still performs the full update check.
-        self.assertIn("cron: '17 3 */2 * *'", self.workflow)
-        self.assertEqual(self.workflow.count("    - cron:"), 1)
+    def test_scheduled_operations_run_daily(self) -> None:
+        # Owner decision 2026-12-15: update check daily at 23:00 JST
+        # (14:00 UTC); repository housekeeping daily in the 00:00
+        # hour JST (15:37 UTC). No day-of-month step, so no
+        # month-boundary skip.
+        self.assertIn("cron: '0 14 * * *'", self.workflow)
+        self.assertIn("cron: '37 15 * * *'", self.workflow)
+        self.assertEqual(self.workflow.count("    - cron:"), 2)
+        self.assertNotIn("cron: '17 3 */2", self.workflow)
 
     def test_cron_string_serves_trigger_and_job_gate_roles(self) -> None:
         # A5: the cron string must appear in BOTH distinct roles —
@@ -40,18 +42,28 @@ class ApkVersionMonitorWorkflowTests(unittest.TestCase):
         doc = yaml.safe_load(self.workflow)
         on_block = doc.get("on", doc.get(True, {}))  # YAML 1.1: `on` -> True
         schedule = on_block["schedule"]
-        self.assertEqual(len(schedule), 1)
-        self.assertEqual(schedule[0]["cron"], "17 3 */2 * *")
-        # Both schedule-gated jobs carry the same cron in their `if:`.
-        for job_name in ("check-upstream", "update-tool-manifest"):
+        self.assertEqual(
+            [entry["cron"] for entry in schedule],
+            ["0 14 * * *", "37 15 * * *"],
+        )
+        # The 23:00 JST check and the 00:37 JST housekeeping jobs
+        # each carry their own cron in their `if:`.
+        expected = {
+            "check-upstream": "0 14 * * *",
+            "update-tool-manifest": "37 15 * * *",
+            "verify-download-links": "37 15 * * *",
+            "backup-repository": "37 15 * * *",
+        }
+        for job_name, cron in expected.items():
             job_if = doc["jobs"][job_name]["if"]
-            self.assertIn("github.event.schedule == '17 3 */2 * *'", job_if, job_name)
+            self.assertIn(f"github.event.schedule == '{cron}'", job_if, job_name)
             self.assertIn("github.event_name == 'schedule'", job_if, job_name)
         # No other job is schedule-gated on a different cron.
         for job_name, job in doc["jobs"].items():
             job_if = str(job.get("if") or "")
             if "github.event.schedule" in job_if:
-                self.assertIn("'17 3 */2 * *'", job_if, job_name)
+                self.assertIn(job_name, expected)
+                self.assertIn(f"'{expected[job_name]}'", job_if, job_name)
 
     def test_version_monitor_receives_google_play_credentials(self) -> None:
         check_section = self.workflow.split("      - name: Check APK Versions\n", 1)[1].split(
@@ -87,7 +99,10 @@ class ApkVersionMonitorWorkflowTests(unittest.TestCase):
             "      - name: Start Build for Detected Updates\n", 1
         )[1].split("      - name:", 1)[0]
         self.assertIn('-f apk_updated_apps="${APK_UPDATED_APPS:-[]}"', trigger)
-        self.assertNotIn('-f apk_updated_apps="${APK_UPDATED_APPS:-[]}" \\\n', trigger)
+        # scheduled_origin is the final dispatch argument and must
+        # not carry a trailing line continuation.
+        self.assertIn('-f scheduled_origin="$SCHEDULED_ORIGIN"\n', trigger)
+        self.assertNotIn('-f scheduled_origin="$SCHEDULED_ORIGIN" \\\n', trigger)
 
 
 if __name__ == "__main__":

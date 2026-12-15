@@ -15,6 +15,14 @@ from typing import Iterable, TextIO
 BUILD_BUDGET_EXHAUSTED_CODE = 124
 
 
+def _neutralize(line: str) -> str:
+    stripped = line.lstrip(" \t")
+    if stripped.startswith("::"):
+        indent = line[: len(line) - len(stripped)]
+        return f"{indent}[external] {stripped}"
+    return line
+
+
 def _budget_remaining(env: dict[str, str], started: float) -> float | None:
     """Remaining build budget (HQ-C-11 / HQ-M-12), or None if disabled.
 
@@ -77,7 +85,10 @@ def _run_once(
     assert process.stdout is not None
     try:
         for line in process.stdout:
-            sys.stdout.write(line)
+            # P-77: child output is untrusted; a line starting with
+            # "::" must not become a workflow command.  The durable
+            # log keeps the raw bytes for evidence.
+            sys.stdout.write(_neutralize(line))
             sys.stdout.flush()
             log.write(line)
             log.flush()

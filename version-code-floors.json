@@ -11,7 +11,7 @@
   "ch.protonmail.android": 19432,
   "ch.protonvpn.android": 605197800,
   "cn.wps.moffice_eng": 1651,
-  "com.Slack": 90016409,
+  "com.Slack": 90016485,
   "com.adguard.android": 42421001,
   "com.adobe.lrmobile": 711201110,
   "com.adobe.photoshopmix": 1,
@@ -25,9 +25,9 @@
   "com.amazon.mShop.android.shopping": 1243250306,
   "com.amazon.mp3": 526360110,
   "com.anthropic.claude": 26102320,
-  "com.brave.browser": 430006204,
+  "com.brave.browser": 430106304,
   "com.brave.browser_beta": 430206104,
-  "com.brave.browser_nightly": 430302604,
+  "com.brave.browser_nightly": 430303904,
   "com.camerasideas.instashot": 1539,
   "com.catalinagroup.callrecorder": 281,
   "com.cloudflare.onedotonedotonedotone": 5703,
@@ -61,7 +61,7 @@
   "com.windyty.android": 5105000,
   "com.x8bit.bitwarden": 22056,
   "com.xodo.pdf.reader": 211040001,
-  "com.zhiliaoapp.musically": 2024704030,
+  "com.zhiliaoapp.musically": 2024801030,
   "dev.jason.com.google.android.inputmethod.latin": 176125038,
   "dk.tacit.android.foldersync.lite": 2020100209,
   "droom.sleepIfUCan": 263201,
@@ -83,5 +83,5 @@
   "org.zwanoo.android.speedtest": 265370,
   "tv.twitch.android.app": 1100000018,
   "videoeditor.videorecorder.screenrecorder": 2561002,
-  "works.jubilee.timetree": 153800
+  "works.jubilee.timetree": 153900
 }

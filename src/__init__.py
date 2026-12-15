@@ -90,9 +90,8 @@ _cache_contract.enforce()
 from src import gboard_multi as _gboard_multi
 _gboard_multi.install()
 
-# Derive patch/version behavior from the currently downloaded upstream bundle.
-# This mutates only the ephemeral CI working copy: committed local options and
-# provider fallback metadata remain intact, but they cannot override upstream
-# recommendation/version policy for the current build.
-from src import upstream_policy as _upstream_policy
-_upstream_policy.prepare_runtime_policy()
+# P-07: deriving patch/version behavior from the downloaded upstream
+# bundle loads third-party bundle code through the CLI.  That must
+# never happen as an import-time side effect in whatever job happens
+# to import src with APP_NAME/SOURCE set; the download entry point
+# calls src.upstream_policy.prepare_runtime_policy() explicitly.

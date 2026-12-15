@@ -125,73 +125,147 @@ class UpdateToolManifestTests(unittest.TestCase):
             self.assertEqual(code, updater.EXIT_FAILED)
             self.assertEqual(path.read_text(encoding="utf-8"), before)
 
-    def test_non_github_pin_is_skipped_not_failed(self) -> None:
-        # Issue #1678: paresh-patches is hosted on GitLab, so the
-        # GitHub latest-release query 404s forever and the
-        # all-or-nothing run blocked verified bumps behind it.
-        with tempfile.TemporaryDirectory() as directory:
-            path = _manifest(Path(directory))
-            data = json.loads(path.read_text(encoding="utf-8"))
-            data["tools"]["paresh-patches"] = {
-                "user": "Paresh-Maheshwari",
-                "repo": "paresh-patches",
-                "version": "v1.20.1",
+    def _add_paresh(self, path: Path) -> None:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["tools"]["paresh-patches"] = {
+            "user": "Paresh-Maheshwari",
+            "repo": "paresh-patches",
+            "version": "v1.20.1",
+            "assets": {
+                "patches-1.20.1.mpp": {
+                    "url": "https://gitlab.com/Paresh-Maheshwari/paresh-patches/-/releases/v1.20.1/downloads/patches-1.20.1.mpp",
+                    "sha256": "c" * 64,
+                    "size": 456,
+                }
+            },
+        }
+        path.write_text(json.dumps(data), encoding="utf-8")
+
+    @staticmethod
+    def _gitlab_releases(tag: str = "v1.21.0") -> list:
+        name = f"patches-{tag.lstrip('v')}.mpp"
+        return [
+            {
+                "tag_name": tag,
+                "released_at": "2026-12-20T00:00:00Z",
                 "assets": {
-                    "patches-1.20.1.mpp": {
-                        "url": "https://gitlab.com/Paresh-Maheshwari/paresh-patches/-/releases/v1.20.1/downloads/patches-1.20.1.mpp",
-                        "sha256": "c" * 64,
-                        "size": 456,
-                    }
+                    "links": [
+                        {
+                            "name": name,
+                            "url": f"https://gitlab.com/Paresh-Maheshwari/paresh-patches/-/releases/{tag}/downloads/{name}",
+                            "direct_asset_url": f"https://gitlab.com/Paresh-Maheshwari/paresh-patches/-/releases/{tag}/downloads/{name}?inline=false",
+                        }
+                    ]
                 },
             }
-            path.write_text(json.dumps(data), encoding="utf-8")
+        ]
 
-            def fetch(url: str) -> dict:
-                if "paresh" in url:
-                    raise AssertionError("non-GitHub pin must not be queried")
+    def test_gitlab_pin_auto_tracks_with_two_downloads(self) -> None:
+        # P-19 (owner decision 2026-12-15): paresh-patches on GitLab
+        # auto-tracks; the two routes are two independent downloads
+        # over distinct gitlab.com URLs and must agree.
+        with tempfile.TemporaryDirectory() as directory:
+            path = _manifest(Path(directory))
+            self._add_paresh(path)
+            downloaded: list[str] = []
+
+            def fetch(url: str):
+                if "gitlab.com" in url:
+                    return self._gitlab_releases()
                 return _release()
+
+            def download(url: str) -> tuple[str, int]:
+                downloaded.append(url)
+                return FIXTURE_DIGEST, len(FIXTURE_BYTES)
+
+            code = updater.run(manifest=path, fetch_json=fetch, download=download)
+            self.assertEqual(code, updater.EXIT_BUMPED)
+            updated = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(updated["tools"]["apkeditor"]["version"], "V1.5.0")
+            paresh = updated["tools"]["paresh-patches"]
+            self.assertEqual(paresh["version"], "v1.21.0")
+            asset = paresh["assets"]["patches-1.21.0.mpp"]
+            self.assertEqual(asset["sha256"], FIXTURE_DIGEST)
+            self.assertIn("/-/releases/v1.21.0/downloads/", asset["url"])
+            gitlab_downloads = [u for u in downloaded if "gitlab.com" in u]
+            self.assertEqual(len(gitlab_downloads), 2)
+            self.assertEqual(len(set(gitlab_downloads)), 2)
+
+    def test_gitlab_disagreeing_downloads_change_nothing(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "tools-manifest.json"
+            path.write_text(json.dumps({"schema": 1, "tools": {}}), encoding="utf-8")
+            self._add_paresh(path)
+            before = path.read_text(encoding="utf-8")
+            calls = {"count": 0}
+
+            def download(_url: str) -> tuple[str, int]:
+                calls["count"] += 1
+                digest = FIXTURE_DIGEST if calls["count"] == 1 else "d" * 64
+                return digest, len(FIXTURE_BYTES)
 
             code = updater.run(
                 manifest=path,
-                fetch_json=fetch,
+                fetch_json=lambda _url: self._gitlab_releases(),
+                download=download,
+            )
+            self.assertEqual(code, updater.EXIT_FAILED)
+            self.assertEqual(path.read_text(encoding="utf-8"), before)
+
+    def test_gitlab_current_pin_is_a_no_op(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "tools-manifest.json"
+            path.write_text(json.dumps({"schema": 1, "tools": {}}), encoding="utf-8")
+            self._add_paresh(path)
+            before = path.read_text(encoding="utf-8")
+            code = updater.run(
+                manifest=path,
+                fetch_json=lambda _url: self._gitlab_releases("v1.20.1"),
                 download=_download_ok,
             )
-            self.assertEqual(code, updater.EXIT_BUMPED)
+            self.assertEqual(code, updater.EXIT_CURRENT)
+            self.assertEqual(path.read_text(encoding="utf-8"), before)
+
+    def test_unknown_host_pin_fails_not_current(self) -> None:
+        # P-19: a pin with no verification route must never be
+        # reported as current.
+        with tempfile.TemporaryDirectory() as directory:
+            path = _manifest(Path(directory))
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data["tools"]["apkeditor"]["assets"]["APKEditor-1.4.9.jar"]["url"] = (
+                "https://example.invalid/APKEditor-1.4.9.jar"
+            )
+            path.write_text(json.dumps(data), encoding="utf-8")
+            before = path.read_text(encoding="utf-8")
+            code = updater.run(
+                manifest=path,
+                fetch_json=lambda _url: _release(),
+                download=_download_ok,
+            )
+            self.assertEqual(code, updater.EXIT_FAILED)
+            self.assertEqual(path.read_text(encoding="utf-8"), before)
+
+    def test_partial_application_bumps_verified_tools(self) -> None:
+        # P-20: one tool failing verification must not block another
+        # tool's verified bump; the exit code reports both halves.
+        with tempfile.TemporaryDirectory() as directory:
+            path = _manifest(Path(directory))
+            self._add_paresh(path)
+
+            def fetch(url: str):
+                if "gitlab.com" in url:
+                    raise OSError("gitlab unreachable")
+                return _release()
+
+            code = updater.run(
+                manifest=path, fetch_json=fetch, download=_download_ok
+            )
+            self.assertEqual(code, updater.EXIT_PARTIAL)
             updated = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(updated["tools"]["apkeditor"]["version"], "V1.5.0")
             self.assertEqual(
                 updated["tools"]["paresh-patches"]["version"], "v1.20.1"
             )
-
-    def test_only_non_github_pin_is_current(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "tools-manifest.json"
-            data = {
-                "schema": 1,
-                "tools": {
-                    "paresh-patches": {
-                        "user": "Paresh-Maheshwari",
-                        "repo": "paresh-patches",
-                        "version": "v1.20.1",
-                        "assets": {
-                            "patches-1.20.1.mpp": {
-                                "url": "https://gitlab.com/Paresh-Maheshwari/paresh-patches/-/releases/v1.20.1/downloads/patches-1.20.1.mpp",
-                                "sha256": "c" * 64,
-                                "size": 456,
-                            }
-                        },
-                    }
-                },
-            }
-            path.write_text(json.dumps(data), encoding="utf-8")
-            before = path.read_text(encoding="utf-8")
-
-            def boom(_url: str) -> dict:
-                raise AssertionError("non-GitHub pin must not be queried")
-
-            code = updater.run(manifest=path, fetch_json=boom, download=_download_ok)
-            self.assertEqual(code, updater.EXIT_CURRENT)
-            self.assertEqual(path.read_text(encoding="utf-8"), before)
 
     def test_current_pin_is_a_no_op(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

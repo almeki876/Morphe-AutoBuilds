@@ -3,12 +3,15 @@
 The per-run draft is the transfer hub and GitHub caps a release at
 1,000 assets; at 12 assets per target a 90-target run projected
 1,087 and the guard refused to start.  Small per-leg payloads now
-travel in one tar bundle per producer step (6 assets per target:
-download-meta, base APK, base-meta, vt-report, build-status,
-patched APK).  These tests pin the bundle round-trip and integrity
-checks, collect's transparent unpacking behind the existing
-interface (including selective and details collects staying
-selective), legacy/mixed-draft compatibility, and the guard math.
+travel in tar bundles (4 assets per target: leg-meta bundle, base
+APK, build-status bundle, patched APK; the pre-leg-meta 6-asset
+shape -- download-meta, base APK, base-meta, vt-report,
+build-status, patched APK -- remains collectable for drafts
+created before the merge).  These tests pin the bundle round-trip
+and integrity checks, collect's transparent unpacking behind the
+existing interface (including selective and details collects
+staying selective), legacy/mixed-draft compatibility, and the
+guard math.
 """
 
 from __future__ import annotations
@@ -47,8 +50,8 @@ def _bundle_bytes(root, bundle, entries):
     return destination.read_bytes()
 
 
-def _full_draft_contents(root: Path) -> dict[str, bytes]:
-    """One target's complete aggregated draft: exactly 6 assets."""
+def _legacy_six_asset_draft_contents(root: Path) -> dict[str, bytes]:
+    """Pre-leg-meta shape: exactly 6 assets (compatibility only)."""
     return {
         draft_release.bundle_asset_name(
             APP, SOURCE, draft_release.BUNDLE_DOWNLOAD_META
@@ -91,6 +94,56 @@ def _full_draft_contents(root: Path) -> dict[str, bytes]:
             (draft_release.KIND_BUILD_STATUS, f"{APP}-{SOURCE}.json",
              json.dumps({
                  "app_name": APP, "source": SOURCE,
+                 "output_apks": [f"{APP}-patched.apk"],
+             }).encode()),
+        ]),
+        f"{APP}-patched.apk": b"patched-apk-bytes",
+    }
+
+
+def _full_draft_contents(root: Path) -> dict[str, bytes]:
+    """One target's complete current draft: exactly 4 assets.
+
+    leg-meta bundle + base APK + build-status bundle + patched
+    APK (PDCA P-68: the primary fixture is the current shape;
+    the 6-asset shape above is legacy compatibility only).
+    """
+    return {
+        draft_release.bundle_asset_name(
+            APP, SOURCE, draft_release.BUNDLE_LEG_META
+        ): _bundle_bytes(root, draft_release.BUNDLE_LEG_META, [
+            (draft_release.KIND_DOWNLOAD_STATUS,
+             f"{APP}-{SOURCE}-download.txt",
+             f"app={APP}\nsource={SOURCE}\nstatus=success\n".encode()),
+            (draft_release.KIND_PROVIDER_OUTCOMES,
+             f"{APP}-{SOURCE}.json", b'{"provider": "x"}\n'),
+            (draft_release.KIND_BASE_INPUT, "manifest.json",
+             b'{"app": "myapp"}\n'),
+            (draft_release.KIND_BASE_INPUT, "origin.json",
+             b'{"origin": "test"}\n'),
+            (draft_release.KIND_APK_SOURCES, "apk-sources.json",
+             json.dumps([{
+                 "app_name": APP, "patch_source": SOURCE,
+                 "filename": f"{APP}-arm64-v8a-{SOURCE}-v1.apk",
+             }]).encode()),
+            (draft_release.KIND_VT_REPORT,
+             "virustotal_base_results.json", b'{"results": []}\n'),
+            (draft_release.KIND_VT_REPORT,
+             "virustotal_base_results.md", b"# vt\n"),
+        ]),
+        draft_release.transfer_asset_name(
+            draft_release.KIND_BASE_INPUT, APP, SOURCE,
+            f"{APP}-arm64-v8a-{SOURCE}-v1.apk",
+        ): b"base-apk-bytes",
+        draft_release.bundle_asset_name(
+            APP, SOURCE, draft_release.BUNDLE_BUILD_STATUS
+        ): _bundle_bytes(root, draft_release.BUNDLE_BUILD_STATUS, [
+            (draft_release.KIND_BUILD_STATUS, f"{APP}-{SOURCE}-build.txt",
+             f"status=success\napk={APP}-patched.apk\n".encode()),
+            (draft_release.KIND_BUILD_STATUS, f"{APP}-{SOURCE}.json",
+             json.dumps({
+                 "app_name": APP, "source": SOURCE,
+                 "status": "success",
                  "output_apks": [f"{APP}-patched.apk"],
              }).encode()),
         ]),
@@ -376,11 +429,11 @@ class BundleRoundTripTests(unittest.TestCase):
 
 
 class BundleCollectTests(unittest.TestCase):
-    def test_full_collect_restores_legacy_layout_from_six_assets(self) -> None:
+    def test_full_collect_restores_layout_from_four_assets(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             contents = _full_draft_contents(root / "src")
-            self.assertEqual(len(contents), 6)
+            self.assertEqual(len(contents), 4)
             collected, downloaded = _collect(root / "out", contents)
             out = root / "out"
             self.assertEqual(sorted(downloaded), sorted(contents))
@@ -434,15 +487,27 @@ class BundleCollectTests(unittest.TestCase):
             self.assertEqual(len(collected["build-results"]), 2)
             self.assertEqual(len(collected["base-manifests"]), 1)
 
+    def test_legacy_six_asset_draft_still_collects(self) -> None:
+        # Drafts created before the leg-meta merge carry the
+        # 6-asset shape; resume must still collect them.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            contents = _legacy_six_asset_draft_contents(root / "src")
+            self.assertEqual(len(contents), 6)
+            collected, downloaded = _collect(root / "out", contents)
+            self.assertEqual(sorted(downloaded), sorted(contents))
+            self.assertEqual(len(collected["apks"]), 1)
+            self.assertTrue(
+                (root / "out" / "build-results"
+                 / f"{APP}-{SOURCE}.json").is_file()
+            )
+
     def test_selective_collects_stay_selective(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             contents = _full_draft_contents(root / "src")
-            base_meta = draft_release.bundle_asset_name(
-                APP, SOURCE, draft_release.BUNDLE_BASE_META
-            )
-            download_meta = draft_release.bundle_asset_name(
-                APP, SOURCE, draft_release.BUNDLE_DOWNLOAD_META
+            leg_meta = draft_release.bundle_asset_name(
+                APP, SOURCE, draft_release.BUNDLE_LEG_META
             )
             build_bundle = draft_release.bundle_asset_name(
                 APP, SOURCE, draft_release.BUNDLE_BUILD_STATUS
@@ -450,7 +515,7 @@ class BundleCollectTests(unittest.TestCase):
             _c, downloaded = _collect(
                 root / "manifests", contents, only={"base-manifests"}
             )
-            self.assertEqual(downloaded, [base_meta])
+            self.assertEqual(downloaded, [leg_meta])
             self.assertTrue(
                 (root / "manifests" / "base-apk-inputs"
                  / f"base-input-{APP}-{SOURCE}" / "manifest.json").is_file()
@@ -458,7 +523,7 @@ class BundleCollectTests(unittest.TestCase):
             _c, downloaded = _collect(
                 root / "provider", contents, only={"provider-outcomes"}
             )
-            self.assertEqual(downloaded, [download_meta])
+            self.assertEqual(downloaded, [leg_meta])
             _c, downloaded = _collect(
                 root / "build", contents, only={"build-results"}
             )
@@ -471,7 +536,7 @@ class BundleCollectTests(unittest.TestCase):
             self.assertEqual(
                 sorted(downloaded),
                 sorted([
-                    download_meta, base_meta,
+                    leg_meta,
                     draft_release.transfer_asset_name(
                         draft_release.KIND_BASE_INPUT, APP, SOURCE,
                         f"{APP}-arm64-v8a-{SOURCE}-v1.apk",
@@ -534,12 +599,15 @@ class BundleCollectTests(unittest.TestCase):
                 draft_release.KIND_DOWNLOAD_STATUS, APP, SOURCE,
                 f"{APP}-{SOURCE}-download.txt",
             )
-            contents[legacy] = b"status=success\n"
+            identical = (
+                f"app={APP}\nsource={SOURCE}\nstatus=success\n".encode()
+            )
+            contents[legacy] = identical
             _collect(root / "out", contents, only={"download-results"})
             self.assertEqual(
                 (root / "out" / "download-results"
                  / f"{APP}-{SOURCE}-download.txt").read_bytes(),
-                b"status=success\n",
+                identical,
             )
             contents[legacy] = b"status=failure\n"
             # Conflicting copies quarantine the entry instead of
@@ -570,16 +638,19 @@ class BundleCollectTests(unittest.TestCase):
 
 class AggregationGuardTests(unittest.TestCase):
     def test_projection_at_ninety_targets_fits(self) -> None:
-        self.assertEqual(generate_release_tag.ASSETS_PER_TARGET_ESTIMATE, 4)
+        # Exact coefficients are pinned once in
+        # test_r2a_remediation (PDCA P-68); derive here.
         self.assertEqual(
-            generate_release_tag.projected_asset_count([{}] * 90), 367
+            generate_release_tag.projected_asset_count([{}] * 90),
+            90 * generate_release_tag.ASSETS_PER_TARGET_ESTIMATE
+            + generate_release_tag.RUN_LEVEL_ASSET_ESTIMATE,
         )
         self.assertLess(
             generate_release_tag.projected_asset_count([{}] * 90),
             generate_release_tag.GITHUB_ASSET_LIMIT,
         )
 
-    def test_workflow_producers_match_the_three_asset_design(self) -> None:
+    def test_workflow_producers_match_the_four_asset_design(self) -> None:
         workflow = Path(".github/workflows/build.yml").read_text(
             encoding="utf-8"
         )

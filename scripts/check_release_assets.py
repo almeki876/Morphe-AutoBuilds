@@ -17,14 +17,18 @@ from pathlib import Path
 # plain-module import.
 try:
     from scripts.draft_release import (
+        derive_expected_pairs,
         download_asset,
+        final_apk_pair,
         github_asset_name,
         list_asset_names,
         release_info,
     )
 except ImportError:  # plain-script run
     from draft_release import (  # type: ignore[no-redef]
+        derive_expected_pairs,
         download_asset,
+        final_apk_pair,
         github_asset_name,
         list_asset_names,
         release_info,
@@ -34,6 +38,44 @@ except ImportError:  # plain-script run
 REPORT_ROOT = Path("build-results")
 DOWNLOAD_ROOT = Path("download-results")
 RELEASE_DIR = Path("release-apks")
+# Explicit excluded-pair hand-off to state persistence (PDCA
+# P-02): a JSON list of {"app_name", "source"} objects, the exact
+# format save_successful_state.excluded_pairs() reads from the
+# persist snapshot (persist-inputs/excluded-pairs.json).
+# create_release.snapshot_persist_inputs copies/merges this file
+# into the snapshot; the persist job's receiver fails closed on
+# a present-but-corrupt hand-off.
+EXCLUDED_PAIRS_PATH = Path("excluded-pairs.json")
+
+
+def write_excluded_pairs(pairs: set[tuple[str, str]]) -> None:
+    """Write the excluded-pair hand-off for persist (PDCA P-02).
+
+    This check is the only step that can name every excluded
+    leg -- unreported and corrupt-report legs included, whose
+    txt/report records may both be missing from the persist
+    snapshot, so persist cannot always derive them itself.
+    Without the hand-off such a leg's source tag and APK anchor
+    advanced and it vanished from update detection.  The file
+    is written even when empty: an explicit empty list is proof
+    that nothing was excluded, distinct from no hand-off.
+    """
+    payload = [
+        {"app_name": app, "source": source}
+        for app, source in sorted(pairs)
+    ]
+    EXCLUDED_PAIRS_PATH.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    if payload:
+        print(
+            "Excluded-pair hand-off for state persistence: "
+            + ", ".join(
+                f"{item['app_name']} ({item['source']})"
+                for item in payload
+            )
+        )
 
 
 def load_download_records(
@@ -381,6 +423,7 @@ def main() -> int:
     the already-published resume route.
     """
     excluded: list[str] = []
+    excluded_pair_set: set[tuple[str, str]] = set()
     apks = sorted(path.name for path in RELEASE_DIR.glob("*.apk"))
     print(f"Total APKs built: {len(apks)}")
     if not apks:
@@ -429,11 +472,105 @@ def main() -> int:
             + ", ".join(corrupt_reports)
         )
         excluded.extend(f"corrupt report {name}" for name in corrupt_reports)
+    if not matrix and os.environ.get("MORPHE_RESUME_DRAFT") == "1":
+        # PDCA P-08: resume has no prepare-matrix job, so
+        # EXPECTED_MATRIX is unset and the VirusTotal gate's
+        # fail-closed matrix union was inactive -- a pair whose
+        # build report was missing was never evaluated.  Derive
+        # the expected set from the draft's own records (transfer
+        # asset names, collected reports/records/manifests) and
+        # hand it to every later step of this job via GITHUB_ENV,
+        # so the notes and create-release steps gate against the
+        # same set this check validated.  No derivable set means
+        # no pair evidence at all: fail closed instead of
+        # publishing with the union inactive.
+        derived = derive_expected_pairs(
+            draft_asset_names() or set(), Path(".")
+        )
+        if not derived:
+            print(
+                "::error::Resume cannot derive an expected "
+                "(app, source) set from this draft's records, so "
+                "the VirusTotal gate's fail-closed matrix union "
+                "cannot be activated; refusing to publish. "
+                "Rebuild in a normal run instead of resuming "
+                "this draft."
+            )
+            write_output("skip_release", "true")
+            write_output(
+                "excluded_pairs",
+                "all legs (resume expected set could not be "
+                "derived from the draft; rebuild required)",
+            )
+            return 0
+        # Source tags recorded on the draft by the original run:
+        # hand them to the notes step so details render against
+        # the tags actually built, not current last-tags.json.
+        source_tags_path = Path("source-tags.json")
+        if source_tags_path.is_file() and not os.environ.get(
+            "SOURCE_TAGS_JSON"
+        ):
+            try:
+                recorded_tags = json.loads(
+                    source_tags_path.read_text(encoding="utf-8")
+                )
+            except (OSError, ValueError):
+                recorded_tags = None
+            if isinstance(recorded_tags, dict) and recorded_tags:
+                encoded_tags = json.dumps(recorded_tags)
+                os.environ["SOURCE_TAGS_JSON"] = encoded_tags
+                github_env = os.getenv("GITHUB_ENV")
+                if github_env:
+                    with Path(github_env).open(
+                        "a", encoding="utf-8"
+                    ) as handle:
+                        handle.write(
+                            f"SOURCE_TAGS_JSON={encoded_tags}\n"
+                        )
+                print(
+                    "Resume: restored recorded source tags from "
+                    "the draft for notes generation."
+                )
+        matrix = [
+            {"app_name": app, "source": source}
+            for app, source in derived
+        ]
+        encoded = json.dumps(matrix)
+        os.environ["EXPECTED_MATRIX"] = encoded
+        github_env = os.getenv("GITHUB_ENV")
+        if github_env:
+            with Path(github_env).open("a", encoding="utf-8") as handle:
+                handle.write(f"EXPECTED_MATRIX={encoded}\n")
+        print(
+            "Resume: derived the expected (app, source) set from "
+            f"the draft's records ({len(matrix)} pair(s)); the "
+            "VirusTotal gate's fail-closed matrix union is active."
+        )
     if not matrix:
         print(
             "::warning::EXPECTED_MATRIX is not set; validating "
             "release assets against build reports only."
         )
+    if (
+        os.environ.get("MORPHE_RESUME_DRAFT") == "1"
+        and not expected
+        and not stripped_recovery
+        and not reports
+    ):
+        # PDCA P-25: APKs were collected but no build report
+        # proves any of them.  On a resumed draft that is the
+        # pre-build-status-bundle shape (or build-status uploads
+        # that never landed): name it, so the operator rebuilds
+        # instead of retrying a resume that cannot succeed.
+        reason = (
+            "all legs (no build-status records on this draft; "
+            "it predates the build-status bundle upload or its "
+            "build-status uploads never landed, so no APK can "
+            "be attributed -- rebuild required, do not retry "
+            "the resume)"
+        )
+        print(f"::error::Resume collected APKs but {reason}.")
+        excluded.append(reason)
     if matrix and not expected and not stripped_recovery:
         print(
             "::warning::No successful build reports were found; "
@@ -463,6 +600,15 @@ def main() -> int:
             "the rest: " + ", ".join(names)
         )
         excluded.extend(names)
+        excluded_pair_set.update(unreported)
+    # Corrupt reports whose pair is in the expected set are
+    # excluded legs too, even when a download-failure record
+    # kept them out of the unreported list above (PDCA P-02).
+    for report_name in corrupt_reports:
+        stem = Path(report_name).stem
+        for app, source in matrix_pairs:
+            if stem == f"{app}-{source}":
+                excluded_pair_set.add((app, source))
 
     expected_assets = {github_asset_name(name) for name in expected}
     actual_assets = {github_asset_name(name) for name in apks}
@@ -516,6 +662,7 @@ def main() -> int:
                 + ", ".join(missing)
             )
             excluded.extend(names)
+            excluded_pair_set.update(incomplete_pairs)
             write_output("upload_incomplete_pairs", ",".join(names))
             expected_assets -= set(missing)
             expected_assets -= prune_names
@@ -530,8 +677,16 @@ def main() -> int:
             "pruned from this release: " + ", ".join(removed or unexpected)
         )
         excluded.extend(f"unproven APK {name}" for name in unexpected)
+        for name in unexpected:
+            pair = final_apk_pair(name)
+            if pair is not None:
+                excluded_pair_set.add(pair)
         actual_assets -= set(unexpected)
 
+    # PDCA P-02: hand the exact excluded set to state
+    # persistence (see write_excluded_pairs).  Written on every
+    # path that reached asset validation, empty list included.
+    write_excluded_pairs(excluded_pair_set)
     remaining = sorted(path.name for path in RELEASE_DIR.glob("*.apk"))
     if excluded:
         write_output("excluded_pairs", ",".join(sorted(set(excluded))))

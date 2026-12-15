@@ -35,6 +35,81 @@ _LIST_VERSIONS_HEADINGS = frozenset({"most common compatible versions:"})
 _LOG_PREFIXES = ("info:", "warning:", "error:", "usage:")
 
 
+_PRERELEASE_TOKEN_RE = re.compile(
+    r"[-+_.](alpha|beta|preview|pre|rc|dev)(\d*)(?![a-z])", re.IGNORECASE
+)
+_PRERELEASE_RANK = {"dev": 0, "alpha": 1, "beta": 2, "preview": 2, "pre": 2, "rc": 3}
+_ARCH_SUFFIX_RE = re.compile(
+    r"[-_](?:arm64-v8a|armeabi-v7a|armeabi|x86_64|x86)$", re.IGNORECASE
+)
+
+
+def version_name_order_key(name: str) -> tuple | None:
+    """Order key for a version *name* alone, or ``None`` if unorderable.
+
+    PDCA P-35/P-37: update detection used to treat any name change as
+    an update when versionCodes were not both known, so a mirror
+    rollback (``2.0`` -> ``1.0``, ``build-1031-...`` ->
+    ``build-1025-...``) dispatched a build of the older base, while
+    equivalent spellings (``4.14`` -> ``4.14.0``,
+    ``1.21.0-release`` -> ``1.21.0``) false-fired as updates.  This
+    key makes those comparisons explicit:
+
+    - ``+...`` build metadata is not a version component and is
+      dropped (``26.22.0+rc3-2026.12.02`` orders as ``26.22.0``).
+    - A separator-delimited prerelease token ranks below the plain
+      release of the same components (``1.2.3-rc1`` < ``1.2.3``).
+    - ``-release`` / architecture suffixes and trailing zero
+      components are spelling, not order (``4.14`` == ``4.14.0``).
+    - A leading ``v`` (release tags) is spelling (``v2.0.0`` ==
+      ``2.0.0``), so the same key orders upstream tags (P-37).
+
+    Names with no numeric component at all return ``None``: callers
+    must not claim an ordering they cannot prove.
+    """
+    text = str(name).strip()
+    if not text:
+        return None
+    # Build metadata after '+' never orders releases.
+    text = text.split("+", 1)[0]
+    text = _RELEASE_SUFFIX_RE.sub("", text)
+    text = _ARCH_SUFFIX_RE.sub("", text)
+    # A trailing calendar date is build provenance, not a version
+    # component (disney-plus ``26.16.0-rc2-2026.09.08`` must not
+    # outrank the plain ``26.16.0`` release).
+    text = re.sub(r"[-_.]\d{4}\.\d{1,2}\.\d{1,2}$", "", text)
+    if len(text) > 1 and text[0] in "vV" and text[1].isdigit():
+        text = text[1:]
+    prerelease_rank = 9
+    prerelease_number = 0
+    match = _PRERELEASE_TOKEN_RE.search(text)
+    if match:
+        prerelease_rank = _PRERELEASE_RANK[match.group(1).casefold()]
+        prerelease_number = int(match.group(2)) if match.group(2) else 0
+        text = text[: match.start()] + text[match.end() :]
+    components = [int(part) for part in re.findall(r"\d+", text)]
+    if not components:
+        return None
+    while len(components) > 1 and components[-1] == 0:
+        components.pop()
+    return (tuple(components), prerelease_rank, prerelease_number)
+
+
+def candidate_order_key(candidate: "VersionCandidate") -> tuple:
+    """Deterministic sort key for version candidates (PDCA P-73).
+
+    Candidate lists used to sort by version name alone, so same-name
+    siblings with different versionCodes (and equivalent spellings)
+    kept whatever order the CLI/provider happened to emit.  The name
+    order decides first, the versionCode breaks same-name ties, and
+    the plain spelling wins remaining ties so the result never
+    depends on input order.
+    """
+    name_key = version_name_order_key(candidate.name) or ((0,), 0, 0)
+    code = int(candidate.code) if candidate.code and candidate.code.isdigit() else -1
+    return (name_key, code, -len(candidate.name), candidate.name)
+
+
 def _numeric_versions_equivalent(left: str, right: str) -> bool:
     """Match dotted numeric versions that differ only by trailing zero fields."""
     if not (
@@ -451,16 +526,29 @@ def classify_release_change(
     """
     if prev is None:
         return "updated"
-    if prev.name != cur.name:
-        if prev.code and cur.code and int(cur.code) < int(prev.code):
-            return "downgrade"
-        return "updated"
+    # PDCA P-35: when both versionCodes are known they decide first,
+    # whatever the names say; equal codes are the same release even
+    # if the name spelling differs.
     if prev.code and cur.code:
         if int(cur.code) > int(prev.code):
             return "updated"
         if int(cur.code) < int(prev.code):
             return "downgrade"
         return "unchanged"
+    if prev.name != cur.name:
+        # The codes do not both decide: fall back to the name order
+        # instead of calling every name change an update.  A clearly
+        # older name is a rollback (mirror rewind), an equivalent
+        # spelling is unchanged, and only an unorderable or newer
+        # name is an update.
+        prev_key = version_name_order_key(prev.name)
+        cur_key = version_name_order_key(cur.name)
+        if prev_key is not None and cur_key is not None:
+            if cur_key < prev_key:
+                return "downgrade"
+            if cur_key == prev_key:
+                return "unchanged"
+        return "updated"
     return "unchanged"
 
 

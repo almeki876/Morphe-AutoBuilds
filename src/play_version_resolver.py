@@ -664,7 +664,7 @@ def resolve_candidate(package: str, candidate: VersionCandidate | None) -> Versi
     current = candidate
     walk: list[tuple[str, object, str | None]] = []
     for provider_name in providers.identity_resolution_order():
-        module = providers.MODULES.get(provider_name)
+        module = providers.IDENTITY_MODULES.get(provider_name)
         resolver = getattr(module, "resolve_candidate_identities", None) if module else None
         if resolver is None:
             continue

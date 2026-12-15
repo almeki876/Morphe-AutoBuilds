@@ -24,6 +24,11 @@ class CanonicalLabelTests(unittest.TestCase):
         from scripts import release_notes  # noqa: F401
         from scripts import verify_download_links  # noqa: F401
 
+        # PDCA P-81: import success alone is a weak green; assert
+        # the canonical tables are actually populated.
+        self.assertGreater(len(release_notes.APP_LABELS), 50)
+        self.assertGreater(len(release_notes.SOURCE_LABELS), 10)
+
     def test_direct_download_uses_the_canonical_label_tables(self) -> None:
         from scripts import generate_direct_download_md as direct
         from scripts import release_notes

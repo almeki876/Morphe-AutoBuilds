@@ -24,9 +24,21 @@ single policy source:
   oldest-first until the cap is met or only protected versions
   remain.
 
-Caps are configurable by environment: ``<PREFIX>_KEEP_VERSIONS``
-and ``<PREFIX>_MAX_BYTES`` (prefix per registry entry; a max of 0
-means unbounded).
+Caps are configurable by environment: ``<PREFIX>_KEEP_VERSIONS``,
+``<PREFIX>_MAX_ASSETS`` and ``<PREFIX>_MAX_BYTES`` (prefix per
+registry entry; a max of 0 means unbounded).
+
+PDCA P-22: every cache draft also has a default asset-count cap.
+GitHub rejects uploads to a release holding 1,000 assets
+(``file_count`` 422; the job-log archive hit it on 2026-12-11), and
+the base-APK cache's keep-10-per-package rule alone allows
+80 packages x 10 versions x (APK + origin sidecar) = 1,600 assets.
+The default cap of 800 (the job-log archive's proven value) keeps
+headroom below the hard limit; prune runs before upload so a full
+cache sheds its oldest superseded versions instead of failing the
+upload.  ``MAX_BYTES`` stays opt-in (default 0): release assets are
+not Actions-cache quota, no measured byte budget exists, and the
+asset-count cap binds first in every observed saturation.
 """
 
 from __future__ import annotations
@@ -154,6 +166,8 @@ class CacheDraft:
     env_prefix: str
     default_keep_versions: int
     description: str = ""
+    # PDCA P-22: default asset-count cap (see module docstring).
+    default_max_assets: int = 800
 
     def keep_versions(self) -> int:
         raw = os.getenv(f"{self.env_prefix}_KEEP_VERSIONS")
@@ -166,6 +180,18 @@ class CacheDraft:
                     self.env_prefix, raw, error, self.default_keep_versions,
                 )
         return self.default_keep_versions
+
+    def max_assets(self) -> int:
+        raw = os.getenv(f"{self.env_prefix}_MAX_ASSETS")
+        if raw is not None:
+            try:
+                return max(0, int(raw))
+            except ValueError as error:
+                logging.warning(
+                    "cache_policy: ignoring non-integer %s_MAX_ASSETS=%r (%s); using default %d",
+                    self.env_prefix, raw, error, self.default_max_assets,
+                )
+        return self.default_max_assets
 
     def max_bytes(self) -> int:
         raw = os.getenv(f"{self.env_prefix}_MAX_BYTES")
@@ -258,12 +284,18 @@ def plan_version_prune(
     *,
     keep_versions: int,
     max_total_bytes: int = 0,
+    max_total_assets: int = 0,
+    unowned_assets: int = 0,
 ) -> list[str]:
     """Asset names to evict under the prune rule (see module docstring).
 
     Pure and deterministic: owners are independent for the keep
-    cap; the size cap then evicts the globally oldest unprotected
-    superseded versions first.
+    cap; the size and asset-count caps then evict the globally
+    oldest unprotected superseded versions first.  ``unowned_assets``
+    counts release assets outside every group (they consume the
+    1,000-asset release limit too, P-22).  Protected newest-complete
+    versions are never evicted, so a cap can remain exceeded when
+    only protected versions are left; callers log that state.
     """
     by_owner: dict[str, list[VersionGroup]] = {}
     for group in groups:
@@ -280,11 +312,24 @@ def plan_version_prune(
             if id(group) not in protected:
                 evict.append(group)
 
-    if max_total_bytes > 0:
-        remaining = sum(
+    if max_total_bytes > 0 or max_total_assets > 0:
+        remaining_bytes = sum(
             group.size for group in groups if group not in evict
         )
-        if remaining > max_total_bytes:
+        remaining_assets = unowned_assets + sum(
+            len(group.names) for group in groups if group not in evict
+        )
+
+        def _over_cap() -> bool:
+            return (
+                (max_total_bytes > 0 and remaining_bytes > max_total_bytes)
+                or (
+                    max_total_assets > 0
+                    and remaining_assets > max_total_assets
+                )
+            )
+
+        if _over_cap():
             candidates = sorted(
                 (
                     group
@@ -294,10 +339,11 @@ def plan_version_prune(
                 key=group_sort_key,
             )
             for group in candidates:
-                if remaining <= max_total_bytes:
+                if not _over_cap():
                     break
                 evict.append(group)
-                remaining -= group.size
+                remaining_bytes -= group.size
+                remaining_assets -= len(group.names)
 
     return sorted(name for group in evict for name in group.names)
 

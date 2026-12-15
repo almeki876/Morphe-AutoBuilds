@@ -160,9 +160,10 @@ class ProviderPointOfFailureTests(unittest.TestCase):
 
 class TripwireSurfacingTests(unittest.TestCase):
     """(b) The tripwire must not silently discard its own API
-    errors, and its own failure must be reported as a failure."""
+    errors; a gave-up verdict surfaces loudly (warning, reaudit2)
+    with its root cause, without failing the watched build."""
 
-    def test_poll_errors_surface_root_cause_and_give_up_as_failure(self) -> None:
+    def test_poll_errors_surface_root_cause_and_give_up_loudly(self) -> None:
         def boom(_argv):
             raise RuntimeError(API_ROOT_TEXT)
 
@@ -185,8 +186,9 @@ class TripwireSurfacingTests(unittest.TestCase):
             clock_fn=lambda: now[0],
             log=logs.append,
         )
-        # The monitor's own failure is a non-zero (failed) outcome,
-        # never a clean exit.
+        # monitor() still distinguishes gave-up from clean;
+        # main() maps it to a warning exit so the build result is
+        # unaffected (reaudit2, covered in test_reaudit2_fix_b).
         self.assertEqual(code, tw.EXIT_GAVE_UP)
         self.assertNotEqual(code, 0)
         # Every poll failure kept its root reason...
@@ -195,15 +197,16 @@ class TripwireSurfacingTests(unittest.TestCase):
             f"poll lines lost the root cause: {logs}",
         )
         # ...and the FINAL verdict line itself carries the root
-        # cause as a workflow-visible error, so the reason survives
-        # in the failed step's headline output, not only mid-log.
+        # cause as a workflow-visible warning annotation, so the
+        # reason survives in the run's annotations, not only
+        # mid-log -- without failing the watched build.
         self.assertIn(API_ROOT_TEXT, logs[-1])
         self.assertTrue(
             any(
-                line.startswith("::error::") and API_ROOT_TEXT in line
+                line.startswith("::warning::") and API_ROOT_TEXT in line
                 for line in logs
             ),
-            f"no ::error:: line carried the root cause: {logs}",
+            f"no ::warning:: line carried the root cause: {logs}",
         )
 
     def test_signal_trip_write_failure_is_not_silent(self) -> None:

@@ -1,8 +1,12 @@
 name: Setup Morphe AutoBuilds Python
 
-description: Set up Python 3.11 and optionally install pinned project dependencies.
+description: Set up Python (3.11 by default) and optionally install pinned project dependencies.
 
 inputs:
+  python-version:
+    description: Python version to set up. The fast-gate 3.12 job overrides the 3.11 default (PDCA P-81).
+    required: false
+    default: '3.11'
   install-dependencies:
     description: Install dependencies from the requirements file.
     required: false
@@ -19,18 +23,24 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Setup Python 3.11
+    - name: Setup Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
       with:
-        python-version: '3.11'
+        python-version: ${{ inputs.python-version }}
         cache: pip
 
+    # P-80: inputs travel through the environment, never through
+    # shell interpolation of the run script.
     - name: Install Python dependencies
       if: inputs.install-dependencies == 'true' && inputs.quiet != 'true'
       shell: bash
-      run: python3 -m pip install --require-hashes -r ${{ inputs.requirements-file }}
+      env:
+        REQUIREMENTS_FILE: ${{ inputs.requirements-file }}
+      run: python3 -m pip install --require-hashes -r "$REQUIREMENTS_FILE"
 
     - name: Install Python dependencies (quiet)
       if: inputs.install-dependencies == 'true' && inputs.quiet == 'true'
       shell: bash
-      run: python3 -m pip install --require-hashes -r ${{ inputs.requirements-file }} -q
+      env:
+        REQUIREMENTS_FILE: ${{ inputs.requirements-file }}
+      run: python3 -m pip install --require-hashes -r "$REQUIREMENTS_FILE" -q

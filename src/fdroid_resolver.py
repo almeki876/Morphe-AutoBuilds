@@ -1,4 +1,4 @@
-"""F-Droid index identity resolver.
+"""F-Droid index identity resolver and download provider.
 
 F-Droid publishes a machine-readable index (``index-v2.json``) for both its
 main repository and its Archive repository. Every build entry carries the
@@ -6,9 +6,14 @@ exact Android ``versionName``/``versionCode`` pair from the APK manifest, so
 for FOSS apps this is the most authoritative public name -> code mapping
 available: no HTML scraping and no third-party mirror is involved.
 
-This module only resolves release identities. APK bytes keep coming from the
-existing routes (apkeep's fdroid source for the main repository and
-``downloader.download_from_fdroid_archive`` for the Archive).
+Besides identity resolution this module is a real download provider in
+the main chain (PDCA P-06, さき 2026-12-15): the same index entries carry
+the exact APK file name, so an exact patch version can be fetched from
+the main repository, or from the Archive once it rotates out, without
+scraping. F-Droid rebuilds are signed with the F-Droid key, not the
+developer key; signer handling is provider-aware in
+``providers.signing_cert_sha256`` and the per-provider signer
+observation registry, so a developer pin never rejects an F-Droid build.
 
 Registration: expose this module in ``providers.MODULES`` under the key
 ``"fdroid"`` (and optionally in ``providers.IDENTITY_RESOLUTION_PRIORITY``);
@@ -25,6 +30,8 @@ from src.versioning import VersionCandidate, remember_version_code
 
 MAIN_INDEX_URL = "https://f-droid.org/repo/index-v2.json"
 ARCHIVE_INDEX_URL = "https://f-droid.org/archive/index-v2.json"
+MAIN_BASE_URL = "https://f-droid.org/repo"
+ARCHIVE_BASE_URL = "https://f-droid.org/archive"
 
 # The index documents are large (tens of MB of JSON), so allow a longer
 # transfer than the small per-app metadata calls in other resolvers.
@@ -183,3 +190,199 @@ def resolve_candidate_identities(
             if not pending:
                 break
     return resolved
+
+
+# ---------------------------------------------------------------------------
+# Download provider (main chain)
+#
+# The index entry for one build carries the exact APK file name
+# (``file.name``), its SHA-256 and the manifest identity, so the main
+# chain can fetch an exact patch version from F-Droid by package ID
+# alone -- including apps published only on F-Droid. The main
+# repository is tried first; a version that rotated out is served by
+# the Archive index under the same file name. A nearby release is
+# never substituted: the requested candidate must match the index
+# identity exactly, mirroring identity resolution above.
+
+
+def _index_builds(index: dict, package: str) -> list[dict]:
+    """Extract downloadable builds for one package from an index.
+
+    Each build is ``{name, code, file_name, nativecode, signer}``.
+    Entries without a manifest identity or an APK file name are not
+    downloadable and are skipped. ``nativecode`` is the manifest ABI
+    list (empty for universal builds); ``signer`` is the index's
+    signer certificate SHA-256 list when published (F-Droid rebuilds
+    carry the F-Droid key, reproducible builds the developer key).
+    """
+    packages = index.get("packages")
+    if not isinstance(packages, dict):
+        return []
+    package_entry = packages.get(package)
+    if not isinstance(package_entry, dict):
+        return []
+    versions = package_entry.get("versions")
+    if isinstance(versions, dict):
+        entries = list(versions.values())
+    elif isinstance(versions, list):
+        entries = versions
+    else:
+        return []
+
+    builds: list[dict] = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        manifest = entry.get("manifest")
+        file_info = entry.get("file")
+        if not isinstance(manifest, dict) or not isinstance(file_info, dict):
+            continue
+        name = str(manifest.get("versionName") or "").strip()
+        raw_code = manifest.get("versionCode")
+        code = str(raw_code).strip() if raw_code is not None else ""
+        file_name = str(file_info.get("name") or "").strip().lstrip("/")
+        if not name or not code.isdigit() or not file_name.endswith(".apk"):
+            continue
+        nativecode = manifest.get("nativecode")
+        signer = entry.get("signer")
+        signer_hashes: tuple[str, ...] = ()
+        if isinstance(signer, dict) and isinstance(signer.get("sha256"), list):
+            signer_hashes = tuple(
+                str(value).strip().lower()
+                for value in signer["sha256"]
+                if isinstance(value, str) and value.strip()
+            )
+        builds.append(
+            {
+                "name": name,
+                "code": code,
+                "file_name": file_name,
+                "nativecode": tuple(nativecode)
+                if isinstance(nativecode, list)
+                else (),
+                "signer": signer_hashes,
+                "sha256": str(file_info.get("sha256") or "").strip().lower(),
+            }
+        )
+    return builds
+
+
+def _repo_builds(url: str, package: str) -> list[dict]:
+    index = _fetch_index(url)
+    if index is None:
+        return []
+    return _index_builds(index, package)
+
+
+def _pick_build(
+    builds: list[dict], required_arch: str | None
+) -> dict | None:
+    """Pick the best build among exact-identity matches.
+
+    Highest versionCode wins. When an arch is required, a build whose
+    nativecode serves it (or a universal build) is preferred, and a
+    build that provably cannot serve it is never returned -- the
+    chain moves on instead of downloading a wrong-ABI APK. The
+    downstream ABI gate remains the final check on the real bytes.
+    """
+    if not builds:
+        return None
+    ordered = sorted(builds, key=lambda build: int(build["code"]), reverse=True)
+    if not required_arch:
+        return ordered[0]
+    for build in ordered:
+        if not build["nativecode"] or required_arch in build["nativecode"]:
+            return build
+    return None
+
+
+def _download_url_for(
+    package: str,
+    matches,
+    required_arch: str | None,
+) -> str | None:
+    """Resolve one exact build to its APK URL, main repo then Archive."""
+    for index_url, base_url in (
+        (MAIN_INDEX_URL, MAIN_BASE_URL),
+        (ARCHIVE_INDEX_URL, ARCHIVE_BASE_URL),
+    ):
+        builds = [build for build in _repo_builds(index_url, package) if matches(build)]
+        build = _pick_build(builds, required_arch)
+        if build is None:
+            continue
+        remember_version_code(package, build["name"], build["code"])
+        logging.info(
+            "✓ F-Droid exact build %s %s (%s) signer=%s",
+            package,
+            build["name"],
+            build["code"],
+            ",".join(build["signer"]) or "unpublished",
+        )
+        return f"{base_url}/{build['file_name']}"
+    return None
+
+
+def get_latest_version(app_name: str, config: dict) -> str | None:
+    """Return the newest versionName F-Droid publishes for the package."""
+    package = str(config.get("package") or "").strip()
+    if not package:
+        return None
+    for index_url in (MAIN_INDEX_URL, ARCHIVE_INDEX_URL):
+        builds = _repo_builds(index_url, package)
+        if builds:
+            latest = max(builds, key=lambda build: int(build["code"]))
+            remember_version_code(package, latest["name"], latest["code"])
+            return latest["name"]
+    return None
+
+
+def get_download_link(version: str, app_name: str, config: dict) -> str | None:
+    """Return the exact-version APK URL, or raise when not published.
+
+    Raising (instead of returning ``None``) keeps "F-Droid does not
+    carry this release" visible as this provider's failure reason in
+    the chain, matching the other exact-version providers.
+    """
+    package = str(config.get("package") or "").strip()
+    if not package:
+        raise ValueError(f"fdroid: no package configured for {app_name}")
+    wanted = str(version).strip()
+    url = _download_url_for(
+        package,
+        lambda build: build["name"] == wanted,
+        config.get("arch") or None,
+    )
+    if url is None:
+        raise ValueError(
+            f"fdroid: version '{version}' not found for {app_name} ({package})"
+        )
+    return url
+
+
+def get_download_link_for_candidate(
+    candidate: VersionCandidate,
+    app_name: str,
+    config: dict,
+    required_arch: str | None = None,
+) -> str | None:
+    """Return the APK URL for one exact patch candidate.
+
+    The candidate identity (name and, when known, versionCode) must
+    match the index entry exactly; a same-name sibling build with a
+    different code is a different distribution build and is only
+    accepted when the candidate itself carries no code claim.
+    """
+    package = str(config.get("package") or "").strip()
+    if not package:
+        raise ValueError(f"fdroid: no package configured for {app_name}")
+    url = _download_url_for(
+        package,
+        lambda build: candidate.matches(build["name"], build["code"]),
+        required_arch or config.get("arch") or None,
+    )
+    if url is None:
+        raise ValueError(
+            f"fdroid: version '{candidate.describe()}' not found for "
+            f"{app_name} ({package})"
+        )
+    return url

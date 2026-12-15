@@ -120,6 +120,10 @@ class SmartDownloadRoutingTests(unittest.TestCase):
             # HQ #7: exact-cache candidates are explicit versions and
             # gate strictly (name AND resolved versionCode).
             explicit_version=True,
+            # Cache hits have no downloading provider; the wiring
+            # passes provider="unknown" for signer-observation
+            # attribution.
+            provider="unknown",
         )
 
     def test_cache_hit_identity_mismatch_evicts_and_moves_on(self) -> None:

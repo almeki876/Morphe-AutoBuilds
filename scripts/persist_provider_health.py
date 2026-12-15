@@ -70,7 +70,11 @@ def _load_provider_breaker():
 
 provider_breaker = _load_provider_breaker()
 
-HEALTH_FILE = Path("provider-health-state.json")
+# PDCA P-86: repository-relative, never CWD-relative, so a run
+# from another directory cannot read/write a different state file.
+HEALTH_FILE = (
+    Path(__file__).resolve().parent.parent / "provider-health-state.json"
+)
 OUTCOMES_DIR = Path("provider-outcomes")
 
 
@@ -100,13 +104,21 @@ def load_outcome_records(directory: Path = OUTCOMES_DIR) -> list[dict]:
     return records
 
 
-def apply_records(records: list[dict]) -> bool:
-    """Merge records into the on-disk health file. True when changed."""
-    before = HEALTH_FILE.read_text(encoding="utf-8") if HEALTH_FILE.is_file() else ""
-    state = provider_breaker.load_state(HEALTH_FILE)
+def apply_records(
+    records: list[dict], health_file: Path | None = None
+) -> bool:
+    """Merge records into the on-disk health file. True when changed.
+
+    ``health_file`` defaults to the repository-root ``HEALTH_FILE``
+    (P-86: never CWD-relative).  Tests pass a temp path explicitly
+    so they cannot write into the real tree.
+    """
+    target = HEALTH_FILE if health_file is None else health_file
+    before = target.read_text(encoding="utf-8") if target.is_file() else ""
+    state = provider_breaker.load_state(target)
     provider_breaker.apply_outcome_records(state, records)
-    provider_breaker.save_state(state, HEALTH_FILE)
-    return before != HEALTH_FILE.read_text(encoding="utf-8")
+    provider_breaker.save_state(state, target)
+    return before != target.read_text(encoding="utf-8")
 
 
 def main() -> int:

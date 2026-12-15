@@ -44,6 +44,8 @@ health-issue.md
 virustotal_base_results.json
 virustotal_inspections.json
 virustotal_base_results.md
+excluded-pairs.json
+upstream-source-health.md
 *.apk
 *.apkm
 *.apks

@@ -6,20 +6,31 @@ on:
     branches:
       - main
       - master
+  schedule:
+    # Owner decision 2026-12-15: the repository check also runs
+    # daily in the 00:00 hour JST (00:17 JST = 15:17 UTC), so bot
+    # state commits ([skip ci]) still get a full validation once a
+    # day. The event name is part of the concurrency group below so
+    # a scheduled run never cancels a push validation (or vice versa).
+    - cron: '17 15 * * *'
 
 permissions:
   actions: read
   contents: read
 
 concurrency:
-  group: configuration-${{ github.ref }}
+  group: configuration-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   validate:
     name: Validate repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # Full suite measured 409s in CI (2026-12-15); coverage,
+    # shellcheck and the no-network subset add a few minutes.
+    # The unit-test step records its own duration to the summary
+    # so slowdowns are observed before this ceiling is hit (P-81).
+    timeout-minutes: 25
 
     steps:
       - name: Checkout Repository
@@ -32,41 +43,111 @@ jobs:
         uses: ./.github/actions/setup-python-project
 
       - name: Install actionlint
-        env:
-          ACTIONLINT_VERSION: 1.7.12
-          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        # Single source of truth: tools-manifest.json (PDCA P-64).
+        # Version, asset URL and SHA-256 are read from the pin, so
+        # an auto-tracked bump needs no workflow edit.
+        # The pin values are never shell-evaluated (reaudit2 M-1):
+        # the asset name flows from an upstream release tag through
+        # auto-tracking, and a tag may legally contain shell
+        # metacharacters such as $(...).  Python validates every
+        # value against an allowlist before writing the env file,
+        # and the shell reads it back as plain key=value data
+        # instead of sourcing it.
         run: |
-          archive="/tmp/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
-          curl -fsSL \
-            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
-            -o "$archive"
+          python3 - <<'PYEOF' > /tmp/actionlint-pin.env
+          import json
+          import re
+          import sys
+          import urllib.parse
+
+          manifest = json.load(open("tools-manifest.json"))
+          tool = manifest["tools"]["actionlint"]
+          name, asset = next(iter(tool["assets"].items()))
+          url = asset["url"]
+          sha256 = asset["sha256"]
+          if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*\.tar\.gz", name):
+              sys.exit(f"refusing actionlint asset name: {name!r}")
+          if not re.fullmatch(r"[0-9a-f]{64}", sha256):
+              sys.exit("refusing actionlint sha256: not 64 lowercase hex")
+          parts = urllib.parse.urlsplit(url)
+          if (
+              parts.scheme != "https"
+              or parts.hostname != "github.com"
+              or not parts.path.endswith("/" + name)
+              or parts.query
+              or parts.fragment
+          ):
+              sys.exit(f"refusing actionlint url: {url!r}")
+          print(f"ACTIONLINT_ASSET={name}")
+          print(f"ACTIONLINT_URL={url}")
+          print(f"ACTIONLINT_SHA256={sha256}")
+          PYEOF
+          ACTIONLINT_ASSET=""
+          ACTIONLINT_URL=""
+          ACTIONLINT_SHA256=""
+          while IFS='=' read -r key value; do
+            case "$key" in
+              ACTIONLINT_ASSET) ACTIONLINT_ASSET="$value" ;;
+              ACTIONLINT_URL) ACTIONLINT_URL="$value" ;;
+              ACTIONLINT_SHA256) ACTIONLINT_SHA256="$value" ;;
+              *) echo "::error::unexpected actionlint pin key: $key"; exit 1 ;;
+            esac
+          done < /tmp/actionlint-pin.env
+          if [ -z "$ACTIONLINT_ASSET" ] || [ -z "$ACTIONLINT_URL" ] \
+              || [ -z "$ACTIONLINT_SHA256" ]; then
+            echo "::error::actionlint pin is incomplete"
+            exit 1
+          fi
+          archive="/tmp/$ACTIONLINT_ASSET"
+          curl -fsSL -o "$archive" -- "$ACTIONLINT_URL"
           echo "$ACTIONLINT_SHA256  $archive" | sha256sum -c -
           tar -xzf "$archive" -C /tmp actionlint
           /tmp/actionlint -version
 
       - name: Lint GitHub Actions Workflows
-        # Existing inline shell blocks have pre-existing ShellCheck info/style
-        # debt. Keep actionlint's workflow/expression validation blocking while
-        # the shell bodies are incrementally extracted into scripts.
+        # Inline shell bodies are gated separately by
+        # scripts/ci_shellcheck.py at warning severity (PDCA P-45;
+        # measured 0 error / 0 warning across all blocks), so
+        # actionlint's own shellcheck integration stays off to
+        # avoid double-reporting info/style notes.
         # The -ignore below suppresses a known actionlint false positive:
         # pinned actionlint (v1.7.12) does not yet know the `queue` key GitHub
         # added to workflow `concurrency:` sections in 2025. Remove the ignore
         # once actionlint supports the `queue` property.
         run: /tmp/actionlint -shellcheck= -ignore 'unexpected key "queue" for "concurrency" section'
 
+      - name: ShellCheck Inline Workflow Shell
+        run: python3 scripts/ci_shellcheck.py
+
+      - name: Integration Backlog Report
+        # PDCA P-29: backlog visibility in the standing validation
+        # run (warning only; a single clean CI worktree reports 0).
+        run: python3 scripts/integration_backlog.py
+
       - name: Summarize Recent Workflow Health
-        continue-on-error: true
+        # Report-only, but a failure must be visible (P-81): the
+        # run block converts failures into a warning annotation
+        # and a summary note instead of continue-on-error silence.
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api --paginate \
-            "repos/${{ github.repository }}/actions/runs?per_page=100" \
-            --slurp > /tmp/workflow-runs.json
-          python3 scripts/summarize_workflow_history.py \
-            /tmp/workflow-runs.json \
-            --current-run-id "${{ github.run_id }}" \
-            --output /tmp/workflow-health.md
-          cat /tmp/workflow-health.md >> "$GITHUB_STEP_SUMMARY"
+          # PDCA P-49: only the latest page (100 runs).  The summary
+          # needs the latest completed run per workflow (5 files);
+          # paging the whole history made every push pay API calls
+          # proportional to total run count, forever.
+          if gh api \
+              "repos/${{ github.repository }}/actions/runs?per_page=100" \
+              > /tmp/workflow-runs.json \
+            && python3 scripts/summarize_workflow_history.py \
+              /tmp/workflow-runs.json \
+              --current-run-id "${{ github.run_id }}" \
+              --output /tmp/workflow-health.md; then
+            cat /tmp/workflow-health.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::workflow health summary failed; see step log"
+            echo "workflow health summary: FAILED (see step log)" \
+              >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       # Efficiency audit #2 firing proofs: the tripwire is not
       # "standing" until it has demonstrably tripped, and the
@@ -82,7 +163,7 @@ jobs:
         run: python3 scripts/validate_repository.py
 
       - name: Compile Python Sources
-        run: python3 -m compileall -q src scripts
+        run: python3 -m compileall -q src scripts tests .github/scripts
 
       - name: Import Provider Registry
         run: >-
@@ -106,7 +187,47 @@ jobs:
         # `-t .` makes discovery import the tests as the `tests`
         # package, so tests/__init__.py runs first and pins the
         # ambient environment in-process (R2-D-2).
-        run: python3 -m unittest discover tests -t .
+        run: |
+          start=$(date +%s)
+          python3 -m unittest discover tests -t .
+          elapsed=$(( $(date +%s) - start ))
+          echo "unit tests: ${elapsed}s" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Coverage Report (report only)
+        # PDCA P-44: measurement only, no threshold gate.  Runs
+        # the fast-gate subset under a stdlib tracer; numbers are
+        # a lower bound for the full suite.
+        run: |
+          python3 scripts/ci_coverage.py | tee /tmp/coverage.md
+          cat /tmp/coverage.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: No-Network Fast Gate
+        # PDCA P-46: complementary structural check for the
+        # curl_cffi socket-guard bypass -- the fast subset must
+        # pass with no network namespace connectivity at all.
+        run: |
+          unshare -rn bash -c \
+            'ip link set lo up 2>/dev/null; python3 scripts/ci_fast_gate.py'
 
       - name: Check Test Count Floor
         run: python3 scripts/check_test_count.py
+
+  validate-py312:
+    # PDCA P-81: CI pinned Python 3.11 only, so 3.12 breakage was
+    # invisible.  The fast subset (not the full suite) runs on
+    # 3.12 to bound the extra load.
+    name: Fast Gate (Python 3.12)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Setup Python project (3.12)
+        uses: ./.github/actions/setup-python-project
+        with:
+          python-version: '3.12'
+          quiet: 'true'
+      - name: Run Fast Test Gate
+        run: python3 scripts/ci_fast_gate.py

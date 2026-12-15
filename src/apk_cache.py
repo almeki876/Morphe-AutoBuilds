@@ -38,6 +38,26 @@ _ASSET_RE = re.compile(
     r"--([0-9a-f]{64})--dp_([A-Za-z0-9_-]+)(\.[A-Za-z0-9]+)$",
     re.IGNORECASE,
 )
+# PDCA P-28: v3 asset names also carry the app identity and the
+# manifest versionCode (``c_0`` / ``a_0`` = unknown at stage time).
+# The v2 key was only (package, versionName): sibling builds that
+# share both (twitch / twitch-android-tv, tv.twitch.android.app)
+# were indistinguishable in the cache, restore picked a winner by
+# provider rank alone, and evict() deleted both siblings. v2 assets
+# remain readable (legacy migration below); new staging writes v3.
+_ASSET_RE_V3 = re.compile(
+    r"^baseapk-v3--p_([A-Za-z0-9_-]+)--v_([A-Za-z0-9_-]+)"
+    r"--c_(0|[0-9]+)--a_(0|1[A-Za-z0-9_-]+)"
+    r"--([0-9a-f]{64})--dp_([A-Za-z0-9_-]+)(\.[A-Za-z0-9]+)$",
+    re.IGNORECASE,
+)
+# Process-local hints that let the existing call sites (which do
+# not pass app/versionCode to stage()/evict()) still key assets
+# correctly: restore() knows the app, and a gate rejection evicts
+# in the same process that restored the asset.
+_APP_HINTS: dict[tuple[str, str], str] = {}
+_LAST_RESTORED: dict[tuple[str, str], str] = {}
+_PACKAGE_APPS: dict[str, tuple[str, ...]] | None = None
 _REMOTE_MISSES: set[tuple] = set()
 # HQ-M-51 / HQ-M-50 (speed batch): the remote asset listing for one
 # (repository, tag) is the same for every restore() call in a process,
@@ -55,8 +75,10 @@ _RELEASE_LOOKUP_FAILED = object()
 _MISS_MEMO_VERSION = 1
 _MISS_MEMO_MAX_ENTRIES = 5000
 _REJECTIONS_FILE = "cache-rejections.json"
-def _miss_key(package, version, arch=None, repository=None):
-    return (package, version, arch or "", repository or CACHE_TAG)
+def _miss_key(package, version, arch=None, repository=None, app_name="", version_code=""):
+    # App/code are part of the miss identity: a miss for one sibling
+    # build must not suppress the other sibling's lookup (P-28).
+    return (package, version, arch or "", repository or CACHE_TAG, app_name or "", version_code or "")
 
 
 def _run_id() -> str:
@@ -146,6 +168,129 @@ def _record_remote_miss(key: str) -> None:
         logging.warning("APK cache could not persist miss memo %s: %s", path, error)
 
 
+# PDCA P-15: the cache asset listing used to be re-fetched by every
+# download leg (get_repo + get_release + full get_assets() paging at
+# PyGithub's default per_page=30), outside the API budget model.
+# Two fixes: page at per_page=100, and share one listing snapshot
+# across the run's jobs.  The ensure-draft-release job writes the
+# snapshot (gh api, per_page=100) and hands it to the download legs
+# as a 1-day artifact; BASE_APK_CACHE_ASSET_SNAPSHOT points at it.
+# Snapshot contract (version 1):
+#   {"version": 1, "run_id": str, "repository": str, "tag": str,
+#    "assets": [{"name", "url", "state", "digest", "size"}, ...]}
+# A snapshot is trusted only for the run/repository/tag it was taken
+# for; anything else falls back to the API listing.  The same
+# poison filtering applies to snapshot rows as to live assets.
+ASSET_SNAPSHOT_ENV = "BASE_APK_CACHE_ASSET_SNAPSHOT"
+ASSET_SNAPSHOT_VERSION = 1
+# Page size for every cache-release listing (PyGithub default is 30).
+LISTING_PER_PAGE = 100
+
+
+def _filter_asset_rows(rows) -> list[tuple[str, str]]:
+    """(name, url) pairs with poisoned entries filtered and recorded.
+
+    Starter = interrupted upload, incomplete by definition; a digest
+    contradicting the sha256 embedded in the asset name is provably
+    corrupt stored bytes.  Neither may restore; both are recorded so
+    the update job's sweep (and later legs) know the entry is
+    poisoned.  Rows are mappings with name/url/state/digest/size.
+    """
+    assets = []
+    for row in rows:
+        name = str(row.get("name") or "")
+        if not name:
+            continue
+        state = row.get("state")
+        if isinstance(state, str) and state != "uploaded":
+            logging.warning(
+                "APK cache ignoring incomplete (starter) asset %s", name
+            )
+            record_rejection(name, "starter-asset")
+            continue
+        parsed = parse_asset_name(name)
+        digest = str(row.get("digest") or "")
+        if parsed and digest.startswith("sha256:") and digest[7:].lower() != parsed[2]:
+            logging.warning(
+                "APK cache ignoring digest-mismatched asset %s", name
+            )
+            record_rejection(name, "digest-mismatch")
+            continue
+        size = row.get("size")
+        if size is not None and not size:
+            record_rejection(name, "empty-asset")
+            continue
+        assets.append((name, str(row.get("url") or "")))
+    return assets
+
+
+def _snapshot_rows(repository: str, tag: str):
+    """Asset rows from the shared snapshot, or None to use the API."""
+    path = os.getenv(ASSET_SNAPSHOT_ENV)
+    if not path:
+        return None
+    try:
+        import json as _j
+
+        payload = _j.loads(Path(path).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None  # producer job failed/skipped: API fallback
+    except (OSError, ValueError) as error:
+        logging.warning(
+            "APK cache asset snapshot unreadable (%s); using API listing",
+            error,
+        )
+        return None
+    if not isinstance(payload, dict):
+        return None
+    if payload.get("version") != ASSET_SNAPSHOT_VERSION:
+        return None
+    if payload.get("repository") != repository or payload.get("tag") != tag:
+        return None
+    run_id = _run_id()
+    if run_id and str(payload.get("run_id") or "") != run_id:
+        # A snapshot from another run must not pose as this run's
+        # listing (the cache gains assets between runs).
+        return None
+    rows = payload.get("assets")
+    if not isinstance(rows, list) or not all(
+        isinstance(row, dict) for row in rows
+    ):
+        return None
+    return rows
+
+
+def _write_asset_snapshot(repository: str, tag: str, rows) -> None:
+    """Persist the listing for later processes/jobs in this run."""
+    path = os.getenv(ASSET_SNAPSHOT_ENV)
+    if not path:
+        return
+    try:
+        import json as _j
+
+        target = Path(path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_name(f".{target.name}.part")
+        tmp.write_text(
+            _j.dumps(
+                {
+                    "version": ASSET_SNAPSHOT_VERSION,
+                    "run_id": _run_id(),
+                    "repository": repository,
+                    "tag": tag,
+                    "assets": rows,
+                }
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        tmp.replace(target)
+    except OSError as error:
+        logging.warning(
+            "APK cache could not write asset snapshot %s: %s", path, error
+        )
+
+
 def _remote_assets(repository: str, tag: str, token: str):
     """(name, url) pairs of one cache release, fetched at most once per process.
 
@@ -157,49 +302,51 @@ def _remote_assets(repository: str, tag: str, token: str):
     cache_key = (repository, tag)
     if cache_key in _RELEASE_ASSETS:
         return _RELEASE_ASSETS[cache_key]
+    rows = _snapshot_rows(repository, tag)
+    if rows is not None:
+        assets = _filter_asset_rows(rows)
+        _RELEASE_ASSETS[cache_key] = assets
+        return assets
     try:
-        release = find_release(Github(auth=Auth.Token(token)).get_repo(repository))
+        release = find_release(
+            Github(auth=Auth.Token(token), per_page=LISTING_PER_PAGE).get_repo(
+                repository
+            )
+        )
         if release is None:
             _RELEASE_ASSETS[cache_key] = None
             return None
-        assets = []
-        for asset in release.get_assets():
-            # Starter = interrupted upload, incomplete by definition;
-            # a digest contradicting the sha256 embedded in the asset
-            # name is provably corrupt stored bytes.  Neither may
-            # restore; both are recorded so the update job's sweep
-            # (and later legs) know the entry is poisoned.
-            if isinstance(getattr(asset, "state", None), str) and asset.state != "uploaded":
-                logging.warning(
-                    "APK cache ignoring incomplete (starter) asset %s",
-                    asset.name,
-                )
-                record_rejection(asset.name, "starter-asset")
-                continue
-            parsed = parse_asset_name(asset.name)
-            digest = str(getattr(asset, "digest", "") or "")
-            if parsed and digest.startswith("sha256:") and digest[7:].lower() != parsed[2]:
-                logging.warning(
-                    "APK cache ignoring digest-mismatched asset %s",
-                    asset.name,
-                )
-                record_rejection(asset.name, "digest-mismatch")
-                continue
-            if not getattr(asset, "size", 1):
-                record_rejection(asset.name, "empty-asset")
-                continue
-            assets.append((asset.name, asset.url))
+        rows = [
+            {
+                "name": asset.name,
+                "url": asset.url,
+                "state": getattr(asset, "state", None),
+                "digest": getattr(asset, "digest", None),
+                "size": getattr(asset, "size", None),
+            }
+            for asset in release.get_assets()
+        ]
+        assets = _filter_asset_rows(rows)
     except GithubException as error:
         logging.warning("APK cache release listing failed; using providers: %s", error)
         return _RELEASE_LOOKUP_FAILED
     except Exception as error:
         logging.warning("APK cache release listing failed unexpectedly; using providers: %s", error)
         return _RELEASE_LOOKUP_FAILED
+    _write_asset_snapshot(repository, tag, rows)
     _RELEASE_ASSETS[cache_key] = assets
     return assets
 
 
-def _name_usable(name: str, *, arch: str | None, rejected: set[str]) -> bool:
+def _name_usable(
+    name: str,
+    *,
+    arch: str | None,
+    rejected: set[str],
+    package: str = "",
+    app_name: str = "",
+    version_code: str | None = None,
+) -> bool:
     """Name-only usability: the cheap necessary conditions of _usable_candidate.
 
     No bytes are read here, so this can filter a whole release listing
@@ -209,6 +356,10 @@ def _name_usable(name: str, *, arch: str | None, rejected: set[str]) -> bool:
     if not parse_asset_name(name):
         return False
     if name in rejected:
+        return False
+    if not _identity_name_usable(
+        name, package=package, app_name=app_name, version_code=version_code
+    ):
         return False
     if arch and arch != "universal":
         staged_arch = _profile_arch(_asset_profile(name))
@@ -286,7 +437,16 @@ def _profile_arch(profile: str | None) -> str | None:
 
 
 def parse_asset_name(name: str) -> tuple[str, str, str, str] | None:
+    """(package, versionName, sha256, suffix) for v2 and v3 assets."""
     match = _ASSET_RE.fullmatch(name)
+    if match:
+        try:
+            package = _decode(match.group(1))
+            version = _decode(match.group(2))
+        except (ValueError, UnicodeDecodeError):
+            return None
+        return package, version, match.group(3).lower(), match.group(5).lower()
+    match = _ASSET_RE_V3.fullmatch(name)
     if not match:
         return None
     try:
@@ -294,16 +454,112 @@ def parse_asset_name(name: str) -> tuple[str, str, str, str] | None:
         version = _decode(match.group(2))
     except (ValueError, UnicodeDecodeError):
         return None
-    return package, version, match.group(3).lower(), match.group(5).lower()
+    return package, version, match.group(5).lower(), match.group(7).lower()
+
+
+def parse_asset_identity(name: str) -> dict | None:
+    """App/versionCode identity embedded in a v3 asset name.
+
+    Returns None for legacy v2 assets (no identity recorded) and a
+    dict with ``app_name`` / ``version_code`` (either may be None
+    when unknown at stage time) for v3 assets.
+    """
+    match = _ASSET_RE_V3.fullmatch(name)
+    if not match:
+        return None
+    code = match.group(3)
+    app_segment = match.group(4)
+    app_name = None
+    if app_segment != "0":
+        try:
+            app_name = _decode(app_segment[1:])
+        except (ValueError, UnicodeDecodeError):
+            app_name = None
+    return {
+        "app_name": app_name,
+        "version_code": None if code == "0" else code,
+    }
 
 
 def _asset_profile(name: str) -> str | None:
     match = _ASSET_RE.fullmatch(name)
-    return match.group(4) if match else None
+    if match:
+        return match.group(4)
+    match = _ASSET_RE_V3.fullmatch(name)
+    return match.group(6) if match else None
 
 
 def _asset_prefix(package: str, version: str) -> str:
     return f"baseapk-v2--p_{_encode(package)}--v_{_encode(version)}--"
+
+
+def _asset_prefixes(package: str, version: str) -> tuple[str, str]:
+    """Search prefixes for both asset-name generations."""
+    return (
+        _asset_prefix(package, version),
+        f"baseapk-v3--p_{_encode(package)}--v_{_encode(version)}--",
+    )
+
+
+def _apps_for_package(package: str) -> tuple[str, ...]:
+    """Apps configured for one package (sibling detection, P-28).
+
+    Derived from the provider configs and app metadata in the
+    repository; only tv.twitch.android.app currently maps to two
+    apps (twitch / twitch-android-tv). Cached per process.
+    """
+    global _PACKAGE_APPS
+    if _PACKAGE_APPS is None:
+        import json as _j
+
+        mapping: dict[str, set[str]] = {}
+        root = Path(__file__).resolve().parent.parent
+        for pattern in ("apps/*/*.json", "app-metadata/*.json"):
+            for path in root.glob(pattern):
+                try:
+                    data = _j.loads(path.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                pkg = data.get("package") if isinstance(data, dict) else None
+                if isinstance(pkg, str) and pkg:
+                    mapping.setdefault(pkg, set()).add(path.stem)
+        _PACKAGE_APPS = {
+            pkg: tuple(sorted(apps)) for pkg, apps in mapping.items()
+        }
+    return _PACKAGE_APPS.get(package, ())
+
+
+def _identity_name_usable(
+    name: str,
+    *,
+    package: str = "",
+    app_name: str = "",
+    version_code: str | None = None,
+) -> bool:
+    """Whether an asset name's identity can serve this request.
+
+    Known app/versionCode mismatches never serve. For a package
+    shared by sibling apps, an asset whose app is unknown (legacy
+    v2, or v3 staged without an app) serves only when the request
+    pins the versionCode and the asset carries that exact code:
+    otherwise the sibling it belongs to is unknowable from the
+    name, and guessing is the P-28 defect. Such assets simply miss
+    the cache and the provider download proceeds.
+    """
+    identity = parse_asset_identity(name)
+    asset_app = identity["app_name"] if identity else None
+    asset_code = identity["version_code"] if identity else None
+    if asset_app and app_name and asset_app != app_name:
+        return False
+    if asset_code and version_code and asset_code != str(version_code):
+        return False
+    if package and len(_apps_for_package(package)) > 1:
+        if asset_app and app_name:
+            return asset_app == app_name
+        return bool(
+            version_code and asset_code and asset_code == str(version_code)
+        )
+    return True
 
 
 def _sha256(path: Path) -> str:
@@ -542,19 +798,61 @@ def _usable_candidate(
     return True if prevalidated else validate_asset(path)
 
 
+def _manifest_code_matches(path: Path, version_code: str) -> bool:
+    """True when the payload manifest carries exactly this code.
+
+    Used when the asset name cannot prove the code (legacy v2 or
+    unknown-at-stage v3) but the request pins one: the name is a
+    claim, the manifest is the evidence. An unreadable manifest
+    does not match (fail closed for this candidate only; other
+    candidates and the provider download still proceed).
+    """
+    identity = parse_asset_identity(path.name)
+    if identity and identity["version_code"]:
+        return identity["version_code"] == str(version_code)
+    try:
+        from src import apk_identity
+
+        return apk_identity.read_identity(path).version_code == str(version_code)
+    except Exception:
+        return False
+
+
 def restore(
     package: str,
     version: str,
     app_name: str,
     *,
     arch: str | None = None,
+    version_code: str | None = None,
 ) -> Path | None:
-    """Restore an exact, integrity-checked cache asset."""
+    """Restore an exact, integrity-checked cache asset.
+
+    ``version_code`` (when the caller resolved one) and ``app_name``
+    discriminate sibling builds sharing package+versionName
+    (P-28); assets whose recorded identity contradicts either never
+    serve, and ambiguous legacy assets for a shared package miss
+    instead of guessing.
+    """
     if not _enabled() or not package or not version:
         return None
-    prefix = _asset_prefix(package, version)
+    if app_name:
+        _APP_HINTS[(package, version)] = app_name
+    prefixes = _asset_prefixes(package, version)
     if CACHE_DIR.exists():
-        for candidate in sorted(CACHE_DIR.glob(f"{prefix}*"), key=_candidate_sort_key):
+        local = [
+            candidate
+            for prefix in prefixes
+            for candidate in CACHE_DIR.glob(f"{prefix}*")
+        ]
+        for candidate in sorted(local, key=_candidate_sort_key):
+            if not _identity_name_usable(
+                candidate.name,
+                package=package,
+                app_name=app_name,
+                version_code=version_code,
+            ):
+                continue
             if not validate_asset(candidate):
                 # Provably corrupt local bytes: delete instead of
                 # leaving poison in the staging dir to be re-checked
@@ -567,15 +865,28 @@ def restore(
                 candidate.unlink(missing_ok=True)
                 continue
             if _usable_candidate(candidate, arch=arch, prevalidated=True):
+                if version_code and not _manifest_code_matches(
+                    candidate, version_code
+                ):
+                    continue
+                _LAST_RESTORED[(package, version)] = candidate.name
                 restored = _copy_for_build(candidate, app_name, version)
                 logging.info("📦 APK cache hit (local): %s %s profile=%s", package, version, _asset_profile(candidate.name))
                 return restored
 
     repository = os.getenv("BASE_APK_CACHE_REPOSITORY") or os.getenv("GITHUB_REPOSITORY")
-    key = _miss_key(package, version, arch, repository)
+    key = _miss_key(
+        package, version, arch, repository, app_name, version_code or ""
+    )
     if key in _REMOTE_MISSES:
         return None
-    memo_key = _miss_memo_key(package, version, arch, repository, CACHE_TAG)
+    memo_key = _miss_memo_key(
+        package,
+        version,
+        f"{arch or ''}|{app_name}|{version_code or ''}",
+        repository,
+        CACHE_TAG,
+    )
     if _miss_memo_hit(memo_key):
         _REMOTE_MISSES.add(key)
         return None
@@ -605,10 +916,21 @@ def restore(
         _record_remote_miss(release_memo_key)
         return None
     rejected = set(load_rejections())
-    prefix_matches = [item for item in listing if item[0].startswith(prefix)]
+    prefix_matches = [
+        item
+        for item in listing
+        if any(item[0].startswith(prefix) for prefix in prefixes)
+    ]
     matches = [
         item for item in prefix_matches
-        if _name_usable(item[0], arch=arch, rejected=rejected)
+        if _name_usable(
+            item[0],
+            arch=arch,
+            rejected=rejected,
+            package=package,
+            app_name=app_name,
+            version_code=version_code,
+        )
     ]
     if not matches:
         # Name-determined miss: no asset for this version at all, or
@@ -640,6 +962,10 @@ def restore(
             except Exception as error:
                 logging.warning("APK cache asset download failed: %s", error)
                 continue
+        if version_code and not _manifest_code_matches(candidate, version_code):
+            if not validate_asset(candidate) or via_api:
+                candidate.unlink(missing_ok=True)
+            continue
         if not _usable_candidate(candidate, arch=arch):
             # Byte-corrupt downloads are never usable for any arch:
             # drop them instead of leaving poisoned bytes in the
@@ -651,6 +977,7 @@ def restore(
             if not validate_asset(candidate) or via_api:
                 candidate.unlink(missing_ok=True)
             continue
+        _LAST_RESTORED[(package, version)] = name
         restored = _copy_for_build(candidate, app_name, version)
         if via_api:
             # HQ-M-50 (population timing): a hit fetched over the API
@@ -675,7 +1002,15 @@ def restore(
     return None
 
 
-def evict(package: str, version: str, reason: str = 'gate-rejected') -> int:
+def evict(
+    package: str,
+    version: str,
+    reason: str = 'gate-rejected',
+    *,
+    app_name: str | None = None,
+    version_code: str | None = None,
+    asset_name: str | None = None,
+) -> int:
     """Remove locally staged assets for one (package, version) key.
 
     Used when a gate rejects a cache-restored file: without eviction
@@ -686,16 +1021,52 @@ def evict(package: str, version: str, reason: str = 'gate-rejected') -> int:
     re-rejected -- by the caller's gate on each restore, so the
     build can always fall through to a fresh provider download.
     Returns the number of files removed.
+
+    Eviction is identity-scoped (P-28): an explicit ``asset_name``
+    wins, then the asset this process actually restored for the
+    key, then app/versionCode filtering. For a package shared by
+    sibling apps with no identity to scope by, nothing is evicted
+    rather than deleting the healthy sibling's cache along with
+    the poisoned one; the ambiguous legacy assets are already
+    unusable for shared packages (see _identity_name_usable), so
+    they cannot be restored again either.
     """
-    if not package or not version or not CACHE_DIR.exists():
+    if not package or not version:
         return 0
-    prefix = _asset_prefix(package, version)
+    prefixes = _asset_prefixes(package, version)
+    target = asset_name or _LAST_RESTORED.get((package, version))
+    shared = len(_apps_for_package(package)) > 1
+
+    def in_scope(name: str) -> bool:
+        if not any(name.startswith(prefix) for prefix in prefixes):
+            return False
+        if target:
+            return name == target
+        if app_name or version_code:
+            return _identity_name_usable(
+                name,
+                package=package,
+                app_name=app_name or "",
+                version_code=version_code,
+            ) and parse_asset_identity(name) is not None
+        return not shared
+
+    if shared and not target and not app_name and not version_code:
+        logging.warning(
+            "🗑️  APK cache eviction for shared package %s %s has no "
+            "app/versionCode identity; refusing to evict sibling "
+            "assets blindly",
+            package,
+            version,
+        )
+        return 0
     removed = 0
-    for candidate in CACHE_DIR.glob(f"{prefix}*"):
-        if candidate.is_file():
-            record_rejection(candidate.name, reason, package, version)
-            candidate.unlink(missing_ok=True)
-            removed += 1
+    if CACHE_DIR.exists():
+        for candidate in CACHE_DIR.iterdir():
+            if candidate.is_file() and in_scope(candidate.name):
+                record_rejection(candidate.name, reason, package, version)
+                candidate.unlink(missing_ok=True)
+                removed += 1
     if removed:
         logging.warning(
             "🗑️  Evicted %d poisoned APK cache asset(s) for %s %s",
@@ -715,11 +1086,11 @@ def evict(package: str, version: str, reason: str = 'gate-rejected') -> int:
     if token and repository:
         try:
             release = find_release(
-                Github(auth=Auth.Token(token)).get_repo(repository)
+                Github(auth=Auth.Token(token), per_page=LISTING_PER_PAGE).get_repo(repository)
             )
             if release is not None:
                 for asset in release.get_assets():
-                    if asset.name.startswith(prefix):
+                    if in_scope(asset.name):
                         record_rejection(
                             asset.name, reason, package, version
                         )
@@ -739,7 +1110,6 @@ def evict(package: str, version: str, reason: str = 'gate-rejected') -> int:
             )
     return removed
 
-
 def stage(
     path: Path,
     package: str,
@@ -747,8 +1117,18 @@ def stage(
     provider: str,
     *,
     arch: str | None = None,
+    app_name: str | None = None,
+    version_code: str | None = None,
 ) -> Path | None:
-    """Stage an integrity-checked provider APK."""
+    """Stage an integrity-checked provider APK.
+
+    The v3 asset name records the app and the manifest versionCode
+    (P-28). Callers that know them pass them explicitly; otherwise
+    the app is taken from this process's restore() hint or derived
+    when the package maps to exactly one app, and the code is read
+    from the payload manifest on a best-effort basis. Unknown
+    identity is recorded as unknown, never guessed.
+    """
     if not _enabled() or not package or not version or not _validate(path):
         return None
     digest = _sha256(path)
@@ -759,7 +1139,27 @@ def stage(
     # one. Content-based dispatch downstream makes the name advisory.
     suffix = path.suffix.lower() or _content_suffix(path)
     profile = delivery_profile(provider, arch)
-    asset_name = f"{_asset_prefix(package, version)}{digest}--dp_{profile}{suffix}"
+    resolved_app = app_name or _APP_HINTS.get((package, version))
+    if not resolved_app:
+        apps = _apps_for_package(package)
+        resolved_app = apps[0] if len(apps) == 1 else None
+    resolved_code = str(version_code) if version_code else None
+    if not resolved_code:
+        try:
+            from src import apk_identity
+
+            identity = apk_identity.read_identity(path)
+            if identity.package_name == package and identity.version_code:
+                resolved_code = identity.version_code
+        except Exception:
+            resolved_code = None
+    app_segment = f"1{_encode(resolved_app)}" if resolved_app else "0"
+    code_segment = resolved_code if resolved_code and resolved_code.isdigit() else "0"
+    asset_name = (
+        f"baseapk-v3--p_{_encode(package)}--v_{_encode(version)}"
+        f"--c_{code_segment}--a_{app_segment}"
+        f"--{digest}--dp_{profile}{suffix}"
+    )
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     target = CACHE_DIR / asset_name
     if not target.exists():

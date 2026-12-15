@@ -34,6 +34,7 @@ APP_STATUS_JA_FILE = Path("Morphe-AutoBuilds-App-Status.ja.md")
 BUILD_RESULTS_DIR = Path("build-results")
 VERSION_CODE_FLOORS_FILE = Path("version-code-floors.json")
 _RECORDED_WITHHELD: set[tuple[str, str]] | None = None
+_RECORDED_EXCLUDED: set[tuple[str, str]] | None = None
 _MISSING = object()
 def _github_headers() -> dict[str, str]:
     return {
@@ -80,6 +81,15 @@ def _refresh_direct_download_catalog(
     from scripts.generate_direct_download_md import render
 
     releases = _release_history()
+    # PDCA P-91: an empty (or all-draft) release list must never
+    # overwrite the catalogs with an empty one in the same
+    # transaction.  The API failing raises already; this covers
+    # the narrow "successfully returned nothing" shape.
+    if not any(not item.get("draft") for item in releases):
+        raise RuntimeError(
+            "Refusing to refresh direct-download catalogs: the "
+            "releases API returned no published releases."
+        )
     if japanese_path is None:
         japanese_path = (
             DIRECT_DOWNLOAD_JA_FILE
@@ -130,58 +140,532 @@ def _refresh_app_status_catalog() -> None:
     print("Refreshed per-app status pages.")
 
 
+# Files that can sit in the build-results tree without being a
+# per-leg build report.  Everything else ending in .json is expected
+# to be one leg's report in the real layout
+# ``build-results/{app}-{source}.json`` (record_build_status.py
+# writes ``build-status/{app}-{source}.json``; the collect steps and
+# the persist snapshot flatten it into build-results/).
+_NON_REPORT_JSON = {"virustotal_exclusions.json", "excluded-pairs.json", "manifest.json"}
+
+
+def _report_is_publishable(report: dict) -> bool:
+    """Whether a build report describes a leg that may ship.
+
+    ``status`` alone is not enough: a success_partial /
+    not-fully-applied build keeps ``status == "success"`` in older
+    reports (record_build_status now downgrades it, the guard here
+    covers reports recorded before that fix), and such a leg is
+    withheld by the upload gate, so it never reaches the release.
+    """
+    return (
+        report.get("status") == "success"
+        and report.get("lifecycle_status") != "success_partial"
+        and report.get("fully_applied") is not False
+    )
+
+
+def _build_reports(
+    root: Path = BUILD_RESULTS_DIR,
+) -> tuple[dict[tuple[str, str], list[dict]], list[Path]]:
+    """Per-leg build reports in the real flat layout, plus corrupt files.
+
+    Returns ``({(app, source): [report, ...]}, [corrupt paths])``.
+    A pair can carry more than one report only through a collect
+    anomaly; callers must treat any non-publishable report for a
+    pair as excluding that pair (fail closed per leg).
+    """
+    reports: dict[tuple[str, str], list[dict]] = {}
+    corrupt: list[Path] = []
+    if not root.is_dir():
+        return reports, corrupt
+    for report_path in sorted(root.rglob("*.json")):
+        if report_path.name in _NON_REPORT_JSON:
+            continue
+        try:
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            print(
+                f"::warning::Build report {report_path} is unreadable "
+                f"({error}); its leg is treated as excluded."
+            )
+            corrupt.append(report_path)
+            continue
+        if not isinstance(report, dict):
+            print(
+                f"::warning::Build report {report_path} is not a JSON "
+                "object; its leg is treated as excluded."
+            )
+            corrupt.append(report_path)
+            continue
+        app = str(report.get("app_name") or "")
+        source = str(report.get("source") or "")
+        if not app or not source:
+            # Not attributable to a leg: it proves nothing about any
+            # pair, and check_release_assets excludes such a leg.
+            print(
+                f"::warning::Build report {report_path} has no "
+                "app_name/source; its leg is treated as excluded."
+            )
+            corrupt.append(report_path)
+            continue
+        reports.setdefault((app, source), []).append(report)
+    return reports, corrupt
+
+
+def _explicit_excluded_pairs(
+    root: Path = BUILD_RESULTS_DIR,
+) -> set[tuple[str, str]]:
+    """Excluded pairs handed to persist explicitly, if a producer wrote them.
+
+    The release gate knows the exact excluded set (unreported and
+    corrupt legs included, which the snapshot alone cannot always
+    name).  It can pass that set as ``EXCLUDED_PAIRS_JSON`` or as an
+    ``excluded-pairs.json`` in the persist snapshot: a JSON list of
+    ``{"app_name": ..., "source": ...}`` objects (``[app, source]``
+    pairs are also accepted).  A present-but-unreadable hand-off is
+    corruption and fails closed instead of reading as "no
+    exclusions" (PDCA P-02).
+    """
+    raw = os.getenv("EXCLUDED_PAIRS_JSON", "").strip()
+    origin = "EXCLUDED_PAIRS_JSON"
+    if not raw:
+        for candidate in (
+            Path("persist-inputs") / "excluded-pairs.json",
+            root / "excluded-pairs.json",
+        ):
+            if candidate.is_file():
+                raw = candidate.read_text(encoding="utf-8")
+                origin = str(candidate)
+                break
+    if not raw:
+        return set()
+    try:
+        items = json.loads(raw)
+    except ValueError as error:
+        raise RuntimeError(
+            f"{origin} is corrupt ({error}); refusing to advance "
+            "state without the excluded-leg set."
+        ) from error
+    if not isinstance(items, list):
+        raise RuntimeError(
+            f"{origin} must be a JSON list of excluded pairs; "
+            "refusing to advance state without the excluded-leg set."
+        )
+    pairs: set[tuple[str, str]] = set()
+    for item in items:
+        if isinstance(item, dict):
+            app = str(item.get("app_name") or item.get("app") or "")
+            source = str(item.get("source") or "")
+        elif isinstance(item, (list, tuple)) and len(item) == 2:
+            app, source = str(item[0]), str(item[1])
+        else:
+            raise RuntimeError(
+                f"{origin} contains a malformed excluded pair "
+                f"{item!r}; refusing to advance state."
+            )
+        if not app or not source:
+            raise RuntimeError(
+                f"{origin} contains an excluded pair without "
+                f"app/source ({item!r}); refusing to advance state."
+            )
+        pairs.add((app, source))
+    return pairs
+
+
+def excluded_pairs(
+    root: Path = BUILD_RESULTS_DIR,
+) -> set[tuple[str, str]]:
+    """(app, source) pairs that did not ship in this release.
+
+    The release gate excludes a leg by downgrading its report JSON
+    to ``status=failure`` (upload-incomplete), by pruning a partial
+    leg, or because its report is corrupt/unreported — while the
+    leg's ``*-build.txt`` still says success.  Persist used to read
+    only the txt files, so an excluded leg's source tag and APK
+    anchor advanced and the leg vanished from update detection
+    (PDCA P-02).  The report JSONs in the persist snapshot are the
+    gate's own record, so the excluded set is derived from them:
+    any pair with a non-publishable report, a txt-success pair with
+    no publishable report while other reports exist, a corrupt
+    report attributable to a txt pair, plus any explicit hand-off.
+    """
+    reports, corrupt = _build_reports(root)
+    excluded = _explicit_excluded_pairs(root)
+    for pair, pair_reports in reports.items():
+        if not all(_report_is_publishable(report) for report in pair_reports):
+            excluded.add(pair)
+    txt_pairs: set[tuple[str, str]] = set()
+    if root.is_dir():
+        for path in root.rglob("*-build.txt"):
+            fields = _read_status_fields(path)
+            app, source = fields.get("app", ""), fields.get("source", "")
+            if not app or not source:
+                continue
+            txt_pairs.add((app, source))
+            if fields.get("status", "").casefold() != "success":
+                continue
+            pair_reports = reports.get((app, source))
+            if pair_reports is None and reports:
+                # Other legs' reports arrived but this leg's did
+                # not: the gate excluded it as unreported/corrupt.
+                # (With no reports at all the txt files are the
+                # only record a local/manual run has; the gated
+                # flow never reaches persist in that state because
+                # check_release_assets skips the release.)
+                excluded.add((app, source))
+    for path in corrupt:
+        for app, source in txt_pairs:
+            if path.stem == f"{app}-{source}":
+                excluded.add((app, source))
+    return excluded
+
+
+def _published_version_codes(
+    reports: dict[tuple[str, str], list[dict]],
+    blocked: set[tuple[str, str]],
+) -> dict[str, int]:
+    """Highest shipped output versionCode per package from reports."""
+    from src.version_code_floor import is_valid_version_code
+
+    published: dict[str, int] = {}
+    unusable: list[str] = []
+    for pair, pair_reports in sorted(reports.items()):
+        if pair in blocked:
+            continue
+        for report in pair_reports:
+            if not _report_is_publishable(report):
+                continue
+            package = report.get("output_package")
+            code = report.get("output_version_code")
+            if not (isinstance(package, str) and package.strip()):
+                # Reports recorded before output identity was added
+                # (pre-2026.12.13) legitimately lack it; aggregate
+                # instead of warning per report.
+                unusable.append(f"{pair[0]} ({pair[1]}): no output_package")
+                continue
+            if not is_valid_version_code(code):
+                unusable.append(
+                    f"{pair[0]} ({pair[1]}): invalid "
+                    f"output_version_code {code!r}"
+                )
+                continue
+            published[package] = max(published.get(package, 0), code)
+    if unusable:
+        print(
+            f"::warning::{len(unusable)} successful report(s) carry "
+            "no usable output identity; their versionCode floors "
+            "cannot advance from these reports: "
+            + ", ".join(sorted(set(unusable))[:10])
+            + (" ..." if len(set(unusable)) > 10 else "")
+        )
+    return published
+
+
+def _write_floors(path: Path, floors: dict[str, int]) -> None:
+    from src.atomic_write import write_text_atomic
+
+    write_text_atomic(
+        path, json.dumps(dict(sorted(floors.items())), indent=2) + "\n"
+    )
+
+
 def _advance_version_code_floors(
     root: Path = BUILD_RESULTS_DIR,
     path: Path = VERSION_CODE_FLOORS_FILE,
+    withheld: set[tuple[str, str]] | None = None,
+    excluded: set[tuple[str, str]] | None = None,
 ) -> bool:
     """Record published versionCodes as per-package floors.
 
     The build gate raises any APK below its package's historical
     maximum; that maximum must advance with every publication or a
     later older-base build could still regress below what users
-    already installed. Only successful build reports count.
+    already installed.  Only legs that actually shipped count:
+    successful, fully applied, not VirusTotal-withheld and not
+    excluded by the release gate.  Reports are read from the real
+    flat layout ``build-results/{app}-{source}.json`` — the old
+    ``build-results/**/build-report.json`` search matched nothing
+    the pipeline produces, so the registry never advanced after
+    seeding (PDCA P-01).
     """
     from src.version_code_floor import load_floors, merge_floors
 
-    published: dict[str, int] = {}
     # The publish loop resets the tree to origin/main before calling
     # this, which restores the committed (stale) exclusions file;
     # withheld_pairs() rightly refuses it. main() records the real
-    # withheld set before the reset; use that when present.
-    withheld = _RECORDED_WITHHELD
+    # withheld/excluded sets before the reset; use those when present.
+    if withheld is None:
+        withheld = _RECORDED_WITHHELD
     if withheld is None:
         try:
             withheld = withheld_pairs(root)
-        except Exception as error:  # noqa: BLE001 - floors must not block persist
-            print(f"::warning::withheld lookup failed ({error}); "
-                  "advancing floors for all successful builds.")
-            withheld = set()
-    if root.is_dir():
-        for report_path in root.rglob("build-report.json"):
-            try:
-                report = json.loads(report_path.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                continue
-            if not isinstance(report, dict) or report.get("status") != "success":
-                continue
-            if (report.get("app_name"), report.get("source")) in withheld:
-                continue
-            package = report.get("output_package")
-            code = report.get("output_version_code")
-            if isinstance(package, str) and isinstance(code, int) and code > 0:
-                published[package] = max(published.get(package, 0), code)
+        except Exception as error:  # noqa: BLE001 - reported, not advanced
+            # Fail closed (PDCA P-01/A-M9): without the gate's
+            # decision an unpublished code could enter the registry.
+            # Not advancing is recoverable (the next persist, or
+            # --repair-floors-from-release-details); advancing a
+            # withheld leg's code is not distinguishable afterwards.
+            print(
+                f"::warning::withheld lookup failed ({error}); "
+                "not advancing versionCode floors."
+            )
+            return False
+    if excluded is None:
+        excluded = _RECORDED_EXCLUDED
+    if excluded is None:
+        try:
+            excluded = excluded_pairs(root)
+        except Exception as error:  # noqa: BLE001 - reported, not advanced
+            print(
+                f"::warning::excluded-leg lookup failed ({error}); "
+                "not advancing versionCode floors."
+            )
+            return False
+    reports, _corrupt = _build_reports(root)
+    published = _published_version_codes(reports, withheld | excluded)
     if not published:
+        if any(
+            _report_is_publishable(report)
+            for pair_reports in reports.values()
+            for report in pair_reports
+        ):
+            print(
+                "::warning::Successful build reports exist but no "
+                "published versionCode could be recorded; the "
+                "versionCode floors did not advance."
+            )
         return False
     floors = load_floors(path) if path.is_file() else {}
     merged = merge_floors(floors, published)
     if merged == floors:
         return False
-    from src.atomic_write import write_text_atomic
-
-    write_text_atomic(
-        path, json.dumps(dict(sorted(merged.items())), indent=2) + "\n"
-    )
+    _write_floors(path, merged)
     print(f"Advanced versionCode floors for {len(published)} package(s).")
+    return True
+
+
+def _archive_excluded_pairs(tag_dir: Path, tag: str) -> set[tuple[str, str]]:
+    """Excluded pairs recorded inside one release-details tag directory.
+
+    Reads the archived VirusTotal exclusions and, when present, the
+    reconcile exclusions.  A present-but-corrupt record raises: the
+    caller then skips the whole tag instead of importing a leg that
+    may have been excluded (fail-closed, reaudit-2 M-1).
+    """
+    pairs: set[tuple[str, str]] = set()
+    for name in ("virustotal-exclusions.json", "reconcile_exclusions.json"):
+        record_path = tag_dir / name
+        if not record_path.is_file():
+            continue
+        payload = json.loads(record_path.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict) or not isinstance(
+            payload.get("exclusions"), list
+        ):
+            raise ValueError(f"{record_path} has unexpected shape")
+        recorded_tag = str(payload.get("release_tag") or "")
+        if recorded_tag and recorded_tag != tag:
+            raise ValueError(
+                f"{record_path} belongs to {recorded_tag}, not {tag}"
+            )
+        for item in payload["exclusions"]:
+            if not isinstance(item, dict):
+                raise ValueError(f"{record_path} holds a malformed exclusion")
+            app = str(item.get("app_name") or "")
+            source = str(item.get("source") or "")
+            if app and source:
+                pairs.add((app, source))
+    return pairs
+
+
+def _fetch_reconcile_exclusions(release: dict, tag: str) -> set[tuple[str, str]]:
+    """Reconcile-excluded pairs from a published release's assets.
+
+    Reconciliation drops legs after the details archive is committed,
+    so an archived report can name a leg that never shipped; its
+    exclusion record travels as a release asset instead.  No asset
+    means no leg was dropped.  A fetch/parse failure raises and the
+    caller skips the tag (fail-closed).
+    """
+    for asset in release.get("assets") or []:
+        if not isinstance(asset, dict):
+            continue
+        if asset.get("name") != "reconcile_exclusions.json":
+            continue
+        url = str(asset.get("browser_download_url") or "")
+        if not url:
+            raise ValueError(
+                f"reconcile_exclusions.json asset of {tag} has no URL"
+            )
+        request = Request(url, headers=_github_headers())
+        with urlopen(request, timeout=30) as response:
+            payload = json.load(response)
+        if not isinstance(payload, dict) or not isinstance(
+            payload.get("exclusions"), list
+        ):
+            raise ValueError(
+                f"reconcile_exclusions.json of {tag} has unexpected shape"
+            )
+        pairs: set[tuple[str, str]] = set()
+        for item in payload["exclusions"]:
+            if not isinstance(item, dict):
+                raise ValueError(
+                    f"reconcile_exclusions.json of {tag} is malformed"
+                )
+            app = str(item.get("app_name") or "")
+            source = str(item.get("source") or "")
+            if app and source:
+                pairs.add((app, source))
+        return pairs
+    return set()
+
+
+def repair_floors_from_release_details(
+    details_root: Path = Path("release-details"),
+    path: Path = VERSION_CODE_FLOORS_FILE,
+    published_tags: set[str] | None = None,
+    blocked_by_tag: dict[str, set[tuple[str, str]]] | None = None,
+) -> bool:
+    """Rebuild floors from the committed release-details archive.
+
+    Recovery route for a publication whose persist job failed
+    (PDCA P-01/E-M7).  Merging is monotonic, so repair can only
+    raise floors -- which is exactly why it must import only legs
+    proven to have shipped (reaudit-2 M-1): the archive is
+    committed *before* publication, so it also holds unpublished
+    tags, and reconciliation can drop a leg whose archived report
+    still says Included.  Importing either would raise a floor to
+    a versionCode users never received, permanently.
+
+    Proof, per tag that could actually raise a floor (tags already
+    covered need none, so the common run makes no API call):
+
+    - the current ``RELEASE_TAG``: the persist job only runs after
+      ``published == 'true'``, and its blocked set comes from the
+      persist snapshot (explicit excluded pairs + VT withheld);
+    - any other tag: a non-draft GitHub Release with that tag,
+      with reconcile exclusions read from its assets;
+    - ``published_tags``/``blocked_by_tag`` when a caller supplies
+      the proof directly (tests).
+
+    Archived VT/reconcile exclusion records inside the tag
+    directory block their legs in every case.  A tag whose proof
+    or exclusion record cannot be read is skipped with a warning;
+    not importing is recoverable next run, importing an unshipped
+    code is not.
+    """
+    from src.version_code_floor import load_floors, merge_floors
+
+    reports_by_tag: dict[str, dict[tuple[str, str], list[dict]]] = {}
+    if details_root.is_dir():
+        for report_path in sorted(details_root.rglob("build-report.json")):
+            relative = report_path.relative_to(details_root)
+            if len(relative.parts) < 2:
+                continue
+            tag = relative.parts[0]
+            try:
+                report = json.loads(report_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as error:
+                print(
+                    f"::warning::Release-details report {report_path} "
+                    f"is unreadable ({error}); skipping it."
+                )
+                continue
+            if not isinstance(report, dict):
+                continue
+            pair = (
+                str(report.get("app_name") or ""),
+                str(report.get("source") or ""),
+            )
+            reports_by_tag.setdefault(tag, {}).setdefault(pair, []).append(
+                report
+            )
+
+    floors = load_floors(path) if path.is_file() else {}
+    current_tag = os.getenv("RELEASE_TAG", "").strip()
+    releases_by_tag: dict[str, dict] | None = None
+    releases_error: Exception | None = None
+    published: dict[str, int] = {}
+    for tag in sorted(reports_by_tag):
+        reports = reports_by_tag[tag]
+        # Only a tag that could raise some floor needs proof; the
+        # rest are already covered and importing them is a no-op.
+        candidates = _published_version_codes(reports, set())
+        if not any(
+            code > floors.get(package, 0)
+            for package, code in candidates.items()
+        ):
+            continue
+        blocked: set[tuple[str, str]] = set()
+        if blocked_by_tag is not None:
+            blocked |= blocked_by_tag.get(tag, set())
+        try:
+            blocked |= _archive_excluded_pairs(details_root / tag, tag)
+            if published_tags is not None:
+                if tag not in published_tags:
+                    print(
+                        f"::warning::Release-details tag {tag} is not "
+                        "proven published; not importing its "
+                        "versionCodes into the floors."
+                    )
+                    continue
+            elif (
+                tag == current_tag
+                and os.getenv("GITHUB_ACTIONS", "").lower() == "true"
+            ):
+                # Persist-gated proof (see docstring); the blocked
+                # set is this run's snapshot decision.  Outside
+                # Actions a bare RELEASE_TAG proves nothing, so the
+                # tag falls through to the API proof below.
+                blocked |= _explicit_excluded_pairs()
+                blocked |= withheld_pairs()
+            else:
+                if releases_by_tag is None:
+                    try:
+                        releases_by_tag = {
+                            str(release.get("tag_name") or ""): release
+                            for release in _release_history()
+                            if not release.get("draft")
+                        }
+                    except Exception as error:  # noqa: BLE001 - cached below
+                        # One failed lookup must not retry per tag.
+                        releases_by_tag = {}
+                        releases_error = error
+                if releases_error is not None:
+                    raise releases_error
+                release = releases_by_tag.get(tag)
+                if release is None:
+                    print(
+                        f"::warning::Release-details tag {tag} has no "
+                        "published GitHub Release; not importing its "
+                        "versionCodes into the floors."
+                    )
+                    continue
+                blocked |= _fetch_reconcile_exclusions(release, tag)
+        except Exception as error:  # noqa: BLE001 - skip tag, fail closed
+            print(
+                f"::warning::Floor repair proof for {tag} failed "
+                f"({error}); not importing its versionCodes."
+            )
+            continue
+        for package, code in _published_version_codes(reports, blocked).items():
+            published[package] = max(published.get(package, 0), code)
+
+    if not published:
+        print("No proven-published versionCodes found in release-details.")
+        return False
+    merged = merge_floors(floors, published)
+    if merged == floors:
+        print("VersionCode floors already cover release-details.")
+        return False
+    _write_floors(path, merged)
+    raised = sorted(
+        package for package in merged if merged[package] != floors.get(package)
+    )
+    print(
+        "Repaired versionCode floors from release-details for: "
+        + ", ".join(f"{package}={merged[package]}" for package in raised)
+    )
     return True
 
 
@@ -199,7 +683,16 @@ def _read_state(path: Path = STATE_FILE) -> dict:
         raise RuntimeError(
             f"{path} is corrupt; refusing to persist state from an empty baseline"
         ) from error
-    return state if isinstance(state, dict) else {}
+    if not isinstance(state, dict):
+        # Valid JSON but not an object (``[]``, ``null``, ``123``)
+        # is the same corruption with a different shape: reading it
+        # as {} would publish the loss of every recorded anchor
+        # (PDCA P-32).
+        raise RuntimeError(
+            f"{path} is corrupt (not a JSON object); refusing to "
+            "persist state from an empty baseline"
+        )
+    return state
 
 
 def _write_state(state: dict, path: Path = STATE_FILE) -> None:
@@ -236,12 +729,18 @@ def _read_status_fields(path: Path) -> dict[str, str]:
 
 
 def build_outcomes(root: Path = BUILD_RESULTS_DIR) -> tuple[set[str], set[str]]:
-    """Return ``(failed_sources, failed_apps)`` from per-matrix status files.
+    """Return ``(failed_sources, failed_apps)`` from per-leg status records.
 
     State is advanced per source/app instead of all-or-nothing: one broken app
     must not freeze ``last-tags.json`` for every healthy source, because a frozen
     state makes every scheduled check re-detect all sources as "updated" and
     rebuild the whole matrix again.
+
+    A leg the release gate excluded (its report JSON downgraded to
+    failure, partial, corrupt or unreported) counts as failed here
+    even though its ``*-build.txt`` still says success: it did not
+    ship, so its source tag and APK anchor must stay pending for
+    the next detection (PDCA P-02).
     """
     failed_sources: set[str] = set()
     failed_apps: set[str] = set()
@@ -254,25 +753,47 @@ def build_outcomes(root: Path = BUILD_RESULTS_DIR) -> tuple[set[str], set[str]]:
                 failed_sources.add(fields["source"])
             if fields.get("app"):
                 failed_apps.add(fields["app"])
+    for app, source in excluded_pairs(root):
+        failed_apps.add(app)
+        failed_sources.add(source)
     if failed_sources & set(GBOARD_SOURCES):
         failed_sources |= set(GBOARD_SOURCES)
     return failed_sources, failed_apps
 
 
 def successful_builds(root: Path = BUILD_RESULTS_DIR) -> tuple[set[str], set[str]]:
-    """Return sources and apps with successful matrix status artifacts."""
+    """Return sources and apps whose legs shipped successfully.
+
+    A leg counts when its status txt or its build report proves a
+    publishable success and it is neither failed nor excluded by
+    the release gate (PDCA P-02).  With no reports at all (a local
+    txt-only tree) the txt record stands, as before.
+    """
     successful_sources: set[str] = set()
     successful_apps: set[str] = set()
     failed_sources, failed_apps = build_outcomes(root)
+    excluded = excluded_pairs(root)
+    reports, _corrupt = _build_reports(root)
     if root.is_dir():
         for path in root.rglob("*-build.txt"):
             fields = _read_status_fields(path)
             if fields.get("status", "").casefold() != "success":
                 continue
+            pair = (fields.get("app", ""), fields.get("source", ""))
+            if pair in excluded:
+                continue
+            if reports and pair not in reports:
+                continue  # unreported leg: excluded above, belt and braces
             if fields.get("source"):
                 successful_sources.add(fields["source"])
             if fields.get("app"):
                 successful_apps.add(fields["app"])
+    for (app, source), pair_reports in reports.items():
+        if (app, source) in excluded:
+            continue
+        if all(_report_is_publishable(report) for report in pair_reports):
+            successful_apps.add(app)
+            successful_sources.add(source)
 
     if "jason" in successful_sources and not failed_sources.intersection(GBOARD_SOURCES):
         successful_sources.update(GBOARD_SOURCES)
@@ -297,8 +818,8 @@ def advance_successful_source_tags(
                 existing is not None
                 and _is_version_like(existing)
                 and _is_version_like(value)
-                and _version_order_key(value)
-                < _version_order_key(str(existing))
+                and _monotonic_key(value)
+                < _monotonic_key(str(existing))
             ):
                 # Audit R7-B-07: a rewound resolved tag (upstream
                 # revert, stale SOURCE_TAGS_JSON, pinned manual run)
@@ -504,7 +1025,7 @@ def _morphe_pair_would_rewind(
             old is not None
             and _is_version_like(old)
             and _is_version_like(new)
-            and _version_order_key(new) < _version_order_key(str(old))
+            and _monotonic_key(new) < _monotonic_key(str(old))
         ):
             return True
     return False
@@ -595,11 +1116,12 @@ def successful_apk_versions(
         if app not in successful_apps or app in failed_apps:
             continue
         if (app, source) in withheld:
-            # Built but withheld by the VirusTotal gate: it did not
-            # ship, so its version must not be recorded as done.
+            # Built but withheld by the VirusTotal gate or excluded
+            # by the release gate: it did not ship, so its version
+            # must not be recorded as done (PDCA P-02).
             print(
                 f"Not advancing recorded APK version for {app} "
-                f"({source}): withheld by the VirusTotal gate."
+                f"({source}): withheld/excluded from the release."
             )
             continue
         if not version:
@@ -631,7 +1153,10 @@ def successful_apk_versions(
         if len(distinct) == 1:
             resolved[app] = next(iter(distinct))
         else:
-            newest = max(distinct, key=_version_order_key)
+            # PDCA P-33: name-only ordering made same-name/
+            # different-code anchors compare equal, so max() over a
+            # set was hash-seed dependent; include the code.
+            newest = max(distinct, key=_monotonic_key)
             print(
                 f"Successful builds for {app} used per-source APK versions "
                 f"{by_source}; recording the newest built version {newest}."
@@ -797,7 +1322,9 @@ def _merge_concurrent_state(baseline: dict, desired: dict, fresh: dict) -> dict:
                 # order as versions (source tags, morphe/morphe_cli).
                 # apk_* keeps its old behavior verbatim, including
                 # for non-version-like values.
-                winner = max((fresh_value, after), key=_version_order_key)
+                # PDCA P-33: include versionCode so a same-name/
+                # higher-code remote anchor is never rewound.
+                winner = max((fresh_value, after), key=_monotonic_key)
                 if winner != after:
                     print(
                         f"::warning::State key {key!r}: the remote "
@@ -811,7 +1338,7 @@ def _merge_concurrent_state(baseline: dict, desired: dict, fresh: dict) -> dict:
                 dm = dict(fresh_value)
                 for dk, dv in desired[key].items():
                     if dk in dm and isinstance(dm[dk], str) and isinstance(dv, str) and _is_version_like(dm[dk]) and _is_version_like(dv):
-                        dm[dk] = max((dm[dk], dv), key=_version_order_key)
+                        dm[dk] = max((dm[dk], dv), key=_monotonic_key)
                     else: dm[dk] = dv
                 merged[key] = dm
             else:
@@ -1051,8 +1578,19 @@ def prefer_complete_entry(entries: list[dict]) -> dict | None:
     return best
 
 
-def main() -> None:
-    global _RECORDED_WITHHELD
+def main(argv: list[str] | None = None) -> None:
+    global _RECORDED_WITHHELD, _RECORDED_EXCLUDED
+    args = list(argv or [])  # __main__ passes sys.argv[1:]
+    if args:
+        if args == ["--repair-floors-from-release-details"]:
+            # Recovery for a published release whose persist job
+            # failed before advancing the floors (PDCA P-01/E-M7).
+            repair_floors_from_release_details()
+            return
+        raise SystemExit(
+            "usage: save_successful_state.py "
+            "[--repair-floors-from-release-details]"
+        )
     baseline = _read_state()
     state = dict(baseline)
     failed_sources, failed_apps = build_outcomes()
@@ -1063,7 +1601,17 @@ def main() -> None:
             f"{sorted(failed_sources)} and apps {sorted(failed_apps)}."
         )
     withheld_early = withheld_pairs()  # HQ-L-17: withheld check BEFORE Morphe pair advance
-    morphe_fallback_used = _morphe_fallback_used() or "morphe" in failed_sources or any(s == "morphe" for _a, s in withheld_early)
+    # PDCA P-02: legs the release gate excluded did not ship; like
+    # VirusTotal-withheld legs, their state must not advance.
+    excluded = excluded_pairs()
+    _RECORDED_EXCLUDED = excluded
+    if excluded:
+        print(
+            "Release gate excluded these pairs from the release; "
+            "their recorded state will not advance: "
+            + ", ".join(f"{app} ({source})" for app, source in sorted(excluded))
+        )
+    morphe_fallback_used = _morphe_fallback_used() or "morphe" in failed_sources or any(s == "morphe" for _a, s in withheld_early | excluded)
     morphe_proven_tags = (
         None if morphe_fallback_used else _morphe_proven_primary_tags()
     )
@@ -1127,11 +1675,15 @@ def main() -> None:
         raise RuntimeError("SOURCE_TAGS_JSON must be valid JSON") from error
     if not isinstance(resolved_source_tags, dict):
         raise RuntimeError("SOURCE_TAGS_JSON must be a JSON object")
+    # A source with any withheld/excluded leg stays pending even
+    # when another leg of the same source shipped: advancing the
+    # tag would hide the unshipped leg from the next detection.
+    blocked_sources = {source for _app, source in withheld_early | excluded}
     advance_successful_source_tags(
         state,
         resolved_source_tags,
         successful_sources,
-        failed_sources,
+        failed_sources | blocked_sources,
     )
 
     withheld = withheld_pairs()
@@ -1146,7 +1698,7 @@ def main() -> None:
         Path("base-apk-inputs"),
         successful_apps,
         failed_apps,
-        withheld,
+        withheld | excluded,
     )
     for app, version in apk_versions.items():
         key = f"apk_{app}"
@@ -1177,4 +1729,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

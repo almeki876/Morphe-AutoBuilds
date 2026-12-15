@@ -25,6 +25,7 @@ import hashlib
 import json
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -332,10 +333,17 @@ class EnsureDraftOwnershipTests(unittest.TestCase):
 
 
 class ResumePublishedReleaseTests(unittest.TestCase):
-    """W1-29: published releases resume instead of hard-blocking."""
+    """W1-29: published releases resume instead of hard-blocking.
 
+    PDCA P-10: the fixture carries the real shapes (attributable
+    final APK name, tag-matched exclusions, provenance-complete
+    VT report with a clean entry) because resume re-derives the
+    VT decision for the published set.
+    """
+
+    APK = "app-arm64-v8a-src-v1.apk"
     COMPLETE = [
-        "app.apk", "SHA256SUMS.txt",
+        APK, "SHA256SUMS.txt",
         "virustotal-cache-v1.json", "virustotal_exclusions.json",
         # Audit B-05: the base VT report pair is part of the required
         # finalized set (the publish gate refuses without it too).
@@ -359,18 +367,45 @@ class ResumePublishedReleaseTests(unittest.TestCase):
                 return_value=Path(directory) / "persist-inputs"
             )
 
-            def fake_download(_tag, _repo, _name, dest):
+            def fake_download(_tag, _repo, name, dest):
                 # Audit B-05: resume cross-checks SHA256SUMS against the
                 # stored asset digests; serve a consistent pair.
-                # HQ-H-34: the integrity content check downloads the
-                # JSON assets into a resume-integrity temp dir; serve
-                # parseable JSON there.
-                if "resume-integrity" in str(dest):
+                # PDCA P-10: serve the real exclusions/report shapes
+                # the VT re-verification consumes.
+                if name == "virustotal_exclusions.json":
+                    Path(dest).write_text(json.dumps({
+                        "version": 1, "release_tag": "t",
+                        "exclusions": [],
+                    }), encoding="utf-8")
+                elif name == "virustotal_base_results.json":
+                    Path(dest).write_text(json.dumps({
+                        "results": [{
+                            "file": "app-src-arm64-v8a.apk",
+                            "sha256": "b" * 64,
+                            "size": 123,
+                            "analysis_id": "analysis-app-src",
+                            "verdict": "clean",
+                            "malicious": 0, "suspicious": 0,
+                            "harmless": 25, "undetected": 45,
+                            "timeout": 0, "failure": 0, "unsupported": 0,
+                            "method": "cache",
+                            "engines": {},
+                            "permalink": "https://example.invalid/vt",
+                            "last_analysis_date": int(time.time()),
+                            "reanalyzed": False,
+                        }],
+                        "failures": [],
+                        "provenance": {
+                            "run_id": "1", "run_attempt": "1",
+                            "release_tag": "t",
+                        },
+                    }), encoding="utf-8")
+                elif "resume-integrity" in str(dest):
                     Path(dest).write_text("{}", encoding="utf-8")
-                    return
-                Path(dest).write_text(
-                    f"{'a' * 64}  app.apk\n", encoding="utf-8"
-                )
+                else:
+                    Path(dest).write_text(
+                        f"{'a' * 64}  {self.APK}\n", encoding="utf-8"
+                    )
 
             with (
                 mock.patch.object(
@@ -387,7 +422,7 @@ class ResumePublishedReleaseTests(unittest.TestCase):
                 ),
                 mock.patch.object(
                     create_release.draft_release, "list_asset_records",
-                    return_value={"app.apk": "sha256:" + "a" * 64},
+                    return_value={self.APK: "sha256:" + "a" * 64},
                 ),
                 mock.patch.multiple(
                     create_release.draft_release,
@@ -627,18 +662,28 @@ class GenerateTagAssetGuardTests(unittest.TestCase):
             return generate_release_tag.main(), output
 
     def test_oversized_matrix_is_refused(self) -> None:
-        # leg-meta aggregation: the guard now trips at 331 targets
-        # (331 x 3 + 7 = 1,000), still before any build minute.
+        # PDCA P-68 boundary: 4 assets per target + 7 run-level
+        # trips the 1,000-asset guard at 249 targets
+        # (249 x 4 + 7 = 1,003), before any build minute.  The
+        # coefficients themselves are pinned once, in
+        # test_r2a_remediation.AssetProjectionRealityTests.
         with tempfile.TemporaryDirectory() as directory:
-            code, output = self._main(Path(directory), 331)
+            code, output = self._main(Path(directory), 249)
             self.assertEqual(code, 1)
             self.assertFalse(output.exists())
 
+    def test_largest_fitting_matrix_passes(self) -> None:
+        # PDCA P-68 boundary, other side: 248 targets project to
+        # 248 x 4 + 7 = 999 assets, one under the limit.
+        with tempfile.TemporaryDirectory() as directory:
+            code, output = self._main(Path(directory), 248)
+            self.assertEqual(code, 0)
+            self.assertIn("release_tag=", output.read_text(encoding="utf-8"))
+
     def test_current_scale_matrix_passes_after_aggregation(self) -> None:
         # HQ-C-10: at 12 assets per target a 90-target matrix needed
-        # ~1,087 assets and was refused here.  LEG-02 aggregation
-        # (6 per target) makes the full current-scale run fit:
-        # 90 x 6 + 7 = 547, well under the 1,000-asset limit.
+        # ~1,087 assets and was refused here.  Aggregation makes
+        # the full current-scale run fit well under the limit.
         with tempfile.TemporaryDirectory() as directory:
             code, output = self._main(Path(directory), 90)
             self.assertEqual(code, 0)
@@ -651,12 +696,30 @@ class GenerateTagAssetGuardTests(unittest.TestCase):
             self.assertIn("release_tag=", output.read_text(encoding="utf-8"))
 
     def test_projection_math(self) -> None:
-        # A-Min-R1, corrected by HQ-C-10, then LEG-02 aggregation:
-        # 4 assets per target (leg-meta bundle + base APK +
-        # build-status bundle + patched APK), 7 run-level.
-        self.assertEqual(generate_release_tag.projected_asset_count([]), 7)
+        # Derived from the production constants (PDCA P-68: one
+        # canonical exact pin lives in test_r2a_remediation).
+        per_target = generate_release_tag.ASSETS_PER_TARGET_ESTIMATE
+        run_level = generate_release_tag.RUN_LEVEL_ASSET_ESTIMATE
         self.assertEqual(
-            generate_release_tag.projected_asset_count([{}] * 90), 367
+            generate_release_tag.projected_asset_count([]), run_level
+        )
+        self.assertEqual(
+            generate_release_tag.projected_asset_count([{}] * 90),
+            90 * per_target + run_level,
+        )
+        # The guard boundary implied by the constants.
+        largest = (
+            generate_release_tag.GITHUB_ASSET_LIMIT - 1 - run_level
+        ) // per_target
+        self.assertLess(
+            generate_release_tag.projected_asset_count([{}] * largest),
+            generate_release_tag.GITHUB_ASSET_LIMIT,
+        )
+        self.assertGreaterEqual(
+            generate_release_tag.projected_asset_count(
+                [{}] * (largest + 1)
+            ),
+            generate_release_tag.GITHUB_ASSET_LIMIT,
         )
 
 

@@ -146,30 +146,30 @@ def _counts_parseable(item: dict[str, Any]) -> bool:
 def _effective_verdict(item: dict[str, Any]) -> str:
     """A report item's verdict, recomputed — never the stored string.
 
-    Audit D2 note: freshness is enforced where results ENTER the
-    pipeline — the scanner reanalyzes stale entries and its former
-    "stale fallback" (returning the old verdict on reanalysis
-    timeout) was removed in favour of a fail-closed error; the cache
-    loader and the report merge both drop expired entries.  The gate
-    deliberately does not re-apply a second freshness rule: a
-    report's verdicts must not change with the wall clock between
-    merge and gate.
+    Freshness is enforced where results ENTER the pipeline (scanner,
+    cache loader, report merge) AND re-applied here as defence in
+    depth (PDCA P-88): a report that reaches the gate without the
+    merge -- a stripped draft's recovered report, a manual run, a
+    future route -- must not let a stale or dateless clean verdict
+    ship.  The limit is the same cache_max_age_seconds() every
+    other consumer applies, so an entry the merge would drop cannot
+    pass the gate; the merge-to-gate gap is minutes against a
+    90-day default limit.
     """
     if not _counts_parseable(item):
         return "unknown"
-    # HQ2 #20: a future-dated (or malformed-date) result never
-    # expires and beats every real re-analysis; it is not evidence.
-    # Freshness proper is enforced where results enter (scanner /
-    # merge); the gate only refuses impossible dates so verdicts do
-    # not change with the wall clock between merge and gate (D2).
-    if "last_analysis_date" in item and item.get("last_analysis_date") is not None:
-        date = item["last_analysis_date"]
-        if (
-            isinstance(date, bool)
-            or not isinstance(date, (int, float))
-            or not 0 <= float(date) <= time.time() + 300
-        ):
-            return "unknown"
+    # HQ2 #20 + P-88: a missing, malformed, future-dated, or stale
+    # analysis date is not evidence.  A future date never expires
+    # and beats every real re-analysis; a dateless or expired entry
+    # cannot be shown to describe the file's current standing.
+    date = item.get("last_analysis_date")
+    if (
+        isinstance(date, bool)
+        or not isinstance(date, (int, float))
+        or not 0 <= float(date) <= time.time() + 300
+        or time.time() - float(date) > cache_max_age_seconds()
+    ):
+        return "unknown"
     engines = item.get("engines")
     if engines is not None and not isinstance(engines, dict):
         return "unknown"
@@ -182,6 +182,12 @@ def _effective_verdict(item: dict[str, Any]) -> str:
         failure=_count(item, "failure"),
         timeout=_count(item, "timeout"),
     )
+
+
+# Public alias: recovery and create-release must apply the identical
+# recomputed-verdict rule (including freshness) instead of trusting
+# a stored verdict string.
+effective_verdict = _effective_verdict
 
 
 # Worst-wins ordering for duplicate entries of one file.  A
@@ -538,6 +544,87 @@ def _failure_names_file(failure: str, filename: str) -> bool:
     for ``YouTube.apk2``.
     """
     return failure == filename or failure.startswith(f"{filename}:")
+
+
+# Public alias: recovery must match recorded failures to files with
+# the identical strict rule, not substring matching (PDCA P-30).
+failure_names_file = _failure_names_file
+
+
+def inspection_evidence_gaps(
+    report_payload: Mapping[str, Any] | None,
+    inspections_payload: Mapping[str, Any] | None,
+    *,
+    release_tag: str,
+    shipping_pairs: Iterable[tuple[str, str]] | None = None,
+) -> list[tuple[str, str]]:
+    """Tolerated detections that would ship without valid evidence.
+
+    Returns sorted (file, sha256) pairs whose recomputed verdict is
+    clean-tolerated but which have no tag-matched inspection record
+    affirming ``tolerated`` with no failed checks (PDCA P-89).
+
+    Two defects in the previous create-release check are fixed
+    here, in the gate module that owns the verdict rule:
+
+    * scope: when ``shipping_pairs`` is given, only tolerated
+      entries belonging to a pair that will actually ship require
+      evidence.  A tolerated entry for a failed build or an
+      already-withheld pair must not stop the whole release.
+    * content: mere presence of a (file, sha256) record is not
+      evidence.  The record must affirm ``tolerated is True`` and
+      carry an empty ``failed_checks`` list; a record documenting a
+      FAILED inspection, or one with the fields missing, does not
+      satisfy the requirement.
+
+    ``shipping_pairs=None`` keeps the strict all-entries scope for
+    callers that cannot name the shipping set.
+    """
+    pairs = (
+        None
+        if shipping_pairs is None
+        else [(str(app), str(source)) for app, source in shipping_pairs]
+    )
+    tolerated: set[tuple[str, str]] = set()
+    results = (report_payload or {}).get("results")
+    for item in results if isinstance(results, list) else []:
+        if not isinstance(item, dict):
+            continue
+        if _effective_verdict(item) != "clean-tolerated":
+            continue
+        filename = str(item.get("file") or "")
+        if pairs is not None and not any(
+            file_matches_pair(filename, app, source)
+            for app, source in pairs
+        ):
+            continue
+        tolerated.add((filename, str(item.get("sha256") or "")))
+    if not tolerated:
+        return []
+    evidence: set[tuple[str, str]] = set()
+    if (
+        isinstance(inspections_payload, Mapping)
+        and str(inspections_payload.get("release_tag") or "")
+        == release_tag
+        and isinstance(inspections_payload.get("inspections"), list)
+    ):
+        for item in inspections_payload["inspections"]:
+            if not isinstance(item, dict):
+                continue
+            if item.get("tolerated") is not True:
+                continue
+            if item.get("failed_checks") != []:
+                continue
+            gate_name = item.get("gate")
+            if gate_name not in (None, "base"):
+                continue
+            evidence.add(
+                (
+                    str(item.get("file") or ""),
+                    str(item.get("sha256") or ""),
+                )
+            )
+    return sorted(tolerated - evidence)
 
 
 def compute_exclusions(

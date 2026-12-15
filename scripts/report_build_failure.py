@@ -122,6 +122,84 @@ _REPORT_ONLY_FEATURE_PREFIXES = (
 )
 
 _OPEN_ISSUES_CACHE: list[dict] | None = None
+# Set when the open-issue snapshot could not be loaded.  The cache is
+# left as an empty list so read-only lookups (issue closure) can warn
+# and skip, but anything that would create an issue must check this
+# first: filing against an unknown snapshot duplicates every issue
+# that is already open (P-50).  See _require_open_issues.
+_OPEN_ISSUES_ERROR: str | None = None
+
+
+class OpenIssueSnapshotError(RuntimeError):
+    """The open-issue list could not be loaded; filing is unsafe."""
+
+
+# Cap on individually filed per-app issues in one reporter run
+# (P-50).  A mass failure used to file one issue per leg (up to the
+# whole matrix); failures past the cap are listed in one aggregate
+# issue instead.  Existing per-app issues for capped apps are not
+# updated that run; the aggregate names them, and a later run with
+# fewer failures files/updates them individually again.
+MAX_APP_ISSUES_PER_RUN = 20
+
+AGGREGATE_BUILD_FAILURE_TITLE = (
+    "[Build Failure] Additional app failures (aggregated)"
+)
+AGGREGATE_PARTIAL_FAILURE_TITLE = (
+    "[Partial Patch Failure] Additional apps (aggregated)"
+)
+AGGREGATE_FEATURE_FAILURE_TITLE = (
+    "[Feature Failure] Additional feature failures (aggregated)"
+)
+
+
+def _publish_aggregate(title: str, intro: str, entries: list[str]) -> None:
+    """File/update the single aggregate issue for capped failures."""
+    body = intro + "\n\n" + "\n".join(entries) + (
+        "\n\nThis issue is updated instead of duplicated when the "
+        "cap is exceeded again.\n"
+    )
+    _publish(title, body)
+
+
+def _close_aggregate_if_resolved(title: str, had_overflow: bool) -> int:
+    """Close a stale aggregate issue; return 1 on failure, else 0.
+
+    When a run stays within the cap, the aggregate from an earlier
+    mass failure is superseded by the individual issues (or by
+    success) and must not stay open forever.  Only acts when the
+    snapshot is already loaded, so a quiet run spends no extra API
+    call on this; the next active run closes it instead.
+    """
+    if had_overflow or DRY_RUN:
+        return 0
+    if _OPEN_ISSUES_CACHE is None or _OPEN_ISSUES_ERROR is not None:
+        return 0
+    for issue in list(_OPEN_ISSUES_CACHE):
+        if str(issue.get("title") or "") != title:
+            continue
+        number = str(issue.get("number"))
+        try:
+            subprocess.run(
+                [
+                    "gh", "issue", "close", number,
+                    "--comment",
+                    "The latest run stayed within the per-app issue "
+                    "cap, so this aggregate is superseded by the "
+                    "individual issues. Closing.",
+                ],
+                check=True,
+            )
+        except (subprocess.CalledProcessError, OSError) as error:
+            print(
+                f"Warning: could not close aggregate issue "
+                f"#{number}: {error}",
+                file=sys.stderr,
+            )
+            return 1
+        _OPEN_ISSUES_CACHE.remove(issue)
+        print(f"Closed aggregate issue #{number}: {title}")
+    return 0
 
 
 def _report_only_feature_outcome(item: dict) -> bool:
@@ -386,7 +464,7 @@ def _hypothesis(log: str, phase: str) -> str:
 
 
 def _open_issues() -> list[dict]:
-    global _OPEN_ISSUES_CACHE
+    global _OPEN_ISSUES_CACHE, _OPEN_ISSUES_ERROR
     if _OPEN_ISSUES_CACHE is None:
         try:
             result = subprocess.run(
@@ -402,20 +480,43 @@ def _open_issues() -> list[dict]:
             if not isinstance(value, list):
                 raise ValueError("gh issue list returned an unexpected JSON value")
             _OPEN_ISSUES_CACHE = [item for item in value if isinstance(item, dict)]
+            _OPEN_ISSUES_ERROR = None
         except (subprocess.CalledProcessError, OSError, ValueError) as error:
-            # One gh failure must not take down reporting for every app:
-            # degrade to an empty snapshot (issues may be duplicated, but
-            # no failure goes unreported).
+            # P-50: do not treat a failed listing as "no open issues".
+            # The empty cache only lets read-only lookups warn and
+            # skip; _require_open_issues turns this into a hard
+            # failure before anything is filed, so a rate-limited
+            # listing cannot duplicate every open issue.  The failure
+            # is cached for the process: retrying per app would only
+            # spend more API calls against the same outage.
             details = ""
             if isinstance(error, subprocess.CalledProcessError):
                 details = (error.stderr or error.stdout or "").strip()
+            _OPEN_ISSUES_ERROR = details or str(error)
             print(
-                "Warning: could not list open issues; continuing without "
-                f"the open-issue snapshot: {details or error}",
+                "Warning: could not list open issues; issue filing is "
+                f"disabled for this run: {_OPEN_ISSUES_ERROR}",
                 file=sys.stderr,
             )
             _OPEN_ISSUES_CACHE = []
     return _OPEN_ISSUES_CACHE
+
+
+def _require_open_issues() -> list[dict]:
+    """The open-issue snapshot, or raise if it failed to load.
+
+    Every path that creates or updates an issue goes through here
+    (via _publish), so a snapshot failure surfaces as a reporter
+    failure instead of silently filing duplicates (P-50).  A
+    non-empty cache means a snapshot really was loaded, even if an
+    earlier attempt in this process failed.
+    """
+    issues = _open_issues()
+    if _OPEN_ISSUES_ERROR is not None and not issues:
+        raise OpenIssueSnapshotError(
+            f"could not list open issues: {_OPEN_ISSUES_ERROR}"
+        )
+    return issues
 
 
 # Titles whose identity is the "[Kind] app (source) - " prefix; the
@@ -636,6 +737,18 @@ def _same_target(body: str, app: str, source_name: str) -> bool:
     )
 
 
+def _run_marker() -> str:
+    """Hidden marker identifying the workflow run that filed a body.
+
+    Keyed on the run ID only, not the attempt: a rerun of the same
+    run re-reports the same failures, and the marker is what stops
+    it from posting a second "recurred" comment (P-50).  Empty
+    outside CI, where there is no run identity to dedup on.
+    """
+    run_id = os.environ.get("GITHUB_RUN_ID", "").strip()
+    return f"<!-- morphe-report-run: {run_id} -->" if run_id else ""
+
+
 def _publish(
     title: str,
     body: str,
@@ -645,9 +758,14 @@ def _publish(
     # Audit AC-04: nothing leaves for a public issue unredacted.
     title = redact_secrets(title)
     body = redact_secrets(body)
+    marker = _run_marker()
+    if marker and marker not in body:
+        body = f"{body.rstrip()}\n\n{marker}\n"
     if DRY_RUN:
         print(f"\n--- DRY RUN: {title} ---\n{body}\n--- END DRY RUN ---")
         return
+    # P-50: never file against an unknown open-issue snapshot.
+    _require_open_issues()
     body_path = Path("build-failure-issue.md")
     write_text_atomic(body_path, body)
     existing = existing_number or _issue_number(title)
@@ -657,6 +775,11 @@ def _publish(
         # hypothesis, excerpt, and timestamp forever.  Refresh the
         # title and body in place with the latest occurrence, then
         # comment so watchers are notified of the recurrence.
+        previous_body = ""
+        for item in _open_issues():
+            if str(item.get("number")) == str(existing):
+                previous_body = str(item.get("body") or "")
+                break
         subprocess.run(
             [
                 "gh", "issue", "edit", existing,
@@ -664,16 +787,32 @@ def _publish(
             ],
             check=True,
         )
-        subprocess.run(
-            [
-                "gh", "issue", "comment", existing,
-                "--body",
-                "This failure recurred; the issue title and body "
-                "have been refreshed with the latest occurrence.",
-            ],
-            check=True,
-        )
-        print(f"Updated existing issue #{existing}: {title}")
+        # P-50: a rerun of the same workflow run finds its own
+        # marker already in the body; refreshing the body is
+        # enough, a second recurrence comment is just noise.
+        if marker and marker in previous_body:
+            print(
+                f"Updated existing issue #{existing} "
+                f"(same run, no duplicate comment): {title}"
+            )
+        else:
+            subprocess.run(
+                [
+                    "gh", "issue", "comment", existing,
+                    "--body",
+                    "This failure recurred; the issue title and body "
+                    "have been refreshed with the latest occurrence.",
+                ],
+                check=True,
+            )
+            print(f"Updated existing issue #{existing}: {title}")
+        # Keep the snapshot in sync so a second publish of the same
+        # issue in this process also sees the marker.
+        for item in _open_issues():
+            if str(item.get("number")) == str(existing):
+                item["title"] = title
+                item["body"] = body
+                break
         return
     if label:
         # The "bug" label is created nowhere else in this repo, and gh
@@ -778,19 +917,24 @@ This patch was temporarily disabled or could not be selected so the build could 
 """
 
 
-def _close_related(prefix: str, app: str, source_name: str, message: str) -> None:
+def _close_related(prefix: str, app: str, source_name: str, message: str) -> bool:
+    """Close matching open issues.  False when closure could not run.
+
+    Closing is read-then-close, so a failed snapshot cannot create
+    duplicates here; it still returns False so the caller surfaces
+    it as a reporter failure instead of silently leaving stale
+    issues open (P-50).
+    """
     if DRY_RUN:
-        return
-    try:
-        issues = _open_issues()
-    except subprocess.CalledProcessError as error:
-        details = (error.stderr or error.stdout or str(error)).strip()
+        return True
+    issues = _open_issues()
+    if _OPEN_ISSUES_ERROR is not None and not issues:
         print(
             f"Warning: could not list open issues for {prefix} {app}; "
-            f"skipping automatic issue closure: {details}",
+            f"skipping automatic issue closure: {_OPEN_ISSUES_ERROR}",
             file=sys.stderr,
         )
-        return
+        return False
     for issue in list(issues):
         number = str(issue.get("number"))
         title = str(issue.get("title") or "")
@@ -804,30 +948,65 @@ def _close_related(prefix: str, app: str, source_name: str, message: str) -> Non
         )
         issues.remove(issue)
         print(f"Closed issue #{number}: {title}")
+    return True
 
 
 def _manage_feature_lifecycle(
     report: dict,
     status: dict[str, str],
-) -> None:
+    budget: dict[str, int] | None = None,
+    overflow: list[str] | None = None,
+) -> tuple[int, int]:
+    """Publish/close feature issues; return (published, failures).
+
+    ``budget`` is the shared per-run cap on individually filed
+    issues (P-50); feature failures past the cap are appended to
+    ``overflow`` for the aggregate issue instead of being filed
+    one by one.  A publish/close failure counts in ``failures``
+    and does not stop the remaining patches (P-12).
+    """
     app = str(report.get("app_name") or status.get("app"))
     source_name = str(report.get("source_name") or status.get("source"))
     failures = _feature_failures(report)
+    published = 0
+    publish_failures = 0
     if failures:
         for patch in failures:
             patch_name = str(patch.get("name") or "unknown")
             source = str(report.get("source_name") or status.get("source"))
+            if budget is not None and budget["remaining"] <= 0:
+                if overflow is not None:
+                    overflow.append(
+                        f"- `{app}` ({source}): feature `{patch_name}`"
+                    )
+                continue
+            if budget is not None:
+                budget["remaining"] -= 1
             # W2-69/C9-07 F2: the version is deliberately NOT in
             # the title — it made every version bump a duplicate.
             # The version lives in the body, which the recurrence
             # path refreshes (F1).
             title = f"[Feature Failure] {app} - {source} - {patch_name}"
-            _publish(
-                title,
-                _feature_body(report, status, patch),
-                existing_number=_find_feature_issue(app, source, patch_name),
-            )
-        return
+            try:
+                _publish(
+                    title,
+                    _feature_body(report, status, patch),
+                    existing_number=_find_feature_issue(app, source, patch_name),
+                )
+                published += 1
+            except (subprocess.CalledProcessError, OSError,
+                    OpenIssueSnapshotError) as error:
+                publish_failures += 1
+                details = ""
+                if isinstance(error, subprocess.CalledProcessError):
+                    details = (error.stderr or error.stdout or "").strip()
+                print(
+                    f"Warning: could not publish the feature issue for "
+                    f"{app}; continuing with the remaining apps: "
+                    f"{details or error}",
+                    file=sys.stderr,
+                )
+        return published, publish_failures
 
     # A report produced before alias normalization can carry fully_applied=false
     # solely because of one of the aggregate-name cases above. If the build
@@ -843,7 +1022,15 @@ def _manage_feature_lifecycle(
             f"CI verified that all requested patches are applied for {app} "
             f"with source {source_name}. Closing this resolved tracking issue."
         )
-        _close_related("[Feature Failure]", app, source_name, message)
+        try:
+            if not _close_related("[Feature Failure]", app, source_name, message):
+                publish_failures += 1
+        except (subprocess.CalledProcessError, OSError) as error:
+            publish_failures += 1
+            print(
+                f"Warning: could not close feature issues for {app}: {error}",
+                file=sys.stderr,
+            )
     if report.get("fully_applied") is True:
         # W2-70/C9-08 A3: this reporter-side path used to close
         # [Build Failure] issues on the same signal as feature
@@ -855,7 +1042,17 @@ def _manage_feature_lifecycle(
             f"CI verified that all requested patches are applied for {app} "
             f"with source {source_name}. Closing this resolved tracking issue."
         )
-        _close_related("[Build Failure]", app, source_name, message)
+        try:
+            if not _close_related("[Build Failure]", app, source_name, message):
+                publish_failures += 1
+        except (subprocess.CalledProcessError, OSError) as error:
+            publish_failures += 1
+            print(
+                f"Warning: could not close build failure issues for "
+                f"{app}: {error}",
+                file=sys.stderr,
+            )
+    return published, publish_failures
 
 
 def _partial_patch_body(report: dict, status: dict[str, str]) -> str:
@@ -876,13 +1073,25 @@ This issue was created automatically.
 """
 
 
-def _manage_partial_patch_failures(report_root: Path) -> int:
+def _manage_partial_patch_failures(
+    report_root: Path,
+    max_app_issues: int = MAX_APP_ISSUES_PER_RUN,
+) -> tuple[int, int, int, int]:
+    """File partial-patch issues, capped per run (P-50).
+
+    Returns (candidates, published, publish_failures, aggregated).
+    A publish failure counts and does not stop the rest (P-12);
+    candidates past the cap go into one aggregate issue.
+    """
     statuses = {
         (status.get("app"), status.get("source")): status
         for path in report_root.rglob("*.txt")
         for status in [_read_status(path)]
     }
-    created = 0
+    candidates = 0
+    published = 0
+    publish_failures = 0
+    overflow: list[str] = []
     for path in sorted(report_root.glob("*.json")):
         try:
             report = json.loads(path.read_text(encoding="utf-8"))
@@ -893,12 +1102,62 @@ def _manage_partial_patch_failures(report_root: Path) -> int:
         failed = report.get("failed_patches") or []
         if not failed:
             continue
+        candidates += 1
         app = str(report.get("app_name") or "unknown")
         source_name = str(report.get("source_name") or report.get("source") or "unknown")
+        if candidates > max_app_issues:
+            names = ", ".join(
+                f"`{item}`" for item in failed if str(item).strip()
+            )
+            overflow.append(f"- `{app}` ({source_name}): {names}")
+            continue
         title = f"[Partial Patch Failure] {app} ({source_name}) - some patches failed to apply"
-        _publish(title, _partial_patch_body(report, statuses.get((report.get("app_name"), report.get("source")), {})))
-        created += 1
-    return created
+        try:
+            _publish(
+                title,
+                _partial_patch_body(
+                    report,
+                    statuses.get(
+                        (report.get("app_name"), report.get("source")), {}
+                    ),
+                ),
+            )
+            published += 1
+        except (subprocess.CalledProcessError, OSError,
+                OpenIssueSnapshotError) as error:
+            publish_failures += 1
+            details = ""
+            if isinstance(error, subprocess.CalledProcessError):
+                details = (error.stderr or error.stdout or "").strip()
+            print(
+                f"Warning: could not publish the partial patch issue "
+                f"for {app}; continuing with the remaining apps: "
+                f"{details or error}",
+                file=sys.stderr,
+            )
+    if overflow:
+        try:
+            _publish_aggregate(
+                AGGREGATE_PARTIAL_FAILURE_TITLE,
+                "These apps also had patches that failed to apply, "
+                f"past the per-run cap of {max_app_issues} individual "
+                "issues. Check the upstream patch sources.",
+                overflow,
+            )
+            published += 1
+        except (subprocess.CalledProcessError, OSError,
+                OpenIssueSnapshotError) as error:
+            publish_failures += 1
+            print(
+                f"Warning: could not publish the aggregate partial "
+                f"patch issue: {error}",
+                file=sys.stderr,
+            )
+    if not overflow:
+        publish_failures += _close_aggregate_if_resolved(
+            AGGREGATE_PARTIAL_FAILURE_TITLE, had_overflow=False
+        )
+    return candidates, published, publish_failures, len(overflow)
 
 
 def _body(status: dict[str, str], report_root: Path, commit_sha: str | None = None) -> str:
@@ -1010,6 +1269,114 @@ def _failure_title(status: dict[str, str], report_root: Path) -> str:
     return f"[Build Failure] {app} - {source} - {phase} - v{version} - {summary}"
 
 
+
+def _expected_legs(
+    args,
+) -> tuple[int | None, str | None, list[tuple[str, str]] | None]:
+    """Expected matrix size and leg identities, or an error.
+
+    --expected-legs wins for the count; otherwise EXPECTED_MATRIX
+    (the JSON array the workflow already passes to other steps)
+    gives the size.  Neither set means "unknown": an empty results
+    directory is then not by itself a failure, and the counts this
+    reporter outputs are what the fallback decision must use
+    (P-12).
+
+    Identities are (app, source) pairs from EXPECTED_MATRIX
+    entries (``app_name``/``app`` + ``source``; source may be
+    empty when the entry does not name one).  They are what makes
+    partial collection loss detectable: status files are not 1:1
+    with legs (a leg records Download and Patch phases), so a
+    count comparison alone cannot prove every leg was collected.
+    """
+    identities = None
+    raw = os.environ.get("EXPECTED_MATRIX", "").strip()
+    parsed = None
+    if raw:
+        try:
+            parsed = json.loads(raw)
+        except json.JSONDecodeError as error:
+            if args.expected_legs is None:
+                return None, f"EXPECTED_MATRIX is not valid JSON: {error}", None
+        if parsed is not None and not isinstance(parsed, list):
+            if args.expected_legs is None:
+                return None, "EXPECTED_MATRIX must be a JSON array", None
+            parsed = None
+    if isinstance(parsed, list):
+        identities = []
+        for entry in parsed:
+            if not isinstance(entry, dict):
+                continue
+            app = str(entry.get("app_name") or entry.get("app") or "")
+            if app:
+                identities.append((app, str(entry.get("source") or "")))
+        if not identities:
+            identities = None
+    if args.expected_legs is not None:
+        return args.expected_legs, None, identities
+    if parsed is None:
+        return None, None, None
+    return len(parsed), None, identities
+
+
+def _incomplete_legs(
+    identities: list[tuple[str, str]] | None,
+    recorded: dict[tuple[str, str], dict[str, str]],
+) -> list[tuple[str, str]]:
+    """Expected legs whose outcome this collection cannot prove.
+
+    A leg is incomplete when no status was collected for it at
+    all, or when its Download phase succeeded but no later-phase
+    (Patch/Build) status was collected: the build outcome is then
+    unknown, and a lost Patch failure would otherwise be masked
+    by the Download success.  A leg whose Download failed or was
+    cancelled has no build phase to lose.  ``recorded`` maps
+    (app, source) to {phase: status}.
+    """
+    if not identities:
+        return []
+    incomplete = []
+    for app, source in dict.fromkeys(identities):
+        phases: dict[str, str] = {}
+        for (rec_app, rec_source), rec_phases in recorded.items():
+            if rec_app == app and (not source or rec_source == source):
+                phases.update(rec_phases)
+        if not phases:
+            incomplete.append((app, source))
+        elif (
+            phases.get("Download") == "success"
+            and not any(phase != "Download" for phase in phases)
+        ):
+            incomplete.append((app, source))
+    return incomplete
+
+
+def _emit_outputs(stats: dict[str, object]) -> bool:
+    """Write reporter counts to GITHUB_OUTPUT; False on write error.
+
+    The handle-build-failure fallback must not be suppressed by a
+    bare "reporter succeeded": it needs collected vs. expected and
+    published vs. failed counts (P-12).  Always printed to stdout
+    too, so the numbers exist in the job log even without outputs.
+    """
+    line = " ".join(f"{key}={value}" for key, value in stats.items())
+    print(f"reporter_summary {line}")
+    output = os.environ.get("GITHUB_OUTPUT", "").strip()
+    if not output:
+        return True
+    try:
+        with open(output, "a", encoding="utf-8") as handle:
+            for key, value in stats.items():
+                handle.write(f"{key}={value}\n")
+    except OSError as error:
+        print(
+            f"Warning: could not write GITHUB_OUTPUT: {error}",
+            file=sys.stderr,
+        )
+        return False
+    return True
+
+
 def main() -> int:
     global DRY_RUN
     parser = argparse.ArgumentParser()
@@ -1032,23 +1399,103 @@ def main() -> int:
         "issue bodies. Defaults to the GITHUB_SHA environment "
         "variable (build.yml passes it explicitly).",
     )
+    parser.add_argument(
+        "--expected-legs",
+        type=int,
+        default=None,
+        help="Matrix size this run should have produced statuses "
+        "for. Defaults to the EXPECTED_MATRIX environment variable "
+        "(a JSON array). With a non-empty matrix, collecting zero "
+        "statuses -- or missing any expected leg -- fails the "
+        "reporter instead of succeeding empty/partial.",
+    )
+    parser.add_argument(
+        "--max-app-issues",
+        type=int,
+        default=MAX_APP_ISSUES_PER_RUN,
+        help="Cap on individually filed per-app issues in this run; "
+        "failures past the cap go into one aggregate issue.",
+    )
     args = parser.parse_args()
+    if args.expected_legs is not None and args.expected_legs < 0:
+        parser.error("--expected-legs must not be negative")
+    if args.max_app_issues < 0:
+        parser.error("--max-app-issues must not be negative")
     DRY_RUN = args.dry_run
+    expected_legs, expected_error, expected_identities = _expected_legs(args)
+    if expected_error:
+        print(f"Warning: {expected_error}", file=sys.stderr)
+
     if args.partial_only:
-        print(f"Processed {_manage_partial_patch_failures(args.directory)} partial patch failure(s).")
+        candidates, published, publish_failures, aggregated = (
+            _manage_partial_patch_failures(args.directory, args.max_app_issues)
+        )
+        print(f"Processed {candidates} partial patch failure(s).")
+        outputs_ok = _emit_outputs({
+            "collected_statuses": candidates,
+            "failure_statuses": candidates,
+            "published_issues": published,
+            "publish_failures": publish_failures,
+            "aggregated_failures": aggregated,
+            "expected_legs": (
+                expected_legs if expected_legs is not None else ""
+            ),
+            # Partial mode reads build reports, not leg statuses;
+            # leg completeness is the main reporter's verdict.
+            "missing_legs": "",
+            "unreported_failures": str(publish_failures > 0).lower(),
+        })
+        # P-12: a partial-patch issue that could not be filed is a
+        # reporter failure, not a green run.
+        if publish_failures or expected_error or not outputs_ok:
+            return 1
         return 0
+
     statuses = sorted(args.directory.rglob("*.txt"))
     failures = []
     cancelled = 0
+    seen_targets: set[tuple[str, str, str]] = set()
+    recorded_phases: dict[tuple[str, str], dict[str, str]] = {}
     for path in statuses:
         status = _read_status(path)
+        leg_key = (
+            str(status.get("app") or ""),
+            str(status.get("source") or ""),
+        )
+        if leg_key[0]:
+            recorded_phases.setdefault(leg_key, {})[
+                str(status.get("phase") or "Build")
+            ] = str(status.get("status") or "")
         if status.get("status") == "failure":
+            # One issue per (app, source, phase): a duplicated
+            # status file must not file or comment twice (P-50).
+            target = (
+                str(status.get("app") or ""),
+                str(status.get("source") or ""),
+                str(status.get("phase") or "Build"),
+            )
+            if target in seen_targets:
+                continue
+            seen_targets.add(target)
             failures.append(status)
         elif status.get("status") == "cancelled":
             # Cancelled phases are not failures, but they must not vanish
             # silently either: count them in the final summary.
             cancelled += 1
+
+    budget = {"remaining": args.max_app_issues}
+    published = 0
+    publish_failures = 0
+    overflow: list[str] = []
     for status in failures:
+        if budget["remaining"] <= 0:
+            overflow.append(
+                f"- `{status.get('app')}` ({status.get('source')}, "
+                f"{status.get('phase', 'Build')}): "
+                f"{_failure_title(status, args.report_root)}"
+            )
+            continue
+        budget["remaining"] -= 1
         try:
             title = _failure_title(status, args.report_root)
             report = _report(args.report_root, status["app"], status["source"])
@@ -1063,19 +1510,51 @@ def main() -> int:
                 _body(status, args.report_root, args.commit_sha),
                 existing,
             )
-        except subprocess.CalledProcessError as error:
-            details = (error.stderr or error.stdout or str(error)).strip()
+            published += 1
+        except (subprocess.CalledProcessError, OSError,
+                OpenIssueSnapshotError, KeyError) as error:
+            publish_failures += 1
+            details = ""
+            if isinstance(error, subprocess.CalledProcessError):
+                details = (error.stderr or error.stdout or "").strip()
             print(
                 f"Warning: could not publish the failure issue for "
                 f"{status.get('app')}; continuing with the remaining "
-                f"apps: {details}",
+                f"apps: {details or error}",
                 file=sys.stderr,
             )
+    if overflow:
+        run_url = next(
+            (str(s.get("run")) for s in failures if s.get("run")), "unknown"
+        )
+        try:
+            _publish_aggregate(
+                AGGREGATE_BUILD_FAILURE_TITLE,
+                "These app phases also failed, past the per-run cap "
+                f"of {args.max_app_issues} individual issues. "
+                f"Workflow run: {run_url}",
+                overflow,
+            )
+            published += 1
+        except (subprocess.CalledProcessError, OSError,
+                OpenIssueSnapshotError) as error:
+            publish_failures += 1
+            print(
+                f"Warning: could not publish the aggregate build "
+                f"failure issue: {error}",
+                file=sys.stderr,
+            )
+
+    if not overflow:
+        publish_failures += _close_aggregate_if_resolved(
+            AGGREGATE_BUILD_FAILURE_TITLE, had_overflow=False
+        )
 
     status_by_target = {
         (item.get("app"), item.get("source")): item
         for item in (_read_status(path) for path in statuses)
     }
+    feature_overflow: list[str] = []
     for path in sorted(args.report_root.glob("*.json")):
         try:
             report = json.loads(path.read_text(encoding="utf-8"))
@@ -1084,11 +1563,103 @@ def main() -> int:
         if not isinstance(report, dict) or "app_name" not in report:
             continue
         key = (report.get("app_name"), report.get("source"))
-        _manage_feature_lifecycle(report, status_by_target.get(key, {}))
+        feature_published, feature_failures = _manage_feature_lifecycle(
+            report, status_by_target.get(key, {}),
+            budget=budget, overflow=feature_overflow,
+        )
+        published += feature_published
+        publish_failures += feature_failures
+    if feature_overflow:
+        try:
+            _publish_aggregate(
+                AGGREGATE_FEATURE_FAILURE_TITLE,
+                "These feature patches also failed, past the per-run "
+                f"cap of {args.max_app_issues} individual issues.",
+                feature_overflow,
+            )
+            published += 1
+        except (subprocess.CalledProcessError, OSError,
+                OpenIssueSnapshotError) as error:
+            publish_failures += 1
+            print(
+                f"Warning: could not publish the aggregate feature "
+                f"failure issue: {error}",
+                file=sys.stderr,
+            )
+
+    if not feature_overflow:
+        publish_failures += _close_aggregate_if_resolved(
+            AGGREGATE_FEATURE_FAILURE_TITLE, had_overflow=False
+        )
+
+    aggregated = len(overflow) + len(feature_overflow)
     print(
         f"Processed {len(failures)} failed app phase(s); "
         f"{cancelled} cancelled phase(s) were not reported."
     )
+    collected = len(statuses)
+    # P-12: an empty collection against a non-empty matrix means
+    # the collect stage lost every status; succeeding here would
+    # suppress the fallback issue with nothing filed.
+    empty_collection = bool(
+        expected_legs and collected == 0
+    )
+    if empty_collection:
+        print(
+            f"Warning: collected 0 statuses for a matrix of "
+            f"{expected_legs} leg(s); treating the reporter as failed.",
+            file=sys.stderr,
+        )
+    # Partial collection loss is the same hole one leg at a time:
+    # a missing leg (or a Download success whose Patch status was
+    # lost) may hide exactly the failure this reporter exists to
+    # file, so it is unreported and the fallback must not be
+    # suppressed.  Identity reconciliation is primary; with only a
+    # leg count known, collecting fewer statuses than legs is
+    # still proof of loss (every leg records at least one).
+    incomplete = _incomplete_legs(expected_identities, recorded_phases)
+    count_shortfall = bool(
+        expected_legs
+        and not expected_identities
+        and collected < expected_legs
+    )
+    missing_legs = len(incomplete) if incomplete else (
+        expected_legs - collected if count_shortfall else 0
+    )
+    if incomplete:
+        names = ", ".join(
+            f"{app}/{source or '?'}" for app, source in incomplete[:20]
+        )
+        print(
+            f"Warning: {len(incomplete)} expected leg(s) have no "
+            f"complete status in this collection ({names}); "
+            "treating the reporter as failed so the fallback "
+            "issue is not suppressed.",
+            file=sys.stderr,
+        )
+    elif count_shortfall:
+        print(
+            f"Warning: collected {collected} statuses for a matrix "
+            f"of {expected_legs} leg(s); treating the reporter as "
+            "failed so the fallback issue is not suppressed.",
+            file=sys.stderr,
+        )
+    unreported = bool(
+        publish_failures or empty_collection or incomplete
+        or count_shortfall
+    )
+    outputs_ok = _emit_outputs({
+        "collected_statuses": collected,
+        "failure_statuses": len(failures),
+        "published_issues": published,
+        "publish_failures": publish_failures,
+        "aggregated_failures": aggregated,
+        "expected_legs": expected_legs if expected_legs is not None else "",
+        "missing_legs": missing_legs,
+        "unreported_failures": str(unreported).lower(),
+    })
+    if unreported or expected_error or not outputs_ok:
+        return 1
     return 0
 
 

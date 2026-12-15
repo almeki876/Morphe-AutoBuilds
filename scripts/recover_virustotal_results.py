@@ -11,7 +11,11 @@ server-side while the build legs run.
 
 This step runs in the Create Integrated Release job after the chunk
 merge, where the base-input manifests (file name + SHA-256 per pair)
-are already collected.  When every leg's scan was cut off (the
+are already collected.  Expected files whose only scan entry
+recomputed to ``unknown`` are recovery targets too (PDCA P-30):
+an inconclusive entry is not a verdict, and treating it as
+recorded made recovery depend on how the unknown happened to
+surface.  When every leg's scan was cut off (the
 single-leg case) the merge produces no report at all; recovery then
 starts from an empty report stamped with this run's provenance, so
 the manifest hashes alone are enough to re-query.  Every entry in
@@ -56,9 +60,17 @@ from scripts.virustotal_report import (
     cache_max_age_seconds,
     derive_verdict,
     markdown_report,
+    record_vt_api_usage,
 )
 
 API_BASE = "https://www.virustotal.com/api/v3"
+# Retry caps (PDCA P-30): recovery retries transient failures within
+# its budget instead of giving up on the first one, but caps keep a
+# stuck hash from burning the daily API quota (P-63) or spinning
+# past the budget.  The budget deadline remains the hard bound.
+MAX_REANALYSIS_ATTEMPTS = 3
+MAX_NOT_FOUND_ATTEMPTS = 6
+REANALYSIS_BACKOFF_SECONDS = 15.0
 CACHE_VERSION = 1
 CACHE_ENGINE_CATEGORIES = frozenset({"malicious", "suspicious"})
 # VirusTotal file records use the raw stat names on the right; the
@@ -141,7 +153,14 @@ def _fresh_date(attributes: dict[str, Any], *, now: float, max_age: float) -> in
 
 
 class VirusTotalLookup:
-    """Minimal hash-lookup client (stdlib only)."""
+    """Minimal hash-lookup client (stdlib only).
+
+    Deadline-aware (PDCA P-30): when a deadline is set, the request
+    interval wait, the HTTP timeout, and any 429 Retry-After sleep
+    are all capped by the remaining budget, and no request starts
+    after the deadline.  ``request_count`` feeds the daily API
+    consumption ledger (P-63).
+    """
 
     def __init__(
         self,
@@ -151,25 +170,56 @@ class VirusTotalLookup:
         opener: Callable[..., Any] = urlopen,
         sleeper: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
+        deadline: float | None = None,
     ) -> None:
         self._api_key = api_key
         self._interval = max(0.0, request_interval)
         self._opener = opener
         self._sleep = sleeper
         self._clock = clock
+        self._deadline = deadline
         self._last_request_at: float | None = None
+        self.request_count = 0
+
+    def set_deadline(self, deadline: float) -> None:
+        """Bind this client to the recovery budget deadline.
+
+        The deadline must be in the same clock domain as the
+        client's clock (both default to time.monotonic).
+        """
+        self._deadline = deadline
+
+    def _remaining(self) -> float | None:
+        if self._deadline is None:
+            return None
+        return self._deadline - self._clock()
 
     def _request(self, method: str, url: str) -> tuple[int, dict[str, Any]]:
+        remaining = self._remaining()
+        if remaining is not None and remaining <= 0:
+            raise RuntimeError(
+                "VirusTotal recovery budget exhausted before request"
+            )
         if self._last_request_at is not None and self._interval > 0:
             wait = self._interval - (self._clock() - self._last_request_at)
             if wait > 0:
-                self._sleep(wait)
+                if remaining is not None:
+                    wait = min(wait, remaining)
+                if wait > 0:
+                    self._sleep(wait)
+        remaining = self._remaining()
+        if remaining is not None and remaining <= 0:
+            raise RuntimeError(
+                "VirusTotal recovery budget exhausted before request"
+            )
+        timeout = 60.0 if remaining is None else min(60.0, remaining)
         request = Request(url, method=method)
         request.add_header("x-apikey", self._api_key)
         request.add_header("Accept", "application/json")
         self._last_request_at = self._clock()
+        self.request_count += 1
         try:
-            with self._opener(request, timeout=60) as response:
+            with self._opener(request, timeout=timeout) as response:
                 body = response.read()
                 status = int(getattr(response, "status", 200))
         except HTTPError as error:
@@ -181,7 +231,15 @@ class VirusTotalLookup:
                     delay = float(retry_after) if retry_after else 60.0
                 except (TypeError, ValueError):
                     delay = 60.0
-                self._sleep(min(max(delay, 0.0), 300.0))
+                delay = min(max(delay, 0.0), 300.0)
+                remaining = self._remaining()
+                if remaining is not None:
+                    # Never sleep past the recovery budget for a
+                    # rate limit; the caller retries within budget
+                    # or withholds fail-closed.
+                    delay = min(delay, max(0.0, remaining))
+                if delay > 0:
+                    self._sleep(delay)
         try:
             payload = json.loads(body.decode("utf-8", "replace")) if body else {}
         except (ValueError, UnicodeDecodeError):
@@ -268,6 +326,13 @@ def _entry_for(
         "last_analysis_date": date,
         "reanalyzed": reanalyzed,
     }
+    # PDCA P-30: an unknown verdict is inconclusive, not recovered.
+    # Appending it stopped polling and finalized the pair as withheld
+    # even though the analysis might still complete within budget;
+    # the module contract is that only conclusive verdicts land and
+    # anything else stays missing (fail-closed at the gate).
+    if entry["verdict"] == "unknown":
+        return None
     # Same strict validation the merge applies to chunk results; a
     # recovered entry that would not survive the merge never lands.
     if dict_to_scan_result(entry) is None:
@@ -275,28 +340,70 @@ def _entry_for(
     return entry
 
 
+def _needs_reanalysis(
+    attributes: dict[str, Any], *, now: float, max_age: float
+) -> bool:
+    """True when polling the file record alone cannot conclude.
+
+    A missing/stale date or missing stats never becomes fresh by
+    polling, and a fresh-but-unknown verdict (too few completed
+    engines, failure/timeout majority) needs a new analysis.  An
+    all-zero stats record is a queued/running analysis: polling is
+    the right wait, and re-requesting would only burn quota.
+    """
+    stats = _stats(attributes)
+    if not stats:
+        return True
+    if sum(stats.values()) == 0:
+        return False
+    if _fresh_date(attributes, now=now, max_age=max_age) is None:
+        return True
+    return derive_verdict(
+        malicious=stats["malicious"],
+        suspicious=stats["suspicious"],
+        harmless=stats["harmless"],
+        undetected=stats["undetected"],
+        engines=_engines(attributes),
+        failure=stats["failure"],
+        timeout=stats["timeout"],
+    ) == "unknown"
+
+
 def _missing_files(
     payload: dict[str, Any], base_inputs: Path
 ) -> dict[str, list[str]]:
-    """Expected base files with no entry/failure, grouped by SHA-256."""
+    """Expected base files needing recovery, grouped by SHA-256.
+
+    A file needs recovery when it has no scan entry, or when every
+    entry for it recomputes to ``unknown`` (PDCA P-30: an
+    inconclusive entry used to count as recorded, so recovery never
+    ran for exactly the pairs it exists for).  A conclusive entry
+    (clean, clean-tolerated, or unsafe) settles the file.  A recorded
+    scan failure withholds the pair regardless of a recovered entry,
+    so those files are skipped -- matched with the gate's strict
+    ``"<file>: "`` rule, not substring matching, which let another
+    file's failure suppress recovery.
+    """
     expected_files = virustotal_gate.expected_base_files(base_inputs)
     expected_hashes = virustotal_gate.expected_base_hashes(base_inputs)
     results = payload.get("results") if isinstance(payload.get("results"), list) else []
     failures = payload.get("failures") if isinstance(payload.get("failures"), list) else []
-    recorded = {
+    conclusive = {
         (str(item.get("file") or ""), str(item.get("sha256") or "").casefold())
         for item in results
         if isinstance(item, dict)
+        and virustotal_gate.effective_verdict(item) != "unknown"
     }
     missing: dict[str, list[str]] = {}
     for pair, names in expected_files.items():
         pair_hashes = expected_hashes.get(pair) or {}
         for name in names:
             sha256 = pair_hashes.get(name)
-            if not sha256 or (name, sha256) in recorded:
+            if not sha256 or (name, sha256) in conclusive:
                 continue
             if any(
-                isinstance(failure, str) and name in failure
+                isinstance(failure, str)
+                and virustotal_gate.failure_names_file(failure, name)
                 for failure in failures
             ):
                 # A recorded scan failure withholds the pair regardless
@@ -342,6 +449,106 @@ def _write_report(
         _atomic_write_text(markdown_path, markdown)
 
 
+def _append_recovered(
+    payload: dict[str, Any],
+    filenames: list[str],
+    sha256: str,
+    entry: dict[str, Any],
+) -> int:
+    """Land one recovered conclusive entry in the report payload.
+
+    Unknown entries for the same file+hash are replaced, not kept
+    alongside: the gate withholds on any non-clean duplicate, so
+    appending next to the inconclusive entry recovery was meant to
+    supersede would leave the pair withheld.  Conclusive entries
+    are never touched.  Returns the number of file entries written.
+    """
+    results = payload.get("results")
+    if not isinstance(results, list):
+        results = []
+        payload["results"] = results
+    cache = payload.get("cache")
+    if not isinstance(cache, dict) or cache.get("version") != CACHE_VERSION:
+        cache = {"version": CACHE_VERSION, "results": {}}
+        payload["cache"] = cache
+    cache_results = cache.get("results")
+    if not isinstance(cache_results, dict):
+        cache_results = {}
+        cache["results"] = cache_results
+    appended = 0
+    for filename in sorted(filenames):
+        results[:] = [
+            item
+            for item in results
+            if not (
+                isinstance(item, dict)
+                and str(item.get("file") or "") == filename
+                and str(item.get("sha256") or "").casefold() == sha256
+                and virustotal_gate.effective_verdict(item) == "unknown"
+            )
+        ]
+        results.append(dict(entry, file=filename))
+        appended += 1
+        print(
+            f"VirusTotal recovery: {filename} verdict="
+            f"{entry['verdict']} (malicious={entry['malicious']} "
+            f"suspicious={entry['suspicious']})",
+            flush=True,
+        )
+    if entry["verdict"] != "unknown":
+        # Same shape the scanner persists: detected engines only,
+        # never an inconclusive verdict (HQ2 #19).
+        cache_entry = dict(entry)
+        cache_entry["engines"] = {
+            engine: details
+            for engine, details in entry["engines"].items()
+            if details.get("category") in CACHE_ENGINE_CATEGORIES
+        }
+        cache_results[sha256] = cache_entry
+    return appended
+
+
+def _record_usage(client: Any, usage_path: Path | None) -> None:
+    """Log this run's VT API consumption; update the daily ledger.
+
+    Telemetry only (PDCA P-63): a ledger failure warns and never
+    affects verdicts or the job outcome.
+    """
+    count = getattr(client, "request_count", None)
+    if not isinstance(count, int) or isinstance(count, bool):
+        return
+    print(
+        f"VirusTotal API usage (recovery): {count} request(s) this run.",
+        flush=True,
+    )
+    if usage_path is None or count == 0:
+        return
+    try:
+        summary = record_vt_api_usage(
+            usage_path, count, source="recovery"
+        )
+    except (OSError, ValueError) as error:
+        print(
+            f"::warning::VirusTotal API usage ledger not updated: {error}",
+            flush=True,
+        )
+        return
+    print(
+        "VirusTotal API usage (daily ledger): "
+        f"{summary['total']} request(s) on {summary['day']} "
+        f"(warning threshold {summary['threshold']}).",
+        flush=True,
+    )
+    if summary["over_threshold"]:
+        print(
+            "::warning::VirusTotal daily API consumption has reached "
+            f"{summary['total']} request(s), at or over the warning "
+            f"threshold of {summary['threshold']}; quota exhaustion "
+            "withholds every pair as unknown (fail-closed).",
+            flush=True,
+        )
+
+
 def _inconclusive_reason(
     attributes: dict[str, Any], *, now: float, max_age: float
 ) -> str:
@@ -361,8 +568,8 @@ def _inconclusive_reason(
     if _fresh_date(attributes, now=now, max_age=max_age) is None:
         return f"last analysis date {date!r} is missing, stale, or invalid"
     return (
-        "fresh stats present but the entry failed validation "
-        f"(stats={stats})"
+        "fresh stats present but the verdict is inconclusive "
+        f"(unknown) or failed validation (stats={stats})"
     )
 
 
@@ -380,10 +587,19 @@ def recover(
     clock: Callable[[], float] = time.monotonic,
     sleeper: Callable[[float], None] = time.sleep,
     wall_clock: Callable[[], float] = time.time,
+    usage_path: Path | None = None,
 ) -> int:
-    """Append recovered verdicts to the merged report; returns count."""
+    """Append recovered verdicts to the merged report; returns count.
+
+    The budget is a hard deadline (PDCA P-30): no new request starts
+    after it, client waits are capped by the remaining time, and
+    each recovered verdict is written back immediately so a step
+    timeout cannot discard work already done.  Transient failures
+    (404 while an upload propagates, a failed reanalysis request, a
+    completed-but-inconclusive analysis) are retried within the
+    budget under attempt caps instead of ending recovery.
+    """
     payload = virustotal_gate.load_report(report_path)
-    synthesized = False
     if payload is None:
         # No chunk survived the merge (e.g. a single leg whose scan
         # wait was cut off): the manifests still carry every expected
@@ -398,6 +614,31 @@ def recover(
                 "unavailable and no base-input manifests."
             )
             return 0
+        if report_path.is_file():
+            # A present-but-unreadable report is corruption, not
+            # absence: preserve it as evidence instead of silently
+            # overwriting it with the synthesized report (A-L9).
+            preserved = report_path.with_name(report_path.name + ".corrupt")
+            counter = 1
+            while preserved.exists():
+                counter += 1
+                preserved = report_path.with_name(
+                    f"{report_path.name}.corrupt{counter}"
+                )
+            try:
+                report_path.replace(preserved)
+                print(
+                    "::warning::VirusTotal recovery: merged report "
+                    f"{report_path} was unreadable; preserved as "
+                    f"{preserved.name} and recovering from manifests.",
+                    flush=True,
+                )
+            except OSError as error:
+                print(
+                    "::warning::VirusTotal recovery: could not "
+                    f"preserve unreadable report {report_path}: {error}",
+                    flush=True,
+                )
         payload = {
             "results": [],
             "failures": [],
@@ -413,19 +654,22 @@ def recover(
                 "RELEASE_TAG); a recovered report will be withheld "
                 "by the gate."
             )
-        synthesized = True
         print(
             "VirusTotal recovery: merged report unavailable; "
             "recovering from base-input manifests."
         )
+        # Write the truthful empty report now, not after polling:
+        # if the step is killed mid-budget, the gate/notes still see
+        # "unknown verdict" for the expected files (fail-closed)
+        # instead of a missing report, and recovered entries are
+        # appended incrementally from here.
+        _write_report(payload, report_path, markdown_path, title)
     if not base_inputs.is_dir():
         print("::warning::VirusTotal recovery skipped: no base-input manifests.")
         return 0
     missing = _missing_files(payload, base_inputs)
     if not missing:
         print("VirusTotal recovery: no missing scan results.")
-        if synthesized:
-            _write_report(payload, report_path, markdown_path, title)
         return 0
     if not api_key:
         print(
@@ -433,8 +677,6 @@ def recover(
             f"is not configured; {sum(len(v) for v in missing.values())} "
             "base file(s) remain unscanned and will be withheld."
         )
-        if synthesized:
-            _write_report(payload, report_path, markdown_path, title)
         return 0
 
     print(
@@ -457,204 +699,235 @@ def recover(
     )
     max_age = cache_max_age_seconds()
     deadline = clock() + max(0.0, budget_seconds)
-    recovered: dict[str, dict[str, Any]] = {}
-    reanalysis_requested: set[str] = set()
+    set_deadline = getattr(client, "set_deadline", None)
+    if callable(set_deadline):
+        set_deadline(deadline)
+    appended_total = 0
+    reanalysis_attempts: dict[str, int] = {}
+    reanalysis_next_at: dict[str, float] = {}
+    not_found_attempts: dict[str, int] = {}
     analysis_ids: dict[str, str] = {}
     last_attributes: dict[str, dict[str, Any]] = {}
     last_reason: dict[str, str] = {}
     pending = dict(missing)
 
-    while pending:
-        for sha256 in sorted(pending):
-            if clock() >= deadline and recovered:
-                break
-            analysis_id = analysis_ids.get(sha256)
-            if analysis_id:
-                # Poll the analysis we requested, as the download-leg
-                # scanner does.  The file record can lag a completed
-                # analysis; discarding the ID left recovery unable to
-                # tell queued from completed-but-not-yet-reflected.
-                try:
-                    analysis = client.analysis(analysis_id)
-                except (RuntimeError, URLError, OSError) as error:
-                    print(
-                        f"::warning::VirusTotal recovery analysis lookup "
-                        f"failed for {sha256[:12]}...: {error}",
-                        flush=True,
-                    )
-                    continue
-                if analysis is None:
-                    reason = "requested analysis is not visible yet"
-                elif analysis.get("status") == "completed":
-                    attributes = dict(last_attributes.get(sha256, {}))
-                    attributes["last_analysis_date"] = analysis.get("date")
-                    attributes["last_analysis_stats"] = analysis.get("stats")
-                    attributes["last_analysis_results"] = analysis.get("results")
-                    entry = _entry_for(
-                        sorted(pending[sha256])[0],
-                        sha256,
-                        attributes,
-                        now=wall_clock(),
-                        max_age=max_age,
-                        reanalyzed=True,
-                        analysis_id=analysis_id,
-                    )
-                    if entry is not None:
-                        recovered[sha256] = entry
-                        del pending[sha256]
+    def accept(sha256: str, entry: dict[str, Any]) -> None:
+        # Land and persist immediately: recovery results must
+        # survive a later step timeout (P-30).
+        nonlocal appended_total
+        appended_total += _append_recovered(
+            payload, pending.pop(sha256), sha256, entry
+        )
+        _write_report(payload, report_path, markdown_path, title)
+
+    def maybe_reanalyze(sha256: str) -> bool:
+        """Request a fresh analysis, retrying transient failures.
+
+        Returns True when an analysis ID is now being polled.  A
+        failed request (429/5xx/transport) no longer ends recovery:
+        it is retried with backoff under an attempt cap, because
+        polling a stale record alone can never conclude.
+        """
+        attempts = reanalysis_attempts.get(sha256, 0)
+        if attempts >= MAX_REANALYSIS_ATTEMPTS:
+            return False
+        if clock() < reanalysis_next_at.get(sha256, 0.0):
+            return False
+        if clock() >= deadline:
+            return False
+        reanalysis_attempts[sha256] = attempts + 1
+        try:
+            analysis_ids[sha256] = client.reanalyze(sha256)
+        except (RuntimeError, URLError, OSError) as error:
+            backoff = min(
+                60.0,
+                REANALYSIS_BACKOFF_SECONDS * (2 ** attempts),
+            )
+            reanalysis_next_at[sha256] = clock() + backoff
+            print(
+                f"::warning::VirusTotal reanalysis request failed "
+                f"for {sha256[:12]}... (attempt "
+                f"{attempts + 1}/{MAX_REANALYSIS_ATTEMPTS}): {error}; "
+                + (
+                    "will retry within the budget."
+                    if attempts + 1 < MAX_REANALYSIS_ATTEMPTS
+                    else "no attempts left, polling the file record."
+                ),
+                flush=True,
+            )
+            return False
+        print(
+            f"VirusTotal recovery: requested fresh analysis "
+            f"for {sha256[:12]}... (attempt "
+            f"{attempts + 1}/{MAX_REANALYSIS_ATTEMPTS})",
+            flush=True,
+        )
+        return True
+
+    def note_reason(sha256: str, reason: str) -> None:
+        if last_reason.get(sha256) != reason:
+            last_reason[sha256] = reason
+            print(
+                f"VirusTotal recovery: {sha256[:12]}... not "
+                f"conclusive yet: {reason}; still polling.",
+                flush=True,
+            )
+
+    try:
+        while pending and clock() < deadline:
+            for sha256 in sorted(pending):
+                if clock() >= deadline:
+                    break
+                analysis_id = analysis_ids.get(sha256)
+                if analysis_id:
+                    # Poll the analysis we requested, as the
+                    # download-leg scanner does.  The file record
+                    # can lag a completed analysis; discarding the
+                    # ID left recovery unable to tell queued from
+                    # completed-but-not-yet-reflected.
+                    try:
+                        analysis = client.analysis(analysis_id)
+                    except (RuntimeError, URLError, OSError) as error:
+                        print(
+                            f"::warning::VirusTotal recovery analysis "
+                            f"lookup failed for {sha256[:12]}...: {error}",
+                            flush=True,
+                        )
                         continue
-                    reason = (
-                        "requested analysis completed but its stats/date "
-                        "were not conclusive; polling the file record"
-                    )
-                    del analysis_ids[sha256]
-                elif analysis.get("status") in {"queued", "in-progress"}:
-                    reason = f"requested analysis is {analysis['status']}"
-                else:
-                    reason = (
-                        "requested analysis returned unexpected status "
-                        f"{analysis.get('status')!r}; polling the file record"
-                    )
-                    del analysis_ids[sha256]
-                if last_reason.get(sha256) != reason:
-                    last_reason[sha256] = reason
-                    print(
-                        f"VirusTotal recovery: {sha256[:12]}... not "
-                        f"conclusive yet: {reason}; still polling.",
-                        flush=True,
-                    )
-                continue
-            try:
-                attributes = client.lookup(sha256)
-            except (RuntimeError, URLError, OSError) as error:
-                print(
-                    f"::warning::VirusTotal recovery lookup failed for "
-                    f"{sha256[:12]}...: {error}",
-                    flush=True,
-                )
-                attributes = None
-                # A lookup error is not evidence either way; keep the
-                # hash pending for a later round within the budget.
-                continue
-            if attributes is None:
-                # VT has no record: the download leg's upload never
-                # completed.  No base bytes exist in this job to
-                # upload, so this hash cannot be recovered here.
-                print(
-                    f"VirusTotal recovery: no record for {sha256[:12]}... "
-                    f"({', '.join(sorted(pending[sha256]))}); the base "
-                    "APK upload did not complete in the download leg.",
-                    flush=True,
-                )
-                del pending[sha256]
-                continue
-            last_attributes[sha256] = attributes
-            entry = _entry_for(
-                sorted(pending[sha256])[0],
-                sha256,
-                attributes,
-                now=wall_clock(),
-                max_age=max_age,
-                reanalyzed=sha256 in reanalysis_requested,
-            )
-            if entry is not None:
-                recovered[sha256] = entry
-                del pending[sha256]
-                continue
-            # Record exists but the analysis is queued or stale.
-            reason = _inconclusive_reason(
-                attributes, now=wall_clock(), max_age=max_age
-            )
-            if last_reason.get(sha256) != reason:
-                last_reason[sha256] = reason
-                print(
-                    f"VirusTotal recovery: {sha256[:12]}... not "
-                    f"conclusive yet: {reason}; still polling.",
-                    flush=True,
-                )
-            date = _fresh_date(attributes, now=wall_clock(), max_age=max_age)
-            # A missing or stale verdict never becomes fresh by
-            # polling the file record alone, so request an analysis
-            # explicitly and poll that analysis by ID.
-            if date is None and sha256 not in reanalysis_requested:
+                    if analysis is None:
+                        reason = "requested analysis is not visible yet"
+                    elif analysis.get("status") == "completed":
+                        attributes = dict(last_attributes.get(sha256, {}))
+                        attributes["last_analysis_date"] = analysis.get("date")
+                        attributes["last_analysis_stats"] = analysis.get("stats")
+                        attributes["last_analysis_results"] = analysis.get("results")
+                        entry = _entry_for(
+                            sorted(pending[sha256])[0],
+                            sha256,
+                            attributes,
+                            now=wall_clock(),
+                            max_age=max_age,
+                            reanalyzed=True,
+                            analysis_id=analysis_id,
+                        )
+                        if entry is not None:
+                            del analysis_ids[sha256]
+                            accept(sha256, entry)
+                            continue
+                        # Completed but inconclusive: allow a fresh
+                        # reanalysis request (backoff + cap) instead
+                        # of polling a record that cannot improve.
+                        del analysis_ids[sha256]
+                        attempts = reanalysis_attempts.get(sha256, 0)
+                        reanalysis_next_at[sha256] = clock() + min(
+                            60.0,
+                            REANALYSIS_BACKOFF_SECONDS
+                            * (2 ** max(0, attempts - 1)),
+                        )
+                        reason = (
+                            "requested analysis completed but its "
+                            "stats/date were not conclusive; "
+                            + (
+                                "will request a fresh analysis"
+                                if attempts < MAX_REANALYSIS_ATTEMPTS
+                                else "no reanalysis attempts left, "
+                                "polling the file record"
+                            )
+                        )
+                    elif analysis.get("status") in {"queued", "in-progress"}:
+                        reason = f"requested analysis is {analysis['status']}"
+                    else:
+                        del analysis_ids[sha256]
+                        attempts = reanalysis_attempts.get(sha256, 0)
+                        reanalysis_next_at[sha256] = clock() + min(
+                            60.0,
+                            REANALYSIS_BACKOFF_SECONDS
+                            * (2 ** max(0, attempts - 1)),
+                        )
+                        reason = (
+                            "requested analysis returned unexpected "
+                            f"status {analysis.get('status')!r}; "
+                            "polling the file record"
+                        )
+                    note_reason(sha256, reason)
+                    continue
                 try:
-                    analysis_ids[sha256] = client.reanalyze(sha256)
-                    reanalysis_requested.add(sha256)
-                    print(
-                        f"VirusTotal recovery: requested fresh analysis "
-                        f"for {sha256[:12]}...",
-                        flush=True,
-                    )
+                    attributes = client.lookup(sha256)
                 except (RuntimeError, URLError, OSError) as error:
                     print(
-                        f"::warning::VirusTotal reanalysis request failed "
+                        f"::warning::VirusTotal recovery lookup failed "
                         f"for {sha256[:12]}...: {error}",
                         flush=True,
                     )
-                    # Do not ask again, but keep polling within the
-                    # budget: the analysis may still be queued
-                    # server-side even though the request failed.
-                    reanalysis_requested.add(sha256)
-        if not pending or clock() >= deadline:
-            break
-        sleeper(min(30.0, max(0.0, deadline - clock())))
+                    # A lookup error is not evidence either way;
+                    # keep the hash pending for a later round.
+                    continue
+                if attributes is None:
+                    # VT has no record yet.  The download leg's
+                    # upload may still be propagating (eventual
+                    # consistency), so retry within the budget
+                    # under a cap before giving up (P-30); no base
+                    # bytes exist in this job to upload.
+                    attempts = not_found_attempts.get(sha256, 0) + 1
+                    not_found_attempts[sha256] = attempts
+                    if attempts >= MAX_NOT_FOUND_ATTEMPTS:
+                        print(
+                            f"VirusTotal recovery: no record for "
+                            f"{sha256[:12]}... "
+                            f"({', '.join(sorted(pending[sha256]))}) "
+                            f"after {attempts} lookup(s); the base "
+                            "APK upload did not complete in the "
+                            "download leg.",
+                            flush=True,
+                        )
+                        del pending[sha256]
+                    else:
+                        note_reason(
+                            sha256,
+                            "no VirusTotal record yet "
+                            f"(lookup {attempts}/"
+                            f"{MAX_NOT_FOUND_ATTEMPTS}); the upload "
+                            "may still be propagating",
+                        )
+                    continue
+                last_attributes[sha256] = attributes
+                entry = _entry_for(
+                    sorted(pending[sha256])[0],
+                    sha256,
+                    attributes,
+                    now=wall_clock(),
+                    max_age=max_age,
+                    reanalyzed=reanalysis_attempts.get(sha256, 0) > 0,
+                )
+                if entry is not None:
+                    accept(sha256, entry)
+                    continue
+                reason = _inconclusive_reason(
+                    attributes, now=wall_clock(), max_age=max_age
+                )
+                note_reason(sha256, reason)
+                if _needs_reanalysis(
+                    attributes, now=wall_clock(), max_age=max_age
+                ):
+                    maybe_reanalyze(sha256)
+            if not pending or clock() >= deadline:
+                break
+            sleeper(min(30.0, max(0.0, deadline - clock())))
+    finally:
+        _record_usage(client, usage_path)
 
     if pending:
         print(
-            "::warning::VirusTotal recovery budget exhausted; still "
-            f"missing verdicts for {sum(len(v) for v in pending.values())} "
+            "::warning::VirusTotal recovery ended; still missing "
+            f"verdicts for {sum(len(v) for v in pending.values())} "
             "base file(s); the gate will withhold those pairs."
         )
-    if not recovered:
-        if synthesized:
-            # Leave a truthful empty report (with provenance) so the
-            # gate/notes report "unknown verdict" for the expected
-            # files instead of "report unavailable"; still withheld.
-            _write_report(payload, report_path, markdown_path, title)
-        return 0
-
-    results = payload.get("results")
-    if not isinstance(results, list):
-        results = []
-        payload["results"] = results
-    cache = payload.get("cache")
-    if not isinstance(cache, dict) or cache.get("version") != CACHE_VERSION:
-        cache = {"version": CACHE_VERSION, "results": {}}
-        payload["cache"] = cache
-    cache_results = cache.get("results")
-    if not isinstance(cache_results, dict):
-        cache_results = {}
-        cache["results"] = cache_results
-
-    appended = 0
-    for sha256, entry in sorted(recovered.items()):
-        for filename in sorted(missing[sha256]):
-            file_entry = dict(entry, file=filename)
-            results.append(file_entry)
-            appended += 1
-            print(
-                f"VirusTotal recovery: {filename} verdict="
-                f"{entry['verdict']} (malicious={entry['malicious']} "
-                f"suspicious={entry['suspicious']})",
-                flush=True,
-            )
-        if entry["verdict"] != "unknown":
-            # Same shape the scanner persists: detected engines only,
-            # never an inconclusive verdict (HQ2 #19).
-            cache_entry = dict(entry)
-            cache_entry["engines"] = {
-                engine: details
-                for engine, details in entry["engines"].items()
-                if details.get("category") in CACHE_ENGINE_CATEGORIES
-            }
-            cache_results[sha256] = cache_entry
-
-    _write_report(payload, report_path, markdown_path, title)
-    print(
-        f"VirusTotal recovery: appended {appended} recovered result(s) "
-        f"to {report_path}."
-    )
-    return appended
+    if appended_total:
+        print(
+            f"VirusTotal recovery: appended {appended_total} "
+            f"recovered result(s) to {report_path}."
+        )
+    return appended_total
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -708,6 +981,11 @@ def main(argv: list[str] | None = None) -> int:
             budget_seconds=budget,
             request_interval=interval,
             title=args.title,
+            usage_path=(
+                Path(os.environ["VT_API_USAGE_PATH"])
+                if os.environ.get("VT_API_USAGE_PATH", "").strip()
+                else None
+            ),
         )
     except Exception as error:  # never fail finalization over recovery
         print(f"::warning::VirusTotal recovery failed: {error}", flush=True)

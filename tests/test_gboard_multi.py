@@ -11,7 +11,9 @@ from src import gboard_multi
 
 
 class GboardMultiSourceTests(unittest.TestCase):
-    def _prepare_matrix(self, **environment: str) -> list[dict]:
+    def _prepare_matrix(
+        self, expect_failure: bool = False, **environment: str
+    ) -> list[dict]:
         with tempfile.NamedTemporaryFile(mode="r+", delete=False) as output:
             output_path = output.name
         self.addCleanup(lambda: Path(output_path).unlink(missing_ok=True))
@@ -23,6 +25,7 @@ class GboardMultiSourceTests(unittest.TestCase):
                 "BUILD_ALL_SOURCES": "false",
                 "UPDATED_SOURCES": "",
                 "UPDATED_APPS": "",
+                "APK_UPDATED_APPS": "[]",
                 **environment,
             }
         )
@@ -33,7 +36,10 @@ class GboardMultiSourceTests(unittest.TestCase):
             text=True,
             check=False,
         )
-        self.assertEqual(result.returncode, 0, result.stderr)
+        if expect_failure:
+            self.assertNotEqual(result.returncode, 0, result.stderr)
+        else:
+            self.assertEqual(result.returncode, 0, result.stderr)
         line = Path(output_path).read_text(encoding="utf-8").strip()
         self.assertTrue(line.startswith("matrix="))
         return json.loads(line.removeprefix("matrix="))
@@ -149,7 +155,11 @@ class GboardMultiSourceTests(unittest.TestCase):
         self.assertTrue(all(item["source"] == "revanced-anddea" for item in matrix))
 
     def test_gboard_excluded_if_any_sub_source_unresolved(self):
+        # P-59: jason was requested and its only target (gboard) is
+        # excluded, so the empty matrix must fail instead of ending
+        # green with nothing published.
         matrix = self._prepare_matrix(
+            expect_failure=True,
             UPDATED_SOURCES="jason",
             RESOLVED_SOURCES=json.dumps({"jason": "v1.0", "adobo": "v1.0"}),
         )

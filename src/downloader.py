@@ -1007,13 +1007,32 @@ class DownloadResult(tuple):
         version: str | None,
         reason: str | None = None,
         code: str | None = None,
+        cached: bool = False,
     ) -> "DownloadResult":
         self = super().__new__(cls, (filepath, version))
         self.filepath = filepath
         self.version = version
         self.reason = reason
         self.code = code
+        # True when the bytes came from the base-APK cache rather
+        # than from this provider in this run; callers must not
+        # credit the provider's success history for it (PDCA P-56).
+        self.cached = cached
         return self
+
+
+def _signer_observation_kwargs(app_name, provider):
+    """PDCA P-05 wiring: pass app/provider to the signer-observation
+    registry check in validate_identity (batch 9). Filtered by the
+    callee signature so this tree also runs before that registry
+    change is integrated; once integrated both kwargs flow through.
+    """
+    try:
+        params = inspect.signature(apk_identity.validate_identity).parameters
+    except (TypeError, ValueError):
+        return {}
+    kwargs = {"signer_app_name": app_name, "signer_provider": provider}
+    return {key: value for key, value in kwargs.items() if key in params}
 
 
 def download_platform(
@@ -1038,13 +1057,16 @@ def download_platform(
         cache_enabled = config.get("cache", True) is not False
 
         required_abi = arch or config.get("arch")
-        expected_cert = providers.signing_cert_sha256(app_name)
+        # Provider-aware pin: an F-Droid rebuild carries the F-Droid
+        # signer, so the developer pin must not gate this route (P-06).
+        expected_cert = providers.signing_cert_sha256(app_name, platform)
 
         def _gate_downloaded(
             filepath: Path,
             candidate: VersionCandidate | None,
             *,
             explicit_version: bool = False,
+            signer_provider: str | None = None,
         ) -> None:
             """Identity + ABI gate shared by every acquisition path here.
 
@@ -1073,6 +1095,9 @@ def download_platform(
                 expected_signing_cert_sha256=expected_cert,
                 strict_version=explicit_version,
                 require_signer=True,
+                **_signer_observation_kwargs(
+                    app_name, signer_provider or platform
+                ),
             )
             apk_validation.validate_required_abi(filepath, required_abi)
 
@@ -1149,6 +1174,10 @@ def download_platform(
                     cached,
                     gate_candidate,
                     explicit_version=explicit_version,
+                    # Cache bytes may have come from any provider;
+                    # attributing them to this platform could fake
+                    # a signer change for it.
+                    signer_provider="unknown",
                 )
             except Exception as error:
                 logging.warning(
@@ -1242,7 +1271,7 @@ def download_platform(
                             cached=True,
                             config=config,
                         )
-                        return DownloadResult(cached, version)
+                        return DownloadResult(cached, version, cached=True)
 
                 filepath = _call_with_progress_timeout(
                     lambda: download_resource(
@@ -1558,7 +1587,7 @@ def download_platform(
                         cached=True,
                         config=config,
                     )
-                    return DownloadResult(cached, version)
+                    return DownloadResult(cached, version, cached=True)
 
             chain_remaining: float | None = None
             if chain_timeout != 0:

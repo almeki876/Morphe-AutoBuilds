@@ -62,6 +62,19 @@ _CALL_SITE_PATTERNS = (
             r"\bgh\s+(?:issue|release|run|workflow|pr|repo|auth)\b"
         ),
     ),
+    # PDCA P-15: PyGithub call sites spend the same quota but match
+    # none of the gh patterns above (the base-APK cache listing in
+    # src/apk_cache.py was invisible to the inventory).  Inventory
+    # them so the uncounted surface cannot hide a whole client.
+    ("pygithub", re.compile(r"\bGithub\s*\(")),
+    (
+        "pygithub-call",
+        re.compile(
+            r"\.(?:get_repo|get_release|get_releases|get_assets|"
+            r"upload_asset|delete_asset|create_git_release|"
+            r"get_issue|get_issues|create_issue)\s*\("
+        ),
+    ),
 )
 
 

@@ -103,6 +103,7 @@ KNOWN_TOP_LEVEL = frozenset(
         "requirements-core.txt",
         "requirements.txt",
         "run-outcomes-history.jsonl",
+        "signer-observations.json",
         "score100",
         "scripts",
         "sources",
@@ -110,6 +111,7 @@ KNOWN_TOP_LEVEL = frozenset(
         "tests",
         "tools-manifest.json",
         "version-code-floors.json",
+        "virustotal-api-usage.json",
         "virustotal_exclusions.json",
         "virustotal_inspections.json",
     }

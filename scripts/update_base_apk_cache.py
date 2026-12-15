@@ -49,8 +49,8 @@ def should_reupload(existing, path: Path) -> bool:
     import hashlib
     local = hashlib.sha256(path.read_bytes()).hexdigest()
     return str(remote_digest).removeprefix("sha256:").lower() != local
-def verify_upload(release, path: Path) -> bool:
-    """Post-upload verification against a fresh listing.
+def _asset_matches_upload(asset, path: Path) -> bool:
+    """One listed asset vs the local file it should hold.
 
     State must be uploaded (a starter left by an interrupted
     transfer is not a cached asset), size must match, and the
@@ -58,18 +58,48 @@ def verify_upload(release, path: Path) -> bool:
     """
     import hashlib
 
-    for asset in release.get_assets():
-        if asset.name == path.name:
-            if isinstance(getattr(asset, "state", None), str) and asset.state != "uploaded":
-                return False
-            if getattr(asset, "size", None) not in (None, path.stat().st_size):
-                return False
-            digest = str(getattr(asset, "digest", "") or "")
-            if digest.startswith("sha256:"):
-                local = hashlib.sha256(path.read_bytes()).hexdigest()
-                return digest[7:].lower() == local
-            return True
-    return False
+    if isinstance(getattr(asset, "state", None), str) and asset.state != "uploaded":
+        return False
+    if getattr(asset, "size", None) not in (None, path.stat().st_size):
+        return False
+    digest = str(getattr(asset, "digest", "") or "")
+    if digest.startswith("sha256:"):
+        local = hashlib.sha256(path.read_bytes()).hexdigest()
+        return digest[7:].lower() == local
+    return True
+
+
+def verify_uploads(release, paths) -> tuple[set[str], list]:
+    """Post-upload verification of a whole batch in ONE listing.
+
+    PDCA reaudit2 (P-15): verifying each candidate with its own
+    ``get_assets()`` walk paged the whole cache release per
+    candidate -- up to ~8 pages x 184 candidates (APK + sidecar
+    for 92 legs) ~= 1,472 API calls, all outside the dispatch
+    budget model.  One fresh listing now verifies every uploaded
+    candidate; the listing itself is returned so the caller can
+    reuse it as the current asset snapshot (deleting failures
+    from it, pruning against it) instead of listing again.
+
+    Returns ``(verified_names, assets)``: a candidate whose name
+    is absent from the listing, or whose listed asset fails
+    ``_asset_matches_upload``, is NOT verified (fail-closed,
+    exactly as the per-candidate walk behaved).
+    """
+    assets = list(release.get_assets())
+    by_name = {asset.name: asset for asset in assets}
+    verified = {
+        path.name
+        for path in paths
+        if path.name in by_name and _asset_matches_upload(by_name[path.name], path)
+    }
+    return verified, assets
+
+
+def verify_upload(release, path: Path) -> bool:
+    """Single-candidate form of ``verify_uploads`` (one listing)."""
+    verified, _assets = verify_uploads(release, [path])
+    return path.name in verified
 def upload_with_retry(release, path: Path) -> None:
     content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
     for attempt in range(1, 4):
@@ -166,86 +196,23 @@ def newest_by_owner(groups) -> dict[str, cache_policy.VersionGroup]:
     return newest
 
 
-def main() -> None:
-    if not cache_policy.validate_cache_tag(CACHE_TAG):
-        raise ValueError(
-            f"base APK cache tag {CACHE_TAG!r} violates the cache "
-            "key naming standard (W2-46)"
-        )
-    token = os.environ["GITHUB_TOKEN"]
-    repository = os.environ["GITHUB_REPOSITORY"]
-    repo = Github(auth=Auth.Token(token)).get_repo(repository)
-    release = find_release(repo)
-    if release is None:
-        release = repo.create_git_release(
-            tag=CACHE_TAG,
-            name="Automated base APK cache",
-            message=(
-                "Workflow-managed original APK cache. This draft release is "
-                "intentionally hidden and must not be published manually."
-            ),
-            draft=True,
-            prerelease=False,
-        )
-        logging.info("Created draft APK cache release %s", CACHE_TAG)
 
-    # Sweep provably-poisoned entries first: starter assets
-    # (interrupted uploads) and assets whose server digest
-    # contradicts the sha256 embedded in their name.  Left in
-    # place they block the good upload under the same name and are
-    # re-downloaded/re-rejected by every restore leg.
-    for asset in list(release.get_assets()):
-        parsed = parse_asset_name(asset.name)
-        digest = str(getattr(asset, "digest", "") or "")
-        poisoned = (
-            isinstance(getattr(asset, "state", None), str)
-            and asset.state != "uploaded"
-        ) or (
-            parsed
-            and digest.startswith("sha256:")
-            and digest[7:].lower() != parsed[2]
-        )
-        if poisoned:
-            logging.warning(
-                "Deleting poisoned cache asset %s (state=%s)",
-                asset.name,
-                getattr(asset, "state", "?"),
-            )
-            asset.delete_asset()
+def prune_cache_assets(release, *, incoming_assets: int = 0, assets=None) -> int:
+    """Prune the cache draft under the shared policy; return deletions.
 
-    existing = {asset.name: asset for asset in release.get_assets()}
-    for path in _upload_candidates():
-        if path.name in existing:
-            if not should_reupload(existing[path.name], path):
-                logging.info("Already cached: %s", path.name); continue
-            logging.warning("Cached %s has wrong size; replacing (HQ-H-17)", path.name)
-            existing[path.name].delete_asset()
-        upload_with_retry(release, path)
-        if not verify_upload(release, path):
-            # Never leave an unverified asset in the cache: delete
-            # it and retry once; a second failure leaves the entry
-            # absent (fresh download next run), not corrupt.
-            logging.error(
-                "Post-upload verification failed for %s; deleting "
-                "and retrying once",
-                path.name,
-            )
-            for asset in release.get_assets():
-                if asset.name == path.name:
-                    asset.delete_asset()
-            upload_with_retry(release, path)
-            if not verify_upload(release, path):
-                logging.error(
-                    "Post-upload verification failed again for %s; "
-                    "removing it from the cache",
-                    path.name,
-                )
-                for asset in release.get_assets():
-                    if asset.name == path.name:
-                        asset.delete_asset()
-                continue
-        logging.info("Uploaded APK cache asset: %s", path.name)
+    PDCA P-22: this runs BEFORE upload (with ``incoming_assets``
+    reserving room for the files about to be added) as well as
+    after.  Pruning only after upload meant a cache at the
+    1,000-asset release limit failed every upload with file_count
+    422 before the prune could free space.  The asset-count cap
+    (cache_policy default 800) keeps headroom below that limit.
 
+    ``assets`` is an optional caller-owned listing snapshot
+    (PDCA reaudit2, P-15): when given, no fresh ``get_assets()``
+    walk is spent, and the snapshot is kept current in place --
+    every asset this prune deletes is removed from it, so the
+    caller can keep using it as the release's asset list.
+    """
     # Bound storage growth under the shared cache policy (W2-46):
     # per-package version groups are pruned by
     # cache_policy.plan_version_prune — the newest version of each
@@ -262,8 +229,12 @@ def main() -> None:
     # timestamp alone (the pre-R7 behaviour) let a re-staged old
     # build outrank — and be protected over — the true newest
     # version.
-    assets = list(release.get_assets())
+    snapshot = assets
+    if snapshot is None:
+        snapshot = list(release.get_assets())
+    assets = list(snapshot)
     asset_by_name = {asset.name: asset for asset in assets}
+    deleted_names: set[str] = set()
 
     def _asset_size(asset) -> int:
         size = getattr(asset, "size", 0)
@@ -285,6 +256,7 @@ def main() -> None:
     for name in orphan_sidecars(set(asset_by_name)):
         asset_by_name[name].delete_asset()
         del asset_by_name[name]
+        deleted_names.add(name)
         logging.info("Pruned orphan origin sidecar: %s", name)
     assets = [asset for name, asset in asset_by_name.items()]
     unaccounted = unaccounted_assets(assets)
@@ -333,21 +305,195 @@ def main() -> None:
         if stamp is not None and cache_policy.unparseable_retention_expired(_time.time()-stamp.timestamp()):
             logging.warning("Pruning unparseable asset past bounded retention: %s", asset.name)
             asset.delete_asset()
+            deleted_names.add(asset.name)
+            asset_by_name.pop(asset.name, None)
 
     policy = cache_policy.CACHE_DRAFTS["base-apk"]
     doomed = cache_policy.plan_version_prune(
         list(grouped.values()),
         keep_versions=KEEP_PER_PACKAGE,
         max_total_bytes=policy.max_bytes(),
+        max_total_assets=max(0, policy.max_assets() - incoming_assets),
+        unowned_assets=len(unaccounted),
     )
     for name in doomed:
         asset = asset_by_name.get(name)
         if asset is None:
             continue
         asset.delete_asset()
+        deleted_names.add(name)
         logging.info("Pruned cache asset under policy: %s", name)
     if doomed:
         logging.info("Pruned %d base APK cache asset(s) under policy", len(doomed))
+    # Keep a caller-owned snapshot current (see docstring).
+    snapshot[:] = [
+        asset for asset in snapshot if asset.name not in deleted_names
+    ]
+    remaining = len(asset_by_name) - len(
+        [name for name in doomed if name in asset_by_name]
+    )
+    cap = policy.max_assets()
+    if cap and remaining + incoming_assets > cap:
+        logging.warning(
+            "Base APK cache still holds %d asset(s) (+%d incoming) over "
+            "the %d asset cap; only protected newest versions remain",
+            remaining, incoming_assets, cap,
+        )
+    return len(doomed)
+
+def _verify_batch(release, uploaded: dict[str, Path], *, retry: bool) -> list:
+    """Verify a batch of uploads against ONE fresh listing.
+
+    Never leave an unverified asset in the cache: failures are
+    deleted (from the verification listing itself, no extra walk)
+    and, when ``retry``, re-uploaded once and re-verified against
+    one more listing; a second failure leaves the entry absent
+    (fresh download next run), not corrupt.  Returns the latest
+    listing snapshot, kept current, for the caller's final prune.
+    """
+    verified, snapshot = verify_uploads(release, uploaded.values())
+    failed = [path for name, path in uploaded.items() if name not in verified]
+    if failed:
+        by_name = {asset.name: asset for asset in snapshot}
+        for path in failed:
+            logging.error(
+                "Post-upload verification failed for %s; deleting%s",
+                path.name,
+                " and retrying once" if retry else "",
+            )
+            asset = by_name.get(path.name)
+            if asset is not None:
+                asset.delete_asset()
+        failed_names = {path.name for path in failed}
+        snapshot = [a for a in snapshot if a.name not in failed_names]
+        if retry:
+            retried: dict[str, Path] = {}
+            for path in failed:
+                upload_with_retry(release, path)
+                retried[path.name] = path
+            verified_again, snapshot = verify_uploads(
+                release, retried.values()
+            )
+            by_name = {asset.name: asset for asset in snapshot}
+            still_failed = []
+            for name, path in retried.items():
+                if name in verified_again:
+                    verified.add(name)
+                else:
+                    still_failed.append(name)
+                    logging.error(
+                        "Post-upload verification failed again for %s; "
+                        "removing it from the cache",
+                        name,
+                    )
+                    asset = by_name.get(name)
+                    if asset is not None:
+                        asset.delete_asset()
+            snapshot = [a for a in snapshot if a.name not in still_failed]
+    for name in uploaded:
+        if name in verified:
+            logging.info("Uploaded APK cache asset: %s", name)
+    return snapshot
+
+
+def main() -> None:
+    if not cache_policy.validate_cache_tag(CACHE_TAG):
+        raise ValueError(
+            f"base APK cache tag {CACHE_TAG!r} violates the cache "
+            "key naming standard (W2-46)"
+        )
+    token = os.environ["GITHUB_TOKEN"]
+    repository = os.environ["GITHUB_REPOSITORY"]
+    repo = Github(auth=Auth.Token(token), per_page=100).get_repo(repository)
+    release = find_release(repo)
+    if release is None:
+        release = repo.create_git_release(
+            tag=CACHE_TAG,
+            name="Automated base APK cache",
+            message=(
+                "Workflow-managed original APK cache. This draft release is "
+                "intentionally hidden and must not be published manually."
+            ),
+            draft=True,
+            prerelease=False,
+        )
+        logging.info("Created draft APK cache release %s", CACHE_TAG)
+
+    # One listing snapshot serves the poison sweep, the existing
+    # map, both prunes and (via verify_uploads) verification.
+    # PDCA reaudit2 (P-15): this used to walk get_assets() five
+    # times plus once per uploaded candidate -- at the 800-asset
+    # cap that is ~40 + up to ~1,472 API calls outside the budget
+    # model.  The snapshot is kept current in place as assets are
+    # deleted; uploads replace it with the verification listing.
+    # The workflow-level concurrency group serializes cache
+    # writers across runs, so no other writer invalidates it.
+    snapshot = list(release.get_assets())
+
+    # Sweep provably-poisoned entries first: starter assets
+    # (interrupted uploads) and assets whose server digest
+    # contradicts the sha256 embedded in their name.  Left in
+    # place they block the good upload under the same name and are
+    # re-downloaded/re-rejected by every restore leg.
+    for asset in list(snapshot):
+        parsed = parse_asset_name(asset.name)
+        digest = str(getattr(asset, "digest", "") or "")
+        poisoned = (
+            isinstance(getattr(asset, "state", None), str)
+            and asset.state != "uploaded"
+        ) or (
+            parsed
+            and digest.startswith("sha256:")
+            and digest[7:].lower() != parsed[2]
+        )
+        if poisoned:
+            logging.warning(
+                "Deleting poisoned cache asset %s (state=%s)",
+                asset.name,
+                getattr(asset, "state", "?"),
+            )
+            asset.delete_asset()
+            snapshot.remove(asset)
+
+    existing = {asset.name: asset for asset in snapshot}
+    candidates = _upload_candidates()
+    # PDCA P-22: make room before uploading (see prune_cache_assets).
+    prune_cache_assets(
+        release,
+        incoming_assets=sum(1 for path in candidates if path.name not in existing),
+        assets=snapshot,
+    )
+    existing = {asset.name: asset for asset in snapshot}
+    uploaded: dict[str, Path] = {}
+    try:
+        for path in candidates:
+            if path.name in existing:
+                if not should_reupload(existing[path.name], path):
+                    logging.info("Already cached: %s", path.name); continue
+                logging.warning("Cached %s has wrong size; replacing (HQ-H-17)", path.name)
+                existing[path.name].delete_asset()
+                snapshot.remove(existing[path.name])
+                del existing[path.name]
+            upload_with_retry(release, path)
+            uploaded[path.name] = path
+    except BaseException:
+        # Do not leave this batch unverified in the cache just
+        # because a later candidate failed to upload: verify what
+        # landed, delete what does not verify, then propagate.
+        if uploaded:
+            try:
+                _verify_batch(release, uploaded, retry=False)
+            except Exception as verify_error:  # noqa: BLE001
+                logging.error(
+                    "Verification of the partial upload batch also "
+                    "failed: %s",
+                    verify_error,
+                )
+        raise
+    if uploaded:
+        snapshot = _verify_batch(release, uploaded, retry=True)
+
+    prune_cache_assets(release, assets=snapshot)
 
 
 if __name__ == "__main__":

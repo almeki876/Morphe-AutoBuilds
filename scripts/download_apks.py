@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import logging
 import os
@@ -131,6 +132,141 @@ def _preferred_play_candidate(
 ) -> VersionCandidate | None:
     del app_name, package
     return candidates[0] if candidates else None
+
+
+#: Provider result codes that blame our infrastructure, not the
+#: provider's ability to serve the app (PDCA P-04).  Recorded under
+#: provider_breaker.INFRASTRUCTURE_CAUSES so they never demote.
+_INFRA_RESULT_CODES = {
+    "DOWNLOAD_TIMEOUT": "timeout",
+    "PROVIDER_BOT_PROTECTION": "bot_protection",
+}
+
+
+def _failure_cause_for_code(code: str | None) -> str | None:
+    return _INFRA_RESULT_CODES.get(code or "")
+
+
+def _play_failure_cause(error: BaseException) -> str | None:
+    """Classify a Google Play failure for demotion accounting.
+
+    Dispenser/auth, timeout, network and region failures are our
+    infrastructure, not evidence that Play cannot serve this app;
+    they must not demote Play (PDCA P-04).  Anything else is a
+    provider-attributable failure (cause None).
+    """
+    if isinstance(
+        error,
+        (
+            aurora_play.GooglePlayTimeout,
+            aurora_play.GooglePlayDisabled,
+            aurora_play.DispenserAccountNotRegisteredError,
+            TimeoutError,
+            ConnectionError,
+        ),
+    ):
+        return "infrastructure"
+    name = type(error).__name__.lower()
+    text = str(error).lower()
+    markers = (
+        "dispenser",
+        "unauthorized",
+        "authentication",
+        "region",
+        "country",
+        "exit node",
+        "tailscale",
+        "timed out",
+        "timeout",
+        "connection",
+        "network",
+    )
+    if any(marker in name or marker in text for marker in markers):
+        return "infrastructure"
+    return None
+
+
+#: Mirror providers whose exclusion also bars the opaque last-resort
+#: tools (justapk/apkeep): their internal origin is not visible, so
+#: an excluded mirror's bytes cannot be ruled out (PDCA P-85).
+_OPAQUE_FALLBACK_BARRED_BY = frozenset(
+    {
+        "apkmirror",
+        "apkpure",
+        "uptodown",
+        "aptoide",
+        "apkcombo",
+        "softonic",
+        "androidapksfree",
+    }
+)
+
+
+def _final_fallback_routes(app_name: str) -> tuple[str, ...]:
+    """Last-resort routes still allowed by ``excluded_providers``.
+
+    An exclusion means "do not use this provider for this app", and
+    it applies to the final fallbacks too: fdroid-archive is barred
+    by a ``fdroid`` exclusion, and the opaque justapk/apkeep tools
+    are barred whenever any mirror provider is excluded, because
+    which mirror served their bytes cannot be verified.
+    """
+    excluded = set(providers.excluded_providers(app_name))
+    routes: list[str] = []
+    if not excluded & _OPAQUE_FALLBACK_BARRED_BY:
+        routes.extend(["justapk", "apkeep"])
+    if "fdroid" not in excluded:
+        routes.append("fdroid-archive")
+    return tuple(routes)
+
+
+def _resolve_fallback_version(
+    app_name: str,
+    package: str,
+    candidates: list[VersionCandidate],
+) -> str | None:
+    """Version for the last-resort fallbacks (PDCA P-87).
+
+    With patch candidates this is the first candidate, as before.
+    Unrestricted (no candidates) used to dead-end here even though
+    Play/provider routes had just tried the current release.  Now:
+    a configured version pin (the documented gboard APKMirror
+    variant pin) wins so every route aims at the same version --
+    previously APKMirror alone grabbed the pinned old version while
+    other routes grabbed latest -- then Play's current release
+    identity, then the first attemptable provider's latest version.
+    """
+    if candidates:
+        return candidates[0].canonical
+    for provider in providers.download_priority(app_name):
+        config = providers.load_config(app_name, provider) or {}
+        pinned = pinned_candidate(config)
+        if pinned:
+            return pinned.canonical
+    current = google_play_metadata.current_release_identity(package)
+    if current is not None and current.canonical:
+        return current.canonical
+    for provider in providers.download_priority(app_name):
+        module = providers.MODULES.get(provider)
+        get_latest = getattr(module, "get_latest_version", None)
+        if not callable(get_latest):
+            continue
+        config = providers.load_config(app_name, provider)
+        if config is None:
+            continue
+        try:
+            latest = get_latest(app_name, config)
+        except Exception as error:
+            logging.info(
+                "fallback version lookup via %s failed for %s: %s",
+                provider,
+                app_name,
+                error,
+            )
+            continue
+        if latest:
+            return str(latest)
+    return None
 
 
 def _new_cache_entries(before: set[Path]) -> set[Path]:
@@ -276,6 +412,20 @@ def _enable_unique_japan_exit_node() -> None:
         raise RuntimeError("final Tailscale provider retry did not verify Japanese egress")
 
 
+def _signer_observation_kwargs(app_name, provider):
+    """PDCA P-05 wiring: pass app/provider to the signer-observation
+    registry check in validate_identity (batch 9). Filtered by the
+    callee signature so this tree also runs before that registry
+    change is integrated; once integrated both kwargs flow through.
+    """
+    try:
+        params = inspect.signature(apk_identity.validate_identity).parameters
+    except (TypeError, ValueError):
+        return {}
+    kwargs = {"signer_app_name": app_name, "signer_provider": provider}
+    return {key: value for key, value in kwargs.items() if key in params}
+
+
 def _validate_downloaded_identity(
     app_name: str,
     input_apk: Path,
@@ -284,6 +434,7 @@ def _validate_downloaded_identity(
     *,
     arch: str | None = None,
     explicit_version: bool = False,
+    provider: str = "unknown",
 ) -> apk_identity.ApkIdentity:
     # W1-08: apply the metadata signer pin at this download/staging
     # leg too -- previously only the build leg (downloader.py) and the
@@ -293,7 +444,9 @@ def _validate_downloaded_identity(
     # resolved versionCode; an unresolvable code stops the leg
     # instead of degrading to name-only), and unpinned apps must at
     # least carry a valid, uniform, non-empty signer set.
-    signer_pin = providers.signing_cert_sha256(app_name)
+    # Provider-aware pin (PDCA P-06): F-Droid rebuilds carry the
+    # F-Droid signer, never the developer pin.
+    signer_pin = providers.signing_cert_sha256(app_name, provider)
     identity = apk_identity.validate_identity(
         input_apk,
         package,
@@ -301,6 +454,7 @@ def _validate_downloaded_identity(
         strict_version=explicit_version,
         require_signer=True,
         **({"expected_signing_cert_sha256": signer_pin} if signer_pin else {}),
+        **_signer_observation_kwargs(app_name, provider),
     )
     apk_validation.validate_required_entries(
         input_apk, providers.required_apk_entries(app_name)
@@ -395,6 +549,8 @@ def _restore_cached_candidate(
                 candidate = VersionCandidate(
                     name=candidate.name, code=identity.version_code
                 )
+            from src import provenance
+
             _validate_downloaded_identity(
                 app_name,
                 cached,
@@ -402,6 +558,14 @@ def _restore_cached_candidate(
                 candidate,
                 arch=arch,
                 explicit_version=explicit_version,
+                # A cache hit keeps its original provider for the
+                # provider-aware signer pin and observation registry
+                # (an F-Droid rebuild must not face the developer
+                # pin); unknown origin keeps the strict default.
+                provider=provenance.cached_origin_provider(
+                    package, version
+                )
+                or "unknown",
             )
         except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
             logging.warning(
@@ -561,6 +725,18 @@ def _download(
     package = providers.configured_package(app_name)
     if not package:
         raise RuntimeError(f"No package ID configured for {app_name}")
+    # PDCA P-03 migration: drop phantom failure history recorded
+    # for providers that were never attempted, before any ordering
+    # or circuit decision reads it.  The refreshed state is saved
+    # by flush_outcomes and merged by the persist job.
+    try:
+        providers.prune_phantom_health()
+    except Exception as error:
+        logging.warning(
+            "⚠️  Provider health phantom prune failed for %s: %s",
+            app_name,
+            error,
+        )
     _, cli, bundle = _find_tools(source)
     patch_candidates = utils.get_supported_version_candidates(package, str(cli), str(bundle))
     candidates = providers.resolve_patch_candidates(app_name, package, patch_candidates)
@@ -611,14 +787,32 @@ def _download(
             )
             input_apk, version = result
             if not input_apk:
+                result_code = getattr(result, "code", None)
+                if result_code == "NO_PROVIDER_CONFIG":
+                    # PDCA P-03: nothing was attempted.  Recording
+                    # this skip as a failure fabricated phantom
+                    # history that polluted ordering and opened the
+                    # provider-wide circuit for unrelated apps.
+                    provider_breaker.record_outcome(
+                        platform,
+                        False,
+                        cause="no_provider_config",
+                        app=app_name,
+                    )
+                    continue
                 # HQ-H-14: a deterministic identity rejection is our
                 # own gate's verdict, not a provider failure.
-                if getattr(result, "code", None) in downloader.IDENTITY_ERROR_CODES:
+                if result_code in downloader.IDENTITY_ERROR_CODES:
                     provider_breaker.record_outcome(
                         platform, False, cause="identity", app=app_name
                     )
                 else:
-                    provider_breaker.record_outcome(platform, False, app=app_name)
+                    provider_breaker.record_outcome(
+                        platform,
+                        False,
+                        cause=_failure_cause_for_code(result_code),
+                        app=app_name,
+                    )
                 # A bare (None, None) used to erase why this platform
                 # produced nothing; carry the reason into the final error.
                 reason = getattr(result, "reason", None)
@@ -626,7 +820,6 @@ def _download(
                     entry = f"{platform}: {reason}"
                     if entry not in platform_errors:
                         platform_errors.append(entry)
-                result_code = getattr(result, "code", None)
                 if result_code:
                     platform_error_codes.append(result_code)
                 continue
@@ -648,6 +841,7 @@ def _download(
                     # or a configured pin selected this version.
                     explicit_version=bool(candidates)
                     or _pinned_version_matches(app_name, platform, version),
+                    provider=platform,
                 )
             except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
                 # HQ-H-14: the provider delivered bytes, and our own
@@ -665,7 +859,14 @@ def _download(
                 for staged in _new_cache_entries(cache_before):
                     staged.unlink(missing_ok=True)
                 continue
-            provider_breaker.record_outcome(platform, True, app=app_name)
+            # PDCA P-56: bytes served from the base-APK cache are
+            # not this provider's success in this run.
+            provider_breaker.record_outcome(
+                platform,
+                True,
+                cause="cache" if getattr(result, "cached", False) else None,
+                app=app_name,
+            )
             return input_apk, version
         return None
 
@@ -770,6 +971,7 @@ def _download(
                     gate_candidate,
                     arch=arch,
                     explicit_version=play_candidate is not None,
+                    provider=providers.GOOGLE_PLAY_PROVIDER,
                 )
                 version = identity.version_name or identity.version_code or "unknown"
                 _record_play_download(
@@ -810,7 +1012,10 @@ def _download(
                 )
             except Exception as error:
                 provider_breaker.record_outcome(
-                    providers.GOOGLE_PLAY_PROVIDER, False, app=app_name
+                    providers.GOOGLE_PLAY_PROVIDER,
+                    False,
+                    cause=_play_failure_cause(error),
+                    app=app_name,
                 )
                 if play_input is not None:
                     play_input.unlink(missing_ok=True)
@@ -859,7 +1064,7 @@ def _download(
             f"refusing mirror fallback.{_error_suffix()}"
         )
 
-    version = next((candidate.canonical for candidate in candidates), None)
+    version = _resolve_fallback_version(app_name, package, candidates)
     if not version:
         raise RuntimeError(
             f"Could not resolve a fallback version for {app_name}.{_error_suffix()}"
@@ -873,6 +1078,9 @@ def _download(
         app_name, "fallback", version, candidates
     ) or VersionCandidate(name=version)
     fallback_errors: list[str] = []
+    # PDCA P-85: excluded_providers binds the last-resort routes
+    # too, including the opaque justapk/apkeep tools.
+    allowed_routes = _final_fallback_routes(app_name)
     for fallback_name, fallback_downloader in (
         (
             "justapk",
@@ -883,6 +1091,13 @@ def _download(
         ("apkeep", downloader.download_with_apkeep),
         ("fdroid-archive", downloader.download_from_fdroid_archive),
     ):
+        if fallback_name not in allowed_routes:
+            logging.info(
+                "⏭️  %s fallback barred by excluded_providers for %s",
+                fallback_name,
+                app_name,
+            )
+            continue
         input_apk: Path | None = None
         try:
             # These tools were called with no shared budget: justapk had
@@ -904,6 +1119,15 @@ def _download(
                 fallback_candidate,
                 arch=arch,
                 explicit_version=True,
+                # justapk/apkeep hide their internal origin, so a
+                # signer seen through them proves nothing about a
+                # concrete provider; the F-Droid routes are concrete
+                # (and need their name for the provider-aware pin).
+                provider=(
+                    fallback_name
+                    if fallback_name in {"fdroid", "fdroid-archive"}
+                    else "unknown"
+                ),
             )
         except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
             if input_apk is not None:
@@ -963,6 +1187,7 @@ def _download(
             fallback_candidate,
             arch=arch,
             explicit_version=True,
+            provider=browser_name,
         )
         apk_cache.stage(
             browser_input,
@@ -1134,6 +1359,13 @@ def _write_leg_outcome(code: str | None) -> None:
 def main() -> None:
     app_name = os.environ["APP_NAME"]
     source = os.environ["SOURCE"]
+    # P-07: explicit, not import-time.  This loads the upstream
+    # bundle through the CLI (child environment is credential-free
+    # via src.utils.run_process) and adjusts only this ephemeral
+    # working copy's provider version pins.
+    from src import upstream_policy
+
+    upstream_policy.prepare_runtime_policy()
     arch = os.environ.get("ARCH") or _configured_arch(app_name, source)
     # One budget for this entire download invocation, shared by every
     # platform chain, the Play path, the fallback tools and the
@@ -1195,12 +1427,17 @@ def main() -> None:
         version_code = apk_identity.read_identity(target).version_code
     except Exception as error:  # identity is re-verified downstream anyway
         logging.warning("could not read versionCode for manifest: %s", error)
+    # PDCA P-06: hand the serving provider to the build leg so its
+    # final identity gate applies the provider-aware signer pin
+    # (F-Droid rebuilds are not developer-signed).
+    provider = provenance.recorded_provider(app_name, arch, version)
     manifest = {
         "app_name": app_name,
         "source": source,
         "arch": arch,
         "version": version,
         "version_code": version_code,
+        "provider": provider,
         "path": str(target),
         # Audit B-04: record the base file's SHA-256 so the release
         # gate can bind scan results to the actual bytes, not just to

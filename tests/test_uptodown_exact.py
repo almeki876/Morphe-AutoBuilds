@@ -40,6 +40,10 @@ class UptodownExactTests(unittest.TestCase):
             )
         )
 
+    # The web-history route runs before the current-page route and
+    # is not the route under test: mock it out instead of letting
+    # the test pass only because a real fetch happened to fail.
+    @mock.patch("src.uptodown_exact._resolve_web_history_identities")
     @mock.patch("src.virustotal_identity.identities_for_sha256")
     @mock.patch("src.uptodown_exact._current_page_hash", return_value="a" * 64)
     @mock.patch("src.uptodown_exact._configured_slugs", return_value=["amazon-shopping"])
@@ -50,6 +54,7 @@ class UptodownExactTests(unittest.TestCase):
         configured_slugs: mock.Mock,
         current_page_hash: mock.Mock,
         identities_for_sha256: mock.Mock,
+        web_history: mock.Mock,
     ) -> None:
         identities_for_sha256.return_value = [
             VersionCandidate(name="32.13.2.100", code="1241320216")

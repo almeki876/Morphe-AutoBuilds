@@ -1,11 +1,25 @@
 name: Scheduled Run Watch
 
-# Efficiency audit #2: a scheduled-run failure must be detected
-# within 15 minutes of the run completing. workflow_run is
-# event-driven, so this fires minutes after completion with no new
-# cron polling and no added scheduled load. The decision/dedupe
-# logic lives in scripts/scheduled_run_watch.py (unit-tested); this
-# workflow only feeds it the event payload.
+# P-14: detect scheduled-run failure, cancellation, and absence.
+#
+# Event-driven part: workflow_run (completed) fires minutes after
+# a watched run finishes, so failure/cancellation alerts and
+# success auto-closes need no polling. The script decides whether
+# the run was scheduled-origin (schedule event, a scheduled-origin
+# marker in the build run name, or correlation with a scheduled
+# operations run); manual dispatches never alert.
+#
+# Liveness part: one daily cron run checks, per schedule slot,
+# that a scheduled Repository Operations run actually started
+# for each slot's latest expected occurrence (23:00 JST update
+# check and 00:37 JST housekeeping are judged separately; one
+# slot running never covers the other). 16:30 UTC is 01:30 JST,
+# after both slots, with grace for cron delay. That is the only
+# added scheduled load: one short job and one `gh run list`
+# call per day.
+#
+# Decision/dedupe logic lives in scripts/scheduled_run_watch.py
+# (unit-tested); this workflow only feeds it the event payload.
 on:
   workflow_run:
     workflows:
@@ -14,22 +28,28 @@ on:
       - Build All Apps
     types:
       - completed
+  schedule:
+    - cron: '30 16 * * *'
 
-# Least privilege: filing the alert issue is the only write. There
-# is deliberately no checkout (workflow_run runs with a privileged
+# Least privilege: filing/closing the alert issue is the only
+# write; actions: read lets the script list scheduled operations
+# runs for dispatch correlation and the liveness check. There is
+# deliberately no checkout (workflow_run runs with a privileged
 # token; checking out code is unnecessary attack surface) -- the
 # script is fetched from this repository at the default-branch SHA
 # this workflow itself runs from, over plain HTTPS.
 permissions:
   issues: write
+  actions: read
 
 concurrency:
-  group: scheduled-run-watch-${{ github.event.workflow_run.id }}
+  group: scheduled-run-watch-${{ github.event.workflow_run.id || github.run_id }}
   cancel-in-progress: false
 
 jobs:
   watch:
     name: Alert on scheduled failure
+    if: ${{ github.event_name == 'workflow_run' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -42,4 +62,21 @@ jobs:
             -o /tmp/scheduled_run_watch.py
           python3 /tmp/scheduled_run_watch.py \
             --event-file "$GITHUB_EVENT_PATH" \
+            --repo "${{ github.repository }}"
+
+  liveness:
+    name: Check scheduled run exists
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check for a recent scheduled operations run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL \
+            "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/scripts/scheduled_run_watch.py" \
+            -o /tmp/scheduled_run_watch.py
+          python3 /tmp/scheduled_run_watch.py \
+            --check-missing \
             --repo "${{ github.repository }}"

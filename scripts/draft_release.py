@@ -138,6 +138,8 @@ KIND_BASE_INPUT = "base-input"
 KIND_BASE_MANIFEST = "base-manifest"
 KIND_APK_SOURCES = "apk-sources"
 KIND_PROVIDER_OUTCOMES = "provider-outcomes"
+KIND_VT_USAGE = "vt-usage"
+KIND_SIGNER_OBSERVATIONS = "signer-observations"
 KIND_BUNDLE = "bundle"
 
 KNOWN_TRANSFER_KINDS = frozenset({
@@ -148,6 +150,8 @@ KNOWN_TRANSFER_KINDS = frozenset({
     KIND_BASE_MANIFEST,
     KIND_APK_SOURCES,
     KIND_PROVIDER_OUTCOMES,
+    KIND_VT_USAGE,
+    KIND_SIGNER_OBSERVATIONS,
 })
 
 # Which collect group each payload kind restores into.  apk-sources
@@ -160,6 +164,8 @@ KIND_GROUPS = {
     KIND_BASE_INPUT: "base-inputs",
     KIND_BASE_MANIFEST: "base-manifests",
     KIND_PROVIDER_OUTCOMES: "provider-outcomes",
+    KIND_VT_USAGE: "vt-usage",
+    KIND_SIGNER_OBSERVATIONS: "signer-observations",
 }
 
 # Aggregated transfer bundles (LEG-02): one asset per producer step
@@ -206,6 +212,8 @@ TRANSFER_BUNDLES: dict[str, frozenset[str]] = {
         KIND_BASE_INPUT,
         KIND_APK_SOURCES,
         KIND_VT_REPORT,
+        KIND_VT_USAGE,
+        KIND_SIGNER_OBSERVATIONS,
     }),
 }
 
@@ -2098,25 +2106,50 @@ def _cross_checked_asset_rows(
     it the view is truncated by design, so only a view name
     missing from the paginated listing raises.
     """
+    def view_asset_names(info: dict) -> list[str]:
+        names = []
+        for asset in info.get("assets") or []:
+            # Exclude never-completed uploads when the view carries
+            # the state (the by-id draft path does; gh release view
+            # does not, and published releases carry no starter
+            # records in practice -- finalization deletes them
+            # before publishing).
+            state = str(asset.get("state") or "")
+            if state and state != "uploaded":
+                print(
+                    f"::warning::Asset {asset.get('name')} on release "
+                    f"{tag} is in state {state!r} (upload never "
+                    "completed); treating the leg as missing.",
+                    flush=True,
+                )
+                continue
+            names.append(str(asset.get("name") or ""))
+        return names
+
+    def inconsistency(
+        rows: list[dict], view_names: list[str]
+    ) -> str | None:
+        """Why the two listings disagree, or None when they agree."""
+        paginated = [row["name"] for row in rows]
+        if sorted(paginated) == sorted(view_names):
+            return None
+        if len(view_names) >= VIEW_ASSET_LIMIT:
+            phantom = sorted(set(view_names) - set(paginated))
+            if not phantom:
+                return None
+            return (
+                f"gh release view reports {len(phantom)} asset(s) "
+                f"the paginated endpoint does not ({', '.join(phantom)})"
+            )
+        return (
+            f"the paginated endpoint reports {len(paginated)} "
+            f"asset(s) but gh release view reports {len(view_names)}"
+        )
+
     info = release_info(tag, repository, fresh=fresh)
     if info is None:
         return None
-    view_names = []
-    for asset in info.get("assets") or []:
-        # Exclude never-completed uploads when the view carries the
-        # state (the by-id draft path does; gh release view does
-        # not, and published releases carry no starter records in
-        # practice -- finalization deletes them before publishing).
-        state = str(asset.get("state") or "")
-        if state and state != "uploaded":
-            print(
-                f"::warning::Asset {asset.get('name')} on release "
-                f"{tag} is in state {state!r} (upload never "
-                "completed); treating the leg as missing.",
-                flush=True,
-            )
-            continue
-        view_names.append(str(asset.get("name") or ""))
+    view_names = view_asset_names(info)
     rows: list[dict] | None = None
     last_error: ReleaseInfoError | None = None
     for attempt in range(1, ASSET_LIST_ATTEMPTS + 1):
@@ -2151,23 +2184,39 @@ def _cross_checked_asset_rows(
               "size": 0} for name in view_names],
             True,
         )
-    paginated = [row["name"] for row in rows]
-    if sorted(paginated) != sorted(view_names):
-        if len(view_names) >= VIEW_ASSET_LIMIT:
-            phantom = sorted(set(view_names) - set(paginated))
-            if not phantom:
-                return rows, False
-            raise ReleaseInfoError(
-                f"Asset listing of release {tag} is inconsistent: "
-                f"gh release view reports {len(phantom)} asset(s) "
-                f"the paginated endpoint does not ({', '.join(phantom)}). "
-                "Refusing to act on a possibly incomplete listing."
-            )
+    problem = inconsistency(rows, view_names)
+    if problem is not None and not fresh:
+        # PDCA P-27: the two listings have different freshness --
+        # the release view may come from the 60 s in-process cache
+        # and the paginated table from the shared snapshot file
+        # (TTL 300 s) written by an earlier step of this job, while
+        # parallel leg jobs keep uploading to the same draft.  A
+        # disagreement between two stale views is not evidence of
+        # a broken listing, and failing closed on it killed
+        # legitimate collects.  Re-fetch BOTH sides fresh (the
+        # snapshot is invalidated so later steps do not reuse it)
+        # and re-check once; only a disagreement between two fresh
+        # listings still fails closed.
+        print(
+            f"::warning::Asset listing of release {tag} disagrees "
+            f"between cached views ({problem}); re-fetching both "
+            "listings fresh before deciding.",
+            flush=True,
+        )
+        _invalidate_release_cache(tag, repository)
+        fresh_info = release_info(tag, repository, fresh=True)
+        if fresh_info is None:
+            return None
+        view_names = view_asset_names(fresh_info)
+        rows = _uploaded_rows(
+            _paginated_asset_table(tag, repository, fresh=True)
+        )
+        problem = inconsistency(rows, view_names)
+    if problem is not None:
         raise ReleaseInfoError(
-            f"Asset listing of release {tag} is inconsistent: the "
-            f"paginated endpoint reports {len(paginated)} asset(s) "
-            f"but gh release view reports {len(view_names)}. Refusing "
-            "to act on a possibly incomplete listing."
+            f"Asset listing of release {tag} is inconsistent: "
+            f"{problem}. Refusing to act on a possibly incomplete "
+            "listing."
         )
     return rows, False
 
@@ -2383,6 +2432,8 @@ LAYOUTS: dict[str, dict[str, str]] = {
         "base-inputs": "base-input-artifacts",
         "base-manifests": "base-manifest-artifacts",
         "provider-outcomes": "provider-outcomes",
+        "vt-usage": "vt-usage",
+        "signer-observations": "signer-observations",
     },
     # Layout used by operations.yml rebuild-release-details, whose
     # generator reads details-input/{build,download,base}.
@@ -2401,6 +2452,8 @@ GROUPS = (
     "base-inputs",
     "base-manifests",
     "provider-outcomes",
+    "vt-usage",
+    "signer-observations",
 )
 
 # E4-01: the details layout's only consumer of the base inputs is
@@ -2488,7 +2541,10 @@ def restore_leg_meta_bundle(
         group = KIND_GROUPS.get(kind)
         if group is None or group not in wanted:
             continue
-        if group == "vt-chunks":
+        if group in ("vt-chunks", "vt-usage", "signer-observations"):
+            # Per-pair directory: every leg's VT usage / signer
+            # observation delta shares one filename, so a flat
+            # restore would keep only the last leg's delta.
             target = root / dirs[group] / f"{app}-{source}" / filename
         else:
             target = root / dirs[group] / filename
@@ -2498,6 +2554,34 @@ def restore_leg_meta_bundle(
             merged.parent.mkdir(parents=True, exist_ok=True)
             merged.write_bytes(data)
     return counts
+
+
+def _local_build_status_complete(
+    status_dir: Path, app: str, source: str
+) -> bool:
+    """True when ``status_dir`` already holds this pair's full status.
+
+    Complete means both payload files the build-status bundle
+    carries -- the report JSON (parseable, naming exactly this
+    pair) and the status text -- are present locally, which is
+    the proof collect needs before skipping the bundle download
+    (PDCA P-24).  Anything less downloads the bundle as before.
+    """
+    report_path = status_dir / f"{app}-{source}.json"
+    text_path = status_dir / f"{app}-{source}-build.txt"
+    if not report_path.is_file() or not text_path.is_file():
+        return False
+    if text_path.stat().st_size == 0:
+        return False
+    try:
+        payload = json.loads(report_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False
+    return (
+        isinstance(payload, dict)
+        and str(payload.get("app_name") or "") == app
+        and str(payload.get("source") or "") == source
+    )
 
 
 def collect_assets(
@@ -2725,6 +2809,52 @@ def collect_assets(
                     "under their transfer names, so per-app attribution is "
                     "unavailable. Refusing to restore APKs without it."
                 )
+        # PDCA P-25: a draft created before successful legs uploaded
+        # their build-status bundle alongside the patched APK
+        # (2026-12-15) carries plain APKs and leg-meta bundles but
+        # no build-status payload at all, so no APK can be
+        # attributed to its (app, source) pair and a resume can
+        # never publish from it.  That used to surface only as a
+        # generic "nothing publishable was collected" after every
+        # APK landed in unattributed/, inviting repeated resume
+        # attempts against a draft that cannot succeed.  Name the
+        # cause and the remedy here, where both are provable.
+        # Local build-status files (the same-run leg-status
+        # artifact hand-off) attribute the APKs just as well, and a
+        # stripped draft (SHA256SUMS present) recovers through its
+        # integrity assets, so neither is refused.
+        has_build_status = any(
+            (parsed := parse_transfer_asset_name(name)) is not None
+            and (
+                parsed[0] == KIND_BUILD_STATUS
+                or (
+                    parsed[0] == KIND_BUNDLE
+                    and parsed[3] == BUNDLE_BUILD_STATUS
+                )
+            )
+            for name in names
+        )
+        local_status_dir = root / dirs.get("build-results", "build-results")
+        has_local_status = local_status_dir.is_dir() and any(
+            local_status_dir.glob("*.json")
+        )
+        if (
+            apk_names
+            and not has_build_status
+            and not has_local_status
+            and "SHA256SUMS.txt" not in names
+        ):
+            raise RuntimeError(
+                f"Draft release {tag} carries {len(apk_names)} plain "
+                "APK asset(s) but no build-status bundle or "
+                "build-status transfer asset, so no APK can be "
+                "attributed to its (app, source) pair. This draft "
+                "predates the build-status bundle upload "
+                "(2026-12-15), or its build-status uploads never "
+                "landed; resume-from-draft cannot publish from it "
+                "and retrying the resume will not change that. "
+                "Rebuild the apps in a normal run instead."
+            )
     # Every listed transfer asset in a wanted group must end up on disk at
     # its expected path.  Run #9's collect exited 0 having restored only
     # the APK: the transfer assets had been uploaded under their plain
@@ -2797,7 +2927,10 @@ def collect_assets(
         group = KIND_GROUPS.get(kind)
         if group is None or group not in wanted:
             return []
-        if group == "vt-chunks":
+        if group in ("vt-chunks", "vt-usage", "signer-observations"):
+            # Per-pair directory: every leg's VT usage / signer
+            # observation delta shares one filename, so a flat
+            # restore would keep only the last leg's delta.
             target = root / dirs[group] / f"{app}-{source}" / filename
         elif group in ("base-inputs", "base-manifests"):
             target = (
@@ -2850,6 +2983,45 @@ def collect_assets(
             if skip_leg_meta_bundles and bundle_filename == BUNDLE_LEG_META:
                 continue
             if not bundle_needed(bundle_filename):
+                continue
+            if bundle_filename == BUNDLE_BUILD_STATUS and _local_build_status_complete(
+                root / dirs.get("build-results", "build-results"),
+                app,
+                source,
+            ):
+                # PDCA P-24: successful legs now upload the
+                # build-status bundle to the draft (for resume)
+                # AND hand the same files to same-run consumers as
+                # a leg-status workflow artifact, which the
+                # create-release job restores into build-results/
+                # before this collect.  Re-downloading every
+                # successful leg's bundle from the draft undid the
+                # hybrid hand-off's API saving (~1 call per leg).
+                # Skip only when the local copy is provably this
+                # pair's complete status (report JSON naming the
+                # pair plus the status text); a leg whose artifact
+                # restore missed still downloads its bundle, and
+                # resume-from-draft (fresh workspace, nothing
+                # local) downloads exactly as before.
+                print(
+                    f"Collect: build-status for {app}/{source} "
+                    "already restored locally; skipping the draft "
+                    "bundle download.",
+                    flush=True,
+                )
+                if layout == "build":
+                    status_dir = root / dirs["build-results"]
+                    merged = root / "failure-results"
+                    merged.mkdir(parents=True, exist_ok=True)
+                    for local_name in (
+                        f"{app}-{source}.json",
+                        f"{app}-{source}-build.txt",
+                    ):
+                        local_file = status_dir / local_name
+                        if local_file.is_file():
+                            shutil.copyfile(
+                                local_file, merged / local_name
+                            )
                 continue
             downloaded = staging_dir / name
             try:
@@ -3311,6 +3483,121 @@ def _apk_owners(
     return owners
 
 
+def final_apk_pair(name: str) -> tuple[str, str] | None:
+    """(app, source) from a final APK file name, or None.
+
+    Final APK names are "{app}-{arch}-{source}-v{version}.apk";
+    this mirrors virustotal_gate.FINAL_APK_RE, duplicated here
+    because draft_release must stay importable as a plain script
+    without the scripts package on sys.path.
+    """
+    match = re.match(
+        r"^(?P<app>.+?)-(?P<arch>universal|arm64-v8a|"
+        r"armeabi-v7a|x86_64|x86)-(?P<source>.+?)-v.+\.apk$",
+        name,
+        re.IGNORECASE,
+    )
+    if not match:
+        return None
+    return (match.group("app"), match.group("source"))
+
+
+def derive_expected_pairs(
+    asset_names: list[str] | set[str],
+    root: Path,
+) -> list[tuple[str, str]]:
+    """(app, source) pairs a draft's own records prove were attempted.
+
+    Resume-from-draft has no prepare-matrix job, so EXPECTED_MATRIX
+    is unset and the VirusTotal gate's fail-closed matrix union --
+    the mechanism that evaluates a pair whose build report is
+    missing or corrupt -- used to be inactive on exactly the path
+    where reports are most likely to be missing (PDCA P-08, run
+    49468821823 published with that warning).  The expected set is
+    therefore reconstructed from evidence the draft itself carries,
+    unioned so no single missing record drops a pair:
+
+    * transfer asset names (bundles and legacy per-file assets),
+      which encode the pair exactly;
+    * collected build reports and download records;
+    * collected base-input manifests;
+    * apk-sources provenance in the artifact tree.
+
+    The result only ever WIDENS the gated set: a pair named here
+    with an APK in the artifact tree is evaluated by the gate even
+    when its build report never arrived, and a pair with no APK is
+    inert.  An empty result means the draft carries no pair
+    evidence at all; callers must fail closed rather than publish
+    with the union inactive.
+    """
+    pairs: set[tuple[str, str]] = set()
+    for name in asset_names:
+        parsed = parse_transfer_asset_name(name)
+        if parsed is not None and parsed[1] and parsed[2]:
+            pairs.add((parsed[1], parsed[2]))
+        elif name.endswith(".apk"):
+            # A stripped draft's plain APK assets are its only
+            # remaining pair evidence (the transfer assets are
+            # gone).
+            pair = final_apk_pair(name)
+            if pair is not None:
+                pairs.add(pair)
+
+    def add_payload_pair(payload: object, source_key: str = "source") -> None:
+        if not isinstance(payload, dict):
+            return
+        app = str(payload.get("app_name") or "").strip()
+        source = str(payload.get(source_key) or "").strip()
+        if app and source:
+            pairs.add((app, source))
+
+    build_results = root / "build-results"
+    if build_results.is_dir():
+        for path in sorted(build_results.glob("*.json")):
+            try:
+                add_payload_pair(json.loads(path.read_text(encoding="utf-8")))
+            except (OSError, json.JSONDecodeError):
+                continue
+    download_results = root / "download-results"
+    if download_results.is_dir():
+        for path in sorted(download_results.rglob("*.txt")):
+            fields: dict[str, str] = {}
+            try:
+                lines = path.read_text(
+                    encoding="utf-8", errors="replace"
+                ).splitlines()
+            except OSError:
+                continue
+            for line in lines:
+                if line.startswith("traceback_or_error_tail"):
+                    break
+                key, sep, value = line.partition("=")
+                if sep and key in ("app", "source"):
+                    fields[key] = value.strip()
+            if fields.get("app") and fields.get("source"):
+                pairs.add((fields["app"], fields["source"]))
+    for manifest_root in (root / "base-apk-inputs", root / "base-manifest-artifacts"):
+        if manifest_root.is_dir():
+            for path in sorted(manifest_root.rglob("manifest.json")):
+                try:
+                    add_payload_pair(
+                        json.loads(path.read_text(encoding="utf-8"))
+                    )
+                except (OSError, json.JSONDecodeError):
+                    continue
+    all_apks = root / "all-apks"
+    if all_apks.is_dir():
+        for path in sorted(all_apks.rglob("apk-sources.json")):
+            try:
+                payload = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if isinstance(payload, list):
+                for item in payload:
+                    add_payload_pair(item, source_key="patch_source")
+    return sorted(pairs)
+
+
 def is_removable_transfer_asset(name: str) -> bool:
     """One definition of "transfer asset" for BOTH sides (HQ-M-31).
 
@@ -3580,6 +3867,35 @@ def _draft_target_commitish(tag: str, repository: str) -> str:
             f"{repository}: {(result.stderr or '').strip()}"
         )
     return (result.stdout or "").strip()
+
+
+def bound_target_commitish(tag: str, repository: str) -> str:
+    """The commit SHA this draft's tag is bound to, or raise.
+
+    Resume-from-draft cannot compare the draft against the
+    current run's GITHUB_SHA -- the draft belongs to the original
+    run -- and used to publish with no targetCommitish
+    verification at all (PDCA P-08).  What can and must be proven
+    is that the draft is bound to a specific commit: workflow
+    drafts are created with ``--target $GITHUB_SHA``, so a full
+    hex SHA is the bound form.  An empty value or a branch name
+    means the tag floats to whatever that branch points at when
+    published, which is not the tree the APKs were built from;
+    publishing such a draft is refused, naming the cause.  The
+    returned SHA is passed as ``expected_target`` so
+    publish_draft re-reads and compares it at publish time.
+    """
+    actual = _draft_target_commitish(tag, repository)
+    if not re.fullmatch(r"[0-9a-fA-F]{40}", actual or ""):
+        raise RuntimeError(
+            f"Draft release {tag} is not bound to a commit "
+            f"(targetCommitish is {actual or '<empty>'!r}, not a "
+            "full commit SHA), so publishing it would point the "
+            "tag at a tree the APKs were not proven to be built "
+            "from. Refusing to publish; rebuild in a normal run "
+            "instead of resuming this draft."
+        )
+    return actual
 
 
 def verify_publish_preconditions(

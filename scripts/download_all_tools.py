@@ -1,7 +1,7 @@
 """
-全 sources/*.json に記載されたツール(CLI/patches)を一括ダウンロードする。
-tools/<source_name>/ 以下に配置する。
-各ビルドジョブはこのディレクトリをキャッシュから取得して使う。
+Download all tools (CLI/patches) listed in sources/*.json in one go.
+They are placed under tools/<source_name>/.
+Each build job obtains this directory from the cache and uses it.
 """
 import hashlib
 import json
@@ -22,8 +22,9 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",
 )
 
-# リリースアセットに metadata がないソースの patches-list.json パス。
-# URL は必ず、実際に解決・取得した bundle の release tag から組み立てる。
+# patches-list.json path for sources whose release assets have no metadata.
+# The URL must always be built from the release tag of the bundle that was
+# actually resolved and fetched.
 PATCHES_LIST_FILES: dict[str, str] = {
     "revanced-anddea": "patches-list.json",
     "rushiranpise-universal": "patches-list.json",
@@ -343,6 +344,47 @@ def apply_tool_manifest(
     return None
 
 
+def verify_pinned_cache(tools_dir: pathlib.Path = TOOLS_DIR) -> list[str]:
+    """Hash-verify every pinned tool asset found under ``tools/``.
+
+    P-39: an exact-hit tools cache used to skip the download step
+    entirely, so pinned bytes were never re-verified and a poisoned
+    or stale cache entry persisted until the key changed.  This
+    runs on every restore (exact or partial): any file whose name
+    matches a pinned asset must match the pinned digest and size,
+    and a mismatch deletes the file and reports an error so the
+    caller fails instead of executing unverified bytes.  Files
+    that are not pinned assets (patch bundles verified at download
+    time, patches-list.json, Play clients) are left alone.
+    """
+    from src import tool_manifest
+
+    pins = tool_manifest.load_manifest()
+    by_asset_name: dict[str, list] = {}
+    for pin in pins.values():
+        for asset in pin.assets.values():
+            by_asset_name.setdefault(asset.name, []).append((pin, asset))
+    errors: list[str] = []
+    if not tools_dir.is_dir():
+        return errors
+    for path in sorted(tools_dir.rglob("*")):
+        if not path.is_file() or path.name not in by_asset_name:
+            continue
+        candidates = by_asset_name[path.name]
+        if any(
+            verify_asset_checksum(path, ("sha256", asset.sha256))
+            and (asset.size is None or path.stat().st_size == asset.size)
+            for _pin, asset in candidates
+        ):
+            continue
+        errors.append(
+            f"pinned tool asset {path} does not match tools-manifest.json; "
+            "deleting the unverified cache entry"
+        )
+        path.unlink(missing_ok=True)
+    return errors
+
+
 def _is_permanent_github_error(message: str) -> bool:
     """Return whether retrying the same GitHub credential cannot help."""
     normalized = message.lower()
@@ -510,7 +552,21 @@ def download_asset_gh(
     )
     return False
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    # argv=None means "no arguments" for in-process callers/tests;
+    # the CLI entry point passes sys.argv[1:] explicitly.
+    args = list(argv or [])
+    if args == ["--verify-pinned-cache"]:
+        errors = verify_pinned_cache()
+        for error in errors:
+            logging.error(f"  ❌ {error}")
+        if errors:
+            return 1
+        logging.info("  🔒 pinned tool cache verified against tools-manifest.json")
+        return 0
+    if args:
+        logging.error(f"unknown arguments: {args}")
+        return 2
     # Import only for the full download command. Keeping the transport helpers
     # dependency-free makes authentication/error handling independently testable.
     from src import utils
@@ -533,13 +589,13 @@ def main() -> int:
     for source_path in sorted(SOURCES_DIR.glob("*.json")):
         source_name = source_path.stem
         if source_name == "github":
-            continue  # github.jsonはmorpheと同じファイルを使う
+            continue  # github.json uses the same files as morphe
 
         with source_path.open(encoding="utf-8") as source_file:
             repos_info = json.load(source_file)
 
         if isinstance(repos_info, dict):
-            continue  # bundle形式はスキップ
+            continue  # skip the bundle format
 
         name = repos_info[0]["name"]
         if source_tags and name not in source_tags:
@@ -553,7 +609,8 @@ def main() -> int:
 
         logging.info(f"\n📦 Downloading tools for source: {name}")
 
-        # SOURCE_TAG_<SOURCE_NAME> 環境変数が渡されていればそのタグを優先する
+        # If a SOURCE_TAG_<SOURCE_NAME> environment variable is passed,
+        # prefer that tag
         env_tag_key = f"SOURCE_TAG_{source_name.upper().replace('-', '_')}"
         env_tag = str(source_tags.get(name) or os.environ.get(env_tag_key, "")).strip()
         logging.info(
@@ -567,7 +624,7 @@ def main() -> int:
         for repo_idx, repo_info in enumerate(repos_info[1:]):
             user = repo_info["user"]
             repo = repo_info["repo"]
-            # 先頭のリポジトリは CLI、それ以降はパッチバンドル。
+            # The first repository is the CLI; the rest are patch bundles.
             is_cli_repo = repo_idx == 0
             tag = (
                 repo_info["tag"]
@@ -903,15 +960,31 @@ def main() -> int:
                         patches_list_file,
                     )
                     dest_file = dest_dir / "patches-list.json"
-                    if dest_file.exists() and dest_file.stat().st_size > 0:
-                        logging.info("  ⏭️  already exists: patches-list.json")
+                    # P-39: never reuse an existing patches-list.json
+                    # unverified -- a partial cache restore can carry
+                    # one from a different bundle tag, and patch
+                    # selection would silently follow the stale list.
+                    # Always fetch fresh from the resolved tag and
+                    # require it to parse as JSON.
+                    logging.info(
+                        f"  ⬇️  patches-list.json (from {patch_user}/{patch_repo}@{patch_tag})"
+                    )
+                    if not download_asset(patches_list_url, dest_file):
+                        source_failed = True
+                        source_failure_reasons.append("failed to download patches-list.json")
                     else:
-                        logging.info(
-                            f"  ⬇️  patches-list.json (from {patch_user}/{patch_repo}@{patch_tag})"
-                        )
-                        if not download_asset(patches_list_url, dest_file):
+                        try:
+                            json.loads(dest_file.read_text(encoding="utf-8"))
+                        except (OSError, json.JSONDecodeError) as error:
+                            logging.error(
+                                f"  ❌ patches-list.json from {patch_tag} "
+                                f"is not valid JSON: {error}"
+                            )
+                            dest_file.unlink(missing_ok=True)
                             source_failed = True
-                            source_failure_reasons.append("failed to download patches-list.json")
+                            source_failure_reasons.append(
+                                "patches-list.json is not valid JSON"
+                            )
 
         if source_failed:
             logging.warning(f"❌ Source '{name}' tools download failed. Excluding from active build.")
@@ -975,4 +1048,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

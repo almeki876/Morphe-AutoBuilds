@@ -1,4 +1,18 @@
-"""Close stale auto-generated build issues after a successful workflow run."""
+"""Close stale auto-generated build issues after a successful workflow run.
+
+P-84: no issue closes without a recorded evidence basis.  Every close
+comment carries an Evidence block (rule, basis, app/source, version,
+run), and a close whose basis cannot be stated concretely — a feature
+the report does not account for, a VirusTotal exclusion without the
+release tag that shipped clean, a build failure whose attempted
+version cannot be compared — is skipped and logged instead of closed
+on a thin "it succeeded later" claim.
+
+Also hosts ``--sync-source-health`` (P-11): the post-dispatch step
+that opens/updates the patch-source health issue while
+check_upstream_sources.py reports failures and closes it, with
+evidence, once every source resolves again.
+"""
 
 from __future__ import annotations
 
@@ -40,6 +54,8 @@ SOURCE_ALIASES = {
     # migrated build should resolve tracking issues opened under the old source.
     "rushiranpise-universal": {"rushiranpise"},
 }
+# Must match SOURCE_HEALTH_ISSUE_TITLE in check_upstream_sources.py.
+SOURCE_HEALTH_ISSUE_TITLE = "[Source Check] Patch source update check is failing"
 
 
 def _load_reports(root: Path) -> list[dict]:
@@ -96,12 +112,19 @@ def _open_auto_issues() -> list[dict]:
             # report regardless of which token posted it (PAT, app token),
             # so accept it when title and body both match the CI format.
             or _has_machine_body(str(issue.get("body") or ""))
-            # VirusTotal exclusion bodies do not carry the machine
-            # fields; their auto-generation marker is the acceptance
-            # signal instead.  Accept the legacy Japanese marker too,
-            # for issues filed before the text moved to English.
+            # VirusTotal exclusion and Partial Patch Failure bodies
+            # do not carry the backticked machine fields; their
+            # auto-generation marker is the acceptance signal
+            # instead (PDCA P-71: Partial bodies carry the English
+            # marker since the text moved to English, but acceptance
+            # only followed for VT issues, so a Partial issue filed
+            # by a non-bot token never auto-closed).  Accept the
+            # legacy Japanese marker too, for issues filed before
+            # the text moved to English.
             or (
-                str(issue.get("title") or "").startswith("[VirusTotal Exclusion]")
+                str(issue.get("title") or "").startswith(
+                    ("[VirusTotal Exclusion]", "[Partial Patch Failure]")
+                )
                 and (
                     "This issue was created automatically."
                     in str(issue.get("body") or "")
@@ -269,7 +292,11 @@ def _feature_issue_name(issue: dict) -> str:
 
 
 def _issue_resolved(
-    issue: dict, report: dict, *, exclusions: list[dict] | None = None
+    issue: dict,
+    report: dict,
+    *,
+    exclusions: list[dict] | None = None,
+    published: bool = False,
 ) -> bool:
     """Return whether this specific tracking issue is resolved by the new report.
 
@@ -322,7 +349,12 @@ def _issue_resolved(
     if title.startswith("[Partial Patch Failure]"):
         return not actionable
     if title.startswith("[VirusTotal Exclusion]"):
-        if exclusions is None:
+        # PDCA P-57: "absent from exclusions" is not proof the pair
+        # shipped — upload-incomplete, partial, check and reconcile
+        # exclusions can all drop a successfully built pair, and a
+        # failed publish ships nothing.  Require the publish proof
+        # (create-release published=true for this run) as well.
+        if exclusions is None or not published:
             return False
         pair = (
             str(report.get("app_name") or ""),
@@ -332,6 +364,103 @@ def _issue_resolved(
     return False
 
 
+def _resolution_evidence(
+    issue: dict,
+    report: dict,
+    *,
+    run_url: str = "",
+    download_only: bool = False,
+    exclusions: list[dict] | None = None,
+    release_tag: str = "",
+) -> tuple[str, str] | None:
+    """Return (rule, basis) proving resolution, or None to not close.
+
+    P-84: _issue_resolved decides the condition is gone; this decides
+    whether that can be recorded concretely.  Without a basis the
+    issue stays open — a mass close on "old, succeeded since" is
+    exactly what must not happen again.
+    """
+    title = str(issue.get("title") or "")
+    body = str(issue.get("body") or "")
+    version = str(report.get("version") or "")
+
+    if title.startswith("[VirusTotal Exclusion]"):
+        if exclusions is None or not release_tag:
+            return None
+        return (
+            "virustotal-exclusion-cleared",
+            f"pair absent from the VirusTotal exclusions file for "
+            f"release `{release_tag}`",
+        )
+    if title.startswith("[Feature Failure]"):
+        feature = _feature_issue_name(issue)
+        if not feature:
+            return None
+        if report_build_failure._feature_applied(report, feature):
+            return ("feature-applied", f"patch feature `{feature}` was applied")
+        if any(
+            isinstance(item, dict)
+            and str(item.get("name") or "").strip() == feature
+            and report_build_failure._report_only_feature_outcome(item)
+            for item in (report.get("feature_failures") or [])
+        ):
+            return (
+                "feature-report-only",
+                f"patch feature `{feature}` is a report-only outcome "
+                "(runtime-skipped), not an actionable failure",
+            )
+        # Legacy report shape: absence of the feature proves nothing.
+        return None
+    if title.startswith("[Build Failure]"):
+        issue_version = _body_field(body, "Attempted APK version")
+        if download_only:
+            return (
+                "download-probe-success",
+                "the download-probe matrix job for this app/source "
+                "concluded success",
+            )
+        if issue_version and not version:
+            return None
+        basis = "later build succeeded"
+        if issue_version and version:
+            basis += (
+                f" at version `{version}` (attempted `{issue_version}`)"
+            )
+        phase = _body_field(body, "Phase")
+        if phase:
+            basis += f"; the `{phase}` phase completed"
+        return ("build-succeeded", basis)
+    if title.startswith("[Partial Patch Failure]"):
+        return (
+            "partial-patch-cleared",
+            "later build succeeded with no actionable feature failures",
+        )
+    if title.startswith("[Source Unavailable]"):
+        return (
+            "source-available-again",
+            "later build succeeded with this patch source, so its "
+            "build tools downloaded and were usable again",
+        )
+    return None
+
+
+def _evidence_block(
+    rule: str,
+    basis: str,
+    *,
+    app: str = "",
+    source: str = "",
+    version: str = "",
+    run_url: str = "",
+) -> str:
+    lines = ["", "Evidence:", f"- Rule: `{rule}`", f"- Basis: {basis}"]
+    if app or source:
+        lines.append(f"- App/source: `{app}` / `{source}`")
+    lines.append(f"- Version: `{version}`" if version else "- Version: not recorded")
+    lines.append(f"- Run: {run_url}" if run_url else "- Run: not recorded")
+    return "\n".join(lines)
+
+
 def _close_for_reports(
     successful: list[dict],
     run_url: str,
@@ -339,9 +468,12 @@ def _close_for_reports(
     download_only: bool = False,
     exclusions: list[dict] | None = None,
     release_tag: str = "",
+    published: bool = False,
 ) -> int:
     issues = _open_auto_issues()
     closed: set[int] = set()
+    skipped_no_evidence: set[int] = set()
+    close_errors: list[str] = []
     for report in successful:
         app = str(report.get("app_name"))
         source = str(report.get("source_name") or report.get("source"))
@@ -352,7 +484,9 @@ def _close_for_reports(
                 not number
                 or number in closed
                 or not _matches(issue, report)
-                or not _issue_resolved(issue, report, exclusions=exclusions)
+                or not _issue_resolved(
+                    issue, report, exclusions=exclusions, published=published
+                )
             ):
                 continue
             if download_only:
@@ -363,68 +497,102 @@ def _close_for_reports(
                     title.startswith("[Build Failure]") and " - Download - " in title
                 ):
                     continue
+            evidence = _resolution_evidence(
+                issue,
+                report,
+                run_url=run_url,
+                download_only=download_only,
+                exclusions=exclusions,
+                release_tag=release_tag,
+            )
+            if evidence is None:
+                # P-84: resolved-looking is not enough; without a
+                # concrete basis the issue stays open and the skip
+                # is logged, never silently closed.
+                if number not in skipped_no_evidence:
+                    skipped_no_evidence.add(number)
+                    print(
+                        f"Not closing issue #{number} "
+                        f"({issue.get('title')}): no concrete resolution "
+                        "evidence to record."
+                    )
+                continue
+            rule, basis = evidence
             issue_title = str(issue.get("title") or "")
-            # W2-70/C9-08 A7: closing comments cite the verifiable
-            # evidence (version built, phase recovered, release
-            # shipped), not just a conclusion.
-            evidence = f"app version `{version}`" if version else "a later build"
             if issue_title.startswith("[Source Unavailable]"):
                 message = (
-                    f"CI verified a later successful build for `{app}` with patch source `{source}` "
-                    f"({evidence}), "
+                    f"CI verified a later successful build for `{app}` with patch source `{source}`, "
                     "and the tool download failure tracked by this auto-generated issue is no "
                     "longer occurring. Closing it as resolved."
                 )
             elif issue_title.startswith("[VirusTotal Exclusion]"):
-                shipped = f" in release `{release_tag}`" if release_tag else ""
                 message = (
                     f"CI verified that `{app}` with patch source `{source}` "
-                    f"shipped clean{shipped} ({evidence}): the pair is absent "
+                    f"shipped clean in release `{release_tag}`: the pair is absent "
                     "from the latest VirusTotal exclusions file. Closing it "
                     "as resolved."
                 )
-            elif issue_title.startswith("[Build Failure]"):
-                phase = _body_field(str(issue.get("body") or ""), "Phase")
-                phase_text = f"; the `{phase}` phase completed" if phase else ""
-                message = (
-                    f"CI verified a later successful build for `{app}` with patch source `{source}` "
-                    f"({evidence}{phase_text}), "
-                    "and the condition tracked by this auto-generated issue is no longer an "
-                    "actionable failure. Closing it as resolved."
-                )
             elif issue_title.startswith("[Feature Failure]"):
                 feature = _feature_issue_name(issue)
+                detail = (
+                    "was applied"
+                    if rule == "feature-applied"
+                    else "is a report-only (runtime-skipped) outcome, "
+                    "not an actionable failure"
+                )
                 message = (
-                    f"CI verified a later successful build for `{app}` with patch source `{source}` "
-                    f"({evidence}), in which the patch feature `{feature}` was applied. "
+                    f"CI verified a later successful build for `{app}` with patch source `{source}`, "
+                    f"in which the patch feature `{feature}` {detail}. "
                     "Closing it as resolved."
                 )
             else:
                 message = (
-                    f"CI verified a later successful build for `{app}` with patch source `{source}` "
-                    f"({evidence}), "
+                    f"CI verified a later successful build for `{app}` with patch source `{source}`, "
                     "and the condition tracked by this auto-generated issue is no longer an "
                     "actionable failure. Closing it as resolved."
                 )
-            if run_url:
-                message += f"\n\nSuccessful workflow run: {run_url}"
-            subprocess.run(
-                [
-                    "gh", "issue", "close", str(number),
-                    "--reason", "completed",
-                    "--comment", message,
-                ],
-                check=True,
+            message += "\n" + _evidence_block(
+                rule,
+                basis,
+                app=app,
+                source=source,
+                version=version,
+                run_url=run_url,
             )
+            try:
+                subprocess.run(
+                    [
+                        "gh", "issue", "close", str(number),
+                        "--reason", "completed",
+                        "--comment", message,
+                    ],
+                    check=True,
+                )
+            except (subprocess.CalledProcessError, OSError) as error:
+                # One failed close must not abort the rest, and must
+                # not pass silently either: report after the loop.
+                close_errors.append(f"#{number}: {error}")
+                print(f"Warning: could not close issue #{number}: {error}")
+                continue
             closed.add(number)
             print(f"Closed resolved auto issue #{number}: {issue.get('title')}")
 
     print(f"Closed {len(closed)} resolved auto-generated issue(s).")
+    if skipped_no_evidence:
+        print(
+            f"Left {len(skipped_no_evidence)} issue(s) open for lack of "
+            "recordable resolution evidence."
+        )
+    if close_errors:
+        raise RuntimeError(
+            "Failed to close resolved issue(s): " + "; ".join(close_errors)
+        )
     return len(closed)
 
-
 def _load_exclusions(
-    root: Path, exclusions_file: Path | None
+    root: Path,
+    exclusions_file: Path | None,
+    expected_tag: str = "",
 ) -> tuple[list[dict] | None, str]:
     """Load the latest VirusTotal exclusions file, when one exists.
 
@@ -433,7 +601,18 @@ def _load_exclusions(
     Candidate locations: the explicit argument, next to the build
     reports, and the persist-inputs snapshot create-release saved
     (which is where the close-resolved-issues job restores it).
+
+    PDCA P-57: a candidate that exists but is malformed (not an
+    object, no exclusions list, a malformed element) or recorded
+    for a different release than ``expected_tag`` is not evidence
+    either — the old loader adopted the first parseable candidate,
+    dropped malformed elements silently, and never checked the
+    tag, so a stale committed file could close issues for pairs
+    still excluded in the current release.
     """
+    expected_tag = (
+        expected_tag or os.environ.get("RELEASE_TAG", "")
+    ).strip()
     candidates = []
     if exclusions_file is not None:
         candidates.append(exclusions_file)
@@ -446,19 +625,43 @@ def _load_exclusions(
         ]
     )
     for candidate in candidates:
+        if not candidate.is_file():
+            continue
         try:
             payload = json.loads(candidate.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+        except (OSError, json.JSONDecodeError) as error:
+            print(
+                f"Warning: exclusions file {candidate} is unreadable "
+                f"({error}); it proves nothing and closes nothing."
+            )
             continue
         if not isinstance(payload, dict):
+            print(
+                f"Warning: exclusions file {candidate} is not a JSON "
+                "object; it proves nothing and closes nothing."
+            )
+            continue
+        recorded_tag = str(payload.get("release_tag") or "")
+        if expected_tag and recorded_tag != expected_tag:
+            print(
+                f"Warning: exclusions file {candidate} belongs to "
+                f"release {recorded_tag or '<unknown>'}, not "
+                f"{expected_tag}; ignoring it."
+            )
             continue
         exclusions = payload.get("exclusions")
-        if not isinstance(exclusions, list):
+        if not isinstance(exclusions, list) or any(
+            not isinstance(item, dict)
+            or not str(item.get("app_name") or "")
+            or not str(item.get("source") or "")
+            for item in exclusions
+        ):
+            print(
+                f"Warning: exclusions file {candidate} is malformed; "
+                "it proves nothing and closes nothing."
+            )
             continue
-        return (
-            [item for item in exclusions if isinstance(item, dict)],
-            str(payload.get("release_tag") or ""),
-        )
+        return exclusions, recorded_tag
     return None, ""
 
 
@@ -480,13 +683,18 @@ def _issue_app(issue: dict) -> str:
     return ""
 
 
-def _app_configured(app: str) -> bool:
+def _configured_apps(apps_root: Path) -> set[str]:
+    return {path.stem for path in apps_root.rglob("*.json")}
+
+
+def _app_configured(app: str, apps_root: Path | None = None) -> bool:
     if not app:
         return True  # Unparseable identity: never sweep on a guess.
-    return any(Path("apps").rglob(f"{app}.json"))
+    root = apps_root if apps_root is not None else REPOSITORY_ROOT / "apps"
+    return app in _configured_apps(root)
 
 
-def _close_deconfigured(run_url: str) -> int:
+def _close_deconfigured(run_url: str, apps_root: Path | None = None) -> int:
     """Sweep issues whose app has left the build configuration.
 
     W2-69/C9-07 F12: nothing closed issues for apps removed from
@@ -495,14 +703,28 @@ def _close_deconfigured(run_url: str) -> int:
     an app with no apps/**/<app>.json is no longer built at all.
     These close as "not planned" — they were not fixed, they were
     de-configured, and the state reason must say so.
+
+    P-84: the sweep needs config evidence.  The apps tree is read
+    from the repository root (not the caller's cwd, where a wrong
+    directory would make every app look de-configured), and a
+    missing or empty tree closes nothing.
     """
+    root = apps_root if apps_root is not None else REPOSITORY_ROOT / "apps"
+    configured = _configured_apps(root) if root.is_dir() else set()
+    if not configured:
+        print(
+            f"Warning: no app configs found under {root}; "
+            "de-configured sweep skipped (no evidence to close on)."
+        )
+        return 0
     closed = 0
+    close_errors: list[str] = []
     for issue in _open_auto_issues():
         number = int(issue.get("number") or 0)
         if not number:
             continue
         app = _issue_app(issue)
-        if _app_configured(app):
+        if not app or app in configured:
             continue
         message = (
             f"`{app}` is no longer present in the build configuration "
@@ -510,8 +732,13 @@ def _close_deconfigured(run_url: str) -> int:
             "by this auto-generated issue is no longer attempted. "
             "Closing it as not planned (de-configured, not fixed)."
         )
-        if run_url:
-            message += f"\n\nSweep run: {run_url}"
+        message += "\n" + _evidence_block(
+            "de-configured",
+            f"checked {len(configured)} app config(s) under apps/; "
+            f"none exists for `{app}`",
+            app=app,
+            run_url=run_url,
+        )
         try:
             subprocess.run(
                 [
@@ -522,25 +749,47 @@ def _close_deconfigured(run_url: str) -> int:
                 check=True,
             )
         except (subprocess.CalledProcessError, OSError) as error:
+            close_errors.append(f"#{number}: {error}")
             print(f"Warning: could not close de-configured issue #{number}: {error}")
             continue
         closed += 1
         print(f"Closed de-configured auto issue #{number}: {issue.get('title')}")
     if closed:
         print(f"Closed {closed} de-configured auto-generated issue(s).")
+    if close_errors:
+        raise RuntimeError(
+            "Failed to close de-configured issue(s): "
+            + "; ".join(close_errors)
+        )
     return closed
 
-
 def close_resolved(
-    root: Path, run_url: str, exclusions_file: Path | None = None
+    root: Path,
+    run_url: str,
+    exclusions_file: Path | None = None,
+    *,
+    published: bool | None = None,
+    release_tag: str = "",
 ) -> int:
     successful = [report for report in _load_reports(root) if _build_succeeded(report)]
     if not successful:
         print("No successful app/source reports; no issues will be closed.")
         return 0
-    exclusions, release_tag = _load_exclusions(root, exclusions_file)
+    if published is None:
+        published = os.environ.get("RELEASE_PUBLISHED", "").strip().lower() in (
+            "true",
+            "1",
+            "yes",
+        )
+    exclusions, recorded_tag = _load_exclusions(
+        root, exclusions_file, expected_tag=release_tag
+    )
     closed = _close_for_reports(
-        successful, run_url, exclusions=exclusions, release_tag=release_tag
+        successful,
+        run_url,
+        exclusions=exclusions,
+        release_tag=release_tag or recorded_tag,
+        published=published,
     )
     return closed + _close_deconfigured(run_url)
 
@@ -620,6 +869,155 @@ def close_probe(run_url: str) -> int:
     return _close_for_reports(reports, run_url, download_only=True)
 
 
+def sync_source_health_issue(failures: list[dict], run_url: str = "") -> int:
+    """Open/update/close the patch-source health issue (P-11).
+
+    Returns 1 while any source is failing (so the post-dispatch step
+    fails the job after builds were dispatched), 0 once healthy
+    (closing the tracking issue with evidence), and 2 when the issue
+    state itself could not be read or written — never green by
+    accident.
+    """
+    try:
+        result = subprocess.run(
+            [
+                "gh", "issue", "list",
+                "--state", "open",
+                "--limit", "5000",
+                "--json", "number,title",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        issues = json.loads(result.stdout or "[]")
+    except (subprocess.CalledProcessError, OSError, ValueError) as error:
+        print(f"::error::Could not list issues for source health sync: {error}")
+        return 2
+    existing = next(
+        (
+            issue
+            for issue in issues
+            if isinstance(issue, dict)
+            and str(issue.get("title") or "") == SOURCE_HEALTH_ISSUE_TITLE
+        ),
+        None,
+    )
+
+    if failures:
+        lines = [
+            "The patch source update check could not resolve these "
+            "sources, so updates from them are not being detected:",
+            "",
+        ]
+        lines += [
+            f"- **{failure.get('source')}**: {failure.get('reason')}"
+            for failure in failures
+            if isinstance(failure, dict)
+        ]
+        lines += [
+            "",
+            "Detected updates from other sources are still dispatched. "
+            "This issue updates while failures continue and closes "
+            "automatically once every source resolves again.",
+        ]
+        if run_url:
+            lines += ["", f"Workflow run: {run_url}"]
+        body = "\n".join(lines)
+        try:
+            if existing:
+                subprocess.run(
+                    [
+                        "gh", "issue", "comment", str(existing["number"]),
+                        "--body", body,
+                    ],
+                    check=True,
+                )
+                print(f"Updated source health issue #{existing['number']}.")
+            else:
+                # Same label guard as operations.yml: a labeled create
+                # against a missing label would lose the report.
+                subprocess.run(
+                    [
+                        "gh", "label", "create", "bug",
+                        "--color", "d73a4a",
+                        "--description", "Automated failure reports",
+                        "--force",
+                    ],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                )
+                try:
+                    subprocess.run(
+                        [
+                            "gh", "issue", "create",
+                            "--title", SOURCE_HEALTH_ISSUE_TITLE,
+                            "--body", body,
+                            "--label", "bug",
+                        ],
+                        check=True,
+                    )
+                except (subprocess.CalledProcessError, OSError):
+                    subprocess.run(
+                        [
+                            "gh", "issue", "create",
+                            "--title", SOURCE_HEALTH_ISSUE_TITLE,
+                            "--body", body,
+                        ],
+                        check=True,
+                    )
+                print("Opened source health issue.")
+        except (subprocess.CalledProcessError, OSError) as error:
+            print(f"::error::Could not report source health failure: {error}")
+            return 2
+        return 1
+
+    if existing:
+        message = (
+            "Every patch source resolved successfully again. "
+            "Closing this tracking issue as resolved."
+        )
+        message += "\n" + _evidence_block(
+            "source-health-recovered",
+            "check_upstream_sources.py reported no failed sources",
+            run_url=run_url,
+        )
+        try:
+            subprocess.run(
+                [
+                    "gh", "issue", "close", str(existing["number"]),
+                    "--reason", "completed",
+                    "--comment", message,
+                ],
+                check=True,
+            )
+        except (subprocess.CalledProcessError, OSError) as error:
+            print(f"::error::Could not close source health issue: {error}")
+            return 2
+        print(f"Closed recovered source health issue #{existing['number']}.")
+    return 0
+
+
+def _source_failures_from_env() -> list[dict]:
+    raw = os.environ.get("SOURCE_FAILURES", "").strip()
+    if raw:
+        try:
+            parsed = json.loads(raw)
+        except json.JSONDecodeError:
+            parsed = None
+        if isinstance(parsed, list):
+            return [item for item in parsed if isinstance(item, dict)]
+        print("::error::SOURCE_FAILURES is not a JSON list; treating as failure.")
+        return [{"source": "(unknown)", "reason": "unparseable SOURCE_FAILURES"}]
+    names = [
+        name.strip()
+        for name in os.environ.get("FAILED_SOURCES", "").split(",")
+        if name.strip()
+    ]
+    return [{"source": name, "reason": "source check failed"} for name in names]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--directory", type=Path, default=Path("build-results"))
@@ -636,11 +1034,39 @@ def main() -> int:
         action="store_true",
         help="Close download-phase issues resolved by a download-probe run.",
     )
+    parser.add_argument(
+        "--published",
+        action="store_true",
+        help="This run published its release (create-release "
+        "published=true). Required to close VirusTotal exclusion "
+        "issues; defaults to the RELEASE_PUBLISHED environment "
+        "variable.",
+    )
+    parser.add_argument(
+        "--release-tag",
+        default=os.environ.get("RELEASE_TAG", ""),
+        help="Tag this run published; the exclusions file must "
+        "belong to it.",
+    )
+    parser.add_argument(
+        "--sync-source-health",
+        action="store_true",
+        help="Sync the patch-source health issue from SOURCE_FAILURES "
+        "(JSON) or FAILED_SOURCES (comma list); exits 1 while failing.",
+    )
     args = parser.parse_args()
+    if args.sync_source_health:
+        return sync_source_health_issue(_source_failures_from_env(), args.run_url)
     if args.probe_run:
         close_probe(args.run_url)
     else:
-        close_resolved(args.directory, args.run_url, args.exclusions_file)
+        close_resolved(
+            args.directory,
+            args.run_url,
+            args.exclusions_file,
+            published=True if args.published else None,
+            release_tag=args.release_tag,
+        )
     return 0
 
 

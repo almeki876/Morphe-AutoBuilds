@@ -31,6 +31,12 @@ The only test doubles are configuration, not gates:
 ``apk_cache.CACHE_DIR`` is pointed at a temp directory (the pattern
 used by the existing cache suites), and the HTTP retry-backoff env
 vars are shrunk so the corrupt-payload rejection does not sleep.
+One further exception is forced by the P-78 SSRF guard:
+``cf_aware_get`` now refuses non-HTTPS / non-public URLs, which by
+design rejects this module's loopback HTTP fixture server.  The
+guard is therefore wrapped in setUp so that ONLY the fixture's own
+``http://127.0.0.1:<port>`` URLs pass; every other URL still goes
+through the real ``validate_public_https_url`` unchanged.
 
 Fixture: no genuine APK ships under ``tests/fixtures/`` (only a
 manifest and captured aapt text output), so the fixture APK is
@@ -61,7 +67,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from src import apk_cache, apk_identity
+from src import apk_cache, apk_identity, utils
 from src.apk_identity import ApkIdentityError, validate_identity
 from src.downloader import download_resource
 from src.versioning import VersionCandidate
@@ -244,9 +250,26 @@ class CrossModuleDownloadTests(unittest.TestCase):
             {"HTTP_RETRY_BASE_SECONDS": "0.01", "HTTP_RETRY_MAX_SECONDS": "0.05"},
         )
         self._env.start()
+        # P-78: cf_aware_get refuses non-HTTPS / non-public URLs, so
+        # the loopback fixture needs an explicit, narrow exemption.
+        # Only this class's own fixture origin passes unchecked;
+        # every other URL is judged by the real validator.
+        real_validate = utils.validate_public_https_url
+        fixture_origin = f"http://127.0.0.1:{self.port}/"
+
+        def _validate(url: str) -> str:
+            if str(url).startswith(fixture_origin):
+                return url
+            return real_validate(url)
+
+        self._validate_patch = mock.patch.object(
+            utils, "validate_public_https_url", side_effect=_validate
+        )
+        self._validate_patch.start()
         _Handler.seen = []
 
     def tearDown(self) -> None:
+        self._validate_patch.stop()
         self._env.stop()
 
     def _url(self, route: str) -> str:

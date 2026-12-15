@@ -271,7 +271,9 @@ class AuroraPlayTests(unittest.TestCase):
         self.assertNotIn("GPLAY_EMAIL", observed["env"])
         self.assertNotIn("GPLAY_AAS_TOKEN", observed["env"])
         self.assertNotIn("GPLAYDL_API_KEY", observed["env"])
-        validate_identity.assert_called_once_with(result, "jp.example.bank", None)
+        validate_identity.assert_called_once_with(
+            result, "jp.example.bank", None, require_signer=True
+        )
 
     @mock.patch("src.aurora_play.apk_identity.validate_identity")
     @mock.patch("src.aurora_play.shutil.which", return_value="/usr/bin/apkeep")

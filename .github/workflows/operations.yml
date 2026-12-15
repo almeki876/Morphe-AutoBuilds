@@ -1,14 +1,22 @@
 name: Repository Operations
 
+# P-14: the schedule marker in the run name is how the
+# scheduled-run watch tells the two daily slots apart (the
+# workflow_run payload carries no schedule field). Empty for
+# manual dispatch.
+run-name: Repository Operations [schedule=${{ github.event.schedule }}]
+
 on:
   schedule:
-    # Once every two days (03:17 UTC = 12:17 JST). This account was
-    # suspended once for disproportionate automated activity, so the
-    # automated profile stays restrained — but the run still performs
-    # the full update check and builds only the apps that actually
-    # updated, so update tracking stays reliable. Everything else runs
-    # only when dispatched manually.
-    - cron: '17 3 */2 * *'
+    # Owner decision 2026-12-15: the update check (and the build it
+    # dispatches for updated apps only) runs daily at 23:00 JST
+    # (14:00 UTC). Repository housekeeping jobs (tool-manifest
+    # tracking, download-link verification, backup) run daily in the
+    # 00:00 hour JST (15:37 UTC). Daily crons have no day-of-month
+    # step, so the old */2 month-boundary skip cannot occur. Full
+    # builds stay manual-only.
+    - cron: '0 14 * * *'
+    - cron: '37 15 * * *'
   workflow_dispatch:
     inputs:
       task:
@@ -70,7 +78,7 @@ jobs:
     name: Check Upstream Updates
     if: >-
       ${{
-        (github.event_name == 'schedule' && github.event.schedule == '17 3 */2 * *') ||
+        (github.event_name == 'schedule' && github.event.schedule == '0 14 * * *') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream')
       }}
     runs-on: ubuntu-24.04
@@ -79,6 +87,18 @@ jobs:
       actions: write
       contents: read
       issues: write
+    # PDCA P-51: manual and scheduled check-upstream share one
+    # job-level group and queue instead of racing -- two runs
+    # detecting the same update could both pass the
+    # duplicate-dispatch guard and dispatch twice.  Job-level (not
+    # workflow-level) so human-waiting manual tasks such as
+    # register-google-play are never blocked by, or blocking, the
+    # scheduled check.  Queueing, not cancelling: the next check
+    # re-detects anything a queued run already handled.
+    concurrency:
+      group: operations-check-upstream
+      cancel-in-progress: false
+      queue: max
 
     steps:
       - name: Checkout Repository
@@ -96,34 +116,26 @@ jobs:
 
       - name: Check Patch Source Updates
         id: all_sources
+        # P-11: a source-check failure still writes the detected
+        # updates to outputs; continue so dispatch is not blocked.
+        # The source-health sync step after dispatch files/closes
+        # the failure issue and reddens the job.
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/check_upstream_sources.py
 
       - name: Decide Check Depth
         id: depth
-        env:
-          ANY_UPDATED: ${{ steps.all_sources.outputs.any_updated }}
         run: |
-          # The heavy chain (tool download, pinned-app detection,
-          # Tailscale egress, per-app version resolution — roughly
-          # half this job's 20-35 min) runs when the cheap source
-          # check above found updates, or on every second run by
-          # RUN-NUMBER parity.  Run-number parity — NOT day parity:
-          # day-of-year parity against a day-of-month */2 cron
-          # degenerated into month-long all-light stretches.  A light
-          # run still runs the cheap source check and still dispatches
-          # a build when a source moved; only APK-only updates wait
-          # for the next heavy run, at most one cycle later.
-          if [ "$ANY_UPDATED" = "true" ]; then
-            heavy=true
-          elif [ $((GITHUB_RUN_NUMBER % 2)) -eq 0 ]; then
-            heavy=true
-          else
-            heavy=false
-          fi
-          echo "heavy=$heavy" >> "$GITHUB_OUTPUT"
-          echo "Check depth: heavy=$heavy"
+          # Owner decision 2026-12-15: the APK version check runs on
+          # every scheduled run (daily 23:00 JST), so the heavy chain
+          # always runs and the old run-number parity alternation is
+          # abolished. The step stays so downstream gates keep one
+          # explicit depth signal; load is bounded by the tools cache
+          # below and by building only updated apps.
+          echo "heavy=true" >> "$GITHUB_OUTPUT"
+          echo "Check depth: heavy=true (APK version check runs every time)"
 
       # Reuse the build workflow's tools cache (same key) instead of
       # re-downloading every source tool every day; a scheduled run
@@ -196,25 +208,47 @@ jobs:
             python3 scripts/download_all_tools.py
           fi
 
+      # P-39: hash-verify pinned assets on every restore, exact
+      # hit included; the download step is skipped on exact hits.
+      # Reaudit2 M-3: verification must not be skipped when the
+      # download step fails -- a restored cache is exactly what
+      # needs verifying then.  This step has no continue-on-error,
+      # so a verification failure fails the job (fail-closed), and
+      # the bundle-loading step below additionally requires both
+      # the download and this verification to have succeeded.
+      - name: Verify Pinned Tool Cache
+        id: verify-pinned-cache
+        if: ${{ steps.depth.outputs.heavy == 'true' }}
+        run: python3 scripts/download_all_tools.py --verify-pinned-cache
+
       - name: Save Tools to Cache
-        if: ${{ steps.dl-cli.outcome == 'success' && steps.ops-tools-cache.outputs.cache-hit != 'true' }}
+        if: ${{ steps.dl-cli.outcome == 'success' && steps.verify-pinned-cache.outcome == 'success' && steps.ops-tools-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: tools/
           key: ${{ steps.tool-cache-key.outputs.cache-key }}
 
+      # P-07: this step loads third-party patch bundles through
+      # the CLI; it gets no GitHub token.  Reaudit2 M-3: it must
+      # never run on unverified tools, so a failed download or a
+      # failed/skipped cache verification skips bundle loading
+      # entirely (the stage gate below then fails the job).
       - name: Detect Version-Pinned Apps
         id: pinned
-        if: ${{ steps.depth.outputs.heavy == 'true' }}
+        if: ${{ steps.depth.outputs.heavy == 'true' && steps.dl-cli.outcome == 'success' && steps.verify-pinned-cache.outcome == 'success' }}
         continue-on-error: true
         timeout-minutes: 10
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SOURCE_TAGS_JSON: ${{ steps.tool-cache-key.outputs.resolved_tags }}
         run: python3 scripts/detect_version_pinned.py
 
       - name: Prepare Local Google Play Dispenser
-        if: ${{ steps.depth.outputs.heavy == 'true' && steps.pinned.outputs.free_version_apps != '[]' }}
+        id: dispenser
+        # A skipped pinned step leaves free_version_apps empty,
+        # which is != '[]'; without the outcome check this
+        # credential-bearing step would run precisely when bundle
+        # loading was refused above (reaudit2 M-3).
+        if: ${{ steps.depth.outputs.heavy == 'true' && steps.pinned.outcome != 'skipped' && steps.pinned.outputs.free_version_apps != '[]' }}
         continue-on-error: true
         timeout-minutes: 12
         env:
@@ -240,9 +274,11 @@ jobs:
         timeout-minutes: 4
         env:
           TS_EXIT_NODE: ${{ vars.TS_EXIT_NODE }}
-        # 出口ノードが落ちていると全通信が不通になり、runner が GitHub との
-        # 接続を失ってジョブが "The operation was canceled." になる。
-        # このスクリプトは事前 ping と疎通確認を行い、失敗時は必ず元のルートへ戻す。
+        # If the exit node is down, all traffic becomes unreachable, the
+        # runner loses its connection to GitHub, and the job ends with
+        # "The operation was canceled." This script pings and checks
+        # connectivity beforehand, and on failure always restores the
+        # original route.
         run: python3 -m scripts.enable_tailscale_exit_node "$TS_EXIT_NODE" --allow-lan-access
 
       - name: Verify Japan Egress
@@ -274,7 +310,12 @@ jobs:
           GPLAY_EMAIL: ${{ secrets.GPLAY_EMAIL }}
           GPLAY_AAS_TOKEN: ${{ secrets.GPLAY_AAS_TOKEN }}
           GPLAYDL_PREFERRED_PROFILE: ${{ vars.GPLAYDL_PREFERRED_PROFILE }}
-        run: python3 scripts/check_apk_versions.py
+        run: |
+          set +e
+          python3 scripts/check_apk_versions.py 2>&1 | tee apk-version-check.log
+          code=${PIPESTATUS[0]}
+          set -e
+          exit "$code"
 
       - name: Publish APK Version Summary
         if: ${{ always() && hashFiles('apk-version-health.md') != '' }}
@@ -296,17 +337,43 @@ jobs:
         id: stage-gate
         if: ${{ always() && steps.depth.outputs.heavy == 'true' }}
         env:
+          ALL_SOURCES_OUTCOME: ${{ steps.all_sources.outcome }}
+          ALL_SOURCES_HEALTH: ${{ steps.all_sources.outputs.source_health_ok }}
           DL_OUTCOME: ${{ steps.dl-cli.outcome }}
+          VERIFY_OUTCOME: ${{ steps.verify-pinned-cache.outcome }}
           PINNED_OUTCOME: ${{ steps.pinned.outcome }}
           APKVER_OUTCOME: ${{ steps.apkver.outcome }}
           APKVER_HEALTH: ${{ steps.apkver.outputs.apk_version_health_ok }}
+          DISPENSER_OUTCOME: ${{ steps.dispenser.outcome }}
+          PINNED_LOOKUP_FAILED: ${{ steps.pinned.outputs.lookup_failed_apps }}
           TS_OUTCOME: ${{ steps.version-tailscale.outcome }}
           TS_EXIT_OUTCOME: ${{ steps.version-tailscale-exit.outcome }}
           EGRESS_OUTCOME: ${{ steps.verify-egress.outcome }}
         run: |
           failed=""
+          # P-11 crash path: the patch-source check is
+          # continue-on-error and normally exits 1 AFTER writing
+          # source_health_ok=false (detected updates still
+          # dispatch; the sync step below files the health issue
+          # and reddens the job). A crash before any output --
+          # import failure, unwritable GITHUB_OUTPUT -- leaves the
+          # health flag empty or invalid: that is a stage failure
+          # here, before dispatch, so it files the upstream-check
+          # failure issue instead of vanishing green.
+          case "$ALL_SOURCES_HEALTH" in
+            true|false) ;;
+            *) failed="$failed patch-source-check(crashed-before-output,outcome=${ALL_SOURCES_OUTCOME:-empty},health=${ALL_SOURCES_HEALTH:-empty})" ;;
+          esac
           [ "$DL_OUTCOME" = "failure" ] && failed="$failed tools-download"
+          # Reaudit2 M-3: cache verification is fail-closed.  Any
+          # outcome other than success (failure, skipped,
+          # cancelled) means the tools were never verified, so the
+          # job fails here even if a future edit makes the verify
+          # step itself non-fatal.  Likewise a skipped pinned
+          # step (bundle loading refused) must not pass as healthy.
+          [ "$VERIFY_OUTCOME" != "success" ] && failed="$failed pinned-cache-verify(outcome=${VERIFY_OUTCOME:-empty})"
           [ "$PINNED_OUTCOME" = "failure" ] && failed="$failed pinned-detection"
+          [ "$PINNED_OUTCOME" = "skipped" ] && failed="$failed pinned-detection-skipped"
           [ "$APKVER_OUTCOME" = "failure" ] && failed="$failed apk-version-check"
           if [ "$APKVER_OUTCOME" = "success" ] && [ "$APKVER_HEALTH" != "true" ]; then
             failed="$failed apk-version-health(flag=${APKVER_HEALTH:-empty})"
@@ -339,6 +406,34 @@ jobs:
             echo "japan_egress_degraded=false" >> "$GITHUB_OUTPUT"
             echo "degraded_stages=" >> "$GITHUB_OUTPUT"
           fi
+          # P-60: degradations outside the stage gate used to pass
+          # silently. Surface them (warning + summary + dedup issue
+          # below) without failing detection or suppressing dispatch:
+          # a failed dispenser falls back to other routes, pinned
+          # lookup failures treat apps as free (extra monitoring),
+          # and a failed new-target check only delays new apps.
+          check_degraded=""
+          [ "$DISPENSER_OUTCOME" = "failure" ] && check_degraded="$check_degraded dispenser-prepare"
+          case "$PINNED_LOOKUP_FAILED" in
+            ""|"[]") ;;
+            *) check_degraded="$check_degraded pinned-lookup-failed($PINNED_LOOKUP_FAILED)" ;;
+          esac
+          if grep -Eq 'NEW TARGET:.*(check failed|skipped|refusing)' apk-version-check.log 2>/dev/null; then
+            check_degraded="$check_degraded new-target-check"
+          fi
+          if [ -n "$check_degraded" ]; then
+            echo "check_degraded=true" >> "$GITHUB_OUTPUT"
+            echo "check_degraded_stages=$check_degraded" >> "$GITHUB_OUTPUT"
+            echo "::warning::Upstream check degraded ($check_degraded); detection and dispatch continued."
+            {
+              echo "## Upstream Check Degraded"
+              echo
+              echo "Non-fatal stage degradation:$check_degraded. Detection and build dispatch continued; see the degradation issue."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "check_degraded=false" >> "$GITHUB_OUTPUT"
+            echo "check_degraded_stages=" >> "$GITHUB_OUTPUT"
+          fi
           if [ -n "$failed" ]; then
             echo "::error::Upstream check stage failure(s):$failed. Failing this job so the failure is visible."
             exit 1
@@ -346,11 +441,17 @@ jobs:
           echo "All check stages healthy."
 
       - name: Close Recovered Upstream Check Issues
+        id: close-recovered
+        # P-31: a notification/close failure must not fail the job
+        # before dispatch and thereby suppress the build. The final
+        # surface step below reports it after dispatch has run.
+        continue-on-error: true
         if: ${{ always() && steps.depth.outputs.heavy == 'true' && steps.stage-gate.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           DEGRADED: ${{ steps.stage-gate.outputs.japan_egress_degraded }}
+          CHECK_DEGRADED: ${{ steps.stage-gate.outputs.check_degraded }}
         run: |
           # The detection stages completed, so the legacy failure
           # issue closes (its body promises auto-close on a
@@ -363,6 +464,10 @@ jobs:
           if [ "$DEGRADED" != "true" ]; then
             titles="$titles
           Japan exit node unreachable; upstream check continued on default route"
+          fi
+          if [ "$CHECK_DEGRADED" != "true" ]; then
+            titles="$titles
+          Upstream check degraded; detection continued"
           fi
           printf '%s\n' "$titles" | while IFS= read -r title; do
             [ -n "$title" ] || continue
@@ -383,6 +488,9 @@ jobs:
           APK_UPDATED_APPS: ${{ steps.apkver.outputs.apk_updated_apps }}
           SOURCE_TAGS: ${{ steps.all_sources.outputs.source_tags }}
           REPOSITORY: ${{ github.repository }}
+          # Scheduled-origin marker for the run watch: only a
+          # schedule-fired check marks its build as scheduled.
+          SCHEDULED_ORIGIN: ${{ github.event_name == 'schedule' && github.run_id || '' }}
         run: |
           # Rate-limit budget guard (E-B1, extended 2026-12-11):
           # dispatching a build into an exhausted API quota makes
@@ -433,7 +541,8 @@ jobs:
             -f source_tags="$SOURCE_TAGS" \
             -f updated_sources="$UPDATED_SOURCES" \
             -f updated_apps="$UPDATED_APPS" \
-            -f apk_updated_apps="${APK_UPDATED_APPS:-[]}"
+            -f apk_updated_apps="${APK_UPDATED_APPS:-[]}" \
+            -f scheduled_origin="$SCHEDULED_ORIGIN"
           echo "dispatched=true" >> "$GITHUB_OUTPUT"
           echo "Build workflow triggered for sources=[$UPDATED_SOURCES] apps=[$UPDATED_APPS]"
 
@@ -481,6 +590,8 @@ jobs:
           fi
 
       - name: Open or Update Japan Egress Degraded Issue
+        id: egress-issue
+        continue-on-error: true
         if: ${{ always() && steps.depth.outputs.heavy == 'true' && steps.stage-gate.outcome == 'success' && steps.stage-gate.outputs.japan_egress_degraded == 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -501,6 +612,86 @@ jobs:
             gh issue create --title "$title" --body-file japan-egress-degraded-issue.md
           fi
 
+      - name: Open or Update Upstream Check Degradation Issue
+        id: degradation-issue
+        continue-on-error: true
+        if: ${{ always() && steps.stage-gate.outcome == 'success' && steps.stage-gate.outputs.check_degraded == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DEGRADED_STAGES: ${{ steps.stage-gate.outputs.check_degraded_stages }}
+        run: |
+          title="Upstream check degraded; detection continued"
+          printf 'Part of the upstream check degraded, but detection and build dispatch continued.\n\n- **Degraded stages:**%s\n- **Next:** This issue closes automatically once a check runs without degradation. Continued degradation updates this issue.\n\nWorkflow run: %s\n' "$DEGRADED_STAGES" "$RUN_URL" > upstream-degraded-issue.md
+          gh label create bug --color "d73a4a" --description "Automated failure reports" --force >/dev/null 2>&1 || true
+          issue=$(gh issue list --state open --search "$title in:title" --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body-file upstream-degraded-issue.md
+          elif ! gh issue create --title "$title" --body-file upstream-degraded-issue.md --label "bug"; then
+            echo "::warning::Creating the degradation issue with label 'bug' failed; retrying without a label."
+            gh issue create --title "$title" --body-file upstream-degraded-issue.md
+          fi
+
+      # P-60: a quota deferral used to be summary-only. File (or
+      # close) a dedup issue so repeated deferrals are visible
+      # without opening the run summary.
+      - name: Open or Close Quota Deferral Issue
+        id: quota-issue
+        continue-on-error: true
+        if: ${{ always() && steps.dispatch.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DISPATCH_DEFERRED: ${{ steps.dispatch.outputs.dispatch_deferred }}
+        run: |
+          title="Build dispatch deferred by API rate-limit headroom"
+          issue=$(gh issue list --state open --search "$title in:title" --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+          if [ "$DISPATCH_DEFERRED" = "true" ]; then
+            printf 'Updates were detected, but API rate-limit headroom was below the dispatch threshold, so no build was dispatched. The next scheduled check re-detects the updates and dispatches then; this issue closes once a dispatch is no longer deferred.\n\nWorkflow run: %s\n' "$RUN_URL" > quota-deferred-issue.md
+            gh label create bug --color "d73a4a" --description "Automated failure reports" --force >/dev/null 2>&1 || true
+            if [ -n "$issue" ]; then
+              gh issue comment "$issue" --body-file quota-deferred-issue.md
+            elif ! gh issue create --title "$title" --body-file quota-deferred-issue.md --label "bug"; then
+              gh issue create --title "$title" --body-file quota-deferred-issue.md
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "Dispatch is no longer deferred (run ${{ github.run_id }})."
+          fi
+
+      # P-11: file/update/close the patch-source health issue.
+      # Runs after dispatch so detected updates are never blocked;
+      # exits 1 while source failures continue, which reddens the
+      # job after the build has been dispatched. A pre-output
+      # crash writes source_health_ok=false itself, so it reaches
+      # this step too; a crash that wrote nothing is caught by
+      # the stage gate above instead (this step stays skipped,
+      # so it can never close the health issue on empty data).
+      - name: Sync Patch Source Health Issue
+        if: ${{ always() && steps.all_sources.outputs.source_health_ok != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_FAILURES: ${{ steps.all_sources.outputs.source_failures }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 scripts/close_resolved_build_issues.py --sync-source-health
+
+      # P-31 surface step: notification/close failures above are
+      # continue-on-error so they can never suppress dispatch; this
+      # final step makes them fail the job loudly AFTER dispatch.
+      - name: Surface Notification Failures
+        if: ${{ always() && (steps.close-recovered.outcome == 'failure' || steps.egress-issue.outcome == 'failure' || steps.degradation-issue.outcome == 'failure' || steps.quota-issue.outcome == 'failure') }}
+        env:
+          CLOSE_OUTCOME: ${{ steps.close-recovered.outcome }}
+          EGRESS_OUTCOME: ${{ steps.egress-issue.outcome }}
+          DEGRADATION_OUTCOME: ${{ steps.degradation-issue.outcome }}
+          QUOTA_OUTCOME: ${{ steps.quota-issue.outcome }}
+        run: |
+          echo "::error::Notification step failure(s): close-recovered=$CLOSE_OUTCOME egress-issue=$EGRESS_OUTCOME degradation-issue=$DEGRADATION_OUTCOME quota-issue=$QUOTA_OUTCOME. Detection/dispatch already ran; the notification itself needs attention."
+          exit 1
+
   # Tool-pin auto-tracking (owner decision 2026-12-09): the pins in
   # tools-manifest.json must follow upstream, but a pin may only move
   # when the new digest verifies via two independent routes.
@@ -519,7 +710,7 @@ jobs:
     name: Auto-Track Pinned Tool Versions
     if: >-
       ${{
-        (github.event_name == 'schedule' && github.event.schedule == '17 3 */2 * *') ||
+        (github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream')
       }}
     concurrency:
@@ -563,28 +754,39 @@ jobs:
           set -e
           # Exit-code contract (scripts/update_tool_manifest.py):
           # 0 = every pin already current, manifest untouched;
-          # 3 = a two-route-verified bump was written to
-          # tools-manifest.json; 1 = verification failed or a route
-          # was unreachable, manifest untouched.  A verified bump is
-          # a success outcome for this step — the commit step keys
-          # on exit_code == '3'.  Any other code (including 1) fails
-          # the step so the issue step below fires; a bump or a
-          # failure must never both happen.
+          # 3 = two-route-verified bumps written, none failed;
+          # 4 = partial (P-20): verified bumps written AND at
+          # least one tool failed verification (its pin untouched);
+          # 1 = verification failed, nothing bumped.  3 and 4 are
+          # success outcomes for this step — the commit step keys
+          # on them, and the issue step additionally fires on 4 so
+          # the failed tool is never silently dropped.  1 fails the
+          # step so the issue step fires.
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
-          if [ "$code" -eq 0 ] || [ "$code" -eq 3 ]; then
+          if [ "$code" -eq 0 ] || [ "$code" -eq 3 ] || [ "$code" -eq 4 ]; then
             exit 0
           fi
           exit "$code"
 
+      # P-20: a bumped pin must prove itself before it lands --
+      # manifest validation plus the tool-manifest test suite.
+      # The commit also drops [skip ci] so repository validation
+      # runs on the bump commit itself.
+      - name: Smoke-Test Bumped Tool Manifest
+        if: ${{ steps.tool-manifest-update.outcome == 'success' && steps.tool-manifest-update.outputs.present == 'true' && (steps.tool-manifest-update.outputs.exit_code == '3' || steps.tool-manifest-update.outputs.exit_code == '4') }}
+        run: |
+          python3 -c "from src import tool_manifest; tool_manifest.load_manifest(); print('manifest ok')"
+          python3 -m unittest tests.test_tool_manifest tests.test_update_tool_manifest
+
       - name: Commit Verified Tool Manifest Bump
         id: tool-manifest-commit
-        if: ${{ steps.tool-manifest-update.outcome == 'success' && steps.tool-manifest-update.outputs.present == 'true' && steps.tool-manifest-update.outputs.exit_code == '3' }}
+        if: ${{ steps.tool-manifest-update.outcome == 'success' && steps.tool-manifest-update.outputs.present == 'true' && (steps.tool-manifest-update.outputs.exit_code == '3' || steps.tool-manifest-update.outputs.exit_code == '4') }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if git diff --quiet -- tools-manifest.json; then
             echo "bumped=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::update_tool_manifest.py reported a bump (exit 3) but tools-manifest.json is unchanged; nothing to commit."
+            echo "::warning::update_tool_manifest.py reported a bump (exit 3/4) but tools-manifest.json is unchanged; nothing to commit."
             exit 0
           fi
           echo "bumped=true" >> "$GITHUB_OUTPUT"
@@ -593,9 +795,19 @@ jobs:
           # AC-08: one-shot credential helper; token lives only in this step's env.
           git config --local credential.helper '!f() { test "$1" = get && { echo username=x-access-token; echo "password=$GH_TOKEN"; }; }; f'
           git add tools-manifest.json
-          git commit -m "chore: bump pinned tool versions (digest verified via two routes) [skip ci]"
+          git commit -m "chore: bump pinned tool versions (digest verified via two routes)"
           git pull --rebase origin main
-          git push origin HEAD:main
+          # PDCA P-90: retry with rebase on a concurrent push.
+          pushed=false
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then pushed=true; break; fi
+            echo "::warning::Push attempt $attempt rejected; rebasing and retrying."
+            git pull --rebase --autostash origin main || break
+          done
+          if [ "$pushed" != "true" ]; then
+            echo "::error::Push failed after retries."
+            exit 1
+          fi
 
       - name: Report Tool Manifest Check
         if: ${{ always() && steps.tool-manifest-update.outputs.present == 'true' }}
@@ -608,7 +820,7 @@ jobs:
             echo "## Tool Manifest Auto-Tracking"
             echo
             echo "- Update check: ${UPDATE_OUTCOME}"
-            echo "- Update exit code: ${UPDATE_EXIT_CODE:-n/a} (0 = current, 3 = verified bump written, 1 = verification failed)"
+            echo "- Update exit code: ${UPDATE_EXIT_CODE:-n/a} (0 = current, 3 = verified bump written, 4 = partial bump + failed tool, 1 = verification failed)"
             echo "- Verified bump committed: ${BUMPED:-false}"
             echo
             echo '```'
@@ -620,7 +832,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Open or Update Tool Manifest Verification Issue
-        if: ${{ steps.tool-manifest-update.outcome == 'failure' }}
+        if: ${{ steps.tool-manifest-update.outcome == 'failure' || steps.tool-manifest-update.outputs.exit_code == '4' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -628,7 +840,7 @@ jobs:
         run: |
           title="Tool manifest update could not be verified"
           {
-            echo "A pinned-tool update could not be verified via two independent routes, so the pin was not moved."
+            echo "A pinned-tool update could not be verified via two independent routes, so that pin was not moved. Other verified bumps, if any, were applied (partial application)."
             echo
             echo "Workflow run: $RUN_URL"
             echo
@@ -830,7 +1042,15 @@ jobs:
           git add -- $files
           git commit -m "docs: update bilingual direct APK links [skip ci]"
           git pull --rebase origin main
-          if ! git push origin HEAD:main; then
+          # PDCA P-90: retry with rebase on a concurrent push;
+          # push_failed only after the final attempt.
+          pushed=false
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then pushed=true; break; fi
+            echo "::warning::Push attempt $attempt rejected; rebasing and retrying."
+            git pull --rebase --autostash origin main || break
+          done
+          if [ "$pushed" != "true" ]; then
             echo "push_failed=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -864,7 +1084,7 @@ jobs:
     name: Verify and Repair Download Links
     if: >-
       ${{
-        (github.event_name == 'schedule' && github.event.schedule == '17 3 */2 * *') ||
+        (github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'verify-download-links')
       }}
     # Serialize pushes to main across workflows (E-ISS-14); see the
@@ -927,12 +1147,20 @@ jobs:
           git add -- $files
           git commit -m "docs: repair download links [skip ci]"
           git pull --rebase origin main
-          if ! git push origin HEAD:main; then
+          # PDCA P-90: retry with rebase on a concurrent push;
+          # push_failed only after the final attempt.
+          pushed=false
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then pushed=true; break; fi
+            echo "::warning::Push attempt $attempt rejected; rebasing and retrying."
+            git pull --rebase --autostash origin main || break
+          done
+          if [ "$pushed" != "true" ]; then
             echo "push_failed=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Open or Update Issue for Unrepairable Problems
-        if: ${{ steps.verify.outputs.code == '2' || steps.commit.outputs.push_failed == 'true' }}
+        if: ${{ always() && ((steps.verify.outputs.code != '0' && steps.verify.outputs.code != '') || steps.commit.outputs.push_failed == 'true' || steps.commit.outcome == 'failure') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -982,9 +1210,13 @@ jobs:
           fi
 
       - name: Fail When Problems Remain
-        if: ${{ steps.verify.outputs.code == '2' || steps.commit.outputs.push_failed == 'true' }}
+        # P-61: any verify code other than 0 fails (2 = unrepairable
+        # problems, anything else = the verifier itself broke), and
+        # a failed commit step fails too. An empty code means the
+        # verify step never ran, which the job already reports.
+        if: ${{ always() && ((steps.verify.outputs.code != '0' && steps.verify.outputs.code != '') || steps.commit.outputs.push_failed == 'true' || steps.commit.outcome == 'failure') }}
         run: |
-          echo "::error::Download-link verification found unrepairable problems (see issue)."
+          echo "::error::Download-link verification found unrepairable problems or failed (verify code: ${{ steps.verify.outputs.code }}, commit outcome: ${{ steps.commit.outcome }}; see issue)."
           exit 1
 
   diagnose-google-play:
@@ -1169,7 +1401,17 @@ jobs:
           fi
           git commit -m "docs: repair build details for $RELEASE_TAG [skip ci]"
           git pull --rebase origin main
-          git push origin HEAD:main
+          # PDCA P-90: retry with rebase on a concurrent push.
+          pushed=false
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then pushed=true; break; fi
+            echo "::warning::Push attempt $attempt rejected; rebasing and retrying."
+            git pull --rebase --autostash origin main || break
+          done
+          if [ "$pushed" != "true" ]; then
+            echo "::error::Push failed after retries."
+            exit 1
+          fi
 
       - name: Update Release Notes
         env:
@@ -1242,6 +1484,9 @@ jobs:
           EXPECTED_GPLAY_EMAIL: ${{ inputs.expected_email }}
           GPLAYDL_REGISTRATION_WAIT_MINUTES: ${{ inputs.wait_minutes }}
           GPLAY_SECRET_ADMIN_TOKEN: ${{ secrets.PAT }}
+          # P-41: private operator channel for the temporary URL;
+          # never a public issue/log/summary.
+          REGISTRATION_URL_WEBHOOK_URL: ${{ secrets.REGISTRATION_URL_WEBHOOK_URL }}
         run: python3 -m scripts.register_google_play_secrets
 
   backup-repository:
@@ -1250,18 +1495,23 @@ jobs:
     # the private backup repository on the other account
     # (OkiAir914/Morphe-AutoBuilds), so an account loss cannot take
     # the caches or the history with it.  Runs only on the
-    # every-two-days schedule (or by manual dispatch) — never in the
-    # build hot path — and the script is fail-soft: a backup failure
-    # warns and still exits 0.
+    # daily 00:37 JST schedule (or by manual dispatch) — never in the
+    # build hot path.  Failures surface (PDCA P-21): the script
+    # exits non-zero, opens/updates one deduplicated issue in this
+    # repository, and closes it after a fully successful backup.
+    # The last-success state is kept in the backup repository and
+    # also written to backup-state.json in the checkout.
     if: >-
       ${{
-        (github.event_name == 'schedule' && github.event.schedule == '17 3 */2 * *') ||
+        (github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'backup-repository')
       }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       contents: read
+      # P-21: file/update/close the backup failure issue.
+      issues: write
 
     steps:
       - name: Checkout Repository
@@ -1283,4 +1533,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BACKUP_REPO_TOKEN: ${{ secrets.PAT }}
-        run: python3 scripts/backup_cache_drafts.py
+        run: python3 scripts/backup_cache_drafts.py --state-file backup-state.json

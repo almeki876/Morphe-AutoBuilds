@@ -20,6 +20,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -45,7 +46,7 @@ def _scan_item(filename, *, malicious=0, suspicious=0, verdict="clean", sha=None
         "method": "hash lookup",
         "engines": {},
         "permalink": f"https://www.virustotal.com/gui/file/{sha or 'a' * 64}",
-        "last_analysis_date": 1700000000,
+        "last_analysis_date": int(time.time()) - 60,
         "reanalyzed": False,
     }
 
@@ -401,7 +402,7 @@ def _scan_result(*, filename, malicious=0, verdict="clean"):
         method="hash lookup",
         engines={},
         permalink="https://www.virustotal.com/gui/file/" + "a" * 64,
-        last_analysis_date=1700000000,
+        last_analysis_date=int(time.time()) - 60,
         reanalyzed=False,
     )
 

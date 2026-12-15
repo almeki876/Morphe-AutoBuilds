@@ -35,7 +35,7 @@ class DynamicIdentityEnrichmentTests(unittest.TestCase):
         modules = {"first": unresolved, "future-provider": resolved}
 
         with (
-            mock.patch.object(providers, "MODULES", modules),
+            mock.patch.object(providers, "IDENTITY_MODULES", modules),
             mock.patch.object(providers, "IDENTITY_RESOLUTION_PRIORITY", ("first",)),
         ):
             candidates = providers.resolve_patch_candidates(
@@ -61,7 +61,7 @@ class DynamicIdentityEnrichmentTests(unittest.TestCase):
             "fallback": resolver,
         }
         with (
-            mock.patch.object(providers, "MODULES", modules),
+            mock.patch.object(providers, "IDENTITY_MODULES", modules),
             mock.patch.object(
                 providers,
                 "IDENTITY_RESOLUTION_PRIORITY",
@@ -81,7 +81,7 @@ class DynamicIdentityEnrichmentTests(unittest.TestCase):
             ]
         )
         with (
-            mock.patch.object(providers, "MODULES", {"metadata": wrong}),
+            mock.patch.object(providers, "IDENTITY_MODULES", {"metadata": wrong}),
             mock.patch.object(providers, "IDENTITY_RESOLUTION_PRIORITY", ("metadata",)),
         ):
             candidates = providers.resolve_patch_candidates(

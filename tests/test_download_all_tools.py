@@ -17,7 +17,11 @@ _BUNDLE_DIGEST = "sha256:" + hashlib.sha256(_BUNDLE_BYTES).hexdigest()
 
 def _write_download(url, dest, **kwargs):
     """Fake download_asset that actually writes the expected bytes."""
-    Path(dest).write_bytes(_BUNDLE_BYTES)
+    if Path(dest).name == "patches-list.json":
+        # P-39: patches-list.json is JSON-validated after download.
+        Path(dest).write_text("[]", encoding="utf-8")
+    else:
+        Path(dest).write_bytes(_BUNDLE_BYTES)
     return True
 
 

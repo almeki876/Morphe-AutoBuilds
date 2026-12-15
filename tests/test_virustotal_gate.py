@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -24,6 +25,7 @@ def _vt_payload() -> dict:
                 "undetected": 40,
                 "permalink": "https://www.virustotal.com/gui/file/aaa",
                 "engines": {},
+                "last_analysis_date": int(time.time()) - 60,
             },
             {
                 "file": "gboard-jason-arm64-v8a.apk",
@@ -35,6 +37,7 @@ def _vt_payload() -> dict:
                 "undetected": 45,
                 "permalink": "https://www.virustotal.com/gui/file/bbb",
                 "engines": {},
+                "last_analysis_date": int(time.time()) - 60,
             },
         ],
         "failures": [],
@@ -145,6 +148,7 @@ class ComputeExclusionsTests(unittest.TestCase):
                 "undetected": 45,
                 "permalink": "https://www.virustotal.com/gui/file/ccc",
                 "engines": {},
+                "last_analysis_date": int(time.time()) - 60,
             }
         )
         expected = {
@@ -674,7 +678,7 @@ def _production_row(
         "method": "sha256",
         "engines": engines if engines is not None else {},
         "permalink": f"https://www.virustotal.com/gui/file/{sha256}",
-        "last_analysis_date": 1700000000,
+        "last_analysis_date": int(time.time()) - 60,
         "reanalyzed": False,
     }
 

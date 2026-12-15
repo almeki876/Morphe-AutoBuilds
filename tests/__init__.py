@@ -35,6 +35,14 @@ _AMBIENT_VARS = (
     "GITHUB_PATH",
     "GITHUB_REPOSITORY",
     "GITHUB_RUN_ID",
+    # PDCA P-72: a rerun (attempt 2+) must not change outcomes;
+    # VT-gate fixtures pinned to attempt "1" went red on reruns
+    # because the ambient attempt leaked through.
+    "GITHUB_RUN_ATTEMPT",
+    "GITHUB_WORKFLOW",
+    "GITHUB_JOB",
+    "GITHUB_REF",
+    "GITHUB_SHA",
     "GITHUB_SERVER_URL",
     "GITHUB_STEP_SUMMARY",
     "GITHUB_TOKEN",
@@ -77,9 +85,20 @@ def _is_local(address: object) -> bool:
     return host == "localhost" or host == "::1" or host.startswith("127.")
 
 
+class NetworkGuardError(BaseException):
+    """A test tried to reach the real network.
+
+    BaseException (not Exception) on purpose: production retry
+    loops catch Exception and would otherwise turn the guard into
+    minutes of retry sleeps (PDCA P-46, found in
+    test_run_build_gates which silently depended on live
+    apkcombo/aptoide/uptodown requests failing).
+    """
+
+
 def _guarded_connect(self, address):  # type: ignore[no-untyped-def]
     if not _is_local(address):
-        raise AssertionError(
+        raise NetworkGuardError(
             f"test attempted a real network connection to {address!r}; "
             "mock the network-facing function instead"
         )
@@ -88,7 +107,7 @@ def _guarded_connect(self, address):  # type: ignore[no-untyped-def]
 
 def _guarded_connect_ex(self, address):  # type: ignore[no-untyped-def]
     if not _is_local(address):
-        raise AssertionError(
+        raise NetworkGuardError(
             f"test attempted a real network connection to {address!r}; "
             "mock the network-facing function instead"
         )
@@ -97,7 +116,7 @@ def _guarded_connect_ex(self, address):  # type: ignore[no-untyped-def]
 
 def _guarded_create_connection(address, *args, **kwargs):  # type: ignore[no-untyped-def]
     if not _is_local(address):
-        raise AssertionError(
+        raise NetworkGuardError(
             f"test attempted a real network connection to {address!r}; "
             "mock the network-facing function instead"
         )
@@ -107,6 +126,54 @@ def _guarded_create_connection(address, *args, **kwargs):  # type: ignore[no-unt
 _socket.socket.connect = _guarded_connect  # type: ignore[method-assign]
 _socket.socket.connect_ex = _guarded_connect_ex  # type: ignore[method-assign]
 _socket.create_connection = _guarded_create_connection
+
+# PDCA P-46: curl_cffi is a C extension and bypasses the socket
+# guard above, so a test could reach the live network through it
+# and stay green.  Wrap its request entry points with the same
+# loopback-only rule.  Production modules do
+# ``from curl_cffi import requests`` after this package is
+# imported, so patching the shared ``requests`` module's Session
+# class covers them.  The complementary no-network run under
+# ``unshare -rn`` is wired into Repository Validation.
+def _guard_curl_cffi() -> None:
+    try:
+        from curl_cffi import requests as _curl_requests
+    except Exception:
+        return
+    from urllib.parse import urlparse as _urlparse
+
+    def _check_url(url: object) -> None:
+        host = _urlparse(str(url)).hostname or ""
+        if not (
+            host == "localhost" or host == "::1"
+            or host.startswith("127.")
+        ):
+            raise NetworkGuardError(
+                f"test attempted a real network connection via "
+                f"curl_cffi to {url!r}; mock the network-facing "
+                "function instead"
+            )
+
+    _real_request = _curl_requests.Session.request
+
+    def _guarded_request(self, method, url, *args, **kwargs):  # type: ignore[no-untyped-def]
+        _check_url(url)
+        return _real_request(self, method, url, *args, **kwargs)
+
+    _curl_requests.Session.request = _guarded_request  # type: ignore[method-assign]
+    if hasattr(_curl_requests, "AsyncSession"):
+        _real_arequest = _curl_requests.AsyncSession.request
+
+        async def _guarded_arequest(self, method, url, *args, **kwargs):  # type: ignore[no-untyped-def]
+            _check_url(url)
+            return await _real_arequest(
+                self, method, url, *args, **kwargs
+            )
+
+        _curl_requests.AsyncSession.request = _guarded_arequest  # type: ignore[method-assign]
+
+
+_guard_curl_cffi()
 
 
 # R7-D-6 (tree-cleanliness snapshot): the suite must not write into
@@ -133,6 +200,30 @@ def tree_files() -> frozenset[str]:
     for path in _REPO_ROOT.glob("cached-*"):
         if path.is_file():
             found.add(path.name)
+    # PDCA P-81: the guard used to watch only the two historical
+    # staging locations, not the tree its name promises.  Add every
+    # path git reports as modified or untracked; the snapshot is
+    # taken before any test runs, so pre-existing local changes
+    # cancel out and only suite-caused writes are caught.
+    try:
+        import subprocess as _subprocess
+
+        result = _subprocess.run(
+            ["git", "-C", str(_REPO_ROOT), "status", "--porcelain",
+             "--untracked-files=all"],
+            check=False, capture_output=True, text=True, timeout=60,
+        )
+        if result.returncode == 0:
+            for line in result.stdout.splitlines():
+                if len(line) < 4:
+                    continue
+                path = line[3:].strip().strip('"')
+                if " -> " in path:
+                    path = path.split(" -> ", 1)[1]
+                if path and not path.startswith("base-apk-cache-out/"):
+                    found.add(f"git:{line[:2]}:{path}")
+    except Exception:
+        pass
     return frozenset(found)
 
 

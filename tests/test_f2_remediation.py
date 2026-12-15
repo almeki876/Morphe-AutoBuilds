@@ -11,6 +11,7 @@ import io
 import json
 import os
 import tempfile
+import time
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -38,12 +39,14 @@ class DescriptiveVerdictTests(unittest.TestCase):
             "harmless": 5,
             "undetected": 5,
             "engines": {"Microsoft": {"category": "malicious"}},
+            "last_analysis_date": int(time.time()) - 60,
         }
         self.assertEqual(virustotal_gate._effective_verdict(item), "unsafe")
         self.assertEqual(virustotal_gate._descriptive_verdict(item), "unknown")
 
     def test_count_based_verdicts_still_describe(self) -> None:
-        base = {"harmless": 5, "undetected": 5, "engines": {}}
+        base = {"harmless": 5, "undetected": 5, "engines": {},
+                "last_analysis_date": int(time.time()) - 60}
         self.assertEqual(
             virustotal_gate._descriptive_verdict(
                 {**base, "malicious": 2, "suspicious": 0}

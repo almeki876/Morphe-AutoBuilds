@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 import logging
 import os
@@ -72,6 +73,20 @@ def _cache_provider(manifest_path: Path) -> str:
     return provider or "unknown"
 
 
+def _signer_observation_kwargs(app_name, provider):
+    """PDCA P-05 wiring: pass app/provider to the signer-observation
+    registry check in validate_identity (batch 9). Filtered by the
+    callee signature so this tree also runs before that registry
+    change is integrated; once integrated both kwargs flow through.
+    """
+    try:
+        params = inspect.signature(apk_identity.validate_identity).parameters
+    except (TypeError, ValueError):
+        return {}
+    kwargs = {"signer_app_name": app_name, "signer_provider": provider}
+    return {key: value for key, value in kwargs.items() if key in params}
+
+
 def main() -> int:
     successful = _successful_builds()
     if not successful:
@@ -136,6 +151,7 @@ def main() -> int:
                     if signer_pin
                     else {}
                 ),
+                **_signer_observation_kwargs(app, provider),
             )
         except apk_identity.ApkIdentityError as error:
             logging.warning("Refusing durable cache promotion for %s %s: %s", app, version, error)

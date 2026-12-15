@@ -11,10 +11,21 @@ Repository Validation workflow.
 When tests are added or removed *deliberately*, update
 ``MINIMUM_DISCOVERED_TESTS`` in this file (the single recorded
 place) in the same change.
+
+PDCA P-43: the floor had drifted 17 below the discovered count,
+so 17 tests could vanish silently, and this checker itself had no
+tests.  The count is now computed by ``count_discovered`` (the
+same discovery the CI gate runs), the verdict by ``evaluate``
+(unit-tested, including the below-floor negative case), a stale
+floor (discovered > floor) prints an explicit warning naming the
+exact value to record, and ``--exact`` fails unless floor and
+discovered count match -- used at integration time to re-pin the
+floor mechanically instead of by hand arithmetic.
 """
 
 from __future__ import annotations
 
+import argparse
 import os
 import sys
 import unittest
@@ -211,34 +222,68 @@ ROOT = Path(__file__).resolve().parents[1]
 # test_morphe_youtube_version_code) -- floor 2608 + 1 = 2609.
 # versionCode floor registry/gate 2026-12-13 (+9,
 # test_version_code_floor) -- floor 2609 + 10 = 2619.
-MINIMUM_DISCOVERED_TESTS = 2619
+# PDCA batch-10 2026-12-15 (P-43): the floor had drifted 17 below
+# the discovered count (2636); batch-10 added 20 tests
+# (test_pdca_b10_ci_gate) and the floor is re-pinned mechanically
+# to the discovered count, verified with --exact:
+# floor 2619 + 17 (drift) + 20 = 2656.
+MINIMUM_DISCOVERED_TESTS = 3050
 
 
-def main() -> int:
-    os.chdir(ROOT)
-    if str(ROOT) not in sys.path:
-        sys.path.insert(0, str(ROOT))
+def count_discovered(root: Path = ROOT) -> int:
+    """Discovered test count, collected exactly as the CI gate does."""
+    os.chdir(root)
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
     # Match the CI gate's collection mode (`discover tests -t .`):
     # modules load as the `tests` package, which also runs the
     # environment pinning in tests/__init__.py.
     suite = unittest.TestLoader().discover(
-        "tests", top_level_dir=str(ROOT)
+        "tests", top_level_dir=str(root)
     )
-    count = suite.countTestCases()
+    return suite.countTestCases()
+
+
+def evaluate(
+    count: int,
+    floor: int = MINIMUM_DISCOVERED_TESTS,
+    exact: bool = False,
+) -> tuple[int, str]:
+    """(exit_code, message) for a discovered count against the floor."""
+    if count < floor:
+        return 1, (
+            "error: discovered test count dropped below the floor; "
+            "tests were lost or stopped being collected. If the "
+            "removal was deliberate, lower MINIMUM_DISCOVERED_TESTS "
+            "in scripts/check_test_count.py in the same change."
+        )
+    if count > floor:
+        message = (
+            f"warning: floor is stale by {count - floor}; record "
+            f"MINIMUM_DISCOVERED_TESTS = {count} in "
+            "scripts/check_test_count.py in the same change that "
+            "added the tests, or the difference can vanish silently."
+        )
+        return (1 if exact else 0), message
+    return 0, "floor matches the discovered count exactly."
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--exact", action="store_true",
+        help="fail unless the floor equals the discovered count "
+        "(integration-time re-pin check)",
+    )
+    args = parser.parse_args(argv)
+    count = count_discovered()
     print(
         f"Discovered {count} tests "
         f"(floor: {MINIMUM_DISCOVERED_TESTS})."
     )
-    if count < MINIMUM_DISCOVERED_TESTS:
-        print(
-            "error: discovered test count dropped below the floor; "
-            "tests were lost or stopped being collected. If the "
-            "removal was deliberate, lower MINIMUM_DISCOVERED_TESTS "
-            "in scripts/check_test_count.py in the same change.",
-            file=sys.stderr,
-        )
-        return 1
-    return 0
+    code, message = evaluate(count, exact=args.exact)
+    print(message, file=sys.stderr if code else sys.stdout)
+    return code
 
 
 if __name__ == "__main__":

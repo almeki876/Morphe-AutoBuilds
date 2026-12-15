@@ -69,13 +69,21 @@ class ProviderOrderTests(unittest.TestCase):
         self.assertLess(order.index("fdroid"), order.index("apkmirror"))
 
     def test_module_history_reorders_download_priority(self) -> None:
-        state = _state_with("pord-app", "apkmirror", failures=3)
+        # PDCA P-03/P-04: download_priority contains only providers
+        # that can genuinely be attempted for the app (youtube has
+        # no github config), and a demonstrated failure demotes
+        # apkmirror behind the non-demoted module chain.  F-Droid
+        # is in the chain since PDCA P-06 made it a real,
+        # package-addressed download provider: it needs no
+        # per-app config, so youtube can genuinely attempt it.
+        state = _state_with("youtube", "apkmirror", failures=3)
         with mock.patch.object(
             provider_breaker, "current_state", return_value=state
         ):
-            priority = providers.download_priority("pord-app")
-        self.assertLess(priority.index("github"), priority.index("apkmirror"))
-        self.assertIn("apkpure", priority)  # fallback still present
+            priority = providers.download_priority("youtube")
+        self.assertNotIn("github", priority)
+        self.assertIn("fdroid", priority)
+        self.assertLess(priority.index("apkpure"), priority.index("apkmirror"))
 
     def test_metadata_override_wins_over_history(self) -> None:
         state = _state_with("pord-app", "google-play", failures=5)

@@ -11,6 +11,7 @@ import json
 import os
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -263,16 +264,26 @@ class AssetGuardTests(unittest.TestCase):
         # LEG-02 + leg-meta: per-target aggregation cut the count
         # from 12 to 4 (incl. the build-status bundle successful
         # legs upload for resume-from-draft), so even a 90-target
-        # run fits the draft.
+        # run fits the draft.  Exact coefficients are pinned once
+        # in test_r2a_remediation (PDCA P-68); here the shape is
+        # derived from the production constants.
+        per_target = generate_release_tag.ASSETS_PER_TARGET_ESTIMATE
+        run_level = generate_release_tag.RUN_LEVEL_ASSET_ESTIMATE
         self.assertEqual(
-            generate_release_tag.projected_asset_count([{}] * 84), 343
+            generate_release_tag.projected_asset_count([{}] * 84),
+            84 * per_target + run_level,
         )
         self.assertLess(
             generate_release_tag.projected_asset_count([{}] * 90),
             generate_release_tag.GITHUB_ASSET_LIMIT,
         )
+        oversized = (
+            generate_release_tag.GITHUB_ASSET_LIMIT - run_level
+        ) // per_target + 1
         self.assertGreaterEqual(
-            generate_release_tag.projected_asset_count([{}] * 333),
+            generate_release_tag.projected_asset_count(
+                [{}] * oversized
+            ),
             generate_release_tag.GITHUB_ASSET_LIMIT,
         )
 
@@ -381,21 +392,58 @@ class StrippedDraftRecoveryTests(unittest.TestCase):
 
 
 class ResumeStrengthTests(unittest.TestCase):
-    """HQ-H-34: resume verifies at publish-gate strength."""
+    """HQ-H-34: resume verifies at publish-gate strength.
 
+    PDCA P-10: the fixture carries the real shapes -- a final
+    APK name attributable to its pair, a tag-matched exclusions
+    file, and a VT report with complete provenance and a clean
+    entry for the pair -- because resume now re-derives the VT
+    decision instead of only parsing JSON.
+    """
+
+    APK = "app-arm64-v8a-src-v1.apk"
     COMPLETE = [
-        "app.apk", "SHA256SUMS.txt", "virustotal-cache-v1.json",
+        APK, "SHA256SUMS.txt", "virustotal-cache-v1.json",
         "virustotal_exclusions.json", "virustotal_base_results.json",
         "virustotal_base_results.md", "virustotal_final_results.json",
         "virustotal_final_results.md",
     ]
 
     def _resume(self, names: list[str]) -> None:
-        def fake_download(_tag, _repo, _name, dest):
-            if "resume-integrity" in str(dest):
+        def fake_download(_tag, _repo, name, dest):
+            if name == "virustotal_exclusions.json":
+                Path(dest).write_text(json.dumps({
+                    "version": 1, "release_tag": TAG, "exclusions": [],
+                }), encoding="utf-8")
+            elif name == "virustotal_base_results.json":
+                Path(dest).write_text(json.dumps({
+                    "results": [{
+                        "file": "app-src-arm64-v8a.apk",
+                        "sha256": "b" * 64,
+                        "size": 123,
+                        "analysis_id": "analysis-app-src",
+                        "verdict": "clean",
+                        "malicious": 0, "suspicious": 0,
+                        "harmless": 25, "undetected": 45,
+                        "timeout": 0, "failure": 0, "unsupported": 0,
+                        "method": "cache",
+                        "engines": {},
+                        "permalink": "https://example.invalid/vt",
+                        "last_analysis_date": int(time.time()),
+                        "reanalyzed": False,
+                    }],
+                    "failures": [],
+                    "provenance": {
+                        "run_id": "1", "run_attempt": "1",
+                        "release_tag": TAG,
+                    },
+                }), encoding="utf-8")
+            elif "resume-integrity" in str(dest):
                 Path(dest).write_text("{}", encoding="utf-8")
-                return
-            Path(dest).write_text(f"{'a' * 64}  app.apk\n", encoding="utf-8")
+            else:
+                Path(dest).write_text(
+                    f"{'a' * 64}  {self.APK}\n", encoding="utf-8"
+                )
 
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(
             draft_release, "list_asset_names", return_value=list(names)
@@ -403,7 +451,7 @@ class ResumeStrengthTests(unittest.TestCase):
             draft_release, "download_asset", side_effect=fake_download
         ), mock.patch.object(
             draft_release, "list_asset_records",
-            return_value=[("app.apk", "sha256:" + "a" * 64)],
+            return_value=[(self.APK, "sha256:" + "a" * 64)],
         ), mock.patch.object(
             create_release, "snapshot_persist_inputs",
             return_value=Path(directory) / "persist-inputs",

@@ -18,6 +18,7 @@ and version commands still use ordinary command timeouts.
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import logging
 import os
@@ -675,6 +676,20 @@ def _verified_playfetch_files(manifest_path: Path, package: str) -> list[Path]:
     return apk_files
 
 
+def _signer_observation_kwargs(app_name, provider):
+    """PDCA P-05 wiring: pass app/provider to the signer-observation
+    registry check in validate_identity (batch 9). Filtered by the
+    callee signature so this tree also runs before that registry
+    change is integrated; once integrated both kwargs flow through.
+    """
+    try:
+        params = inspect.signature(apk_identity.validate_identity).parameters
+    except (TypeError, ValueError):
+        return {}
+    kwargs = {"signer_app_name": app_name, "signer_provider": provider}
+    return {key: value for key, value in kwargs.items() if key in params}
+
+
 def _download_with_playfetch_google_play(
     package: str,
     output_dir: Path,
@@ -741,7 +756,16 @@ def _download_with_playfetch_google_play(
         )
         try:
             identity = apk_identity.validate_identity(
-                packaged, package, None, **signer_kwargs
+                packaged,
+                package,
+                None,
+                # HQ #8 unpinned minimum, and the P-05 observation
+                # check needs require_signer to run at all.
+                require_signer=True,
+                **signer_kwargs,
+                **_signer_observation_kwargs(
+                    providers.app_name_for_package(package), "google-play"
+                ),
             )
         except Exception:
             packaged.unlink(missing_ok=True)
@@ -819,7 +843,16 @@ def _download_with_apkeep_google_play(
         )
         try:
             identity = apk_identity.validate_identity(
-                packaged, package, None, **signer_kwargs
+                packaged,
+                package,
+                None,
+                # HQ #8 unpinned minimum, and the P-05 observation
+                # check needs require_signer to run at all.
+                require_signer=True,
+                **signer_kwargs,
+                **_signer_observation_kwargs(
+                    providers.app_name_for_package(package), "google-play"
+                ),
             )
         except Exception:
             packaged.unlink(missing_ok=True)
@@ -941,6 +974,9 @@ def _validate_current_fallback(
             strict_version=True,
             require_signer=True,
             **signer_kwargs,
+            **_signer_observation_kwargs(
+                providers.app_name_for_package(package), "google-play"
+            ),
         )
     except Exception:
         path.unlink(missing_ok=True)

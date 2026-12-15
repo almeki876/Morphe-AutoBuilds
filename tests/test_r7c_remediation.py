@@ -216,6 +216,7 @@ class ToleratedVerdictTests(unittest.TestCase):
             "verdict": TOLERATED_VERDICT,
             "engines": {"MaxSecure": {"category": "malicious", "result": "PUP/Android.Generic"}},
             "permalink": "https://www.virustotal.com/gui/file/bbb",
+            "last_analysis_date": NOW,
         }
         self.assertEqual(
             virustotal_gate._effective_verdict(row), TOLERATED_VERDICT

@@ -7,10 +7,13 @@ makes the page a machine-readable versionName -> versionCode table for apps
 the package-addressed metadata providers (APKPure, Uptodown, APKMirror) do
 not carry.
 
-This module is an identity resolver only: it never downloads APK bytes. It
-follows the same contract as the APKPure/APKMirror resolvers so the provider
-registry can opt it in by mapping a provider name to this module; results
-that do not exactly match a patch candidate are discarded by the caller.
+This module is an identity resolver only: it never downloads APK bytes.
+It is registered in ``providers.IDENTITY_ONLY_MODULES``, not in the
+download ``providers.MODULES``: the site exposes release headings
+(identity) but no machine-readable exact-version download endpoint,
+and as an untrusted mirror it is not promoted to a download route
+(PDCA P-06 declaration withdrawal). Results that do not exactly match
+a patch candidate are discarded by the caller.
 """
 
 from __future__ import annotations

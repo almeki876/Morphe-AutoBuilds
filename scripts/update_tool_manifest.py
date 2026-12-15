@@ -16,23 +16,32 @@ new release (e.g. renamed beyond the version substitution) aborts
 the whole run: the manifest is left untouched and the exit code is
 non-zero, with a per-tool ledger explaining each verdict.
 
-Pins whose assets are not hosted on github.com (e.g. the GitLab
-paresh-patches source) are skipped, not failed: the GitHub API can
-never verify them, and failing on them would block every verified
-bump behind a permanent 404 (issue #1678).  Their pins stay
-fail-closed and are bumped by hand.
+GitLab-hosted pins (the paresh-patches source; owner decision
+2026-12-15) auto-track through the GitLab Releases API.  GitLab
+publishes no asset digests, so the two routes there are two
+independent downloads of the same release asset over two distinct
+gitlab.com URLs (the API's direct asset URL and the release
+downloads path); both must agree on digest and size before the pin
+moves.  A pin hosted anywhere else cannot be verified by either
+route and is a verification failure, never reported as current.
+
+Bumps are applied per tool (P-20): one tool failing verification
+no longer blocks every other tool's verified bump.
 
 Exit codes: 0 = every pin already current, nothing changed;
-3 = at least one pin was bumped and the manifest rewritten;
-1 = verification failed, nothing changed;
+3 = at least one pin was bumped, none failed, manifest rewritten;
+4 = partial: at least one pin was bumped AND at least one failed
+verification; the verified bumps were written, the failed pins
+were left untouched;
+1 = verification failed and nothing was bumped, manifest untouched;
 2 = infrastructure error (manifest unreadable/invalid, rewritten
 manifest failed re-validation, or another error outside per-tool
 verification), nothing changed.  HQ-L-39: 1 and 2 must differ so a
 workflow can tell "upstream did not verify" from "our own setup is
-broken".  Required workflow mapping (operations.yml, not edited
-here): 0/3 = success paths as today; 1 = open/update the rejection
-issue as today; 2 = fail the job loudly as an infrastructure error
-(do NOT file it as a verification rejection).
+broken".  Workflow mapping (operations.yml): 0/3 = success paths;
+4 = commit the partial bump AND open/update the rejection issue;
+1 = open/update the rejection issue; 2 = fail the job loudly as an
+infrastructure error (do NOT file it as a verification rejection).
 """
 
 from __future__ import annotations
@@ -57,11 +66,18 @@ from src.tool_manifest import ToolPin
 
 EXIT_CURRENT = 0
 EXIT_BUMPED = 3
+EXIT_PARTIAL = 4
 EXIT_FAILED = 1
 EXIT_INFRASTRUCTURE = 2
 
-FetchJson = Callable[[str], dict]
+FetchJson = Callable[[str], Any]
 Download = Callable[[str], tuple[str, int]]
+
+# Download guard rails (C-04): verification downloads only ever come
+# from the two release hosts the pins themselves use, and no pinned
+# tool asset is anywhere near this size (the largest is ~50 MB).
+_DOWNLOAD_HOSTS = {"github.com", "gitlab.com"}
+_MAX_DOWNLOAD_BYTES = 512 * 1024 * 1024
 
 
 class UpdateError(RuntimeError):
@@ -90,63 +106,206 @@ def _candidate_asset_names(asset_name: str, old_tag: str, new_tag: str) -> list[
 @dataclass
 class ToolOutcome:
     name: str
-    status: str  # "current" | "bumped" | "failed" | "skipped"
+    status: str  # "current" | "bumped" | "failed"
     ledger: list[str] = field(default_factory=list)
     new_entry: dict[str, Any] | None = None
 
 
-def _fetch_json(url: str) -> dict:
-    request = urllib.request.Request(
-        url,
-        headers={
-            "Accept": "application/vnd.github+json",
-            "User-Agent": "Morphe-AutoBuilds-tool-manifest",
-            **(
-                {"Authorization": f"Bearer {token}"}
-                if (token := os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN"))
-                else {}
-            ),
-        },
-    )
+def _fetch_json(url: str) -> Any:
+    host = urllib.parse.urlparse(url).hostname or ""
+    headers = {
+        "Accept": "application/json",
+        "User-Agent": "Morphe-AutoBuilds-tool-manifest",
+    }
+    # The GitHub token must never travel to another host (GitLab
+    # included): it is attached only for api.github.com.
+    if host == "api.github.com":
+        headers["Accept"] = "application/vnd.github+json"
+        token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(request, timeout=60) as response:
-        payload = json.load(response)
-    if not isinstance(payload, dict):
-        raise UpdateError(f"GitHub API returned a non-object payload for {url}")
-    return payload
+        return json.load(response)
 
 
 def _download(url: str) -> tuple[str, int]:
     """Download one asset to a temp file; return (sha256, size)."""
+    parts = urllib.parse.urlparse(url)
+    if parts.scheme != "https" or (parts.hostname or "") not in _DOWNLOAD_HOSTS:
+        raise UpdateError(f"refusing verification download from {url!r}")
     with tempfile.TemporaryDirectory(prefix="morphe-tool-") as tmp:
         target = Path(tmp) / "asset"
         request = urllib.request.Request(
             url, headers={"User-Agent": "Morphe-AutoBuilds-tool-manifest"}
         )
+        size = 0
         with urllib.request.urlopen(request, timeout=300) as response, target.open("wb") as out:
             while chunk := response.read(1024 * 1024):
+                size += len(chunk)
+                if size > _MAX_DOWNLOAD_BYTES:
+                    raise UpdateError(
+                        f"verification download from {url!r} exceeds "
+                        f"{_MAX_DOWNLOAD_BYTES} bytes; refusing"
+                    )
                 out.write(chunk)
         return tool_manifest.sha256_file(target), target.stat().st_size
+
+
+def _evaluate_gitlab_tool(
+    pin: ToolPin, fetch_json: FetchJson, download: Download
+) -> ToolOutcome:
+    """Auto-track a GitLab-hosted pin (paresh-patches, P-19).
+
+    GitLab publishes no asset digests, so the two routes are two
+    independent downloads of the same release asset over two
+    distinct gitlab.com URLs: the Releases API's direct asset URL
+    and the release downloads path.  Both must agree on digest and
+    size; anything else leaves the pin untouched.  This proves the
+    same transport integrity the GitHub route proves (see the
+    trust-source limitation in src/tool_manifest.py), and it is
+    the same evidence the pin was bootstrapped with.
+    """
+    outcome = ToolOutcome(name=pin.name, status="current")
+    project = urllib.parse.quote(f"{pin.user}/{pin.repo}", safe="")
+    api = f"https://gitlab.com/api/v4/projects/{project}/releases?per_page=100"
+    try:
+        releases = fetch_json(api)
+    except Exception as error:  # noqa: BLE001 - ledger, then abort
+        outcome.status = "failed"
+        outcome.ledger.append(f"{pin.name}: GitLab releases query failed: {error}")
+        return outcome
+    if not isinstance(releases, list):
+        outcome.status = "failed"
+        outcome.ledger.append(
+            f"{pin.name}: GitLab API returned a non-list payload for {api}"
+        )
+        return outcome
+    published = [
+        release
+        for release in releases
+        if isinstance(release, dict) and release.get("released_at")
+    ]
+    published.sort(key=lambda release: str(release["released_at"]), reverse=True)
+    if not published:
+        outcome.status = "failed"
+        outcome.ledger.append(f"{pin.name}: GitLab project has no published release")
+        return outcome
+    release = published[0]
+    latest_tag = str(release.get("tag_name") or "").strip()
+    if not latest_tag:
+        outcome.status = "failed"
+        outcome.ledger.append(f"{pin.name}: latest GitLab release has no tag_name")
+        return outcome
+    if _version_key(latest_tag) <= _version_key(pin.version):
+        outcome.ledger.append(
+            f"{pin.name}: pin {pin.version} is current (latest: {latest_tag})"
+        )
+        return outcome
+
+    assets = release.get("assets") if isinstance(release.get("assets"), dict) else {}
+    links = {
+        str(link.get("name") or ""): link
+        for link in assets.get("links") or []
+        if isinstance(link, dict)
+    }
+    new_assets: dict[str, Any] = {}
+    for asset_name in pin.assets:
+        candidates = _candidate_asset_names(asset_name, pin.version, latest_tag)
+        found = [name for name in candidates if name in links]
+        if len(found) != 1:
+            outcome.status = "failed"
+            outcome.ledger.append(
+                f"{pin.name}: asset {asset_name!r} not found under an "
+                f"expected name in {latest_tag} (looked for "
+                f"{candidates}); a rename beyond the version "
+                "substitution needs human review"
+            )
+            return outcome
+        name = found[0]
+        link = links[name]
+        downloads_url = (
+            f"https://gitlab.com/{pin.user}/{pin.repo}/-/releases/"
+            f"{urllib.parse.quote(latest_tag, safe='')}/downloads/"
+            f"{urllib.parse.quote(name, safe='')}"
+        )
+        routes: list[str] = []
+        # The downloads path first: it is the URL written into the
+        # pin, so it must be one of the verified routes.
+        for candidate_url in (
+            downloads_url,
+            str(link.get("direct_asset_url") or ""),
+            str(link.get("url") or ""),
+        ):
+            parts = urllib.parse.urlparse(candidate_url)
+            if (
+                parts.scheme == "https"
+                and parts.hostname == "gitlab.com"
+                and candidate_url not in routes
+            ):
+                routes.append(candidate_url)
+        if len(routes) < 2:
+            outcome.status = "failed"
+            outcome.ledger.append(
+                f"{pin.name}: fewer than two distinct gitlab.com "
+                f"download routes for {name}; two-route verification "
+                "impossible"
+            )
+            return outcome
+        measured: list[tuple[str, int]] = []
+        for route in routes[:2]:
+            try:
+                measured.append(download(route))
+            except Exception as error:  # noqa: BLE001 - ledger, then abort
+                outcome.status = "failed"
+                outcome.ledger.append(
+                    f"{pin.name}: download of {name} via {route} failed: {error}"
+                )
+                return outcome
+        if measured[0] != measured[1]:
+            outcome.status = "failed"
+            outcome.ledger.append(
+                f"{pin.name}: digest/size disagreement for {name}: "
+                f"route 1 measured {measured[0][0]} ({measured[0][1]} "
+                f"bytes), route 2 measured {measured[1][0]} "
+                f"({measured[1][1]} bytes)"
+            )
+            return outcome
+        digest, size = measured[0]
+        outcome.ledger.append(
+            f"{pin.name}: {name} verified by two independent "
+            f"downloads (sha256 {digest}, {size} bytes)"
+        )
+        new_assets[name] = {"url": downloads_url, "sha256": digest, "size": size}
+    outcome.status = "bumped"
+    outcome.new_entry = {
+        "user": pin.user,
+        "repo": pin.repo,
+        "version": latest_tag,
+        "assets": new_assets,
+    }
+    outcome.ledger.append(f"{pin.name}: pin bumped {pin.version} -> {latest_tag}")
+    return outcome
 
 
 def evaluate_tool(
     pin: ToolPin, fetch_json: FetchJson, download: Download
 ) -> ToolOutcome:
     outcome = ToolOutcome(name=pin.name, status="current")
-    # Pins whose assets are not hosted on github.com (e.g. the GitLab
-    # paresh-patches source) can never be verified through the GitHub
-    # API: querying it returns 404 forever, and the all-or-nothing run
-    # then blocks every verified bump behind it (issue #1678).  Such
-    # pins stay fail-closed at their pinned digest and are bumped by
-    # hand; they are not a verification failure.
     hosts = {
         urllib.parse.urlparse(asset.url).hostname for asset in pin.assets.values()
     }
+    if hosts == {"gitlab.com"}:
+        return _evaluate_gitlab_tool(pin, fetch_json, download)
     if hosts != {"github.com"}:
-        outcome.status = "skipped"
+        # No verification route exists for this host.  That is a
+        # failure to verify, not "current" (P-19): reporting it as
+        # current hid the paresh pin behind a green ledger.
+        outcome.status = "failed"
         outcome.ledger.append(
-            f"{pin.name}: pin {pin.version} is not auto-tracked "
-            f"(assets hosted on {', '.join(sorted(h or '?' for h in hosts))}, "
-            "not github.com); pin left unchanged"
+            f"{pin.name}: pin {pin.version} assets are hosted on "
+            f"{', '.join(sorted(h or '?' for h in hosts))}, which has "
+            "no two-route verification path; pin left unchanged"
         )
         return outcome
     api = f"https://api.github.com/repos/{pin.user}/{pin.repo}"
@@ -258,11 +417,16 @@ def run(
         for line in outcome.ledger:
             print(line)
 
-    if any(outcome.status == "failed" for outcome in outcomes):
-        print("Tool manifest NOT updated: at least one tool failed verification.")
-        return EXIT_FAILED
+    failed = [outcome for outcome in outcomes if outcome.status == "failed"]
     bumped = [outcome for outcome in outcomes if outcome.status == "bumped"]
     if not bumped:
+        if failed:
+            print(
+                "Tool manifest NOT updated: "
+                + ", ".join(outcome.name for outcome in failed)
+                + " failed verification and nothing verified to apply."
+            )
+            return EXIT_FAILED
         print("Tool manifest already current; nothing changed.")
         return EXIT_CURRENT
 
@@ -288,6 +452,16 @@ def run(
             f"{outcome.name} -> {outcome.new_entry['version']}" for outcome in bumped
         )
     )
+    if failed:
+        # Per-tool partial application (P-20): verified bumps land
+        # even while another tool is stuck; the exit code still
+        # tells the workflow to file the rejection issue.
+        print(
+            "Tool manifest partially updated: "
+            + ", ".join(outcome.name for outcome in failed)
+            + " failed verification and kept the old pin."
+        )
+        return EXIT_PARTIAL
     return EXIT_BUMPED
 
 

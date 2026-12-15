@@ -1,0 +1,789 @@
+{
+  "apps": {
+    "1-1-1-1": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "273a3a5e09dc720d3b3945162e724d9a69b21fc542bed7457f115966b145e8bc"
+          ]
+        }
+      }
+    },
+    "accubattery": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "64a540def335ef350880cb6608c9265bb4cbf7fbde40d3d8c06aeb997c27635e"
+          ]
+        }
+      }
+    },
+    "adguard": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-13",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "bdcc3c69c26d4627773ae6d7e7e5b2c89e94ed8dc02261525ff80ac4c9412db7"
+          ]
+        }
+      }
+    },
+    "adobe-acrobat": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "b6dd0562256487fcd6c98cde137858ef50d9adb9f9cd2f1ca58c5357efdf0faf"
+          ]
+        }
+      }
+    },
+    "adobe-scan": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "b6dd0562256487fcd6c98cde137858ef50d9adb9f9cd2f1ca58c5357efdf0faf"
+          ]
+        }
+      }
+    },
+    "alarmy": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "5e87efccb28481ac52dfb98062172b3fca18c9d154dd1714a92f6e1e7a7f7082"
+          ]
+        }
+      }
+    },
+    "amazon-music": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625"
+          ]
+        }
+      }
+    },
+    "amazon-shopping": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625"
+          ]
+        }
+      }
+    },
+    "audio-editor": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "9e4143e4f02fc56050a48dbb11c6e04c55125cbd402bbc0ad587f327ccf60d55"
+          ]
+        }
+      }
+    },
+    "brave": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-14",
+          "observations": 3,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "9c2db70513515fdbfbbc585b3edf3d7123d4dc67c94ffd306361c1d79bbf18ac"
+          ]
+        }
+      }
+    },
+    "brave-beta": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "9c2db70513515fdbfbbc585b3edf3d7123d4dc67c94ffd306361c1d79bbf18ac"
+          ]
+        }
+      }
+    },
+    "brave-nightly": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-15",
+          "observations": 3,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "9c2db70513515fdbfbbc585b3edf3d7123d4dc67c94ffd306361c1d79bbf18ac"
+          ]
+        }
+      }
+    },
+    "call-recorder": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "90ce1b280bb7fdf06ac20635af15ff11e97d0c7eeeaaa295f247cad236ea1d3e"
+          ]
+        }
+      }
+    },
+    "countdown-widget": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "2bb643a3a90de0ec32e8e1ea8dcbfac612e85351e0d41b62bfe91c771b26b218"
+          ]
+        }
+      }
+    },
+    "crunchyroll": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "1c2dbdd136487d30a37ee0ee380e615e8a2341c0f2ac91165199e54b744c7ec7"
+          ]
+        }
+      }
+    },
+    "disney-plus": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-15",
+          "observations": 4,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "b4d251e979ea974d8f070feb5ab69fc4c2873f4e8add421ff63ad5f2789d63d4"
+          ]
+        }
+      }
+    },
+    "duolingo": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-15",
+          "observations": 4,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "1233ff6de4c70ef4d7deae54af15b167fc7cfd2539517bd2175870f3cb771731"
+          ]
+        }
+      }
+    },
+    "excel": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "b925136f3ea7c0a1951690a1ab313910da81f40994a85342ec622888f1287051"
+          ]
+        }
+      }
+    },
+    "fing": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "937750e2329daef691db2fc5c4f8e50127454e60073a8f22cfd94e038fb7fa4a"
+          ]
+        }
+      }
+    },
+    "foldersync": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "2d20101d3a406316ab4331f75e1292e61b7981dc36e8084b2d2597ec407c3e05"
+          ]
+        }
+      }
+    },
+    "gboard": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-14",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ]
+        }
+      }
+    },
+    "github": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-14",
+          "observations": 3,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "df08c9f2d809189d9d506497c15745a7395a41536efb433e3aee1aedbe11b261"
+          ]
+        }
+      }
+    },
+    "google-news": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ]
+        }
+      }
+    },
+    "google-photos": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a",
+            "5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6"
+          ]
+        }
+      }
+    },
+    "google-recorder": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "ad574faaeda5563e6778e74ca4a094ab7f759ab0879cb42e85215ad4eb3eb4e8"
+          ]
+        }
+      }
+    },
+    "ilovepdf": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "d36aa4f8780c982853e75476b6740ef10c2bb2cce972b5ff515eb2ea8edf891c"
+          ]
+        }
+      }
+    },
+    "kahoot": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "9c67d32ca3204ea78040f778acde0d08b1bc6a0f198805bd0bcfc392be5cc2f8"
+          ]
+        }
+      }
+    },
+    "kinemaster": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "b2b90f2f5a3679186fb82a6fb8c07f5e6ab4b55ea01b5625b28a9b5549fc6988"
+          ]
+        }
+      }
+    },
+    "kinestop": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "2f84fb3c3a39caf201a11154037b50d32c05a4c118b8f139f9c79c15fbd55482"
+          ]
+        }
+      }
+    },
+    "line": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-15",
+          "observations": 4,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "e682fe0bcd60907dfed515e0b8a4de03aa1c281d111a07833986602b6098afd2",
+            "e6e8036e01234e919fbe9cf9ea5d210435cfc0542328641aa70a018f52f63cf8"
+          ]
+        }
+      }
+    },
+    "mega": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "b7f9372b649f4c9d03f4cbc74c37b218e94b03cdf95fd8142d76225fe62393d9"
+          ]
+        }
+      }
+    },
+    "musicolet": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-15",
+          "observations": 4,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "8a4d4121f541e3644c1fd1e5c3502eb4bea49792cafd26e600d413cd1f10851f"
+          ]
+        }
+      }
+    },
+    "netflix-ninja": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-14",
+          "observations": 4,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
+          ]
+        }
+      }
+    },
+    "ninja-vpn": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2"
+          ]
+        }
+      }
+    },
+    "nova": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "47f8423082f390616c1809262aa6df3a11449a7bd05800cedc3da6774bd4ee9b"
+          ]
+        }
+      }
+    },
+    "photomath": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "6064bcc95bb6ed5201c34e96af454a6c365256898918f540be4bd17e7d24a5f1"
+          ]
+        }
+      }
+    },
+    "photoshop-mix": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "1f6fc38867acb7c706925c6d23333077264a583bd92b0353396431dca837bb96"
+          ]
+        }
+      }
+    },
+    "pixiv": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "e9408c92d2d2eaa8e37f32cc065111c8cef1f926e753f5842b772c49f996d9fb"
+          ]
+        }
+      }
+    },
+    "prime-video": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-14",
+          "observations": 3,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625"
+          ]
+        }
+      }
+    },
+    "prime-video-android-tv": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-14",
+          "observations": 8,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625"
+          ]
+        }
+      }
+    },
+    "proton-mail": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-15",
+          "observations": 4,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "dcc9439ec1a6c6a8d0203f3423ee42bcc8b970628e53cb73a0393f398dd5b853"
+          ]
+        }
+      }
+    },
+    "sd-maid-se": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "afe37fe1ef44c17d661e2ab04c77ee7284ff9540d568ba9a1df56f5f59ceae12"
+          ]
+        }
+      }
+    },
+    "sleep-as-android": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-13",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "2f84fb3c3a39caf201a11154037b50d32c05a4c118b8f139f9c79c15fbd55482"
+          ]
+        }
+      }
+    },
+    "smart_launcher": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-14",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "dbc3effb13da2f7447a07f29b9e9c605e301d001196301897a1656c75b22de60"
+          ]
+        }
+      }
+    },
+    "soundcloud": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ]
+        }
+      }
+    },
+    "speedtest": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 4,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "2033a8e5fd016f338d4a6e4f48c77e40545311298a07347217e0e8e72dd0edcb"
+          ]
+        }
+      }
+    },
+    "threads": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-13",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "5367570bad488d8da6a0fab78d9766a1a4c23c3c70fac0ad2e91c8f0bd58b432",
+            "8f38da6b4dc34b1900353bde4630043198cbe3ef7214151f86679cd000c90500"
+          ]
+        }
+      }
+    },
+    "tiktok": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-14",
+          "observations": 3,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"
+          ]
+        }
+      }
+    },
+    "tumblr": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "39ac9c821ad2d605e4849f066e8aad3cca27d5e13eb03ad8755be234a2985dfd"
+          ]
+        }
+      }
+    },
+    "twitch": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53"
+          ]
+        }
+      }
+    },
+    "twitch-android-tv": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-14",
+          "observations": 4,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53"
+          ]
+        }
+      }
+    },
+    "windscribe-vpn": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-13",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "932dd4e6fc65a076fdfa37e92a47269f34753e0bd5d8fe7ffe0ad0743c0bc5fe"
+          ]
+        }
+      }
+    },
+    "windy": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "487e861a84064f74742069e3062759f273f3909ed7ff242d37e8206aa3082663"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-14",
+          "observations": 2,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "487e861a84064f74742069e3062759f273f3909ed7ff242d37e8206aa3082663"
+          ]
+        }
+      }
+    },
+    "word": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-11",
+          "observations": 1,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "b925136f3ea7c0a1951690a1ab313910da81f40994a85342ec622888f1287051"
+          ]
+        }
+      }
+    },
+    "wps-office": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-15",
+          "observations": 4,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "643990878d3ca83952a5be5f3e58d9f8bb6cdc57bf0f228700212071c68db3d7"
+          ]
+        }
+      }
+    },
+    "xodo": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-15",
+          "observations": 4,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "4b64ff7b9eabd688754309e19167b3db49cd327577f37081c9bcbf19deab10a3"
+          ]
+        }
+      }
+    },
+    "xrecorder": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-14",
+          "observations": 3,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "11d5525d76147b28fc6d974abc56710576cf14a7ce78cf8e75fd8a67e312cec0"
+          ]
+        }
+      }
+    },
+    "youtube": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-15",
+          "observations": 20,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a",
+            "5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6"
+          ]
+        }
+      }
+    },
+    "youtube-music": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2026-12-11",
+          "last_seen": "2026-12-15",
+          "observations": 17,
+          "seeded_from": "release-details download-status logs",
+          "signer_sha256": [
+            "6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1",
+            "a2a1ad7ba7f41dfca4514e2afeb90691719af6d0fdbed4b09bbf0ed897701ceb"
+          ]
+        }
+      }
+    }
+  },
+  "changes": [],
+  "version": 1
+}

@@ -1,3 +1,4 @@
+import ipaddress
 import re
 import logging
 import os
@@ -17,7 +18,7 @@ from sys import exit
 import subprocess
 from pathlib import Path
 from urllib.parse import urlparse, unquote, parse_qs, urlsplit
-from src.versioning import VersionCandidate, parse_candidates
+from src.versioning import VersionCandidate, candidate_order_key, parse_candidates
 from src import cli_launch, console_output
 
 
@@ -114,6 +115,111 @@ def _positive_number_from_env(name: str, default: float) -> float:
         return default
 
 
+# --- Child-process environment isolation (P-07) ---------------------
+# Third-party patch bundles are loaded by the CLI in jobs that also
+# hold credentials (download / operations).  A bundle is executable
+# code; the child process that loads it must never inherit the
+# job's credentials through the environment.  run_process() strips
+# credential-shaped variables by default; callers that genuinely
+# need a credential in the child must say so explicitly.
+# The runner's step-to-step injection files are stripped as well
+# (reaudit2 H-2): GITHUB_ENV / GITHUB_PATH / GITHUB_OUTPUT /
+# GITHUB_STEP_SUMMARY / GITHUB_STATE are paths the runner applies
+# to later steps of the same job, so a bundle child that can write
+# to them can plant a PATH shim or environment values for a later
+# credential-bearing step even without seeing any credential
+# itself.  The ACTIONS_* service URLs are runner control surface
+# of the same kind (cache / results / runtime endpoints).
+_RUNNER_CONTROL_ENV_EXACT = {
+    "GITHUB_ENV",
+    "GITHUB_PATH",
+    "GITHUB_OUTPUT",
+    "GITHUB_STEP_SUMMARY",
+    "GITHUB_STATE",
+    "ACTIONS_RUNTIME_URL",
+    "ACTIONS_CACHE_URL",
+    "ACTIONS_RESULTS_URL",
+}
+_CREDENTIAL_ENV_MARKERS = (
+    "TOKEN",
+    "SECRET",
+    "PASSWORD",
+    "PASSWD",
+    "CREDENTIAL",
+    "PRIVATE_KEY",
+    "API_KEY",
+    "APIKEY",
+    "ACCESS_KEY",
+    "AUTH",
+    "PAT",
+    "COOKIE",
+    "SESSION",
+)
+_CREDENTIAL_ENV_EXACT = {
+    "GH_TOKEN",
+    "GITHUB_TOKEN",
+    "ACTIONS_RUNTIME_TOKEN",
+    "ACTIONS_ID_TOKEN_REQUEST_TOKEN",
+    "ACTIONS_ID_TOKEN_REQUEST_URL",
+}
+
+
+def _is_credential_env_name(name: str) -> bool:
+    upper = name.upper()
+    if upper in _CREDENTIAL_ENV_EXACT:
+        return True
+    # Match whole underscore-separated parts (plus the two joined
+    # forms) so PATH, AUTHOR and similar innocent names survive.
+    parts = set(upper.split("_"))
+    if parts & set(_CREDENTIAL_ENV_MARKERS):
+        return True
+    return upper.endswith(("_API_KEY", "_PRIVATE_KEY", "_ACCESS_KEY"))
+
+
+def _is_runner_control_env_name(name: str) -> bool:
+    return name.upper() in _RUNNER_CONTROL_ENV_EXACT
+
+
+def sanitized_child_env(env: dict | None = None) -> dict:
+    """Environment for a child process with credentials removed.
+
+    Runner step-injection variables (GITHUB_ENV and friends) are
+    removed too; see _RUNNER_CONTROL_ENV_EXACT above.
+    """
+    source = os.environ if env is None else env
+    return {
+        name: value
+        for name, value in source.items()
+        if not _is_credential_env_name(name)
+        and not _is_runner_control_env_name(name)
+    }
+
+
+def validate_public_https_url(url: str) -> str:
+    """Refuse non-HTTPS or non-public download URLs (P-78).
+
+    Provider responses decide where APK bytes come from; a
+    downgraded http:// URL or a private/loopback/link-local target
+    must never be fetched.  Hostnames are not resolved here (DNS
+    rebinding is out of scope for this layer); IP literals and
+    obviously-internal names are rejected outright.
+    """
+    parts = urlsplit(str(url or "").strip())
+    if parts.scheme != "https":
+        raise ValueError(f"refusing non-HTTPS download URL: {safe_url_for_log(url)}")
+    hostname = (parts.hostname or "").casefold()
+    if not hostname:
+        raise ValueError(f"refusing download URL without a host: {safe_url_for_log(url)}")
+    if hostname == "localhost" or hostname.endswith((".localhost", ".local", ".internal", ".intranet", ".home", ".corp")):
+        raise ValueError(f"refusing internal download host: {hostname}")
+    try:
+        address = ipaddress.ip_address(hostname)
+    except ValueError:
+        address = None
+    if address is not None and not address.is_global:
+        raise ValueError(f"refusing non-public download address: {hostname}")
+    return url
+
 def safe_url_for_log(url: str) -> str:
     """Drop query strings/fragments so signed download credentials are never logged."""
     parts = urlsplit(url)
@@ -173,6 +279,7 @@ def cf_aware_get(url: str, retries: int | None = None, **kwargs):
     """
     from src import reset_http_session, session as current_session
 
+    validate_public_https_url(url)
     _session = current_session
 
     if retries is None:
@@ -190,6 +297,9 @@ def cf_aware_get(url: str, retries: int | None = None, **kwargs):
         response = None
         try:
             response = _session.get(url, **kwargs)
+            # A redirect must not downgrade the scheme or land on a
+            # non-public address (P-78).
+            validate_public_https_url(str(getattr(response, "url", "") or url))
             if is_bot_challenge(response):
                 challenge_hostname = (
                     urlparse(response.url).hostname or hostname
@@ -450,7 +560,10 @@ def list_versions_timeout() -> float:
 
 def _log_cli_output(line: str) -> None:
     """Stream a CLI child's output line into the log (visible, not silent)."""
-    logging.info("cli: %s", line.rstrip())
+    logging.info(
+        "cli: %s",
+        console_output.neutralize_workflow_commands(line.rstrip()),
+    )
 
 
 def run_process(
@@ -463,6 +576,8 @@ def run_process(
     shell: bool = False,
     on_output: Optional[Callable[[str], None]] = None,
     timeout: Optional[float] = None,
+    env: Optional[dict] = None,
+    inherit_credentials: bool = False,
 ) -> Optional[str]:
     if timeout is None:
         timeout = _default_process_timeout()
@@ -478,9 +593,25 @@ def run_process(
         # Single seam for every CLI launch: bundles that embed slf4j classes
         # missing from the CLI need a supplemental class-path entry (cli_launch).
         command = cli_launch.prepare_command(command)
+    # P-07: children (above all the CLI loading third-party patch
+    # bundles) never inherit job credentials unless the caller
+    # explicitly opts in.  Opting in to credentials does not opt
+    # in to the runner step-injection files: those stay stripped
+    # on both paths (reaudit2 H-2).
+    if inherit_credentials:
+        child_env = {
+            name: value
+            for name, value in (
+                os.environ if env is None else env
+            ).items()
+            if not _is_runner_control_env_name(name)
+        }
+    else:
+        child_env = sanitized_child_env(env)
     process = subprocess.Popen(
         command,
         cwd=str(cwd) if cwd else None,
+        env=child_env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -541,7 +672,7 @@ def run_process(
                 if on_output:
                     on_output(line)
                 if not silent:
-                    console_output.safe_print(line.rstrip(), flush=True)
+                    console_output.safe_print_external(line.rstrip(), flush=True)
                 if capture:
                     output_lines.append(line)
         process.stdout.close()
@@ -598,6 +729,12 @@ def _stability_component(version: str) -> list[int]:
 
 
 def normalize_version(version: str) -> list[int]:
+    # PDCA P-73: ``+...`` build metadata and a trailing calendar date
+    # are provenance, not version components.  Without this,
+    # ``26.22.0+rc3-2026.12.02`` outranked the plain ``26.22.0``
+    # release and ``26.16.0-rc2-2026.09.08`` outranked ``26.16.0``.
+    version = version.split('+', 1)[0]
+    version = re.sub(r"[-_.]\d{4}\.\d{1,2}\.\d{1,2}$", "", version)
     parts = version.split('.')
     normalized = []
     for part in parts:
@@ -627,11 +764,13 @@ def normalize_version(version: str) -> list[int]:
 def get_highest_version(versions: list[str]) -> str | None:
     if not versions:
         return None
-    highest_version = versions[0]
-    for v in versions[1:]:
-        if normalize_version(v) > normalize_version(highest_version):
-            highest_version = v
-    return highest_version
+    # PDCA P-73: deterministic on ties -- the plain spelling wins
+    # over an equivalent decorated one ("26.22.0" over
+    # "26.22.0+rc3-2026.12.02"), regardless of input order.
+    return max(
+        versions,
+        key=lambda v: (normalize_version(v), -len(v), v),
+    )
 
 _LOG_LEVEL_PREFIXES = ("info:", "warning:", "warn:", "debug:", "trace:")
 _NO_COMPATIBLE_VERSIONS = "no compatible versions found"
@@ -820,7 +959,9 @@ def get_supported_version_candidates(
             "list-versions output contained no recognized version, any, or null policy"
         )
 
-    candidates.sort(key=lambda item: normalize_version(item.name), reverse=True)
+    # PDCA P-73: name order first, versionCode breaks same-name ties,
+    # so the selected candidate never depends on CLI output order.
+    candidates.sort(key=candidate_order_key, reverse=True)
     logging.info(
         "CLI parsed compatible versions: %s",
         [candidate.describe() for candidate in candidates],

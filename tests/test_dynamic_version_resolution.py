@@ -80,7 +80,7 @@ class ResolveVersionCodeTests(unittest.TestCase):
 
     def _walk(self, modules, priority):
         return (
-            mock.patch.object(providers, "MODULES", modules),
+            mock.patch.object(providers, "IDENTITY_MODULES", modules),
             mock.patch.object(
                 providers, "IDENTITY_RESOLUTION_PRIORITY", priority
             ),

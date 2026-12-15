@@ -192,12 +192,21 @@ class ProviderHealthIdempotencyTests(unittest.TestCase):
              "at": "2026-12-09T00:00:00+00:00", "run_id": "999",
              "app": "app", "source": "src"},
         ]
-        with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp):
-            self.assertTrue(persist_provider_health.apply_records(records))
-            self.assertFalse(persist_provider_health.apply_records(records))
-            state = json.loads(
-                Path("provider-health-state.json").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            # P-86: HEALTH_FILE is repository-absolute, so name the
+            # temp health file explicitly instead of relying on CWD.
+            health_file = Path(tmp) / "provider-health-state.json"
+            self.assertTrue(
+                persist_provider_health.apply_records(
+                    records, health_file=health_file
+                )
             )
+            self.assertFalse(
+                persist_provider_health.apply_records(
+                    records, health_file=health_file
+                )
+            )
+            state = json.loads(health_file.read_text(encoding="utf-8"))
         self.assertEqual(
             state["providers"]["softonic"]["consecutive_failures"], 1
         )

@@ -194,6 +194,27 @@ def resolve_candidate_identities(
     return resolved
 
 
+def _sort_version_candidates(
+    versions: list[VersionCandidate],
+) -> list[VersionCandidate]:
+    """Newest first, deterministically (batch-7 handoff).
+
+    Name alone left same-name candidates in page order, so a
+    code-only hotfix could lose to an older build depending on
+    listing order; the code (then the raw spelling) breaks ties.
+    """
+    return sorted(
+        versions,
+        key=lambda item: (
+            utils.normalize_version(item.name),
+            int(item.code) if str(item.code or "").isdigit() else -1,
+            item.name,
+            str(item.code or ""),
+        ),
+        reverse=True,
+    )
+
+
 def get_latest_version(app_name: str, config: dict) -> str | None:
     try:
         response = _versions_page(app_name, config)
@@ -211,11 +232,7 @@ def get_latest_version(app_name: str, config: dict) -> str | None:
                 versions.append(candidate)
         if not versions:
             return None
-        versions.sort(
-            key=lambda item: utils.normalize_version(item.name),
-            reverse=True,
-        )
-        return versions[0].name
+        return _sort_version_candidates(versions)[0].name
     except Exception as error:
         logging.warning("apkcombo: latest version lookup failed for %s: %s", app_name, error)
         return None

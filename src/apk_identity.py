@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Collection
 
 from dataclasses import dataclass, replace
+from datetime import date
+import json
 import logging
 import os
 import re
@@ -399,6 +401,326 @@ def verify_signing_cert(
     return tuple(sorted(expected))
 
 
+# ---------------------------------------------------------------------------
+# Signer observation registry (PDCA P-05, trust on first use)
+#
+# Only 22 of 81 apps carry a two-route-confirmed signer pin. For the
+# rest, the first observed signer per (app, provider) is recorded in
+# signer-observations.json and a later *different* signer from the
+# same provider stops that leg: a silent re-signing is exactly the
+# counterfeit shape the pin exists to catch, and it must not pass
+# unrecorded. The rules that keep normal builds unobstructed
+# (さき 2026-12-15):
+#
+# - A first observation never stops a build; it is only recorded.
+# - Signers are recorded per provider, because distributions differ
+#   legitimately (Google Play carries the developer signer, F-Droid
+#   rebuilds carry the F-Droid signer). A provider change alone is
+#   never a signer change: a new provider's first observation is
+#   recorded, not rejected, even when it differs from another
+#   provider's recorded signer.
+# - Seeded entries whose origin provider is unknown (``unknown``,
+#   recovered from pre-sidecar cache restores in release-details)
+#   prove only that the signer was seen before; a mismatch against
+#   an unknown-origin entry records the concrete provider instead of
+#   stopping, because the unknown origin may itself have been a
+#   different distribution.
+# - Only a mismatch against the same concrete provider stops the
+#   leg, and it keeps stopping until a human either promotes the new
+#   signer to a pin (two-route confirmation) or updates the
+#   registry: the recorded entry is never silently overwritten.
+# - A pinned app never consults the registry; the pin stays the
+#   strict, exact-set gate above.
+# ---------------------------------------------------------------------------
+
+SIGNER_REGISTRY_ENV_VAR = "MORPHE_SIGNER_REGISTRY"
+SIGNER_REGISTRY_VERSION = 1
+# Per-leg observation delta (reaudit-2 P-05): a download leg runs on
+# a throwaway runner, so writing the registry file there records
+# nothing durable -- the first observation was discarded every run
+# and the change check could never fire.  When this env var names a
+# path, every observation is also appended there as a delta event;
+# the leg-meta bundle carries the delta to the tail job, which folds
+# it into the committed registry (scripts/
+# aggregate_signer_observations.py) before the persist snapshot.
+SIGNER_DELTA_ENV_VAR = "MORPHE_SIGNER_DELTA_PATH"
+_UNKNOWN_PROVIDER = "unknown"
+# Route spellings that mean the same distribution and therefore
+# share one recorded signer (reaudit-2 L-1: the browser routes and
+# the F-Droid archive are the same distributions as their canonical
+# providers, not new ones).
+_PROVIDER_ALIASES = {
+    "aurora-google-play": "google-play",
+    "gplaydl": "google-play",
+    "playfetch": "google-play",
+    "google_play": "google-play",
+    "browser-apkmirror": "apkmirror",
+    "browser-uptodown": "uptodown",
+    "fdroid-archive": "fdroid",
+    "cache": _UNKNOWN_PROVIDER,
+    "github base apk cache": _UNKNOWN_PROVIDER,
+    "": _UNKNOWN_PROVIDER,
+}
+
+
+def normalize_signer_provider(provider: str | None) -> str:
+    """Canonical provider key for signer observations."""
+    key = str(provider or "").strip().lower()
+    return _PROVIDER_ALIASES.get(key, key)
+
+
+def signer_registry_path(path: Path | str | None = None) -> Path:
+    """Registry location: explicit, env override, else repository root."""
+    if path is not None:
+        return Path(path)
+    override = os.getenv(SIGNER_REGISTRY_ENV_VAR)
+    if override:
+        return Path(override)
+    return Path(__file__).resolve().parent.parent / "signer-observations.json"
+
+
+def load_signer_registry(path: Path | str | None = None) -> dict:
+    """Load the signer observation registry ({} when absent).
+
+    A present but unreadable/corrupt registry raises instead of
+    silently forgetting every recorded signer: forgetting is what
+    would let a changed signer pass as a first observation.
+    """
+    registry_path = signer_registry_path(path)
+    try:
+        raw = registry_path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return {"version": SIGNER_REGISTRY_VERSION, "apps": {}}
+    except OSError as error:
+        raise ApkIdentityError(
+            f"signer observation registry unreadable: {registry_path}: {error}",
+            code="APK_IDENTITY_UNREADABLE",
+        ) from error
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as error:
+        raise ApkIdentityError(
+            f"signer observation registry is not valid JSON: {registry_path}: {error}",
+            code="APK_IDENTITY_UNREADABLE",
+        ) from error
+    if not isinstance(data, dict) or not isinstance(data.get("apps", {}), dict):
+        raise ApkIdentityError(
+            f"signer observation registry has unexpected shape: {registry_path}",
+            code="APK_IDENTITY_UNREADABLE",
+        )
+    data.setdefault("version", SIGNER_REGISTRY_VERSION)
+    data.setdefault("apps", {})
+    return data
+
+
+@dataclass(frozen=True)
+class SignerObservation:
+    """Outcome of checking one observed signer against the registry.
+
+    ``action`` is one of ``first-observation`` (recorded, build
+    proceeds), ``match`` (same provider, same signer),
+    ``match-new-provider`` (signer already recorded under another
+    provider; recorded for this provider too), or ``change`` (same
+    concrete provider, different signer: the leg must stop).
+    """
+
+    action: str
+    app_name: str
+    provider: str
+    observed: tuple[str, ...]
+    recorded: tuple[str, ...] = ()
+
+
+def _registry_entry(registry: dict, app_name: str, provider: str) -> dict | None:
+    apps = registry.get("apps") or {}
+    app_entry = apps.get(app_name) or {}
+    providers = app_entry.get("providers") or {}
+    entry = providers.get(provider)
+    return entry if isinstance(entry, dict) else None
+
+
+def _entry_signers(entry: dict | None) -> tuple[str, ...]:
+    if not entry:
+        return ()
+    values = entry.get("signer_sha256") or []
+    if isinstance(values, str):
+        values = [values]
+    return tuple(sorted(normalize_cert_sha256(str(value)) for value in values))
+
+
+def check_signer_observation(
+    app_name: str,
+    provider: str | None,
+    observed: Collection[str],
+    registry: dict,
+) -> SignerObservation:
+    """Judge one observed signer set against the registry (pure)."""
+    provider_key = normalize_signer_provider(provider)
+    observed_set = tuple(sorted(normalize_cert_sha256(str(v)) for v in observed))
+    same = _entry_signers(_registry_entry(registry, app_name, provider_key))
+    if same:
+        if same == observed_set:
+            return SignerObservation(
+                "match", app_name, provider_key, observed_set, same
+            )
+        if provider_key != _UNKNOWN_PROVIDER:
+            return SignerObservation(
+                "change", app_name, provider_key, observed_set, same
+            )
+        # Unknown-origin seed mismatch proves nothing about this
+        # distribution; fall through and record concretely below.
+    apps = registry.get("apps") or {}
+    providers = (apps.get(app_name) or {}).get("providers") or {}
+    for other_provider, entry in providers.items():
+        if other_provider == provider_key:
+            continue
+        if _entry_signers(entry if isinstance(entry, dict) else None) == observed_set:
+            return SignerObservation(
+                "match-new-provider", app_name, provider_key, observed_set, observed_set
+            )
+    return SignerObservation(
+        "first-observation", app_name, provider_key, observed_set, same
+    )
+
+
+def _append_signer_delta(decision: SignerObservation, stamp: str) -> None:
+    """Append one observation event to the per-leg delta file.
+
+    Written only when ``MORPHE_SIGNER_DELTA_PATH`` is set (the
+    download-leg workflow steps), mirroring VT_USAGE_DELTA_PATH: a
+    local/test run must not drop delta files into the tree.  The
+    tail job re-derives the decision against the committed registry
+    when folding, so the event carries the raw observation, not a
+    verdict to trust.  A write failure is logged, not raised: the
+    leg's own decision (including a ``change`` stop) stands either
+    way, and the next run re-observes.
+    """
+    raw = os.getenv(SIGNER_DELTA_ENV_VAR, "").strip()
+    if not raw:
+        return
+    delta_path = Path(raw)
+    event = {
+        "app": decision.app_name,
+        "provider": decision.provider,
+        "signer_sha256": list(decision.observed),
+        "action": decision.action,
+        "recorded_signer_sha256": list(decision.recorded),
+        "date": stamp,
+    }
+    try:
+        events: list = []
+        if delta_path.is_file():
+            existing = json.loads(delta_path.read_text(encoding="utf-8"))
+            if not isinstance(existing, list):
+                raise ValueError("signer delta is not a JSON list")
+            events = existing
+        events.append(event)
+        delta_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = delta_path.with_name(f".{delta_path.name}.part")
+        temporary.write_text(
+            json.dumps(events, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        temporary.replace(delta_path)
+    except (OSError, ValueError) as error:
+        logging.warning(
+            "Could not append signer observation delta %s: %s",
+            delta_path,
+            error,
+        )
+
+
+def record_signer_observation(
+    app_name: str,
+    provider: str | None,
+    observed: Collection[str],
+    *,
+    path: Path | str | None = None,
+    today: str | None = None,
+) -> SignerObservation:
+    """Check and persist one signer observation.
+
+    Non-change outcomes update the registry atomically (first/last
+    seen dates and an observation count). A ``change`` outcome never
+    overwrites the recorded signer; it appends a deduplicated entry
+    to the registry's ``changes`` list and logs a structured
+    ``SIGNER_CHANGE`` line, so the stop is visible as an issue-grade
+    record instead of a silent gate failure. Persistence failures
+    are logged and do not stop the build on a first observation --
+    the observation is still in the log -- but a change decision is
+    returned regardless of whether its record could be written.
+    """
+    registry_path = signer_registry_path(path)
+    registry = load_signer_registry(registry_path)
+    decision = check_signer_observation(app_name, provider, observed, registry)
+    stamp = today or date.today().isoformat()
+    apps = registry.setdefault("apps", {})
+    app_entry = apps.setdefault(app_name, {})
+    providers = app_entry.setdefault("providers", {})
+    if decision.action == "change":
+        changes = registry.setdefault("changes", [])
+        record = {
+            "app": app_name,
+            "provider": decision.provider,
+            "recorded_signer_sha256": list(decision.recorded),
+            "observed_signer_sha256": list(decision.observed),
+            "date": stamp,
+        }
+        if record not in changes:
+            changes.append(record)
+        logging.error(
+            "SIGNER_CHANGE app=%s provider=%s recorded=%s observed=%s "
+            "date=%s: signer changed for the same provider; holding "
+            "this leg until the new signer is confirmed by two "
+            "independent routes and pinned, or the registry is "
+            "updated by a human",
+            app_name,
+            decision.provider,
+            ",".join(decision.recorded),
+            ",".join(decision.observed),
+            stamp,
+        )
+    else:
+        entry = providers.get(decision.provider)
+        if not isinstance(entry, dict) or _entry_signers(entry) != decision.observed:
+            entry = {
+                "signer_sha256": list(decision.observed),
+                "first_seen": stamp,
+                "last_seen": stamp,
+                "observations": 0,
+            }
+            providers[decision.provider] = entry
+        entry["last_seen"] = stamp
+        entry["observations"] = int(entry.get("observations") or 0) + 1
+        if decision.action == "first-observation":
+            logging.info(
+                "SIGNER_FIRST_OBSERVATION app=%s provider=%s signer=%s "
+                "date=%s: recorded for change detection (not a pin; "
+                "promotion requires two-route confirmation)",
+                app_name,
+                decision.provider,
+                ",".join(decision.observed),
+                stamp,
+            )
+    try:
+        registry_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = registry_path.with_name(f".{registry_path.name}.part")
+        temporary.write_text(
+            json.dumps(registry, ensure_ascii=False, indent=2, sort_keys=True)
+            + "\n",
+            encoding="utf-8",
+        )
+        temporary.replace(registry_path)
+    except OSError as error:
+        logging.warning(
+            "Could not persist signer observation registry %s: %s",
+            registry_path,
+            error,
+        )
+    _append_signer_delta(decision, stamp)
+    return decision
+
+
 _PACKAGE_LINE_RE = re.compile(r"^package:[^\n]*", re.MULTILINE)
 _SPLIT_TOKEN_RE = re.compile(r"\bsplit='([^']+)'")
 
@@ -768,6 +1090,9 @@ def validate_identity(
     allowed_version_codes: Collection[str] = (),
     strict_version: bool = False,
     require_signer: bool = False,
+    signer_app_name: str | None = None,
+    signer_provider: str | None = None,
+    signer_registry_path: Path | str | None = None,
 ) -> ApkIdentity:
     """Verify package/version of the payload.
 
@@ -796,6 +1121,29 @@ def validate_identity(
         signer_sha256 = verify_signing_cert(path, expected_signing_cert_sha256)
     elif require_signer:
         signer_sha256 = verify_signer_present(path)
+        if signer_app_name and signer_provider:
+            # Unpinned app (PDCA P-05): record the first observed
+            # signer per provider and stop the leg only when the
+            # same concrete provider later presents a different
+            # signer. Callers that know the app and the concrete
+            # acquisition provider pass both; without them the
+            # unpinned minimum above is all that can be judged.
+            decision = record_signer_observation(
+                signer_app_name,
+                signer_provider,
+                signer_sha256,
+                path=signer_registry_path,
+            )
+            if decision.action == "change":
+                raise ApkIdentityError(
+                    "APK signer changed for "
+                    f"{signer_app_name} via {decision.provider}: "
+                    f"recorded {', '.join(decision.recorded)}, "
+                    f"observed {', '.join(decision.observed)} in {path}; "
+                    "holding this leg until the new signer is "
+                    "confirmed by two independent routes",
+                    code="APK_SIGNER_MISMATCH",
+                )
     identity = read_identity(path)
     if identity.split_name and not _is_base_identity(identity):
         # W1-03: a lone split module is not an installable app. Letting

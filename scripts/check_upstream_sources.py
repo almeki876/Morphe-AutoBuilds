@@ -2,21 +2,51 @@
 
 GitHub/GitLab Releases are authoritative and prereleases are included. Tag-only
 refs are deliberately ignored because the build requires Release assets.
+
+Health contract (P-11): a source that cannot be fetched, has no published
+release, or is declared in an invalid source file is a failure, not a silent
+"no update".  Every run writes the dispatch outputs (``any_updated``,
+``updated_sources``, ``source_tags``) plus health outputs
+(``source_health_ok``, ``failed_sources``, ``source_failures``,
+``invalid_source_files``, ``source_health_issue_title``) to GITHUB_OUTPUT,
+writes an issue-ready summary to ``upstream-source-health.md``, and only
+then exits 1 when any source failed.  The caller must therefore run this
+step with ``continue-on-error: true``, dispatch builds from the outputs,
+and afterwards fail/report via
+``close_resolved_build_issues.py --sync-source-health`` so detected
+updates are never blocked by an unrelated broken source.
+
+Crash contract (P-11 residual): a crash before the outputs are written
+(corrupt ``last-tags.json``, an unexpected exception) must not vanish
+behind ``continue-on-error``.  ``main()`` therefore writes failure
+health outputs (``source_health_ok=false`` with the crash as the named
+failure) before re-raising, so the caller's sync step files the health
+issue and reddens the job.  A crash that prevents even that write
+(import failure, unwritable GITHUB_OUTPUT) leaves the health output
+empty, which the caller's stage gate treats as a stage failure.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from src.versioning import version_name_order_key
+
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES_DIR = ROOT / "sources"
 STATE_FILE = ROOT / "last-tags.json"
+# Single tracking issue for source-check failures; the sync step in
+# close_resolved_build_issues.py uses the same title.
+SOURCE_HEALTH_ISSUE_TITLE = "[Source Check] Patch source update check is failing"
 
 
 def _is_patch_asset_name(name: object) -> bool:
@@ -25,6 +55,22 @@ def _is_patch_asset_name(name: object) -> bool:
     return normalized.endswith((".mpp", ".rvp")) or (
         normalized.endswith(".jar") and "patch" in normalized
     )
+
+
+def _release_order_key(tag: object, published_at: object) -> tuple:
+    """Order releases by version first, publication time second.
+
+    PDCA P-37: selecting purely by publication time made an old-line
+    hotfix (``v1.9.1`` published after ``v2.0.0``) look like the
+    newest release.  Against a recorded ``v2.0.0`` that read as
+    UPDATED every cycle while the state guard refused to rewind the
+    record -- an endless rebuild loop -- and against a recorded
+    ``v1.9.0`` it built the hotfix and never saw ``v2.0.0`` at all.
+    Version order decides; publication time only breaks ties (and
+    orders tags with no numeric component).
+    """
+    key = version_name_order_key(str(tag or ""))
+    return (key is not None, key or ((0,), 0, 0), str(published_at or ""))
 
 
 def _github_release_has_patch_bundle(release: dict) -> bool:
@@ -82,7 +128,12 @@ def latest_tag(owner: str, repo: str) -> str:
         for release in releases
         if release.get("published_at") and _github_release_has_patch_bundle(release)
     ]
-    releases.sort(key=lambda release: release["published_at"], reverse=True)
+    releases.sort(
+        key=lambda release: _release_order_key(
+            release.get("tag_name"), release.get("published_at")
+        ),
+        reverse=True,
+    )
     return releases[0]["tag_name"] if releases else ""
 
 
@@ -99,24 +150,77 @@ def latest_gitlab_tag(owner: str, repo: str) -> str:
         for release in releases
         if release.get("released_at") and _gitlab_release_has_patch_bundle(release)
     ]
-    releases.sort(key=lambda release: release["released_at"], reverse=True)
+    releases.sort(
+        key=lambda release: _release_order_key(
+            release.get("tag_name"), release.get("released_at")
+        ),
+        reverse=True,
+    )
     return releases[0]["tag_name"] if releases else ""
 
 
-def iter_sources() -> list[dict]:
+def iter_sources_with_errors() -> tuple[list[dict], list[dict]]:
+    """Return (valid sources, failures) for sources/*.json.
+
+    An invalid source file used to be skipped silently (or crash the
+    whole check), so its source vanished from update detection while
+    the run stayed green.  Every invalid file is now a named failure.
+    """
     sources = []
+    failures = []
     for source_path in sorted(SOURCES_DIR.glob("*.json")):
-        repositories = json.loads(source_path.read_text(encoding="utf-8"))
-        if not isinstance(repositories, list) or len(repositories) < 3:
+        try:
+            repositories = json.loads(source_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            failures.append({
+                "source": source_path.stem,
+                "reason": f"invalid source file {source_path.name}: {error}",
+            })
             continue
-        patch = repositories[2]
+        if not isinstance(repositories, list) or len(repositories) < 3:
+            failures.append({
+                "source": source_path.stem,
+                "reason": (
+                    f"invalid source file {source_path.name}: expected a list "
+                    "of at least 3 repository entries"
+                ),
+            })
+            continue
+        meta, patch = repositories[0], repositories[2]
+        if not isinstance(meta, dict) or not isinstance(patch, dict):
+            failures.append({
+                "source": source_path.stem,
+                "reason": (
+                    f"invalid source file {source_path.name}: entries must "
+                    "be objects"
+                ),
+            })
+            continue
+        owner = str(patch.get("user") or "").strip()
+        repo = str(patch.get("repo") or "").strip()
+        if not owner or not repo:
+            failures.append({
+                "source": source_path.stem,
+                "reason": (
+                    f"invalid source file {source_path.name}: patch entry "
+                    "is missing user/repo"
+                ),
+            })
+            continue
         sources.append({
-            "name": str(repositories[0].get("name") or source_path.stem),
-            "owner": str(patch["user"]),
-            "repo": str(patch["repo"]),
+            "name": str(meta.get("name") or source_path.stem),
+            "owner": owner,
+            "repo": repo,
             "ref": str(patch.get("tag") or "latest"),
             "gitlab": bool(patch.get("gitlab")),
         })
+    return sources, failures
+
+
+def iter_sources() -> list[dict]:
+    sources, failures = iter_sources_with_errors()
+    for failure in failures:
+        print(f"WARNING: {failure['source']}: {failure['reason']}")
     return sources
 
 
@@ -128,7 +232,13 @@ def resolve_source_tag(source: dict) -> str:
     return latest_tag(source["owner"], source["repo"])
 
 
-def main() -> int:
+# Set once the dispatch/health outputs have been written, so the
+# crash handler in main() never writes a second, contradictory set.
+_OUTPUTS_WRITTEN = False
+
+
+def _run() -> int:
+    global _OUTPUTS_WRITTEN
     try:
         state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -142,38 +252,187 @@ def main() -> int:
             "recorded state as empty."
         ) from e
     if not isinstance(state, dict):
-        state = {}
+        # Valid JSON, wrong shape: same corruption as unparseable
+        # JSON, same refusal (PDCA P-32).
+        raise SystemExit(
+            "last-tags.json is corrupt (not a JSON object); "
+            "refusing to treat recorded state as empty."
+        )
+
+    sources, failures = iter_sources_with_errors()
+    invalid_source_files = sorted({failure["source"] for failure in failures})
+    for failure in failures:
+        print(f"ERROR: {failure['source']}: {failure['reason']}")
 
     updated_sources: list[str] = []
     source_tags: dict[str, str] = {}
-    for source_spec in iter_sources():
+    for source_spec in sources:
         source = source_spec["name"]
         try:
             current = resolve_source_tag(source_spec)
         except Exception as error:
-            print(f"WARNING: {source}: could not fetch release: {error}")
+            print(f"ERROR: {source}: could not fetch release: {error}")
+            failures.append({
+                "source": source,
+                "reason": f"could not fetch release: {error}",
+            })
             continue
-
-        source_tags[source] = current
 
         previous = state.get(source, "")
         if source_spec["ref"] != "latest":
+            source_tags[source] = current
             print(f"PINNED: {source}: {current} (automatic update detection disabled)")
-        elif current and current != previous:
+        elif not current:
+            # No release with a patch bundle: the source cannot be
+            # built or update-checked, so it is unhealthy, and it must
+            # not enter source_tags as a resolved (empty) tag.
+            print(f"ERROR: {source}: no published release found")
+            failures.append({
+                "source": source,
+                "reason": "no published release with a patch bundle found",
+            })
+        elif (
+            previous
+            and current != previous
+            and version_name_order_key(current) is not None
+            and version_name_order_key(previous) is not None
+            and version_name_order_key(current) < version_name_order_key(previous)
+        ):
+            # PDCA P-37: a resolved tag older than the recorded one
+            # (old-line hotfix, withdrawn release) is not an update.
+            # Marking it UPDATED rebuilt the source every cycle while
+            # the persist guard refused to rewind the record.  The
+            # recorded tag still goes into source_tags (reaudit-2
+            # M-2): omitting the source made downstream resolution
+            # re-resolve it and revive the old bundle in any build
+            # dispatched for other reasons.
+            source_tags[source] = previous
+            print(
+                f"WARNING: {source}: resolved tag {current} is older "
+                f"than recorded {previous}; not treating as an update"
+            )
+        elif current != previous:
+            source_tags[source] = current
             updated_sources.append(source)
             print(f"UPDATED: {source}: {previous or '(untracked)'} -> {current}")
-        elif current:
-            print(f"UNCHANGED: {source}: {current}")
         else:
-            print(f"WARNING: {source}: no published release found")
+            source_tags[source] = current
+            print(f"UNCHANGED: {source}: {current}")
 
+    failures.sort(key=lambda failure: (failure["source"], failure["reason"]))
+    failed_sources = sorted({failure["source"] for failure in failures})
+    health_ok = not failures
+
+    lines = [
+        f"any_updated={'true' if updated_sources else 'false'}",
+        f"updated_sources={','.join(sorted(updated_sources))}",
+        f"source_tags={json.dumps(source_tags, separators=(',', ':'))}",
+        f"source_health_ok={str(health_ok).lower()}",
+        f"failed_sources={','.join(failed_sources)}",
+        f"source_failures={json.dumps(failures, separators=(',', ':'))}",
+        f"invalid_source_files={json.dumps(invalid_source_files, separators=(',', ':'))}",
+        f"source_health_issue_title={SOURCE_HEALTH_ISSUE_TITLE}",
+    ]
     output_file = os.environ.get("GITHUB_OUTPUT")
     if output_file:
         with open(output_file, "a", encoding="utf-8") as output:
-            output.write(f"any_updated={'true' if updated_sources else 'false'}\n")
-            output.write(f"updated_sources={','.join(sorted(updated_sources))}\n")
-            output.write(f"source_tags={json.dumps(source_tags, separators=(',', ':'))}\n")
-    return 0
+            output.write("\n".join(lines) + "\n")
+    else:
+        print("\n".join(lines))
+    _OUTPUTS_WRITTEN = True
+
+    _write_health_summary(failures, len(sources))
+    if not health_ok:
+        print(
+            "::error::Patch source check failed for: "
+            + ", ".join(failed_sources)
+            + ". Detected updates were still written to the outputs; "
+            "the caller must dispatch them, then report this failure."
+        )
+    return 0 if health_ok else 1
+
+
+def _write_health_summary(failures: list[dict], checked: int) -> None:
+    """Write the issue-ready health summary (best effort)."""
+    runner_temp = os.environ.get("RUNNER_TEMP", "").strip()
+    path = Path(
+        os.environ.get("UPSTREAM_SOURCE_HEALTH_FILE")
+        or (Path(runner_temp) / "upstream-source-health.md" if runner_temp else "upstream-source-health.md")
+    )
+    if failures:
+        report = [
+            "## Patch source check",
+            "",
+            "These patch sources could not be checked, so updates from "
+            "them would not be detected:",
+            "",
+        ]
+        report += [
+            f"- **{failure['source']}**: {failure['reason']}"
+            for failure in failures
+        ]
+    else:
+        report = [
+            "## Patch source check",
+            "",
+            f"All {checked} patch sources resolved successfully.",
+        ]
+    try:
+        path.write_text("\n".join(report) + "\n", encoding="utf-8")
+    except OSError as error:
+        print(f"WARNING: could not write {path}: {error}")
+
+
+def _write_crash_outputs(error: BaseException) -> None:
+    """Write failure health outputs for a pre-output crash.
+
+    No updates are claimed (``any_updated=false``): detection did
+    not complete, so nothing may dispatch from this check.  The
+    crash itself is the named failure, so the caller's
+    ``--sync-source-health`` step files/updates the health issue
+    and exits non-zero instead of the crash vanishing behind
+    ``continue-on-error``.
+    """
+    reason = (
+        "patch source check crashed before writing outputs: "
+        f"{type(error).__name__}: {error}"
+    )
+    failures = [{"source": "(source check)", "reason": reason}]
+    lines = [
+        "any_updated=false",
+        "updated_sources=",
+        "source_tags={}",
+        "source_health_ok=false",
+        "failed_sources=(source check)",
+        f"source_failures={json.dumps(failures, separators=(',', ':'))}",
+        "invalid_source_files=[]",
+        f"source_health_issue_title={SOURCE_HEALTH_ISSUE_TITLE}",
+    ]
+    output_file = os.environ.get("GITHUB_OUTPUT")
+    if output_file:
+        with open(output_file, "a", encoding="utf-8") as output:
+            output.write("\n".join(lines) + "\n")
+    else:
+        print("\n".join(lines))
+    _write_health_summary(failures, 0)
+    print(f"::error::{reason}")
+
+
+def main() -> int:
+    global _OUTPUTS_WRITTEN
+    _OUTPUTS_WRITTEN = False
+    try:
+        return _run()
+    except (Exception, SystemExit) as error:
+        # A SystemExit with a success code is not a crash.
+        if isinstance(error, SystemExit) and error.code in (None, 0):
+            raise
+        if not _OUTPUTS_WRITTEN:
+            # If even this write fails, the exception propagates
+            # and the caller sees an empty health output, which
+            # its stage gate treats as a stage failure.
+            _write_crash_outputs(error)
+        raise
 
 
 if __name__ == "__main__":

@@ -39,7 +39,7 @@ class PlayVersionResolverTests(unittest.TestCase):
         fake_module = types.SimpleNamespace(resolve_candidate_identities=resolver)
         modules = {"future-provider": fake_module}
 
-        with patch.object(providers, "MODULES", modules), patch.object(
+        with patch.object(providers, "IDENTITY_MODULES", modules), patch.object(
             providers, "IDENTITY_RESOLUTION_PRIORITY", tuple()
         ):
             resolved = play_version_resolver.resolve_candidate(
@@ -56,7 +56,7 @@ class PlayVersionResolverTests(unittest.TestCase):
             return [VersionCandidate(name="4.5.6", code="45699")]
 
         fake_module = types.SimpleNamespace(resolve_candidate_identities=resolver)
-        with patch.object(providers, "MODULES", {"metadata": fake_module}), patch.object(
+        with patch.object(providers, "IDENTITY_MODULES", {"metadata": fake_module}), patch.object(
             providers, "IDENTITY_RESOLUTION_PRIORITY", ("metadata",)
         ):
             resolved = play_version_resolver.resolve_candidate(
@@ -67,7 +67,7 @@ class PlayVersionResolverTests(unittest.TestCase):
 
     def test_explicit_version_never_silently_becomes_current_release(self) -> None:
         with (
-            patch.object(providers, "MODULES", {}),
+            patch.object(providers, "IDENTITY_MODULES", {}),
             patch.object(providers, "IDENTITY_RESOLUTION_PRIORITY", tuple()),
             patch(
                 "src.google_play_metadata.resolve_candidate_identities",
@@ -145,7 +145,7 @@ class PlayVersionResolverTests(unittest.TestCase):
     def test_public_history_falls_back_to_exact_current_play_metadata(self) -> None:
         requested = VersionCandidate(name="32.13.2.100", raw="32.13.2.100")
         with (
-            patch.object(providers, "MODULES", {}),
+            patch.object(providers, "IDENTITY_MODULES", {}),
             patch.object(providers, "IDENTITY_RESOLUTION_PRIORITY", tuple()),
             patch(
                 "src.google_play_metadata.resolve_candidate_identities",
@@ -253,7 +253,16 @@ class ApkPureIdentityResolverTests(unittest.TestCase):
                 "version_code": 78942,
             }
         ]
-        with patch.object(apkpure, "_history_entries", return_value=rows):
+        # The rejected row leaves the candidate pending, so the
+        # resolver falls through to the CMS archive and then the
+        # detail API.  Both are extra history routes, not the route
+        # under test: mock them empty instead of letting the test
+        # pass only because a real fetch happened to fail.
+        with (
+            patch.object(apkpure, "_history_entries", return_value=rows),
+            patch.object(apkpure, "_cms_history_entries", return_value=[]),
+            patch.object(apkpure, "_detail_identity", return_value=None),
+        ):
             requested = VersionCandidate(name="7.8.9", raw="7.8.9 (5 patches)")
             resolved = apkpure.resolve_candidate_identities(
                 "com.example.app", [requested]
@@ -333,7 +342,7 @@ class ApkMirrorIdentityResolverTests(unittest.TestCase):
             "arch": "arm64-v8a",
         }
         with (
-            patch.object(providers, "MODULES", {"apkmirror": apkmirror}),
+            patch.object(providers, "IDENTITY_MODULES", {"apkmirror": apkmirror}),
             patch.object(providers, "IDENTITY_RESOLUTION_PRIORITY", tuple()),
             patch.object(
                 apkmirror, "_config_for_package", return_value=("example-app", config)
@@ -372,7 +381,7 @@ class PlayVersionResolverHardeningTests(unittest.TestCase):
 
     def _install_providers(self, modules) -> None:
         for patcher in (
-            patch.object(providers, "MODULES", modules),
+            patch.object(providers, "IDENTITY_MODULES", modules),
             patch.object(providers, "IDENTITY_RESOLUTION_PRIORITY", tuple()),
         ):
             patcher.start()
@@ -576,7 +585,7 @@ class PlayVersionResolverParallelTests(unittest.TestCase):
 
     def _install_providers(self, modules) -> None:
         for patcher in (
-            patch.object(providers, "MODULES", modules),
+            patch.object(providers, "IDENTITY_MODULES", modules),
             patch.object(providers, "IDENTITY_RESOLUTION_PRIORITY", tuple()),
         ):
             patcher.start()

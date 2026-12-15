@@ -23,10 +23,11 @@ never entered the history.  Growth is capped: only the newest
 ``MAX_HISTORY_LINES`` (200) lines are kept; older lines are
 pruned on append.
 
-Best-effort by design: the workflow step runs with
-``continue-on-error`` and this script exits 0 even when the
-summary file is missing — the outcome history must never fail
-the reporter that produced the summary.
+The workflow step runs with ``continue-on-error`` so a persist
+failure never fails the reporter job, but this script exits
+non-zero when the record cannot be written (PDCA P-52): a
+silently missing history record is exactly the gap the history
+exists to prevent, and the step must show red.
 """
 
 from __future__ import annotations
@@ -98,17 +99,30 @@ def build_record(
     run_attempt: int = 1,
 ) -> dict:
     """One history record from a summarize() JSON payload."""
+    release = summary.get("release")
+    if not isinstance(release, dict):
+        release = {}
     return {
         "run_id": run_id,
         "run_attempt": int(run_attempt),
         "run_url": run_url,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "verify_mode": verify_mode,
+        # PDCA P-52: keep the publish result beside the run outcome
+        # so history never conflates the two (a cancelled run was
+        # recorded as a plain success; a failed run had published).
+        "release": {
+            "tag": release.get("tag") or None,
+            "published": release.get("published"),
+        },
+        "incident_status": summary.get("incident_status"),
         "summary": {
             "attempted": int(summary.get("attempted") or 0),
             "success": int(summary.get("success") or 0),
             "failure": int(summary.get("failure") or 0),
             "cancelled": int(summary.get("cancelled") or 0),
+            "unrecorded_legs": int(summary.get("unrecorded_legs") or 0),
+            "collect_failed": bool(summary.get("collect_failed")),
             "mass_failure": bool(summary.get("mass_failure")),
         },
         "legs": _legs_from_summary(summary),
@@ -219,16 +233,16 @@ def main(argv: list[str] | None = None) -> int:
         summary = json.loads(args.summary_json.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         print(
-            "::warning::Outcome history not persisted: could not read "
+            "::error::Outcome history not persisted: could not read "
             f"summary JSON {args.summary_json}: {error}"
         )
-        return 0
+        return 1
     if not isinstance(summary, dict):
         print(
-            "::warning::Outcome history not persisted: summary JSON "
+            "::error::Outcome history not persisted: summary JSON "
             f"{args.summary_json} is not an object."
         )
-        return 0
+        return 1
     run_id = args.run_id
     if run_id is None:
         try:
@@ -237,10 +251,10 @@ def main(argv: list[str] | None = None) -> int:
             run_id = 0
     if not run_id:
         print(
-            "::warning::Outcome history not persisted: no run id "
+            "::error::Outcome history not persisted: no run id "
             "(--run-id or GITHUB_RUN_ID)."
         )
-        return 0
+        return 1
     run_attempt = args.run_attempt
     if run_attempt is None:
         try:
@@ -269,14 +283,29 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+def push_with_rebase(run, *, attempts: int = 3, sleep=None) -> bool:
+    """Push HEAD to main, rebasing and retrying on rejection.
+
+    PDCA P-52/P-90: state commits used a bare ``git push`` (or one
+    pull+push), so a concurrent manual/catalog push permanently
+    lost the record.  ``run`` is a subprocess.run-compatible
+    callable returning an object with ``returncode``.
+    """
+    import time
+
+    pause = sleep or time.sleep
+    for attempt in range(attempts):
+        if run(["git", "push", "origin", "HEAD:main"]).returncode == 0:
+            return True
+        if attempt == attempts - 1:
+            break
+        if run(
+            ["git", "pull", "--rebase", "--autostash", "origin", "main"]
+        ).returncode != 0:
+            return False
+        pause(min(8, 2**attempt))
+    return False
+
+
 if __name__ == "__main__":
     sys.exit(main())
-
-
-def push_with_rebase(run, *, attempts: int = 3) -> bool:
-    """HQ-M-28: push retry with rebase (helper for the workflow caller)."""
-    import subprocess, time
-    for i in range(attempts):
-        if run(["git", "push"]).returncode == 0: return True
-        run(["git", "pull", "--rebase"]); time.sleep(min(8, 2**i))
-    return False

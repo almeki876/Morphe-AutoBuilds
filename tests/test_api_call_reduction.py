@@ -241,10 +241,14 @@ class ApiReductionTests(unittest.TestCase):
 
     def test_budget_estimate_and_defer(self) -> None:
         estimate = check_dispatch_quota.estimate_run_calls(92)
-        # Seeded draft id + leg-meta artifacts: ~1,400 modeled
-        # calls for 92 legs (was ~2,250 before this round).
-        self.assertGreater(estimate, 1000)
-        self.assertLess(estimate, 1600)
+        # PDCA P-15: the model now includes the previously
+        # uncounted surfaces (cache listing/hits, patch-bundle
+        # restore, upstream checks) and the 4-assets-per-leg
+        # draft shape; reaudit2 added the cache-update jobs and
+        # tripwire polls: 2,856 modeled calls for 92 legs.  The
+        # old ~1,400 figure excluded the cache listing alone.
+        self.assertGreater(estimate, 2700)
+        self.assertLess(estimate, 3000)
         self.assertEqual(
             check_dispatch_quota.main(
                 ["--legs", "92", "--remaining", "5000", "--limit", "5000"]

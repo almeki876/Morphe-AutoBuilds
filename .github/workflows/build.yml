@@ -1,18 +1,20 @@
 name: Build and Release APKs
 
-# NOTE: ここで cancel-in-progress: true を使ってはいけない。
-# check-upstream（2日に1回 + 手動）が build.yml を dispatch するため、
-# 実行中のビルドが次の dispatch で「理由なく」キャンセルされてしまう。
-# さらにキャンセルされたビルドの更新分は検知済みとして扱われ、取りこぼしの原因になる。
+# NOTE: Do not use cancel-in-progress: true here.
+# check-upstream (daily at 23:00 JST + manual) dispatches build.yml, so
+# a running build would be canceled by the next dispatch for "no reason".
+# Worse, the updates in a canceled build are treated as already detected,
+# which causes them to be missed.
 #
-# 代わりに concurrency グループで実行を直列化する（cancel-in-progress: false）。
-# リリースタグは分粒度（generate_release_tag.py）で、下書きリリースが転送ハブの
-# ため、同分に開始した2実行が同一タグ・同一下書きを共有すると資産が相互に
-# 上書き・混在する（監査 R-01/RC-01）。直列化すれば実行中のビルドが
-# キャンセルされることはなく、各 dispatch は順番に最後まで実行される。
-# queue: max が無いと、キュー待ちは1件だけで、新しい dispatch が古い
-# キュー待ちを置き換え（キャンセル）してしまう（監査 AO-WF-02）。
-# queue: max を指定し、キュー待ちの dispatch が黙って捨てられないようにする。
+# Instead, serialize runs with a concurrency group (cancel-in-progress: false).
+# Release tags have minute granularity (generate_release_tag.py) and the draft
+# release is the transfer hub, so if two runs starting in the same minute
+# shared the same tag and draft, their assets would overwrite and mix with
+# each other (audit R-01/RC-01). Serializing ensures a running build is never
+# canceled and each dispatch runs to completion in order.
+# Without queue: max, only one run can wait in the queue, and a new dispatch
+# would replace (cancel) the older queued run (audit AO-WF-02).
+# Set queue: max so queued dispatches are never silently dropped.
 
 # Default to read-only; jobs that publish or file issues declare the
 # extra scopes they need (least privilege per job).
@@ -38,7 +40,8 @@ env:
 # already covers a newly requested build (AO-WF-05 / AO-X-09).
 run-name: >-
   Build and Release APKs
-  [sources=${{ inputs.updated_sources }} apps=${{ inputs.updated_apps }} apks=${{ inputs.apk_updated_apps }} all=${{ inputs.build_all_sources }}]
+  [sources=${{ inputs.updated_sources }} apps=${{ inputs.updated_apps }} apks=${{ inputs.apk_updated_apps }} all=${{ inputs.build_all_sources }} resume=${{ inputs.resume_draft_tag }}]
+  [scheduled-origin=${{ inputs.scheduled_origin }}]
 
 on:
   workflow_dispatch:
@@ -79,13 +82,54 @@ on:
         description: 'Resume-from-draft: publish this existing draft tag WITHOUT downloading/building/scanning again (collect -> base-APK VT gate -> create-release only). Requires verify_mode=full (download-probe never publishes). Empty = normal run.'
         required: false
         default: ''
+      resume_force:
+        description: 'Bypass the resume retry guard (attempt cap / minimum interval for the same draft tag). Use only after the cause of repeated resume failures is fixed.'
+        required: false
+        default: 'false'
+      scheduled_origin:
+        description: 'Run ID of the scheduled operations run that dispatched this build (empty for manual dispatch). Lets the scheduled-run watch treat this build as scheduled.'
+        required: false
+        default: ''
 
 jobs:
+  # PDCA P-18: fast test gate inside the build run.  Repository
+  # Validation was not a gate for production builds, so a commit
+  # with red unit tests could be dispatched and published.  This
+  # job runs the publish-critical subset (122 tests, ~10s measured
+  # locally 2026-12-15, no GitHub API calls) on the exact commit
+  # being built; download-tools and resume-draft-release need it,
+  # so nothing downloads, builds or publishes past a red gate.
+  # For a full build it also enforces the tail-proof gate (P-29).
+  test-gate:
+    name: Fast Test Gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup Python project
+        uses: ./.github/actions/setup-python-project
+      - name: Run Fast Test Gate
+        env:
+          BUILD_ALL_SOURCES: ${{ github.event.inputs.build_all_sources }}
+        run: |
+          if [ "$BUILD_ALL_SOURCES" = "true" ]; then
+            python3 scripts/ci_fast_gate.py --full-build
+          else
+            python3 scripts/ci_fast_gate.py
+          fi
+
   download-tools:
     name: Download Build Tools
     # Resume-from-draft runs only the resume-draft-release job;
     # every normal job is gated off here or by its needs chain.
     if: ${{ github.event.inputs.resume_draft_tag == '' }}
+    needs: test-gate
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -111,6 +155,29 @@ jobs:
         uses: ./.github/actions/setup-python-project
         with:
           install-dependencies: 'false'
+
+      # PDCA P-51: the quota guard also runs at the build entry, so
+      # a manual dispatch (which bypasses operations.yml) cannot
+      # start into an exhausted quota and die mid-run.  Exit 3
+      # (proven low headroom) fails fast before any leg spends;
+      # exit 2 (unreadable quota) proceeds, matching operations.
+      - name: Check API Quota Headroom
+        if: ${{ github.event.inputs.verify_mode != 'download-probe' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATED_SOURCES: ${{ github.event.inputs.updated_sources }}
+          UPDATED_APPS: ${{ github.event.inputs.updated_apps }}
+          BUILD_ALL: ${{ github.event.inputs.build_all_sources }}
+        run: |
+          legs=$(python3 -c 'import os; apps=[a for a in os.environ.get("UPDATED_APPS", "").split(",") if a.strip()]; print(92 if os.environ.get("BUILD_ALL") == "true" or os.environ.get("UPDATED_SOURCES", "").strip() or not apps else len(apps))')
+          set +e
+          python3 scripts/check_dispatch_quota.py --legs "$legs"
+          quota_status=$?
+          set -e
+          if [ "$quota_status" -eq 3 ]; then
+            echo "::error::API headroom below the dispatch budget for $legs leg(s); refusing to start into an exhausted quota. Re-dispatch in a fresher quota window."
+            exit 1
+          fi
 
       - name: Validate Repository Configuration
         run: python3 scripts/validate_repository.py
@@ -175,6 +242,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SOURCE_TAGS_JSON:           ${{ steps.resolve-tags.outputs.resolved_tags }}
         run: python3 scripts/download_all_tools.py
+
+      # P-39: hash-verify pinned assets on every restore, exact
+      # hit included (the download step above is skipped then).
+      - name: Verify Pinned Tool Cache
+        run: python3 scripts/download_all_tools.py --verify-pinned-cache
 
       - name: Report Tool Download Failures
         if: always() && github.event.inputs.verify_mode != 'download-probe'
@@ -243,7 +315,13 @@ jobs:
     name: Tripwire (mass-failure monitor)
     if: ${{ github.event.inputs.resume_draft_tag == '' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 80
+    # PDCA P-16: the monitor caps itself at 6 hours
+    # (TRIPWIRE_MAX_SECONDS); the job timeout is a backstop ABOVE
+    # that cap (370 = 360 + 10), not below it.  The old 80 minutes
+    # killed the monitor mid-download-phase on full builds, left
+    # later mass failures unwatched, and turned successful builds
+    # into failed runs.
+    timeout-minutes: 370
     permissions:
       actions: write
       issues: write
@@ -253,12 +331,38 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          # PDCA P-82: the monitor is stdlib-only and needs just its
+          # own script; do not fetch the whole tree (including the
+          # growing release-details/ archive) for it.
+          sparse-checkout: scripts/tripwire_monitor.py
+          sparse-checkout-cone-mode: false
 
       - name: Monitor Run for Mass Download Failure
         id: monitor
+        # PDCA P-16: the job timeout (370 min) sits above the
+        # monitor's own 6 h cap, so the monitor always exits by
+        # itself first and a job timeout never fails the watched
+        # run.  PDCA reaudit2: a gave-up monitor (cap reached or
+        # polling dead for a full tolerance window) also exits 0
+        # -- it must not turn a successful build into a failed
+        # run.  It surfaces as a ::warning:: annotation plus
+        # gave_up=true, repeated into the step summary below.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/tripwire_monitor.py --run-id "${{ github.run_id }}" --repo "${{ github.repository }}"
+
+      - name: Report Tripwire Gave Up
+        # PDCA reaudit2: gave-up stays a warning (the build result
+        # is unaffected) but is never silent -- annotation here
+        # and a line in the run summary.
+        if: ${{ always() && steps.monitor.outputs.gave_up == 'true' }}
+        run: |
+          echo "::warning::Tripwire monitor gave up without a verdict; the rest of the download phase ran unmonitored. See the monitor step log for the reason."
+          {
+            echo "## Tripwire"
+            echo
+            echo "- Monitor gave up without a verdict; the rest of the download phase ran unmonitored (build result unaffected)."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Tripwire Log Archive (Artifact)
         if: ${{ always() && (steps.monitor.outputs.tripped == 'true' || hashFiles('tripwire-logs/TRIPPED') != '') }}
@@ -353,7 +457,8 @@ jobs:
 
   # Asset transfer hub: build outputs move through a draft release for
   # this run's tag instead of Actions artifacts (artifact storage quota
-  # is exhausted; release assets are not quota-limited).  The job itself
+  # was exhausted by APK artifacts in 2026-12; release assets are
+  # not quota-limited.  Bounded artifact use: SETUP.md P-93).  The job itself
   # always runs so dependents are never skipped; only the step is gated
   # (download-probe runs must not create anything).
   ensure-draft-release:
@@ -390,6 +495,62 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 -m scripts.draft_release ensure
+
+      # PDCA P-15: take the base-APK cache asset listing ONCE here
+      # (per_page=100) and share it to every download leg as an
+      # artifact snapshot, instead of each leg paging the whole
+      # cache release itself.  Best-effort: on any failure the legs
+      # fall back to their own API listing.
+      - name: Snapshot Base APK Cache Assets
+        if: ${{ github.event.inputs.verify_mode != 'download-probe' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CACHE_TAG: 'base-apk-cache-v4-ja-jp-px9a-split'
+        run: |
+          release_id=$(gh api "repos/${{ github.repository }}/releases?per_page=100" --paginate --slurp --jq "[.[][] | select(.tag_name == \"$CACHE_TAG\")] | first | .id // empty")
+          if [ -z "$release_id" ]; then
+            echo "::warning::base-APK cache release $CACHE_TAG not found in release list; download legs will list it themselves."
+            exit 0
+          fi
+          gh api "repos/${{ github.repository }}/releases/$release_id/assets?per_page=100" --paginate --slurp > /tmp/cache-assets-pages.json
+          python3 - "$release_id" <<'PYEOF'
+          import json, os, sys
+          pages = json.load(open("/tmp/cache-assets-pages.json"))
+          rows = [
+              {
+                  "name": asset.get("name"),
+                  "url": asset.get("url"),
+                  "state": asset.get("state"),
+                  "digest": asset.get("digest"),
+                  "size": asset.get("size"),
+              }
+              for page in pages
+              for asset in page
+          ]
+          payload = {
+              "version": 1,
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "tag": os.environ["CACHE_TAG"],
+              "assets": rows,
+          }
+          with open("base-apk-cache-assets.json", "w", encoding="utf-8") as fh:
+              json.dump(payload, fh)
+              fh.write("\n")
+          print(f"base-APK cache snapshot: {len(rows)} asset(s)")
+          PYEOF
+
+      - name: Upload Base APK Cache Asset Snapshot
+        if: ${{ github.event.inputs.verify_mode != 'download-probe' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: base-apk-cache-asset-snapshot
+          path: base-apk-cache-assets.json
+          if-no-files-found: warn
+          retention-days: 1
+          overwrite: true
 
       # Housekeeping: failed/cancelled runs leave their transfer draft
       # behind (it can only be removed after publishing, which never
@@ -450,6 +611,8 @@ jobs:
       MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
       MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
       MORPHE_API_COUNT_JOB: download-apps
+      # PDCA P-15: shared cache asset listing (see ensure job).
+      BASE_APK_CACHE_ASSET_SNAPSHOT: ${{ github.workspace }}/base-apk-cache-assets.json
     permissions:
       contents: write
     strategy:
@@ -493,6 +656,11 @@ jobs:
           echo "::warning::Tools cache miss; downloading build tools in this job."
           python3 scripts/download_all_tools.py
 
+      # P-39: hash-verify pinned assets on every restore, exact
+      # hit included (the download step above is skipped then).
+      - name: Verify Pinned Tool Cache
+        run: python3 scripts/download_all_tools.py --verify-pinned-cache
+
       # setup-java consults the runner tool cache first (tool-cache
       # find()): a restored Temurin 21 means no re-download in any of
       # the ~180 matrix legs. RC8-01: the key carries a monthly
@@ -534,6 +702,13 @@ jobs:
       - name: Install pinned Google Play clients
         run: python3 scripts/install_google_play_clients.py
 
+      - name: Download Base APK Cache Asset Snapshot
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: base-apk-cache-asset-snapshot
+          path: ${{ github.workspace }}
+
       - name: Download Base APK (Primary)
         id: download-apk-primary
         continue-on-error: true
@@ -563,6 +738,11 @@ jobs:
           BASE_APK_CACHE_REPOSITORY: ${{ github.repository }}
           DOWNLOAD_RUN_TIMEOUT: '1080'
           DOWNLOAD_STAGE: 'primary'
+          # Per-leg signer observation delta (reaudit-2 P-05):
+          # bundled into leg-meta below and folded into the
+          # committed registry in create-release; without it
+          # the leg's first observation dies with the runner.
+          MORPHE_SIGNER_DELTA_PATH: signer-observations-delta.json
         run: python3 scripts/run_logged.py --output download-primary.log -- python3 scripts/download_apks.py
 
       - name: Connect failed download to Japanese Tailscale exit node
@@ -616,6 +796,11 @@ jobs:
           BASE_APK_CACHE_REPOSITORY: ${{ github.repository }}
           DOWNLOAD_RUN_TIMEOUT: '840'
           DOWNLOAD_STAGE: 'japan'
+          # Per-leg signer observation delta (reaudit-2 P-05):
+          # bundled into leg-meta below and folded into the
+          # committed registry in create-release; without it
+          # the leg's first observation dies with the runner.
+          MORPHE_SIGNER_DELTA_PATH: signer-observations-delta.json
         run: python3 scripts/run_logged.py --output download-japan.log -- python3 scripts/download_apks.py
 
       - name: Return to default route after Japan attempt
@@ -649,6 +834,11 @@ jobs:
           BASE_APK_CACHE_REPOSITORY: ${{ github.repository }}
           DOWNLOAD_RUN_TIMEOUT: '540'
           DOWNLOAD_STAGE: 'rescue'
+          # Per-leg signer observation delta (reaudit-2 P-05):
+          # bundled into leg-meta below and folded into the
+          # committed registry in create-release; without it
+          # the leg's first observation dies with the runner.
+          MORPHE_SIGNER_DELTA_PATH: signer-observations-delta.json
         run: python3 -m scripts.run_provider_rescue
 
       - name: Resolve Download Result
@@ -706,6 +896,14 @@ jobs:
           VT_ANALYSIS_TIMEOUT_SECONDS: '2700'
           VT_MAX_RETRIES: '6'
           VT_MAX_ANALYSIS_AGE_DAYS: '90'
+          # Daily VT API usage ledger (committed state file). The
+          # scanner records its consumption here; the create-release
+          # recovery step records into the same ledger, which the
+          # persist job commits back to main.
+          VT_API_USAGE_PATH: virustotal-api-usage.json
+          # Per-leg usage delta (PDCA P-63): written only when this
+          # is set, then bundled into the leg-meta upload below.
+          VT_USAGE_DELTA_PATH: vt-usage-delta.json
         run: |
           mkdir -p vt-results
           if [ -n "$VIRUSTOTAL_API_KEY" ]; then
@@ -816,6 +1014,8 @@ jobs:
             --app "$APP_NAME" --source "$SOURCE"
             --entry-glob 'download-status=download-status/*.txt'
             --optional-entry-glob 'provider-outcomes=provider-outcomes/*.json'
+            --optional-entry-glob 'vt-usage=vt-usage-delta.json'
+            --optional-entry-glob 'signer-observations=signer-observations-delta.json'
           )
           if [ "$DOWNLOAD_OUTCOME" = "success" ]; then
             args+=(
@@ -980,6 +1180,11 @@ jobs:
         run: |
           echo "::warning::Tools cache miss; downloading build tools in this job."
           python3 scripts/download_all_tools.py
+
+      # P-39: hash-verify pinned assets on every restore, exact
+      # hit included (the download step above is skipped then).
+      - name: Verify Pinned Tool Cache
+        run: python3 scripts/download_all_tools.py --verify-pinned-cache
 
       # setup-java consults the runner tool cache first (tool-cache
       # find()): a restored Temurin 21 means no re-download in any of
@@ -1175,7 +1380,8 @@ jobs:
       # leg cannot write to the draft release without the very
       # write token this order removes from it.  retention-days: 1
       # and compression-level: 0 (APKs are already zip files) keep
-      # the artifact-quota footprint as small as possible.
+      # the artifact-quota footprint as small as possible (the one
+      # APK-bearing artifact; SETUP.md P-93 inventory).
       - name: Write Build Handover Manifest
         if: always()
         env:
@@ -1403,6 +1609,15 @@ jobs:
     permissions:
       contents: write
       issues: write
+    outputs:
+      collected_statuses: ${{ steps.reporter.outputs.collected_statuses }}
+      failure_statuses: ${{ steps.reporter.outputs.failure_statuses }}
+      published_issues: ${{ steps.reporter.outputs.published_issues }}
+      publish_failures: ${{ steps.reporter.outputs.publish_failures }}
+      aggregated_failures: ${{ steps.reporter.outputs.aggregated_failures }}
+      expected_legs: ${{ steps.reporter.outputs.expected_legs }}
+      missing_legs: ${{ steps.reporter.outputs.missing_legs }}
+      unreported_failures: ${{ steps.reporter.outputs.unreported_failures }}
     env:
       MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
       MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
@@ -1463,7 +1678,13 @@ jobs:
           fi
 
       - name: Create or Update App Issues
+        id: reporter
         env:
+          # Lets the reporter detect "matrix existed but statuses
+          # were lost" (zero or partial collection, reconciled by
+          # leg identity) and fail with unreported_failures=true
+          # instead of exiting 0 and suppressing the fallback.
+          EXPECTED_MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           # E7-O2: the commit SHA the run built from, rendered in
@@ -1517,8 +1738,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      contents: write
+      # P-42: artifacts + issues only; no contents write.
+      contents: read
       issues: write
+    outputs:
+      collected_statuses: ${{ steps.reporter.outputs.collected_statuses }}
+      failure_statuses: ${{ steps.reporter.outputs.failure_statuses }}
+      published_issues: ${{ steps.reporter.outputs.published_issues }}
+      publish_failures: ${{ steps.reporter.outputs.publish_failures }}
+      aggregated_failures: ${{ steps.reporter.outputs.aggregated_failures }}
+      expected_legs: ${{ steps.reporter.outputs.expected_legs }}
+      unreported_failures: ${{ steps.reporter.outputs.unreported_failures }}
 
     steps:
       - name: Checkout Repository
@@ -1544,6 +1774,7 @@ jobs:
         run: python3 scripts/collect_leg_artifacts.py --artifacts-dir leg-artifacts --root .
 
       - name: Create Partial Patch Failure Issues
+        id: reporter
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -1677,7 +1908,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: write
+      # P-42: artifacts + issues only; no contents write.
+      contents: read
     outputs:
       successful_pairs: ${{ steps.viability.outputs.successful_pairs }}
     steps:
@@ -1800,7 +2032,7 @@ jobs:
           python3 scripts/collect_leg_artifacts.py
           --artifacts-dir leg-artifacts
           --leg-meta-dir leg-meta-artifacts
-          --only apks,vt-chunks,base-manifests,download-results,provider-outcomes
+          --only apks,vt-chunks,base-manifests,download-results,provider-outcomes,vt-usage,signer-observations
           --summary-file leg-meta-summary.json
           --root .
 
@@ -1824,13 +2056,30 @@ jobs:
             python3 -m scripts.draft_release collect --root . --only apks,build-results --skip-leg-meta-bundles
           else
             echo "::warning::leg-meta artifacts cover $legs/$expected legs; falling back to full draft collect."
-            python3 -m scripts.draft_release collect --root . --only apks,build-results,vt-chunks,base-manifests,download-results
+            python3 -m scripts.draft_release collect --root . --only apks,build-results,vt-chunks,base-manifests,download-results,vt-usage,signer-observations
           fi
 
       - name: Collect All APKs
         continue-on-error: true
         timeout-minutes: 30
         run: python3 scripts/prepare_release_assets.py
+
+      # PDCA P-63: fold every download leg's scan-side VT delta
+      # into the daily ledger once, here in the tail job that
+      # commits it.  Best-effort telemetry: never blocks publish.
+      - name: Aggregate VirusTotal Scan Usage
+        continue-on-error: true
+        run: python3 scripts/aggregate_vt_usage.py
+
+      # Reaudit-2 P-05: fold every download leg's signer
+      # observation delta into signer-observations.json before the
+      # persist-inputs snapshot copies it, so the persist job
+      # commits the concrete-provider first observations and the
+      # TOFU change check can fire on a later run.  Fail-closed:
+      # a malformed delta stops finalization instead of silently
+      # dropping the observation.
+      - name: Aggregate Signer Observations
+        run: python3 scripts/aggregate_signer_observations.py
 
       - name: Mark Collect Phase Done
         if: always()
@@ -1859,6 +2108,7 @@ jobs:
           VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
           VT_RECOVERY_BUDGET_SECONDS: '600'
           VT_REQUEST_INTERVAL_SECONDS: '8'
+          VT_API_USAGE_PATH: virustotal-api-usage.json
           # Provenance stamp for a report recovered from manifests alone.
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
         run: python3 scripts/recover_virustotal_results.py
@@ -1917,12 +2167,24 @@ jobs:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          gh issue create --repo "$GH_REPO" \
-            --title "Legs excluded from release $RELEASE_TAG: $PAIRS" \
-            --body "These legs were excluded from release $RELEASE_TAG (missing/partial/unproven APK or report) and must be re-run: $PAIRS
+          # P-50 dedup: a rerun of this job for the same tag+pairs
+          # comments on the existing issue instead of filing a new
+          # one. Build runs are serialized by the workflow-level
+          # concurrency group, so the search-then-create window is
+          # not raced by another run of this workflow.
+          title="Legs excluded from release $RELEASE_TAG: $PAIRS"
+          body="These legs were excluded from release $RELEASE_TAG (missing/partial/unproven APK or report) and must be re-run: $PAIRS
 
-          Run: $RUN_URL" \
-            || { echo "::error::Could not open the upload-incomplete issue for: $PAIRS"; exit 1; }
+          Run: $RUN_URL"
+          issue=$(gh issue list --repo "$GH_REPO" --state open --search "$title in:title" --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --repo "$GH_REPO" --body "$body" \
+              || { echo "::error::Could not update the upload-incomplete issue for: $PAIRS"; exit 1; }
+          else
+            gh issue create --repo "$GH_REPO" --title "$title" --body "$body" \
+              || { echo "::error::Could not open the upload-incomplete issue for: $PAIRS"; exit 1; }
+          fi
 
       - name: Add VirusTotal Report to Job Summary
         if: always() && hashFiles('virustotal_base_results.md') != ''
@@ -1937,6 +2199,7 @@ jobs:
 
 
       - name: Generate Release Notes
+        id: release-notes
         continue-on-error: true
         timeout-minutes: 30
         if: steps.check-apks.outputs.skip_release == 'false'
@@ -1957,6 +2220,31 @@ jobs:
           python3 -m scripts.release_notes \
             --vt-results virustotal_base_results.json
 
+      # PDCA P-53: notes generation used to fail silently under
+      # continue-on-error (dependency missing, details push
+      # conflict) and the release published with fallback notes
+      # that looked like the real thing.  Surface it: an ::error::
+      # annotation, explicit fallback text in the notes, and an
+      # issue.  Publication itself still proceeds.
+      - name: Surface Release Notes Failure
+        if: steps.release-notes.outcome == 'failure'
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          echo "::error::Release notes generation failed for $RELEASE_TAG; publishing with explicit fallback notes. See the Generate Release Notes step log."
+          python3 -c "from pathlib import Path; from scripts.release_notes import write_fallback_notes; write_fallback_notes(Path('release_notes.md'), 'notes generation failed in CI')"
+          title="Release notes generation failed for $RELEASE_TAG"
+          gh issue create --repo "$GH_REPO" --title "$title" \
+            --body "Release notes generation failed for release $RELEASE_TAG and fallback notes were published instead. The APK assets are unaffected.
+
+          Run: $RUN_URL" \
+            || echo "::error::Could not open the release-notes failure issue."
+
       - name: Snapshot Rate Limit Before Publish
         continue-on-error: true
         env:
@@ -1976,6 +2264,27 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           EXPECTED_MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}
         run: python3 -m scripts.create_release
+
+      # No persist job runs after a resume, so commit the VT API
+      # usage ledger update here. Best-effort: a push race warns
+      # instead of failing the publish.
+      - name: Commit VirusTotal Usage Ledger
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$(git status --porcelain -- virustotal-api-usage.json)" ]; then
+            echo "VT usage ledger unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --local credential.helper '!f() { test "$1" = get && { echo username=x-access-token; echo "password=$GH_TOKEN"; }; }; f'
+          git add -- virustotal-api-usage.json
+          git commit -m "chore: record VirusTotal API usage [skip ci]"
+          git pull --rebase origin main && git push origin HEAD:main \
+            || echo "::warning::VT usage ledger push failed; usage accounting for this resume is lost."
 
       # Finalization deleted every ci-transfer-* asset from the draft,
       # so the persist job (which runs after this job) can no longer
@@ -2002,6 +2311,12 @@ jobs:
         run: |
           if [ -d persist-inputs ]; then
             echo "Using the persist-inputs snapshot pre-assembled by create_release."
+            # Augment (never wipe) with the committed-state files
+            # this job updated, so the persist job can commit them:
+            # the VT API usage ledger and signer observations.
+            for f in virustotal-api-usage.json signer-observations.json; do
+              if [ -f "$f" ]; then cp "$f" "persist-inputs/$f"; fi
+            done
             exit 0
           fi
           echo "::warning::No pre-assembled persist-inputs snapshot found; assembling a fallback from the workspace."
@@ -2015,6 +2330,15 @@ jobs:
           if [ -f virustotal_exclusions.json ]; then
             cp virustotal_exclusions.json persist-inputs/virustotal_exclusions.json
           fi
+          # PDCA P-02: explicit excluded-pair hand-off from the
+          # asset check; persist reads it from the snapshot and
+          # must not advance an excluded leg.
+          if [ -f excluded-pairs.json ]; then
+            cp excluded-pairs.json persist-inputs/excluded-pairs.json
+          fi
+          for f in virustotal-api-usage.json signer-observations.json; do
+            if [ -f "$f" ]; then cp "$f" "persist-inputs/$f"; fi
+          done
 
       - name: Save Persist Inputs to Cache
         timeout-minutes: 15
@@ -2094,11 +2418,14 @@ jobs:
   # -> create_release) against the operator-supplied tag, with
   # MORPHE_RESUME_DRAFT=1 so provenance is checked against the tag
   # (the reports carry the ORIGINAL run id by construction) and the
-  # draft's original target commit is accepted.  Every VT gate,
-  # integrity verification and publish re-read inside create_release
-  # still applies unchanged.  Known limits: release notes fall back
-  # to the minimal form (no EXPECTED_MATRIX), and state persistence
-  # does not run for a resume (the next normal run re-advances; a
+  # draft's original target commit is accepted only when the draft
+  # is bound to a full commit SHA, proven before publishing
+  # (PDCA P-08).  Every VT gate, integrity verification and publish
+  # re-read inside create_release still applies unchanged, and the
+  # expected (app, source) set is derived from the draft's own
+  # records by the asset check so the gate's fail-closed matrix
+  # union is active.  Known limit: state persistence does not run
+  # for a resume (the next normal run re-advances; a
   # published-but-unpersisted release is safe, only wasteful).
 
       - name: Upload API Count (create-release)
@@ -2119,12 +2446,14 @@ jobs:
     # E-B2: verify_mode must be full -- a download-probe dispatch
     # must never publish, even combined with resume_draft_tag.
     if: ${{ github.event.inputs.resume_draft_tag != '' && github.event.inputs.verify_mode == 'full' }}
+    needs: test-gate
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     env:
       DRAFT_READ_BUDGET_SECONDS: "3300"
       MORPHE_RESUME_DRAFT: "1"
     permissions:
+      actions: read
       contents: write
       issues: write
     outputs:
@@ -2141,13 +2470,83 @@ jobs:
         with:
           install-dependencies: 'false'
 
+      # P-23: cap repeated resume retries of the same draft. Nine
+      # identical resume failures burned ~11 hours on 2026-12-14/15
+      # because nothing stopped or surfaced the loop. Guard: at most
+      # 3 failed resumes of the same tag in 24h and at least 60
+      # minutes since the last failed attempt; beyond that, file a
+      # dedup issue and stop. resume_force=true is the explicit
+      # human override after the cause is fixed. A guard lookup
+      # failure warns and lets the resume proceed (the guard must
+      # not become a new silent blocker).
+      - name: Guard Against Repeated Resume Retries
+        if: ${{ github.event.inputs.resume_force != 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RESUME_DRAFT_TAG: ${{ github.event.inputs.resume_draft_tag }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if ! gh run list --workflow build.yml --repo "$GH_REPO" --limit 100 \
+              --json databaseId,displayTitle,conclusion,createdAt > resume-history.json; then
+            echo "::warning::Resume retry guard could not list prior runs; proceeding without the cap."
+            exit 0
+          fi
+          set +e
+          python3 - <<'PYEOF'
+          import json, os, sys
+          from datetime import datetime, timedelta, timezone
+          tag = os.environ["RESUME_DRAFT_TAG"]
+          current = int(os.environ["RUN_ID"])
+          now = datetime.now(timezone.utc)
+          runs = json.load(open("resume-history.json"))
+          failed = []
+          for run in runs:
+              if run.get("databaseId") == current:
+                  continue
+              if f"resume={tag}]" not in (run.get("displayTitle") or ""):
+                  continue
+              if run.get("conclusion") != "failure":
+                  continue
+              created = datetime.fromisoformat(run["createdAt"].replace("Z", "+00:00"))
+              if now - created <= timedelta(hours=24):
+                  failed.append(created)
+          failed.sort()
+          reasons = []
+          if len(failed) >= 3:
+              reasons.append(f"{len(failed)} failed resumes of {tag} in the last 24h (cap 3)")
+          if failed and now - failed[-1] < timedelta(minutes=60):
+              reasons.append(f"last failed resume of {tag} was under 60 minutes ago")
+          if reasons:
+              print("::error::Resume retry guard stopped this attempt: " + "; ".join(reasons))
+              print("Fix the cause first, then dispatch with resume_force=true, or wait for the window to pass.")
+              sys.exit(3)
+          print(f"Resume retry guard: {len(failed)} failed attempt(s) of {tag} in 24h; proceeding.")
+          PYEOF
+          guard_status=$?
+          set -e
+          if [ "$guard_status" -eq 3 ]; then
+            title="Repeated resume failures for draft $RESUME_DRAFT_TAG"
+            printf 'Resume retries for draft %s hit the retry guard (cap/interval) and were stopped instead of repeating the same failure. Fix the cause, then dispatch the resume with resume_force=true.\n\nWorkflow run: %s\n' "$RESUME_DRAFT_TAG" "$RUN_URL" > resume-guard-issue.md
+            issue=$(gh issue list --repo "$GH_REPO" --state open --search "$title in:title" --json number,title \
+              --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+            if [ -n "$issue" ]; then
+              gh issue comment "$issue" --repo "$GH_REPO" --body-file resume-guard-issue.md || true
+            else
+              gh issue create --repo "$GH_REPO" --title "$title" --body-file resume-guard-issue.md || true
+            fi
+            exit 1
+          fi
+          exit "$guard_status"
+
       - name: Collect APKs, Build Results and VirusTotal Chunks from Draft Release
         timeout-minutes: 120
         env:
           RELEASE_TAG: ${{ github.event.inputs.resume_draft_tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 -m scripts.draft_release collect --root . --only apks,build-results,vt-chunks,base-manifests,download-results
+        run: python3 -m scripts.draft_release collect --root . --only apks,build-results,vt-chunks,base-manifests,download-results,signer-observations
 
       - name: Collect All APKs
         continue-on-error: true
@@ -2177,9 +2576,39 @@ jobs:
           VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
           VT_RECOVERY_BUDGET_SECONDS: '600'
           VT_REQUEST_INTERVAL_SECONDS: '8'
+          VT_API_USAGE_PATH: virustotal-api-usage.json
           # Provenance stamp for a report recovered from manifests alone.
           RELEASE_TAG: ${{ github.event.inputs.resume_draft_tag }}
         run: python3 scripts/recover_virustotal_results.py
+
+      # Stripped draft (PDCA P-09): finalization already deleted
+      # the transfer assets, so no VT chunks collect and the merge
+      # above produces no report.  The consolidated report an
+      # earlier attempt uploaded as a plain asset is recovered
+      # here -- before the asset check and notes generation, not
+      # after the gate -- but only when no locally merged report
+      # exists, so fresher local evidence is never replaced.
+      # create_release repeats this recovery before its gate as
+      # the fail-closed backstop.
+      - name: Recover Stripped Draft VirusTotal Report
+        timeout-minutes: 15
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.resume_draft_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f virustotal_base_results.json ]; then
+            python3 -m scripts.draft_release download-asset virustotal_base_results.json --optional
+          fi
+          if [ ! -f virustotal_base_results.md ]; then
+            python3 -m scripts.draft_release download-asset virustotal_base_results.md --optional
+          fi
+          if [ ! -f virustotal_inspections.json ]; then
+            python3 -m scripts.draft_release download-asset virustotal_inspections.json --optional
+          fi
+          if [ ! -f source-tags.json ]; then
+            python3 -m scripts.draft_release download-asset source-tags.json --optional
+          fi
 
       - name: Check if Any APKs Were Built
         timeout-minutes: 30
@@ -2199,6 +2628,58 @@ jobs:
         run: |
           echo "::error::Resume collected nothing publishable for draft $RESUME_DRAFT_TAG (skip_release: '$SKIP_RELEASE', excluded: '$EXCLUDED_PAIRS')."
           exit 1
+
+      # PDCA P-08: a resumed draft publishes with real release
+      # notes, generated against the expected set the asset check
+      # derived from the draft and exported via GITHUB_ENV.  No
+      # continue-on-error: notes generation failure stops the
+      # resume with the draft untouched, and create_release
+      # refuses missing notes on this path instead of publishing
+      # fallback notes.  The credential helper mirrors the
+      # create-release job (release_notes commits the
+      # release-details archive; checkout persists no credential).
+      - name: Generate Release Notes
+        timeout-minutes: 30
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.resume_draft_tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --local credential.helper '!f() { test "$1" = get && { echo username=x-access-token; echo "password=$GH_TOKEN"; }; }; f'
+          python3 -m scripts.release_notes \
+            --vt-results virustotal_base_results.json
+
+      # Reaudit-2 P-05: fold the legs' signer observation deltas
+      # into the registry and commit it.  Persist does not run
+      # after a resume and finalization deletes the transfer
+      # bundles, so without this the observations are lost.  An
+      # observation record is evidence of a signer seen from a
+      # provider, not a state advance, so committing it before
+      # publication is safe even if publishing then fails.
+      - name: Aggregate and Commit Signer Observations
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/aggregate_signer_observations.py
+          if [ -z "$(git status --porcelain -- signer-observations.json)" ]; then
+            echo "Signer observation registry already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --local credential.helper '!f() { test "$1" = get && { echo username=x-access-token; echo "password=$GH_TOKEN"; }; }; f'
+          git add -- signer-observations.json
+          git commit -m "chore: record signer observations [skip ci]"
+          pushed=false
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then pushed=true; break; fi
+            echo "::warning::Signer registry push attempt $attempt rejected; rebasing and retrying."
+            git pull --rebase --autostash origin main || break
+          done
+          if [ "$pushed" != "true" ]; then
+            echo "::error::Signer observation registry push failed after retries."
+            exit 1
+          fi
 
       - name: Create Release
         id: create-release-step
@@ -2297,6 +2778,12 @@ jobs:
           if [ -f persist-inputs/virustotal_exclusions.json ]; then
             cp persist-inputs/virustotal_exclusions.json ./virustotal_exclusions.json
           fi
+          # Committed-state files updated by the create-release job:
+          # VT API usage ledger and signer observations. The commit
+          # step below publishes them with the rest of the state.
+          for f in virustotal-api-usage.json signer-observations.json; do
+            if [ -f "persist-inputs/$f" ]; then cp "persist-inputs/$f" "./$f"; fi
+          done
           # W2-01: provider outcomes for the health-state merge in
           # save_successful_state.py.
           if [ -d persist-inputs/provider-outcomes ]; then
@@ -2335,11 +2822,28 @@ jobs:
       - name: Seed Recorded Version Codes (A7-02 Migration)
         run: python3 scripts/seed_version_codes.py
 
+      # PDCA P-01: monotonic floor repair from the committed
+      # release-details archive.  Idempotent; covers a persist
+      # failure that left floors behind the published maximum.
+      # Reaudit-2 M-1: only proven-published, non-excluded legs
+      # import -- RELEASE_TAG is this run's persist-gated tag and
+      # the token/repository let repair prove older tags against
+      # the published-release list.
+      - name: Repair Version Code Floors From Release Details
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          python3 scripts/save_successful_state.py
+          --repair-floors-from-release-details
+
       - name: Commit State When Changed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if git diff --quiet -- last-tags.json provider-health-state.json; then
+          state_files="last-tags.json provider-health-state.json signer-observations.json virustotal-api-usage.json version-code-floors.json"
+          if [ -z "$(git status --porcelain -- $state_files)" ]; then
             echo "State already current."
             exit 0
           fi
@@ -2349,9 +2853,22 @@ jobs:
           # in this step's env and is read by git at push time; it is
           # never stored in .git/config or the checkout.
           git config --local credential.helper '!f() { test "$1" = get && { echo username=x-access-token; echo "password=$GH_TOKEN"; }; }; f'
-          git add -- last-tags.json provider-health-state.json
+          for f in $state_files; do
+            if [ -f "$f" ]; then git add -- "$f"; fi
+          done
           git commit -m "chore: record successful build state [skip ci]"
-          git push
+          # PDCA P-90: retry with rebase — a concurrent manual push
+          # must not lose the state advance.
+          pushed=false
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then pushed=true; break; fi
+            echo "::warning::State push attempt $attempt rejected; rebasing and retrying."
+            git pull --rebase --autostash origin main || break
+          done
+          if [ "$pushed" != "true" ]; then
+            echo "::error::State push failed after retries."
+            exit 1
+          fi
 
   # E3-02 (round-3 audit): provider-health fallback.  The breaker's
   # cross-run memory normally advances inside persist-successful-
@@ -2488,6 +3005,10 @@ jobs:
     timeout-minutes: 15
     permissions:
       actions: read
+      # P-42: write is required to SEE the transfer draft
+      # in the snapshot-miss fallback (drafts are hidden
+      # from read-only tokens); issue closing alone would
+      # not need it.
       contents: write
       issues: write
 
@@ -2545,6 +3066,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          # PDCA P-57: VT exclusion issues close only with publish
+          # proof for this run's tag.
+          RELEASE_PUBLISHED: ${{ needs.create-release.outputs.published }}
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
         run: python3 scripts/close_resolved_build_issues.py --directory ./build-results
 
       - name: Close Resolved Download Issues After Probe
@@ -2559,47 +3084,76 @@ jobs:
 
   handle-build-failure:
     name: Open or Update Build Failure Issue
-    # Coverage includes the post-release jobs: a persist, cache-update
-    # or issue-close failure used to be visible only as a red run
-    # conclusion (run #11's persist failure opened no issue at all).
+    # P-13: cover every job's failure/cancelled, not a subset.
+    # needs lists all jobs except this one and tripwire (a parallel
+    # mass-failure monitor with its own issue path; waiting on it
+    # would delay this notification by up to its 80-minute timeout).
+    # Resume runs are covered too: the old resume_draft_tag == ''
+    # gate meant a failed resume filed no issue at all.
     needs:
+      - test-gate
       - download-tools
       - prepare-matrix
+      - prepare-release-tag
+      - ensure-draft-release
+      - download-apps
       - build-apps
       - upload-build-outputs
-      - create-release
       - report-build-failures
+      - report-partial-patch-failures
       - update-base-apk-cache
+      - check-build-viability
+      - create-release
+      - resume-draft-release
       - persist-successful-state
       - persist-provider-health
       - close-resolved-issues
+      - report-run-summary
     # No job-level concurrency group (W2-42 / C7-06): the other issue
     # writers are serialized by the workflow-level build-and-release
     # group, and so is this one.
-    # Two independent branches (AO-WF-01): the fallback fires for a
-    # pre-release failure only when the detailed reporter itself did
-    # not succeed, but a post-release failure (cache update, persist,
-    # issue close) must fire it even when the reporter succeeded —
-    # the reporter finishes before those jobs even start.
+    # Firing rule: any failure/cancelled outside the per-app legs
+    # fires regardless of the detailed reporter (reporter success
+    # alone must not suppress the fallback — e.g. create-release
+    # failing after a clean per-app report). Pure per-app leg
+    # failures (download/build/upload) with a successful reporter
+    # stay with the per-app issues to avoid duplicate noise; they
+    # fire here unless the reporter both succeeded AND reported no
+    # unreported failures (empty outputs never suppress). Any
+    # cancelled job fires, since cancellation can prevent the
+    # reporter from running at all.
     if: >-
       ${{
         always() &&
         github.event.inputs.verify_mode != 'download-probe' &&
-        github.event.inputs.resume_draft_tag == '' &&
         (
-          (
-            needs.report-build-failures.result != 'success' &&
-            (needs.download-tools.result == 'failure' ||
-             needs.prepare-matrix.result == 'failure' ||
-             needs.prepare-matrix.result == 'cancelled' ||
-             needs.build-apps.result == 'failure' ||
-             needs.create-release.result == 'failure')
-          ) ||
+          contains(needs.*.result, 'cancelled') ||
+          needs.test-gate.result == 'failure' ||
+          needs.download-tools.result == 'failure' ||
+          needs.prepare-matrix.result == 'failure' ||
+          needs.prepare-release-tag.result == 'failure' ||
+          needs.ensure-draft-release.result == 'failure' ||
+          needs.report-build-failures.result == 'failure' ||
+          needs.report-partial-patch-failures.result == 'failure' ||
           needs.update-base-apk-cache.result == 'failure' ||
+          needs.check-build-viability.result == 'failure' ||
+          needs.create-release.result == 'failure' ||
+          needs.resume-draft-release.result == 'failure' ||
           needs.persist-successful-state.result == 'failure' ||
           needs.persist-provider-health.result == 'failure' ||
           needs.close-resolved-issues.result == 'failure' ||
-          needs.upload-build-outputs.result == 'failure'
+          needs.report-run-summary.result == 'failure' ||
+          needs.upload-build-outputs.result == 'failure' ||
+          (
+            (
+              needs.report-build-failures.result != 'success' ||
+              needs.report-build-failures.outputs.unreported_failures != 'false'
+            ) &&
+            (
+              needs.download-apps.result == 'failure' ||
+              needs.build-apps.result == 'failure'
+            )
+          )
         )
       }}
     runs-on: ubuntu-24.04
@@ -2635,6 +3189,14 @@ jobs:
           PERSIST_RESULT: ${{ needs.persist-successful-state.result }}
           HEALTH_RESULT: ${{ needs.persist-provider-health.result }}
           CLOSE_RESULT: ${{ needs.close-resolved-issues.result }}
+          TAG_RESULT: ${{ needs.prepare-release-tag.result }}
+          DRAFT_RESULT: ${{ needs.ensure-draft-release.result }}
+          DOWNLOAD_RESULT: ${{ needs.download-apps.result }}
+          PARTIAL_RESULT: ${{ needs.report-partial-patch-failures.result }}
+          VIABILITY_RESULT: ${{ needs.check-build-viability.result }}
+          RESUME_RESULT: ${{ needs.resume-draft-release.result }}
+          SUMMARY_RESULT: ${{ needs.report-run-summary.result }}
+          RESUME_TAG: ${{ github.event.inputs.resume_draft_tag }}
           RUN_ID: ${{ github.run_id }}
         run: |
           title="Automated APK build workflow failed"
@@ -2654,6 +3216,13 @@ jobs:
           - **Persist Successful State**: ${PERSIST_RESULT}
           - **Persist Provider Health**: ${HEALTH_RESULT}
           - **Close Resolved Issues**: ${CLOSE_RESULT}
+          - **Prepare Release Tag**: ${TAG_RESULT}
+          - **Ensure Draft Release**: ${DRAFT_RESULT}
+          - **Download Apps**: ${DOWNLOAD_RESULT}
+          - **Report Partial Patch Failures**: ${PARTIAL_RESULT}
+          - **Check Build Viability**: ${VIABILITY_RESULT}
+          - **Resume Draft Release**: ${RESUME_RESULT} (tag: ${RESUME_TAG:-n/a})
+          - **Report Run Summary**: ${SUMMARY_RESULT}
 
           **Workflow Run**: ${RUN_URL}
           EOF
@@ -2797,6 +3366,10 @@ jobs:
           # are counted as unrecorded legs.
           MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          # PDCA P-52: record the publish result beside the run
+          # outcome; the two must never be conflated.
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          RELEASE_PUBLISHED: ${{ needs.create-release.outputs.published }}
         run: python3 scripts/summarize_run_outcomes.py --directory failure-results --report-incident --output-json run-outcomes.json
 
       # E7-O3: persist this run's outcome record (counts + per-leg
@@ -2841,8 +3414,10 @@ jobs:
 
       # E7-O3: commit the history advance to main.  Best-effort
       # (continue-on-error): a failed push must never fail the
-      # reporter — the next run re-appends from its own summary,
-      # and dedup keeps the history consistent.
+      # reporter job — but it must surface (PDCA P-52: the old
+      # comment claimed the next run re-appends this record; it
+      # does not, it appends only its own).  The push retries with
+      # rebase, and a final failure is an ::error::, not a warning.
       # AC-08: one-shot credential helper — the token lives only in
       # this step's env and is read by git at push time; it is never
       # stored in .git/config or the checkout.
@@ -2861,4 +3436,13 @@ jobs:
           git config --local credential.helper '!f() { test "$1" = get && { echo username=x-access-token; echo "password=$GH_TOKEN"; }; }; f'
           git add -- run-outcomes-history.jsonl
           git commit -m "chore: record run outcomes history [skip ci]"
-          git push || echo "::warning::Outcome history push failed; the next run re-appends from its own summary."
+          pushed=false
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then pushed=true; break; fi
+            echo "::warning::Outcome history push attempt $attempt rejected; rebasing and retrying."
+            git pull --rebase --autostash origin main || break
+          done
+          if [ "$pushed" != "true" ]; then
+            echo "::error::Outcome history push failed after retries; this run's record is NOT in run-outcomes-history.jsonl and no later run re-appends it."
+            exit 1
+          fi

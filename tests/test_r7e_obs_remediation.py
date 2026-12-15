@@ -456,8 +456,10 @@ class PersistRunOutcomesTests(unittest.TestCase):
             self.assertTrue(stored["created_at"].endswith("+00:00"))
             self.assertEqual(
                 stored["summary"],
+                # PDCA P-52: collect/unrecorded counts ride along.
                 {"attempted": 2, "success": 1, "failure": 1,
-                 "cancelled": 0, "mass_failure": False},
+                 "cancelled": 0, "unrecorded_legs": 0,
+                 "collect_failed": False, "mass_failure": False},
             )
             self.assertEqual(
                 [(leg["app"], leg["status"]) for leg in stored["legs"]],
@@ -508,7 +510,7 @@ class PersistRunOutcomesTests(unittest.TestCase):
         self.assertEqual(record["legs"][0]["status"], "failure")
         self.assertIsNone(record["legs"][0]["version"])
 
-    def test_main_missing_summary_exits_zero(self) -> None:
+    def test_main_missing_summary_exits_nonzero(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             history = Path(directory) / "history.jsonl"
             self.assertEqual(
@@ -516,7 +518,9 @@ class PersistRunOutcomesTests(unittest.TestCase):
                     ["--summary-json", str(Path(directory) / "nope.json"),
                      "--run-id", "5", "--history", str(history)]
                 ),
-                0,
+                # PDCA P-52: a missing summary is a lost history
+                # record and must surface, not exit green.
+                1,
             )
             self.assertFalse(history.exists())
 
@@ -611,8 +615,12 @@ class WorkflowStructureTests(unittest.TestCase):
         self.assertIn("credential.helper", commit["run"])
 
     def test_handle_build_failure_covers_cancelled_matrix(self) -> None:
-        condition = self.workflow["jobs"]["handle-build-failure"]["if"]
-        self.assertIn("needs.prepare-matrix.result == 'cancelled'", condition)
+        # Cancelled coverage is the contains() form over every
+        # needed job; prepare-matrix must be in needs for its
+        # cancellation to be covered by it.
+        job = self.workflow["jobs"]["handle-build-failure"]
+        self.assertIn("contains(needs.*.result, 'cancelled')", job["if"])
+        self.assertIn("prepare-matrix", job["needs"])
 
     def test_close_resolved_issues_unchanged(self) -> None:
         # O5 is out of scope for close-resolved-issues: its gating

@@ -128,13 +128,14 @@ class DetectVersionPinnedTests(unittest.TestCase):
             )
             out = root / "out.txt"
             classify = mock.Mock(
-                side_effect=lambda app, sources: (
-                    ("pinned", False) if app == "a" else ("free", True)
-                )
+                side_effect=lambda app, sources: {
+                    source: (("pinned", False) if app == "a" else ("free", True))
+                    for source in sources
+                }
             )
             with _chdir(root), mock.patch.dict(
                 os.environ, {"GITHUB_OUTPUT": str(out)}
-            ), mock.patch.object(detect_version_pinned, "classify_app", classify):
+            ), mock.patch.object(detect_version_pinned, "classify_legs", classify):
                 self.assertEqual(detect_version_pinned.main(), 0)
             values = dict(
                 line.split("=", 1)
@@ -143,6 +144,8 @@ class DetectVersionPinnedTests(unittest.TestCase):
         self.assertEqual(json.loads(values["version_pinned_apps"]), ["a"])
         self.assertEqual(json.loads(values["free_version_apps"]), ["b"])
         self.assertEqual(json.loads(values["lookup_failed_apps"]), ["b"])
+        self.assertEqual(json.loads(values["version_pinned_legs"]), ["a:s"])
+        self.assertEqual(json.loads(values["free_version_legs"]), ["b:s"])
 
 
 class DisplayReleaseSummaryTests(unittest.TestCase):

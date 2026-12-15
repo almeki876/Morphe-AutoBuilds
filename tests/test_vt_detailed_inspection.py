@@ -9,6 +9,7 @@ with no corroboration.  Patched APKs are not inspected at all.
 
 import hashlib
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -29,6 +30,7 @@ def _item(filename, *, malicious=0, suspicious=0, undetected=65,
         "failure": failure,
         "engines": engines or {},
         "permalink": "https://www.virustotal.com/gui/file/" + sha,
+        "last_analysis_date": int(time.time()) - 60,
     }
 
 

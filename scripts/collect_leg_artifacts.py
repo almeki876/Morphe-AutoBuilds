@@ -3,7 +3,7 @@
 
 Hybrid handoff (item C, decided on evidence 2026-12-11): large APKs
 stay on draft-release assets -- artifact storage quota was exhausted
-by APK artifacts (probe run 48194937058 failed even a tiny upload;
+by APK artifacts (2026-12; see SETUP.md P-93 inventory) (probe run 48194937058 failed even a tiny upload;
 see draft_release.py) and one split run's APKs are gigabytes, while
 release assets are not quota-limited.  The small per-leg
 build-status payloads (kilobytes) move to short-lived artifacts
@@ -15,8 +15,15 @@ the APK transfer hub and final publication vehicle.
 
 ``actions/download-artifact`` with ``pattern: leg-status-*`` and a
 ``path:`` lays each artifact out in its own directory.  This script
-merges them into ``<root>/build-results/``, the exact layout the
-draft collect produced, so downstream scripts are unchanged.
+merges them into ``<root>/build-results/`` and mirrors them into
+``<root>/failure-results/``, the exact layout the draft collect
+produced (build- and download-results both merge into
+failure-results there), so downstream scripts are unchanged.  The
+mirror is load-bearing: the per-app reporter and the run
+summarizer read failure-results, so without it every Patch-phase
+status -- including Patch failures -- was invisible to them while
+the Download success for the same leg suppressed the fallback
+issue.
 
 Leg-meta artifacts (2026-12-11 API reduction, item 2): the download
 leg also uploads its leg-meta bundle (download status, provider
@@ -83,9 +90,15 @@ def collect(artifacts_dir: Path, root: Path) -> dict[str, int]:
         if status_dir.is_dir():
             target = root / "build-results"
             target.mkdir(parents=True, exist_ok=True)
+            # Mirror into failure-results like the draft collect
+            # does: the reporter/summarizer read Patch statuses
+            # from there.
+            merged = root / "failure-results"
+            merged.mkdir(parents=True, exist_ok=True)
             for entry in sorted(status_dir.iterdir()):
                 if entry.is_file():
                     shutil.copy2(entry, target / entry.name)
+                    shutil.copy2(entry, merged / entry.name)
                     counts["status_files"] += 1
         else:
             print(f"::warning::leg {pair} has no build-status; excluded downstream")

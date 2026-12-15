@@ -41,6 +41,37 @@ DISPENSER_PORT = 18081
 TUNNEL_PATTERN = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
 
 
+_CHILD_ENV_ALLOWLIST = (
+    "PATH",
+    "HOME",
+    "LANG",
+    "LC_ALL",
+    "TZ",
+    "TMPDIR",
+    "GOPATH",
+    "GOCACHE",
+    "GOROOT",
+    "DOCKER_HOST",
+)
+
+
+def child_env(extra: dict[str, str] | None = None) -> dict[str, str]:
+    """Minimal environment for third-party binaries (P-41).
+
+    This job holds the secrets-admin token; the dispenser, tunnel
+    client, git and docker children must never inherit it (or any
+    other job credential) through the environment.
+    """
+    env = {
+        name: os.environ[name]
+        for name in _CHILD_ENV_ALLOWLIST
+        if name in os.environ
+    }
+    if extra:
+        env.update(extra)
+    return env
+
+
 def _run(
     command: list[str],
     *,
@@ -50,7 +81,7 @@ def _run(
     return subprocess.run(
         command,
         cwd=cwd,
-        env=env,
+        env=child_env() if env is None else env,
         check=False,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -203,6 +234,7 @@ def _start_tunnel(local_url: str, log_path: Path) -> tuple[subprocess.Popen[str]
     log_handle = log_path.open("w", encoding="utf-8")
     process = subprocess.Popen(
         [cloudflared, "tunnel", "--no-autoupdate", "--url", local_url],
+        env=child_env(),
         stdout=log_handle,
         stderr=subprocess.STDOUT,
         text=True,
@@ -243,52 +275,47 @@ def _summary(text: str) -> None:
         handle.write(text.rstrip() + "\n")
 
 
-def _open_registration_issue(
-    repository: str, admin_token: str, public_url: str, expected_email: str
-) -> int | None:
-    """Post the temporary URL to a repository issue so the operator can read
-    it while this step is still waiting. The job summary cannot serve this
-    purpose: summaries render only after the step ends, and values passed
-    through ::add-mask:: are masked there as well. Best-effort: a failure
-    returns None and registration continues with the summary fallback."""
-    try:
-        issue = _github_request(
-            "POST",
-            f"/repos/{repository}/issues",
-            admin_token,
-            {
-                "title": "Google Play registration: temporary Authenticator server",
-                "body": (
-                    "Temporary dispenser URL for the running registration job:\n\n"
-                    f"`{public_url}`\n\n"
-                    f"Expected Google account: `{expected_email}`\n\n"
-                    "Authenticator -> Settings -> Advanced server settings -> "
-                    "Dispenser URL -> paste the URL -> Change server -> add the "
-                    "account. This issue is closed automatically when the job "
-                    "ends; the URL stops working at the same moment."
-                ),
-            },
-        )
-    except Exception:
-        return None
-    number = issue.get("number")
-    return int(number) if isinstance(number, int) else None
+def _notify_registration_url(public_url: str, expected_email: str) -> None:
+    """Deliver the temporary URL through the operator's private webhook.
 
-
-def _close_registration_issue(
-    repository: str, admin_token: str, number: int | None
-) -> None:
-    if number is None:
-        return
-    try:
-        _github_request(
-            "PATCH",
-            f"/repos/{repository}/issues/{number}",
-            admin_token,
-            {"state": "closed"},
+    P-41: the URL is a bearer capability for the registration
+    window and must never be posted to a public issue, log or job
+    summary.  The operator configures REGISTRATION_URL_WEBHOOK_URL
+    as a repository secret pointing at a private notification
+    endpoint they control; without it registration fails fast
+    instead of exposing the URL publicly.
+    """
+    webhook = os.getenv("REGISTRATION_URL_WEBHOOK_URL", "").strip()
+    if not webhook.startswith("https://"):
+        raise RuntimeError(
+            "REGISTRATION_URL_WEBHOOK_URL secret (https) is required: "
+            "the temporary registration URL is never posted to a "
+            "public issue, log or summary"
         )
-    except Exception:
-        pass
+    payload = json.dumps(
+        {
+            "text": (
+                "Google Play registration: temporary Authenticator "
+                f"server {public_url} for {expected_email}. "
+                "Authenticator -> Settings -> Advanced server "
+                "settings -> Dispenser URL -> paste -> Change "
+                "server -> add the account."
+            ),
+            "url": public_url,
+            "expected_email": expected_email,
+        }
+    ).encode("utf-8")
+    request = urllib.request.Request(
+        webhook,
+        data=payload,
+        method="POST",
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=15) as response:
+        if response.status >= 300:
+            raise RuntimeError(
+                f"registration webhook returned HTTP {response.status}"
+            )
 
 
 def main() -> int:
@@ -316,7 +343,6 @@ def main() -> int:
 
     postgres_name = f"gplaydl-register-db-{os.getpid()}"
     dispenser_process: subprocess.Popen[str] | None = None
-    issue_number: int | None = None
     tunnel_process: subprocess.Popen[str] | None = None
     tunnel_handle = None
     dispenser_handle = None
@@ -324,14 +350,21 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="gplaydl-register-") as directory:
         root = Path(directory)
         checkout = root / "upstream"
-        upstream_ref = (
-            os.getenv("GPLAYDL_DISPENSER_REF", local.DEFAULT_UPSTREAM_REF).strip()
-            or local.DEFAULT_UPSTREAM_REF
-        )
-        repository_url = (
-            os.getenv("GPLAYDL_DISPENSER_REPOSITORY", local.UPSTREAM_REPOSITORY).strip()
-            or local.UPSTREAM_REPOSITORY
-        )
+        # P-41: no environment override of the dispenser source in
+        # the job that holds the secrets-admin token.
+        for override_name, pinned in (
+            ("GPLAYDL_DISPENSER_REF", local.DEFAULT_UPSTREAM_REF),
+            ("GPLAYDL_DISPENSER_REPOSITORY", local.UPSTREAM_REPOSITORY),
+        ):
+            override = os.getenv(override_name, "").strip()
+            if override and override != pinned:
+                raise RuntimeError(
+                    f"{override_name} override is refused in the "
+                    "registration job; the pinned dispenser source "
+                    "is the only buildable source here"
+                )
+        upstream_ref = local.DEFAULT_UPSTREAM_REF
+        repository_url = local.UPSTREAM_REPOSITORY
         postgres_password = secrets.token_hex(16)
         encryption_key_hex = secrets.token_hex(32)
 
@@ -353,6 +386,15 @@ def main() -> int:
                 ],
                 label="clone upstream gplaydl-dispenser",
             )
+            head = _must_run(
+                ["git", "-C", str(checkout), "rev-parse", "HEAD"],
+                label="verify gplaydl dispenser HEAD",
+            ).strip()
+            if head != upstream_ref:
+                raise RuntimeError(
+                    "gplaydl dispenser checkout does not match the "
+                    "pinned commit; refusing to build unverified source"
+                )
             local.patch_upstream_market(checkout)
 
             dist = checkout / "web" / "dist"
@@ -378,14 +420,16 @@ def main() -> int:
                     postgres_name,
                     "-e",
                     "POSTGRES_USER=dispenser",
+                    # P-79: name only; value via child environment.
                     "-e",
-                    f"POSTGRES_PASSWORD={postgres_password}",
+                    "POSTGRES_PASSWORD",
                     "-e",
                     "POSTGRES_DB=dispenser",
                     "-p",
                     f"127.0.0.1:{POSTGRES_PORT}:5432",
                     local.POSTGRES_IMAGE,
                 ],
+                env=child_env({"POSTGRES_PASSWORD": postgres_password}),
                 label="start registration Postgres",
             )
             deadline = time.monotonic() + 45
@@ -403,15 +447,13 @@ def main() -> int:
             tunnel_log = root / "cloudflared.log"
             tunnel_process, tunnel_handle, public_url = _start_tunnel(local_url, tunnel_log)
 
-            # The tunnel URL is a bearer-style capability for the short
-            # registration window: mask it before it is printed anywhere so
-            # the workflow log and annotations never show it in clear text.
-            # The operator copies it from the temporary issue posted below
-            # (the job summary renders only after this step ends, and masked
-            # values stay masked there).
+            # The tunnel URL is a bearer-style capability for the
+            # short registration window: mask it, and deliver it
+            # only through the operator's private webhook (P-41).
+            # It is never posted to a public issue, log or summary.
             print(f"::add-mask::{public_url}", flush=True)
 
-            server_env = os.environ.copy()
+            server_env = child_env()
             server_env.update(
                 {
                     "DISPENSER_ADDR": f"127.0.0.1:{DISPENSER_PORT}",
@@ -441,20 +483,12 @@ def main() -> int:
             )
             _wait_http(local_url + "/api/health")
 
-            print("=" * 72, flush=True)
-            print(f"TEMPORARY AUTHENTICATOR SERVER: {public_url}", flush=True)
+            print(
+                "Temporary Authenticator server is up; its URL was "
+                "sent to the operator's private webhook.",
+                flush=True,
+            )
             print(f"EXPECTED GOOGLE ACCOUNT: {expected_email}", flush=True)
-            print("=" * 72, flush=True)
-            print(
-                "On the phone: official gplaydl Authenticator → Settings → "
-                "Advanced server settings → Dispenser URL → paste the temporary URL → "
-                "Change server → add the expected Google account.",
-                flush=True,
-            )
-            print(
-                f"::notice title=Google Play registration::Temporary Authenticator server: {public_url}",
-                flush=True,
-            )
             _summary(
                 f"""
 ## Google Play account registration
@@ -477,14 +511,7 @@ The temporary server accepts registration only for this workflow lifetime. The A
 """
             )
 
-            issue_number = _open_registration_issue(
-                repository, admin_token, public_url, expected_email
-            )
-            if issue_number is not None:
-                print(
-                    f"Temporary registration URL posted to issue #{issue_number}.",
-                    flush=True,
-                )
+            _notify_registration_url(public_url, expected_email)
 
             deadline = time.monotonic() + wait_minutes * 60
             row: tuple[str, str] | None = None
@@ -535,7 +562,6 @@ The temporary server accepts registration only for this workflow lifetime. The A
             )
             return 0
         finally:
-            _close_registration_issue(repository, admin_token, issue_number)
             _stop_process(tunnel_process)
             _stop_process(dispenser_process)
             if tunnel_handle is not None:

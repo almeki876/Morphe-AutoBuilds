@@ -629,6 +629,33 @@ def build_manifest(
     return manifest
 
 
+
+def plan_asset_cap_prune(existing_assets, effective_tags, cap):
+    """Asset names to delete so the draft fits the asset cap (P-22).
+
+    Candidates are assets that cannot be a source's current bundle:
+    unparseable names, sources with no effective tag, and non-current
+    tags.  Current-tag assets are never candidates, so the cap can
+    remain exceeded when only current bundles are left; the caller
+    logs that state instead of deleting a live bundle.  Oldest
+    uploads go first.
+    """
+    if cap <= 0 or len(existing_assets) <= cap:
+        return []
+    candidates = []
+    for name, asset in existing_assets.items():
+        parsed = parse_asset_name(name)
+        if parsed and effective_tags.get(parsed[0]) == parsed[1]:
+            continue
+        stamp = getattr(asset, "created_at", None) or getattr(
+            asset, "updated_at", None
+        )
+        candidates.append((stamp.timestamp() if stamp else 0.0, name))
+    candidates.sort()
+    excess = len(existing_assets) - cap
+    return [name for _stamp, name in candidates[:excess]]
+
+
 def main() -> int:
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     repository = os.environ.get("GITHUB_REPOSITORY", "").strip()
@@ -709,6 +736,33 @@ def main() -> int:
             str(resolved_tags.get(source_name) or "").strip()
             or str(last_tags.get(source_name) or "").strip()
         )
+
+    # PDCA P-22: enforce the asset-count cap before uploading, so a
+    # draft at the 1,000-asset release limit sheds stale bundles
+    # instead of failing every upload with file_count 422.
+    _cap = cache_policy.CACHE_DRAFTS["patch-bundle"].max_assets()
+    _effective = {
+        source: _effective_tag(source) for source in configured_sources()
+    }
+    for _name in plan_asset_cap_prune(existing_assets, _effective, _cap):
+        try:
+            existing_assets[_name].delete_asset()
+            del existing_assets[_name]
+            logging.info("  \U0001f5d1\ufe0f  Pruned over-cap cached bundle: %s", _name)
+        except Exception as e:
+            logging.warning("Failed to prune over-cap asset %s: %s", _name, e)
+    if _cap and len(existing_assets) > _cap:
+        logging.warning(
+            "Patch bundle cache still holds %d asset(s) over the %d "
+            "asset cap; only current-tag bundles remain",
+            len(existing_assets), _cap,
+        )
+    assets_by_source = defaultdict(list)
+    for asset in existing_assets.values():
+        parsed = parse_asset_name(asset.name)
+        if parsed:
+            src, tag, _ = parsed
+            assets_by_source[src].append((asset.name, tag, asset))
 
     uploaded_files: dict[str, list[Path]] = defaultdict(list)
     # Audit M6: files whose cached bytes were comparison-VERIFIED

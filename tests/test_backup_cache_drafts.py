@@ -10,6 +10,7 @@ nothing here touches the network or the real `gh` binary.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import subprocess
 import tempfile
@@ -47,6 +48,9 @@ class FakeGitHub:
         self.deletes: list[tuple[str, str]] = []
         self.broken_repos: set[str] = set()
         self.commands: list[list[str]] = []
+        # P-21 failure issue: {number, title, body, state, comments}
+        self.issues: list[dict] = []
+        self._next_issue_number = 100
 
     # -- fixture helpers -------------------------------------------------
     def add_asset(self, repo: str, tag: str, name: str, content: bytes):
@@ -84,6 +88,49 @@ class FakeGitHub:
             mentioned.append(command[command.index("--repo") + 1])
         if any(repo in self.broken_repos for repo in mentioned):
             return _completed(command, 1, "", "HTTP 500: Server Error")
+
+        if command[:3] == ["gh", "label", "create"]:
+            return _completed(command, 0)
+        if command[:3] == ["gh", "issue", "list"]:
+            return _completed(
+                command, 0,
+                json.dumps([
+                    {"number": issue["number"], "title": issue["title"]}
+                    for issue in self.issues
+                    if issue["state"] == "open"
+                ]),
+            )
+        if command[:3] == ["gh", "issue", "create"]:
+            self._next_issue_number += 1
+            body = Path(
+                command[command.index("--body-file") + 1]
+            ).read_text(encoding="utf-8")
+            self.issues.append({
+                "number": self._next_issue_number,
+                "title": command[command.index("--title") + 1],
+                "body": body,
+                "state": "open",
+                "comments": [],
+            })
+            return _completed(command, 0)
+        if command[:3] in (["gh", "issue", "comment"],
+                           ["gh", "issue", "close"]):
+            number = int(command[3])
+            issue = next(
+                (i for i in self.issues if i["number"] == number), None
+            )
+            if issue is None:
+                return _completed(command, 1, "", "issue not found")
+            if command[2] == "comment":
+                issue["comments"].append(Path(
+                    command[command.index("--body-file") + 1]
+                ).read_text(encoding="utf-8"))
+            else:
+                issue["state"] = "closed"
+                issue["comments"].append(
+                    command[command.index("--comment") + 1]
+                )
+            return _completed(command, 0)
 
         if command[:2] == ["gh", "api"] and command[-2:] == ["--jq", ".id"]:
             repo_tag = command[2].removeprefix("repos/").removesuffix(
@@ -242,8 +289,17 @@ class BackupSyncTests(unittest.TestCase):
             result = backup.main(["--repo", HOME, "--skip-code"])
 
         self.assertEqual(result, 0)
-        uploaded = {name for _, _, name in self.fake.uploads}
+        uploaded = {
+            name for _, tag, name in self.fake.uploads
+            if tag != backup.STATE_TAG
+        }
         self.assertEqual(uploaded, {"changed.apk", "fresh.apk", "bundle.mpp"})
+        # P-21: the run also records its state in the backup repo.
+        self.assertIn(
+            backup.STATE_ASSET,
+            self.fake.records(BACKUP, backup.STATE_TAG),
+        )
+        self.assertEqual(self.fake.issues, [])
         downloaded = {name for _, _, name in self.fake.downloads}
         self.assertEqual(downloaded, uploaded)
         self.assertEqual(
@@ -254,30 +310,39 @@ class BackupSyncTests(unittest.TestCase):
         self.assertEqual(self.fake.records(BACKUP, TAG2),
                          self.fake.records(HOME, TAG2))
 
-    def test_backup_is_fail_soft_when_backup_repo_errors(self):
+    def test_backup_failure_surfaces_when_backup_repo_errors(self):
+        # P-21: this used to warn and exit 0 (fail-soft).
         self.fake.add_asset(HOME, TAG, "a.apk", b"a")
         self.fake.broken_repos.add(BACKUP)
         with _env():
             result = backup.main(["--repo", HOME, "--skip-code"])
-        self.assertEqual(result, 0)
+        self.assertEqual(result, 1)
         self.assertEqual(self.fake.uploads, [])
+        self.assertEqual(len(self.fake.issues), 1)
+        self.assertEqual(self.fake.issues[0]["title"],
+                         backup.ISSUE_TITLE)
+        self.assertEqual(self.fake.issues[0]["state"], "open")
 
-    def test_backup_is_fail_soft_when_home_repo_errors(self):
+    def test_backup_failure_surfaces_when_home_repo_errors(self):
         self.fake.broken_repos.add(HOME)
         with _env():
             result = backup.main(["--repo", HOME, "--skip-code"])
-        self.assertEqual(result, 0)
+        self.assertEqual(result, 1)
 
-    def test_backup_without_token_skips_everything(self):
+    def test_backup_without_token_is_a_config_error(self):
+        # P-21: a missing/expired token used to skip silently.
         self.fake.add_asset(HOME, TAG, "a.apk", b"a")
         env = {"GH_TOKEN": "home-token"}
         with mock.patch.dict(os.environ, env, clear=False):
             os.environ.pop("BACKUP_REPO_TOKEN", None)
             os.environ.pop("PAT", None)
             result = backup.main(["--repo", HOME, "--skip-code"])
-        self.assertEqual(result, 0)
+        self.assertEqual(result, 2)
         self.assertEqual(self.fake.uploads, [])
         self.assertEqual(self.fake.records(BACKUP, TAG), {})
+        self.assertEqual(len(self.fake.issues), 1)
+        self.assertIn("BACKUP_REPO_TOKEN",
+                      self.fake.issues[0]["body"])
 
 
 class DraftResolutionTests(unittest.TestCase):
@@ -424,6 +489,7 @@ class CodeMirrorTests(unittest.TestCase):
         with _env(BACKUP_GIT_REMOTE=str(self.bare)):
             result = backup.main(
                 ["--repo", HOME, "--skip-caches",
+                 "--no-remote-state", "--no-issue",
                  "--checkout", str(self.work)]
             )
         self.assertEqual(result, 0)
@@ -462,6 +528,9 @@ class RegistryAndWiringTests(unittest.TestCase):
         self.assertEqual(
             steps[0]["env"]["BACKUP_REPO_TOKEN"], "${{ secrets.PAT }}"
         )
+        # P-21: the script files/closes the failure issue itself.
+        self.assertEqual(job["permissions"]["issues"], "write")
+        self.assertIn("--state-file", steps[0]["run"])
 
 
 if __name__ == "__main__":

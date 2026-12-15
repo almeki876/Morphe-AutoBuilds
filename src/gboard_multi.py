@@ -156,7 +156,20 @@ def _create_options_file(
     logging.info(
         "Gboard multi-source: generating defaults from actual Jason/Adobo/Morning bundles"
     )
-    result = subprocess.run(options_cmd, capture_output=True, text=True, check=False, timeout=300)
+    # P-07 / reaudit2 H-2: options-create loads the third-party
+    # bundles, so this child gets the same sanitized environment
+    # as run_process children (no credentials, no runner
+    # step-injection files) instead of inheriting the job env.
+    from src import utils
+
+    result = subprocess.run(
+        options_cmd,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=300,
+        env=utils.sanitized_child_env(),
+    )
     if result.returncode != 0:
         detail = "\n".join(
             part.strip() for part in (result.stdout, result.stderr) if part.strip()

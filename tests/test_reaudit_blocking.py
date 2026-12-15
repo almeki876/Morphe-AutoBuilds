@@ -18,6 +18,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -48,6 +49,7 @@ def _vt_item(filename, engine=None, result="PUP/Android.Generic", **kw):
         "failure": 0,
         "engines": engines,
         "permalink": "https://www.virustotal.com/gui/file/" + "a" * 64,
+        "last_analysis_date": int(time.time()) - 60,
     }
 
 
@@ -227,6 +229,7 @@ class InspectionEvidenceTests(unittest.TestCase):
                         "file": item["file"],
                         "sha256": item["sha256"],
                         "tolerated": True,
+                        "failed_checks": [],
                     }],
                 }),
                 encoding="utf-8",

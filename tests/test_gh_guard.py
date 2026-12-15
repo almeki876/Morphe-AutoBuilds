@@ -55,6 +55,7 @@ _GH_SHELLING_MODULES = {
     "scripts.draft_release",
     "scripts.create_release",
     "scripts.close_resolved_build_issues",
+    "scripts.dispatch_build",
     "scripts.download_all_tools",
     "scripts.report_build_failure",
     "scripts.report_tool_download_failures",

@@ -41,17 +41,22 @@ Actions画面では、通常ビルド、全アプリの手動ビルド、CI、�
 
 | 入力 | 既定値 | 効果 |
 | --- | --- | --- |
-| `verify_mode` | `full` | `full` は通常のビルドと公開。`download-probe` は `updated_apps` のbase APKが取得できるかだけを確認し、パッチ・VirusTotal検査・公開・状態更新は行いません。 |
-| `build_all_sources` | `false` | `true` は `my-patch-config.json` の有効なアプリ・パッチソースをすべてビルドします。 |
+| `source_tags` | `{}` | パッチソース名から正確なパッチReleaseタグへのJSONオブジェクトです。 |
+| `apk_updated_apps` | `[]` | APKが更新されたアプリをJSON配列で指定します。`updated_apps` と同じく、実行範囲をそのアプリに絞ります。 |
+| `build_all_sources` | `false` | `true` は `my-patch-config.json` の有効なアプリ・パッチソースをすべてビルドします。`confirm_full_build` が必要です。 |
 | `updated_sources` | （空） | 差分ビルドするパッチソースをカンマ区切りで指定します。 |
 | `updated_apps` | （空） | base APKが更新されたアプリをカンマ区切りで指定します。指定したアプリだけをビルドします。 |
-| `apk_updated_apps` | `[]` | APKが更新されたアプリをJSON配列で指定します。`updated_apps` と同じく、実行範囲をそのアプリに絞ります。 |
+| `verify_mode` | `full` | `full` は通常のビルドと公開。`download-probe` は `updated_apps` のbase APKが取得できるかだけを確認し、パッチ・VirusTotal検査・公開・状態更新は行いません。 |
+| `confirm_full_build` | `false` | `build_all_sources` が `true` のとき `true` が必要です。誤ったフルビルドを防ぎます。 |
+| `resume_draft_tag` | （空） | 既存ドラフトを再ダウンロード・再ビルド・再検査なしで公開します（collect、base APKのVirusTotalゲート、create-releaseのみ）。`verify_mode=full` が必要です。 |
+| `resume_force` | `false` | 再開リトライの上限・間隔ガードを回避します。繰り返し失敗の原因を直した後にだけ使ってください。 |
+| `scheduled_origin` | （空） | このビルドを起動した定期operations実行のrun IDです（手動実行では空）。定期実行の監視がこのビルドを定期分として扱えるようにします。 |
 
 手動で保守作業を行う場合は **Repository Operations → Run workflow** を開き、`task` から選びます。
 
 | Task | 内容 |
 | --- | --- |
-| `check-upstream` | パッチとAPKの更新を確認し、更新があればビルドを開始します。2日に1回（03:17 UTC）自動実行されます。 |
+| `check-upstream` | パッチとAPKの更新を確認し、更新があればビルドを開始します。毎日23:00（日本時間）に自動実行されます。 |
 | `provider-health` | APK取得元とビルドツールを検査します。手動実行のみです。 |
 | `refresh-download-links` | APK直リンク一覧の英語版・日本語版を再生成します。手動実行のみで、ビルド成功時にも更新されます。 |
 | `verify-download-links` | 一覧のダウンロードリンクを検証し、解決できなくなったものを修復します。下記のスケジュールで自動実行され、手動でも実行できます。 |
@@ -60,11 +65,11 @@ Actions画面では、通常ビルド、全アプリの手動ビルド、CI、�
 | `rebuild-release-details` | 公開済みReleaseに保存された転送用アセットを使って詳細を再生成します。`release_tag` と `run_id` が必要です。 |
 | `register-google-play` | gplaydl用Googleアカウントを登録します。`expected_email` が必要です。 |
 
-全アプリビルドは `Build All Apps` から実行し、保守・診断用の `Repository Operations` とは分けています。スケジュール実行では `check-upstream` に加えて、固定ツール版の自動追随（`update-tool-manifest`、選択式タスクではありません）と `verify-download-links` も一緒に動きます。それ以外のタスクは手動実行のみで、診断やアカウント登録は必要な場合だけ実行してください。
+全アプリビルドは `Build All Apps` から実行し、保守・診断用の `Repository Operations` とは分けています。スケジュール実行では `check-upstream` に加えて、固定ツール版の自動追随（`update-tool-manifest`、選択式タスクではありません）、`verify-download-links`、`backup-repository`（後述のキャッシュ・コードのバックアップ）の4ジョブが一緒に動きます。ビルドに含まれないリポジトリのチェック（push/PR時のRepository Validation、Dependabot、週次の保守リマインダー）は、スケジュールがあるものは深夜0時台（日本時間）に行います。それ以外のタスクは手動実行のみで、診断やアカウント登録は必要な場合だけ実行してください。
 
 ## ドラフトReleaseによるアセット転送
 
-ジョブ間のファイル受け渡しに GitHub Actions のアーティファクトは使いません（保存容量の上限に達しているため）。フルビルドでは実行ごとにタグ専用のドラフトReleaseを作り、転送ハブとして使います。ビルドジョブは完成APKとアプリごとの状態データを `ci-transfer-*` という名前のアセットとしてアップロードし、後段のジョブが従来のアーティファクトと同じ配置へ復元します。最後に転送用アセットを削除してドラフトを公開します。失敗・キャンセルされた実行のドラフトは残りますが、24時間以上経過した残置ドラフトは後のフルビルドが自動で削除します（24時間未満のものは残ります）。キャッシュ用ドラフト（`Automated patch bundle cache`、`Automated base APK cache`）は別物で、削除対象にはなりません。download-probe 実行ではドラフトを作りません。
+フルビルドでは実行ごとにタグ専用のドラフトReleaseを作り、転送ハブとして使います。ビルドジョブは完成APKとアプリごとの状態データを `ci-transfer-*` という名前のアセットとしてアップロードし、後段のジョブが収集し、最後に転送用アセットを削除してドラフトを公開します。小さなレッグ間の受け渡しには保持1日のGitHub Actionsアーティファクト（`leg-meta`、`leg-status`、`build-output`、`api-count`）も現行経路の一部として使います。大きなデータはドラフトRelease側に置き、アーティファクトはメタデータとカウンタだけを運びます。失敗・キャンセルされた実行のドラフトは残りますが、24時間以上経過した残置ドラフトは後のフルビルドが自動で削除します（24時間未満のものは残ります）。キャッシュ用ドラフト（`Automated patch bundle cache`、`Automated base APK cache`）は別物で、削除対象にはなりません。download-probe 実行ではドラフトを作りません。
 
 ## Workflowを変更するときの原則
 
@@ -156,7 +161,7 @@ HTTP providerは一時 `.part` へstreaming downloadし、Content-Length、APK/Z
 
 Google Play split APKをまとめる `.apks` は決定論的に生成し、同じAPK群ならrunnerやmtimeが違っても同じSHAになるようにしています。
 
-Actions cacheに加え、成功したVT結果はRelease assetにも永続化し、Actions cache消失時にも再利用します。VirusTotalを確認できない場合はfail-closedでReleaseを止めます。
+Actions cacheに加え、成功したVT結果はRelease assetにも永続化し、Actions cache消失時にも再利用します。アプリの検査を完了できない場合はそのアプリだけを保留し（アプリ単位でfail-closed）、残りのアプリは公開されます。保留したアプリはissueで知らせます。`type-unsupported` を返したエンジンは判定に数えません（2026-12-15の決定）。判定は完了したエンジンだけで決め、完了数の下限があり、失敗・タイムアウトが完了数を上回れば `unknown` として保留します。検査するのは未加工のbase APKのみで、パッチ後APKはVirusTotal検査しません。
 
 スキャン結果はハッシュだけでなくファイル名ごとにも記録します。同じベースAPKを複数のパッチソースが使う場合でも、ソースごとに結果が残ります。
 
@@ -221,7 +226,7 @@ python3 scripts/probe_apk_sources.py \
 
 ## 自動更新と状態保存
 
-`Repository Operations` の `check-upstream` が2日に1回、patch sourceとAPK更新を確認し、変更対象だけ `build.yml` をdispatchします。スケジュールは `03:17 UTC`（日本時間12:17）の単一cronで、同じスケジュール実行で固定ツール版の自動追随とダウンロードリンクの検証も行われます。それ以外の保守タスクは手動実行のみです。
+`Repository Operations` の `check-upstream` が毎日23:00（日本時間）にpatch sourceとAPK更新を確認し、変更対象だけ `build.yml` をdispatchします（2026-12-15の決定。以前の隔日スケジュールは、日付指定cronの月境界の崩れも含めて置き換えられました）。毎日確認してもフルビルドが毎日走るわけではありません。同じスケジュール実行で固定ツール版の自動追随とダウンロードリンクの検証も行われます。それ以外の保守タスクは手動実行のみです。
 
 成功したビルド状態は `last-tags.json` に保存します。mainへ別workflowが同時pushしてもnon-fast-forwardで失敗しにくいよう、state保存処理は最新mainへこのrunの変更だけを再適用してpushします。force pushは使用しません。
 
@@ -235,7 +240,7 @@ python3 scripts/probe_apk_sources.py \
 |---|---|---|
 | `base-apk-cache-v4-ja-jp-px9a-split` | 原本APK | パッケージごとに最新10版（`BASE_APK_CACHE_KEEP`）。任意の総量上限 `BASE_APK_CACHE_MAX_BYTES` |
 | `patch-bundle-cache-v1` | パッチバンドル | ソースごとに最新の完全なバンドル |
-| `job-log-archive-v1` | ジョブログの証拠バンドル | 14日間の保持 |
+| `job-log-archive-v1` | ジョブログの証拠バンドル | 保持45日（レッグ別レポートは60日）、最大800資産 |
 
 全てのキャッシュタグは `<name>-v<N>[-<qualifier>...]` という命名規格に従います。削除処理はパッケージ・ソースごとの最新の完全な版を決して削除せず、staging/update の各スクリプトは実行ごとにキャッシュ総バイト数を記録します。
 
@@ -246,7 +251,7 @@ python3 scripts/probe_apk_sources.py \
 - 各キャッシュドラフトはバックアップ先の同名ドラフトへ複製されます。名前・SHA-256・サイズを先に比べ、変わった資産だけを送り、ホーム側で消えた資産はバックアップ側からも消します。
 - 現在の `main` のコミットは、バックアップ先の `almeki-main` ブランチへ push されます。fast-forward のみで、force push はしません。
 
-バックアップの失敗はジョブの警告にとどめ、実行自体は失敗にしません。認証は、ホーム側が workflow のトークン、バックアップ側が `PAT` シークレット（`BACKUP_REPO_TOKEN` として渡されます）です。
+バックアップが失敗するとissueが起票（または更新）され、次に成功すると閉じられます。静かに死ぬことはありません。ビルド自体は止めません。認証は、ホーム側が workflow のトークン、バックアップ側が `PAT` シークレット（`BACKUP_REPO_TOKEN` として渡されます）です。
 
 主アカウントを失った場合の復元は、次の順で行います。
 
@@ -275,7 +280,49 @@ Tailscale接続、exit node選択、日本IP確認だけを独立して確認し
 
 ### `provider-health`
 
-build toolとAPK providerを定期probeします。通常ビルドの一時的な障害とは分けて、provider全体の劣化を検出するためのworkflowです。
+build toolとAPK providerを手動実行時にprobeします（スケジュール実行ではありません）。通常ビルドの一時的な障害とは分けて、provider全体の劣化を検出するためのworkflowです。
+
+## 資格情報の期限台帳
+
+この表に秘密値自体は書きません。機械可読の正本は
+`scripts/check_maintenance_ledger.py` で、週次リマインダー
+（`.github/workflows/dependabot-automerge.yml`、月曜00:30日本時間）が
+30日以内に期限・見直し時期が来る項目をissueで知らせます。
+「未記録」の期限は2026-12-15までどこにも記録されていなかったもので、
+見直し期限までに実際の期限を台帳スクリプトとここへ記録するか、
+資格情報を更新してください。
+
+| 項目 | 期限 | 見直し期限 | 更新・確認先 |
+| --- | --- | --- | --- |
+| `PAT` | 未記録 | 2027-06-15 | GitHubアカウント設定、Developer settings、Personal access tokens。その後 `PAT` シークレットを更新 |
+| `TS_OAUTH_SECRET` | 未記録 | 2027-06-15 | Tailscale管理画面、Settings、OAuth clients。その後 `TS_OAUTH_CLIENT_ID` / `TS_OAUTH_SECRET` を更新 |
+| `GPLAY_AAS_TOKEN` | 未記録 | 2027-06-15 | Repository Operations、`register-google-play` タスク |
+| `GPLAYDL_API_KEY` | 未記録 | 2027-06-15 | gplaydlのアカウント/APIキー画面。その後シークレットを更新 |
+| `VIRUSTOTAL_API_KEY` | 未記録 | 2027-06-15 | VirusTotalアカウント、APIキー。その後シークレットを更新 |
+| `keystore/public.jks` 署名証明書 | 3021-04-18 | 3020-04-18 | keystoreの置き換えは移行です。インストール済みAPKがその場で更新できなくなります |
+
+## ランタイム棚卸しとDependabot
+
+Dependabotが上げられないランタイム固定（workflowの入力値）は、
+同じ週次リマインダーで少なくとも年1回見直します。
+
+| 固定 | 場所 | 見直し期限 |
+| --- | --- | --- |
+| Python 3.11 | `.github/actions/setup-python-project/action.yml` | 2027-06-01 |
+| ubuntu-24.04 | `.github/workflows/*.yml` の `runs-on` | 2027-12-01 |
+| Temurin JDK 21 | `.github/workflows/build.yml` の `java-version` | 2027-12-01 |
+| Go 1.26.11 | `.github/workflows/operations.yml` の `go-version`（2箇所とも同じ値に保つ） | 2027-12-01 |
+
+`configuration-check.yml` のactionlint版・SHA-256リテラルは
+`tools-manifest.json` と一致しなければならず、
+`scripts/check_docs_consistency.py` がこのガイドの数値と合わせて
+照合します。Dependabotは毎週深夜0時台（日本時間、月曜00:30/00:45）に
+動き、Repository Validationを通過したDependabot PRは自動で
+マージされます（2026-12-15の決定）。7日以上開いたままの
+Dependabot PRは週次保守リマインダーissueに載ります。
+
+このリポジトリのコードとコメントは英語です。日本語は `.ja.md`
+ドキュメントと、利用者向けに生成される文字列だけに残します。
 
 ## ファイル整理の判断基準
 

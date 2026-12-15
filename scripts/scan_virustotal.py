@@ -35,6 +35,82 @@ from scripts.virustotal_report import (
     parse_cache_entry,
 )
 
+def _write_vt_usage_delta(delta_path: Path, requests: int) -> None:
+    """Write the per-leg VT usage delta file (PDCA P-63)."""
+    try:
+        import datetime
+
+        delta_path.write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "day": datetime.datetime.now(
+                        datetime.timezone.utc
+                    ).strftime("%Y-%m-%d"),
+                    "requests": requests,
+                    "source": "scan",
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    except OSError as error:
+        print(f"::warning::Could not write VT usage delta: {error}")
+
+
+def record_scan_vt_usage(requests: int) -> None:
+    """Record scan-side VT API consumption in the daily usage ledger.
+
+    The ledger lives at ``VT_API_USAGE_PATH`` (a committed state
+    file the workflow points at the repository root) and is shared
+    with the recovery path. ``record_vt_api_usage`` is provided by
+    ``scripts.virustotal_report``; when it is not present yet (the
+    batches land separately), warn once and continue — usage
+    accounting must never block or fail a scan. A corrupt ledger is
+    likewise a warning, never a silent reset.
+    """
+    if requests <= 0:
+        return
+    # Per-leg delta for the tail aggregation (PDCA P-63): every
+    # download leg starts from the same committed ledger, so legs
+    # cannot each commit it; the delta rides the leg-meta bundle
+    # and create-release folds all legs into the ledger once.
+    # Written ONLY when VT_USAGE_DELTA_PATH is set (the workflow
+    # scan step sets it): defaulting to a CWD-relative file leaked
+    # vt-usage-delta.json into the tree on every local/test run.
+    delta_env = os.environ.get("VT_USAGE_DELTA_PATH", "").strip()
+    if delta_env:
+        _write_vt_usage_delta(Path(delta_env), requests)
+    path = os.environ.get("VT_API_USAGE_PATH", "").strip()
+    if not path:
+        return
+    try:
+        from scripts.virustotal_report import record_vt_api_usage
+    except ImportError:
+        print(
+            "::warning::VT usage ledger recording is unavailable "
+            "(record_vt_api_usage not present); scan consumption "
+            f"of {requests} request(s) was not recorded."
+        )
+        return
+    try:
+        summary = record_vt_api_usage(path, requests, source="scan")
+        over_threshold = bool(
+            summary.get("over_threshold")
+            if isinstance(summary, dict)
+            else summary
+        )
+    except Exception as error:  # accounting must not fail the scan
+        print(f"::warning::Could not record VT API usage: {error}")
+        return
+    if over_threshold:
+        print(
+            "::warning::VirusTotal daily API usage reached the "
+            "warning threshold; see the usage ledger."
+        )
+
+
 CACHE_VERSION = 1
 CACHE_ASSET_NAME = "virustotal-cache-v1.json"
 CACHE_ENGINE_CATEGORIES = frozenset({"malicious", "suspicious"})
@@ -677,7 +753,23 @@ def main() -> int:
 
     client = _client(api_key, global_deadline=deadline)
 
+    # Record consumption incrementally (delta since the last flush)
+    # so a scanner terminated at the finalize cap still leaves most
+    # of its usage in the ledger instead of none of it.
+    recorded_requests = 0
+    flush_lock = threading.Lock()
+
+    def flush_vt_usage() -> None:
+        nonlocal recorded_requests
+        with flush_lock:
+            total = int(client.telemetry_snapshot().get("logical_requests", 0))
+            delta = total - recorded_requests
+            if delta > 0:
+                recorded_requests = total
+                record_scan_vt_usage(delta)
+
     def save_progress(current_results: list[ScanResult], current_failures: list[str]) -> None:
+        flush_vt_usage()
         _write_reports(
             args.markdown,
             args.json,
@@ -699,6 +791,7 @@ def main() -> int:
         deadline=deadline,
     )
     telemetry.elapsed_seconds = time.monotonic() - started
+    flush_vt_usage()
     _save_cache(args.cache, cache)
     client_metrics = client.telemetry_snapshot()
     _write_reports(

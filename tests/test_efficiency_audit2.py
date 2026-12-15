@@ -73,8 +73,9 @@ class ScheduledRunWatchDecisionTests(unittest.TestCase):
                     ]
                 )
 
-    def test_success_and_cancelled_never_alert(self) -> None:
-        for conclusion in ("success", "cancelled", "skipped", ""):
+    def test_success_and_skipped_never_alert(self) -> None:
+        # P-14: cancelled alerts now; success auto-closes instead.
+        for conclusion in ("success", "skipped", ""):
             with self.subTest(conclusion=conclusion):
                 self.assertFalse(
                     scheduled_run_watch.decide(
@@ -119,16 +120,19 @@ class ScheduledRunWatchIssueTests(unittest.TestCase):
             any(c[:2] == ["issue", "create"] for c in calls)
         )
 
-    def test_skipped_decision_makes_no_gh_calls(self) -> None:
-        def fake_gh(argv):  # pragma: no cover - must not be called
-            raise AssertionError(f"unexpected gh call {argv}")
+    def test_success_auto_closes_open_watch_issues(self) -> None:
+        # P-14/P-50: success closes stale watch issues (none here).
+        def fake_gh(argv):
+            self.assertEqual(argv[:2], ["issue", "list"])
+            return "[]"
 
         result = scheduled_run_watch.ensure_alert(
             _event(conclusion="success"),
             gh_call=fake_gh,
             repo="owner/repo",
         )
-        self.assertEqual(result["action"], "skipped")
+        self.assertEqual(result["action"], "closed")
+        self.assertEqual(result["closed_issues"], [])
 
     def test_workflow_is_event_driven_least_privilege(self) -> None:
         text = (
@@ -142,12 +146,15 @@ class ScheduledRunWatchIssueTests(unittest.TestCase):
             "Build All Apps",
         ):
             self.assertIn(name, text)
-        # No new cron polling, and issues:write is the only grant.
-        self.assertNotIn("\n  schedule:", text)
+        # P-14: one daily liveness cron; issues:write plus
+        # actions:read (run listing) are the only grants.
+        self.assertIn("cron: '30 16 * * *'", text)
         permissions = text.split("permissions:", 1)[1].split(
             "\n\n", 1
         )[0]
-        self.assertEqual(permissions.strip(), "issues: write")
+        self.assertEqual(
+            permissions.strip(), "issues: write\n  actions: read"
+        )
 
 
 class TripwireSelfTestTests(unittest.TestCase):

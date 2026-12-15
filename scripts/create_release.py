@@ -2,8 +2,8 @@
 
 The release itself is created as a DRAFT at the start of the run (see
 scripts/draft_release.py) and build jobs upload their APKs to it
-directly, because Actions artifact storage quota is exhausted by large
-APK artifacts while release assets are not quota-limited.  This step
+directly, because Actions artifact storage quota was exhausted by large
+APK artifacts (2026-12) while release assets are not quota-limited.  This step
 finalizes that draft:
 
 1. the VirusTotal gates prune withheld apps from the local asset set:
@@ -53,6 +53,8 @@ VT_CACHE = Path("virustotal-cache-v1.json")
 ARTIFACT_ROOT = Path("all-apks")
 REPORT_ROOT = Path("build-results")
 EXCLUSIONS_PATH = Path("virustotal_exclusions.json")
+RECONCILE_EXCLUSIONS_PATH = Path("reconcile_exclusions.json")
+SOURCE_TAGS_PATH = Path("source-tags.json")
 RELEASE_NOTES = Path("release_notes.md")
 SHA256SUMS = Path("SHA256SUMS.txt")
 
@@ -72,6 +74,8 @@ KNOWN_EXTRA_ASSETS = {
     "virustotal_final_results.md",
     EXCLUSIONS_PATH.name,
     VT_INSPECTIONS.name,
+    RECONCILE_EXCLUSIONS_PATH.name,
+    SOURCE_TAGS_PATH.name,
 }
 
 
@@ -419,6 +423,86 @@ def verify_ready_to_publish(
 
 PERSIST_INPUTS_DIR = Path("persist-inputs")
 BASE_INPUTS_DIR = Path("base-apk-inputs")
+# Explicit excluded-pair hand-off written by
+# check_release_assets (PDCA P-02), merged with the VT-withheld
+# pairs into the persist snapshot below.
+EXCLUDED_PAIRS_PATH = Path("excluded-pairs.json")
+
+
+def _snapshot_excluded_pairs() -> None:
+    """Write persist-inputs/excluded-pairs.json (PDCA P-02).
+
+    Merges the asset check's explicit excluded set (unreported,
+    corrupt, upload-incomplete and unproven legs -- the ones the
+    persist snapshot alone cannot always name) with the
+    VirusTotal-withheld pairs from the gate's exclusions file,
+    in the receiver's format: a JSON list of
+    {"app_name", "source"} objects, which
+    save_successful_state.excluded_pairs() reads from the
+    snapshot and fails closed on when corrupt.  A corrupt
+    hand-off file raises here rather than silently dropping the
+    excluded set; the snapshot callers surface that loudly.
+    """
+    pairs: set[tuple[str, str]] = set()
+    if EXCLUDED_PAIRS_PATH.is_file():
+        try:
+            items = json.loads(
+                EXCLUDED_PAIRS_PATH.read_text(encoding="utf-8")
+            )
+        except (OSError, ValueError) as error:
+            raise RuntimeError(
+                f"Excluded-pair hand-off {EXCLUDED_PAIRS_PATH} is "
+                f"corrupt ({error}); refusing to snapshot persist "
+                "inputs without the excluded-leg set (PDCA P-02)."
+            ) from error
+        if not isinstance(items, list):
+            raise RuntimeError(
+                f"Excluded-pair hand-off {EXCLUDED_PAIRS_PATH} "
+                "is not a JSON list; refusing to snapshot "
+                "persist inputs without the excluded-leg set "
+                "(PDCA P-02)."
+            )
+        for item in items:
+            if isinstance(item, dict):
+                app = str(item.get("app_name") or "")
+                source = str(item.get("source") or "")
+            else:
+                app = source = ""
+            if not app or not source:
+                raise RuntimeError(
+                    f"Excluded-pair hand-off {EXCLUDED_PAIRS_PATH} "
+                    f"contains a malformed pair {item!r}; "
+                    "refusing to snapshot persist inputs "
+                    "(PDCA P-02)."
+                )
+            pairs.add((app, source))
+    if EXCLUSIONS_PATH.is_file():
+        try:
+            payload = json.loads(
+                EXCLUSIONS_PATH.read_text(encoding="utf-8")
+            )
+        except (OSError, ValueError):
+            payload = None
+        if isinstance(payload, dict):
+            for item in payload.get("exclusions") or []:
+                if isinstance(item, dict):
+                    app = str(item.get("app_name") or "")
+                    source = str(item.get("source") or "")
+                    if app and source:
+                        pairs.add((app, source))
+    PERSIST_INPUTS_DIR.mkdir(parents=True, exist_ok=True)
+    (PERSIST_INPUTS_DIR / EXCLUDED_PAIRS_PATH.name).write_text(
+        json.dumps(
+            [
+                {"app_name": app, "source": source}
+                for app, source in sorted(pairs)
+            ],
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
 
 
 def snapshot_persist_inputs() -> Path:
@@ -455,6 +539,9 @@ def snapshot_persist_inputs() -> Path:
     outcomes_dir = Path("provider-outcomes")
     if outcomes_dir.is_dir():
         shutil.copytree(outcomes_dir, PERSIST_INPUTS_DIR / "provider-outcomes")
+    # PDCA P-02: the explicit excluded-pair hand-off rides the
+    # snapshot so persist never advances an excluded leg.
+    _snapshot_excluded_pairs()
     return PERSIST_INPUTS_DIR
 
 
@@ -611,7 +698,11 @@ def _resume_snapshot_persist_inputs(tag: str, repository: str) -> None:
 
 
 def _repair_published_sha256sums(
-    tag: str, repository: str, apk_names: set[str]
+    tag: str,
+    repository: str,
+    apk_names: set[str],
+    *,
+    excluded_apk_names: set[str] | None = None,
 ) -> bool:
     """Recompute and re-upload SHA256SUMS when it disagrees (HQ-M-38).
 
@@ -625,6 +716,12 @@ def _repair_published_sha256sums(
     repair was uploaded.  A missing stored digest is NOT repaired
     over — that is unverifiable, not merely wrong, and raises via
     the caller's verification.
+
+    PDCA P-10: the caller verifies the VirusTotal decision for
+    the published set BEFORE any repair, and a sums file that
+    lists a VT-excluded APK is never repaired over -- rewriting
+    it would erase the evidence that an excluded APK was part of
+    the approved set.  That inconsistency raises instead.
     """
     import tempfile
 
@@ -649,6 +746,21 @@ def _repair_published_sha256sums(
             current = {}
         if current == expected:
             return False
+        leaked = sorted(set(current) & (excluded_apk_names or set()))
+        if leaked:
+            raise RuntimeError(
+                f"SHA256SUMS on release {tag} lists VirusTotal-"
+                f"excluded APK(s) {', '.join(leaked)}; refusing "
+                "to repair the integrity record over that "
+                "evidence. Investigate manually (PDCA P-10)."
+            )
+        if set(current) != set(expected):
+            print(
+                f"::warning::SHA256SUMS on release {tag} lists "
+                f"{sorted(current)} but the published APK set is "
+                f"{sorted(expected)}; repairing from the stored "
+                "digests after VirusTotal verification."
+            )
         corrected = Path(directory) / "SHA256SUMS.txt"
         corrected.write_text(
             "".join(
@@ -676,16 +788,29 @@ def _repair_published_sha256sums(
         return True
 
 
-def _verify_resume_integrity_contents(tag: str, repository: str) -> None:
+def _verify_resume_integrity_contents(
+    tag: str, repository: str, asset_names: set[str]
+) -> dict[str, Any]:
     """Content-check the resume path's integrity assets (HQ-H-34).
 
-    Presence alone is not verification: the exclusions file, the VT
-    cache and the base report must PARSE as the JSON documents the
-    persist/reporting steps will consume.
+    Presence alone is not verification: the exclusions file and
+    the base report must PARSE as the JSON documents the
+    persist/reporting steps will consume.  Returns the parsed
+    payloads by asset name for the VirusTotal re-verification.
+
+    PDCA P-10: the VT cache joins the check only when present.
+    The publish side attaches it only when the export produced
+    entries (count > 0) and the Markdown only when it exists, so
+    requiring either here made a legitimately published release
+    permanently unresumable -- the asymmetry this fixes.  A
+    present-but-corrupt cache still refuses.
     """
     import tempfile
 
-    json_assets = [EXCLUSIONS_PATH.name, VT_CACHE.name, VT_REPORT.name]
+    json_assets = [EXCLUSIONS_PATH.name, VT_REPORT.name]
+    if VT_CACHE.name in asset_names:
+        json_assets.append(VT_CACHE.name)
+    payloads: dict[str, Any] = {}
     with tempfile.TemporaryDirectory(prefix="resume-integrity-") as directory:
         root = Path(directory)
         for name in json_assets:
@@ -705,10 +830,137 @@ def _verify_resume_integrity_contents(tag: str, repository: str) -> None:
                     "an unexpected JSON shape; refusing to resume "
                     "(HQ-H-34)."
                 )
+            payloads[name] = payload
     # Patched APKs are not VirusTotal-inspected (owner decision
     # 2026-12-11); no final-scan report is required here.  The
     # base report is in the required integrity set checked by the
     # caller.
+    return payloads
+
+
+def _verify_resume_vt_decision(
+    tag: str,
+    apk_names: set[str],
+    payloads: dict[str, Any],
+) -> set[str]:
+    """Re-derive the VT decision for a published set (PDCA P-10).
+
+    Resume used to check only that the exclusions file and VT
+    report parsed as JSON, then repaired SHA256SUMS to match
+    whatever APKs were published -- so a set that wrongly
+    included a VT-excluded pair was verified as consistent and
+    state persistence advanced over it.  Now the published set
+    must re-prove itself against the release's own record:
+
+    * the exclusions file must name this tag (strict), and no
+      published APK may belong to an excluded pair or be named
+      in the exclusions;
+    * the VT report's provenance must be complete and name this
+      tag (the run/attempt are the original run's by
+      construction, exactly as on resume-from-draft);
+    * every published APK's pair must have at least one report
+      entry, every entry for the pair must recompute to a
+      passing verdict, and no scan failure may name the pair.
+
+    Returns the excluded APK names from the exclusions file, for
+    the SHA256SUMS repair guard.  Any gap raises: an unverifiable
+    published set is investigated manually, never ratified.
+    """
+    exclusions_payload = payloads.get(EXCLUSIONS_PATH.name)
+    if not isinstance(exclusions_payload, dict) or str(
+        exclusions_payload.get("release_tag") or ""
+    ) != tag:
+        raise RuntimeError(
+            f"Exclusions file on release {tag} does not name this "
+            "tag; refusing to resume against another release's "
+            "VirusTotal decision (PDCA P-10)."
+        )
+    items = exclusions_payload.get("exclusions")
+    if not isinstance(items, list) or not all(
+        isinstance(item, dict) for item in items
+    ):
+        raise RuntimeError(
+            f"Exclusions file on release {tag} has no exclusions "
+            "list of objects; refusing to resume (PDCA P-10)."
+        )
+    excluded_pairs: set[tuple[str, str]] = set()
+    excluded_apk_names: set[str] = set()
+    for item in items:
+        app = str(item.get("app_name") or "")
+        source = str(item.get("source") or "")
+        if app and source:
+            excluded_pairs.add((app, source))
+        for name in item.get("apk_files") or []:
+            if isinstance(name, str) and name:
+                excluded_apk_names.add(
+                    draft_release.github_asset_name(name)
+                )
+    report = payloads.get(VT_REPORT.name)
+    provenance = report.get("provenance") if isinstance(report, dict) else None
+    if (
+        not isinstance(provenance, dict)
+        or str(provenance.get("release_tag") or "") != tag
+        or not str(provenance.get("run_id") or "")
+        or not str(provenance.get("run_attempt") or "")
+    ):
+        raise RuntimeError(
+            f"VirusTotal report on release {tag} has no complete "
+            "provenance naming this tag; refusing to resume "
+            "against unverifiable verdicts (PDCA P-10)."
+        )
+    results = [
+        item for item in report.get("results") or []
+        if isinstance(item, dict)
+    ]
+    failures = [
+        item for item in report.get("failures") or []
+        if isinstance(item, str)
+    ]
+    for name in sorted(apk_names):
+        pair = virustotal_gate.final_file_pair(name)
+        if pair is None:
+            raise RuntimeError(
+                f"Published APK {name} on release {tag} cannot "
+                "be attributed to an (app, source) pair, so no "
+                "VirusTotal verdict can cover it. Refusing to "
+                "resume; investigate manually (PDCA P-10)."
+            )
+        if pair in excluded_pairs or name in excluded_apk_names:
+            raise RuntimeError(
+                f"Published APK {name} on release {tag} belongs "
+                f"to {pair[0]} ({pair[1]}), which the release's "
+                "own exclusions file withheld. Refusing to "
+                "ratify the published set; investigate manually "
+                "(PDCA P-10)."
+            )
+        matched = [
+            item for item in results
+            if virustotal_gate.file_matches_pair(
+                str(item.get("file") or ""), pair[0], pair[1]
+            )
+        ]
+        matched_failures = [
+            item for item in failures
+            if virustotal_gate.file_matches_pair(item, pair[0], pair[1])
+        ]
+        # compute_exclusions is the gate's own decision function:
+        # re-running it for this pair (report-only; the base
+        # manifests are gone after publishing) must withhold
+        # nothing.  A missing entry, a non-passing verdict or a
+        # scan failure all surface as an exclusion here.
+        withheld = virustotal_gate.compute_exclusions(
+            report, [pair]
+        )
+        if withheld or matched_failures or not matched:
+            verdict = withheld[0].verdict if withheld else "unknown"
+            raise RuntimeError(
+                f"Published APK {name} on release {tag} does "
+                f"not re-prove a passing VirusTotal verdict for "
+                f"{pair[0]} ({pair[1]}) (recomputed: {verdict}). "
+                "Refusing to resume; investigate manually "
+                "(PDCA P-10)."
+            )
+    return excluded_apk_names
 
 
 def resume_published_release(tag: str, repository: str) -> None:
@@ -723,8 +975,12 @@ def resume_published_release(tag: str, repository: str) -> None:
 
     A re-run now verifies that the published release is exactly what
     finalization would have produced, to the SAME integrity standard
-    as the publish gate (audit B-05/M-2): the SHA256SUMS / VT-cache /
-    exclusions / base-report integrity assets are all attached, the
+    as the publish gate (audit B-05/M-2): the SHA256SUMS /
+    exclusions / base-report integrity assets are attached (the VT
+    cache and Markdown are required only when finalization
+    produced them, exactly as on the publish side -- PDCA P-10),
+    the VirusTotal decision is re-derived for the published APK
+    set against the release's own exclusions and report, the
     SHA256SUMS file downloaded from the release lists exactly the
     attached APK set, and every listed APK's stored digest (REST)
     equals the digest SHA256SUMS claims for it.  It then removes any
@@ -746,12 +1002,15 @@ def resume_published_release(tag: str, repository: str) -> None:
         for name in debris:
             print(f"Removed post-publish transfer asset from {tag}: {name}")
             names.discard(name)
+    # PDCA P-10: exactly the assets finalization always attaches.
+    # The VT cache (only when the export produced entries) and
+    # the Markdown rendering (only when it exists) are optional
+    # on the publish side, so they are optional here too; when
+    # present they are still content-checked below.
     required = {
         SHA256SUMS.name,
-        VT_CACHE.name,
         EXCLUSIONS_PATH.name,
         VT_REPORT.name,
-        "virustotal_base_results.md",
     }
     missing = sorted(required - names)
     if missing:
@@ -779,10 +1038,21 @@ def resume_published_release(tag: str, repository: str) -> None:
             "published. Refusing to resume; investigate manually "
             "(HQ-H-34)."
         )
-    _verify_resume_integrity_contents(tag, repository)
+    payloads = _verify_resume_integrity_contents(
+        tag, repository, names
+    )
+    # PDCA P-10: re-derive the VirusTotal decision for the
+    # published set BEFORE any SHA256SUMS repair, so repair can
+    # never make a wrongly published set look consistent.
+    excluded_apk_names = _verify_resume_vt_decision(
+        tag, apk_names, payloads
+    )
     # HQ-M-38: repair a wrong SHA256SUMS from the stored digests
     # before verifying, so a re-run can actually fix it.
-    _repair_published_sha256sums(tag, repository, apk_names)
+    _repair_published_sha256sums(
+        tag, repository, apk_names,
+        excluded_apk_names=excluded_apk_names,
+    )
     _verify_published_apk_digests(tag, repository, apk_names)
     _resume_snapshot_persist_inputs(tag, repository)
     # R7-B-02: a run killed after publish but before reporting never
@@ -978,6 +1248,152 @@ def _inspections_match_tag(tag: str) -> bool:
     return isinstance(payload, dict) and payload.get("release_tag") == tag
 
 
+_ARCH_SEGMENTS = ("arm64-v8a", "armeabi-v7a", "x86_64", "x86", "universal")
+
+
+def _pair_for_apk_name(name: str) -> tuple[str, str] | None:
+    """(app, source) for a deliverable APK name, via build reports.
+
+    Falls back to parsing ``{app}-{arch}-{source}-v{version}.apk``
+    around the known arch segment.  None when neither proves it.
+    """
+    if REPORT_ROOT.is_dir():
+        for path in sorted(REPORT_ROOT.rglob("*.json")):
+            try:
+                report = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(report, dict):
+                continue
+            outputs = report.get("output_apks") or []
+            if name in outputs:
+                app = str(report.get("app_name") or "")
+                source = str(report.get("source") or "")
+                if app and source:
+                    return app, source
+    stem = name.removesuffix(".apk")
+    for arch in _ARCH_SEGMENTS:
+        marker = f"-{arch}-"
+        if marker in stem:
+            app, rest = stem.split(marker, 1)
+            source = rest.rsplit("-v", 1)[0] if "-v" in rest else rest
+            if app and source:
+                return app, source
+    return None
+
+
+def _record_reconcile_exclusions(
+    tag: str,
+    repository: str,
+    dropped: list[Path],
+    allowed_extras: set[str],
+    integrity_files: dict[str, Path],
+) -> None:
+    """Producer side of the reconcile-exclusions hand-off (P-26).
+
+    Legs dropped by draft reconciliation used to stay in the
+    published notes' Included table with no asset behind them,
+    because notes are generated before reconciliation.  Record
+    them in ``reconcile_exclusions.json`` (uploaded as an integrity
+    asset for notes/details rebuilds), regenerate the notes
+    against it, and merge the pairs into the persist excluded set
+    so their state never advances.
+    """
+    records = []
+    pairs: set[tuple[str, str]] = set()
+    for path in dropped:
+        pair = _pair_for_apk_name(path.name)
+        if pair is None:
+            print(
+                f"::warning::Reconcile dropped {path.name} but its "
+                "(app, source) pair could not be proven; it is "
+                "named in the notes appendix only."
+            )
+            records.append(
+                {"app_name": path.name, "source": "unknown",
+                 "reason": "excluded by draft reconciliation"}
+            )
+            continue
+        pairs.add(pair)
+        records.append(
+            {"app_name": pair[0], "source": pair[1],
+             "reason": "excluded by draft reconciliation"}
+        )
+    RECONCILE_EXCLUSIONS_PATH.write_text(
+        json.dumps(
+            {"release_tag": tag, "exclusions": records},
+            ensure_ascii=False, indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    _upload_best_effort(tag, repository, RECONCILE_EXCLUSIONS_PATH)
+    allowed_extras.add(RECONCILE_EXCLUSIONS_PATH.name)
+    integrity_files[RECONCILE_EXCLUSIONS_PATH.name] = (
+        RECONCILE_EXCLUSIONS_PATH
+    )
+    # Regenerate notes against the exclusion record; on any
+    # failure keep the existing notes and append the dropped set
+    # explicitly instead of publishing a wrong Included table.
+    try:
+        os.environ["RELEASE_TAG"] = tag
+        from scripts.release_notes import render
+
+        RELEASE_NOTES.write_text(render(VT_REPORT), encoding="utf-8")
+        print(
+            "Release notes regenerated without reconcile-excluded "
+            f"leg(s): {sorted(pairs)}"
+        )
+    except Exception as error:  # noqa: BLE001 - appendix fallback
+        print(
+            f"::warning::Notes regeneration after reconcile failed "
+            f"({error}); appending the excluded set instead."
+        )
+        with RELEASE_NOTES.open("a", encoding="utf-8") as notes:
+            notes.write(
+                "\n## Not included (draft reconciliation)\n\n"
+                + "\n".join(
+                    f"- {r['app_name']} ({r['source']})"
+                    for r in records
+                )
+                + "\n"
+            )
+    # Persist must not advance dropped legs (PDCA P-02).
+    for target in (
+        EXCLUDED_PAIRS_PATH,
+        PERSIST_INPUTS_DIR / EXCLUDED_PAIRS_PATH.name,
+    ):
+        existing: list[dict] = []
+        if target.is_file():
+            try:
+                loaded = json.loads(target.read_text(encoding="utf-8"))
+                if isinstance(loaded, list):
+                    existing = [
+                        item for item in loaded
+                        if isinstance(item, dict)
+                    ]
+            except (OSError, ValueError):
+                existing = []
+        known = {
+            (str(i.get("app_name") or ""), str(i.get("source") or ""))
+            for i in existing
+        }
+        for app, source in sorted(pairs - known):
+            existing.append({"app_name": app, "source": source})
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(
+                json.dumps(existing, ensure_ascii=False, indent=2)
+                + "\n",
+                encoding="utf-8",
+            )
+        except OSError as error:
+            print(
+                f"::warning::Could not merge reconcile exclusions "
+                f"into {target}: {error}"
+            )
+
+
 def _allowed_extra_assets(
     tag: str,
     *,
@@ -1002,66 +1418,142 @@ def _allowed_extra_assets(
         allowed.add(VT_INSPECTIONS.name)
     if cache_count and VT_CACHE.is_file() and VT_CACHE.stat().st_size:
         allowed.add(VT_CACHE.name)
+    if SOURCE_TAGS_PATH.is_file():
+        allowed.add(SOURCE_TAGS_PATH.name)
     return allowed
 
 
-def _require_inspection_evidence(tag: str) -> None:
+def _inspection_evidence_gaps(
+    report_payload: dict | None,
+    inspections_payload: dict | None,
+    *,
+    release_tag: str,
+    shipping_pairs: set[tuple[str, str]] | None,
+) -> list[tuple[str, str]]:
+    """Tolerated detections that would ship without valid evidence.
+
+    PDCA P-89: the decision itself lives in
+    ``virustotal_gate.inspection_evidence_gaps`` (batch 5), and
+    this wrapper calls it when present.  The local fallback is
+    the identical rule, kept so this tree is correct before the
+    two batch diffs are integrated; it must not drift from the
+    gate helper:
+
+    * scope: only tolerated entries belonging to a pair that
+      will actually ship require evidence (``shipping_pairs``
+      None keeps the strict all-entries scope);
+    * content: a record counts as evidence only when it names
+      this tag, affirms ``tolerated is True`` and carries an
+      empty ``failed_checks`` list (gate base or absent).  Mere
+      (file, sha256) presence -- including a record documenting
+      a FAILED inspection -- is not evidence.
+    """
+    helper = getattr(
+        virustotal_gate, "inspection_evidence_gaps", None
+    )
+    if helper is not None:
+        return helper(
+            report_payload,
+            inspections_payload,
+            release_tag=release_tag,
+            shipping_pairs=shipping_pairs,
+        )
+    tolerated: set[tuple[str, str]] = set()
+    results = (report_payload or {}).get("results")
+    for item in results if isinstance(results, list) else []:
+        if not isinstance(item, dict):
+            continue
+        if virustotal_gate._effective_verdict(item) != "clean-tolerated":
+            continue
+        filename = str(item.get("file") or "")
+        if shipping_pairs is not None and not any(
+            virustotal_gate.file_matches_pair(filename, app, source)
+            for app, source in shipping_pairs
+        ):
+            continue
+        tolerated.add((filename, str(item.get("sha256") or "")))
+    if not tolerated:
+        return []
+    evidence: set[tuple[str, str]] = set()
+    if (
+        isinstance(inspections_payload, dict)
+        and str(inspections_payload.get("release_tag") or "")
+        == release_tag
+        and isinstance(inspections_payload.get("inspections"), list)
+    ):
+        for item in inspections_payload["inspections"]:
+            if not isinstance(item, dict):
+                continue
+            if item.get("tolerated") is not True:
+                continue
+            if item.get("failed_checks") != []:
+                continue
+            if item.get("gate") not in (None, "base"):
+                continue
+            evidence.add(
+                (
+                    str(item.get("file") or ""),
+                    str(item.get("sha256") or ""),
+                )
+            )
+    return sorted(tolerated - evidence)
+
+
+def _require_inspection_evidence(
+    tag: str,
+    shipping_apk_names: set[str] | None = None,
+) -> None:
     """Block publishing when a tolerated detection lacks evidence.
 
     Re-audit B-3: the inspections file used to join the integrity
     set only when it happened to exist and match the tag; when it
     was missing/corrupt/foreign, a release carrying tolerated
     single-engine PUP detections published with no inspection
-    evidence at all.  Now: if any base-report entry
-    recomputes to clean-tolerated, the evidence file is REQUIRED,
-    must name this tag, and must carry an entry for every such
-    file+hash -- otherwise publishing is blocked.
+    evidence at all.
+
+    PDCA P-89: the requirement is scoped to the pairs that will
+    actually ship (derived from the post-gate APK set), so a
+    tolerated entry for a failed or already-withheld pair no
+    longer stops the whole release, and a record counts only
+    when it affirms tolerated with no failed checks for this
+    tag.  A shipping APK whose pair cannot be parsed keeps the
+    strict all-entries scope (fail closed).
     """
-    tolerated: set[tuple[str, str]] = set()
-    payload = virustotal_gate.load_report(VT_REPORT)
-    for item in (payload or {}).get("results") or []:
-        if isinstance(item, dict) and (
-            virustotal_gate._effective_verdict(item)
-            == "clean-tolerated"
-        ):
-            tolerated.add(
-                (
-                    str(item.get("file") or ""),
-                    str(item.get("sha256") or ""),
-                )
-            )
-    if not tolerated:
-        return
-    evidence: set[tuple[str, str]] = set()
+    shipping_pairs: set[tuple[str, str]] | None = None
+    if shipping_apk_names is not None:
+        shipping_pairs = set()
+        for name in shipping_apk_names:
+            pair = virustotal_gate.final_file_pair(name)
+            if pair is None:
+                shipping_pairs = None
+                break
+            shipping_pairs.add(pair)
+    report_payload = virustotal_gate.load_report(VT_REPORT)
+    inspections_payload = None
     if VT_INSPECTIONS.is_file():
         try:
-            payload = json.loads(
+            inspections_payload = json.loads(
                 VT_INSPECTIONS.read_text(encoding="utf-8")
             )
         except (OSError, ValueError):
-            payload = None
-        if (
-            isinstance(payload, dict)
-            and payload.get("release_tag") == tag
-            and isinstance(payload.get("inspections"), list)
-        ):
-            evidence = {
-                (
-                    str(item.get("file") or ""),
-                    str(item.get("sha256") or ""),
-                )
-                for item in payload["inspections"]
-                if isinstance(item, dict)
-            }
-    missing = sorted(tolerated - evidence)
+            inspections_payload = None
+    missing = _inspection_evidence_gaps(
+        report_payload,
+        inspections_payload
+        if isinstance(inspections_payload, dict)
+        else None,
+        release_tag=tag,
+        shipping_pairs=shipping_pairs,
+    )
     if missing:
         raise RuntimeError(
             "Tolerated VirusTotal detection(s) exist for "
             + ", ".join(name for name, _sha in missing)
             + f" but {VT_INSPECTIONS.name} does not carry "
             f"tag-matched ({tag}) detailed-inspection evidence "
-            "for them; refusing to publish a tolerated detection "
-            "without its inspection record (B-3)."
+            "affirming tolerated with no failed checks for "
+            "them; refusing to publish a tolerated detection "
+            "without its inspection record (B-3, PDCA P-89)."
         )
 
 
@@ -1111,6 +1603,241 @@ def _upload_best_effort_many(
             _upload_best_effort(tag, repository, path)
 
 
+def _recover_plain_integrity_assets(
+    tag: str, repository: str, remote_assets: set[str]
+) -> None:
+    """Recover integrity assets from the draft BEFORE the gate.
+
+    PDCA P-09: the stripped-draft recovery used to run after
+    ``enforce_release_gate``.  With no local VT report the gate
+    withheld every pair and swept release-apks empty, so the
+    recovery code below it was unreachable and a stripped draft
+    could never publish.  Recovery therefore happens first.
+    Only assets missing locally are fetched: a locally merged
+    report (fresh chunks plus recovery) is newer evidence than
+    the copy an earlier attempt uploaded, and must not be
+    replaced by it.
+    """
+    for path in (VT_REPORT, VT_REPORT_MD, VT_INSPECTIONS):
+        if not path.is_file() and path.name in remote_assets:
+            draft_release.download_asset(
+                tag, repository, path.name, path
+            )
+            print(f"Recovered {path.name} from the draft.")
+
+
+def _materialize_stripped_draft_evidence(
+    tag: str, repository: str, remote_assets: set[str]
+) -> bool:
+    """Rebuild the gate's evidence layout for a stripped draft.
+
+    A stripped draft (finalization uploaded the integrity assets,
+    deleted every transfer asset, then failed to publish) carries
+    plain APKs plus SHA256SUMS / VT report / exclusions, but no
+    build reports, no base-input manifests and no attributed
+    artifact tree -- exactly the inputs the gate needs, so the
+    gate withheld and swept everything (PDCA P-09).  The draft's
+    own integrity record is sufficient to reconstruct that
+    layout without weakening any check:
+
+    * every local APK must be listed in the draft's SHA256SUMS
+      with a matching digest (the set finalization approved);
+    * no local APK may belong to a pair the draft's exclusions
+      file withheld, or be named in it;
+    * the recovered VT report's provenance must name this tag;
+    * each pair's base-file entries from that report become its
+      base-input manifests (file name + SHA-256), so the gate
+      re-derives the same verdicts against the same expected
+      files and hashes, and the APK is placed in the artifact
+      tree under its pair so the matrix union evaluates it.
+
+    A pair with no report entry gets no manifest and is withheld
+    by the gate like any unscanned pair.  Anything inconsistent
+    raises before the gate runs, leaving the draft untouched.
+    Returns True when the draft was stripped and materialized.
+    """
+    if SHA256SUMS.name not in remote_assets:
+        return False
+    if any(
+        name.startswith(draft_release.TRANSFER_PREFIX)
+        for name in remote_assets
+    ):
+        return False
+    local_apks = sorted(RELEASE_DIR.glob("*.apk"))
+    if not local_apks:
+        return False
+    if REPORT_ROOT.is_dir() and any(REPORT_ROOT.glob("*.json")):
+        # Build reports were collected, so the gate's evidence
+        # layout exists and this is not the stripped shape --
+        # whatever the draft's asset list looks like, the normal
+        # gate path decides.  Materializing over collected
+        # evidence would only replace it with weaker copies.
+        return False
+    import tempfile
+
+    with tempfile.TemporaryDirectory(prefix="stripped-recovery-") as directory:
+        root = Path(directory)
+        sums_path = root / SHA256SUMS.name
+        draft_release.download_asset(
+            tag, repository, SHA256SUMS.name, sums_path
+        )
+        listed = parse_sha256sums(
+            sums_path.read_text(encoding="utf-8"),
+            origin=f"draft {tag}",
+        )
+        excluded_pairs: set[tuple[str, str]] = set()
+        excluded_apk_names: set[str] = set()
+        if EXCLUSIONS_PATH.name in remote_assets:
+            exclusions_copy = root / EXCLUSIONS_PATH.name
+            draft_release.download_asset(
+                tag, repository, EXCLUSIONS_PATH.name, exclusions_copy
+            )
+            for item in virustotal_gate.load_exclusions(
+                exclusions_copy, expected_tag=tag, strict=True
+            ):
+                app = str(item.get("app_name") or "")
+                source = str(item.get("source") or "")
+                if app and source:
+                    excluded_pairs.add((app, source))
+                for name in item.get("apk_files") or []:
+                    if isinstance(name, str) and name:
+                        excluded_apk_names.add(
+                            draft_release.github_asset_name(name)
+                        )
+            # The draft's exclusions record replaces the checkout's
+            # tracked copy; the gate rewrites it from its own
+            # re-derived decision below either way.
+            shutil.copy2(exclusions_copy, EXCLUSIONS_PATH)
+    if not VT_REPORT.is_file():
+        raise RuntimeError(
+            f"Draft {tag} is stripped (SHA256SUMS present, transfer "
+            "assets gone) but carries no VirusTotal report to "
+            "recover, so no verdict can be proven for its APKs. "
+            "Refusing to publish; rebuild in a normal run."
+        )
+    payload = virustotal_gate.load_report(VT_REPORT)
+    provenance = (payload or {}).get("provenance")
+    if (
+        not isinstance(provenance, dict)
+        or str(provenance.get("release_tag") or "") != tag
+        or not str(provenance.get("run_id") or "")
+        or not str(provenance.get("run_attempt") or "")
+    ):
+        raise RuntimeError(
+            f"Recovered VirusTotal report for stripped draft {tag} "
+            "has no complete provenance naming this tag, so its "
+            "verdicts cannot be tied to this release. Refusing to "
+            "publish; rebuild in a normal run."
+        )
+    results = [
+        item for item in (payload or {}).get("results") or []
+        if isinstance(item, dict)
+    ]
+    materialized_pairs: set[tuple[str, str]] = set()
+    for apk in local_apks:
+        stored = draft_release.github_asset_name(apk.name)
+        digest = hashlib.sha256(apk.read_bytes()).hexdigest()
+        if listed.get(stored) != digest:
+            raise RuntimeError(
+                f"APK {apk.name} collected from stripped draft "
+                f"{tag} is not listed in its SHA256SUMS with a "
+                "matching digest, so it is not part of the set "
+                "finalization approved. Refusing to publish."
+            )
+        pair = virustotal_gate.final_file_pair(stored)
+        if pair is None:
+            raise RuntimeError(
+                f"APK {apk.name} on stripped draft {tag} cannot "
+                "be attributed to an (app, source) pair from its "
+                "file name, so no VirusTotal verdict can cover "
+                "it. Refusing to publish."
+            )
+        if pair in excluded_pairs or stored in excluded_apk_names:
+            raise RuntimeError(
+                f"APK {apk.name} on stripped draft {tag} belongs "
+                f"to {pair[0]} ({pair[1]}), which the draft's "
+                "exclusions file withheld. The stripped draft is "
+                "inconsistent; refusing to publish."
+            )
+        artifact_dir = ARTIFACT_ROOT / f"apk-{pair[0]}-{pair[1]}"
+        artifact_dir.mkdir(parents=True, exist_ok=True)
+        target = artifact_dir / apk.name
+        if not target.is_file():
+            shutil.copy2(apk, target)
+        if pair in materialized_pairs:
+            continue
+        materialized_pairs.add(pair)
+        entries = [
+            item for item in results
+            if virustotal_gate.file_matches_pair(
+                str(item.get("file") or ""), pair[0], pair[1]
+            )
+        ]
+        for index, item in enumerate(entries):
+            manifest_dir = (
+                BASE_INPUTS_DIR
+                / f"base-input-{pair[0]}-{pair[1]}"
+                / f"entry-{index}"
+            )
+            manifest_dir.mkdir(parents=True, exist_ok=True)
+            (manifest_dir / "manifest.json").write_text(
+                json.dumps(
+                    {
+                        "app_name": pair[0],
+                        "source": pair[1],
+                        "path": str(item.get("file") or ""),
+                        "sha256": str(item.get("sha256") or ""),
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+    print(
+        f"Stripped draft {tag}: reconstructed gate evidence for "
+        f"{len(materialized_pairs)} pair(s) from its integrity "
+        "assets; the VirusTotal gate re-derives every verdict."
+    )
+    return True
+
+
+def _ensure_expected_matrix(
+    tag: str, repository: str, remote_assets: set[str]
+) -> None:
+    """Activate the gate's matrix union on resume/stripped paths.
+
+    PDCA P-08: with EXPECTED_MATRIX unset the union is inactive
+    and a pair whose build report is missing is never evaluated.
+    Derive the expected set from the draft's own records and put
+    it in the environment the gate reads; no derivable set is a
+    refusal, not a warning.
+    """
+    if os.environ.get("EXPECTED_MATRIX", "").strip():
+        return
+    derived = draft_release.derive_expected_pairs(
+        remote_assets, Path(".")
+    )
+    if not derived:
+        raise RuntimeError(
+            f"Cannot derive an expected (app, source) set for "
+            f"draft {tag} from its records, so the VirusTotal "
+            "gate's fail-closed matrix union cannot be activated. "
+            "Refusing to publish; rebuild in a normal run."
+        )
+    os.environ["EXPECTED_MATRIX"] = json.dumps(
+        [
+            {"app_name": app, "source": source}
+            for app, source in derived
+        ]
+    )
+    print(
+        "Derived the expected (app, source) set from the draft's "
+        f"records ({len(derived)} pair(s)); the VirusTotal "
+        "gate's fail-closed matrix union is active."
+    )
+
+
 def _write_published_output(
     published: bool, *, verified: bool | None = None
 ) -> None:
@@ -1156,6 +1883,35 @@ def create_release(tag: str, repository: str) -> None:
     # (C4-11).  list_asset_names raises on an inconsistent listing,
     # so this is also the earliest full-scale sanity check.
     remote_assets = set(draft_release.list_asset_names(tag, repository))
+
+    resume_draft = os.environ.get("MORPHE_RESUME_DRAFT") == "1"
+    expected_target: str | None = None
+    if resume_draft:
+        # PDCA P-08: prove the draft is bound to a specific commit
+        # before anything is gated, deleted or published, and
+        # carry that SHA into publish_draft's re-read comparison.
+        # Resume used to publish with targetCommitish verification
+        # disabled entirely.
+        expected_target = draft_release.bound_target_commitish(
+            tag, repository
+        )
+    # PDCA P-09: recover the draft's integrity assets and, for a
+    # stripped draft, reconstruct the gate's evidence layout
+    # BEFORE the gate runs.  Recovery after the gate was
+    # unreachable: the gate withheld every pair and swept
+    # release-apks empty first.  Recovery is scoped to the
+    # resume path: a normal run's workspace already holds the
+    # collected evidence (and its draft still carries transfer
+    # assets), so the locally merged report is the evidence
+    # there and nothing is reconstructed over it.
+    stripped_recovery = False
+    if resume_draft:
+        _recover_plain_integrity_assets(tag, repository, remote_assets)
+        stripped_recovery = _materialize_stripped_draft_evidence(
+            tag, repository, remote_assets
+        )
+    if resume_draft or stripped_recovery:
+        _ensure_expected_matrix(tag, repository, remote_assets)
 
     # VirusTotal gate: withhold every app whose base APK did not come back
     # clean (or could not be conclusively scanned) before anything is
@@ -1205,13 +1961,6 @@ def create_release(tag: str, repository: str) -> None:
             "published. Failing loudly instead of reporting "
             "success without a release." + report_suffix
         )
-    if not VT_REPORT.is_file() and VT_REPORT.name in remote_assets:
-        # Stripped-draft recovery (HQ-H-33): an earlier finalization
-        # attempt uploaded the consolidated base report as a plain
-        # asset before the strip; recover it from the draft instead
-        # of demanding the (deleted) transfer assets.
-        draft_release.download_asset(tag, repository, VT_REPORT.name, VT_REPORT)
-        print("Recovered the base VirusTotal report from the draft.")
     if not VT_REPORT.is_file():
         # Run #9 failed here with a bare FileNotFoundError from
         # export_cache instead: the collect step had restored the APKs
@@ -1236,9 +1985,11 @@ def create_release(tag: str, repository: str) -> None:
             "reporting success without a release." + report_suffix
         )
     keep_names = {path.name for path in apks}
-    # B-3: a tolerated detection without tag-matched inspection
-    # evidence blocks publishing here, before any deletion/upload.
-    _require_inspection_evidence(tag)
+    # B-3 + PDCA P-89: a tolerated detection on a pair that will
+    # actually ship, without tag-matched inspection evidence
+    # affirming tolerated, blocks publishing here, before any
+    # deletion/upload.
+    _require_inspection_evidence(tag, keep_names)
 
     # Everything fallible and non-destructive happens BEFORE the first
     # deletion.  Destructive cleanup used to precede the fallible cache
@@ -1247,6 +1998,19 @@ def create_release(tag: str, repository: str) -> None:
     # the build results were already gone).  Validating and preparing
     # all publish inputs first leaves the draft untouched on failure.
     if not RELEASE_NOTES.is_file() or RELEASE_NOTES.stat().st_size == 0:
+        if resume_draft:
+            # PDCA P-08: the resume job generates release notes
+            # before this step; publishing a resumed draft with
+            # fallback notes hid that the notes path never ran
+            # (run 49468821823).  Missing notes on resume are a
+            # refusal, and the draft stays unpublished and
+            # resumable once notes generation is fixed.
+            raise RuntimeError(
+                "release_notes.md is missing or empty on a "
+                "resume-from-draft publish; refusing to publish "
+                "with fallback notes. Fix release-notes "
+                "generation and dispatch the resume again."
+            )
         # Notes generation is presentation, not a gate: publish
         # with minimal notes instead of losing the release.
         print("::warning::release_notes.md missing/empty; "
@@ -1353,6 +2117,10 @@ def create_release(tag: str, repository: str) -> None:
     # release to recompute the same gate decision; without it the
     # rebuilt notes listed withheld apps as shipped.
     integrity_uploads.append(EXCLUSIONS_PATH)
+    if SOURCE_TAGS_PATH.is_file():
+        # Resolved source tags for this run, so a later resume
+        # renders notes/details against the tags actually built.
+        integrity_uploads.append(SOURCE_TAGS_PATH)
     _upload_best_effort_many(tag, repository, integrity_uploads)
     if count:
         print(f"VirusTotal SHA cache attached to {tag} ({count} cached result(s))")
@@ -1368,6 +2136,7 @@ def create_release(tag: str, repository: str) -> None:
     # Reconcile the draft to the approved set: unapproved assets
     # are deleted, kept APKs synced/proven per-file, unprovable
     # legs excluded — the proven rest publishes (2026-12-11).
+    apks_before_reconcile = list(apks)
     apks = _reconcile_draft(
         tag, repository, apks, allowed_extras=allowed_extras
     )
@@ -1458,6 +2227,16 @@ def create_release(tag: str, repository: str) -> None:
         integrity_files[VT_INSPECTIONS.name] = VT_INSPECTIONS
     if count and VT_CACHE.is_file() and VT_CACHE.stat().st_size:
         integrity_files[VT_CACHE.name] = VT_CACHE
+    if SOURCE_TAGS_PATH.is_file():
+        integrity_files[SOURCE_TAGS_PATH.name] = SOURCE_TAGS_PATH
+    dropped = [
+        path for path in apks_before_reconcile
+        if path.name not in keep_names
+    ]
+    if dropped:
+        _record_reconcile_exclusions(
+            tag, repository, dropped, allowed_extras, integrity_files
+        )
     # No stale-cache special case: reconcile already deleted a
     # cache asset this release did not generate (B-4), because it
     # is outside allowed_extras.
@@ -1493,12 +2272,12 @@ def create_release(tag: str, repository: str) -> None:
             tag, repository, title=title, notes_file=RELEASE_NOTES,
             acknowledged=True,
             # Resume-from-draft: the draft is bound to the ORIGINAL
-            # run's commit, not this run's GITHUB_SHA; the operator
-            # dispatched this exact tag, and every VT/integrity gate
-            # above still ran.  Normal runs keep the commit check.
-            expected_target=(
-                "" if os.environ.get("MORPHE_RESUME_DRAFT") == "1" else None
-            ),
+            # run's commit, not this run's GITHUB_SHA, so the
+            # expected target is the bound SHA proven at the start
+            # of finalization (bound_target_commitish) and
+            # re-compared here at publish time (PDCA P-08).
+            # Normal runs keep the GITHUB_SHA commit check.
+            expected_target=expected_target,
             expected_asset_names=verified_names,
             expected_digests=expected_digests,
         )

@@ -29,6 +29,7 @@ class RepositoryOrganizationTests(unittest.TestCase):
         "configuration-check.yml": "Repository Validation",
         "operations.yml": "Repository Operations",
         "scheduled-run-watch.yml": "Scheduled Run Watch",
+        "dependabot-automerge.yml": "Dependabot Auto-merge and Maintenance Reminders",
     }
 
     # Workflows that run Python and must use the shared setup action.
@@ -204,7 +205,16 @@ class RepositoryOrganizationTests(unittest.TestCase):
             if (step.get("uses") or "").startswith("actions/setup-python@")
         ]
         self.assertEqual(len(setup_steps), 1)
-        self.assertEqual(setup_steps[0]["with"]["python-version"], "3.11")
+        # PDCA P-81: the version is an input defaulting to 3.11 so
+        # the fast-gate job can run the subset on 3.12 through the
+        # same shared action.
+        self.assertEqual(
+            setup_steps[0]["with"]["python-version"],
+            "${{ inputs.python-version }}",
+        )
+        self.assertEqual(
+            action["inputs"]["python-version"]["default"], "3.11"
+        )
 
     def test_issue_forms_support_bilingual_reports_and_safe_attachments(self):
         issue_templates = ROOT / ".github" / "ISSUE_TEMPLATE"

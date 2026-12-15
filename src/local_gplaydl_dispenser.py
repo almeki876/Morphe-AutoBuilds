@@ -214,13 +214,48 @@ func marketDeviceConfig(dc DeviceConfig, locale string) DeviceConfig {
     path.write_text(text, encoding="utf-8")
 
 
+_CHILD_ENV_ALLOWLIST = (
+    "PATH",
+    "HOME",
+    "LANG",
+    "LC_ALL",
+    "TZ",
+    "TMPDIR",
+    "GOPATH",
+    "GOCACHE",
+    "GOROOT",
+    "DOCKER_HOST",
+)
+
+
+def child_env(extra: dict[str, str] | None = None) -> dict[str, str]:
+    """Minimal environment for third-party binaries (P-41).
+
+    The dispenser, git, go and docker children run inside jobs
+    that hold Play/GitHub credentials; they must not inherit them.
+    """
+    env = {
+        name: os.environ[name]
+        for name in _CHILD_ENV_ALLOWLIST
+        if name in os.environ
+    }
+    if extra:
+        env.update(extra)
+    return env
+
+
 def _run(
-    command: list[str], *, cwd: Path | None = None, timeout: int | None = None
+    command: list[str],
+    *,
+    cwd: Path | None = None,
+    timeout: int | None = None,
+    env: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     try:
         return subprocess.run(
             command,
             cwd=cwd,
+            env=child_env() if env is None else env,
             check=False,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
@@ -242,8 +277,9 @@ def _must_run(
     cwd: Path | None = None,
     label: str,
     timeout: int | None = None,
+    env: dict[str, str] | None = None,
 ) -> str:
-    result = _run(command, cwd=cwd, timeout=timeout)
+    result = _run(command, cwd=cwd, timeout=timeout, env=env)
     if result.returncode != 0:
         tail = "\n".join((result.stdout or "").splitlines()[-30:])
         raise RuntimeError(f"{label} failed (exit {result.returncode}): {tail}")
@@ -691,19 +727,21 @@ def _start(root: Path, email: str, aas_token: str) -> tuple[str, str]:
             "--name", _postgres_name,
             "--label", f"morphe.gplaydl-dispenser.instance={_instance_id}",
             "-e", "POSTGRES_USER=dispenser",
-            "-e", f"POSTGRES_PASSWORD={postgres_password}",
+            # P-79: name only; value via child environment.
+            "-e", "POSTGRES_PASSWORD",
             "-e", "POSTGRES_DB=dispenser",
             "-p", f"127.0.0.1:{_postgres_port}:5432",
             POSTGRES_IMAGE,
         ],
         label="start ephemeral Postgres",
         timeout=120,
+        env=child_env({"POSTGRES_PASSWORD": postgres_password}),
     )
 
     _wait_postgres_final(_postgres_name)
     _probe_postgres_port(_postgres_port)
 
-    server_env = os.environ.copy()
+    server_env = child_env()
     server_env.update(
         {
             "DISPENSER_ADDR": f"127.0.0.1:{_dispenser_port}",

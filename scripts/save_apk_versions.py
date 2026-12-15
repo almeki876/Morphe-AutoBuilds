@@ -7,8 +7,15 @@ if os.path.exists("last-tags.json"):
     try:
         with open("last-tags.json", encoding="utf-8") as f:
             content = f.read().strip()
-        if content:
-            current = json.loads(content)
+        current = json.loads(content)
+        if not isinstance(current, dict):
+            # Valid JSON, wrong shape: same corruption, same
+            # refusal (PDCA P-32).
+            raise SystemExit(
+                "last-tags.json is corrupt (not a JSON object); "
+                "refusing to overwrite recorded state from an "
+                "empty baseline."
+            )
     except (json.JSONDecodeError, ValueError) as e:
         # Fail closed (RC-C V-A6): "starting fresh" here discards
         # every recorded source tag and then OVERWRITES the state
@@ -31,16 +38,25 @@ for item in patch_list:
         apps.append(item["app_name"])
 
 from src import google_play_metadata, providers, utils
-from src.versioning import canonical_version
-try:
-    from scripts.save_successful_state import _monotonic_key as _guard_key
-except Exception:
-    _guard_key = None
+from src.versioning import canonical_version, parse_candidate
+from scripts.save_successful_state import _monotonic_key as _guard_key
 def _guarded_set(current, key, value):
     # HQ-M-27: never rewind a recorded version via a direct write.
+    # PDCA P-76: the monotonic key includes the versionCode, so a
+    # bare name can never overwrite a code-qualified anchor for the
+    # same name (that would rewind the A7-02 migration and hide
+    # code-only hotfixes again).
     old = current.get(key)
-    if old and _guard_key is not None and _guard_key(value) < _guard_key(str(old)): return
+    if old and _guard_key(value) < _guard_key(str(old)): return
     current[key] = value
+def _describe(value):
+    # Record the code-qualified identity ("code (name)") whenever
+    # the resolver proved a code; the bare name only when it did
+    # not (PDCA P-76).  canonical_version() alone dropped the code.
+    candidate = value if hasattr(value, "describe") else parse_candidate(str(value))
+    if candidate is not None:
+        return candidate.describe()
+    return canonical_version(value)
 
 try:
     skip_apps = set(json.loads(os.environ.get("APK_VERSION_SKIP_APPS", "") or "[]"))
@@ -70,7 +86,7 @@ for app in apps:
         try:
             play_identity = google_play_metadata.current_release_identity(package)
             if play_identity is not None:
-                _guarded_set(current, key, canonical_version(play_identity.name))
+                _guarded_set(current, key, _describe(play_identity))
                 resolved = True
         except Exception as error:
             provider_errors.append(
@@ -87,7 +103,7 @@ for app in apps:
                 continue
             ver = providers.MODULES[platform].get_latest_version(app, config)
             if ver:
-                _guarded_set(current, key, canonical_version(ver))
+                _guarded_set(current, key, _describe(ver))
                 resolved = True
                 break
             provider_errors.append(f"{platform}: returned no version")

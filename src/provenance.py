@@ -336,6 +336,39 @@ def record(
     )
 
 
+def recorded_provider(
+    app_name: str, arch: str | None, version: str | None = None
+) -> str | None:
+    """Provider recorded for this app/arch (latest matching entry).
+
+    Used by the build leg's final identity gate to apply the
+    provider-aware signer pin (PDCA P-06) after a direct download
+    through the production route, which records provenance but
+    returns only (path, version).
+    """
+    match: str | None = None
+    for entry in _read_entries():
+        if entry.get("app_name") != app_name:
+            continue
+        if arch and entry.get("architecture") not in {arch, "universal"}:
+            continue
+        if version and entry.get("version") != version:
+            continue
+        provider = str(entry.get("provider") or "").strip()
+        if provider:
+            match = provider
+    return match
+
+
+def cached_origin_provider(package: str, version: str) -> str | None:
+    """Original provider of a cached base APK, from its origin sidecar."""
+    origin = _load_cached_origin(package, version)
+    if not origin:
+        return None
+    provider = str(origin.get("provider") or "").strip()
+    return provider or None
+
+
 def record_failure(
     app_name: str,
     source: str,

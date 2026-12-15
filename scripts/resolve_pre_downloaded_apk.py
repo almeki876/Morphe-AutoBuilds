@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 
 
@@ -51,6 +52,21 @@ def main() -> int:
             "to degrade the identity gate to name-only matching."
         )
         return 1
+    # PDCA P-06: forward the serving provider so the build leg's
+    # final gate applies the provider-aware signer pin.  A present
+    # but malformed value fails loud, like version_code above: a
+    # stripped provider would silently re-judge an F-Droid rebuild
+    # against the developer pin.
+    provider = manifest.get("provider")
+    if provider is not None and not re.fullmatch(
+        r"[a-z0-9][a-z0-9-]*", str(provider)
+    ):
+        print(
+            f"::error::Malformed provider {provider!r} in "
+            "pre-downloaded manifest; refusing to guess the "
+            "signer-pin route."
+        )
+        return 1
     github_env = os.getenv("GITHUB_ENV")
     if not github_env:
         raise RuntimeError("GITHUB_ENV is required")
@@ -59,6 +75,8 @@ def main() -> int:
         handle.write(f"PRE_DOWNLOADED_VERSION={version}\n")
         if version_code:
             handle.write(f"PRE_DOWNLOADED_VERSION_CODE={version_code}\n")
+        if provider:
+            handle.write(f"PRE_DOWNLOADED_PROVIDER={provider}\n")
     print(f"Resolved pre-downloaded APK: {apk} (version {version})")
     return 0
 

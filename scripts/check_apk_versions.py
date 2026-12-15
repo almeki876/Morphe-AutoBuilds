@@ -1,37 +1,48 @@
 """
-監視対象アプリの最新 APK バージョンを取得し、前回(last-tags.json)から変化したものを検出する。
+Fetch the latest APK version of each monitored app and detect changes
+since the previous run (last-tags.json).
 
-取得順序: Google Play (メタデータのみ) → providers.download_priority(app) のミラー群
+Lookup order: Google Play (metadata only) -> the mirrors from
+providers.download_priority(app)
 
-堅牢性に関する設計:
-  * Google Play が使えないと判明したら、その実行中は Google Play を試行しない
-    - PlayUnavailableError（dispenser 起動不可・認証不可など）: 即座に断念
-    - PlayLookupError（個別の取得失敗）: 連続 N 回で断念
-    - identity が空（パッケージ未掲載など）: Google Play 自体は健全なので数えない
-    （dispenser 起動失敗は1回あたり約1分かかり、アプリ数だけ繰り返すと
-      ジョブの timeout-minutes に達するため）
-  * ステップ全体に締め切りを設け、超過分は「解決失敗」として記録して正常終了へ向かう
-    （タイムアウトで強制キャンセルされると GITHUB_OUTPUT もヘルスレポートも失われる）
-  * 出力・レポートは finally / SIGTERM でも必ず書き出す
-  * 1アプリの想定外エラーが他のアプリの判定を止めない
+Robustness design:
+  * Once Google Play is known to be unusable, do not try it again
+    during this run
+    - PlayUnavailableError (dispenser cannot start, auth impossible,
+      etc.): give up immediately
+    - PlayLookupError (individual lookup failure): give up after N
+      consecutive failures
+    - Empty identity (package not listed, etc.): Google Play itself is
+      healthy, so do not count it
+    (A dispenser startup failure takes about a minute each time, and
+    repeating it for every app would hit the job's timeout-minutes.)
+  * The whole step has a deadline; anything past it is recorded as a
+    "resolution failure" and the step heads for a normal exit
+    (a forced timeout cancel would lose both GITHUB_OUTPUT and the
+    health report)
+  * Output and report are always written, via finally / on SIGTERM
+  * An unexpected error for one app must not stop the checks for the
+    other apps
 
-環境変数:
-  VERSION_PINNED_APPS                    JSON配列。APK監視をスキップするアプリ
-  APK_CHECK_DEADLINE_SECONDS             全体の締め切り（既定 900）
-  APK_PLAY_MAX_CONSECUTIVE_FAILURES      個別取得失敗で Google Play を断念する連続回数（既定 3）
-  （src/google_play_metadata.py 側: GPLAYDL_MAX_INFRA_FAILURES,
-    GPLAYDL_DISPENSER_START_TIMEOUT, GPLAYDL_LOOKUP_TIMEOUT）
+Environment variables:
+  VERSION_PINNED_APPS                    JSON array of apps to skip APK monitoring for
+  APK_CHECK_DEADLINE_SECONDS             overall deadline (default 900)
+  APK_PLAY_MAX_CONSECUTIVE_FAILURES      consecutive individual lookup failures
+                                         before giving up on Google Play (default 3)
+  (on the src/google_play_metadata.py side: GPLAYDL_MAX_INFRA_FAILURES,
+    GPLAYDL_DISPENSER_START_TIMEOUT, GPLAYDL_LOOKUP_TIMEOUT)
 """
 import json, os, sys, logging, pathlib, signal, time
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
 logging.basicConfig(level=logging.WARNING)
-# dispenser の進捗（clone/build/起動時間・準備完了）を CI ログに残す
+# Keep dispenser progress (clone/build/startup time, readiness) in the CI log
 logging.getLogger("src.local_gplaydl_dispenser").setLevel(logging.INFO)
 
 START = time.monotonic()
 
-# stdout がパイプだとブロックバッファされ、タイムアウトで強制終了されるとログが
-# 消える（実際に PLAY:/FALLBACK: 行が一切残らなかった）。行バッファにして残す。
+# When stdout is a pipe it is block-buffered, and a forced timeout kill
+# loses the log (in fact, no PLAY:/FALLBACK: lines survived at all).
+# Use line buffering so they are kept.
 try:
     sys.stdout.reconfigure(line_buffering=True)
     sys.stderr.reconfigure(line_buffering=True)
@@ -57,9 +68,16 @@ def load_last_tags() -> dict:
     try:
         with open("last-tags.json", encoding="utf-8") as f:
             content = f.read().strip()
-        if content:
-            data = json.loads(content)
-            return data if isinstance(data, dict) else {}
+        data = json.loads(content)
+        if not isinstance(data, dict):
+            # Valid JSON, wrong shape (``[]``/``null``/``123``, or an
+            # empty/truncated file): same corruption, same refusal
+            # (PDCA P-32).
+            raise SystemExit(
+                "last-tags.json is corrupt (not a JSON object); "
+                "refusing to treat recorded state as empty."
+            )
+        return data
     except (json.JSONDecodeError, ValueError) as e:
         # Fail closed (RC-E E-CORE-1): treating corruption as {} makes
         # every app look "updated" (a full-matrix rebuild), and a
@@ -70,7 +88,6 @@ def load_last_tags() -> dict:
             f"last-tags.json is corrupt ({e}); refusing to treat "
             "recorded state as empty."
         ) from e
-    return {}
 
 
 def compare_recorded_version(prev_raw: object, cur) -> str:
@@ -88,7 +105,12 @@ def compare_recorded_version(prev_raw: object, cur) -> str:
     full-matrix rebuild — the persist writer re-anchors to the
     code-bearing form on the next successful build of the app.
     """
-    from src.versioning import canonical_version, parse_candidate
+    from src.versioning import (
+        VersionCandidate,
+        canonical_version,
+        classify_release_change,
+        parse_candidate,
+    )
 
     prev_text = str(prev_raw or "").strip()
     if not prev_text:
@@ -96,17 +118,24 @@ def compare_recorded_version(prev_raw: object, cur) -> str:
     prev = parse_candidate(prev_text)
     if prev is None:
         return "updated"
-    prev_name = canonical_version(prev.name)
-    cur_name = canonical_version(cur.name)
-    prev_code = _code_as_int(prev.code)
-    cur_code = _code_as_int(cur.code)
-    if prev_code is not None and cur_code is not None and cur_code < prev_code:
-        return "downgrade"
-    if cur_name != prev_name:
-        return "updated"
-    if prev_code is not None and cur_code is not None and cur_code > prev_code:
-        return "updated"
-    return "unchanged"
+    # Delegate to the shared contract (batch-7 handoff): this
+    # function used to re-implement classify_release_change, so the
+    # two could drift.  Canonicalize names first, as before, so
+    # equivalent spellings still compare unchanged.
+    return classify_release_change(
+        VersionCandidate(
+            name=canonical_version(prev.name),
+            code=str(_code_as_int(prev.code))
+            if _code_as_int(prev.code) is not None
+            else None,
+        ),
+        VersionCandidate(
+            name=canonical_version(cur.name),
+            code=str(_code_as_int(cur.code))
+            if _code_as_int(cur.code) is not None
+            else None,
+        ),
+    )
 
 
 def _code_as_int(code: object) -> int | None:
@@ -136,12 +165,14 @@ def main() -> int:
     # Apps with an explicit patch-supported version are intentionally excluded from
     # latest-APK monitoring. Patch compatibility is authoritative: a newer Play APK
     # must never override an explicitly required patch version.
-    # 新規追加・取得元変更されたアプリは、APK 監視にも既存ソースの更新検知にも
-    # 引っかからない。公開カタログに無い (app, source) を自動ビルド対象に加える。
+    # Newly added apps, or apps whose source changed, are caught by
+    # neither APK monitoring nor existing-source update detection. Add
+    # (app, source) pairs missing from the published catalog to the
+    # automatic build targets.
     try:
         from scripts.find_unpublished_targets import unpublished_apps
         new_apps, new_notes = unpublished_apps()
-    except Exception as error:  # この補助機能で本来の APK 監視を止めない
+    except Exception as error:  # this helper must not stop APK monitoring itself
         new_apps, new_notes = [], [f"unpublished-target check failed: {error}"]
     for note in new_notes:
         print(f"NEW TARGET: {note}")
@@ -150,8 +181,8 @@ def main() -> int:
     if version_pinned:
         logging.warning("APK監視スキップ対象（推奨バージョン固定）: %s", sorted(version_pinned))
     else:
-        # 空の場合は「全アプリ監視」になる。detect_version_pinned の失敗が
-        # 原因のことが多いので、気づけるよう目立たせる。
+        # An empty value means "monitor all apps". A failure in
+        # detect_version_pinned is often the cause, so make it stand out.
         print("::warning::VERSION_PINNED_APPS が空です。全アプリを APK 監視対象として処理します"
               "（Detect version-pinned apps の結果を確認してください）")
 
@@ -187,7 +218,8 @@ def main() -> int:
             return str(error)[:limit]
 
     def resolve(app: str):
-        """(version | None, provider_errors) を返す。想定外の例外も errors に格納する。"""
+        """Return (version | None, provider_errors); unexpected exceptions
+        are stored in errors too."""
         cur = None
         errors: list[str] = []
         package = providers.configured_package(app)
@@ -203,7 +235,7 @@ def main() -> int:
                 identity = google_play_metadata.current_release_identity(
                     package, strict=True
                 )
-                state["play_failures"] = 0      # Google Play 自体は応答している
+                state["play_failures"] = 0      # Google Play itself is responding
                 if identity is not None:
                     # A7-02: keep the full identity (name AND code).
                     # The old code kept only the name here, so a
@@ -259,7 +291,7 @@ def main() -> int:
 
             try:
                 cur, errors = resolve(app)
-            except Exception as error:   # resolve 自体の想定外エラーでも継続
+            except Exception as error:   # continue even on unexpected resolve errors
                 cur, errors = None, [f"unexpected: {type(error).__name__}: {safe_log(error)}"]
 
             if cur is None:
@@ -305,14 +337,16 @@ def main() -> int:
 def write_outputs(apps, results, unchecked, any_apk_updated, apk_updated_apps,
                   resolution_failures, play_disabled, new_apps=(), downgrades=None):
     github_output = os.environ.get("GITHUB_OUTPUT")
-    # updated_apps は build.yml の matrix 選択に使われる。APK 更新に加え、まだ
-    # 公開されていない新規ターゲットも含める（apk_updated_apps は純粋な APK 更新のまま）。
+    # updated_apps feeds build.yml's matrix selection. Besides APK
+    # updates it includes not-yet-published new targets
+    # (apk_updated_apps stays purely APK updates).
     build_apps = list(dict.fromkeys([*apk_updated_apps, *new_apps]))
     lines = []
     for app in apps:
         lines.append(f"apkver_{app}={str(results.get(app, False)).lower()}")
     lines += [
-        # 既存の dispatch ステップがこの値で起動するため、新規ターゲットも true にする
+        # The existing dispatch step starts on this value, so new
+        # targets must also make it true
         f"any_apk_updated={str(any_apk_updated or bool(new_apps)).lower()}",
         f"apk_updated_apps={json.dumps(apk_updated_apps)}",
         # R7-B-06 alias: same downgrade set under B's output name.

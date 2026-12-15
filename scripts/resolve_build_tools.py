@@ -12,7 +12,22 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from scripts.check_upstream_sources import iter_sources, resolve_source_tag
+# NOTE: scripts.check_upstream_sources is imported lazily, never
+# at module level.  It pulls in the src package (curl_cffi /
+# PyGithub via src/__init__.py), and this script runs in the
+# download-tools job before dependencies are installed; the
+# tool_pins() path must stay importable without src.  The lazy
+# module __getattr__ keeps iter_sources / resolve_source_tag
+# patchable as module attributes without importing src eagerly.
+_LAZY_UPSTREAM_NAMES = ("iter_sources", "resolve_source_tag")
+
+
+def __getattr__(name: str):
+    if name in _LAZY_UPSTREAM_NAMES:
+        from scripts import check_upstream_sources
+
+        return getattr(check_upstream_sources, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 STATE_FILE = Path("last-tags.json")
 
@@ -43,6 +58,13 @@ MOVING_SELECTORS = {"latest", "main", "master", "head", "develop", "trunk"}
 
 
 def resolve_all(environ: dict[str, str]) -> dict[str, str]:
+    # Module globals first so tests can patch the attributes;
+    # otherwise the lazy __getattr__ imports the real functions.
+    iter_sources = globals().get("iter_sources") or __getattr__("iter_sources")
+    resolve_source_tag = globals().get(
+        "resolve_source_tag"
+    ) or __getattr__("resolve_source_tag")
+
     raw = environ.get("SOURCE_TAGS_JSON", "").strip()
     supplied = json.loads(raw) if raw else {}
     if not isinstance(supplied, dict):
@@ -194,8 +216,19 @@ def cache_key(config_hash: str, resolved: dict) -> str:
 
 
 def key_material(resolved: dict[str, str], pins: dict[str, str]) -> dict:
-    """Everything the tools cache key commits to: patch tags + tool pins."""
-    return {**resolved, "__tools__": pins}
+    """Everything the tools cache key commits to: patch tags + tool pins.
+
+    ``__manifest_digest__`` (P-39) commits to the pinned asset
+    digests themselves, not only tool versions, so a same-version
+    digest change busts the exact-hit tools cache instead of
+    serving stale bytes forever.
+    """
+    tool_manifest = _load_tool_manifest()
+    return {
+        **resolved,
+        "__tools__": pins,
+        "__manifest_digest__": tool_manifest.manifest_digest(),
+    }
 
 
 def pinned_build_tools_version() -> str:

@@ -439,23 +439,20 @@ class ProviderHealthFallbackTests(unittest.TestCase):
             )
             records = persist_provider_health.load_outcome_records(outcomes)
             self.assertEqual(len(records), 1)
-            old = os.getcwd()
-            os.chdir(root)
-            try:
-                changed = persist_provider_health.apply_records(records)
-                self.assertTrue(changed)
-                state = json.loads(
-                    (root / "provider-health-state.json").read_text(
-                        encoding="utf-8"
-                    )
-                )
-                entry = state["providers"]["apkmirror"]
-                self.assertEqual(entry["consecutive_failures"], 1)
-                # Re-applying in the same state advances the count;
-                # double application across jobs is prevented by the
-                # workflow gate, not here.
-            finally:
-                os.chdir(old)
+            # P-86: HEALTH_FILE is repository-absolute, so the test
+            # must name its temp health file explicitly; relying on
+            # the CWD would write into the real tree.
+            health_file = root / "provider-health-state.json"
+            changed = persist_provider_health.apply_records(
+                records, health_file=health_file
+            )
+            self.assertTrue(changed)
+            state = json.loads(health_file.read_text(encoding="utf-8"))
+            entry = state["providers"]["apkmirror"]
+            self.assertEqual(entry["consecutive_failures"], 1)
+            # Re-applying in the same state advances the count;
+            # double application across jobs is prevented by the
+            # workflow gate, not here.
 
     def test_health_state_file_is_not_gitignored(self) -> None:
         # 2026-12-11 front run: persist fallback died at

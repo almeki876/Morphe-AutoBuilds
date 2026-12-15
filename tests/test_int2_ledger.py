@@ -261,6 +261,7 @@ def _vt_item(filename, engine=None, result="PUP/Android.Generic", **kw):
         "failure": 0,
         "engines": engines,
         "permalink": "https://www.virustotal.com/gui/file/" + "a" * 64,
+        "last_analysis_date": int(time.time()) - 60,
     }
 
 

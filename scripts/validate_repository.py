@@ -65,6 +65,9 @@ PROVIDER_EXTRA_KEYS = {
 APP_METADATA_KEYS = {
     "package",
     "signing_cert_sha256",
+    # F-Droid-route signer pin, separate from the developer pin
+    # (src.providers.signing_cert_sha256, PDCA P-06).
+    "fdroid_signing_cert_sha256",
     "source_policy",
     "excluded_providers",
     "egress_policy",
@@ -82,7 +85,9 @@ APP_METADATA_KEYS = {
 }
 # Names a provider_order override may use: every module provider
 # plus the Google Play chain position.
-PROVIDER_ORDER_NAMES = KNOWN_PROVIDERS | {"google-play", "fdroid", "androidapksfree"}
+# androidapksfree is identity-only (PDCA P-06): it must not be
+# declared as a download route in a provider_order override.
+PROVIDER_ORDER_NAMES = KNOWN_PROVIDERS | {"google-play", "fdroid"}
 PATCH_CONFIG_KEYS = {"_comment", "patch_list"}
 PATCH_ENTRY_KEYS = {
     "app_name",
@@ -598,6 +603,32 @@ def _validate_sources(validation: Validation) -> None:
                     validation.error(f"{context}: missing release field {field}")
 
 
+def _known_state_keys() -> set[str] | None:
+    """State keys the current configuration can still produce.
+
+    ``None`` when the configuration cannot be read (other checks
+    already report that); the unknown-key check is then skipped
+    rather than guessing.
+    """
+    try:
+        config = json.loads(
+            (ROOT / "my-patch-config.json").read_text(encoding="utf-8")
+        )
+        entries = config["patch_list"]
+        apps = {str(entry["app_name"]) for entry in entries}
+        sources = {str(entry["source"]) for entry in entries}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    sources_dir = ROOT / "sources"
+    if sources_dir.is_dir():
+        sources |= {path.stem for path in sources_dir.glob("*.json")}
+    return (
+        sources
+        | {f"apk_{app}" for app in apps}
+        | {"morphe_cli", "morphe_toolchain_digests"}
+    )
+
+
 def _validate_state(validation: Validation) -> None:
     data = _load_json(ROOT / "last-tags.json", validation)
     if not isinstance(data, dict):
@@ -615,6 +646,47 @@ def _validate_state(validation: Validation) -> None:
             validation.error(
                 f"last-tags.json.{key} contains an API response instead of a version"
             )
+    # PDCA P-92: dead entries (removed sources/apps) used to sit in
+    # the state file forever because nothing compared its keys
+    # against the configuration.  An unknown key is an error so a
+    # removal cleans its anchor up in the same change.
+    known = _known_state_keys()
+    if known is not None:
+        for key in sorted(set(data) - known):
+            validation.error(
+                f"last-tags.json.{key} is not a configured source, "
+                "app anchor, or toolchain key; remove the dead entry"
+            )
+    # The recorded digests must belong to the recorded toolchain
+    # pair; a mismatch means the fallback would verify a download
+    # against another pair's hashes.
+    digests = data.get("morphe_toolchain_digests")
+    if isinstance(digests, dict):
+        if (
+            digests.get("cli_tag") != data.get("morphe_cli")
+            or digests.get("patch_tag") != data.get("morphe")
+        ):
+            validation.error(
+                "last-tags.json.morphe_toolchain_digests does not "
+                "match the recorded morphe_cli/morphe pair"
+            )
+    # PDCA P-76: bare-name apk anchors cannot see a code-only
+    # hotfix.  They migrate on the app's next successful build (or
+    # via seed_version_codes evidence); keep the remaining set
+    # visible as one warning instead of letting it be forgotten.
+    bare = sorted(
+        key[len("apk_"):]
+        for key, value in data.items()
+        if key.startswith("apk_")
+        and isinstance(value, str)
+        and not re.match(r"^\d+ \(", value.strip())
+    )
+    if bare:
+        validation.warn(
+            f"last-tags.json has {len(bare)} bare-name apk anchor(s) "
+            "without a versionCode (code-only hotfixes are invisible "
+            "until their next build): " + ", ".join(bare)
+        )
     _validate_virustotal_exclusions(validation)
 
 def _validate_virustotal_exclusions(validation: Validation) -> None:

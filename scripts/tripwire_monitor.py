@@ -74,10 +74,20 @@ monitor polls while the run is ``in_progress`` and stops when the
 run completes; the absolute cap is 6 hours (was 75 minutes, which
 missed late-onset failures), still env-configurable.
 
-Exit codes: 0 = run finished / download phase finished with no trip;
-2 = tripped (alert filed, cancel requested); 3 = monitor gave up
-(time budget exhausted or the gh poll kept failing) without a verdict;
-4 = tripped but the cancel ultimately FAILED (E-F-03).
+Exit codes: 0 = run finished / download phase finished with no trip,
+or the monitor gave up (see below); 2 = tripped (alert filed, cancel
+requested); 4 = tripped but the cancel ultimately FAILED (E-F-03).
+
+Gave up (PDCA reaudit2): when the 6 h cap expires or polling fails
+for a full tolerance window, the monitor has no verdict -- it must
+not turn an otherwise successful build into a failed run (a
+92-leg download phase can legitimately outlast the cap), so
+``main`` exits 0.  It is never silent: a ``::warning::`` annotation
+carrying the reason, ``gave_up=true`` in ``$GITHUB_OUTPUT`` (the
+workflow follow-up step repeats the warning into the step
+summary), and the reason in the job log.  ``monitor`` itself still
+returns ``EXIT_GAVE_UP`` (3) so callers/tests can distinguish
+"gave up" from "clean"; only the process exit code is mapped.
 
 Poll cadence and the overall cap are env-configurable
 (``TRIPWIRE_POLL_SECONDS`` / ``TRIPWIRE_MAX_SECONDS``) with defaults
@@ -522,6 +532,27 @@ def signal_trip(archive_dir, github_output, run_id: str, *, cancel_failed: bool 
         )
 
 
+def signal_gave_up(github_output) -> None:
+    """Expose a gave-up verdict via ``$GITHUB_OUTPUT``.
+
+    The workflow follow-up step keys on ``gave_up=true`` to repeat
+    the warning into the step summary; without it a gave-up
+    monitor would be visible only mid-log.  Best-effort, but a
+    failed write is itself logged, never silent.
+    """
+    if not github_output:
+        return
+    try:
+        with open(github_output, "a", encoding="utf-8") as handle:
+            handle.write("gave_up=true\n")
+    except OSError as error:
+        print(
+            f"tripwire: could not write GITHUB_OUTPUT gave-up signal "
+            f"({github_output}): {error}",
+            file=sys.stderr,
+        )
+
+
 def mark_cancel_failed(archive_dir, run_id: str, signature) -> None:
     """Loud on-disk marker that the cancel ultimately failed (E-F-03)."""
     if not archive_dir:
@@ -709,18 +740,22 @@ def monitor(
                 consecutive_errors >= MAX_CONSECUTIVE_POLL_ERRORS
                 and clock_fn() - error_since >= MAX_POLL_ERROR_SECONDS
             ):
-                # The verdict line itself carries the root cause as a
-                # workflow-visible error: a gave-up monitor whose log
-                # shows no reason is the silent death this monitor
-                # was itself guilty of in the 2026-12-10 incident.
+                # The verdict line itself carries the root cause as
+                # a workflow-visible warning: a gave-up monitor
+                # whose log shows no reason is the silent death this
+                # monitor was itself guilty of in the 2026-12-10
+                # incident.  Warning, not error (PDCA reaudit2):
+                # gave-up must not fail the watched run.
                 loud = (
                     "TRIPWIRE GAVE UP: job status could not be polled "
                     f"after {consecutive_errors} consecutive errors "
                     f"spanning {clock_fn() - error_since:.0f}s; "
-                    f"last error: {last_poll_error}"
+                    f"last error: {last_poll_error}; the run continues "
+                    "UNMONITORED from here"
                 )
-                log(f"::error::{loud}")
+                log(f"::warning::{loud}")
                 log(loud)
+                signal_gave_up(github_output)
                 return EXIT_GAVE_UP
             jobs = None
             run_status = None
@@ -814,7 +849,16 @@ def monitor(
                 log("tripwire: run finished with no tripwire trip.")
                 return EXIT_CLEAN
         if clock_fn() - started >= max_seconds:
-            log("TRIPWIRE GAVE UP: time budget exhausted without a verdict.")
+            # PDCA reaudit2: a download phase longer than the cap
+            # is not a build failure.  Warn loudly (annotation +
+            # gave_up output + summary step), exit clean via main.
+            loud = (
+                "TRIPWIRE GAVE UP: time budget exhausted without a "
+                "verdict; the run continues UNMONITORED from here"
+            )
+            log(f"::warning::{loud}")
+            log(loud)
+            signal_gave_up(github_output)
             return EXIT_GAVE_UP
         if consecutive_errors:
             # Back off while the API is failing (rate limit): polling
@@ -868,9 +912,15 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
     if not args.run_id or "/" not in args.repo:
-        print("tripwire: --run-id and --repo (owner/name) are required", file=sys.stderr)
-        return EXIT_GAVE_UP
-    return monitor(
+        # A wiring error, not a gave-up verdict: fail loudly so the
+        # misconfiguration is fixed instead of silently unmonitored.
+        print(
+            "::error::tripwire: --run-id and --repo (owner/name) "
+            "are required",
+            file=sys.stderr,
+        )
+        return 1
+    code = monitor(
         args.run_id,
         args.repo,
         log=lambda message: print(message, flush=True),
@@ -879,6 +929,18 @@ def main(argv: list[str] | None = None) -> int:
         archive_dir=args.archive_dir,
         github_output=os.environ.get("GITHUB_OUTPUT") or None,
     )
+    if code == EXIT_GAVE_UP:
+        # PDCA reaudit2: gave-up is a warning, never a failed
+        # build.  The monitor already emitted the ::warning::
+        # annotation with the reason and wrote gave_up=true to
+        # $GITHUB_OUTPUT for the summary step.
+        print(
+            "::warning::Tripwire monitor gave up without a verdict; "
+            "the build result is unaffected, but the rest of the "
+            "download phase ran unmonitored."
+        )
+        return EXIT_CLEAN
+    return code
 
 
 if __name__ == "__main__":

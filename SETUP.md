@@ -45,17 +45,22 @@ When you run `build.yml` by hand (**Actions → Build and Release APKs → Run w
 
 | Input | Default | Effect |
 | --- | --- | --- |
-| `verify_mode` | `full` | `full` runs the normal build and release. `download-probe` only checks whether the base APKs of `updated_apps` can be downloaded; it does no patching, VirusTotal scan, release, or state updates. |
-| `build_all_sources` | `false` | `true` builds every enabled app/source entry in `my-patch-config.json`. |
+| `source_tags` | `{}` | JSON object of patch source names to exact patch Release tags. |
+| `apk_updated_apps` | `[]` | JSON array of apps whose APK was updated; scopes the run to those apps, like `updated_apps`. |
+| `build_all_sources` | `false` | `true` builds every enabled app/source entry in `my-patch-config.json`. Requires `confirm_full_build`. |
 | `updated_sources` | (empty) | Comma-separated patch sources to build incrementally. |
 | `updated_apps` | (empty) | Comma-separated apps whose base APK was updated; only those apps are built. |
-| `apk_updated_apps` | `[]` | JSON array of apps whose APK was updated; scopes the run to those apps, like `updated_apps`. |
+| `verify_mode` | `full` | `full` runs the normal build and release. `download-probe` only checks whether the base APKs of `updated_apps` can be downloaded; it does no patching, VirusTotal scan, release, or state updates. |
+| `confirm_full_build` | `false` | Must be `true` when `build_all_sources` is `true`; guards against accidental full builds. |
+| `resume_draft_tag` | (empty) | Publish this existing draft tag without downloading, building, or scanning again (collect, base-APK VirusTotal gate, create-release only). Requires `verify_mode=full`. |
+| `resume_force` | `false` | Bypass the resume retry guard (attempt cap / minimum interval for the same draft tag). Use only after the cause of repeated resume failures is fixed. |
+| `scheduled_origin` | (empty) | Run ID of the scheduled operations run that dispatched this build (empty for manual dispatch). Lets the scheduled-run watch treat this build as scheduled. |
 
 Select **Repository Operations → Run workflow** and choose one task from the `task` menu:
 
 | Task | Purpose |
 | --- | --- |
-| `check-upstream` | Checks patch and APK updates; starts a build when changes are found. Runs automatically once every two days (03:17 UTC). |
+| `check-upstream` | Checks patch and APK updates; starts a build when changes are found. Runs automatically every day at 23:00 Japan time. |
 | `provider-health` | Checks APK providers and build tools. Manual only. |
 | `refresh-download-links` | Regenerates the English and Japanese APK catalogs. Manual only; successful build-state updates also refresh both catalogs. |
 | `verify-download-links` | Verifies the catalog download links and repairs the ones that no longer resolve. Runs automatically on the schedule below; can also be dispatched manually. |
@@ -64,11 +69,19 @@ Select **Repository Operations → Run workflow** and choose one task from the `
 | `rebuild-release-details` | Regenerates details for an existing Release from the transfer assets stored on that Release. Requires `release_tag` and `run_id`. |
 | `register-google-play` | Registers the Google account used by gplaydl. Requires `expected_email`. |
 
-Keep the full-build entry point separate from maintenance operations. The scheduled run performs three jobs together: `check-upstream`, the automatic pinned-tool version tracking (`update-tool-manifest`, not a selectable task), and `verify-download-links`. Every other task runs only when dispatched manually; use manual diagnostic or account-registration tasks only when needed.
+Keep the full-build entry point separate from maintenance operations. The scheduled run performs four jobs together: `check-upstream`, the automatic pinned-tool version tracking (`update-tool-manifest`, not a selectable task), `verify-download-links`, and `backup-repository` (the cache/code backup described below). Repository checks that are not part of the build (Repository Validation on push/PR, Dependabot, and the weekly maintenance reminders) run after midnight Japan time where they are scheduled. Every other task runs only when dispatched manually; use manual diagnostic or account-registration tasks only when needed.
 
 ## Asset transfer via draft releases
 
-Build jobs do not exchange files through GitHub Actions artifacts — the artifact storage quota is exhausted. Instead, each full build creates one draft release for its tag and uses it as the transfer hub: build jobs upload finished APKs and per-app status payloads as assets named `ci-transfer-*`, downstream jobs collect them back into the previous artifact layout, and the final step deletes the transfer assets and publishes the draft. A failed or cancelled run leaves its draft behind; a later full run deletes other runs' leftover drafts automatically once they are at least 24 hours old (younger leftovers are kept). The cache drafts (`Automated patch bundle cache`, `Automated base APK cache`) are separate and are never swept. Download-probe runs create no draft.
+Large transfers go through draft releases, not Actions artifacts. Artifact storage quota was exhausted by gigabyte APK artifacts in December 2026 (even a tiny upload then failed), while release assets are not quota-limited. Each full build creates one draft release for its tag and uses it as the transfer hub: jobs upload finished APKs and per-app status payloads as assets named `ci-transfer-*`, downstream jobs collect them back, and the final step deletes the transfer assets and publishes the draft. A failed or cancelled run leaves its draft behind; a later full run deletes other runs' leftover drafts automatically once they are at least 24 hours old (younger leftovers are kept). The cache drafts (`Automated patch bundle cache`, `Automated base APK cache`) are separate and are never swept. Download-probe runs create no draft.
+
+Artifacts are still used, but only in bounded forms (PDCA P-93 inventory, 2026-12-15): small per-leg metadata/status payloads (`leg-meta-*`, `leg-status-*`) and API-count files (`api-count-*`) (retention 1 day), the shared base-APK cache asset snapshot (1 day), tripwire log archives (14 days, only when tripped), and one deliberate exception — the build leg's handover artifact carries the patched APK (`build-output-*`, retention 1 day, no compression) because the build leg must not hold the draft write token. Keep every artifact at retention 1 day (tripwire logs excepted) and do not add another APK-bearing artifact; the footprint bound is what keeps the quota premise from recurring. Actual artifact-storage usage is not measurable from the repository, so treat any new large artifact as a quota risk until measured.
+
+Manual build dispatches go through `python3 scripts/dispatch_build.py --repo <owner/repo> ...` (PDCA P-51), which applies the same API-quota and duplicate-dispatch guards as the scheduled path. A direct `gh workflow run build.yml` still re-checks quota at the build entry, but skips the duplicate check.
+
+## release-details archive retention
+
+`release-details/` is the committed per-release evidence archive (28 releases, ~18 MB at 2026-12-15). It is load-bearing: versionCode floor seeding/repair, release-details rebuilds, and the app-status catalog read it. Retention policy (PDCA P-82): keep every release; do not prune by age. The cost is checkout size on every job, mitigated where a job needs almost nothing (the tripwire job sparse-checks-out only its monitor script). Revisit only when the archive passes ~64 MB, and then only with a migration that preserves floor seeding and rebuild inputs (for example moving old releases to a draft-release asset archive) — never by deleting directories outright.
 
 ## Before changing a workflow
 
@@ -158,7 +171,7 @@ Before release, the workflow checks the SHA-256 hash of each original, unpatched
 
 Results are tracked per file name in addition to the hash, so a base APK shared by several patch sources keeps a scan result for each of them.
 
-Google Play split APKs are combined deterministically into an `.apks` archive, so the same APK set produces the same hash even if runner or file timestamps differ. Successful VirusTotal results are also saved as a Release asset so they can be reused if the Actions cache is lost. If the scan cannot be completed, the workflow blocks the release.
+Google Play split APKs are combined deterministically into an `.apks` archive, so the same APK set produces the same hash even if runner or file timestamps differ. Successful VirusTotal results are also saved as a Release asset so they can be reused if the Actions cache is lost. If the scan for an app cannot be completed, that app is held back (fail-closed per app) and the remaining apps still publish; the held app is reported in an issue. Engines that return `type-unsupported` do not count toward the verdict at all (owner decision 2026-12-15): the verdict is derived from completed engines only, with a minimum completed-engine floor, and more failures/timeouts than completions makes the verdict `unknown` and holds the app. Only the original, unpatched APK is scanned; patched APKs are not VirusTotal-inspected.
 
 ## Registering a Google Play account
 
@@ -219,7 +232,7 @@ Without `--download-dir`, the script checks only the first bytes from the resolv
 
 ## Scheduled updates and saved state
 
-The `check-upstream` task in `Repository Operations` checks patch sources and APK updates once every two days. It dispatches `build.yml` only for changed targets. The schedule is a single cron, `03:17 UTC` (12:17 Japan time). The same scheduled run also performs the automatic pinned-tool version tracking and the download-link verification described above; every other operations task runs only when dispatched manually.
+The `check-upstream` task in `Repository Operations` checks patch sources and APK updates every day at 23:00 Japan time (owner decision 2026-12-15; this replaced the former every-two-days schedule, whose day-of-month cron also wobbled at month boundaries). It dispatches `build.yml` only for changed targets, so a daily check does not mean a daily full build. The same scheduled run also performs the automatic pinned-tool version tracking and the download-link verification described above; every other operations task runs only when dispatched manually.
 
 Successful build state is saved in `last-tags.json`. If another workflow pushes to `main` at the same time, the state-saving script reapplies only this run's changes to the latest `main` before pushing. It does not force-push.
 
@@ -233,7 +246,7 @@ Three never-published draft releases act as durable caches. Their policy lives i
 |---|---|---|
 | `base-apk-cache-v4-ja-jp-px9a-split` | Original APK inputs | Newest 10 versions per package (`BASE_APK_CACHE_KEEP`); optional total cap `BASE_APK_CACHE_MAX_BYTES` |
 | `patch-bundle-cache-v1` | Patch bundle files | Newest complete bundle per source |
-| `job-log-archive-v1` | Job log evidence bundles | 14-day age retention |
+| `job-log-archive-v1` | Job log evidence bundles | Age retention 45 days (structured per-leg reports 60 days), at most 800 assets |
 
 Every cache tag follows the naming standard `<name>-v<N>[-<qualifier>...]`. Pruning never deletes the newest complete version of a package or source, and the staging/update scripts log the total cached bytes on every run.
 
@@ -244,7 +257,7 @@ Every scheduled run also runs `scripts/backup_cache_drafts.py`, which mirrors th
 - Each cache draft is mirrored to a same-named draft in the backup repository. Names, SHA-256 digests and sizes are compared first, so only changed assets move; assets that disappeared at home are removed from the mirror.
 - The current `main` commit is pushed to the `almeki-main` branch of the backup repository — fast-forward only, never forced.
 
-The backup is fail-soft: a failure only warns in the job log and never fails the run. It authenticates to the home repository with the workflow token and to the backup repository with the `PAT` secret (passed in as `BACKUP_REPO_TOKEN`).
+A backup failure opens (or updates) an issue and a later success closes it, so the backup cannot die silently; it still never blocks the build itself. It authenticates to the home repository with the workflow token and to the backup repository with the `PAT` secret (passed in as `BACKUP_REPO_TOKEN`).
 
 If the primary account is ever lost, restore in this order:
 
@@ -273,7 +286,49 @@ Use this to check the Tailscale connection, selected exit node, and Japan IP ind
 
 ### `provider-health`
 
-This periodically probes build tools and APK providers. It is intended to identify wider provider problems, not to diagnose a one-off failure in a normal build.
+This probes build tools and APK providers when dispatched manually (it is not on a schedule). It is intended to identify wider provider problems, not to diagnose a one-off failure in a normal build.
+
+## Credential expiry ledger
+
+No secret values belong in this table. The machine-readable source is
+`scripts/check_maintenance_ledger.py`; the weekly reminder job in
+`.github/workflows/dependabot-automerge.yml` (Monday 00:30 Japan time)
+opens or updates one issue when an item is due within 30 days.
+Expiries marked "unrecorded" were never written down before
+2026-12-15: by the review-by date, record the real expiry in the
+ledger script and here, or rotate the credential.
+
+| Item | Expires | Review by | Renew / review at |
+| --- | --- | --- | --- |
+| `PAT` | unrecorded | 2027-06-15 | GitHub account settings, Developer settings, Personal access tokens; then update the `PAT` secret |
+| `TS_OAUTH_SECRET` | unrecorded | 2027-06-15 | Tailscale admin console, Settings, OAuth clients; then update `TS_OAUTH_CLIENT_ID` / `TS_OAUTH_SECRET` |
+| `GPLAY_AAS_TOKEN` | unrecorded | 2027-06-15 | Repository Operations, `register-google-play` task |
+| `GPLAYDL_API_KEY` | unrecorded | 2027-06-15 | gplaydl account/API key page; then update the secret |
+| `VIRUSTOTAL_API_KEY` | unrecorded | 2027-06-15 | VirusTotal account, API key; then update the secret |
+| `keystore/public.jks` signing certificate | 3021-04-18 | 3020-04-18 | Replacing the keystore is a migration: installed APKs would stop updating in place |
+
+## Runtime inventory and Dependabot
+
+Runtime pins Dependabot cannot raise (workflow input values) are
+reviewed at least once a year by the same weekly reminder job:
+
+| Pin | Where | Review by |
+| --- | --- | --- |
+| Python 3.11 | `.github/actions/setup-python-project/action.yml` | 2027-06-01 |
+| ubuntu-24.04 | `runs-on` in `.github/workflows/*.yml` | 2027-12-01 |
+| Temurin JDK 21 | `java-version` in `.github/workflows/build.yml` | 2027-12-01 |
+| Go 1.26.11 | `go-version` in `.github/workflows/operations.yml` (both occurrences must stay equal) | 2027-12-01 |
+
+The actionlint version/SHA-256 literal in `configuration-check.yml`
+must match `tools-manifest.json`; `scripts/check_docs_consistency.py`
+enforces that and the other numbers in this guide. Dependabot runs
+weekly after midnight Japan time (Monday 00:30/00:45), and a
+Dependabot PR merges automatically once Repository Validation passes
+(owner decision 2026-12-15). A Dependabot PR still open after 7 days
+appears in the weekly maintenance reminder issue.
+
+Code and comments in this repository are English; Japanese is kept
+only in the `.ja.md` documents and in user-facing generated strings.
 
 ## Before removing a file
 
@@ -290,3 +345,50 @@ If a file is intentionally kept for migration or diagnosis despite having no dir
 ## User documentation
 
 Keep download instructions, architecture choices, safety information, and problem-reporting guidance in the user-facing [README](README.md). Keep implementation and operations details in this guide.
+
+## Residual risks and single points of failure
+
+Recorded 2026-12-15 (PDCA batch 8, P-40/P-66). These are known,
+accepted-for-now exposures; no mitigation is implemented yet.
+
+### Two-route digest verification proves transport, not publisher (P-40)
+
+Pinned tools are verified by downloading the same asset through two
+routes and requiring identical digests. Both routes ultimately serve
+bytes the publisher uploaded, so agreement proves the bytes were not
+corrupted or substituted in transit — it does not prove the
+publisher's account or release pipeline was not compromised. A
+compromised upstream could publish a malicious asset whose two
+routes agree perfectly, and the pin would move to it. The same
+applies to patch bundles fetched per resolved tag. Publisher
+authenticity (signatures, quarantine delay, maintainer review of
+each bump) is not currently verified.
+
+Third-party patch bundles are executable code loaded by the CLI in
+jobs that also hold credentials. Child processes no longer inherit
+job credentials through the environment and bundle loading is not an
+import-time side effect, but bundle code still runs as the same OS
+user as the job and could modify workspace files. Full isolation
+(separate credential-free job) is not implemented.
+
+### Single points of failure (P-66)
+
+- **Operating account.** The repository, releases, caches and
+  Actions all live under one GitHub account, which was suspended
+  once (2026-12-04, hosted-compute load) and restored 2026-12-09.
+  The code/cache backup to a second account exists, but recovery is
+  manual: if the account is lost again, builds and releases stop
+  until a human restores them elsewhere.
+- **Google Play account.** One account / AAS token serves the
+  Play-first download path for most apps. If Google restricts it,
+  those apps fall back to later sources (slower, sometimes older or
+  unavailable) until a new account is registered. Registration now
+  requires the `REGISTRATION_URL_WEBHOOK_URL` secret (private
+  operator webhook) before it can run.
+- **Tailscale exit node.** One Japan exit node (`galaxy-a21-1`).
+  Unreachability degrades to the default route with a warning issue
+  by design, but Japan-only apps (the two yuucho apps) have no
+  alternative route while it is down.
+- **GitHub-only source.** adguard is fetched from GitHub only; if
+  that upstream stops publishing, the app stops updating with no
+  fallback source.

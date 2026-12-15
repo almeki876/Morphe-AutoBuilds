@@ -184,7 +184,9 @@ class VirusTotalExclusionCleanupTests(unittest.TestCase):
 
     def test_resolved_only_when_absent_from_exclusions(self) -> None:
         self.assertTrue(
-            cleanup._issue_resolved(self.ISSUE, _success_report(), exclusions=[])
+            cleanup._issue_resolved(
+                self.ISSUE, _success_report(), exclusions=[], published=True
+            )
         )
         self.assertFalse(
             cleanup._issue_resolved(
@@ -215,7 +217,11 @@ class VirusTotalExclusionCleanupTests(unittest.TestCase):
             mock.patch.object(cleanup.subprocess, "run", fake_run),
         ):
             closed = cleanup._close_for_reports(
-                [_success_report()], "", exclusions=[], release_tag="2026.12.10.0000"
+                [_success_report()],
+                "",
+                exclusions=[],
+                release_tag="2026.12.10.0000",
+                published=True,
             )
         self.assertEqual(closed, 1)
         close_cmd = next(c for c in commands if c[:3] == ["gh", "issue", "close"])

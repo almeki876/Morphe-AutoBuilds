@@ -31,6 +31,7 @@ from scripts import virustotal_gate
 from scripts.release_notes import (
     APP_LABELS,
     SOURCE_LABELS,
+    _reconcile_exclusion_records,
     _source_url,
     _vt_verdict_lines,
 )
@@ -85,6 +86,7 @@ def _args() -> argparse.Namespace:
     parser.add_argument("--virustotal-exclusions", type=Path, default=virustotal_gate.DEFAULT_EXCLUSIONS_PATH)
     parser.add_argument("--output-root", type=Path, default=Path("release-details"))
     parser.add_argument("--release-notes", type=Path, default=Path("release-notes-details.md"))
+    parser.add_argument("--reconcile-exclusions", type=Path, default=None)
     parser.add_argument("--release-assets", type=Path, default=Path("release-apks"))
     parser.add_argument("--sha256sums", type=Path, default=Path("SHA256SUMS.txt"))
     return parser.parse_args()
@@ -791,6 +793,71 @@ def _exclusion_notes_lines(exclusions: list[dict]) -> list[str]:
     return lines
 
 
+def _not_included_lines(
+    failed_legs: list[dict], reconcile_exclusions: list[dict]
+) -> list[str]:
+    """Name legs that are not in this release (PDCA P-26)."""
+    lines: list[str] = []
+    if reconcile_exclusions:
+        lines.extend(
+            [
+                "",
+                "## Excluded during release reconciliation",
+                "",
+                "The apps below were removed while reconciling the "
+                "draft against the actual release assets, so they are "
+                "not part of this release.",
+                "",
+                "| App | Patch source | Reason |",
+                "| --- | --- | --- |",
+            ]
+        )
+        for item in sorted(
+            reconcile_exclusions,
+            key=lambda item: (
+                _label_app(str(item.get("app_name") or "")).casefold(),
+                str(item.get("source") or ""),
+            ),
+        ):
+            app = str(item.get("app_name") or "")
+            source = str(item.get("source") or "")
+            lines.append(
+                f"| {_label_app(app)} | {_source_display(app, source)} | "
+                f"{_safe(item.get('reason') or 'asset reconciliation')} |"
+            )
+    if failed_legs:
+        lines.extend(
+            [
+                "",
+                "## Not included in this release",
+                "",
+                "The builds below did not succeed, so they are not "
+                "part of this release.",
+                "",
+                "| App | Patch source | Status |",
+                "| --- | --- | --- |",
+            ]
+        )
+        seen: set[tuple[str, str]] = set()
+        for report in sorted(
+            failed_legs,
+            key=lambda report: (
+                _label_app(str(report.get("app_name") or "")).casefold(),
+                str(report.get("source") or ""),
+            ),
+        ):
+            app = str(report.get("app_name") or "")
+            source = str(report.get("source") or "")
+            if (app, source) in seen:
+                continue
+            seen.add((app, source))
+            lines.append(
+                f"| {_label_app(app)} | {_source_display(app, source)} | "
+                f"`{_safe(report.get('status'))}` |"
+            )
+    return lines
+
+
 _TAG_RE = re.compile(r"^\d{4}\.\d{2}\.\d{2}\.\d{4}$")
 
 
@@ -948,16 +1015,41 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
         (str(item.get("app_name") or ""), str(item.get("source") or ""))
         for item in exclusions
     }
+    # PDCA P-26: legs dropped by create-release reconciliation and
+    # legs whose build did not succeed must be named in the notes,
+    # not silently absent (resume publishes under-reported them).
+    reconcile_exclusions = _reconcile_exclusion_records(
+        getattr(args, "reconcile_exclusions", None), expected_tag=args.tag
+    )
+    reconcile_keys = {
+        (str(item.get("app_name") or ""), str(item.get("source") or ""))
+        for item in reconcile_exclusions
+    }
 
+    all_reports = _load_reports(args.build_results)
     reports = [
         report
-        for report in _load_reports(args.build_results)
+        for report in all_reports
         if report.get("status") == "success"
         and (
             str(report.get("app_name") or ""),
             str(report.get("source") or ""),
         )
-        not in excluded_keys
+        not in excluded_keys | reconcile_keys
+    ]
+    included_keys = {
+        (str(report.get("app_name") or ""), str(report.get("source") or ""))
+        for report in reports
+    }
+    failed_legs = [
+        report
+        for report in all_reports
+        if report.get("status") != "success"
+        and (
+            str(report.get("app_name") or ""),
+            str(report.get("source") or ""),
+        )
+        not in included_keys | excluded_keys | reconcile_keys
     ]
     # HQ-M-46: run the same release-details validation in the
     # primary generation path that the manual rebuild path runs --
@@ -1101,6 +1193,7 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
                 f"{int(item.get('malicious') or 0)} | "
                 f"{int(item.get('suspicious') or 0)} |"
             )
+    index_lines.extend(_not_included_lines(failed_legs, reconcile_exclusions))
     (release_dir / "README.md").write_text(
         "\n".join(index_lines) + "\n", encoding="utf-8"
     )
@@ -1148,6 +1241,7 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
     )
     if exclusions:
         notes.extend(_exclusion_notes_lines(exclusions))
+    notes.extend(_not_included_lines(failed_legs, reconcile_exclusions))
     notes.extend(["", f"[Release details]({release_index_url})"])
     args.release_notes.write_text("\n".join(notes) + "\n", encoding="utf-8")
     return release_dir, args.release_notes

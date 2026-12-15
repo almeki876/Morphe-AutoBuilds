@@ -21,9 +21,42 @@ from src import manifest_split_fix
 
 FLOORS_FILE = Path(__file__).resolve().parents[1] / "version-code-floors.json"
 
+# Android versionCode is a signed 32-bit value; INT_MAX itself is a
+# legitimate floor (the YouTube variants are pinned there).
+MAX_VERSION_CODE = 2147483647
+
 
 class VersionCodeFloorError(RuntimeError):
     """The floor registry is unreadable or an APK is below its floor."""
+
+
+def is_valid_version_code(value: object) -> bool:
+    """Whether ``value`` can be a published versionCode / floor.
+
+    ``bool`` is an ``int`` subclass, so a registry entry of ``true``
+    used to load as floor 1 and silently disarm the downgrade guard
+    for that package; a code above INT_MAX cannot be written into a
+    manifest and would fail every later build of the package.  Both
+    are corruption, not floors (PDCA P-36).
+    """
+    return (
+        isinstance(value, int)
+        and not isinstance(value, bool)
+        and 1 <= value <= MAX_VERSION_CODE
+    )
+
+
+def _validate_floors(floors: dict, context: str) -> dict[str, int]:
+    if not isinstance(floors, dict) or not all(
+        isinstance(package, str)
+        and bool(package.strip())
+        and is_valid_version_code(code)
+        for package, code in floors.items()
+    ):
+        raise VersionCodeFloorError(
+            f"version-code floor registry is malformed ({context})"
+        )
+    return dict(floors)
 
 
 def load_floors(path: Path = FLOORS_FILE) -> dict[str, int]:
@@ -33,12 +66,7 @@ def load_floors(path: Path = FLOORS_FILE) -> dict[str, int]:
         raise VersionCodeFloorError(
             f"version-code floor registry unreadable: {error}"
         ) from error
-    if not isinstance(raw, dict) or not all(
-        isinstance(k, str) and isinstance(v, int) and v > 0
-        for k, v in raw.items()
-    ):
-        raise VersionCodeFloorError("version-code floor registry is malformed")
-    return dict(raw)
+    return _validate_floors(raw, str(path))
 
 
 def apply_floor(apk: Path, floors: dict[str, int] | None = None) -> tuple[str, int, int]:
@@ -50,6 +78,8 @@ def apply_floor(apk: Path, floors: dict[str, int] | None = None) -> tuple[str, i
     """
     if floors is None:
         floors = load_floors()
+    else:
+        floors = _validate_floors(floors, "apply_floor argument")
     package, code = manifest_split_fix.package_and_version_code(apk)
     floor = floors.get(package, 0)
     if code < floor:
@@ -62,6 +92,8 @@ def verify_floor(apk: Path, floors: dict[str, int] | None = None) -> tuple[str, 
     """Fail closed if the (signed) APK is below its package floor."""
     if floors is None:
         floors = load_floors()
+    else:
+        floors = _validate_floors(floors, "verify_floor argument")
     package, code = manifest_split_fix.package_and_version_code(apk)
     floor = floors.get(package, 0)
     if code < floor:
@@ -76,9 +108,17 @@ def verify_floor(apk: Path, floors: dict[str, int] | None = None) -> tuple[str, 
 def merge_floors(
     floors: dict[str, int], published: dict[str, int]
 ) -> dict[str, int]:
-    """Historical maxima only ever move up."""
-    merged = dict(floors)
-    for package, code in published.items():
-        if isinstance(code, int) and code > merged.get(package, 0):
+    """Historical maxima only ever move up.
+
+    Both sides are validated with the registry rules: silently
+    dropping an invalid published code here would hide exactly the
+    corruption ``load_floors`` rejects, and writing it would poison
+    the registry for every later build (PDCA P-36).
+    """
+    merged = _validate_floors(floors, "merge_floors floors argument")
+    for package, code in _validate_floors(
+        published, "merge_floors published argument"
+    ).items():
+        if code > merged.get(package, 0):
             merged[package] = code
     return merged

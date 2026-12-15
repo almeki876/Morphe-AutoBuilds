@@ -1,13 +1,21 @@
 version: 2
 updates:
+  # Repository checks run after midnight JST (owner decision
+  # 2026-12-15). Validated Dependabot PRs auto-merge via
+  # .github/workflows/dependabot-automerge.yml; PRs still open after
+  # 7 days surface in the weekly maintenance reminder issue.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
       day: monday
-      time: "03:00"
+      time: "00:30"
       timezone: Asia/Tokyo
     open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "chore(deps)"
     groups:
       github-actions:
         patterns:
@@ -18,9 +26,13 @@ updates:
     schedule:
       interval: weekly
       day: monday
-      time: "03:15"
+      time: "00:45"
       timezone: Asia/Tokyo
     open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "chore(deps)"
     groups:
       python-runtime:
         patterns:

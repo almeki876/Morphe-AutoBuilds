@@ -259,13 +259,23 @@ def _declared_output_identity(
     # package's published historical maximum before signing
     # (AdGuard 10330100 -> 42421001, 2026-12-13); that exact code is
     # a declared output identity, for the stock and renamed package.
-    try:
-        floors = version_code_floor.load_floors()
-    except version_code_floor.VersionCodeFloorError:
-        floors = {}
+    # PDCA P-70: declare the floor code only when the floor gate
+    # can actually produce it — the expected base code is below
+    # that package's floor, or unknown.  A base already at/above
+    # the floor keeps its own code, so the floor code appearing
+    # anyway is an undeclared rewrite and must not pass.  A corrupt
+    # registry is not swallowed into "no floors": it propagates so
+    # the build fails naming the registry instead of a misleading
+    # identity mismatch (apply_floor would fail closed later).
+    floors = version_code_floor.load_floors()
+    expected_code = (
+        int(expected_version_code.strip())
+        if expected_version_code and expected_version_code.strip().isdigit()
+        else None
+    )
     for candidate_package in {package} | packages:
         floor = floors.get(candidate_package)
-        if floor:
+        if floor and (expected_code is None or expected_code < floor):
             codes.add(str(floor))
     packages.discard(package)
     return packages, codes
@@ -359,18 +369,54 @@ def _build_patch_flags(
             disable_set = {d.lower() for d in patch_config.disable}
             force_enable_set = {f for f in patch_config.force_enable}
 
+            # PDCA P-74: a type-drifted patches-list.json must fail
+            # closed, never be silently reinterpreted.  ``use:
+            # "false"`` (a string) used to ENABLE the patch, an empty
+            # name produced ``-e ""``, and a duplicated name produced
+            # the flag twice.  Validate the shape before selecting.
+            if not isinstance(patch_list, list):
+                raise ValueError("patches-list.json patches must be a list")
             enables: list[str] = []
+            seen_names: set[str] = set()
             for patch in patch_list:
+                if not isinstance(patch, dict):
+                    raise ValueError("patches-list.json entry is not an object")
                 name = patch.get("name", "")
-                use  = patch.get("use", patch.get("default", True))
+                if not isinstance(name, str) or not name.strip():
+                    raise ValueError(
+                        "patches-list.json entry has an empty or non-string name"
+                    )
+                name = name.strip()
+                for flag_key in ("use", "default"):
+                    if flag_key in patch and not isinstance(patch[flag_key], bool):
+                        raise ValueError(
+                            f"patches-list.json entry {name!r} has a "
+                            f"non-boolean {flag_key!r}: {patch[flag_key]!r}"
+                        )
+                use = patch.get("use", patch.get("default", True))
                 # compatiblePackages チェック
                 compat = patch.get("compatiblePackages") or []
                 if isinstance(compat, dict):
                     pkg_names = list(compat.keys())
+                elif isinstance(compat, list) and all(
+                    isinstance(c, dict) for c in compat
+                ):
+                    pkg_names = [
+                        c.get("packageName", c.get("name", "")) for c in compat
+                    ]
                 else:
-                    pkg_names = [c.get("packageName", c.get("name", "")) for c in compat]
+                    raise ValueError(
+                        f"patches-list.json entry {name!r} has a malformed "
+                        "compatiblePackages value"
+                    )
                 if compat and pkg_name not in pkg_names:
                     continue
+                if name.casefold() in seen_names:
+                    raise ValueError(
+                        f"patches-list.json lists patch {name!r} more than "
+                        "once for this package"
+                    )
+                seen_names.add(name.casefold())
                 # Patch options configure a selected patch; they do not select it.
                 # Only force_enable may opt a non-default patch into the build.
                 if not use and name not in force_enable_set:
@@ -396,6 +442,22 @@ def _build_patch_flags(
                     "patches-list.json for this package (missing or "
                     "filtered by compatiblePackages): "
                     + ", ".join(missing_forced),
+                )
+
+            # PDCA P-34: on the patches-list.json route an empty
+            # selection is never legitimate (batch-0 confirmed all 6
+            # current legs select patches; bundle-default selection
+            # is the separate no-patches-list route below).  Returning
+            # ([], disables) here would silently switch this leg to
+            # the CLI's bundle-default selection -- every default
+            # patch applied -- when the bundle's package spelling or
+            # defaults drift.  Fail instead.
+            if not enables:
+                raise BuildFailure(
+                    "PATCH_SELECTION_FAILED",
+                    "patches-list.json selected no patches for "
+                    f"{app_name} ({pkg_name}); refusing to fall back "
+                    "to bundle-default patch selection",
                 )
 
             # disable はバンドル内に実在する use=true パッチのみ意味を持つ
@@ -727,8 +789,23 @@ def _semantic_patch_failure(
     applying_count: int | None,
     failure_details: dict[str, str] | None = None,
     selected_patches: list[str] | None = None,
+    disabled_patches: list[str] | None = None,
 ) -> tuple[str, str, list[str]] | None:
     """Return a hard failure when CLI success does not mean full patch success."""
+
+    # PDCA P-17: an explicitly disabled patch is a configuration
+    # choice, not a failure -- even if a CLI release reports it as
+    # failed (the report writer already filtered these names; the
+    # success-path gate did not, so the build hard-failed before the
+    # report classification could apply).  Filter here too, with the
+    # same case-insensitive matching the CLI uses.
+    disabled_lower = {name.casefold() for name in disabled_patches or []}
+    if disabled_lower:
+        failed_patches = [
+            name
+            for name in failed_patches
+            if name.casefold() not in disabled_lower
+        ]
 
     # The CLI matches patch names case-insensitively ("Save to watch
     # later" applied as "Save to Watch later"), so the gate must too;
@@ -1549,14 +1626,14 @@ def _write_build_report(
     # The CLI reports explicitly disabled, version-unsupported
     # patches as failed; they were never requested to apply.
     _disabled_names = {
-        disables[index + 1]
+        disables[index + 1].casefold()
         for index in range(0, len(disables), 2)
         if index + 1 < len(disables)
     }
     failed_patches = [
         name
         for name in dict.fromkeys(failed_patches or [])
-        if name not in _disabled_names
+        if name.casefold() not in _disabled_names
     ]
     required_patches = list(dict.fromkeys(required_patches or []))
     if applied_patches is None:
@@ -1765,6 +1842,49 @@ def _write_failure_report(
         logging.warning("Could not persist build failure metadata: %s", error)
 
 
+def _download_input_apk(
+    app_name: str, source: str, arch: str
+) -> tuple[Path, str]:
+    """Download the input APK through the one production route.
+
+    PDCA P-55: run_build used to carry its own download chain that
+    never tried Google Play, ignored ``google-play-only`` /
+    ``google_play_enabled: false`` / ``excluded_providers`` in its
+    fallback chain, and recorded provider outcomes without the app
+    or cause.  CI never reaches it (the download leg pre-downloads),
+    but a local/manual run silently broke those policies (claude's
+    play-only, adguard's mirror ban).  Delegate to
+    ``scripts.download_apks._download`` -- the route the download leg
+    runs -- so there is exactly one download policy.  It re-resolves
+    tools/candidates itself; that duplicate local work is the price
+    of not maintaining a second, divergent chain.
+    """
+    # import_module consults sys.modules first, so a module already
+    # registered there is the one used.  ``from scripts import
+    # download_apks`` instead reads the attribute cached on the
+    # package, bypassing a sys.modules replacement entirely.
+    # In production both resolve to the same module.
+    import importlib
+
+    download_apks = importlib.import_module("scripts.download_apks")
+
+    run_budget.begin_download_run()
+    try:
+        return download_apks._download(app_name, source, arch)
+    except BuildFailure:
+        raise
+    except Exception as error:
+        raise BuildFailure(
+            getattr(error, "code", None) or "APK_DOWNLOAD_FAILED",
+            f"could not download or validate APK for {app_name} "
+            f"from any provider: {type(error).__name__}: {error}",
+        ) from error
+    finally:
+        provider_breaker.flush_outcomes(
+            Path(provider_breaker.OUTCOMES_DIRNAME), app_name, source
+        )
+
+
 def run_build(app_name: str, source: str, arch: str = "universal") -> str:
     """Download, patch, and sign one APK. Returns the signed APK path."""
 
@@ -1863,9 +1983,12 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         logging.error("❌ FATAL: No package ID configured for '%s'.", app_name)
         exit(1)
     preloaded_apk = getenv("PRE_DOWNLOADED_APK")
-    platform_reasons: list[str] = []
-    platform_codes: list[str] = []
-    fallback_chain_input = False
+    # Which provider actually served the input APK, for the
+    # provider-aware signer pin at the final gate (an F-Droid
+    # rebuild must not be judged by the developer pin, PDCA P-06).
+    # Pre-downloaded inputs carry it in the manifest handover;
+    # direct downloads record it in provenance (read below).
+    input_provider: str | None = getenv("PRE_DOWNLOADED_PROVIDER") or None
     if preloaded_apk:
         for leftover in Path(".").glob("cached-*.apk"):
             leftover.unlink(missing_ok=True)
@@ -1886,126 +2009,22 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             str(bundle),
         )
 
-        # Anchor the shared download run budget before the first
-        # platform chain starts, so the per-platform chains and the
-        # fallback chain below divide one budget (C1-03 / C7-01)
-        # instead of each restarting a full one.
-        run_budget.begin_download_run()
+        # PDCA P-55: one download policy.  The production download
+        # leg's route decides provider order, Play policy, exclusions
+        # and outcome recording; this build entrypoint only gates and
+        # patches what it returns.
+        input_apk, version = _download_input_apk(app_name, source, arch)
+        from src import provenance
 
-        # W2-01: skip circuit-open providers and record each
-        # attempt's outcome for the cross-run health state.
-        chain, _skipped = provider_breaker.filter_chain(
-            providers.download_priority(app_name)
+        input_provider = (
+            provenance.recorded_provider(app_name, arch, version)
+            or input_provider
         )
-        for platform in chain:
-            result = downloader.download_platform(
-                app_name,
-                platform,
-                str(cli),
-                str(bundle),
-                arch,
-                version_candidates=compatible_versions,
-            )
-            input_apk, version = result
-            provider_breaker.record_outcome(platform, bool(input_apk))
-            if input_apk:
-                logging.info("✅ APK obtained from %s", platform)
-                break
-            # Carry each platform's reason into the failure instead of
-            # collapsing every provider into one generic message.
-            reason = getattr(result, "reason", None)
-            if reason:
-                platform_reasons.append(f"{platform}: {reason}")
-                platform_codes.append(
-                    getattr(result, "code", None) or "APK_DOWNLOAD_FAILED"
-                )
-        provider_breaker.flush_outcomes(
-            Path(provider_breaker.OUTCOMES_DIRNAME), app_name, source
+        logging.info(
+            "✅ APK obtained via the production download route: %s v%s",
+            input_apk.name,
+            version,
         )
-
-    if input_apk is None and not preloaded_apk:
-        fallback_version = next(
-            (candidate.canonical for candidate in compatible_versions),
-            None,
-        )
-        if not fallback_version:
-            logging.error(
-                "❌ FATAL: Could not resolve a fallback version for %s.",
-                app_name,
-            )
-            raise BuildFailure(
-                "APK_DOWNLOAD_FAILED",
-                f"could not resolve a compatible APK version for {app_name}",
-            )
-        logging.warning(
-            "⚠️  Standard APK providers failed; trying fallback chain for %s v%s",
-            package,
-            fallback_version,
-        )
-        try:
-            input_apk = downloader.download_with_fallback_chain(
-                package,
-                fallback_version,
-                Path("."),
-                arch=arch,
-            )
-            version = fallback_version
-            if not apk_cache.is_valid_apk_archive(input_apk):
-                input_apk.unlink(missing_ok=True)
-                raise ValueError("fallback chain returned HTML or a corrupt APK archive")
-            # Do NOT stage into the shared base-APK cache yet: the
-            # cache's own validation is structural only, and this file
-            # has not passed the identity/signer gate below. Staging
-            # now would poison the (package, version) key with an
-            # unverified file that every later build restores and the
-            # gate rejects, permanently breaking the app. Staging
-            # happens after the gates pass (see below).
-            fallback_chain_input = True
-            logging.info("✅ fallback chain: downloaded %s v%s -> %s", app_name, version, input_apk.name)
-            provenance.record(
-                app_name,
-                version,
-                "fallback-chain",
-                input_apk,
-                arch,
-                config={"package": package},
-            )
-        except Exception as error:
-            logging.error(
-                "❌ fallback chain: download failed for %s: %s: %s",
-                app_name,
-                type(error).__name__,
-                error,
-            )
-            # The rejected file was unlinked above; clear the path so
-            # the ABI/identity gates below do not run against a
-            # deleted file and misreport the cause (harness run 2:
-            # "could not inspect native ABIs" for a gate rejection).
-            # Carry the reason into the final failure message.
-            platform_reasons.append(
-                f"fallback-chain: {type(error).__name__}: {error}"
-            )
-            platform_codes.append("APK_DOWNLOAD_FAILED")
-            input_apk = None
-
-    if input_apk is None:
-        message = (
-            f"could not download or validate APK for {app_name} from any provider"
-        )
-        if platform_reasons:
-            message += ": " + "; ".join(platform_reasons)
-        # Unify classification (W2-65): when every provider failed
-        # with an identity-class structured code (the payload was
-        # judged: package/version/signer/language), this is a
-        # validation failure, not a download failure -- the
-        # universal retry in main() cannot fix it and must not
-        # re-download identically.  Classification reads the codes
-        # only; the prose reasons are for humans.
-        if platform_codes and all(
-            code in downloader.IDENTITY_ERROR_CODES for code in platform_codes
-        ):
-            raise BuildFailure("APK_VALIDATION_FAILED", message)
-        raise BuildFailure("APK_DOWNLOAD_FAILED", message)
 
     def _evict_if_cache_restored() -> None:
         # A rejected cache-restored file must not be restored again on
@@ -2171,7 +2190,9 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             input_apk,
             package,
             gate_candidate,
-            expected_signing_cert_sha256=providers.signing_cert_sha256(app_name),
+            expected_signing_cert_sha256=providers.signing_cert_sha256(
+                app_name, input_provider
+            ),
             strict_version=_gate_strict(gate_candidate),
             require_signer=True,
         )
@@ -2184,18 +2205,6 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
         input_identity.version_name,
         input_identity.version_code or "?",
     )
-
-    if fallback_chain_input:
-        # The fallback-chain file has now passed the same gates the
-        # provider branches apply before staging; only verified files
-        # enter the shared cache.
-        apk_cache.stage(
-            input_apk,
-            package,
-            version,
-            "fallback-chain",
-            arch=arch,
-        )
 
     downloaded_size = input_apk.stat().st_size
     logging.info("[SIZE] downloaded: %d bytes (%s)", downloaded_size, input_apk.name)
@@ -2309,7 +2318,7 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
                 package,
                 bundle_candidate,
                 expected_signing_cert_sha256=providers.signing_cert_sha256(
-                    app_name
+                    app_name, input_provider
                 ),
                 strict_version=_gate_strict(bundle_candidate),
                 require_signer=True,
@@ -2486,6 +2495,13 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             raise BuildFailure(
                 _failure_from(error).category, f"{stage}: {error}"
             ) from error
+        except version_code_floor.VersionCodeFloorError as error:
+            # PDCA P-70: a corrupt floor registry must surface as
+            # itself, not as an identity mismatch.
+            raise BuildFailure(
+                "APK_VALIDATION_FAILED",
+                f"{stage}: version-code floor registry unreadable: {error}",
+            ) from error
         logging.info(
             "%s: verified %s %s (%s)",
             stage,
@@ -2604,6 +2620,9 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             patch_failure_parser.failure_details,
             selected_patches=[
                 enables[index + 1] for index in range(0, len(enables) - 1, 2)
+            ],
+            disabled_patches=[
+                disables[index + 1] for index in range(0, len(disables) - 1, 2)
             ],
         )
         if semantic_failure is not None:

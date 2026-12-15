@@ -146,10 +146,14 @@ class VersionCodeFloorTests(unittest.TestCase):
         from scripts import save_successful_state as state
 
         with tempfile.TemporaryDirectory() as tmp:
+            # Real layout (PDCA P-01): collect flattens each leg's
+            # report to build-results/{app}-{source}.json.  The old
+            # fixture invented build-results/adguard/build-report.json,
+            # which no producer writes, so the test was green while
+            # floor advancement never ran in production.
             root = Path(tmp) / "build-results"
-            report_dir = root / "adguard"
-            report_dir.mkdir(parents=True)
-            (report_dir / "build-report.json").write_text(
+            root.mkdir(parents=True)
+            (root / "adguard-rushiranpise.json").write_text(
                 json.dumps(
                     {
                         "app_name": "adguard",
@@ -165,13 +169,13 @@ class VersionCodeFloorTests(unittest.TestCase):
             floors_path.write_text(
                 json.dumps({"com.adguard.android": 10330100}), encoding="utf-8"
             )
-            self.assertTrue(state._advance_version_code_floors(root, floors_path))
+            self.assertTrue(state._advance_version_code_floors(root, floors_path, withheld=set(), excluded=set()))
             self.assertEqual(
                 json.loads(floors_path.read_text(encoding="utf-8")),
                 {"com.adguard.android": 42421001},
             )
             # Idempotent: no change, no rewrite claim.
-            self.assertFalse(state._advance_version_code_floors(root, floors_path))
+            self.assertFalse(state._advance_version_code_floors(root, floors_path, withheld=set(), excluded=set()))
 
 
 if __name__ == "__main__":

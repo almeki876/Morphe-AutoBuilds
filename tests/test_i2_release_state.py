@@ -281,6 +281,7 @@ def _vt_item(file: str, **overrides) -> dict:
         "undetected": 40,
         "engines": {},
         "permalink": "https://www.virustotal.com/gui/file/aaa",
+        "last_analysis_date": int(time.time()) - 60,
     }
     item.update(overrides)
     return item

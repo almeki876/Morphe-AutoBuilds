@@ -181,7 +181,7 @@ class ApkCacheCorruptionTest(unittest.TestCase):
         github = SimpleNamespace(get_repo=lambda _slug: repo)
         return mock.patch.multiple(
             apk_cache,
-            Github=lambda auth=None: github,
+            Github=lambda auth=None, per_page=None: github,
             find_release=lambda _repo, tag=None: release,
         )
 

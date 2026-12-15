@@ -1009,18 +1009,23 @@ class WorkflowDelegationTests(unittest.TestCase):
         # Narrow artifact exceptions, all kilobyte payloads with
         # 1-day retention (tripwire logs: 14 days, evidence only):
         # build-output handover (RC4-01), leg-status (item C),
-        # leg-meta + api-count (2026-12-11 API reduction).  APKs
-        # themselves never travel as artifacts (quota); they stay
-        # draft assets, and the leg-meta draft copy remains the
+        # leg-meta + api-count (2026-12-11 API reduction), and the
+        # base-APK cache asset snapshot (PDCA P-15: one JSON listing
+        # shared to download legs instead of per-leg paging).  The
+        # build-output handover is the ONE APK-bearing artifact
+        # (PDCA P-93 inventory in SETUP.md); every other APK stays a
+        # draft asset, and the leg-meta draft copy remains the
         # resume-from-draft source.
         allowed_upload_names = (
             "build-output-", "leg-status-", "leg-meta-",
             "api-count-", "tripwire-logs-",
+            "base-apk-cache-asset-snapshot",
         )
         allowed_download_refs = (
             "pattern: leg-status-*", "pattern: leg-meta-*",
             "pattern: api-count-*", "name: leg-meta-",
             "name: build-output-",
+            "name: base-apk-cache-asset-snapshot",
         )
         for job, section in sections.items():
             for chunk in section.split("uses: actions/upload-artifact")[1:]:
@@ -1489,8 +1494,38 @@ class ResumeReportsExclusionsTests(unittest.TestCase):
     the file would silently report zero exclusions.
     """
 
+    # PDCA P-10: published resume re-proves the VT decision, so
+    # the fixture release carries an attributable APK and a VT
+    # report with complete provenance naming the tag.
+    APK = "cleanapp-arm64-v8a-src-v1.0.apk"
+    VT_REPORT_PAYLOAD = {
+        "results": [{
+            "file": "cleanapp-src-arm64-v8a.apk",
+            "sha256": "b" * 64,
+            "size": 123,
+            "analysis_id": "analysis-cleanapp-src",
+            "verdict": "clean",
+            "malicious": 0,
+            "suspicious": 0,
+            "harmless": 25,
+            "undetected": 45,
+            "timeout": 0,
+            "failure": 0,
+            "unsupported": 0,
+            "method": "cache",
+            "engines": {},
+            "permalink": "https://example.invalid/vt",
+            "last_analysis_date": int(time.time()),
+            "reanalyzed": False,
+        }],
+        "failures": [],
+        "provenance": {
+            "run_id": "4242", "run_attempt": "1", "release_tag": "t",
+        },
+    }
+
     COMPLETE = [
-        "app.apk", "SHA256SUMS.txt",
+        APK, "SHA256SUMS.txt",
         "virustotal-cache-v1.json", "virustotal_exclusions.json",
         "virustotal_base_results.json", "virustotal_base_results.md",
         # Legacy final VT report assets (pre-2026-12-11 releases)
@@ -1538,13 +1573,15 @@ class ResumeReportsExclusionsTests(unittest.TestCase):
                 payload = (
                     self.EXCLUSIONS_PAYLOAD
                     if name == "virustotal_exclusions.json"
+                    else self.VT_REPORT_PAYLOAD
+                    if name == "virustotal_base_results.json"
                     else {}
                 )
                 Path(dest).write_text(json.dumps(payload), encoding="utf-8")
                 return
             if name == "virustotal_exclusions.json":
                 raise RuntimeError("asset not found")
-            Path(dest).write_text(f"{'a' * 64}  app.apk\n", encoding="utf-8")
+            Path(dest).write_text(f"{'a' * 64}  {self.APK}\n", encoding="utf-8")
 
         patches = [
             mock.patch.object(
@@ -1564,7 +1601,7 @@ class ResumeReportsExclusionsTests(unittest.TestCase):
             ),
             mock.patch.object(
                 create_release.draft_release, "list_asset_records",
-                return_value={"app.apk": "sha256:" + "a" * 64},
+                return_value={self.APK: "sha256:" + "a" * 64},
             ),
             mock.patch.object(create_release.draft_release, "delete_asset"),
             mock.patch.object(create_release.draft_release, "publish_draft"),
@@ -1661,6 +1698,7 @@ class ResumeReportsExclusionsTests(unittest.TestCase):
 
 
 BUILD_JOB_ORDER = [
+    "test-gate",  # PDCA P-18 fast test gate, needs-ed by download/resume
     "download-tools",
     "tripwire",
     "prepare-matrix",
@@ -2067,6 +2105,7 @@ def _eval_github_condition(
     results: dict[str, str],
     verify_mode: str = "full",
     inputs: dict[str, str] | None = None,
+    outputs: dict[str, dict[str, str]] | None = None,
 ) -> bool:
     """Evaluate the subset of GitHub expression syntax used by the
     handle-build-failure condition against a job-result scenario.
@@ -2082,6 +2121,17 @@ def _eval_github_condition(
         expr = expr[3:]
     if expr.endswith("}}"):
         expr = expr[:-2]
+    # contains(needs.*.result, 'cancelled') over the scenario world.
+    expr = re.sub(
+        r"contains\(needs\.\*\.result,\s*'([a-z]+)'\)",
+        lambda m: str(any(r == m.group(1) for r in results.values())),
+        expr,
+    )
+    expr = re.sub(
+        r"needs\.([a-z0-9-]+)\.outputs\.([a-z_]+)",
+        r"OUTPUTS.get('\1', {}).get('\2', '')",
+        expr,
+    )
     expr = re.sub(r"needs\.([a-z0-9-]+)\.result", r"RESULTS['\1']", expr)
     expr = expr.replace("always()", "True")
     expr = expr.replace(
@@ -2101,7 +2151,17 @@ def _eval_github_condition(
     expr = expr.replace("!=", "\x00").replace("==", "\x01")
     expr = expr.replace("&&", " and ").replace("||", " or ").replace("!", " not ")
     expr = expr.replace("\x00", "!=").replace("\x01", "==")
-    env = {"RESULTS": results, "VERIFY_MODE": verify_mode, "INPUTS": all_inputs}
+    # Default reporter outputs: succeeded with nothing unreported.
+    all_outputs = {
+        "report-build-failures": {"unreported_failures": "false"},
+        **(outputs or {}),
+    }
+    env = {
+        "RESULTS": results,
+        "VERIFY_MODE": verify_mode,
+        "INPUTS": all_inputs,
+        "OUTPUTS": all_outputs,
+    }
     # Test-only eval: the input is this repository's own workflow file.
     return bool(eval(expr, {"__builtins__": {}}, env))  # noqa: S307
 
@@ -2110,16 +2170,24 @@ class HandleBuildFailureConditionTests(unittest.TestCase):
     """AO-WF-01: evaluate the fallback reporter's `if` semantically."""
 
     JOBS = (
+        "test-gate",
         "download-tools",
         "prepare-matrix",
+        "prepare-release-tag",
+        "ensure-draft-release",
+        "download-apps",
         "build-apps",
         "upload-build-outputs",
-        "create-release",
         "report-build-failures",
+        "report-partial-patch-failures",
         "update-base-apk-cache",
+        "check-build-viability",
+        "create-release",
+        "resume-draft-release",
         "persist-successful-state",
         "persist-provider-health",
         "close-resolved-issues",
+        "report-run-summary",
     )
 
     @classmethod
@@ -2138,10 +2206,10 @@ class HandleBuildFailureConditionTests(unittest.TestCase):
         needs = self.parsed["jobs"]["handle-build-failure"]["needs"]
         self.assertEqual(set(self.JOBS), set(needs))
 
-    def _fires(self, **overrides: str) -> bool:
+    def _fires(self, outputs=None, **overrides: str) -> bool:
         results = {job: "success" for job in self.JOBS}
         results.update(overrides)
-        return _eval_github_condition(self.expression, results)
+        return _eval_github_condition(self.expression, results, outputs=outputs)
 
     def test_ancestor_failure_with_reporter_skipped_fires(self) -> None:
         # Skip propagation: download-tools fails, so the reporter is
@@ -2208,9 +2276,47 @@ class HandleBuildFailureConditionTests(unittest.TestCase):
 
 
 
-    def test_reporter_failure_without_any_job_failure_does_not_fire(self) -> None:
-        self.assertFalse(
+    def test_reporter_failure_alone_fires(self) -> None:
+        # P-13/I-02: the reporter now exits non-zero when issue
+        # publishing failed or statuses were not collected, so its
+        # failure alone means failures may be unreported; the
+        # fallback must fire (the old expectation assumed a reporter
+        # failure with nothing behind it).
+        self.assertTrue(
             self._fires(**{"report-build-failures": "failure"})
+        )
+
+    def test_create_release_failure_fires_despite_reporter_success(self) -> None:
+        self.assertTrue(self._fires(**{"create-release": "failure"}))
+
+    def test_cancelled_build_fires(self) -> None:
+        self.assertTrue(
+            self._fires(
+                **{"build-apps": "cancelled", "report-build-failures": "cancelled"}
+            )
+        )
+
+    def test_resume_failure_fires(self) -> None:
+        self.assertTrue(self._fires(**{"resume-draft-release": "failure"}))
+
+    def test_build_failure_with_unreported_failures_fires(self) -> None:
+        # Reporter exited 0 but reports unreported failures: counts,
+        # not just the result, decide suppression.
+        self.assertTrue(
+            self._fires(
+                outputs={
+                    "report-build-failures": {"unreported_failures": "true"}
+                },
+                **{"build-apps": "failure"},
+            )
+        )
+
+    def test_build_failure_with_empty_reporter_outputs_fires(self) -> None:
+        self.assertTrue(
+            self._fires(
+                outputs={"report-build-failures": {}},
+                **{"build-apps": "failure"},
+            )
         )
 
     def test_all_success_does_not_fire(self) -> None:

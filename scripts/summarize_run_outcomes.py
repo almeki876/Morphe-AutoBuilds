@@ -118,8 +118,14 @@ def summarize(
             for app, source in sorted(set(expected_legs))
             if (app, source) not in recorded_legs
         ]
+    # PDCA P-52: a collect failure that records nothing for a
+    # non-empty matrix is itself an incident, even when the matrix
+    # is smaller than the mass-cancellation threshold — otherwise
+    # the summary is an attempted=0 green.
+    collect_failed = bool(expected_legs) and attempted == 0
     mass_failure = (
-        len(failures) >= MASS_FAILURE_MIN_COUNT
+        collect_failed
+        or len(failures) >= MASS_FAILURE_MIN_COUNT
         or (
             attempted >= MASS_FAILURE_RATIO_MIN_ATTEMPTED
             and attempted > 0
@@ -190,11 +196,14 @@ def summarize(
         "failures": failure_records,
         "legs": legs,
         "cascade_causes": cascade_causes(failure_records),
+        "collect_failed": collect_failed,
         "mass_failure": mass_failure,
     }
 
 
-def render_markdown(summary: dict, run_url: str = "") -> str:
+def render_markdown(
+    summary: dict, run_url: str = "", incident_status: str = ""
+) -> str:
     lines = [
         "## Run Outcome Summary",
         "",
@@ -222,6 +231,26 @@ def render_markdown(summary: dict, run_url: str = "") -> str:
         )
     if run_url:
         lines.append(f"- **Workflow run:** {run_url}")
+    # PDCA P-52: record the publish result next to the run outcome
+    # so the two are never conflated (a failed/cancelled run can
+    # still have published, and a successful run may have
+    # published nothing new).
+    release = summary.get("release")
+    if isinstance(release, dict) and release.get("tag"):
+        published = release.get("published")
+        state = (
+            "published"
+            if published is True
+            else "not published"
+            if published is False
+            else "publish state unknown"
+        )
+        lines.append(f"- **Release:** `{release['tag']}` ({state})")
+    if summary.get("collect_failed"):
+        lines.append(
+            "- **Outcome collection failed:** the matrix expected "
+            "legs but no status records were collected."
+        )
     if summary.get("unrecorded"):
         lines += ["", "### Unrecorded legs", ""]
         lines += [
@@ -260,11 +289,20 @@ def render_markdown(summary: dict, run_url: str = "") -> str:
             for item in remaining
         ]
     if summary["mass_failure"]:
-        lines += [
-            "",
-            "**Mass failure threshold crossed** — an incident issue "
-            "was opened or updated with this classification.",
-        ]
+        # PDCA P-52: never assert the incident issue exists before
+        # filing has actually succeeded.
+        if incident_status == "filed":
+            detail = "an incident issue was opened or updated with this classification."
+        elif incident_status == "failed":
+            detail = (
+                "filing the incident issue FAILED; this summary is "
+                "the only record of the classification."
+            )
+        elif incident_status == "not_requested":
+            detail = "incident filing was not requested for this run."
+        else:
+            detail = "an incident issue filing was requested."
+        lines += ["", f"**Mass failure threshold crossed** — {detail}"]
     return "\n".join(lines) + "\n"
 
 
@@ -424,6 +462,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--report-incident", action="store_true",
                         help="File/update the incident issue when the "
                              "mass-failure threshold is crossed.")
+    parser.add_argument("--release-tag", default=None,
+                        help="Tag this run attempted to publish "
+                             "(defaults to RELEASE_TAG).")
+    parser.add_argument("--release-published", default=None,
+                        help="true/false publish result from "
+                             "create-release (defaults to "
+                             "RELEASE_PUBLISHED).")
     args = parser.parse_args(argv)
 
     statuses = [
@@ -433,8 +478,55 @@ def main(argv: list[str] | None = None) -> int:
     summary = summarize(
         statuses, _expected_legs(args.matrix or os.environ.get("MATRIX", ""))
     )
+    release_tag = (
+        args.release_tag or os.environ.get("RELEASE_TAG", "")
+    ).strip()
+    published_raw = (
+        args.release_published
+        if args.release_published is not None
+        else os.environ.get("RELEASE_PUBLISHED", "")
+    ).strip().lower()
+    summary["release"] = {
+        "tag": release_tag or None,
+        "published": (
+            True
+            if published_raw in ("true", "1", "yes")
+            else False
+            if published_raw in ("false", "0", "no")
+            else None
+        ),
+    }
     run_url = args.run_url or os.environ.get("RUN_URL", "")
-    markdown = render_markdown(summary, run_url)
+
+    incident_status = ""
+    incident_failed = False
+    if summary["mass_failure"]:
+        if not args.report_incident:
+            incident_status = "not_requested"
+        else:
+            body = (
+                "# Mass failure detected\n\n"
+                "The automated build run crossed the mass-failure "
+                "threshold. Structured classification:\n\n"
+                + render_markdown(summary, run_url, "requested")
+            )
+            try:
+                _publish_incident(body)
+                incident_status = "filed"
+            except (subprocess.CalledProcessError, OSError) as error:
+                incident_status = "failed"
+                incident_failed = True
+                details = ""
+                if isinstance(error, subprocess.CalledProcessError):
+                    details = (error.stderr or error.stdout or "").strip()
+                details = details or str(error)
+                print(
+                    "::error::Could not publish the mass-failure "
+                    f"incident issue: {details}",
+                    file=sys.stderr,
+                )
+    summary["incident_status"] = incident_status or None
+    markdown = render_markdown(summary, run_url, incident_status)
     print(markdown)
 
     step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
@@ -454,25 +546,9 @@ def main(argv: list[str] | None = None) -> int:
             json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
-    if summary["mass_failure"] and args.report_incident:
-        body = (
-            "# Mass failure detected\n\n"
-            "The automated build run crossed the mass-failure "
-            "threshold. Structured classification:\n\n" + markdown
-        )
-        try:
-            _publish_incident(body)
-        except (subprocess.CalledProcessError, OSError) as error:
-            details = ""
-            if isinstance(error, subprocess.CalledProcessError):
-                details = (error.stderr or error.stdout or "").strip()
-            details = details or str(error)
-            print(
-                "Warning: could not publish the mass-failure incident "
-                f"issue: {details}",
-                file=sys.stderr,
-            )
-    return 0
+    # PDCA P-52: a failed incident filing is a failed step, not a
+    # warning under a green summary.
+    return 1 if incident_failed else 0
 
 
 if __name__ == "__main__":

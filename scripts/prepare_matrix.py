@@ -92,6 +92,29 @@ updated_apps = {
     for app in os.environ.get('UPDATED_APPS', '').split(',')
     if app.strip()
 }
+# APK_UPDATED_APPS arrives as a JSON array (build.yml input contract);
+# accept a comma list too.  It used to be passed in but ignored here,
+# so an APK-only dispatch silently produced an empty matrix.
+_apk_updated_raw = os.environ.get('APK_UPDATED_APPS', '').strip()
+if _apk_updated_raw:
+    try:
+        _apk_updated = json.loads(_apk_updated_raw)
+    except json.JSONDecodeError:
+        _apk_updated = None
+    if isinstance(_apk_updated, list):
+        updated_apps.update(
+            str(app).strip() for app in _apk_updated if str(app).strip()
+        )
+    else:
+        updated_apps.update(
+            app.strip() for app in _apk_updated_raw.split(',') if app.strip()
+        )
+
+# Targets were explicitly requested (P-59): an empty matrix then means
+# "updates existed but nothing will be published", which must fail
+# instead of ending green with zero releases.  No request at all
+# (e.g. a resume run) may legitimately stay empty.
+targets_requested = build_all_sources or bool(updated_sources) or bool(updated_apps)
 
 if build_all_sources:
     matrix = [i for i in all_items if is_enabled(i)]
@@ -134,6 +157,7 @@ if resolved_env:
 else:
     available_sources = None
 
+excluded_unresolved = []
 if available_sources is not None:
     filtered = []
     for item in matrix:
@@ -146,6 +170,9 @@ if available_sources is not None:
         if is_available:
             filtered.append(item)
         else:
+            excluded_unresolved.append(
+                f"{item.get('app_name')} ({item.get('source')})"
+            )
             print(
                 f"INFO: Excluding {item.get('app_name')} ({item.get('source')}): "
                 f"source not available/unresolved",
@@ -156,8 +183,50 @@ if available_sources is not None:
 for item in matrix:
     item.setdefault('source_label', source_labels.get(item['source'], item['source']))
 
-if not matrix:
-    print('WARNING: No sources or apps were updated - matrix is empty.', file=sys.stderr)
+# Requested names with no enabled config entry are input typos or
+# stale dispatches; surface them even when other targets still build.
+configured_sources = {i['source'] for i in all_items if is_enabled(i)}
+configured_apps = {i['app_name'] for i in all_items if is_enabled(i)}
+unknown_sources = sorted(updated_sources - configured_sources)
+unknown_apps = sorted(updated_apps - configured_apps)
+if unknown_sources:
+    print(
+        f"::warning::Requested source(s) with no enabled build target: "
+        f"{', '.join(unknown_sources)}",
+        file=sys.stderr,
+    )
+if unknown_apps:
+    print(
+        f"::warning::Requested app(s) with no enabled build target: "
+        f"{', '.join(unknown_apps)}",
+        file=sys.stderr,
+    )
 
 with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
     f.write(f"matrix={json.dumps(matrix)}\n")
+
+if not matrix:
+    if targets_requested:
+        reasons = []
+        if unknown_sources:
+            reasons.append(f"unknown source(s): {', '.join(unknown_sources)}")
+        if unknown_apps:
+            reasons.append(f"unknown app(s): {', '.join(unknown_apps)}")
+        if excluded_unresolved:
+            reasons.append(
+                "all selected target(s) excluded as unresolved: "
+                + ", ".join(excluded_unresolved)
+            )
+        if build_all_sources and not reasons:
+            reasons.append("no enabled build targets in the configuration")
+        print(
+            "::error::Build targets were requested "
+            f"(build_all_sources={build_all_sources}, "
+            f"updated_sources={sorted(updated_sources)}, "
+            f"updated_apps={sorted(updated_apps)}) but the matrix is "
+            "empty; nothing would be published. "
+            + ("; ".join(reasons) or "No selected target survived filtering."),
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    print('WARNING: No sources or apps were updated - matrix is empty.', file=sys.stderr)

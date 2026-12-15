@@ -28,6 +28,7 @@ def _load_utils():
     gh.get_repo = lambda name: None  # noqa: ARG005
     versioning = types.ModuleType("src.versioning")
     versioning.VersionCandidate = object
+    versioning.candidate_order_key = lambda candidate: ()
     versioning.parse_candidates = lambda *args, **kwargs: []
     cli_launch = types.ModuleType("src.cli_launch")
     console_output = types.ModuleType("src.console_output")
@@ -99,8 +100,12 @@ class DownloadResourceSanitizationTests(unittest.TestCase):
 
         apk_cache = types.ModuleType("src.apk_cache")
         apk_cache.is_valid_apk_archive = lambda *args, **kwargs: True
+        apk_identity = types.ModuleType("src.apk_identity")
+        apk_validation = types.ModuleType("src.apk_validation")
+        fdroid_resolver = types.ModuleType("src.fdroid_resolver")
         provenance = types.ModuleType("src.provenance")
         providers = types.ModuleType("src.providers")
+        run_budget = types.ModuleType("src.run_budget")
         downloads = types.ModuleType("src.downloads")
         downloads.normalize_download = lambda value: value
         versioning = types.ModuleType("src.versioning")
@@ -113,8 +118,12 @@ class DownloadResourceSanitizationTests(unittest.TestCase):
         src_pkg.__path__ = []
         src_pkg.utils = utils
         src_pkg.apk_cache = apk_cache
+        src_pkg.apk_identity = apk_identity
+        src_pkg.apk_validation = apk_validation
+        src_pkg.fdroid_resolver = fdroid_resolver
         src_pkg.provenance = provenance
         src_pkg.providers = providers
+        src_pkg.run_budget = run_budget
         src_pkg.downloads = downloads
         src_pkg.versioning = versioning
 
@@ -125,8 +134,12 @@ class DownloadResourceSanitizationTests(unittest.TestCase):
                 "src": src_pkg,
                 "src.utils": utils,
                 "src.apk_cache": apk_cache,
+                "src.apk_identity": apk_identity,
+                "src.apk_validation": apk_validation,
+                "src.fdroid_resolver": fdroid_resolver,
                 "src.provenance": provenance,
                 "src.providers": providers,
+                "src.run_budget": run_budget,
                 "src.downloads": downloads,
                 "src.versioning": versioning,
             },

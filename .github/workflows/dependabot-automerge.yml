@@ -1,0 +1,158 @@
+name: Dependabot Auto-merge and Maintenance Reminders
+
+# Owner decision 2026-12-15 (PDCA P-64/P-62/P-94): Dependabot PRs may
+# auto-merge once Repository Validation passes, and credential expiry /
+# runtime-review / Dependabot stagnation must surface as an issue
+# instead of being noticed only when something breaks.
+#
+# The auto-merge job never checks out PR code: it runs after the
+# validation workflow completes and only calls the GitHub API through
+# gh, so a malicious PR cannot execute in a write-token context.
+
+on:
+  workflow_run:
+    workflows: ["Repository Validation"]
+    types: [completed]
+  schedule:
+    # Weekly, Monday 00:30 JST (Sunday 15:30 UTC): repository checks
+    # run after midnight JST, per the owner's schedule decision.
+    - cron: '30 15 * * 0'
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'Which job to run'
+        type: choice
+        options:
+          - reminders
+        required: true
+        default: reminders
+
+permissions: {}
+
+concurrency:
+  group: dependabot-automerge-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  automerge:
+    name: Merge validated Dependabot PR
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge the Dependabot PR for the validated head SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          prs="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/pulls" \
+            --jq '.[] | select(.state == "open"
+                              and .user.login == "dependabot[bot]"
+                              and .head.sha == env.HEAD_SHA)
+                        | .number')"
+          if [ -z "$prs" ]; then
+            echo "No open Dependabot PR for ${HEAD_SHA}; nothing to merge."
+            exit 0
+          fi
+          for pr in $prs; do
+            echo "Merging Dependabot PR #${pr} (validation passed)."
+            gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" \
+              --squash --delete-branch
+          done
+
+  reminders:
+    name: Expiry, runtime review, and Dependabot stagnation reminders
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Collect due ledger items and stale Dependabot PRs
+        id: collect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/check_maintenance_ledger.py --format json > ledger.json
+          cutoff="$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)"
+          gh pr list --repo "$GITHUB_REPOSITORY" --state open \
+            --author 'app/dependabot' --limit 50 \
+            --json number,title,createdAt,url \
+            --jq "[.[] | select(.createdAt < \"${cutoff}\")]" > stale-prs.json
+          python3 - <<'PY'
+          import json, os
+          ledger = json.load(open("ledger.json"))
+          stale = json.load(open("stale-prs.json"))
+          lines = []
+          if ledger["due"]:
+              lines.append("## Expiry / runtime review due")
+              lines.append("")
+              for item in ledger["due"]:
+                  state = "OVERDUE" if item["overdue"] else "due"
+                  lines.append(
+                      f"- **{item['name']}** ({item['kind']}, {state}, "
+                      f"deadline {item['deadline']}, "
+                      f"expires: {item['expires'] or 'unrecorded'})"
+                  )
+                  lines.append(f"  - Renew/review at: {item['renew_at']}")
+                  if item["note"]:
+                      lines.append(f"  - {item['note']}")
+              lines.append("")
+          if stale:
+              lines.append("## Dependabot PRs open for over 7 days")
+              lines.append("")
+              for pr in stale:
+                  lines.append(f"- #{pr['number']} {pr['title']} ({pr['url']})")
+              lines.append("")
+          body = "\n".join(lines)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"has_items={'true' if body else 'false'}\n")
+          with open("reminder-body.md", "w", encoding="utf-8") as fh:
+              fh.write(body)
+          PY
+
+      - name: Open, update, or close the reminder issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_ITEMS: ${{ steps.collect.outputs.has_items }}
+        run: |
+          set -euo pipefail
+          title="Maintenance reminders: expiry, runtime review, Dependabot stagnation"
+          existing="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+            --search "in:title \"${title}\"" --json number,title \
+            --jq ".[] | select(.title == \"${title}\") | .number" | head -n 1)"
+          if [ "$HAS_ITEMS" = "true" ]; then
+            {
+              echo "Automated weekly maintenance check (PDCA P-62/P-64/P-94)."
+              echo "Ledger source: \`scripts/check_maintenance_ledger.py\`."
+              echo
+              cat reminder-body.md
+            } > issue-body.md
+            if [ -n "$existing" ]; then
+              gh issue edit "$existing" --repo "$GITHUB_REPOSITORY" \
+                --body-file issue-body.md
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" \
+                --title "$title" --body-file issue-body.md
+            fi
+          elif [ -n "$existing" ]; then
+            gh issue close "$existing" --repo "$GITHUB_REPOSITORY" \
+              --comment "Nothing is due any more; closing automatically."
+          else
+            echo "Nothing due and no open reminder issue."
+          fi

@@ -9,9 +9,12 @@ The client module re-exports these names, so existing importers keep working.
 
 from __future__ import annotations
 
+import datetime
+import json
 import os
 import re
 import time
+from pathlib import Path
 from dataclasses import dataclass, fields
 from typing import Any, Iterable, Mapping
 
@@ -69,7 +72,7 @@ def tolerated_engines(engines: Mapping[str, Any] | None) -> list[str]:
 
 # Detailed inspection required before ANY sole tolerated-engine
 # generic PUP detection on a base APK may be tolerated (owner
-# instruction 2026-12-11: 「それで引っかかるようなら詳しく検査して」;
+# instruction 2026-12-11: inspect in detail before tolerating;
 # audit ledger B-4 covers AhnLab-V3 + MaxSecure + Gridinsoft).
 # Patched APKs are not VirusTotal-inspected at all (owner decision
 # 2026-12-11: re-signing triggers generic repack detections), so
@@ -271,8 +274,17 @@ def derive_verdict(
     completed a verdict, or when more engines failed/timed out than
     completed (audit D5: an analysis with 10 completions and 60
     failures is mostly missing evidence — the completed-count floor
-    alone made it "clean"), ``"clean"`` when nothing fired,
-    ``"clean-tolerated"`` when exactly one low-confidence detection
+    alone made it "clean"), ``"clean"`` when nothing fired.
+
+    ``type-unsupported`` engines count toward neither side (owner
+    decision 2026-12-15, PDCA P-58): an engine that does not support
+    this file type offers no evidence for or against the file, so it
+    neither dilutes a detection nor blocks publication.  The guards
+    against thin evidence are the completed-engine floor
+    (``MIN_COMPLETED_ENGINES``) and the failure/timeout majority rule
+    above; a malicious or suspicious detection still withholds the
+    app regardless of how many engines were type-unsupported.
+    Returns ``"clean-tolerated"`` when exactly one low-confidence detection
     fired (RC7-01 — a passing verdict that must never render as
     plain "clean"), and ``"unsafe"`` otherwise.
     """
@@ -476,6 +488,131 @@ def parse_cache_entry(
     return result
 
 
+
+
+# --- VirusTotal API consumption telemetry (PDCA P-63) -------------------
+# The pipeline depends on a single VirusTotal API key with a daily
+# quota, but nothing counted consumption across runs, so quota
+# exhaustion was only discovered when every pair withheld as unknown.
+# Callers that spend API requests record them here; the ledger keeps
+# a per-UTC-day total (pruned to the last 31 days) and reports when
+# the day crosses the warning threshold.  This is telemetry only: it
+# never changes a verdict, and callers treat ledger failures as
+# warnings so accounting can never block a release.  Whether to
+# provision a spare key remains an owner decision.
+VT_API_USAGE_VERSION = 1
+VT_API_USAGE_RETENTION_DAYS = 31
+# Warn before the commonly provisioned 500-requests/day free quota is
+# exhausted; override with VT_DAILY_API_WARN_THRESHOLD.
+DEFAULT_VT_DAILY_WARN_THRESHOLD = 400
+
+
+def vt_daily_warn_threshold() -> int:
+    """Daily VT request count at which consumption warns."""
+    raw = os.environ.get("VT_DAILY_API_WARN_THRESHOLD", "")
+    try:
+        value = int(raw)
+    except ValueError:
+        return DEFAULT_VT_DAILY_WARN_THRESHOLD
+    return value if value > 0 else DEFAULT_VT_DAILY_WARN_THRESHOLD
+
+
+def record_vt_api_usage(
+    path: Path,
+    requests: int,
+    *,
+    source: str,
+    day: str | None = None,
+    threshold: int | None = None,
+) -> dict[str, Any]:
+    """Add ``requests`` to the daily ledger at ``path`` (atomic write).
+
+    Returns ``{"day", "total", "threshold", "over_threshold"}`` for
+    the recorded day.  A corrupt existing ledger raises ValueError
+    instead of being silently reset -- losing the consumption record
+    is exactly the failure this ledger exists to prevent; callers
+    log and continue (fail-soft telemetry, fail-closed verdicts are
+    unaffected).
+    """
+    if isinstance(requests, bool) or not isinstance(requests, int) or requests < 0:
+        raise ValueError(f"requests must be a non-negative int, got {requests!r}")
+    if day is None:
+        day = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    # Validate the day shape; a malformed key would corrupt pruning.
+    recorded = datetime.date.fromisoformat(day)
+    limit = vt_daily_warn_threshold() if threshold is None else threshold
+    days: dict[str, Any] = {}
+    if path.is_file():
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            raise ValueError(
+                f"VirusTotal API usage ledger {path} is unreadable: {error}"
+            ) from error
+        if (
+            not isinstance(payload, dict)
+            or payload.get("version") != VT_API_USAGE_VERSION
+            or not isinstance(payload.get("days"), dict)
+        ):
+            raise ValueError(
+                f"VirusTotal API usage ledger {path} has an unknown shape"
+            )
+        days = payload["days"]
+    cutoff = recorded - datetime.timedelta(
+        days=VT_API_USAGE_RETENTION_DAYS - 1
+    )
+    pruned: dict[str, Any] = {}
+    for key, value in days.items():
+        try:
+            parsed = datetime.date.fromisoformat(str(key))
+        except ValueError:
+            raise ValueError(
+                f"VirusTotal API usage ledger {path} has a bad day key {key!r}"
+            ) from None
+        if parsed >= cutoff:
+            pruned[str(key)] = value
+    entry = pruned.get(day)
+    if not isinstance(entry, dict):
+        entry = {"total": 0, "by_source": {}}
+    total = entry.get("total")
+    by_source = entry.get("by_source")
+    if (
+        isinstance(total, bool)
+        or not isinstance(total, int)
+        or total < 0
+        or not isinstance(by_source, dict)
+    ):
+        raise ValueError(
+            f"VirusTotal API usage ledger {path} entry for {day} is malformed"
+        )
+    entry["total"] = total + requests
+    previous = by_source.get(source)
+    by_source[source] = (
+        previous + requests
+        if isinstance(previous, int) and not isinstance(previous, bool)
+        else requests
+    )
+    entry["by_source"] = by_source
+    pruned[day] = entry
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(
+        json.dumps(
+            {"version": VT_API_USAGE_VERSION, "days": pruned},
+            ensure_ascii=False,
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    temporary.replace(path)
+    return {
+        "day": day,
+        "total": entry["total"],
+        "threshold": limit,
+        "over_threshold": entry["total"] >= limit,
+    }
 
 
 def markdown_report(results: list[ScanResult]) -> str:

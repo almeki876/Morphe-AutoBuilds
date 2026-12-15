@@ -5,7 +5,8 @@ piece or by source inspection; no test executed ``run_build``. These
 tests run it with the patcher/downloader stubbed and pin: the CLI
 verdict gate in situ, the APK_TOO_LARGE gate, the APKEditor merge
 delegation, the single Japanese policy across acquisition paths, and
-the fallback-chain cache staging order (gate first, then stage).
+the delegated production download route still passing the input gate
+(PDCA P-55).
 """
 
 import json
@@ -17,7 +18,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from src import apk_identity, apk_validation, browser_fallback, downloader, providers, utils
+from src import apk_identity, apk_validation, browser_fallback, downloader, play_version_resolver, providers, utils, versioning
 from src import __main__ as build_main
 from src.apk_identity import ApkIdentity, ApkIdentityError
 from src.versioning import VersionCandidate
@@ -88,6 +89,20 @@ class _Harness:
             mock.patch.object(build_main.manifest_split_fix, "uninstallable_native_libs", return_value=[]),
             mock.patch.object(build_main.version_code_floor, "apply_floor", return_value=("com.example.myapp", 1, 0)),
             mock.patch.object(build_main.version_code_floor, "verify_floor", return_value=("com.example.myapp", 1)),
+            # PDCA P-46: the identity gate's live versionCode
+            # resolution reached real provider sites through
+            # curl_cffi (apkcombo/aptoide/uptodown/f-droid/...),
+            # bypassing the socket guard.  Stub both resolvers to
+            # "no live code" -- the name-only degradation these
+            # tests already exercised when the sites answered.
+            mock.patch.object(
+                versioning, "discovered_version_code",
+                return_value=None, autospec=True,
+            ),
+            mock.patch.object(
+                play_version_resolver, "resolve_version_code",
+                return_value=None, autospec=True,
+            ),
         ]
 
 
@@ -209,30 +224,32 @@ class RunBuildGateTests(unittest.TestCase):
 
     def test_no_japanese_policy_is_passed_to_gates(self) -> None:
         # 2026-12-10 legislative ruling: the Japanese-resources
-        # requirement is abolished — neither the platform download nor
-        # the identity gates receive a require_japanese argument.
+        # requirement is abolished — the identity gates receive no
+        # require_japanese argument.  PDCA P-55: the download itself
+        # is delegated to the production route, so run_build passes
+        # no download policy of its own either.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             harness = _Harness(root, _SUCCESS)
             apk_file = root / "downloaded.apk"
             apk_file.write_bytes(b"apk")
+            download_calls: list[tuple] = []
 
-            def fake_platform(*args, **kwargs):
-                harness.platform_kwargs.append(kwargs)
-                return downloader.DownloadResult(apk_file, "1.0")
+            def fake_download(app_name, source, arch):
+                download_calls.append((app_name, source, arch))
+                return apk_file, "1.0"
 
             result = self._run(
                 harness,
                 {},
                 extra_patches=[
                     mock.patch.object(providers, "require_japanese", return_value=False),
-                    mock.patch.object(providers, "download_priority", return_value=("github",)),
                     mock.patch.object(utils, "get_supported_version_candidates", return_value=[VersionCandidate(name="1.0", code="1")]),
-                    mock.patch.object(downloader, "download_platform", side_effect=fake_platform),
+                    mock.patch.object(build_main, "_download_input_apk", side_effect=fake_download),
                 ],
             )
             self.assertTrue((root / result).is_file())
-            self.assertNotIn("require_japanese", harness.platform_kwargs[0])
+            self.assertEqual(download_calls, [("myapp", "mysource", "arm64-v8a")])
             self.assertTrue(harness.identity_kwargs)
             self.assertTrue(
                 all(
@@ -241,11 +258,14 @@ class RunBuildGateTests(unittest.TestCase):
                 )
             )
 
-    def test_fallback_chain_stages_only_after_gate(self) -> None:
+    def test_delegated_download_still_passes_identity_gate(self) -> None:
+        # PDCA P-55: run_build no longer downloads through its own
+        # chain; whatever the production route returns still passes
+        # the input identity gate here before patching.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            fallback_file = root / "fallback.apk"
-            with zipfile.ZipFile(fallback_file, "w") as archive:
+            downloaded = root / "downloaded.apk"
+            with zipfile.ZipFile(downloaded, "w") as archive:
                 archive.writestr("AndroidManifest.xml", b"manifest")
             order: list[str] = []
 
@@ -254,23 +274,18 @@ class RunBuildGateTests(unittest.TestCase):
                 return ApkIdentity(package, "1.0", "1")
 
             harness = _Harness(root, _SUCCESS)
-            self._run(
+            result = self._run(
                 harness,
                 {},
                 extra_patches=[
-                    mock.patch.object(providers, "download_priority", return_value=()),
                     mock.patch.object(utils, "get_supported_version_candidates", return_value=[VersionCandidate(name="1.0", code="1")]),
-                    mock.patch.object(downloader, "download_with_fallback_chain", return_value=fallback_file),
-                    mock.patch.object(build_main.apk_cache, "is_valid_apk_archive", return_value=True),
+                    mock.patch.object(build_main, "_download_input_apk", return_value=(downloaded, "1.0")),
                     mock.patch.object(apk_identity, "validate_identity", side_effect=identity),
-                    mock.patch.object(build_main.apk_cache, "stage", side_effect=lambda *a, **k: order.append("stage")),
-                    mock.patch.object(build_main.provenance, "record", return_value=None),
                 ],
             )
-            # Staging still happens only after the input identity gate;
-            # the two later "gate" entries are the W1-27 output/signed
-            # identity re-verifications, which run after staging.
-            self.assertEqual(order, ["gate", "stage", "gate", "gate"])
+            self.assertTrue((root / result).is_file())
+            self.assertTrue(order)
+            self.assertEqual(order[0], "gate")
 
     def test_pre_downloaded_gate_candidate_carries_version_code(self) -> None:
         # W1-05: the pre-downloaded path must gate on versionCode too,
@@ -356,13 +371,12 @@ class RunBuildGateTests(unittest.TestCase):
             signed = root / "myapp-arm64-v8a-mysource-v1.0.apk"
             self.assertFalse(signed.exists())
 
-    def test_fallback_chain_gate_rejection_never_stages(self) -> None:
+    def test_delegated_download_gate_rejection_fails_build(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            fallback_file = root / "fallback.apk"
-            with zipfile.ZipFile(fallback_file, "w") as archive:
+            downloaded = root / "downloaded.apk"
+            with zipfile.ZipFile(downloaded, "w") as archive:
                 archive.writestr("AndroidManifest.xml", b"manifest")
-            staged: list = []
 
             harness = _Harness(root, _SUCCESS)
             with self.assertRaises(build_main.BuildFailure) as caught:
@@ -370,17 +384,13 @@ class RunBuildGateTests(unittest.TestCase):
                     harness,
                     {},
                     extra_patches=[
-                        mock.patch.object(providers, "download_priority", return_value=()),
                         mock.patch.object(utils, "get_supported_version_candidates", return_value=[VersionCandidate(name="1.0", code="1")]),
-                        mock.patch.object(downloader, "download_with_fallback_chain", return_value=fallback_file),
-                        mock.patch.object(build_main.apk_cache, "is_valid_apk_archive", return_value=True),
+                        mock.patch.object(build_main, "_download_input_apk", return_value=(downloaded, "1.0")),
                         mock.patch.object(apk_identity, "validate_identity", side_effect=ApkIdentityError("signing certificate mismatch")),
-                        mock.patch.object(build_main.apk_cache, "stage", side_effect=lambda *a, **k: staged.append(1)),
-                        mock.patch.object(build_main.provenance, "record", return_value=None),
                     ],
                 )
             self.assertEqual(caught.exception.category, "APK_VALIDATION_FAILED")
-            self.assertEqual(staged, [])
+            self.assertFalse(harness.patch_called)
 
 
 if __name__ == "__main__":

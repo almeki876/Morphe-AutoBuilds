@@ -13,7 +13,7 @@ repository on a DIFFERENT account — ``OkiAir914/Morphe-AutoBuilds``,
 the existing backup repo — and the code is backed up too
 ("コードもバックアップ").
 
-What this script does, at the every-two-days operations cadence only:
+What this script does, at the scheduled operations cadence only:
 
 - Caches: mirror each cache draft to a same-named draft in the
   backup repo.  Changed-only: asset names, server-side ``sha256:``
@@ -27,12 +27,33 @@ What this script does, at the every-two-days operations cadence only:
   history chain, so a non-fast-forward means something is wrong and
   the push is refused (never forced).
 
-Fail-soft by design: in backup mode ANY failure (missing token,
-backup repo unreachable, non-fast-forward, ...) is reported as a
-``::warning::`` and the script still exits 0.  A backup failure must
-never fail a build or an operations run.  ``--restore`` is the
-opposite: it is an operator-run recovery action, so failures are
-loud and exit non-zero.
+Failures surface (PDCA P-21): backup mode used to warn and exit 0
+on any failure, so a dead token or a diverged mirror could stop
+the backup silently for months.  Now every requested component is
+attempted (a partial success is kept, never rolled back), and the
+result is reported three ways:
+
+- Exit code: 0 = every requested component succeeded; 1 = partial
+  or total backup failure, or the issue sync below failed; 2 =
+  configuration error (no home repo, no backup token, or nothing
+  requested).  The backup job is separate from the build, so a
+  non-zero exit fails only that job.
+- Issue: a failure opens or updates one deduplicated issue in the
+  home repository (exact-title match, same shape as the Japan
+  egress degraded issue); a fully successful backup closes it.
+  ``--no-issue`` skips this for local runs.
+- State: the last attempt, the last FULL success and per-component
+  last successes are recorded in a small JSON state, mirrored to a
+  ``backup-state-v1`` draft in the backup repository (disable with
+  ``--no-remote-state``) and, when ``--state-file`` is given, to
+  that local path for the workflow to persist.  ``--check-freshness``
+  reads the state back and surfaces a last success older than
+  ``--max-age-days`` (default 5 days) through the same issue, so a
+  backup that stops running at all is visible too.
+
+``--restore`` is an operator-run recovery action: failures are
+loud and exit non-zero, and it touches neither the issue nor the
+state.
 
 Authentication: home-repo operations use the ambient ``GH_TOKEN``
 (the workflow passes ``github.token``); backup-repo operations use
@@ -49,11 +70,13 @@ cross-checked against it by the tests, so the two cannot drift.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 
 DEFAULT_BACKUP_REPO = "OkiAir914/Morphe-AutoBuilds"
@@ -74,6 +97,16 @@ CACHE_DRAFT_TAGS: tuple[str, ...] = (
 # and the bound keeps a stalled transfer from eating the operations
 # job's timeout.
 TRANSFER_TIMEOUT_SECONDS = 1800
+
+# Failure surfacing (P-21).  The issue title is the dedup key: it
+# must stay stable, or continued failures would file duplicates and
+# recovery would not find the issue to close.
+ISSUE_TITLE = "Repository backup is failing"
+STATE_TAG = "backup-state-v1"
+STATE_ASSET = "backup-state.json"
+# A last full success older than this is stale: several scheduled
+# cycles were missed or failed.
+DEFAULT_MAX_AGE_DAYS = 5.0
 
 
 class BackupError(RuntimeError):
@@ -133,11 +166,11 @@ def run_gh_to_file(
 
 
 def run_git(
-    command: list[str], *, cwd: Path
+    command: list[str], *, cwd: Path, env: dict[str, str] | None = None
 ) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         command, check=False, text=True, capture_output=True,
-        timeout=600, cwd=str(cwd),
+        timeout=600, cwd=str(cwd), env=env,
     )
 
 
@@ -257,7 +290,10 @@ def list_records(
     return records
 
 
-def ensure_draft(repository: str, tag: str, token: str | None) -> None:
+def ensure_draft(
+    repository: str, tag: str, token: str | None,
+    *, title: str | None = None, notes: str | None = None,
+) -> None:
     """Create the mirror draft in the destination repo when absent."""
     if _release_id(repository, tag, token) is not None:
         return
@@ -266,11 +302,14 @@ def ensure_draft(repository: str, tag: str, token: str | None) -> None:
             "gh", "release", "create", tag,
             "--repo", repository,
             "--draft",
-            "--title", f"Cache backup mirror: {tag}",
+            "--title", title or f"Cache backup mirror: {tag}",
             "--notes",
-            "Mirror of the same-named cache draft in the primary "
-            "repository, maintained by scripts/backup_cache_drafts.py "
-            "(R7-B-04). Never publish this draft.",
+            notes or (
+                "Mirror of the same-named cache draft in the primary "
+                "repository, maintained by "
+                "scripts/backup_cache_drafts.py (R7-B-04). "
+                "Never publish this draft."
+            ),
         ],
         token=token,
     )
@@ -455,8 +494,13 @@ def sync_draft(
     return stats
 
 
-def build_mirror_url(backup_repository: str, token: str) -> str:
-    return f"https://x-access-token:{token}@github.com/{backup_repository}.git"
+def build_mirror_url(backup_repository: str, token: str = "") -> str:
+    # P-79: the token never rides in the URL (process argv).  It is
+    # handed to git through a credential helper that reads it from
+    # the child environment; see mirror_code().  The token argument
+    # is accepted for call-site compatibility and ignored.
+    del token
+    return f"https://github.com/{backup_repository}.git"
 
 
 def mirror_code(
@@ -467,12 +511,28 @@ def mirror_code(
 
     No --force, ever: the backup branch is this repository's own
     history chain, so a rejected push means the histories diverged
-    and a human must look.  The token embedded in the URL is scrubbed
-    from any error text before it can reach a log.
+    and a human must look.  The token reaches git via a credential
+    helper reading the child environment (P-79), never argv, and is
+    scrubbed from any error text before it can reach a log.
     """
+    env = dict(os.environ)
+    if secret:
+        env["MORPHE_BACKUP_PUSH_TOKEN"] = secret
+    helper = (
+        "!f() { test \"$1\" = get && { echo username=x-access-token; "
+        "echo \"password=$MORPHE_BACKUP_PUSH_TOKEN\"; }; }; f"
+    )
     result = run_git(
-        ["git", "push", remote_url, f"HEAD:refs/heads/{branch}"],
+        [
+            "git",
+            "-c",
+            f"credential.helper={helper}",
+            "push",
+            remote_url,
+            f"HEAD:refs/heads/{branch}",
+        ],
         cwd=repo_root,
+        env=env,
     )
     if result.returncode != 0:
         detail = (result.stderr or result.stdout or "").strip()
@@ -485,23 +545,485 @@ def _warn(message: str) -> None:
     print(f"::warning::{message}", flush=True)
 
 
-def _backup(args: argparse.Namespace) -> int:
+def _error(message: str) -> None:
+    print(f"::error::{message}", flush=True)
+
+
+def _now() -> datetime:
+    """Current UTC time (module-level seam for the tests)."""
+    return datetime.now(timezone.utc)
+
+
+def _iso(moment: datetime) -> str:
+    return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _parse_iso(value: object) -> datetime | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed
+
+
+def _scrub(text: object, *secrets: str | None) -> str:
+    result = str(text)
+    for secret in secrets:
+        if secret:
+            result = result.replace(secret, "***")
+    return result
+
+
+def _run_url() -> str:
+    server = os.getenv("GITHUB_SERVER_URL", "").strip()
+    repository = os.getenv("GITHUB_REPOSITORY", "").strip()
+    run_id = os.getenv("GITHUB_RUN_ID", "").strip()
+    if server and repository and run_id:
+        return f"{server}/{repository}/actions/runs/{run_id}"
+    return ""
+
+
+# -- backup state -----------------------------------------------------
+# {"version": 1, "last_attempt_at": iso, "last_success_at": iso|null,
+#  "last_status": "success"|"partial"|"failure",
+#  "failed_components": [name, ...],
+#  "components": {name: {"last_success_at": iso|null,
+#                        "last_error": str|null}}}
+# last_success_at moves only on a FULL success (every requested
+# component); a partial success updates only its own components, so
+# freshness always measures a complete backup.
+
+
+def _valid_state(value: object) -> dict | None:
+    if not isinstance(value, dict):
+        return None
+    components = value.get("components")
+    if not isinstance(components, dict):
+        components = {}
+    return {
+        "last_success_at": value.get("last_success_at")
+        if _parse_iso(value.get("last_success_at")) else None,
+        "components": {
+            str(name): entry
+            for name, entry in components.items()
+            if isinstance(entry, dict)
+        },
+    }
+
+
+def _merge_states(*states: dict | None) -> dict:
+    """Union of previous states, latest timestamps winning."""
+    merged: dict = {"last_success_at": None, "components": {}}
+    for state in states:
+        if not state:
+            continue
+        candidate = _parse_iso(state.get("last_success_at"))
+        current = _parse_iso(merged["last_success_at"])
+        if candidate and (current is None or candidate > current):
+            merged["last_success_at"] = state["last_success_at"]
+        for name, entry in state.get("components", {}).items():
+            existing = merged["components"].get(name, {})
+            candidate = _parse_iso(entry.get("last_success_at"))
+            current = _parse_iso(existing.get("last_success_at"))
+            if candidate and (current is None or candidate > current):
+                existing = {**existing,
+                            "last_success_at": entry["last_success_at"]}
+            merged["components"][name] = existing
+    return merged
+
+
+def _read_local_state(path: Path) -> dict | None:
+    if not path.is_file():
+        return None
+    return _valid_state(json.loads(path.read_text(encoding="utf-8")))
+
+
+def _write_local_state(path: Path, state: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(
+        json.dumps(state, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    temporary.replace(path)
+
+
+def _read_remote_state(
+    backup_repository: str, token: str | None
+) -> dict | None:
+    records = list_records(backup_repository, STATE_TAG, token)
+    if not records:
+        return None
+    record = next((r for r in records if r.name == STATE_ASSET), None)
+    if record is None:
+        return None
+    with tempfile.TemporaryDirectory(prefix="morphe-backup-state-") as tmp:
+        path = _download_asset(
+            backup_repository, STATE_TAG, record, Path(tmp), token
+        )
+        return _valid_state(json.loads(path.read_text(encoding="utf-8")))
+
+
+def _write_remote_state(
+    backup_repository: str, token: str | None, state: dict
+) -> None:
+    ensure_draft(
+        backup_repository, STATE_TAG, token,
+        title="Backup state",
+        notes=(
+            "Last backup attempt/success record maintained by "
+            "scripts/backup_cache_drafts.py (PDCA P-21). "
+            "Never publish this draft."
+        ),
+    )
+    with tempfile.TemporaryDirectory(prefix="morphe-backup-state-") as tmp:
+        path = Path(tmp) / STATE_ASSET
+        path.write_text(
+            json.dumps(state, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        _upload_asset(backup_repository, STATE_TAG, path, token)
+
+
+def _age_days(last_success_at: object, now: datetime) -> float | None:
+    parsed = _parse_iso(last_success_at)
+    if parsed is None:
+        return None
+    return (now - parsed).total_seconds() / 86400.0
+
+
+def _describe_last_success(
+    last_success_at: object, now: datetime
+) -> str:
+    age = _age_days(last_success_at, now)
+    if age is None:
+        return "none recorded"
+    return f"{last_success_at} ({age:.1f} day(s) ago)"
+
+
+# -- failure issue (dedup + auto-close, exit-node shape) --------------
+
+
+def _open_backup_issues(
+    repository: str, token: str | None
+) -> list[int]:
+    result = run_gh(
+        [
+            "gh", "issue", "list", "--repo", repository,
+            "--state", "open", "--limit", "100",
+            "--search", f'"{ISSUE_TITLE}" in:title',
+            "--json", "number,title",
+        ],
+        token=token,
+    )
+    if result.returncode != 0:
+        raise BackupError(
+            "Could not list open issues in "
+            f"{repository}: {(result.stderr or '').strip()}"
+        )
+    try:
+        entries = json.loads(result.stdout or "[]")
+    except ValueError as error:
+        raise BackupError(
+            f"Could not parse the issue list for {repository}"
+        ) from error
+    if not isinstance(entries, list):
+        raise BackupError(
+            f"Unexpected issue list for {repository}: {entries!r}"
+        )
+    return [
+        int(entry["number"])
+        for entry in entries
+        if isinstance(entry, dict)
+        and entry.get("title") == ISSUE_TITLE
+        and str(entry.get("number", "")).isdigit()
+    ]
+
+
+def _gh_issue(
+    repository: str, token: str | None, command: list[str],
+    *, body: str | None = None,
+) -> subprocess.CompletedProcess[str]:
+    if body is None:
+        return run_gh(command, token=token)
+    with tempfile.TemporaryDirectory(prefix="morphe-backup-issue-") as tmp:
+        body_file = Path(tmp) / "body.md"
+        body_file.write_text(body, encoding="utf-8")
+        return run_gh(
+            [*command, "--body-file", str(body_file)], token=token
+        )
+
+
+def _file_or_update_issue(
+    repository: str, token: str | None, body: str
+) -> None:
+    """Open the backup issue, or comment on the existing one."""
+    existing = _open_backup_issues(repository, token)
+    if existing:
+        result = _gh_issue(
+            repository, token,
+            ["gh", "issue", "comment", str(existing[0]),
+             "--repo", repository],
+            body=body,
+        )
+        if result.returncode != 0:
+            raise BackupError(
+                f"Could not update backup issue #{existing[0]} in "
+                f"{repository}: {(result.stderr or '').strip()}"
+            )
+        print(f"Updated backup issue #{existing[0]} in {repository}",
+              flush=True)
+        return
+    # Same label guard as operations.yml: a labeled create against a
+    # missing label fails, which would lose the failure report.
+    run_gh(
+        ["gh", "label", "create", "bug", "--repo", repository,
+         "--color", "d73a4a", "--description",
+         "Automated failure reports", "--force"],
+        token=token,
+    )
+    result = _gh_issue(
+        repository, token,
+        ["gh", "issue", "create", "--repo", repository,
+         "--title", ISSUE_TITLE, "--label", "bug"],
+        body=body,
+    )
+    if result.returncode != 0:
+        _warn("Creating the backup issue with label 'bug' failed; "
+              "retrying without a label.")
+        result = _gh_issue(
+            repository, token,
+            ["gh", "issue", "create", "--repo", repository,
+             "--title", ISSUE_TITLE],
+            body=body,
+        )
+    if result.returncode != 0:
+        raise BackupError(
+            f"Could not create the backup issue in {repository}: "
+            f"{(result.stderr or '').strip()}"
+        )
+    print(f"Opened backup issue in {repository}: {ISSUE_TITLE}",
+          flush=True)
+
+
+def _close_backup_issues(
+    repository: str, token: str | None, comment: str
+) -> None:
+    """Close every open backup issue (duplicates included)."""
+    for number in _open_backup_issues(repository, token):
+        result = run_gh(
+            ["gh", "issue", "close", str(number), "--repo", repository,
+             "--comment", comment],
+            token=token,
+        )
+        if result.returncode != 0:
+            raise BackupError(
+                f"Could not close backup issue #{number} in "
+                f"{repository}: {(result.stderr or '').strip()}"
+            )
+        print(f"Closed backup issue #{number} in {repository}",
+              flush=True)
+
+
+def _failure_issue_body(
+    *, failed: dict[str, str], succeeded: list[str],
+    last_success_at: object, now: datetime,
+) -> str:
+    lines = [
+        "The scheduled repository backup did not complete.",
+        "",
+        f"- **Failed:** {', '.join(failed) or 'none'}",
+        "- **Succeeded (kept, not rolled back):** "
+        f"{', '.join(succeeded) or 'none'}",
+        "- **Last successful backup:** "
+        f"{_describe_last_success(last_success_at, now)}",
+        "",
+        "Errors:",
+        "",
+    ]
+    lines += [f"- `{name}`: {error}" for name, error in failed.items()]
+    lines += [
+        "",
+        "Check the backup token (PAT expiry), the backup "
+        "repository, and whether the code mirror diverged "
+        "(non-fast-forward is never forced). Continued failures "
+        "update this issue; it closes automatically after a fully "
+        "successful backup.",
+    ]
+    if _run_url():
+        lines += ["", f"Workflow run: {_run_url()}"]
+    return "\n".join(lines) + "\n"
+
+
+def _emit_outputs(
+    *, status: str, failed: list[str], last_success_at: object,
+    stale: bool,
+) -> None:
+    """Machine-readable result for the workflow (best effort)."""
+    output_path = os.getenv("GITHUB_OUTPUT", "").strip()
+    if output_path:
+        try:
+            with open(output_path, "a", encoding="utf-8") as handle:
+                handle.write(f"backup_status={status}\n")
+                handle.write(
+                    f"backup_failed_components={','.join(failed)}\n"
+                )
+                handle.write(
+                    "backup_last_success_at="
+                    f"{last_success_at or ''}\n"
+                )
+                handle.write(
+                    f"backup_stale={'true' if stale else 'false'}\n"
+                )
+        except OSError as error:
+            _warn(f"Could not write GITHUB_OUTPUT: {error}")
+    summary_path = os.getenv("GITHUB_STEP_SUMMARY", "").strip()
+    if summary_path:
+        try:
+            with open(summary_path, "a", encoding="utf-8") as handle:
+                handle.write(
+                    "## Repository Backup\n\n"
+                    f"- Status: {status}\n"
+                    "- Last successful backup: "
+                    f"{last_success_at or 'none recorded'}\n"
+                    f"- Failed components: {', '.join(failed) or 'none'}\n"
+                )
+        except OSError as error:
+            _warn(f"Could not write GITHUB_STEP_SUMMARY: {error}")
+
+
+def _tokens() -> tuple[str, str | None]:
     backup_token = (
         os.getenv("BACKUP_REPO_TOKEN") or os.getenv("PAT") or ""
     ).strip()
     home_token = (
         os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN") or ""
     ).strip() or None
+    return backup_token, home_token
+
+
+def _sync_issue(
+    args: argparse.Namespace, home_token: str | None, *,
+    failed: dict[str, str], succeeded: list[str],
+    last_success_at: object, now: datetime, stale_age: float | None,
+    recovered_at: str | None,
+) -> str | None:
+    """File/update or close the issue; return an error or None."""
+    if args.no_issue:
+        return None
     if not args.repo:
-        _warn("No home repository given (--repo or GITHUB_REPOSITORY); "
-              "skipping backup")
-        return 0
+        return "no home repository given, so no issue could be filed"
+    if not home_token:
+        return ("GH_TOKEN is not set, so the backup issue could "
+                "not be filed or closed")
+    try:
+        if failed:
+            _file_or_update_issue(
+                args.repo, home_token,
+                _failure_issue_body(
+                    failed=failed, succeeded=succeeded,
+                    last_success_at=last_success_at, now=now,
+                ),
+            )
+        else:
+            comment = (
+                "Recovered: a fully successful backup completed at "
+                f"{recovered_at}."
+            )
+            if stale_age is not None:
+                comment += (
+                    " The previous successful backup was "
+                    f"{stale_age:.1f} day(s) before that."
+                )
+            _close_backup_issues(args.repo, home_token, comment)
+    except Exception as error:  # surfacing must not fail silently
+        return _scrub(error, home_token)
+    return None
+
+
+def _backup(args: argparse.Namespace) -> int:
+    backup_token, home_token = _tokens()
+    now = _now()
+    requested: list[str] = []
+    if not args.skip_caches:
+        requested += [f"cache {tag}" for tag in CACHE_DRAFT_TAGS]
+    if not args.skip_code:
+        requested.append("code mirror")
+
+    config_errors: list[str] = []
+    if not args.repo:
+        config_errors.append(
+            "No home repository given (--repo or GITHUB_REPOSITORY)"
+        )
     if not backup_token:
-        _warn("BACKUP_REPO_TOKEN/PAT is not set; skipping backup to "
-              f"{args.backup_repo}")
-        return 0
+        config_errors.append(
+            "BACKUP_REPO_TOKEN/PAT is not set; cannot back up to "
+            f"{args.backup_repo}"
+        )
+    if not requested:
+        config_errors.append(
+            "Nothing to back up (--skip-caches and --skip-code); "
+            "refusing to report an empty backup as success"
+        )
+    if config_errors:
+        failed = {"configuration": "; ".join(config_errors)}
+        for message in config_errors:
+            _error(message)
+        issue_error = _sync_issue(
+            args, home_token, failed=failed, succeeded=[],
+            last_success_at=None, now=now, stale_age=None,
+            recovered_at=None,
+        )
+        if issue_error:
+            _error(f"Backup issue sync failed: {issue_error}")
+        _emit_outputs(
+            status="config-error", failed=list(failed),
+            last_success_at=None, stale=False,
+        )
+        return 2
+
+    # Previous state: local file and/or the backup repo's own copy,
+    # whichever recorded the later success.
+    previous_parts: list[dict | None] = []
+    if args.state_file:
+        try:
+            previous_parts.append(
+                _read_local_state(Path(args.state_file))
+            )
+        except Exception as error:
+            _warn(f"Could not read backup state file "
+                  f"{args.state_file}: {_scrub(error, backup_token)}")
+    if not args.no_remote_state:
+        try:
+            previous_parts.append(
+                _read_remote_state(args.backup_repo, backup_token)
+            )
+        except Exception as error:
+            _warn("Could not read the backup state from "
+                  f"{args.backup_repo}: {_scrub(error, backup_token)}")
+    previous = _merge_states(*previous_parts)
+    previous_success = previous["last_success_at"]
+    previous_age = _age_days(previous_success, now)
+    stale = (
+        previous_age is not None
+        and previous_age > args.max_age_days
+    )
+    if stale:
+        _warn(
+            "Last successful backup is stale: "
+            f"{_describe_last_success(previous_success, now)} "
+            f"(limit {args.max_age_days:g} day(s))"
+        )
+
+    succeeded: list[str] = []
+    failed: dict[str, str] = {}
     if not args.skip_caches:
         for tag in CACHE_DRAFT_TAGS:
+            name = f"cache {tag}"
             try:
                 stats = sync_draft(
                     args.repo, args.backup_repo, tag,
@@ -513,8 +1035,12 @@ def _backup(args: argparse.Namespace) -> int:
                     f"{stats.unchanged} unchanged",
                     flush=True,
                 )
-            except Exception as error:  # fail-soft: never fail the run
-                _warn(f"Cache backup of {tag} failed: {error}")
+                succeeded.append(name)
+            except Exception as error:
+                # Keep going: the other components still back up,
+                # and this failure surfaces below.
+                failed[name] = _scrub(error, backup_token, home_token)
+                _error(f"Cache backup of {tag} failed: {failed[name]}")
     if not args.skip_code:
         try:
             remote_url = os.getenv("BACKUP_GIT_REMOTE", "").strip() or (
@@ -528,9 +1054,147 @@ def _backup(args: argparse.Namespace) -> int:
                 f"{args.backup_repo} branch {BACKUP_BRANCH}",
                 flush=True,
             )
-        except Exception as error:  # fail-soft: never fail the run
-            _warn(f"Code mirror failed: {error}")
-    return 0
+            succeeded.append("code mirror")
+        except Exception as error:
+            failed["code mirror"] = _scrub(
+                error, backup_token, home_token
+            )
+            _error(f"Code mirror failed: {failed['code mirror']}")
+
+    full_success = not failed
+    last_success_at = _iso(now) if full_success else previous_success
+    components = dict(previous["components"])
+    for name in requested:
+        entry = dict(components.get(name, {}))
+        if name in succeeded:
+            entry["last_success_at"] = _iso(now)
+            entry["last_error"] = None
+        else:
+            entry.setdefault("last_success_at", None)
+            entry["last_error"] = failed.get(name)
+        components[name] = entry
+    state = {
+        "version": 1,
+        "last_attempt_at": _iso(now),
+        "last_success_at": last_success_at,
+        "last_status": (
+            "success" if full_success
+            else "partial" if succeeded else "failure"
+        ),
+        "failed_components": sorted(failed),
+        "components": components,
+    }
+    # Recording the result is part of the backup: if the state
+    # cannot be written, freshness is unknown next cycle, so that
+    # failure surfaces like any other component failure.
+    state_errors: list[str] = []
+    if args.state_file:
+        try:
+            _write_local_state(Path(args.state_file), state)
+        except Exception as error:
+            state_errors.append(
+                f"state file {args.state_file}: "
+                f"{_scrub(error, backup_token)}"
+            )
+    if not args.no_remote_state:
+        try:
+            _write_remote_state(args.backup_repo, backup_token, state)
+        except Exception as error:
+            state_errors.append(
+                f"remote state in {args.backup_repo}: "
+                f"{_scrub(error, backup_token)}"
+            )
+    if state_errors:
+        failed["backup state"] = "; ".join(state_errors)
+        _error(f"Recording the backup state failed: "
+               f"{failed['backup state']}")
+        full_success = False
+
+    issue_error = _sync_issue(
+        args, home_token, failed=failed, succeeded=succeeded,
+        last_success_at=previous_success if failed else last_success_at,
+        now=now,
+        stale_age=previous_age if stale else None,
+        recovered_at=_iso(now) if full_success else None,
+    )
+    if issue_error:
+        _error(f"Backup issue sync failed: {issue_error}")
+
+    status = (
+        "success" if full_success
+        else "partial" if succeeded else "failure"
+    )
+    _emit_outputs(
+        status=status, failed=sorted(failed),
+        last_success_at=last_success_at, stale=stale,
+    )
+    print(
+        f"Backup status: {status}; last successful backup: "
+        f"{_describe_last_success(last_success_at, now)}",
+        flush=True,
+    )
+    return 0 if full_success and not issue_error else 1
+
+
+def _check_freshness(args: argparse.Namespace) -> int:
+    """Surface a last success that is too old (or unrecorded)."""
+    backup_token, home_token = _tokens()
+    now = _now()
+    state: dict | None = None
+    read_error = ""
+    try:
+        if args.state_file:
+            state = _read_local_state(Path(args.state_file))
+            if state is None:
+                read_error = (
+                    f"no backup state file at {args.state_file}"
+                )
+        elif backup_token:
+            state = _read_remote_state(args.backup_repo, backup_token)
+            if state is None:
+                read_error = (
+                    f"no backup state recorded in {args.backup_repo}"
+                )
+        else:
+            _error("BACKUP_REPO_TOKEN/PAT is not set and no "
+                   "--state-file was given; cannot check freshness")
+            return 2
+    except Exception as error:
+        read_error = _scrub(error, backup_token)
+    last_success_at = state["last_success_at"] if state else None
+    age = _age_days(last_success_at, now)
+    stale = age is None or age > args.max_age_days
+    if not stale:
+        print(
+            "Backup is fresh: last successful backup "
+            f"{_describe_last_success(last_success_at, now)} "
+            f"(limit {args.max_age_days:g} day(s))",
+            flush=True,
+        )
+        _emit_outputs(
+            status="fresh", failed=[],
+            last_success_at=last_success_at, stale=False,
+        )
+        return 0
+    detail = read_error or (
+        "last successful backup "
+        f"{_describe_last_success(last_success_at, now)}, older "
+        f"than the {args.max_age_days:g}-day limit"
+    )
+    _error(f"Backup is stale: {detail}")
+    failed = {"backup freshness": detail}
+    issue_error = _sync_issue(
+        args, home_token, failed=failed, succeeded=[],
+        last_success_at=last_success_at, now=now, stale_age=None,
+        recovered_at=None,
+    )
+    if issue_error:
+        _error(f"Backup issue sync failed: {issue_error}")
+    _emit_outputs(
+        status="stale", failed=list(failed),
+        last_success_at=last_success_at, stale=True,
+    )
+    return 1
 
 
 def _restore(args: argparse.Namespace) -> int:
@@ -602,9 +1266,45 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--skip-caches", action="store_true")
     parser.add_argument("--skip-code", action="store_true")
+    parser.add_argument(
+        "--state-file",
+        default=os.getenv("BACKUP_STATE_FILE", ""),
+        help="Also write the backup state JSON to this local path "
+             "(for the workflow to persist; default: "
+             "$BACKUP_STATE_FILE, unset = remote state only)",
+    )
+    parser.add_argument(
+        "--no-remote-state",
+        action="store_true",
+        help="Do not read/write the state draft in the backup "
+             "repository",
+    )
+    parser.add_argument(
+        "--no-issue",
+        action="store_true",
+        help="Do not open/update/close the failure issue in the "
+             "home repository (local runs; exit codes unchanged)",
+    )
+    parser.add_argument(
+        "--max-age-days",
+        type=float,
+        default=DEFAULT_MAX_AGE_DAYS,
+        help="Freshness limit for the last successful backup, in "
+             f"days (default: {DEFAULT_MAX_AGE_DAYS:g})",
+    )
+    parser.add_argument(
+        "--check-freshness",
+        action="store_true",
+        help="Only check the recorded last successful backup "
+             "(--state-file, else the backup repository state) "
+             "against --max-age-days; stale or unrecorded opens/"
+             "updates the failure issue and exits 1",
+    )
     args = parser.parse_args(argv)
     if args.restore:
         return _restore(args)
+    if args.check_freshness:
+        return _check_freshness(args)
     return _backup(args)
 
 

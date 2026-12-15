@@ -751,6 +751,31 @@ def _version_transition_lines(
     return lines
 
 
+def _converted_exclusion_files(item: object) -> list[str]:
+    """APK filenames of a legacy converted exclusion record.
+
+    Records converted from the old sha256sum format (HQ-H-18)
+    carry no app/source pair -- only the withheld filenames in
+    ``apk_files`` and a ``Converted from sha256sum-format``
+    reason.  They are a legitimate legacy shape, not corruption:
+    the notes name the files in the excluded table (counted as
+    withheld) instead of raising.  Anything else without a pair
+    -- no filenames, or no conversion marker -- stays malformed.
+    """
+    if not isinstance(item, dict):
+        return []
+    if str(item.get("app_name") or "") or str(item.get("source") or ""):
+        return []
+    if not str(item.get("reason") or "").startswith(
+        "Converted from sha256sum-format"
+    ):
+        return []
+    files = item.get("apk_files")
+    if not isinstance(files, list):
+        return []
+    return [name for name in files if isinstance(name, str) and name]
+
+
 def _exclusion_records() -> list[dict]:
     """Exclusion records for this release, failing loud (HQ-H-28).
 
@@ -791,7 +816,115 @@ def _exclusion_records() -> list[dict]:
         raise RuntimeError(
             f"VirusTotal exclusions file {path} has no exclusions list."
         )
-    return [item for item in items if isinstance(item, dict)]
+    # PDCA P-26/P-57: a malformed element must not be silently
+    # dropped — dropping it would list a withheld pair as included
+    # (or omit it from the excluded table entirely).
+    for item in items:
+        if _converted_exclusion_files(item):
+            continue
+        if (
+            not isinstance(item, dict)
+            or not str(item.get("app_name") or "")
+            or not str(item.get("source") or "")
+        ):
+            raise RuntimeError(
+                f"VirusTotal exclusions file {path} has a malformed "
+                f"exclusion record: {item!r}"
+            )
+    return items
+
+
+def _reconcile_exclusion_records(
+    path: Path | None = None,
+    expected_tag: str = "",
+) -> list[dict]:
+    """Legs excluded by create-release reconciliation (PDCA P-26).
+
+    Notes are generated before ``create_release`` reconciles the
+    draft against the actual assets, so a leg dropped there used to
+    stay in the Included table with no asset behind it.  When a
+    reconcile-exclusions file is present (written by the publish
+    path, or supplied on a notes regeneration), those pairs are
+    removed from Included and named in their own section.  A
+    malformed file raises, like the VT exclusions file.
+    """
+    if path is None:
+        path = Path(
+            os.environ.get(
+                "RECONCILE_EXCLUSIONS_PATH", "reconcile_exclusions.json"
+            )
+        )
+    if not path.is_file():
+        return []
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise RuntimeError(
+            f"Reconcile exclusions file {path} is unreadable: {error}"
+        ) from error
+    if isinstance(payload, dict):
+        expected_tag = (
+            expected_tag or os.environ.get("RELEASE_TAG", "")
+        ).strip()
+        recorded = str(payload.get("release_tag") or "")
+        if expected_tag and recorded and recorded != expected_tag:
+            print(
+                f"::warning::Ignoring reconcile exclusions file {path}: "
+                f"it belongs to release {recorded}, not {expected_tag}.",
+                flush=True,
+            )
+            return []
+        items = payload.get("exclusions")
+    else:
+        items = payload
+    if not isinstance(items, list):
+        raise RuntimeError(
+            f"Reconcile exclusions file {path} has no exclusions list."
+        )
+    for item in items:
+        if (
+            not isinstance(item, dict)
+            or not str(item.get("app_name") or "")
+            or not str(item.get("source") or "")
+        ):
+            raise RuntimeError(
+                f"Reconcile exclusions file {path} has a malformed "
+                f"exclusion record: {item!r}"
+            )
+    return items
+
+
+def _failed_build_legs(
+    build_results: Path = Path("build-results"),
+) -> list[dict]:
+    """Build reports that did not succeed (PDCA P-26).
+
+    On a resume publish the failed legs have no draft bundle, so
+    they vanished from the notes entirely.  Any report present in
+    the workspace with a non-success status is named as not
+    included instead of being under-reported.
+    """
+    if not build_results.is_dir():
+        return []
+    legs: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    for path in sorted(build_results.rglob("*.json")):
+        try:
+            report = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(report, dict):
+            continue
+        app = str(report.get("app_name") or "")
+        source = str(report.get("source") or "")
+        status = str(report.get("status") or "")
+        if not app or not source or not status or status == "success":
+            continue
+        if (app, source) in seen:
+            continue
+        seen.add((app, source))
+        legs.append({"app_name": app, "source": source, "status": status})
+    return legs
 
 
 def _excluded_pairs() -> set[tuple[str, str]]:
@@ -801,6 +934,8 @@ def _excluded_pairs() -> set[tuple[str, str]]:
     return {
         (str(item.get("app_name") or ""), str(item.get("source") or ""))
         for item in _exclusion_records()
+        if str(item.get("app_name") or "")
+        and str(item.get("source") or "")
     }
 
 
@@ -839,6 +974,7 @@ def render(
     vt_results: Path = Path("virustotal_base_results.json"),
     base_inputs: Path = Path("base-apk-inputs"),
     last_tags: Path = Path("last-tags.json"),
+    build_results: Path = Path("build-results"),
 ) -> str:
     # HQ-C-16: the successful CI matrix is authoritative; with no
     # EXPECTED_MATRIX it is empty (prepare_matrix parity), never a
@@ -852,18 +988,45 @@ def render(
     excluded = {
         (str(item.get("app_name") or ""), str(item.get("source") or ""))
         for item in records_list
+        if str(item.get("app_name") or "")
+        and str(item.get("source") or "")
     }
-    withheld = [
+    # Legacy converted records (no pair) still count as withheld:
+    # their filenames join the excluded table below.
+    converted_files = sorted(
+        {
+            name
+            for item in records_list
+            for name in _converted_exclusion_files(item)
+        }
+    )
+    reconcile_list = _reconcile_exclusion_records()
+    reconcile_excluded = {
+        (str(item.get("app_name") or ""), str(item.get("source") or ""))
+        for item in reconcile_list
+    }
+    # PDCA P-26: the excluded table is built from the exclusions
+    # file itself, not from matrix∩artifact — a pair the gate
+    # withheld via its report (outside the matrix, or with no
+    # artifact) still belongs in the table.  Reconcile exclusions
+    # likewise remove pairs from Included so the notes match the
+    # published asset set.
+    withheld_pairs = sorted(excluded)
+    selected = [
         item
         for item in selected
-        if (str(item["app_name"]), str(item["source"])) in excluded
+        if (str(item["app_name"]), str(item["source"]))
+        not in excluded | reconcile_excluded
     ]
-    if withheld:
-        selected = [
-            item
-            for item in selected
-            if (str(item["app_name"]), str(item["source"])) not in excluded
-        ]
+    included_pairs = {
+        (str(item["app_name"]), str(item["source"])) for item in selected
+    }
+    failed_legs = [
+        leg
+        for leg in _failed_build_legs(build_results)
+        if (leg["app_name"], leg["source"])
+        not in included_pairs | excluded | reconcile_excluded
+    ]
 
     pairs = sorted(
         {(str(item["app_name"]), str(item["source"])) for item in selected}
@@ -923,7 +1086,7 @@ def render(
         )
     )
 
-    if withheld:
+    if withheld_pairs or converted_files:
         lines.extend(
             [
                 "",
@@ -943,8 +1106,8 @@ def render(
             for item in records_list
         }
         withheld_grouped: dict[str, list[str]] = defaultdict(list)
-        for item in withheld:
-            withheld_grouped[str(item["source"])].append(str(item["app_name"]))
+        for app, source in withheld_pairs:
+            withheld_grouped[source].append(app)
         for source in sorted(
             withheld_grouped,
             key=lambda key: SOURCE_LABELS.get(key, key).casefold(),
@@ -968,6 +1131,82 @@ def render(
             )
             lines.append(
                 f"| {apps_text} | {_source_cell(source, url)} | {verdicts} |"
+            )
+        for filename in converted_files:
+            # No app/source pair survives in a converted legacy
+            # record; name the withheld file itself.
+            lines.append(f"| `{filename}` | Unknown | excluded |")
+
+    if reconcile_list:
+        lines.extend(
+            [
+                "",
+                "## Excluded during release reconciliation",
+                "",
+                "The apps below were removed while reconciling the "
+                "draft against the actual release assets, so they are "
+                "not part of this release.",
+                "",
+                "| Apps | Patch source | Reason |",
+                "| --- | --- | --- |",
+            ]
+        )
+        reconcile_grouped: dict[str, list[dict]] = defaultdict(list)
+        for item in reconcile_list:
+            reconcile_grouped[str(item["source"])].append(item)
+        for source in sorted(
+            reconcile_grouped,
+            key=lambda key: SOURCE_LABELS.get(key, key).casefold(),
+        ):
+            items = sorted(
+                reconcile_grouped[source],
+                key=lambda item: _app_label(str(item["app_name"])).casefold(),
+            )
+            apps_text = ", ".join(
+                _app_label(str(item["app_name"])) for item in items
+            )
+            reasons = ", ".join(
+                sorted(
+                    {
+                        str(item.get("reason") or "asset reconciliation")
+                        for item in items
+                    }
+                )
+            )
+            lines.append(
+                f"| {apps_text} | {_source_cell(source, _source_url(source))} "
+                f"| {reasons} |"
+            )
+
+    if failed_legs:
+        lines.extend(
+            [
+                "",
+                "## Not included in this release",
+                "",
+                "The builds below did not succeed, so they are not "
+                "part of this release.",
+                "",
+                "| Apps | Patch source | Status |",
+                "| --- | --- | --- |",
+            ]
+        )
+        failed_grouped: dict[str, list[dict]] = defaultdict(list)
+        for leg in failed_legs:
+            failed_grouped[leg["source"]].append(leg)
+        for source in sorted(
+            failed_grouped,
+            key=lambda key: SOURCE_LABELS.get(key, key).casefold(),
+        ):
+            items = sorted(
+                failed_grouped[source],
+                key=lambda leg: _app_label(leg["app_name"]).casefold(),
+            )
+            apps_text = ", ".join(_app_label(leg["app_name"]) for leg in items)
+            statuses = ", ".join(sorted({leg["status"] for leg in items}))
+            lines.append(
+                f"| {apps_text} | {_source_cell(source, _source_url(source))} "
+                f"| {statuses} |"
             )
 
     lines.extend(["", f"[Details]({_readme_url()})"])
@@ -1093,11 +1332,29 @@ def _commit_release_details(release_dir: Path, release_tag: str) -> None:
     # have unstaged changes", run 48690970459).  Autostash parks that
     # change across the rebase and restores it for the publish and
     # persist steps that read it; it is not part of this commit.
-    subprocess.run(
-        ["git", "pull", "--rebase", "--autostash", "origin", "main"],
-        check=True,
-    )
-    subprocess.run(["git", "push", "origin", "HEAD:main"], check=True)
+    # PDCA P-53/P-90: the create-release job is outside the
+    # main-branch-push group, so a concurrent catalog/state/manual
+    # push can reject this push.  Retry with a fresh rebase instead
+    # of losing the details archive silently (the step's
+    # continue-on-error used to swallow exactly this failure).
+    last_error: subprocess.CalledProcessError | None = None
+    for attempt in range(3):
+        subprocess.run(
+            ["git", "pull", "--rebase", "--autostash", "origin", "main"],
+            check=True,
+        )
+        try:
+            subprocess.run(["git", "push", "origin", "HEAD:main"], check=True)
+            return
+        except subprocess.CalledProcessError as error:
+            last_error = error
+            print(
+                f"::warning::Release details push attempt {attempt + 1} "
+                "was rejected; rebasing and retrying.",
+                flush=True,
+            )
+    assert last_error is not None
+    raise last_error
 
 
 def _generate_and_publish_release_details(
@@ -1201,6 +1458,33 @@ def _apply_virustotal_gate() -> None:
     )
 
 
+def write_fallback_notes(output: Path, reason: str) -> None:
+    """Write explicit fallback notes after a generation failure.
+
+    PDCA P-53: notes generation used to fail silently
+    (continue-on-error with no later check), so a release could
+    publish with fallback notes that looked like the real thing.
+    The fallback text now says what happened, in the notes
+    themselves, and the workflow step that calls this also emits
+    an ::error:: annotation.
+    """
+    notice = (
+        "## Release notes unavailable\n\n"
+        "The detailed release notes could not be generated for this "
+        f"release ({reason}). The APK assets in this release are "
+        "unaffected; see the workflow run for the failure.\n"
+    )
+    existing = ""
+    if output.is_file():
+        existing = output.read_text(encoding="utf-8", errors="replace")
+    if "Release notes unavailable" in existing:
+        return
+    output.write_text(
+        _fit_release_notes(notice + ("\n" + existing if existing else "")),
+        encoding="utf-8",
+    )
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         description="Generate user-facing release notes."
@@ -1216,6 +1500,22 @@ def main(argv: list[str] | None = None) -> None:
     # running under pytest never inherits pytest's own argv.
     args = parser.parse_args(argv if argv is not None else [])
     output = Path(os.environ.get("RELEASE_NOTES_PATH", "release_notes.md"))
+
+    # Record the resolved source tags next to the notes so
+    # create_release can attach them to the draft: a later resume
+    # has no SOURCE_TAGS_JSON of its own, and without this record
+    # its notes/details silently used the then-current
+    # last-tags.json instead of the tags actually built (PDCA
+    # batch-3 residual).
+    try:
+        mappings = json.loads(os.environ.get("SOURCE_TAGS_JSON", "{}"))
+    except json.JSONDecodeError:
+        mappings = {}
+    if isinstance(mappings, dict) and mappings:
+        Path("source-tags.json").write_text(
+            json.dumps(mappings, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
 
     _apply_virustotal_gate()
 

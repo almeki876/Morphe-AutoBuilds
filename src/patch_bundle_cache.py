@@ -451,7 +451,8 @@ def _get_github(token: str | None = None) -> Any:
     tok = (token or os.environ.get("GITHUB_TOKEN", "")).strip()
     if not tok or Github is None:
         return None
-    return Github(auth=Auth.Token(tok)) if Auth else Github(tok)
+    # PDCA P-15: page listings at 100, not PyGithub's default 30.
+    return Github(auth=Auth.Token(tok), per_page=100) if Auth else Github(tok, per_page=100)
 
 
 def find_cache_release(repo: Any, create: bool = False) -> Any:

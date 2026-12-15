@@ -208,6 +208,36 @@ def pinned_versions(path: Path | None = None) -> dict[str, str]:
     return {name: pin.version for name, pin in sorted(load_manifest(path).items())}
 
 
+def manifest_digest(path: Path | None = None) -> str:
+    """Digest of the whole pin set, asset digests included (P-39).
+
+    The tools cache key used to commit only to tool *versions*: a
+    same-version asset replacement that only moved the pinned
+    digest left the cache key unchanged, so the exact-hit cache
+    kept serving the old bytes and the new digest never took
+    effect.  Folding every asset's name/URL/digest/size into the
+    key makes any pin change bust the cache.
+    """
+    material = {
+        name: {
+            "user": pin.user,
+            "repo": pin.repo,
+            "version": pin.version,
+            "assets": {
+                asset_name: {
+                    "url": asset.url,
+                    "sha256": asset.sha256,
+                    "size": asset.size,
+                }
+                for asset_name, asset in sorted(pin.assets.items())
+            },
+        }
+        for name, pin in sorted(load_manifest(path).items())
+    }
+    encoded = json.dumps(material, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
