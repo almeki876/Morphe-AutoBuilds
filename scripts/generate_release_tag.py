@@ -30,25 +30,29 @@ from zoneinfo import ZoneInfo
 # Only the base APK (so manifest-only/details collects never
 # download it) and the patched APK (the published release's own
 # asset) stay unbundled.  The download leg's metadata bundles
-# merged into ONE leg-meta bundle (2026-12-11 API reduction) and
-# build-status rides a 1-day artifact, so the count is now 3:
+# merged into ONE leg-meta bundle (2026-12-11 API reduction).
+# Successful legs also upload a build-status bundle with the
+# patched APK so resume-from-draft can attribute it (2026-12-15),
+# so the count is now 4:
 #   leg-meta bundle      1  (download-status, provider-outcomes,
 #                            base-input metadata, apk-sources,
 #                            VT report)
 #   base APK             1  (unbundled base-input transfer asset)
+#   build-status bundle  1  (successful legs only)
 #   patched APK          1  (plain upload by the upload leg)
 # Run-level assets (uploaded once per run, not per target):
 #   final VT results 2, consolidated base VT report 2, VT hash
 #   cache 1, gate exclusions 1, SHA256SUMS.txt 1  =  7.
-# A full 90-target run therefore projects 90 x 3 + 7 = 277 assets,
+# A full 90-target run therefore projects 90 x 4 + 7 = 367 assets,
 # well under the limit; the guard stays as the backstop for matrix
-# growth (it trips at 331 targets).
+# growth (it trips at 249 targets).
 GITHUB_ASSET_LIMIT = 1000
-ASSETS_PER_TARGET_ESTIMATE = 3
+ASSETS_PER_TARGET_ESTIMATE = 4
 RUN_LEVEL_ASSET_ESTIMATE = 7
 
 PER_TARGET_BREAKDOWN = (
-    "leg-meta bundle 1, base APK 1, patched APK 1"
+    "leg-meta bundle 1, base APK 1, build-status bundle 1, "
+    "patched APK 1"
 )
 
 

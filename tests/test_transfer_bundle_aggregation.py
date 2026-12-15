@@ -296,6 +296,84 @@ class BundleRoundTripTests(unittest.TestCase):
                 ])
                 self.assertEqual(code, 1)
 
+    def test_plain_assets_ride_bundle_upload_under_plain_name(self) -> None:
+        # Resume-from-draft fix: the patched APK keeps its final
+        # release name (no ci-transfer- prefix) while the
+        # build-status bundle lands in the same upload batch.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            status = _write(root, "build-status/app-build.txt", b"ok")
+            apk = _write(root, "app-v1.apk", b"apk")
+            seen: dict[str, object] = {}
+
+            def fake_upload(_tag, _repo, items):
+                seen["names"] = [name for _path, name in items]
+                return seen["names"]
+
+            with mock.patch.object(
+                draft_release, "upload_assets", side_effect=fake_upload
+            ):
+                draft_release.upload_transfer_bundle(
+                    TAG, REPO, APP, SOURCE,
+                    draft_release.BUNDLE_BUILD_STATUS,
+                    [(draft_release.KIND_BUILD_STATUS, status)],
+                    plain_assets=[apk],
+                )
+            self.assertEqual(
+                seen["names"],
+                [
+                    f"ci-transfer-bundle--{APP}--{SOURCE}"
+                    "--build-status.tar",
+                    "app-v1.apk",
+                ],
+            )
+            # A plain asset masquerading as a transfer asset would
+            # be deleted at publish; refuse it.
+            bad = _write(root, "ci-transfer-bundle--x--y--z.apk", b"apk")
+            with mock.patch.object(
+                draft_release, "upload_assets", side_effect=fake_upload
+            ), self.assertRaisesRegex(RuntimeError, "plain asset"):
+                draft_release.upload_transfer_bundle(
+                    TAG, REPO, APP, SOURCE,
+                    draft_release.BUNDLE_BUILD_STATUS,
+                    [(draft_release.KIND_BUILD_STATUS, status)],
+                    plain_assets=[bad],
+                )
+
+    def test_cli_plain_asset_glob_required(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            _write(root, "build-status/app-build.txt", b"ok")
+            env = {"RELEASE_TAG": TAG, "GITHUB_REPOSITORY": REPO}
+            with mock.patch.dict("os.environ", env), mock.patch.object(
+                draft_release, "upload_transfer_bundle",
+                return_value="asset",
+            ) as upload:
+                code = draft_release.main([
+                    "upload-bundle", "--bundle", "build-status.tar",
+                    "--app", APP, "--source", SOURCE,
+                    "--entry-glob",
+                    f"build-status={root}/build-status/*",
+                    "--plain-asset-glob", f"{root}/*.apk",
+                    "--plain-asset-glob-required",
+                ])
+                self.assertEqual(code, 1)
+                upload.assert_not_called()
+                _write(root, "app-v1.apk", b"apk")
+                code = draft_release.main([
+                    "upload-bundle", "--bundle", "build-status.tar",
+                    "--app", APP, "--source", SOURCE,
+                    "--entry-glob",
+                    f"build-status={root}/build-status/*",
+                    "--plain-asset-glob", f"{root}/*.apk",
+                    "--plain-asset-glob-required",
+                ])
+                self.assertEqual(code, 0)
+                self.assertEqual(
+                    [p.name for p in upload.call_args.kwargs["plain_assets"]],
+                    ["app-v1.apk"],
+                )
+
 
 class BundleCollectTests(unittest.TestCase):
     def test_full_collect_restores_legacy_layout_from_six_assets(self) -> None:
@@ -492,9 +570,9 @@ class BundleCollectTests(unittest.TestCase):
 
 class AggregationGuardTests(unittest.TestCase):
     def test_projection_at_ninety_targets_fits(self) -> None:
-        self.assertEqual(generate_release_tag.ASSETS_PER_TARGET_ESTIMATE, 3)
+        self.assertEqual(generate_release_tag.ASSETS_PER_TARGET_ESTIMATE, 4)
         self.assertEqual(
-            generate_release_tag.projected_asset_count([{}] * 90), 277
+            generate_release_tag.projected_asset_count([{}] * 90), 367
         )
         self.assertLess(
             generate_release_tag.projected_asset_count([{}] * 90),
@@ -511,15 +589,21 @@ class AggregationGuardTests(unittest.TestCase):
         for bundle in ("download-meta.tar", "base-meta.tar", "vt-report.tar"):
             self.assertNotIn(f"--bundle {bundle}", workflow, bundle)
         self.assertIn("--asset-glob 'base-input=base-apk-input/*.apk'", workflow)
-        self.assertIn("draft_release.py upload -- *.apk", workflow)
         for kind in (
             "download-status", "provider-outcomes", "base-manifest",
             "apk-sources", "vt-report", "build-status",
         ):
             self.assertNotIn(f"upload --kind {kind}", workflow, kind)
-        # Hybrid handoff: build-status travels as a 1-day artifact,
-        # not a draft bundle (3 draft assets per target now).
-        self.assertNotIn("--bundle build-status.tar", workflow)
+        # Hybrid handoff: build-status travels as a 1-day artifact
+        # for same-run consumers AND, on successful legs, as a
+        # draft bundle uploaded with the plain-name patched APK --
+        # resume-from-draft has no artifacts and needs the draft
+        # copy to attribute the APK (4 draft assets per target).
+        self.assertEqual(workflow.count("--bundle build-status.tar"), 1)
+        self.assertIn(
+            "--entry-glob 'build-status=build-status/*'", workflow
+        )
+        self.assertIn("--plain-asset-glob '*.apk'", workflow)
         self.assertIn("leg-status-", workflow)
 
 

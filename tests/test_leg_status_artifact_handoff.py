@@ -52,8 +52,12 @@ class CollectLegArtifactsTest(unittest.TestCase):
         yml = (ROOT / ".github" / "workflows" / "build.yml").read_text()
         self.assertIn("name: leg-status-${{ matrix.app_name }}-${{ matrix.source }}", yml)
         self.assertIn("pattern: leg-status-*", yml)
-        # APK upload still targets the draft release (quota evidence).
-        self.assertIn("draft_release.py upload -- *.apk", yml)
+        # APK upload still targets the draft release (quota
+        # evidence), riding the build-status bundle upload under
+        # its plain name so resume-from-draft can attribute it.
+        self.assertIn("--bundle build-status.tar", yml)
+        self.assertIn("--entry-glob 'build-status=build-status/*'", yml)
+        self.assertIn("--plain-asset-glob '*.apk'", yml)
         # Tail collects that fetch APKs must also fetch build-results:
         # without the build-status records collect cannot attribute
         # plain APK assets to (app, source), every APK lands in

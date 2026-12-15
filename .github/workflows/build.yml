@@ -1310,11 +1310,15 @@ jobs:
       # the status file Record Build Result wrote is uploaded even
       # when that step exited non-zero (artifact-contract failure).
       # Hybrid handoff (item C): the small build-status payload goes
-      # through a 1-day artifact, not the draft release -- one fewer
-      # draft upload per leg against the shared draft (the secondary
-      # rate-limit surface), at kilobyte artifact-storage cost.  The
-      # APK below stays a draft asset: artifact quota was exhausted
-      # by gigabyte APK artifacts (see scripts/draft_release.py).
+      # through a 1-day artifact for same-run consumers, at kilobyte
+      # artifact-storage cost.  Successful legs ALSO upload it to
+      # the draft as a build-status bundle, in the same invocation
+      # as the patched APK below: resume-from-draft runs in a later
+      # run with no artifacts, and without the draft copy collect
+      # cannot attribute the plain APK assets, so a resumed draft
+      # published nothing (disney-plus, 2026-12-14).  The APK stays
+      # a draft asset: artifact quota was exhausted by gigabyte APK
+      # artifacts (see scripts/draft_release.py).
       - name: Write Leg Manifest
         if: always() && steps.download-output.outcome == 'success' && steps.handover.outputs.stage_outcome == 'success' && github.event.inputs.verify_mode != 'download-probe'
         env:
@@ -1349,7 +1353,14 @@ jobs:
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 .pristine/scripts/draft_release.py upload -- *.apk
+          APP_NAME: ${{ matrix.app_name }}
+          SOURCE: ${{ matrix.source }}
+        run: >-
+          python3 .pristine/scripts/draft_release.py upload-bundle
+          --bundle build-status.tar
+          --app "$APP_NAME" --source "$SOURCE"
+          --entry-glob 'build-status=build-status/*'
+          --plain-asset-glob '*.apk' --plain-asset-glob-required
 
       # Evidence retention (W2-66 / W2-67 / W2-71; C9-03/C9-04): the
       # build leg's full logs (plus the build-status payloads Record

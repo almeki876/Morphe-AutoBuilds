@@ -861,6 +861,7 @@ def upload_transfer_bundle(
     entries: list[tuple[str, Path]],
     extra_assets: list[tuple[str, Path]] | None = None,
     bundle_out: Path | None = None,
+    plain_assets: list[Path] | None = None,
 ) -> str:
     """Bundle ``entries`` and upload them as ONE draft asset.
 
@@ -886,6 +887,17 @@ def upload_transfer_bundle(
             items.append(
                 (path, transfer_asset_name(kind, app, source, path.name))
             )
+        # Plain-name payloads (the patched APK) ride the same
+        # invocation under their final release name -- no transfer
+        # prefix, so publish keeps them and collect attributes them
+        # via the build-status bundle uploaded alongside.
+        for path in plain_assets or []:
+            if path.name.startswith(TRANSFER_PREFIX):
+                raise RuntimeError(
+                    "refusing to upload a plain asset whose name "
+                    f"starts with {TRANSFER_PREFIX!r}: {path.name!r}"
+                )
+            items.append((path, path.name))
         upload_assets(tag, repository, items)
         if bundle_out is not None:
             # Exact copy of the uploaded bundle for the leg-meta
@@ -3868,6 +3880,19 @@ def main(argv: list[str] | None = None) -> int:
         "knows the payload must exist, e.g. a successful download)",
     )
     upload_bundle.add_argument(
+        "--plain-asset-glob", action="append", default=[],
+        help="Glob of unbundled assets uploaded under their plain "
+        "file name in the SAME gh invocation as the bundle (e.g. "
+        "the patched APK); may match nothing unless "
+        "--plain-asset-glob-required is given",
+    )
+    upload_bundle.add_argument(
+        "--plain-asset-glob-required", action="store_true",
+        help="Fail when --plain-asset-glob matches no file (the "
+        "producer knows the payload must exist, e.g. a successful "
+        "build leg's patched APK)",
+    )
+    upload_bundle.add_argument(
         "--bundle-out", default="",
         help="Also write an exact copy of the uploaded bundle to "
         "this path (leg-meta workflow artifact hand-over)",
@@ -4079,16 +4104,35 @@ def main(argv: list[str] | None = None) -> int:
                     "--asset-glob-required was given: "
                     + ", ".join(args.asset_glob)
                 )
+            plain_assets = sorted(
+                Path(match)
+                for pattern in args.plain_asset_glob
+                for match in glob_module.glob(pattern)
+                if Path(match).is_file()
+            )
+            if args.plain_asset_glob_required and not plain_assets:
+                raise RuntimeError(
+                    "upload-bundle --plain-asset-glob matched no "
+                    "files but --plain-asset-glob-required was "
+                    "given: " + ", ".join(args.plain_asset_glob)
+                )
             for _kind, entry_path in entries + extra_assets:
                 if entry_path.name.startswith("-"):
                     parser.error(
                         "refusing to bundle a file whose name starts "
                         f"with '-': {entry_path.name!r}"
                     )
+            for plain_path in plain_assets:
+                if plain_path.name.startswith("-"):
+                    parser.error(
+                        "refusing to upload a plain asset whose "
+                        f"name starts with '-': {plain_path.name!r}"
+                    )
             asset_name = upload_transfer_bundle(
                 tag, repository, args.app, args.source, args.bundle,
                 entries, extra_assets=extra_assets,
                 bundle_out=Path(args.bundle_out) if args.bundle_out else None,
+                plain_assets=plain_assets,
             )
         except RuntimeError as exc:
             print(f"::error::Failed to upload bundle {args.bundle}: {exc}")
