@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
 
-- 生成日時: 2026-12-16 00:16 JST
+- 生成日時: 2026-12-16 00:56 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -33,7 +33,7 @@
 | Amazon Shopping | rushiranpise | `32.20.2.100` | 2026-12-15 22:20 | OK |
 | Google News | docbt | `5.172.0.1036439826` | 2026-12-15 22:20 | OK |
 | Google Photos | RookieEnough | `8.4.0.1038368332` | 2026-12-15 22:20 | OK |
-| Google Recorder | RookieEnough | `42458413 (4.2.20261122.1036639304)` | 2026-12-16 00:08 | OK |
+| Google Recorder | RookieEnough | `42458413 (4.2.20261122.1036639304)` | 2026-12-16 00:50 | OK |
 | Threads | durgesh0505 | `458.0.0.54.164` | 2026-12-15 22:20 | OK |
 | TikTok | icysymmetra | `48.1.4` | 2026-12-15 22:20 | OK |
 | Tumblr | arandomhooman | `47.5.0.107` | 2026-12-15 22:20 | OK |
@@ -124,7 +124,7 @@
 - **Amazon Shopping**: 順位: Google Play → APKPure → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Google News**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Google Photos**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **Google Recorder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功4・失敗0・ゲート却下0
+- **Google Recorder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功5・失敗0・ゲート却下0
 - **Threads**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **TikTok**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Tumblr**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
