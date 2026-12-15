@@ -29,7 +29,8 @@ KEEP_PER_PACKAGE = max(1, int(os.getenv("BASE_APK_CACHE_KEEP", "10")))
 def should_reupload(existing, path: Path) -> bool:
     """HQ-H-17: dedup by DIGEST, not name alone.
 
-    The asset name embeds the payload sha256 (parse_asset_name);
+    The asset name embeds the payload sha256 (parse_asset_name;
+    v4 names carry its first 128 bits);
     a same-named remote asset is a true duplicate only when a
     digest recorded on it (``digest``/``sha256`` attr, when the API
     provides one) matches the local file's actual digest.  A size
@@ -444,7 +445,8 @@ def main() -> None:
         ) or (
             parsed
             and digest.startswith("sha256:")
-            and digest[7:].lower() != parsed[2]
+            # v4 names embed only the first 128 bits of the digest.
+            and not digest[7:].lower().startswith(parsed[2])
         )
         if poisoned:
             logging.warning(

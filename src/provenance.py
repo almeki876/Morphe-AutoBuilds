@@ -147,7 +147,11 @@ def _cache_sidecars(package: str, version: str) -> list[Path]:
                 continue
             asset_name = candidate.name.removesuffix(".origin.json")
             parsed = apk_cache.parse_asset_name(asset_name)
-            if parsed and parsed[0] == package and parsed[1] == version:
+            if parsed and apk_cache.asset_field_matches(
+                parsed[0], package, apk_cache.PACKAGE_FIELD_CAP
+            ) and apk_cache.asset_field_matches(
+                parsed[1], version, apk_cache.VERSION_FIELD_CAP
+            ):
                 matches.append(candidate)
         return sorted(matches, key=lambda path: path.stat().st_mtime_ns, reverse=True)
     except Exception as error:
@@ -184,7 +188,11 @@ def _write_cache_origin(package: str, version: str, entry: dict) -> None:
             if not asset.is_file() or asset.name.endswith(".origin.json"):
                 continue
             parsed = apk_cache.parse_asset_name(asset.name)
-            if not parsed or parsed[0] != package or parsed[1] != version:
+            if not parsed or not apk_cache.asset_field_matches(
+                parsed[0], package, apk_cache.PACKAGE_FIELD_CAP
+            ) or not apk_cache.asset_field_matches(
+                parsed[1], version, apk_cache.VERSION_FIELD_CAP
+            ):
                 continue
             sidecar = asset.with_name(asset.name + ".origin.json")
             write_text_atomic(

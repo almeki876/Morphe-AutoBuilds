@@ -198,7 +198,9 @@ class CacheSiblingTests(unittest.TestCase):
 
     def test_v3_asset_name_carries_app_and_code(self) -> None:
         _phone, tv = self._stage_siblings()
-        self.assertTrue(tv.name.startswith("baseapk-v3--"))
+        # Staging writes v4 since the filename-length fix; the
+        # app/code identity contract is unchanged.
+        self.assertTrue(tv.name.startswith("baseapk-v4--"))
         self.assertEqual(
             apk_cache.parse_asset_identity(tv.name),
             {"app_name": "twitch-android-tv", "version_code": "200"},

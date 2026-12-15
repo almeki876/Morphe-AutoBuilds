@@ -51,6 +51,41 @@ _ASSET_RE_V3 = re.compile(
     r"--([0-9a-f]{64})--dp_([A-Za-z0-9_-]+)(\.[A-Za-z0-9]+)$",
     re.IGNORECASE,
 )
+# PDCA (Build All Apps run 49548484216): v3 names overflowed the
+# 255-byte filename limit once the ".origin.json" sidecar was
+# appended (google-recorder: 274-byte sidecar name, Errno 36 in
+# Update Base APK Cache).  Base64 inflated every identity field by
+# 4/3 and the full 64-hex digest cost another 32 bytes.  v4 keeps
+# the same fields but stores them literally (only unsafe bytes are
+# ~-escaped), truncates the digest to 32 hex chars (128 bits --
+# still far beyond collision reach for cache-integrity matching;
+# every consumer now prefix-compares against the full sha256), and
+# caps each field: an over-cap field keeps a readable head plus a
+# "~h" + 48-bit hash of the full value, so sibling/version
+# discrimination survives even for absurd inputs.  The caps sum to
+# a hard bound: 14 (prefix) + 48 (package) + 4+36 (version)
+# + 4+10 (code) + 4+1+30 (app) + 2+32 (digest) + 5+40 (profile)
+# + 8 (suffix) = 238 bytes, so name + ".origin.json" <= 250 and
+# the ".<name>.part" staging temp <= 244, both under 255.
+# Realistic maxima fit uncapped: longest configured package is 48
+# chars, longest app 22 (25 escaped), longest profile
+# (aurora-google-play-arm64-v8a-generic-v1) is 40, and version
+# names such as 4.2.20261122.103639304 are 22.  v2/v3 assets stay
+# readable; only new staging writes v4.
+_ASSET_FIELD = r"(?:[A-Za-z0-9._]|~-|~~|~[0-9A-Fa-f]{2}|~h[0-9a-f]{12})+"
+_ASSET_RE_V4 = re.compile(
+    r"^baseapk-v4--p_(" + _ASSET_FIELD + r")--v_(" + _ASSET_FIELD + r")"
+    r"--c_(0|[0-9]+)--a_(0|1" + _ASSET_FIELD + r")"
+    r"--([0-9a-f]{32})--dp_([A-Za-z0-9_~-]+)(\.[A-Za-z0-9]+)$",
+    re.IGNORECASE,
+)
+MAX_ASSET_NAME_BYTES = 240
+PACKAGE_FIELD_CAP = 48
+VERSION_FIELD_CAP = 36
+APP_FIELD_CAP = 30
+PROFILE_FIELD_CAP = 40
+SUFFIX_CAP = 8
+DIGEST_HEX_LEN = 32
 # Process-local hints that let the existing call sites (which do
 # not pass app/versionCode to stage()/evict()) still key assets
 # correctly: restore() knows the app, and a gate rejection evicts
@@ -210,7 +245,7 @@ def _filter_asset_rows(rows) -> list[tuple[str, str]]:
             continue
         parsed = parse_asset_name(name)
         digest = str(row.get("digest") or "")
-        if parsed and digest.startswith("sha256:") and digest[7:].lower() != parsed[2]:
+        if parsed and digest.startswith("sha256:") and not digest[7:].lower().startswith(parsed[2]):
             logging.warning(
                 "APK cache ignoring digest-mismatched asset %s", name
             )
@@ -410,6 +445,87 @@ def _decode(value: str) -> str:
     return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4)).decode("utf-8")
 
 
+def _escape_field(value: str) -> str:
+    """Literal v4 field encoding: safe bytes stay readable.
+
+    ``[A-Za-z0-9._]`` pass through, ``-`` becomes ``~-`` (so a field
+    can never contain the ``--`` separator), ``~`` becomes ``~~``,
+    and every other UTF-8 byte becomes ``~XX`` hex.
+    """
+    out = []
+    for byte in value.encode("utf-8"):
+        char = chr(byte)
+        if char.isascii() and (char.isalnum() or char in "._"):
+            out.append(char)
+        elif char == "-":
+            out.append("~-")
+        elif char == "~":
+            out.append("~~")
+        else:
+            out.append(f"~{byte:02X}")
+    return "".join(out)
+
+
+def _unescape_field(value: str) -> str:
+    """Inverse of _escape_field; capped fields return as-is.
+
+    A capped field (``<head>~h<12 hex>``) is an identity token, not
+    the original value: it is returned unchanged so callers compare
+    it against asset_field_token() of the value they hold.
+    """
+    if re.search(r"~h[0-9a-f]{12}$", value):
+        return value
+    raw = bytearray()
+    index = 0
+    while index < len(value):
+        char = value[index]
+        if char != "~":
+            raw.extend(char.encode("utf-8"))
+            index += 1
+        elif value[index + 1 : index + 2] == "-":
+            raw.append(0x2D)
+            index += 2
+        elif value[index + 1 : index + 2] == "~":
+            raw.append(0x7E)
+            index += 2
+        else:
+            raw.append(int(value[index + 1 : index + 3], 16))
+            index += 3
+    return raw.decode("utf-8")
+
+
+def _cap_encoded(encoded: str, original: str, cap: int) -> str:
+    """Bound an encoded field to ``cap`` chars, hash-suffixed.
+
+    The "~h" marker cannot occur in _escape_field output (``h`` is
+    not a hex digit and only ``~-``/``~~``/``~XX`` are emitted), so
+    capped tokens are unambiguous.  The head is cut on an escape
+    boundary so the name still matches the v4 field grammar.
+    """
+    if len(encoded) <= cap:
+        return encoded
+    head = encoded[: cap - 14]
+    head = re.sub(r"~[0-9A-Fa-f]?$", "", head)
+    digest = hashlib.sha256(original.encode("utf-8")).hexdigest()[:12]
+    return f"{head}~h{digest}"
+
+
+def asset_field_token(value: str, cap: int) -> str:
+    """What parse_asset_name/parse_asset_identity report for a field.
+
+    The original value when it fits uncapped, otherwise the capped
+    identity token embedded in the v4 name.
+    """
+    return _unescape_field(_cap_encoded(_escape_field(value), value, cap))
+
+
+def asset_field_matches(parsed_value: str, original: str, cap: int) -> bool:
+    """True when a parsed v2/v3/v4 field denotes ``original``."""
+    return parsed_value == original or parsed_value == asset_field_token(
+        original, cap
+    )
+
+
 def delivery_profile(provider: str, arch: str | None = None) -> str:
     """Identify the provider without making provider choice a language gate.
 
@@ -437,7 +553,22 @@ def _profile_arch(profile: str | None) -> str | None:
 
 
 def parse_asset_name(name: str) -> tuple[str, str, str, str] | None:
-    """(package, versionName, sha256, suffix) for v2 and v3 assets."""
+    """(package, versionName, sha256, suffix) for v2/v3/v4 assets.
+
+    The sha256 element is the full 64-hex digest for v2/v3 and its
+    first 32 hex chars (128 bits) for v4; consumers must
+    prefix-compare it against a full digest.  Package/version are
+    the original values, or the capped identity token (see
+    asset_field_token) when a v4 field exceeded its cap.
+    """
+    match = _ASSET_RE_V4.fullmatch(name)
+    if match:
+        try:
+            package = _unescape_field(match.group(1))
+            version = _unescape_field(match.group(2))
+        except (ValueError, UnicodeDecodeError):
+            return None
+        return package, version, match.group(5).lower(), match.group(7).lower()
     match = _ASSET_RE.fullmatch(name)
     if match:
         try:
@@ -458,12 +589,27 @@ def parse_asset_name(name: str) -> tuple[str, str, str, str] | None:
 
 
 def parse_asset_identity(name: str) -> dict | None:
-    """App/versionCode identity embedded in a v3 asset name.
+    """App/versionCode identity embedded in a v3/v4 asset name.
 
     Returns None for legacy v2 assets (no identity recorded) and a
     dict with ``app_name`` / ``version_code`` (either may be None
-    when unknown at stage time) for v3 assets.
+    when unknown at stage time) for v3/v4 assets.  A capped v4 app
+    field reports its identity token (see asset_field_token).
     """
+    match = _ASSET_RE_V4.fullmatch(name)
+    if match:
+        code = match.group(3)
+        app_segment = match.group(4)
+        app_name = None
+        if app_segment != "0":
+            try:
+                app_name = _unescape_field(app_segment[1:])
+            except (ValueError, UnicodeDecodeError):
+                app_name = None
+        return {
+            "app_name": app_name,
+            "version_code": None if code == "0" else code,
+        }
     match = _ASSET_RE_V3.fullmatch(name)
     if not match:
         return None
@@ -485,7 +631,7 @@ def _asset_profile(name: str) -> str | None:
     match = _ASSET_RE.fullmatch(name)
     if match:
         return match.group(4)
-    match = _ASSET_RE_V3.fullmatch(name)
+    match = _ASSET_RE_V3.fullmatch(name) or _ASSET_RE_V4.fullmatch(name)
     return match.group(6) if match else None
 
 
@@ -493,11 +639,47 @@ def _asset_prefix(package: str, version: str) -> str:
     return f"baseapk-v2--p_{_encode(package)}--v_{_encode(version)}--"
 
 
-def _asset_prefixes(package: str, version: str) -> tuple[str, str]:
-    """Search prefixes for both asset-name generations."""
+def _v4_field(value: str, cap: int) -> str:
+    return _cap_encoded(_escape_field(value), value, cap)
+
+
+def _asset_prefixes(package: str, version: str) -> tuple[str, ...]:
+    """Search prefixes for all asset-name generations."""
     return (
         _asset_prefix(package, version),
         f"baseapk-v3--p_{_encode(package)}--v_{_encode(version)}--",
+        f"baseapk-v4--p_{_v4_field(package, PACKAGE_FIELD_CAP)}"
+        f"--v_{_v4_field(version, VERSION_FIELD_CAP)}--",
+    )
+
+
+def make_asset_name(
+    package: str,
+    version: str,
+    version_code: str | None,
+    app_name: str | None,
+    digest: str,
+    profile: str,
+    suffix: str,
+) -> str:
+    """The v4 asset name stage() writes; length-bounded by caps.
+
+    ``digest`` is the full sha256 hex; only its first
+    DIGEST_HEX_LEN chars (128 bits) are embedded.
+    """
+    app_segment = (
+        f"1{_v4_field(app_name, APP_FIELD_CAP)}" if app_name else "0"
+    )
+    code_segment = (
+        version_code if version_code and version_code.isdigit() else "0"
+    )
+    return (
+        f"baseapk-v4--p_{_v4_field(package, PACKAGE_FIELD_CAP)}"
+        f"--v_{_v4_field(version, VERSION_FIELD_CAP)}"
+        f"--c_{code_segment}--a_{app_segment}"
+        f"--{digest[:DIGEST_HEX_LEN]}"
+        f"--dp_{_cap_encoded(profile, profile, PROFILE_FIELD_CAP)}"
+        f"{suffix}"
     )
 
 
@@ -549,13 +731,15 @@ def _identity_name_usable(
     identity = parse_asset_identity(name)
     asset_app = identity["app_name"] if identity else None
     asset_code = identity["version_code"] if identity else None
-    if asset_app and app_name and asset_app != app_name:
+    if asset_app and app_name and not asset_field_matches(
+        asset_app, app_name, APP_FIELD_CAP
+    ):
         return False
     if asset_code and version_code and asset_code != str(version_code):
         return False
     if package and len(_apps_for_package(package)) > 1:
         if asset_app and app_name:
-            return asset_app == app_name
+            return asset_field_matches(asset_app, app_name, APP_FIELD_CAP)
         return bool(
             version_code and asset_code and asset_code == str(version_code)
         )
@@ -593,7 +777,9 @@ def _validate(path: Path, expected_sha256: str | None = None) -> bool:
         if not is_apk and not is_split_container:
             logging.warning("APK cache rejected non-APK archive: %s", path)
             return False
-        if expected_sha256 and _sha256(path) != expected_sha256:
+        # expected_sha256 may be the v4 128-bit prefix; a full
+        # 64-hex expectation still compares exactly via startswith.
+        if expected_sha256 and not _sha256(path).startswith(expected_sha256):
             logging.warning("APK cache SHA-256 mismatch: %s", path)
             return False
         return True
@@ -1122,7 +1308,7 @@ def stage(
 ) -> Path | None:
     """Stage an integrity-checked provider APK.
 
-    The v3 asset name records the app and the manifest versionCode
+    The v4 asset name records the app and the manifest versionCode
     (P-28). Callers that know them pass them explicitly; otherwise
     the app is taken from this process's restore() hint or derived
     when the package maps to exactly one app, and the code is read
@@ -1138,6 +1324,11 @@ def stage(
     # original suffix; a suffix-less payload gets a content-derived
     # one. Content-based dispatch downstream makes the name advisory.
     suffix = path.suffix.lower() or _content_suffix(path)
+    if len(suffix) > SUFFIX_CAP or not re.fullmatch(r"\.[A-Za-z0-9]+", suffix):
+        # An absurd suffix would break the name-length budget; the
+        # content-derived suffix keeps the asset parseable (the
+        # payload dispatch is content-based, HQ-C-04).
+        suffix = _content_suffix(path)
     profile = delivery_profile(provider, arch)
     resolved_app = app_name or _APP_HINTS.get((package, version))
     if not resolved_app:
@@ -1153,13 +1344,18 @@ def stage(
                 resolved_code = identity.version_code
         except Exception:
             resolved_code = None
-    app_segment = f"1{_encode(resolved_app)}" if resolved_app else "0"
-    code_segment = resolved_code if resolved_code and resolved_code.isdigit() else "0"
-    asset_name = (
-        f"baseapk-v3--p_{_encode(package)}--v_{_encode(version)}"
-        f"--c_{code_segment}--a_{app_segment}"
-        f"--{digest}--dp_{profile}{suffix}"
+    asset_name = make_asset_name(
+        package, version, resolved_code, resolved_app, digest, profile, suffix
     )
+    if len(asset_name.encode("utf-8")) > MAX_ASSET_NAME_BYTES:
+        # Unreachable by construction (field caps); never create a
+        # name whose ".origin.json" sidecar could exceed 255 bytes.
+        logging.warning(
+            "APK cache refusing over-long asset name (%d bytes): %s",
+            len(asset_name.encode("utf-8")),
+            asset_name,
+        )
+        return None
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     target = CACHE_DIR / asset_name
     if not target.exists():
