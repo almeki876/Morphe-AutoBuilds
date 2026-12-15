@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-16 00:56 JST
+- Generated: 2026-12-16 06:28 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Last built version and last successful release (date and time, JST) for every co
 | Amazon Shopping | rushiranpise | `32.20.2.100` | 2026-12-15 22:20 | OK |
 | Google News | docbt | `5.172.0.1036439826` | 2026-12-15 22:20 | OK |
 | Google Photos | RookieEnough | `8.4.0.1038368332` | 2026-12-15 22:20 | OK |
-| Google Recorder | RookieEnough | `42458413 (4.2.20261122.1036639304)` | 2026-12-16 00:50 | OK |
+| Google Recorder | RookieEnough | `42458413 (4.2.20261122.1036639304)` | 2026-12-16 06:22 | OK |
 | Threads | durgesh0505 | `458.0.0.54.164` | 2026-12-15 22:20 | OK |
 | TikTok | icysymmetra | `48.1.4` | 2026-12-15 22:20 | OK |
 | Tumblr | arandomhooman | `47.5.0.107` | 2026-12-15 22:20 | OK |
@@ -124,7 +124,7 @@ Last built version and last successful release (date and time, JST) for every co
 - **Amazon Shopping**: Order: Google Play → APKPure → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Google News**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Google Photos**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
-- **Google Recorder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 5 / fail 0 / gate-rejected 0
+- **Google Recorder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 6 / fail 0 / gate-rejected 0
 - **Threads**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **TikTok**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Tumblr**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
