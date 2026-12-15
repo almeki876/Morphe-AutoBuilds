@@ -61,7 +61,7 @@ from pathlib import Path
 from unittest import mock
 
 from scripts import download_apks
-from src import apk_cache, apk_identity, downloader, providers
+from src import apk_cache, apk_identity, downloader, providers, utils
 from src.versioning import VersionCandidate
 
 PACKAGE = "com.example.hqtest"
@@ -275,6 +275,21 @@ class ProviderChainEndToEndTests(unittest.TestCase):
                             {"HTTP_RETRY_BASE_SECONDS": "0.01",
                              "HTTP_RETRY_MAX_SECONDS": "0.05"}),
         ]
+        # P-78: the download layer refuses non-HTTPS / non-public
+        # URLs, so the loopback fixture needs an explicit, narrow
+        # exemption. Only this class's own fixture origin passes
+        # unchecked; every other URL is judged by the real
+        # validator (same pattern as test_hq_cross_module_download).
+        real_validate = utils.validate_public_https_url
+        fixture_origin = f"http://127.0.0.1:{self.port}/"
+
+        def _validate(candidate_url: str) -> str:
+            if str(candidate_url).startswith(fixture_origin):
+                return candidate_url
+            return real_validate(candidate_url)
+
+        patches.append(mock.patch.object(
+            utils, "validate_public_https_url", side_effect=_validate))
         for patcher in patches:
             patcher.start()
             self.addCleanup(patcher.stop)
