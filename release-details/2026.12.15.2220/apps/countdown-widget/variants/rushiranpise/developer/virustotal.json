@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "countdown-widget-rushiranpise-arm64-v8a.apks",
+      "sha256": "50d80ae1f752dd9ec82412a98734750bcad09d4b136d934c669e515819dc0684",
+      "size": 23778865,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 62,
+      "timeout": 2,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/50d80ae1f752dd9ec82412a98734750bcad09d4b136d934c669e515819dc0684/detection",
+      "last_analysis_date": 1796803418,
+      "reanalyzed": false
+    }
+  ]
+}

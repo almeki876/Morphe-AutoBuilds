@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "kinestop-shaun-the-sheep-patches-arm64-v8a.apk",
+      "sha256": "a1395f064e17551bf5228b482a6617976382b0b448b2b3632668023b86aa7718",
+      "size": 8122223,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 66,
+      "timeout": 0,
+      "failure": 1,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/a1395f064e17551bf5228b482a6617976382b0b448b2b3632668023b86aa7718/detection",
+      "last_analysis_date": 1790375659,
+      "reanalyzed": false
+    }
+  ]
+}

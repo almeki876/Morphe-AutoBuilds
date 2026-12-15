@@ -1,0 +1,136 @@
+app=yuucho-ninsho
+source=rushiranpise-universal
+source_name=rushiranpise universal
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/49548484216
+
+traceback_or_error_tail<<EOF
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 10
+2026-12-15 13:25:01 cli: Name: Hex
+2026-12-15 13:25:01 cli: Description: Replaces a hexadecimal patterns of bytes of files in an APK.
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 11
+2026-12-15 13:25:01 cli: Name: Predictive back gesture
+2026-12-15 13:25:01 cli: Description: Enables the predictive back gesture introduced on Android 13.
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 12
+2026-12-15 13:25:01 cli: Name: Override certificate pinning
+2026-12-15 13:25:01 cli: Description: Overrides certificate pinning, allowing to inspect traffic via a proxy.
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 13
+2026-12-15 13:25:01 cli: Name: Change package name
+2026-12-15 13:25:01 cli: Description: Appends ".rivanced" to the package name by default. Changing the package name of the app can lead to unexpected issues.
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 14
+2026-12-15 13:25:01 cli: Name: Disable Play Integrity
+2026-12-15 13:25:01 cli: Description: Prevents apps from using Play Integrity by pretending it is not available.
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 15
+2026-12-15 13:25:01 cli: Name: Spoof Play Age Signals
+2026-12-15 13:25:01 cli: Description: Spoofs Google Play data about the user's age and verification status.
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 16
+2026-12-15 13:25:01 cli: Name: Remove screen capture restriction
+2026-12-15 13:25:01 cli: Description: Removes the restriction of capturing audio from apps that normally wouldn't allow it.
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 17
+2026-12-15 13:25:01 cli: Name: Prevent screenshot detection
+2026-12-15 13:25:01 cli: Description: Removes the registration of all screen capture callbacks. This prevents the app from detecting screenshots.
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 18
+2026-12-15 13:25:01 cli: Name: Remove screenshot restriction
+2026-12-15 13:25:01 cli: Description: Removes the restriction of taking screenshots in apps that normally wouldn't allow it.
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 19
+2026-12-15 13:25:01 cli: Name: Remove share targets
+2026-12-15 13:25:01 cli: Description: Removes share targets like directly sharing to a frequent contact.
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 20
+2026-12-15 13:25:01 cli: Name: Enable ROM signature spoofing
+2026-12-15 13:25:01 cli: Description: Spoofs the signature via the manifest meta-data "fake-signature". This patch only works with ROMs that support signature spoofing.
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 21
+2026-12-15 13:25:01 cli: Name: Spoof keystore security level
+2026-12-15 13:25:01 cli: Description: Forces apps to see Keymaster and Attestation security levels as 'StrongBox' (Level 2).
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 22
+2026-12-15 13:25:01 cli: Name: Spoof root of trust
+2026-12-15 13:25:01 cli: Description: Spoofs device integrity states (Locked Bootloader, Verified OS) for apps that perform local certificate attestation.
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 23
+2026-12-15 13:25:01 cli: Name: Set target SDK version 34
+2026-12-15 13:25:01 cli: Description: Changes the target SDK to version 34 (Android 14). For devices running Android 15+, this will disable edge-to-edge display.
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 24
+2026-12-15 13:25:01 cli: Name: Change version code
+2026-12-15 13:25:01 cli: Description: Changes the version code of the app. This will turn off app store updates and allows downgrading an existing app install to an older app version.
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 25
+2026-12-15 13:25:01 cli: Name: Disable PairIP license check
+2026-12-15 13:25:01 cli: Description: Disable PairIP license and VM checks.
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 cli: 
+2026-12-15 13:25:01 cli: Index: 26
+2026-12-15 13:25:01 cli: Name: Disable Sentry telemetry
+2026-12-15 13:25:01 cli: Description: Disables Sentry telemetry. See https://sentry.io/for/android/ for more information.
+2026-12-15 13:25:01 cli: Enabled: false
+2026-12-15 13:25:01 Patch compatibility is unrestricted (no version constraint); using the latest release
+2026-12-15 13:25:01 ⚠️ yuucho-ninsho: japan-first app fetched via the default route (provider rescue bypasses the Japan handoff by design)
+2026-12-15 13:25:01 🔐 Trying fast gplaydl Google Play path: package=jp.japanpost.jp_bank.FIDOapp current release (no version candidate; no exact version requested)
+2026-12-15 13:25:02 ⚠️  Fast gplaydl failed for jp.japanpost.jp_bank.FIDOapp: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-15 13:25:02 🔐 Downloading current release through playfetch Google Play: package=jp.japanpost.jp_bank.FIDOapp device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-15 13:25:03 📥 playfetch payload progress: files=1 bytes=0
+2026-12-15 13:25:03 📥 playfetch payload progress: files=1 bytes=4161520
+2026-12-15 13:25:04 📥 playfetch payload progress: files=1 bytes=8339408
+2026-12-15 13:25:04 📥 playfetch payload progress: files=1 bytes=11599792
+2026-12-15 13:25:05 📥 playfetch payload progress: files=1 bytes=15400848
+2026-12-15 13:25:05 📥 playfetch payload progress: files=1 bytes=20938608
+2026-12-15 13:25:06 📥 playfetch payload progress: files=1 bytes=25116496
+2026-12-15 13:25:06 📥 playfetch payload progress: files=1 bytes=29425440
+2026-12-15 13:25:07 📥 playfetch payload progress: files=1 bytes=33521424
+2026-12-15 13:25:07 📥 playfetch payload progress: files=1 bytes=35601072
+2026-12-15 13:25:08 📥 playfetch payload progress: files=1 bytes=39780064
+2026-12-15 13:25:08 📥 playfetch payload progress: files=1 bytes=44760752
+2026-12-15 13:25:09 📥 playfetch payload progress: files=1 bytes=48496272
+2026-12-15 13:25:09 📥 playfetch payload progress: files=1 bytes=52379264
+2026-12-15 13:25:10 📥 playfetch payload progress: files=1 bytes=56557152
+2026-12-15 13:25:10 📥 playfetch payload progress: files=1 bytes=60767808
+2026-12-15 13:25:11 📥 playfetch payload progress: files=1 bytes=65011216
+2026-12-15 13:25:11 📥 playfetch payload progress: files=1 bytes=69156352
+2026-12-15 13:25:12 📥 playfetch payload progress: files=1 bytes=73612752
+2026-12-15 13:25:12 📥 playfetch payload progress: files=1 bytes=77790640
+2026-12-15 13:25:13 📥 playfetch payload progress: files=1 bytes=83885440
+2026-12-15 13:25:13 📥 playfetch payload progress: files=2 bytes=85085546
+2026-12-15 13:25:15 Japanese resources: present (aapt resource configuration)
+2026-12-15 13:25:15 ✅ playfetch Google Play hashes and manifest verified: package=jp.japanpost.jp_bank.FIDOapp versionName=18.0.0 versionCode=105 files=1
+2026-12-15 13:25:16 Japanese resources: present (aapt resource configuration)
+2026-12-15 13:25:16 🪪 Verified APK identity: package=jp.japanpost.jp_bank.FIDOapp versionName=18.0.0 versionCode=105
+2026-12-15 13:25:16 📥 Staged integrity-checked APK cache candidate: jp.japanpost.jp_bank.FIDOapp 18.0.0 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-15 13:25:16 🧾 Recorded base APK source: yuucho-ninsho 18.0.0 -> aurora-google-play
+2026-12-15 13:25:16 ✅ Google Play selected as APK origin for yuucho-ninsho v18.0.0
+2026-12-15 13:25:16 Downloaded yuucho-ninsho v18.0.0 from the provider chain into base-apk-input/yuucho-ninsho-rushiranpise-universal-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+Traceback (most recent call last):
+    raise RuntimeError(
+RuntimeError: yuucho-ninsho is configured for japan-first egress; requesting the workflow Tailscale retry before Google Play/provider network access
+2026-12-15 13:25:02 ⚠️  Fast gplaydl failed for jp.japanpost.jp_bank.FIDOapp: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the con
+EOF

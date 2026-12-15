@@ -1,0 +1,39 @@
+app=sd-maid-se
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/49548484216
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-15 13:31:24 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-15 13:31:26 cli: INFO: Package name: eu.darken.sdmse
+2026-12-15 13:31:26 cli: Most common compatible versions:
+2026-12-15 13:31:26 cli: 	2.0.3-rc0 [versionCodes: ARM64_V8A=20003000, ARMEABI_V7A=20003000, X86_64=20003000, X86=20003000] (1 patch)
+2026-12-15 13:31:26 cli: 
+2026-12-15 13:31:26 list-versions for eu.darken.sdmse took 4.8s
+2026-12-15 13:31:26 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: eu.darken.sdmse', 'Most common compatible versions:', '\t2.0.3-rc0 [versionCodes: ARM64_V8A=20003000, ARMEABI_V7A=20003000, X86_64=20003000, X86=20003000] (1 patch)']
+2026-12-15 13:31:26 CLI parsed compatible versions: ['2.0.3-rc0']
+2026-12-15 13:31:27 📦 Using pre-downloaded tools from tools/rushiranpise (4 files)
+2026-12-15 13:31:28 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-15 13:31:28 cli: INFO: Package name: eu.darken.sdmse
+2026-12-15 13:31:28 cli: Most common compatible versions:
+2026-12-15 13:31:28 cli: 	2.0.3-rc0 [versionCodes: ARM64_V8A=20003000, ARMEABI_V7A=20003000, X86_64=20003000, X86=20003000] (1 patch)
+2026-12-15 13:31:28 cli: 
+2026-12-15 13:31:28 list-versions for eu.darken.sdmse took 1.3s
+2026-12-15 13:31:28 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: eu.darken.sdmse', 'Most common compatible versions:', '\t2.0.3-rc0 [versionCodes: ARM64_V8A=20003000, ARMEABI_V7A=20003000, X86_64=20003000, X86=20003000] (1 patch)']
+2026-12-15 13:31:28 CLI parsed compatible versions: ['2.0.3-rc0']
+2026-12-15 13:31:33 ✓ F-Droid resolved patch-required Android identity 2.0.3-rc0 -> 20003000 (2.0.3-rc0)
+2026-12-15 13:31:33 APKPure history metadata status=200 package=eu.darken.sdmse
+2026-12-15 13:31:33 APKPure history metadata found 20 release row(s) for eu.darken.sdmse
+2026-12-15 13:31:33 ✓ APKPure resolved patch-required Android identity 20003000 (2.0.3-rc0) -> 20003000 (2.0.3-rc0) via history API
+2026-12-15 13:31:33 🧩 Patch-compatible release identities for sd-maid-se: 20003000 (2.0.3-rc0)
+2026-12-15 13:31:43 📦 APK cache hit (GitHub): eu.darken.sdmse 2.0.3-rc0 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-15 13:31:45 Observed signer certificate SHA-256 for cached-sd-maid-se-v2.0.3-rc0.apks: afe37fe1ef44c17d661e2ab04c77ee7284ff9540d568ba9a1df56f5f59ceae12
+2026-12-15 13:31:46 Japanese resources: present (aapt resource configuration)
+2026-12-15 13:31:46 🪪 Verified APK identity: package=eu.darken.sdmse versionName=2.0.3-rc0 versionCode=20003000
+2026-12-15 13:31:46 🧾 Recorded base APK source: sd-maid-se 2.0.3-rc0 -> GitHub Base APK Cache (restored from cache)
+2026-12-15 13:31:46 ⚡ Exact Base APK cache hit for sd-maid-se v2.0.3-rc0; skipping Google Play, Tailscale, and mirror providers
+2026-12-15 13:31:46 Downloaded sd-maid-se v2.0.3-rc0 from the provider chain into base-apk-input/sd-maid-se-rushiranpise-arm64-v8a.apks
+EOF

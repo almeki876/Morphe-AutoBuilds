@@ -1,0 +1,43 @@
+app=file-manager
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/49548484216
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-15 13:32:16 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-15 13:32:17 cli: INFO: Package name: com.alphainventor.filemanager
+2026-12-15 13:32:17 cli: Most common compatible versions:
+2026-12-15 13:32:17 cli: 	3.8.2 [versionCodes: ARM64_V8A=2103082, ARMEABI_V7A=2103082, X86_64=2103082, X86=2103082] (1 patch)
+2026-12-15 13:32:17 cli: 
+2026-12-15 13:32:17 list-versions for com.alphainventor.filemanager took 2.8s
+2026-12-15 13:32:17 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: com.alphainventor.filemanager', 'Most common compatible versions:', '\t3.8.2 [versionCodes: ARM64_V8A=2103082, ARMEABI_V7A=2103082, X86_64=2103082, X86=2103082] (1 patch)']
+2026-12-15 13:32:17 CLI parsed compatible versions: ['3.8.2']
+2026-12-15 13:32:19 📦 Using pre-downloaded tools from tools/rushiranpise (4 files)
+2026-12-15 13:32:19 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-15 13:32:20 cli: INFO: Package name: com.alphainventor.filemanager
+2026-12-15 13:32:20 cli: Most common compatible versions:
+2026-12-15 13:32:20 cli: 	3.8.2 [versionCodes: ARM64_V8A=2103082, ARMEABI_V7A=2103082, X86_64=2103082, X86=2103082] (1 patch)
+2026-12-15 13:32:20 cli: 
+2026-12-15 13:32:20 list-versions for com.alphainventor.filemanager took 1.3s
+2026-12-15 13:32:20 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.alphainventor.filemanager', 'Most common compatible versions:', '\t3.8.2 [versionCodes: ARM64_V8A=2103082, ARMEABI_V7A=2103082, X86_64=2103082, X86=2103082] (1 patch)']
+2026-12-15 13:32:20 CLI parsed compatible versions: ['3.8.2']
+2026-12-15 13:32:28 Uptodown API byPackagename status=526 package=com.alphainventor.filemanager
+2026-12-15 13:32:28 Uptodown API package search status=526 package=com.alphainventor.filemanager
+2026-12-15 13:32:31 Uptodown exact current metadata status=200 package=com.alphainventor.filemanager
+2026-12-15 13:32:31 Patch identity lookup via androidapksfree failed for file-manager: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-15 13:32:31 ✓ Aptoide resolved patch-required Android identity 3.8.2 -> 2103082 (3.8.2)
+2026-12-15 13:32:31 🧩 Patch-compatible release identities for file-manager: 2103082 (3.8.2)
+2026-12-15 13:32:43 📦 APK cache hit (GitHub): com.alphainventor.filemanager 3.8.2 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-15 13:32:45 Japanese resources: present (aapt resource configuration)
+2026-12-15 13:32:45 🪪 Verified APK identity: package=com.alphainventor.filemanager versionName=3.8.2 versionCode=2103082
+2026-12-15 13:32:45 🧾 Recorded base APK source: file-manager 3.8.2 -> GitHub Base APK Cache (restored from cache)
+2026-12-15 13:32:45 ⚡ Exact Base APK cache hit for file-manager v3.8.2; skipping Google Play, Tailscale, and mirror providers
+2026-12-15 13:32:45 Downloaded file-manager v3.8.2 from the provider chain into base-apk-input/file-manager-rushiranpise-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-15 13:32:31 Patch identity lookup via androidapksfree failed for file-manager: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+EOF

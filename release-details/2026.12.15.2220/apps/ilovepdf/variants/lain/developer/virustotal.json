@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "ilovepdf-lain-arm64-v8a.apks",
+      "sha256": "56180116f5765e1e5011a4c67e22c74cd6adfd17728bccdddded38a0729508e7",
+      "size": 135466527,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 63,
+      "timeout": 3,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/56180116f5765e1e5011a4c67e22c74cd6adfd17728bccdddded38a0729508e7/detection",
+      "last_analysis_date": 1796921040,
+      "reanalyzed": false
+    }
+  ]
+}

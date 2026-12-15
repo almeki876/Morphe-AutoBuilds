@@ -1,0 +1,47 @@
+app=sleep-as-android
+source=morning-entree
+source_name=Entree3k
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/49548484216
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-15 13:31:23 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/morning-entree/morphe-data (JAR-adjacent)
+2026-12-15 13:31:24 cli: Dec 15, 2026 1:31:24 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-15 13:31:24 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-15 13:31:24 cli:   Morning Entree Patches 1.22.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/morning-entree/morphe-data/tmp/shadow/bundle-patches-1.22.0-85540969990.mpp)
+2026-12-15 13:31:24 cli:     - "Unlock RevenueCat" declared at morningentree.morphe.patches.all.premium.UnlockRevenueCatEntitlementPatchKt.<clinit>(UnlockRevenueCatEntitlementPatch.kt:24)
+2026-12-15 13:31:24 cli: INFO: Package name: com.urbandroid.sleep
+2026-12-15 13:31:24 cli: Most common compatible versions:
+2026-12-15 13:31:24 cli: 	20260616 (1 patch)
+2026-12-15 13:31:24 cli: 
+2026-12-15 13:31:24 list-versions for com.urbandroid.sleep took 1.9s
+2026-12-15 13:31:24 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/morning-entree/morphe-data (JAR-adjacent)', 'Dec 15, 2026 1:31:24 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', '  Morning Entree Patches 1.22.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/morning-entree/morphe-data/tmp/shadow/bundle-patches-1.22.0-85540969990.mpp)', '    - "Unlock RevenueCat" declared at morningentree.morphe.patches.all.premium.UnlockRevenueCatEntitlementPatchKt.<clinit>(UnlockRevenueCatEntitlementPatch.kt:24)', 'INFO: Package name: com.urbandroid.sleep', 'Most common compatible versions:', '\t20260616 (1 patch)']
+2026-12-15 13:31:24 CLI parsed compatible versions: ['20260616']
+2026-12-15 13:31:25 📦 Using pre-downloaded tools from tools/morning-entree (3 files)
+2026-12-15 13:31:26 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-15 13:31:27 cli: Dec 15, 2026 1:31:27 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-15 13:31:27 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-15 13:31:27 cli:   Morning Entree Patches 1.22.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.22.0-88963671951.mpp)
+2026-12-15 13:31:27 cli:     - "Unlock RevenueCat" declared at morningentree.morphe.patches.all.premium.UnlockRevenueCatEntitlementPatchKt.<clinit>(UnlockRevenueCatEntitlementPatch.kt:24)
+2026-12-15 13:31:27 cli: INFO: Package name: com.urbandroid.sleep
+2026-12-15 13:31:27 cli: Most common compatible versions:
+2026-12-15 13:31:27 cli: 	20260616 (1 patch)
+2026-12-15 13:31:27 cli: 
+2026-12-15 13:31:27 list-versions for com.urbandroid.sleep took 1.6s
+2026-12-15 13:31:27 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'Dec 15, 2026 1:31:27 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', '  Morning Entree Patches 1.22.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.22.0-88963671951.mpp)', '    - "Unlock RevenueCat" declared at morningentree.morphe.patches.all.premium.UnlockRevenueCatEntitlementPatchKt.<clinit>(UnlockRevenueCatEntitlementPatch.kt:24)', 'INFO: Package name: com.urbandroid.sleep', 'Most common compatible versions:', '\t20260616 (1 patch)']
+2026-12-15 13:31:27 CLI parsed compatible versions: ['20260616']
+2026-12-15 13:31:35 APKPure history metadata status=200 package=com.urbandroid.sleep
+2026-12-15 13:31:35 APKPure history metadata found 20 release row(s) for com.urbandroid.sleep
+2026-12-15 13:31:36 APKPure CMS archive found 78 release row(s) for com.urbandroid.sleep
+2026-12-15 13:31:36 APKPure CMS archive lists 3 versionCodes for 20260616 (no ABI metadata); trying 231105 first, alternates 231107, 231112
+2026-12-15 13:31:36 🧩 Patch-compatible release identities for sleep-as-android: 231105 (20260616)
+2026-12-15 13:31:47 📦 APK cache hit (GitHub): com.urbandroid.sleep 20260616 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-15 13:31:48 Observed signer certificate SHA-256 for cached-sleep-as-android-v20260616.apk: 2f84fb3c3a39caf201a11154037b50d32c05a4c118b8f139f9c79c15fbd55482
+2026-12-15 13:31:49 Japanese resources: present (aapt resource configuration)
+2026-12-15 13:31:49 🪪 Verified APK identity: package=com.urbandroid.sleep versionName=20260616 versionCode=231105
+2026-12-15 13:31:49 🧾 Recorded base APK source: sleep-as-android 20260616 -> GitHub Base APK Cache (restored from cache)
+2026-12-15 13:31:49 ⚡ Exact Base APK cache hit for sleep-as-android v20260616; skipping Google Play, Tailscale, and mirror providers
+2026-12-15 13:31:49 Downloaded sleep-as-android v20260616 from the provider chain into base-apk-input/sleep-as-android-morning-entree-arm64-v8a.apk
+EOF

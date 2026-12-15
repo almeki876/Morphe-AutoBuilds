@@ -1,0 +1,127 @@
+app=brave-beta
+source=dh6k
+source_name=dh6k
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/49548484216
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-15 13:32:29 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/dh6k/morphe-data (JAR-adjacent)
+2026-12-15 13:32:30 cli: INFO: Package name: com.brave.browser_beta
+2026-12-15 13:32:30 cli: Most common compatible versions:
+2026-12-15 13:32:30 cli: 	Any
+2026-12-15 13:32:30 cli: 
+2026-12-15 13:32:30 list-versions for com.brave.browser_beta took 2.5s
+2026-12-15 13:32:30 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/dh6k/morphe-data (JAR-adjacent)', 'INFO: Package name: com.brave.browser_beta', 'Most common compatible versions:', '\tAny']
+2026-12-15 13:32:30 CLI parsed compatible versions: []
+2026-12-15 13:32:32 📦 Using pre-downloaded tools from tools/dh6k (3 files)
+2026-12-15 13:32:33 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-15 13:32:34 cli: INFO: Package name: com.brave.browser_beta
+2026-12-15 13:32:34 cli: Most common compatible versions:
+2026-12-15 13:32:34 cli: 	Any
+2026-12-15 13:32:34 cli: 
+2026-12-15 13:32:34 list-versions for com.brave.browser_beta took 1.4s
+2026-12-15 13:32:34 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.brave.browser_beta', 'Most common compatible versions:', '\tAny']
+2026-12-15 13:32:34 CLI parsed compatible versions: []
+2026-12-15 13:32:34 🧩 Patch-compatible release identities for brave-beta: 
+2026-12-15 13:32:34 🔐 Trying fast gplaydl Google Play path: package=com.brave.browser_beta current release (no version candidate; no exact version requested)
+2026-12-15 13:32:35 ⚠️  Fast gplaydl failed for com.brave.browser_beta: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-15 13:32:35 🔐 Downloading current release through playfetch Google Play: package=com.brave.browser_beta device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-15 13:32:36 📥 playfetch payload progress: files=1 bytes=0
+2026-12-15 13:33:06 📥 playfetch payload progress: files=1 bytes=0
+2026-12-15 13:33:36 📥 playfetch payload progress: files=0 bytes=0
+2026-12-15 13:33:36 ⚠️  playfetch failed for com.brave.browser_beta: playfetch Google Play download failed: Brave Beta 1.102.69 (versionCode 430206904) -> playfetch-google-play-lrki03_c/downloads
+4 files, 271.1 MiB (mode split)
+
+
+base.apk: Get "https://rr2---sn-uphho-hqal.gvt1.com/play-apps-download-default/download/by-id/AF3DWBfkGpzLDiMDFxTo4XhicYUCStAldu_bYSMV_CIXaT0cwpJRyfcengz15nDMHpuzb7HMokb94xfN_Eslp9k8lGG7iMCwvHayMAKNp2FBWg_4BiZUYf89G2K7vfKfzeTrVZSgxitQ189UjC_mhoIGju65-Zte4g?cpn=Akctqq2o1o6kEYXs&ctier=L&xpc=EgVo5bjzNQ%3D%3D&fvip=1&met=1797341556,&mh=b9&mm=31,29&mn=sn-uphho-hqal,sn-vgqsrn6y&ms=au,rdu&mt=1797340866&mv=u&mvi=2&pl=16&rms=au,au&expire=1797514356&ip=9.234.196.41&ipbits=0&sparams=expire,ipbits,ip,q:,met,mh,mm,mn,ms,mv,mvi,pl,rms,ctier,xpc&signature=4B09C6B61D441D1DA0BA4CA8351AA7DDFE7F11FE.58FB6B7011A0B29A1258C26DC9E2543803468CB1&key=am3": dial tcp 202.191.98.77:443: i/o timeout
+  re-resolving the delivery and retrying
+error: base.apk: Get "https://rr2---sn-uphho-hqal.gvt1.com/play-apps-download-default/download/by-id/AF3DWBfkGpzLDiMDFxTo4XhicYUCStAldu_bYSMV_CIXaT0cwpJRyfcengz15nDMHpuzb7HMokb94xfN_Eslp9k8lGG7iMCwvHayMAKNp2FBWg_4BiZUYf89G2K7vfKfzeTrVZSgxitQ189UjC_mhoIGju65-Zte4g?cpn=0c7C2JjHdqHz53zm&ctier=L&xpc=EgVo5bjzNQ%3D%3D&fvip=1&met=1797341586,&mh=b9&mm=31,29&mn=sn-uphho-hqal,sn-vgqsrn6y&ms=au,rdu&mt=1797341529&mv=u&mvi=2&pl=16&rms=au,au&expire=1797514386&ip=9.234.196.41&ipbits=0&sparams=expire,ipbits,ip,q:,met,mh,mm,mn,ms,mv,mvi,pl,rms,ctier,xpc&signature=C9B8E5285D062E8BEFE85326233BF22A1E06B8D0.78DA20765EF5351B00A08A0EAB25AF6B84BA704C&key=am3": dial tcp 202.191.98.77:443: i/o timeout
+
+hint: the request never reached Google.
+  playfetch honours HTTPS_PROXY / HTTP_PROXY / NO_PROXY if you would rather be explicit.; trying apkeep
+2026-12-15 13:33:36 🔐 Downloading current release through apkeep Google Play: package=com.brave.browser_beta device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-15 13:34:09 ⚠️  apkeep failed for com.brave.browser_beta: apkeep Google Play fallback produced no usable APKs: Downloading com.brave.browser_beta from Google Play...; trying fresh-profile gplaydl safety net
+2026-12-15 13:34:09 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-15 13:34:34    clone/patch/build finished in 25s
+2026-12-15 13:34:38    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 4s
+2026-12-15 13:34:41 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-15 13:34:41 🔐 Retrying Google Play with a fresh local JP device profile: package=com.brave.browser_beta current release (no version candidate; no exact version requested)
+2026-12-15 13:34:59 ⚠️  Google Play rescue download failed for brave-beta (current): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; playfetch: playfetch Google Play download failed: Brave Beta 1.102.69 (versionCode 430206904) -> playfetch-google-play-lrki03_c/downloads
+4 files, 271.1 MiB (mode split)
+
+
+base.apk: Get "https://rr2---sn-uphho-hqal.gvt1.com/play-apps-download-default/download/by-id/AF3DWBfkGpzLDiMDFxTo4XhicYUCStAldu_bYSMV_CIXaT0cwpJRyfcengz15nDMHpuzb7HMokb94xfN_Eslp9k8lGG7iMCwvHayMAKNp2FBWg_4BiZUYf89G2K7vfKfzeTrVZSgxitQ189UjC_mhoIGju65-Zte4g?cpn=Akctqq2o1o6kEYXs&ctier=L&xpc=EgVo5bjzNQ%3D%3D&fvip=1&met=1797341556,&mh=b9&mm=31,29&mn=sn-uphho-hqal,sn-vgqsrn6y&ms=au,rdu&mt=1797340866&mv=u&mvi=2&pl=16&rms=au,au&expire=1797514356&ip=9.234.196.41&ipbits=0&sparams=expire,ipbits,ip,q:,met,mh,mm,mn,ms,mv,mvi,pl,rms,ctier,xpc&signature=4B09C6B61D441D1DA0BA4CA8351AA7DDFE7F11FE.58FB6B7011A0B29A1258C26DC9E2543803468CB1&key=am3": dial tcp 202.191.98.77:443: i/o timeout
+  re-resolving the delivery and retrying
+error: base.apk: Get "https://rr2---sn-uphho-hqal.gvt1.com/play-apps-download-default/download/by-id/AF3DWBfkGpzLDiMDFxTo4XhicYUCStAldu_bYSMV_CIXaT0cwpJRyfcengz15nDMHpuzb7HMokb94xfN_Eslp9k8lGG7iMCwvHayMAKNp2FBWg_4BiZUYf89G2K7vfKfzeTrVZSgxitQ189UjC_mhoIGju65-Zte4g?cpn=0c7C2JjHdqHz53zm&ctier=L&xpc=EgVo5bjzNQ%3D%3D&fvip=1&met=1797341586,&mh=b9&mm=31,29&mn=sn-uphho-hqal,sn-vgqsrn6y&ms=au,rdu&mt=1797341529&mv=u&mvi=2&pl=16&rms=au,au&expire=1797514386&ip=9.234.196.41&ipbits=0&sparams=expire,ipbits,ip,q:,met,mh,mm,mn,ms,mv,mvi,pl,rms,ctier,xpc&signature=C9B8E5285D062E8BEFE85326233BF22A1E06B8D0.78DA20765EF5351B00A08A0EAB25AF6B84BA704C&key=am3": dial tcp 202.191.98.77:443: i/o timeout
+
+hint: the request never reached Google.
+  playfetch honours HTTPS_PROXY / HTTP_PROXY / NO_PROXY if you would rather be explicit.; apkeep: apkeep Google Play fallback produced no usable APKs: Downloading com.brave.browser_beta from Google Play...; fresh-profile-gplaydl: fresh-profile gplaydl exited non-zero: [31m│[0m   [2m157 [0m[2m│   │   │   [0m[94mtry[0m:                                                       [31m│[0m
+[31m│[0m [31m❱ [0m158 [2m│   │   │   │   [0m[96mself[0m.gen.throw(typ, value, traceback)                  [31m│[0m
+[31m│[0m   [2m159 [0m[2m│   │   │   [0m[94mexcept[0m [96mStopIteration[0m [94mas[0m exc:                               [31m│[0m
+[31m│[0m   [2m160 [0m[2m│   │   │   │   [0m[2m# Suppress StopIteration *unless* it's the same [0m       [31m│[0m
+[31m│[0m       [2mexception that[0m                                                         [31m│[0m
+[31m│[0m   [2m161 [0m[2m│   │   │   │   [0m[2m# was passed to throw().  This prevents a [0m             [31m│[0m
+[31m│[0m       [2mStopIteration[0m                                                          [31m│[0m
+[31m│[0m                                                                              [31m│[0m
+[31m│[0m [2m/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/httpx/_[0m [31m│[0m
+[31m│[0m [2mtransports/[0m[1mdefault.py[0m:118 in map_httpcore_exceptions                         [31m│[0m
+[31m│[0m                                                                              [31m│[0m
+[31m│[0m   [2m115 [0m[2m│   │   │   [0m[94mraise[0m                                                      [31m│[0m
+[31m│[0m   [2m116 [0m[2m│   │   [0m                                                               [31m│[0m
+[31m│[0m   [2m117 [0m[2m│   │   [0mmessage = [96mstr[0m(exc)                                             [31m│[0m
+[31m│[0m [31m❱ [0m118 [2m│   │   [0m[1;4;94mraise[0m[1;4m mapped_exc(message) [0m[1;4;94mfrom[0m[1;4;90m [0m[1;4;96mexc[0m                             [31m│[0m
+[31m│[0m   [2m119 [0m                                                                       [31m│[0m
+[31m│[0m   [2m120 [0m                                                                       [31m│[0m
+[31m│[0m   [2m121 [0m[94mclass[0m[90m [0m[4;92mResponseStream[0m(SyncByteStream):                                  [31m│[0m
+[31m╰──────────────────────────────────────────────────────────────────────────────╯[0m
+[1;91mConnectTimeout[0m; trying next candidate or fallback downloaders
+2026-12-15 13:34:59 ⚠️  apkmirror: CLI/patch version lookup failed for brave-beta, falling back to get_latest_version
+2026-12-15 13:35:08 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/brave-software/brave-browser-beta/
+2026-12-15 13:35:09 APKMirror discovery page recovered via browser: https://www.apkmirror.com/uploads/?appcategory=brave-browser-beta
+2026-12-15 13:35:12 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.brave.browser_beta
+2026-12-15 13:35:16 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=brave-browser-beta
+2026-12-15 13:35:19 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=brave-beta
+2026-12-15 13:35:19 ❌ apkmirror: could not resolve any version for brave-beta
+2026-12-15 13:35:19 🛟 fdroid: derived fallback config for brave-beta from package com.brave.browser_beta
+2026-12-15 13:35:19 ⚠️  fdroid: CLI/patch version lookup failed for brave-beta, falling back to get_latest_version
+2026-12-15 13:35:27 ❌ fdroid: could not resolve any version for brave-beta
+2026-12-15 13:35:27 ⚠️  apkpure: CLI/patch version lookup failed for brave-beta, falling back to get_latest_version
+2026-12-15 13:35:27 APKPure history metadata status=200 package=com.brave.browser_beta
+2026-12-15 13:35:27 APKPure history metadata found 20 release row(s) for com.brave.browser_beta
+2026-12-15 13:35:27 APKPure history API reports 430206904 (1.102.69) for brave-beta
+2026-12-15 13:35:27 🔍 apkpure: trying compatible version 1.102.69 for brave-beta
+2026-12-15 13:35:35 APKPure reused versionCode 430206904 discovered by an earlier provider
+2026-12-15 13:35:35 APKPure history metadata status=200 package=com.brave.browser_beta
+2026-12-15 13:35:35 APKPure history metadata found 20 release row(s) for com.brave.browser_beta
+2026-12-15 13:35:35 APKPure history API matched 430206904 (1.102.69) for brave-beta
+2026-12-15 13:36:36 URL: https://data.winudf.com/XAPK/Y29tLmJyYXZlLmJyb3dzZXJfYmV0YV80MzAyMDY5MDRfNWE4NjU5NWQ [284678700/284678700] -> "brave-beta-apkpure-1.102.69.apk" [1]
+2026-12-15 13:36:38 Observed signer certificate SHA-256 for brave-beta-apkpure-1.102.69.apk: 9c2db70513515fdbfbbc585b3edf3d7123d4dc67c94ffd306361c1d79bbf18ac
+2026-12-15 13:36:41 ⚠️  Japanese resources: absent (recorded only; not gated): all nested APKs were inspected; no Japanese resources were found
+2026-12-15 13:36:42 📥 Staged integrity-checked APK cache candidate: com.brave.browser_beta 1.102.69 (apkpure, profile=apkpure-arm64-v8a-generic-v1)
+2026-12-15 13:36:44 🧾 Recorded base APK source: brave-beta 1.102.69 -> APKPure
+2026-12-15 13:36:44 ✅ apkpure: downloaded brave-beta v1.102.69 -> brave-beta-apkpure-1.102.69.apk
+2026-12-15 13:36:44 ⏱️  apkpure: candidate 1.102.69 for brave-beta succeeded in 69.1s
+2026-12-15 13:36:46 Observed signer certificate SHA-256 for brave-beta-apkpure-1.102.69.apk: 9c2db70513515fdbfbbc585b3edf3d7123d4dc67c94ffd306361c1d79bbf18ac
+2026-12-15 13:36:47 ⚠️  Japanese resources: absent (recorded only; not gated): all nested APKs were inspected; no Japanese resources were found
+2026-12-15 13:36:47 🪪 Verified APK identity: package=com.brave.browser_beta versionName=1.102.69 versionCode=430206904
+2026-12-15 13:36:48 Downloaded brave-beta v1.102.69 from the provider chain into base-apk-input/brave-beta-dh6k-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-15 13:32:35 ⚠️  Fast gplaydl failed for com.brave.browser_beta: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configura
+2026-12-15 13:33:36 ⚠️  playfetch failed for com.brave.browser_beta: playfetch Google Play download failed: Brave Beta 1.102.69 (versionCode 430206904) -> playfetch-google-play-lrki03_c/downloads
+error: base.apk: Get "https://rr2---sn-uphho-hqal.gvt1.com/play-apps-download-default/download/by-id/AF3DWBfkGpzLDiMDFxTo4XhicYUCStAldu_bYSMV_CIXaT0cwpJRyfcengz15nDMHpuzb7HMokb94xfN_Eslp9k8lGG7iMCwvHayMAKNp2FBWg_4BiZUYf89G2K7vfKfzeTrVZSgxitQ189UjC_mhoIGju65-Zte4g?cpn=0c7C2JjHdqHz53zm&ctier=L&xpc=EgVo5bjzNQ%3D%3D&fvip=1&met=1797341586,&mh=b9&mm=31,29&mn=sn-uphho-hqal,sn-vgqsrn6y&ms=au,rdu&mt=1797341529&mv=u&mvi=2&pl=16&rms=au,au&expire=1797514386&ip=9.234.196.41&ipbits=0&sparams=expire,ipbits,ip,
+2026-12-15 13:34:09 ⚠️  apkeep failed for com.brave.browser_beta: apkeep Google Play fallback produced no usable APKs: Downloading com.brave.browser_beta from Google Play...; trying fresh-profile gplaydl safety net
+2026-12-15 13:34:59 ⚠️  Google Play rescue download failed for brave-beta (current): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow pas
+error: base.apk: Get "https://rr2---sn-uphho-hqal.gvt1.com/play-apps-download-default/download/by-id/AF3DWBfkGpzLDiMDFxTo4XhicYUCStAldu_bYSMV_CIXaT0cwpJRyfcengz15nDMHpuzb7HMokb94xfN_Eslp9k8lGG7iMCwvHayMAKNp2FBWg_4BiZUYf89G2K7vfKfzeTrVZSgxitQ189UjC_mhoIGju65-Zte4g?cpn=0c7C2JjHdqHz53zm&ctier=L&xpc=EgVo5bjzNQ%3D%3D&fvip=1&met=1797341586,&mh=b9&mm=31,29&mn=sn-uphho-hqal,sn-vgqsrn6y&ms=au,rdu&mt=1797341529&mv=u&mvi=2&pl=16&rms=au,au&expire=1797514386&ip=9.234.196.41&ipbits=0&sparams=expire,ipbits,ip,
+[31m│[0m [31m❱ [0m158 [2m│   │   │   │   [0m[96mself[0m.gen.throw(typ, value, traceback)                  [31m│[0m
+[31m│[0m       [2mexception that[0m                                                         [31m│[0m
+[31m│[0m [2mtransports/[0m[1mdefault.py[0m:118 in map_httpcore_exceptions                         [31m│[0m
+2026-12-15 13:34:59 ⚠️  apkmirror: CLI/patch version lookup failed for brave-beta, falling back to get_latest_version
+2026-12-15 13:35:19 ❌ apkmirror: could not resolve any version for brave-beta
+2026-12-15 13:35:19 ⚠️  fdroid: CLI/patch version lookup failed for brave-beta, falling back to get_latest_version
+2026-12-15 13:35:27 ❌ fdroid: could not resolve any version for brave-beta
+2026-12-15 13:35:27 ⚠️  apkpure: CLI/patch version lookup failed for brave-beta, falling back to get_latest_version
+EOF

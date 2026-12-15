@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "crunchyroll-nekogryphou-arm64-v8a.apks",
+      "sha256": "9f68911c5ff53e4dea477f7ab445f4c817ba27df0b8f480c8082b8253f2f7f9a",
+      "size": 115897185,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 61,
+      "timeout": 5,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/9f68911c5ff53e4dea477f7ab445f4c817ba27df0b8f480c8082b8253f2f7f9a/detection",
+      "last_analysis_date": 1796920431,
+      "reanalyzed": false
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+app=wps-office
+source=gindoki19
+source_name=ginDoki19
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/49548484216
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-15 13:23:21 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/gindoki19/morphe-data (JAR-adjacent)
+2026-12-15 13:23:22 cli: INFO: Package name: cn.wps.moffice_eng
+2026-12-15 13:23:22 cli: Most common compatible versions:
+2026-12-15 13:23:22 cli: 	26.11.1 [versionCodes: ARM64_V8A=1651, ARMEABI_V7A=1651, X86_64=1651, X86=1651] (1 patch)
+2026-12-15 13:23:22 cli: 
+2026-12-15 13:23:22 list-versions for cn.wps.moffice_eng took 4.0s
+2026-12-15 13:23:22 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/gindoki19/morphe-data (JAR-adjacent)', 'INFO: Package name: cn.wps.moffice_eng', 'Most common compatible versions:', '\t26.11.1 [versionCodes: ARM64_V8A=1651, ARMEABI_V7A=1651, X86_64=1651, X86=1651] (1 patch)']
+2026-12-15 13:23:22 CLI parsed compatible versions: ['26.11.1']
+2026-12-15 13:23:24 📦 Using pre-downloaded tools from tools/gindoki19 (10 files)
+2026-12-15 13:23:24 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-15 13:23:25 cli: INFO: Package name: cn.wps.moffice_eng
+2026-12-15 13:23:25 cli: Most common compatible versions:
+2026-12-15 13:23:25 cli: 	26.11.1 [versionCodes: ARM64_V8A=1651, ARMEABI_V7A=1651, X86_64=1651, X86=1651] (1 patch)
+2026-12-15 13:23:25 cli: 
+2026-12-15 13:23:25 list-versions for cn.wps.moffice_eng took 1.0s
+2026-12-15 13:23:25 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: cn.wps.moffice_eng', 'Most common compatible versions:', '\t26.11.1 [versionCodes: ARM64_V8A=1651, ARMEABI_V7A=1651, X86_64=1651, X86=1651] (1 patch)']
+2026-12-15 13:23:25 CLI parsed compatible versions: ['26.11.1']
+2026-12-15 13:23:31 APKPure history metadata status=200 package=cn.wps.moffice_eng
+2026-12-15 13:23:31 APKPure history metadata found 20 release row(s) for cn.wps.moffice_eng
+2026-12-15 13:23:31 ✓ APKPure resolved patch-required Android identity 26.11.1 -> 1651 (26.11.1) via history API
+2026-12-15 13:23:31 🧩 Patch-compatible release identities for wps-office: 1651 (26.11.1)
+2026-12-15 13:23:45 📦 APK cache hit (GitHub): cn.wps.moffice_eng 26.11.1 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-15 13:23:48 Observed signer certificate SHA-256 for cached-wps-office-v26.11.1.apks: 643990878d3ca83952a5be5f3e58d9f8bb6cdc57bf0f228700212071c68db3d7
+2026-12-15 13:23:51 Japanese resources: present (aapt resource configuration)
+2026-12-15 13:23:52 🪪 Verified APK identity: package=cn.wps.moffice_eng versionName=26.11.1 versionCode=1651
+2026-12-15 13:23:54 🧾 Recorded base APK source: wps-office 26.11.1 -> GitHub Base APK Cache (restored from cache)
+2026-12-15 13:23:54 ⚡ Exact Base APK cache hit for wps-office v26.11.1; skipping Google Play, Tailscale, and mirror providers
+2026-12-15 13:23:55 Downloaded wps-office v26.11.1 from the provider chain into base-apk-input/wps-office-gindoki19-arm64-v8a.apks
+EOF

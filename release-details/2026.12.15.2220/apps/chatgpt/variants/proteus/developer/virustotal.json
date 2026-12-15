@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "chatgpt-proteus-arm64-v8a.apks",
+      "sha256": "38f3e5c1b0c9b2f6a52769cc7c639f70ce77ca597ce6b13ff69676f73ca256e5",
+      "size": 61409709,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 58,
+      "timeout": 6,
+      "failure": 1,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/38f3e5c1b0c9b2f6a52769cc7c639f70ce77ca597ce6b13ff69676f73ca256e5/detection",
+      "last_analysis_date": 1796925497,
+      "reanalyzed": false
+    }
+  ]
+}
