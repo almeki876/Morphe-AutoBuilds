@@ -273,7 +273,19 @@ class ProviderChainEndToEndTests(unittest.TestCase):
             mock.patch.object(apk_cache, "CACHE_DIR", work / "cache"),
             mock.patch.dict(os.environ,
                             {"HTTP_RETRY_BASE_SECONDS": "0.01",
-                             "HTTP_RETRY_MAX_SECONDS": "0.05"}),
+                             "HTTP_RETRY_MAX_SECONDS": "0.05",
+                             # Signer observations must stay inside the
+                             # test's temp dir: the default registry is
+                             # the committed tree file, and this
+                             # fixture's throwaway keystore differs on
+                             # every run, so recording it there both
+                             # dirties the tree and makes a later run
+                             # (or the gh-guard nested run) see a
+                             # signer "change" for hqe2e.
+                             "MORPHE_SIGNER_REGISTRY":
+                                 str(work / "signer-observations.json"),
+                             "MORPHE_SIGNER_DELTA_PATH":
+                                 str(work / "signer-delta.json")}),
         ]
         # P-78: the download layer refuses non-HTTPS / non-public
         # URLs, so the loopback fixture needs an explicit, narrow
