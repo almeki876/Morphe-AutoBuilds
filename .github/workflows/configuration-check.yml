@@ -208,9 +208,13 @@ jobs:
         # GitHub-hosted runners refuse unprivileged user
         # namespaces (unshare -rn fails writing uid_map), so use
         # sudo for a plain network namespace instead.
+        # sudo also resets PATH/HOME, which would lose the
+        # setup-python interpreter and its dependencies, so drop
+        # back to the runner user inside the namespace with the
+        # original PATH/HOME restored.
         run: |
           sudo unshare -n bash -c \
-            'ip link set lo up 2>/dev/null; python3 scripts/ci_fast_gate.py'
+            "ip link set lo up 2>/dev/null; exec setpriv --reuid=$(id -u) --regid=$(id -g) --clear-groups env PATH=\"$PATH\" HOME=\"$HOME\" python3 scripts/ci_fast_gate.py"
 
       - name: Check Test Count Floor
         run: python3 scripts/check_test_count.py
