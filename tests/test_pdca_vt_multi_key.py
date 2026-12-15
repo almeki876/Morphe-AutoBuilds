@@ -19,7 +19,7 @@ from scripts import recover_virustotal_results as recover_module
 from scripts.virustotal import VirusTotalClient, VirusTotalError
 from src import virustotal_identity
 from src.redaction import redact_secrets
-from src.virustotal_keys import ApiKeyRing, is_quota_error, parse_api_keys
+from src.virustotal_keys import ApiKeyRing, api_keys_from_env, is_quota_error, parse_api_keys
 
 KEY1 = "aaaa1111bbbb2222cccc3333dddd4444"
 KEY2 = "eeee5555ffff6666aaaa7777bbbb8888"
@@ -233,11 +233,55 @@ class IdentityRotationTests(unittest.TestCase):
         self.assertEqual(len(identities), 1)
 
 
+KEY3 = "9999aaaabbbbccccddddeeeeffff0000"
+
+
+class SpareSecretEnvTests(unittest.TestCase):
+    def test_spare_secrets_combine_with_primary_and_dedupe(self):
+        env = {
+            "VIRUSTOTAL_API_KEY": f"{KEY1},{KEY2}",
+            "VIRUSTOTAL_API_KEY_2": KEY3,
+            "VIRUSTOTAL_API_KEY_3": KEY2,
+        }
+        with mock.patch.dict(os.environ, env, clear=True):
+            self.assertEqual(api_keys_from_env(), [KEY1, KEY2, KEY3])
+
+    def test_spare_secret_alone_enables_keys(self):
+        with mock.patch.dict(
+            os.environ, {"VIRUSTOTAL_API_KEY_2": KEY2}, clear=True
+        ):
+            self.assertEqual(api_keys_from_env(), [KEY2])
+            self.assertTrue(ApiKeyRing(api_keys_from_env()))
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(api_keys_from_env(), [])
+
+    def test_workflow_passes_spare_secrets_everywhere(self):
+        from pathlib import Path
+
+        workflow = Path(".github/workflows/build.yml").read_text(
+            encoding="utf-8"
+        )
+        primary = workflow.count(
+            "VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}"
+        )
+        self.assertGreater(primary, 0)
+        for suffix in ("_2", "_3"):
+            self.assertEqual(
+                workflow.count(
+                    f"VIRUSTOTAL_API_KEY{suffix}: "
+                    f"${{{{ secrets.VIRUSTOTAL_API_KEY{suffix} }}}}"
+                ),
+                primary,
+            )
+
+
 class RedactionTests(unittest.TestCase):
     def test_key_list_never_survives_redaction(self):
         for text in (
             f"VIRUSTOTAL_API_KEY={KEY1},{KEY2} done",
             f"x-apikey: {KEY1},{KEY2}",
+            f"VIRUSTOTAL_API_KEY_2={KEY2}",
+            f"VIRUSTOTAL_API_KEY_3: {KEY2}",
         ):
             redacted = redact_secrets(text)
             self.assertNotIn(KEY1, redacted)

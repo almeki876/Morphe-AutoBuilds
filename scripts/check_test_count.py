@@ -227,7 +227,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # (test_pdca_b10_ci_gate) and the floor is re-pinned mechanically
 # to the discovered count, verified with --exact:
 # floor 2619 + 17 (drift) + 20 = 2656.
-MINIMUM_DISCOVERED_TESTS = 3072
+# VT spare-secret keys 2026-12-16 (+3, test_pdca_vt_multi_key
+# SpareSecretEnvTests) -- floor 3072 + 3 = 3075.
+MINIMUM_DISCOVERED_TESTS = 3075
 
 
 def count_discovered(root: Path = ROOT) -> int:

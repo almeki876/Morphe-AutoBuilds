@@ -1,7 +1,10 @@
 """Multiple VirusTotal API keys from one secret (PDCA P-63).
 
 ``VIRUSTOTAL_API_KEY`` may hold several keys separated by commas
-and/or newlines.  A single key keeps the historical behaviour
+and/or newlines, and spare keys may live in the separate
+``VIRUSTOTAL_API_KEY_2`` / ``VIRUSTOTAL_API_KEY_3`` secrets (the
+primary secret's value cannot be read back to append to it); all
+configured values are combined, duplicates dropped.  A single key keeps the historical behaviour
 exactly.  When VirusTotal answers a quota/rate-limit error
 (HTTP 429 / QuotaExceededError) the ring marks that key exhausted
 for the rest of the process and hands out the next one, so a
@@ -52,8 +55,17 @@ def parse_api_keys(raw: object) -> list[str]:
     return keys
 
 
+ENV_NAMES = (
+    "VIRUSTOTAL_API_KEY",
+    "VIRUSTOTAL_API_KEY_2",
+    "VIRUSTOTAL_API_KEY_3",
+)
+
+
 def api_keys_from_env(name: str = "VIRUSTOTAL_API_KEY") -> list[str]:
-    return parse_api_keys(os.environ.get(name, ""))
+    """Keys from ``name`` plus its ``_2``/``_3`` spare-secret siblings."""
+    names = ENV_NAMES if name == "VIRUSTOTAL_API_KEY" else (name,)
+    return parse_api_keys([os.environ.get(item, "") for item in names])
 
 
 def is_quota_error(status: object, code: object = "") -> bool:

@@ -723,6 +723,8 @@ jobs:
           SOURCE: ${{ matrix.source }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+          VIRUSTOTAL_API_KEY_2: ${{ secrets.VIRUSTOTAL_API_KEY_2 }}
+          VIRUSTOTAL_API_KEY_3: ${{ secrets.VIRUSTOTAL_API_KEY_3 }}
           GPLAYDL_API_KEY: ${{ secrets.GPLAYDL_API_KEY }}
           GPLAY_EMAIL: ${{ secrets.GPLAY_EMAIL }}
           GPLAY_AAS_TOKEN: ${{ secrets.GPLAY_AAS_TOKEN }}
@@ -781,6 +783,8 @@ jobs:
           SOURCE: ${{ matrix.source }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+          VIRUSTOTAL_API_KEY_2: ${{ secrets.VIRUSTOTAL_API_KEY_2 }}
+          VIRUSTOTAL_API_KEY_3: ${{ secrets.VIRUSTOTAL_API_KEY_3 }}
           GPLAYDL_API_KEY: ${{ secrets.GPLAYDL_API_KEY }}
           GPLAY_EMAIL: ${{ secrets.GPLAY_EMAIL }}
           GPLAY_AAS_TOKEN: ${{ secrets.GPLAY_AAS_TOKEN }}
@@ -818,6 +822,8 @@ jobs:
           SOURCE: ${{ matrix.source }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+          VIRUSTOTAL_API_KEY_2: ${{ secrets.VIRUSTOTAL_API_KEY_2 }}
+          VIRUSTOTAL_API_KEY_3: ${{ secrets.VIRUSTOTAL_API_KEY_3 }}
           GPLAYDL_API_KEY: ${{ secrets.GPLAYDL_API_KEY }}
           GPLAY_EMAIL: ${{ secrets.GPLAY_EMAIL }}
           GPLAY_AAS_TOKEN: ${{ secrets.GPLAY_AAS_TOKEN }}
@@ -884,6 +890,8 @@ jobs:
         if: success() && github.event.inputs.verify_mode != 'download-probe'
         env:
           VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+          VIRUSTOTAL_API_KEY_2: ${{ secrets.VIRUSTOTAL_API_KEY_2 }}
+          VIRUSTOTAL_API_KEY_3: ${{ secrets.VIRUSTOTAL_API_KEY_3 }}
           # Audit D8: the base scan gets the same global budget and
           # provenance stamping as the final scan (previously it was
           # unbounded by the new mechanism and carried no RELEASE_TAG
@@ -906,7 +914,7 @@ jobs:
           VT_USAGE_DELTA_PATH: vt-usage-delta.json
         run: |
           mkdir -p vt-results
-          if [ -n "$VIRUSTOTAL_API_KEY" ]; then
+          if [ -n "$VIRUSTOTAL_API_KEY$VIRUSTOTAL_API_KEY_2$VIRUSTOTAL_API_KEY_3" ]; then
             echo "Starting concurrent VirusTotal base APK scan..."
             (
               python3 -m scripts.scan_virustotal \
@@ -2106,6 +2114,8 @@ jobs:
         timeout-minutes: 15
         env:
           VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+          VIRUSTOTAL_API_KEY_2: ${{ secrets.VIRUSTOTAL_API_KEY_2 }}
+          VIRUSTOTAL_API_KEY_3: ${{ secrets.VIRUSTOTAL_API_KEY_3 }}
           VT_RECOVERY_BUDGET_SECONDS: '600'
           VT_REQUEST_INTERVAL_SECONDS: '8'
           VT_API_USAGE_PATH: virustotal-api-usage.json
@@ -2574,6 +2584,8 @@ jobs:
         timeout-minutes: 15
         env:
           VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+          VIRUSTOTAL_API_KEY_2: ${{ secrets.VIRUSTOTAL_API_KEY_2 }}
+          VIRUSTOTAL_API_KEY_3: ${{ secrets.VIRUSTOTAL_API_KEY_3 }}
           VT_RECOVERY_BUDGET_SECONDS: '600'
           VT_REQUEST_INTERVAL_SECONDS: '8'
           VT_API_USAGE_PATH: virustotal-api-usage.json

@@ -29,7 +29,7 @@ from scripts.virustotal import (
     markdown_report,
     sha256_file,
 )
-from src.virustotal_keys import parse_api_keys
+from src.virustotal_keys import api_keys_from_env
 from scripts.virustotal_report import (
     cache_max_age_seconds,
     is_passing_verdict,
@@ -704,7 +704,7 @@ def _write_github_summary(
 
 def main() -> int:
     args = parse_args()
-    api_key = parse_api_keys(os.environ.get("VIRUSTOTAL_API_KEY", ""))
+    api_key = api_keys_from_env()
     if not api_key:
         print("::error::VIRUSTOTAL_API_KEY is missing. Refusing to publish unscanned APKs.", file=sys.stderr)
         return 2

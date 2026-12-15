@@ -55,7 +55,7 @@ if str(REPOSITORY_ROOT) not in sys.path:
 
 from scripts import virustotal_gate
 from scripts.merge_virustotal_reports import dict_to_scan_result
-from src.virustotal_keys import ApiKeyRing, is_quota_error, parse_api_keys
+from src.virustotal_keys import ApiKeyRing, api_keys_from_env, is_quota_error, parse_api_keys
 from scripts.virustotal_report import (
     ScanResult,
     cache_max_age_seconds,
@@ -1022,7 +1022,7 @@ def main(argv: list[str] | None = None) -> int:
             args.report,
             args.markdown,
             args.base_inputs,
-            api_key=os.environ.get("VIRUSTOTAL_API_KEY", ""),
+            api_key=api_keys_from_env(),
             budget_seconds=budget,
             request_interval=interval,
             title=args.title,
