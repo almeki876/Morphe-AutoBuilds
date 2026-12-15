@@ -205,8 +205,11 @@ jobs:
         # PDCA P-46: complementary structural check for the
         # curl_cffi socket-guard bypass -- the fast subset must
         # pass with no network namespace connectivity at all.
+        # GitHub-hosted runners refuse unprivileged user
+        # namespaces (unshare -rn fails writing uid_map), so use
+        # sudo for a plain network namespace instead.
         run: |
-          unshare -rn bash -c \
+          sudo unshare -n bash -c \
             'ip link set lo up 2>/dev/null; python3 scripts/ci_fast_gate.py'
 
       - name: Check Test Count Floor

@@ -134,7 +134,7 @@ _socket.create_connection = _guarded_create_connection
 # ``from curl_cffi import requests`` after this package is
 # imported, so patching the shared ``requests`` module's Session
 # class covers them.  The complementary no-network run under
-# ``unshare -rn`` is wired into Repository Validation.
+# ``sudo unshare -n`` is wired into Repository Validation.
 def _guard_curl_cffi() -> None:
     try:
         from curl_cffi import requests as _curl_requests

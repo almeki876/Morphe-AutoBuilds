@@ -131,7 +131,7 @@ class ValidationWorkflowTests(unittest.TestCase):
         self.assertIn("integration_backlog.py", self.runs)
 
     def test_no_network_step_wired(self) -> None:
-        self.assertIn("unshare -rn", self.runs)
+        self.assertIn("sudo unshare -n", self.runs)
 
     def test_health_summary_failure_is_visible(self) -> None:
         for step in self.steps:
