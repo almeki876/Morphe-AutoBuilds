@@ -34,6 +34,7 @@ from src import uptodown as legacy
 from src import uptodown_machine as fallback
 from src import utils
 from src.versioning import VersionCandidate, parse_candidate, remember_version_code
+from src.virustotal_keys import api_keys_from_env
 
 
 _API_PAGE_LIMIT = 50
@@ -523,7 +524,7 @@ def _resolve_current_page_identities(
     pending: set[int],
 ) -> None:
     """Enrich current releases via provider SHA-256 and VT manifest metadata."""
-    if not os.getenv("VIRUSTOTAL_API_KEY", "").strip():
+    if not api_keys_from_env():
         return
 
     for slug in _configured_slugs(package):
@@ -561,7 +562,7 @@ def _resolve_historical_page_identities(
     currently serves. Patch targets are usually older, so each pending
     candidate is also looked up on its own historical download page.
     """
-    if not os.getenv("VIRUSTOTAL_API_KEY", "").strip():
+    if not api_keys_from_env():
         return
 
     for slug in _configured_slugs(package):

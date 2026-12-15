@@ -104,7 +104,7 @@ Add these under the repository's **Settings → Secrets and variables → Action
 | Secret | Purpose |
 | --- | --- |
 | `PAT` | Reads private patch sources, updates secrets during Google Play account registration, and writes the cache/code backup to the backup repository |
-| `VIRUSTOTAL_API_KEY` | Scans the original, unpatched APK |
+| `VIRUSTOTAL_API_KEY` | Scans the original, unpatched APK. Multiple keys may be comma- or newline-separated; on a quota error the next key takes over |
 | `GPLAYDL_API_KEY` | Downloads apps from Google Play with gplaydl |
 | `GPLAY_EMAIL` | Email address of the registered Google Play account |
 | `GPLAY_AAS_TOKEN` | AAS token obtained through the gplaydl Authenticator |

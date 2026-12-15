@@ -29,6 +29,7 @@ from scripts.virustotal import (
     markdown_report,
     sha256_file,
 )
+from src.virustotal_keys import parse_api_keys
 from scripts.virustotal_report import (
     cache_max_age_seconds,
     is_passing_verdict,
@@ -238,7 +239,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def _client(
-    api_key: str, *, global_deadline: float | None = None
+    api_key: object, *, global_deadline: float | None = None
 ) -> InstrumentedVirusTotalClient:
     initial_interval = float(os.environ.get("VT_REQUEST_INTERVAL_SECONDS", "8"))
     return InstrumentedVirusTotalClient(
@@ -703,7 +704,7 @@ def _write_github_summary(
 
 def main() -> int:
     args = parse_args()
-    api_key = os.environ.get("VIRUSTOTAL_API_KEY", "").strip()
+    api_key = parse_api_keys(os.environ.get("VIRUSTOTAL_API_KEY", ""))
     if not api_key:
         print("::error::VIRUSTOTAL_API_KEY is missing. Refusing to publish unscanned APKs.", file=sys.stderr)
         return 2
@@ -762,7 +763,12 @@ def main() -> int:
     def flush_vt_usage() -> None:
         nonlocal recorded_requests
         with flush_lock:
-            total = int(client.telemetry_snapshot().get("logical_requests", 0))
+            # Count actual HTTP attempts (key rotations included)
+            # so the daily ledger cannot undercount consumption.
+            total = int(
+                getattr(client, "http_request_count", 0)
+                or client.telemetry_snapshot().get("logical_requests", 0)
+            )
             delta = total - recorded_requests
             if delta > 0:
                 recorded_requests = total

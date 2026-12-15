@@ -55,6 +55,7 @@ if str(REPOSITORY_ROOT) not in sys.path:
 
 from scripts import virustotal_gate
 from scripts.merge_virustotal_reports import dict_to_scan_result
+from src.virustotal_keys import ApiKeyRing, is_quota_error, parse_api_keys
 from scripts.virustotal_report import (
     ScanResult,
     cache_max_age_seconds,
@@ -152,6 +153,13 @@ def _fresh_date(attributes: dict[str, Any], *, now: float, max_age: float) -> in
     return int(date)
 
 
+def _error_code(payload: dict[str, Any]) -> str:
+    error = payload.get("error")
+    if isinstance(error, dict):
+        return str(error.get("code") or "")
+    return ""
+
+
 class VirusTotalLookup:
     """Minimal hash-lookup client (stdlib only).
 
@@ -164,7 +172,7 @@ class VirusTotalLookup:
 
     def __init__(
         self,
-        api_key: str,
+        api_key: object,
         *,
         request_interval: float,
         opener: Callable[..., Any] = urlopen,
@@ -172,7 +180,7 @@ class VirusTotalLookup:
         clock: Callable[[], float] = time.monotonic,
         deadline: float | None = None,
     ) -> None:
-        self._api_key = api_key
+        self._key_ring = ApiKeyRing(api_key)
         self._interval = max(0.0, request_interval)
         self._opener = opener
         self._sleep = sleeper
@@ -195,6 +203,40 @@ class VirusTotalLookup:
         return self._deadline - self._clock()
 
     def _request(self, method: str, url: str) -> tuple[int, dict[str, Any]]:
+        while True:
+            status, payload, used_key, retry_after = self._request_once(
+                method, url
+            )
+            # P-63: quota exhaustion rotates to the next key and
+            # retries immediately; bounded by the key count.  With
+            # no spare key the historical behaviour stands (the
+            # 429 is returned after the Retry-After wait below).
+            if is_quota_error(status, _error_code(payload)):
+                next_key = self._key_ring.rotate(used_key)
+                if next_key is not None:
+                    print(
+                        "::warning::VirusTotal quota exhausted on key "
+                        f"{self._key_ring.position(used_key)}/"
+                        f"{len(self._key_ring)}; switching to key "
+                        f"{self._key_ring.position(next_key)}",
+                        flush=True,
+                    )
+                    continue
+            if status == 429 and retry_after is not None:
+                remaining = self._remaining()
+                delay = retry_after
+                if remaining is not None:
+                    # Never sleep past the recovery budget for a
+                    # rate limit; the caller retries within budget
+                    # or withholds fail-closed.
+                    delay = min(delay, max(0.0, remaining))
+                if delay > 0:
+                    self._sleep(delay)
+            return status, payload
+
+    def _request_once(
+        self, method: str, url: str
+    ) -> tuple[int, dict[str, Any], str | None, float | None]:
         remaining = self._remaining()
         if remaining is not None and remaining <= 0:
             raise RuntimeError(
@@ -213,11 +255,13 @@ class VirusTotalLookup:
                 "VirusTotal recovery budget exhausted before request"
             )
         timeout = 60.0 if remaining is None else min(60.0, remaining)
+        used_key = self._key_ring.current()
         request = Request(url, method=method)
-        request.add_header("x-apikey", self._api_key)
+        request.add_header("x-apikey", used_key or "")
         request.add_header("Accept", "application/json")
         self._last_request_at = self._clock()
         self.request_count += 1
+        retry_after: float | None = None
         try:
             with self._opener(request, timeout=timeout) as response:
                 body = response.read()
@@ -226,25 +270,26 @@ class VirusTotalLookup:
             body = error.read() if hasattr(error, "read") else b""
             status = int(error.code)
             if status == 429:
-                retry_after = error.headers.get("Retry-After") if error.headers else None
+                raw_retry_after = (
+                    error.headers.get("Retry-After") if error.headers else None
+                )
                 try:
-                    delay = float(retry_after) if retry_after else 60.0
+                    retry_after = (
+                        float(raw_retry_after) if raw_retry_after else 60.0
+                    )
                 except (TypeError, ValueError):
-                    delay = 60.0
-                delay = min(max(delay, 0.0), 300.0)
-                remaining = self._remaining()
-                if remaining is not None:
-                    # Never sleep past the recovery budget for a
-                    # rate limit; the caller retries within budget
-                    # or withholds fail-closed.
-                    delay = min(delay, max(0.0, remaining))
-                if delay > 0:
-                    self._sleep(delay)
+                    retry_after = 60.0
+                retry_after = min(max(retry_after, 0.0), 300.0)
         try:
             payload = json.loads(body.decode("utf-8", "replace")) if body else {}
         except (ValueError, UnicodeDecodeError):
             payload = {}
-        return status, payload if isinstance(payload, dict) else {}
+        return (
+            status,
+            payload if isinstance(payload, dict) else {},
+            used_key,
+            retry_after,
+        )
 
     def lookup(self, sha256: str) -> dict[str, Any] | None:
         """File attributes for ``sha256``, or None when VT has no record."""
@@ -578,7 +623,7 @@ def recover(
     markdown_path: Path | None,
     base_inputs: Path,
     *,
-    api_key: str,
+    api_key: object,
     budget_seconds: float,
     request_interval: float,
     title: str,
@@ -671,7 +716,7 @@ def recover(
     if not missing:
         print("VirusTotal recovery: no missing scan results.")
         return 0
-    if not api_key:
+    if not parse_api_keys(api_key):
         print(
             "::warning::VirusTotal recovery skipped: VIRUSTOTAL_API_KEY "
             f"is not configured; {sum(len(v) for v in missing.values())} "

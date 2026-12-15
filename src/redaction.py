@@ -49,6 +49,12 @@ _PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
         re.compile(r"(Authorization\s*:\s*(?:token|Bearer|Basic)\s+)[^\s\"']+", re.IGNORECASE),
         r"\1***",
     ),
+    # VirusTotal x-apikey header (P-63: the value may be a
+    # comma-separated key list; mask the whole list).
+    (
+        re.compile(r"(x-apikey\s*:\s*)[^\s\"'}]+", re.IGNORECASE),
+        r"\1***",
+    ),
     # Standalone Bearer <value> with no "Authorization:" prefix
     # (FC-M-04 / HQ-M-70): download tools log the scheme on its own
     # ("sending Bearer ya29..." style lines, curl traces).  Runs
@@ -91,7 +97,7 @@ _PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (
         re.compile(
             r"((?:[A-Za-z0-9_]*(?:TOKEN|SECRET|PASSWORD|API[_-]?KEY|PRIVATE[_-]?KEY|EMAIL)"
-            r"[A-Za-z0-9_]*\s*[\"']?\s*[:=]\s*[\"']?))[^\s\"',}&]+",
+            r"[A-Za-z0-9_]*\s*[\"']?\s*[:=]\s*[\"']?))[^\s\"'}&]+",
             re.IGNORECASE,
         ),
         r"\1***",

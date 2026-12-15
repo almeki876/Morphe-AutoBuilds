@@ -16,6 +16,7 @@ from urllib.parse import quote
 
 from curl_cffi import CurlMime, requests
 
+from src.virustotal_keys import ApiKeyRing, is_quota_error
 from scripts.virustotal_report import (  # noqa: F401  (re-exported for existing importers)
     LOW_CONFIDENCE_ENGINES,
     MAJOR_ENGINES,
@@ -67,7 +68,7 @@ class VirusTotalClient:
 
     def __init__(
         self,
-        api_key: str,
+        api_key: str | object,
         *,
         request_interval: float,
         poll_interval: float,
@@ -79,7 +80,12 @@ class VirusTotalClient:
         initial_poll_delay: float = 20,
         global_deadline: float | None = None,
     ) -> None:
-        self.headers = {"x-apikey": api_key, "accept": "application/json"}
+        # P-63: api_key may be one key, a comma/newline separated
+        # secret value, or an iterable of keys.  On a quota error
+        # the ring rotates to the next key (bounded by key count).
+        self._key_ring = ApiKeyRing(api_key)
+        if not self._key_ring:
+            raise VirusTotalError("VirusTotal API key is missing")
         self.request_interval = max(0.0, request_interval)
         if min_request_interval is None:
             min_request_interval = self.request_interval
@@ -103,6 +109,20 @@ class VirusTotalClient:
         self._current_request_interval = self.request_interval
         self._successful_requests = 0
         self._rate_limit_lock = threading.Lock()
+        # Actual HTTP attempts (incl. key rotations); feeds the
+        # daily usage ledger so rotation cannot undercount.
+        self.http_request_count = 0
+
+    @property
+    def headers(self) -> dict[str, str]:
+        return {
+            "x-apikey": self._key_ring.current() or "",
+            "accept": "application/json",
+        }
+
+    @property
+    def api_key_count(self) -> int:
+        return len(self._key_ring)
 
     def _session(self) -> requests.Session:
         session = getattr(self._local, "session", None)
@@ -206,7 +226,8 @@ class VirusTotalClient:
         file_path: Path | None = None,
     ) -> requests.Response:
         last_error = "unknown error"
-        for attempt in range(self.max_retries + 1):
+        attempt = 0
+        while True:
             self._check_global_deadline()
             self._rate_limit()
             response: requests.Response | None = None
@@ -216,6 +237,8 @@ class VirusTotalClient:
                 remaining = self._remaining_budget()
                 if remaining is not None:
                     request_timeout = min(request_timeout, max(remaining, 0.1))
+                used_key = self._key_ring.current()
+                self.http_request_count += 1
                 kwargs = {"headers": self.headers, "timeout": request_timeout}
                 if file_path is not None:
                     multipart = CurlMime()
@@ -232,17 +255,45 @@ class VirusTotalClient:
                     kwargs["multipart"] = multipart
                 response = self._session().request(method, url, **kwargs)
             except requests.RequestsError as error:
-                last_error = f"{type(error).__name__}: {error}"
+                last_error = self._key_ring.scrub(
+                    f"{type(error).__name__}: {error}"
+                )
                 retryable = True
             else:
                 if response.status_code in expected:
                     self._observe_success()
                     return response
-                last_error = self._error_message(response)
+                last_error = self._key_ring.scrub(
+                    self._error_message(response)
+                )
                 retryable = response.status_code in RETRYABLE_STATUS_CODES
             finally:
                 if multipart is not None:
                     multipart.close()
+
+            # P-63: a quota error exhausts only this key.  Rotate
+            # to the next configured key and retry immediately
+            # (fresh quota, pacing reset); rotation does not
+            # consume a retry attempt and is bounded by the key
+            # count because exhausted keys never return.
+            if response is not None and is_quota_error(
+                response.status_code, last_error
+            ):
+                next_key = self._key_ring.rotate(used_key)
+                if next_key is not None:
+                    with self._rate_limit_lock:
+                        self._successful_requests = 0
+                        self._current_request_interval = (
+                            self.request_interval
+                        )
+                    print(
+                        "::warning::VirusTotal quota exhausted on key "
+                        f"{self._key_ring.position(used_key)}/"
+                        f"{len(self._key_ring)}; switching to key "
+                        f"{self._key_ring.position(next_key)}",
+                        flush=True,
+                    )
+                    continue
 
             retry_after = 0.0
             if response is not None:
@@ -273,8 +324,7 @@ class VirusTotalClient:
                 flush=True,
             )
             time.sleep(delay)
-
-        raise VirusTotalError(f"{method} {url} failed: {last_error}")
+            attempt += 1
 
     def _start_upload(self, path: Path) -> str:
         if path.stat().st_size > MAX_UPLOAD_SIZE:

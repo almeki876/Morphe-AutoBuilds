@@ -92,7 +92,7 @@ Repository Secrets:
 | 名前 | 用途 |
 | --- | --- |
 | `PAT` | 非公開patch sourceの読み取り、Google Play登録時のsecret更新、バックアップリポジトリへのキャッシュとコードの書き込み |
-| `VIRUSTOTAL_API_KEY` | 未加工base APKのVirusTotal検査 |
+| `VIRUSTOTAL_API_KEY` | 未加工base APKのVirusTotal検査。カンマ区切り・改行区切りで複数キー可。quotaエラー時は次のキーへ切り替わる |
 | `GPLAYDL_API_KEY` | gplaydl Google Play取得 |
 | `GPLAY_EMAIL` | 登録済みGoogle Playアカウント |
 | `GPLAY_AAS_TOKEN` | gplaydl Authenticatorで取得したAAS token |

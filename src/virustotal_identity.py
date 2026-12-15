@@ -8,11 +8,11 @@ file: it only looks up a SHA-256 already published by an exact provider page.
 from __future__ import annotations
 
 import logging
-import os
 import re
 
 from src import utils
 from src.versioning import VersionCandidate
+from src.virustotal_keys import ApiKeyRing, api_keys_from_env, is_quota_error
 
 
 _API_BASE = "https://www.virustotal.com/api/v3"
@@ -20,16 +20,66 @@ _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _MAX_BUNDLED_FILES = 40
 
 
+# Process-wide ring so a quota-exhausted key stays exhausted
+# across lookups; rebuilt when the configured key set changes.
+_RING: ApiKeyRing | None = None
+
+
+def _ring() -> ApiKeyRing:
+    global _RING
+    keys = api_keys_from_env()
+    if _RING is None or list(_RING.keys) != keys:
+        _RING = ApiKeyRing(keys)
+    return _RING
+
+
 def _api_get(path: str):
-    api_key = os.getenv("VIRUSTOTAL_API_KEY", "").strip()
-    if not api_key:
+    ring = _ring()
+    if not ring:
         return None
-    return utils.cf_aware_get(
-        f"{_API_BASE}{path}",
-        headers={"x-apikey": api_key, "Accept": "application/json"},
-        timeout=30,
-        retries=2,
-    )
+    while True:
+        used_key = ring.current()
+        try:
+            response = utils.cf_aware_get(
+                f"{_API_BASE}{path}",
+                headers={
+                    "x-apikey": used_key or "",
+                    "Accept": "application/json",
+                },
+                timeout=30,
+                retries=2,
+            )
+        except Exception as error:
+            # cf_aware_get surfaces throttling as RateLimitError;
+            # rotate to a spare key when one exists (P-63),
+            # otherwise preserve the historical failure.
+            if "rate limit" not in str(error).casefold() and (
+                "429" not in str(error)
+            ):
+                raise
+            next_key = ring.rotate(used_key)
+            if next_key is None:
+                raise
+            logging.info(
+                "VirusTotal quota exhausted on key %s/%s; "
+                "switching to key %s",
+                ring.position(used_key),
+                len(ring),
+                ring.position(next_key),
+            )
+            continue
+        if is_quota_error(getattr(response, "status_code", None)):
+            next_key = ring.rotate(used_key)
+            if next_key is not None:
+                logging.info(
+                    "VirusTotal quota exhausted on key %s/%s; "
+                    "switching to key %s",
+                    ring.position(used_key),
+                    len(ring),
+                    ring.position(next_key),
+                )
+                continue
+        return response
 
 
 def _objects(payload: object) -> list[dict]:
@@ -70,7 +120,7 @@ def identities_for_sha256(
     digest = str(sha256 or "").strip().casefold()
     if not _SHA256_RE.fullmatch(digest) or not expected_package:
         return []
-    if not os.getenv("VIRUSTOTAL_API_KEY", "").strip():
+    if not api_keys_from_env():
         return []
 
     identities: list[VersionCandidate] = []
