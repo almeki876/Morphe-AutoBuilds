@@ -652,11 +652,11 @@ class GenerateTagAssetGuardTests(unittest.TestCase):
 
     def test_projection_math(self) -> None:
         # A-Min-R1, corrected by HQ-C-10, then LEG-02 aggregation:
-        # 3 assets per target (leg-meta bundle + base APK + patched APK),
-        # 7 run-level.
+        # 4 assets per target (leg-meta bundle + base APK +
+        # build-status bundle + patched APK), 7 run-level.
         self.assertEqual(generate_release_tag.projected_asset_count([]), 7)
         self.assertEqual(
-            generate_release_tag.projected_asset_count([{}] * 90), 277
+            generate_release_tag.projected_asset_count([{}] * 90), 367
         )
 
 

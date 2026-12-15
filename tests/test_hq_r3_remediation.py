@@ -259,11 +259,13 @@ class PublishRetryTests(unittest.TestCase):
 class AssetGuardTests(unittest.TestCase):
     """HQ-C-10 + HQ-M-35: correct counting; early tag uniqueness."""
 
-    def test_projection_uses_three_per_target_after_aggregation(self) -> None:
+    def test_projection_uses_four_per_target_after_aggregation(self) -> None:
         # LEG-02 + leg-meta: per-target aggregation cut the count
-        # from 12 to 3, so even a 90-target run fits the draft.
+        # from 12 to 4 (incl. the build-status bundle successful
+        # legs upload for resume-from-draft), so even a 90-target
+        # run fits the draft.
         self.assertEqual(
-            generate_release_tag.projected_asset_count([{}] * 84), 259
+            generate_release_tag.projected_asset_count([{}] * 84), 343
         )
         self.assertLess(
             generate_release_tag.projected_asset_count([{}] * 90),
