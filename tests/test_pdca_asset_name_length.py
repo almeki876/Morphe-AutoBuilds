@@ -171,7 +171,16 @@ class AssetNameLengthTests(unittest.TestCase):
             {"name": name, "url": "u", "state": "uploaded",
              "digest": "sha256:" + "0" * 64, "size": 10},
         ]
-        self.assertEqual(apk_cache._filter_asset_rows(rows), [(name, "u")])
+        # The contradicting row records a rejection under CACHE_DIR;
+        # keep that write out of the working tree (tree guard).
+        with tempfile.TemporaryDirectory() as temp:
+            old = apk_cache.CACHE_DIR
+            apk_cache.CACHE_DIR = Path(temp)
+            try:
+                filtered = apk_cache._filter_asset_rows(rows)
+            finally:
+                apk_cache.CACHE_DIR = old
+        self.assertEqual(filtered, [(name, "u")])
 
 
 class StagedNameLengthTests(unittest.TestCase):
