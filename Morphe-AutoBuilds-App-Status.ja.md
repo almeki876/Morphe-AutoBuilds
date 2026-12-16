@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
 
-- 生成日時: 2026-12-16 06:28 JST
+- 生成日時: 2026-12-17 08:01 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -59,9 +59,9 @@
 | Kahoot! | rushiranpise | `6.7.9.1` | 2026-12-15 22:20 | OK |
 | InShot | arandomhooman | `1539 (2.214.1539)` | 2026-12-15 22:20 | OK |
 | iLovePDF | kiraio-moe | `4.3.0` | 2026-12-15 22:20 | OK |
-| Gboard | jasonwu1994 | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-15 22:20 | OK |
-| Gboard | jkennethcarino | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-15 22:20 | 未ビルド |
-| Gboard | Entree3k | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-15 22:20 | 未ビルド |
+| Gboard | jasonwu1994 | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-17 07:50 | OK |
+| Gboard | jkennethcarino | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-17 07:50 | 未ビルド |
+| Gboard | Entree3k | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-17 07:50 | 未ビルド |
 | Prime Video (Android TV) | ajstrick81 | `6.24.15+v16.0.1.422-allAbis` | 2026-12-15 22:20 | OK |
 | Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.15+v16.0.1.422-allAbis` | 2026-12-15 22:20 | OK |
 | Poweramp | mwbra130 | `1031004 (build-1031-bundle-play)` | 2026-12-15 22:20 | OK |
@@ -72,7 +72,7 @@
 | Speedtest | rushiranpise | `7.1.6` | 2026-12-15 22:20 | OK |
 | Sleep as Android | Entree3k | `20261206` | 2026-12-15 22:20 | OK |
 | SD Maid SE | rushiranpise | `2.2.3-rc0` | 2026-12-15 22:20 | OK |
-| Fing | Paresh-Maheshwari | `12.13.6` | 2026-12-11 22:33 | 未ビルド |
+| Fing | Paresh-Maheshwari | `12.13.6` | 2026-12-17 07:50 | 未ビルド |
 | File Manager | rushiranpise | `2403085 (3.8.5)` | 2026-12-15 22:20 | OK |
 | Excel | rushiranpise | `2006247667 (16.0.20228.20090)` | 2026-12-15 22:20 | OK |
 | Amazon Music | RookieEnough | `526360110 (26.36.1)` | 2026-12-15 22:20 | OK |
@@ -97,7 +97,7 @@
 | TimeTree | rico | `153900 (15.39.0)` | 2026-12-15 22:20 | OK |
 | Audio Editor | mightymichs | `2.01.67.1126` | 2026-12-15 22:20 | OK |
 | Musicolet Cast Plugin | hxreborn | `9 (1.9)` | 2026-12-15 22:20 | OK |
-| Tasker | heval99 | `5443 (6.6.18)` | 2026-12-15 22:20 | OK |
+| Tasker | heval99 | `5443 (6.6.18)` | 2026-12-17 07:50 | OK |
 | FFmpeg Media Encoder | shuhaibnc | `6131 (6.1.3_1)` | 2026-12-15 22:20 | OK |
 | Video to MP3 | shuhaibnc | `2.2.8` | 2026-12-15 22:20 | OK |
 
@@ -181,6 +181,6 @@
 - **TimeTree**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功5・失敗0・ゲート却下0
 - **Audio Editor**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Musicolet Cast Plugin**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Tasker**: 順位: Google Play → GitHub → F-Droid → APKMirror → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗6・ゲート却下0; APKPure 成功8・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0
+- **Tasker**: 順位: Google Play → GitHub → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid → APKMirror / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗7・ゲート却下0; APKPure 成功8・失敗0・ゲート却下0; F-Droid 成功0・失敗2・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0
 - **FFmpeg Media Encoder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功3・失敗0・ゲート却下0
 - **Video to MP3**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし

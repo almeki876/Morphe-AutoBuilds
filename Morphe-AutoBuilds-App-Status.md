@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-16 06:28 JST
+- Generated: 2026-12-17 08:01 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -59,9 +59,9 @@ Last built version and last successful release (date and time, JST) for every co
 | Kahoot! | rushiranpise | `6.7.9.1` | 2026-12-15 22:20 | OK |
 | InShot | arandomhooman | `1539 (2.214.1539)` | 2026-12-15 22:20 | OK |
 | iLovePDF | kiraio-moe | `4.3.0` | 2026-12-15 22:20 | OK |
-| Gboard | jasonwu1994 | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-15 22:20 | OK |
-| Gboard | jkennethcarino | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-15 22:20 | Not yet built |
-| Gboard | Entree3k | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-15 22:20 | Not yet built |
+| Gboard | jasonwu1994 | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-17 07:50 | OK |
+| Gboard | jkennethcarino | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-17 07:50 | Not yet built |
+| Gboard | Entree3k | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-17 07:50 | Not yet built |
 | Prime Video (Android TV) | ajstrick81 | `6.24.15+v16.0.1.422-allAbis` | 2026-12-15 22:20 | OK |
 | Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.15+v16.0.1.422-allAbis` | 2026-12-15 22:20 | OK |
 | Poweramp | mwbra130 | `1031004 (build-1031-bundle-play)` | 2026-12-15 22:20 | OK |
@@ -72,7 +72,7 @@ Last built version and last successful release (date and time, JST) for every co
 | Speedtest | rushiranpise | `7.1.6` | 2026-12-15 22:20 | OK |
 | Sleep as Android | Entree3k | `20261206` | 2026-12-15 22:20 | OK |
 | SD Maid SE | rushiranpise | `2.2.3-rc0` | 2026-12-15 22:20 | OK |
-| Fing | Paresh-Maheshwari | `12.13.6` | 2026-12-11 22:33 | Not yet built |
+| Fing | Paresh-Maheshwari | `12.13.6` | 2026-12-17 07:50 | Not yet built |
 | File Manager | rushiranpise | `2403085 (3.8.5)` | 2026-12-15 22:20 | OK |
 | Excel | rushiranpise | `2006247667 (16.0.20228.20090)` | 2026-12-15 22:20 | OK |
 | Amazon Music | RookieEnough | `526360110 (26.36.1)` | 2026-12-15 22:20 | OK |
@@ -97,7 +97,7 @@ Last built version and last successful release (date and time, JST) for every co
 | TimeTree | rico | `153900 (15.39.0)` | 2026-12-15 22:20 | OK |
 | Audio Editor | mightymichs | `2.01.67.1126` | 2026-12-15 22:20 | OK |
 | Musicolet Cast Plugin | hxreborn | `9 (1.9)` | 2026-12-15 22:20 | OK |
-| Tasker | heval99 | `5443 (6.6.18)` | 2026-12-15 22:20 | OK |
+| Tasker | heval99 | `5443 (6.6.18)` | 2026-12-17 07:50 | OK |
 | FFmpeg Media Encoder | shuhaibnc | `6131 (6.1.3_1)` | 2026-12-15 22:20 | OK |
 | Video to MP3 | shuhaibnc | `2.2.8` | 2026-12-15 22:20 | OK |
 
@@ -181,6 +181,6 @@ Last built version and last successful release (date and time, JST) for every co
 - **TimeTree**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 5 / fail 0 / gate-rejected 0
 - **Audio Editor**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Musicolet Cast Plugin**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
-- **Tasker**: Order: Google Play → GitHub → F-Droid → APKMirror → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: APKPure / Basis: APKMirror ok 0 / fail 6 / gate-rejected 0; APKPure ok 8 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 1 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
+- **Tasker**: Order: Google Play → GitHub → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid → APKMirror / Last successful: APKPure / Basis: APKMirror ok 0 / fail 7 / gate-rejected 0; APKPure ok 8 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 2 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
 - **FFmpeg Media Encoder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 3 / fail 0 / gate-rejected 0
 - **Video to MP3**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
