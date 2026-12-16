@@ -147,6 +147,22 @@ def resolve_all(environ: dict[str, str]) -> dict[str, str]:
                 "reasons": ["No release tag found"],
             }
             continue
+        # A manifest-pinned patch source (paresh-patches) must not
+        # resolve past its verified pin, even when SOURCE_TAGS_JSON
+        # supplies the newer upstream tag: the download gate refuses
+        # the unpinned bundle and the completeness gate then fails
+        # the whole run (2026-12-16 23:00 cycle).  The pin moves
+        # only after two-route verification (P-19).
+        pin = _load_tool_manifest().tool_for_repo(
+            str(source.get("owner") or ""), str(source.get("repo") or "")
+        )
+        if pin is not None and tag != pin.version:
+            print(
+                f"INFO: source '{name}': tag {tag} is not the verified "
+                f"tools-manifest pin {pin.version}; holding at the pin",
+                file=sys.stderr,
+            )
+            tag = pin.version
         resolved[name] = tag
 
     if unresolved_sources:

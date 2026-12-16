@@ -224,12 +224,41 @@ def iter_sources() -> list[dict]:
     return sources
 
 
+def _cap_to_manifest_pin(source: dict, tag: str) -> str:
+    """Hold a manifest-pinned patch source at its verified pin.
+
+    paresh-patches is pinned in tools-manifest.json because GitLab
+    publishes no asset digests (P-19): a newer upstream tag is only
+    adopted after the tool-manifest auto-follow verifies it by two
+    independent downloads and bumps the pin.  Resolving the source
+    tag past the pin before that made the download gate refuse the
+    unpinned bundle, left tools/paresh empty, and the bundle-cache
+    completeness gate then failed the whole run -- including apps
+    that do not use paresh (2026-12-16 23:00 cycle: upstream
+    v1.20.1-dev.1 vs pin v1.20.1, gboard/tasker unpublished).
+    Until the pin moves, the source tag is the pin.
+    """
+    from src import tool_manifest
+
+    pin = tool_manifest.tool_for_repo(source["owner"], source["repo"])
+    if pin is None or tag == pin.version:
+        return tag
+    print(
+        f"INFO: source '{source['name']}': upstream tag {tag} is not "
+        f"the verified tools-manifest pin {pin.version}; holding at "
+        "the pin until the pin auto-follow verifies the new release"
+    )
+    return pin.version
+
+
 def resolve_source_tag(source: dict) -> str:
     if source["ref"] != "latest":
-        return source["ref"]
-    if source["gitlab"]:
-        return latest_gitlab_tag(source["owner"], source["repo"])
-    return latest_tag(source["owner"], source["repo"])
+        tag = source["ref"]
+    elif source["gitlab"]:
+        tag = latest_gitlab_tag(source["owner"], source["repo"])
+    else:
+        tag = latest_tag(source["owner"], source["repo"])
+    return _cap_to_manifest_pin(source, tag)
 
 
 # Set once the dispatch/health outputs have been written, so the

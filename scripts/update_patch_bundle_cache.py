@@ -81,6 +81,21 @@ def configured_sources() -> list[str]:
     return sorted({str(source["name"]) for source in iter_sources()})
 
 
+def source_dirs_to_cache(tools_dir: Path, configured: list[str]) -> list[Path]:
+    """Configured source directories under ``tools/``, sorted.
+
+    ``tools/`` also holds non-source directories (``bin`` for the
+    pinned CLI binaries); iterating those as patch sources logged
+    a spurious "No resolvable tag for bin" error every run.
+    """
+    names = set(configured)
+    return [
+        entry
+        for entry in sorted(tools_dir.iterdir())
+        if entry.is_dir() and entry.name in names
+    ]
+
+
 def find_uncovered_sources(
     configured: list[str],
     covered: dict[str, set[str]],
@@ -779,9 +794,7 @@ def main() -> int:
             "Tools directory %s does not exist; nothing to upload", TOOLS_DIR
         )
     else:
-        for source_dir in sorted(TOOLS_DIR.iterdir()):
-            if not source_dir.is_dir():
-                continue
+        for source_dir in source_dirs_to_cache(TOOLS_DIR, configured_sources()):
             source_name = source_dir.name
             tag = _effective_tag(source_name)
             if not tag or tag.casefold() == "latest":
