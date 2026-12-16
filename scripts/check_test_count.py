@@ -231,7 +231,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # SpareSecretEnvTests) -- floor 3072 + 3 = 3075.
 # Pinned-source cap 2026-12-17 (+4, test_pdca_pinned_source_cap)
 # -- floor 3075 + 4 = 3079.
-MINIMUM_DISCOVERED_TESTS = 3079
+MINIMUM_DISCOVERED_TESTS = 3080
 
 
 def count_discovered(root: Path = ROOT) -> int:

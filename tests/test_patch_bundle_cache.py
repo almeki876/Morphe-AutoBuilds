@@ -456,13 +456,27 @@ class ScopeAwareGateTests(unittest.TestCase):
                 ["hoo-dles"],
             )
 
-    def test_unscoped_run_still_fails_on_missing_source(self) -> None:
-        # No scope env (scheduled run / full build): the historical
-        # behaviour — every configured source is required.  This is the
-        # documented BuildAllApps implication while hoo-dles is blocked.
+    def test_mixed_run_excludes_only_apps_needing_missing_source(self) -> None:
+        # Owner decision 2026-12-17: duolingo (hoo-dles, missing) is
+        # excluded, twitch-android-tv (ajstrick81, covered) proceeds.
+        with tempfile.TemporaryDirectory() as tmp:
+            result, failures, _ = self._run_main(
+                Path(tmp), {"UPDATED_APPS": "duolingo,twitch-android-tv"}
+            )
+            self.assertEqual(result, 0)
+            payload = json.loads(failures.read_text(encoding="utf-8"))
+            self.assertEqual(payload["excluded_apps"], ["duolingo"])
+            self.assertEqual(
+                [entry["source"] for entry in payload["missing_sources"]],
+                ["hoo-dles"],
+            )
+
+    def test_unscoped_run_excludes_only_affected_apps(self) -> None:
+        # No scope env (full build): every configured source is
+        # required, but only duolingo needs the missing one.
         with tempfile.TemporaryDirectory() as tmp:
             result, failures, _ = self._run_main(Path(tmp), {})
-            self.assertEqual(result, 1)
+            self.assertEqual(result, 0)
             payload = json.loads(failures.read_text(encoding="utf-8"))
             self.assertEqual(
                 [entry["source"] for entry in payload["missing_sources"]],

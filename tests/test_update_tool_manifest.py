@@ -160,10 +160,10 @@ class UpdateToolManifestTests(unittest.TestCase):
             }
         ]
 
-    def test_gitlab_pin_auto_tracks_with_two_downloads(self) -> None:
-        # P-19 (owner decision 2026-12-15): paresh-patches on GitLab
-        # auto-tracks; the two routes are two independent downloads
-        # over distinct gitlab.com URLs and must agree.
+    def test_gitlab_pin_auto_tracks_with_one_download(self) -> None:
+        # Owner decision 2026-12-17: same-host two-route verification
+        # has no real effect; a new paresh version is downloaded once
+        # and its digest/size recorded as the pin.
         with tempfile.TemporaryDirectory() as directory:
             path = _manifest(Path(directory))
             self._add_paresh(path)
@@ -188,26 +188,20 @@ class UpdateToolManifestTests(unittest.TestCase):
             self.assertEqual(asset["sha256"], FIXTURE_DIGEST)
             self.assertIn("/-/releases/v1.21.0/downloads/", asset["url"])
             gitlab_downloads = [u for u in downloaded if "gitlab.com" in u]
-            self.assertEqual(len(gitlab_downloads), 2)
-            self.assertEqual(len(set(gitlab_downloads)), 2)
+            self.assertEqual(len(gitlab_downloads), 1)
 
-    def test_gitlab_disagreeing_downloads_change_nothing(self) -> None:
+    def test_gitlab_same_version_change_fails_and_changes_nothing(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "tools-manifest.json"
             path.write_text(json.dumps({"schema": 1, "tools": {}}), encoding="utf-8")
             self._add_paresh(path)
             before = path.read_text(encoding="utf-8")
-            calls = {"count": 0}
-
-            def download(_url: str) -> tuple[str, int]:
-                calls["count"] += 1
-                digest = FIXTURE_DIGEST if calls["count"] == 1 else "d" * 64
-                return digest, len(FIXTURE_BYTES)
-
+            # Pin is current (v1.20.1) but the asset bytes changed
+            # under the same version: recorded digest is "c"*64/456.
             code = updater.run(
                 manifest=path,
-                fetch_json=lambda _url: self._gitlab_releases(),
-                download=download,
+                fetch_json=lambda _url: self._gitlab_releases("v1.20.1"),
+                download=lambda _url: ("d" * 64, 456),
             )
             self.assertEqual(code, updater.EXIT_FAILED)
             self.assertEqual(path.read_text(encoding="utf-8"), before)
@@ -221,7 +215,7 @@ class UpdateToolManifestTests(unittest.TestCase):
             code = updater.run(
                 manifest=path,
                 fetch_json=lambda _url: self._gitlab_releases("v1.20.1"),
-                download=_download_ok,
+                download=lambda _url: ("c" * 64, 456),
             )
             self.assertEqual(code, updater.EXIT_CURRENT)
             self.assertEqual(path.read_text(encoding="utf-8"), before)

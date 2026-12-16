@@ -76,10 +76,18 @@ concurrency:
 jobs:
   check-upstream:
     name: Check Upstream Updates
+    # Pin auto-tracking runs first (also in the 23:00 JST slot,
+    # owner decision 2026-12-17) so a verified pin bump committed
+    # minutes earlier is what this check and the build it
+    # dispatches resolve against.  A failed pin job does not block
+    # the check: the old pin still caps pinned sources.
+    needs: update-tool-manifest
     if: >-
       ${{
-        (github.event_name == 'schedule' && github.event.schedule == '0 14 * * *') ||
-        (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream')
+        always() &&
+        needs.update-tool-manifest.result != 'cancelled' &&
+        ((github.event_name == 'schedule' && github.event.schedule == '0 14 * * *') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream'))
       }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -104,6 +112,9 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          # Latest main, not the triggering SHA: the pin job above
+          # may have just committed a bump.
+          ref: main
           persist-credentials: false
 
       - name: Setup Python
@@ -710,7 +721,7 @@ jobs:
     name: Auto-Track Pinned Tool Versions
     if: >-
       ${{
-        (github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
+        (github.event_name == 'schedule' && (github.event.schedule == '37 15 * * *' || github.event.schedule == '0 14 * * *')) ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream')
       }}
     concurrency:

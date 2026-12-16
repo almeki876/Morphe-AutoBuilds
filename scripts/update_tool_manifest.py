@@ -16,14 +16,16 @@ new release (e.g. renamed beyond the version substitution) aborts
 the whole run: the manifest is left untouched and the exit code is
 non-zero, with a per-tool ledger explaining each verdict.
 
-GitLab-hosted pins (the paresh-patches source; owner decision
-2026-12-15) auto-track through the GitLab Releases API.  GitLab
-publishes no asset digests, so the two routes there are two
-independent downloads of the same release asset over two distinct
-gitlab.com URLs (the API's direct asset URL and the release
-downloads path); both must agree on digest and size before the pin
-moves.  A pin hosted anywhere else cannot be verified by either
-route and is a verification failure, never reported as current.
+GitLab-hosted pins (the paresh-patches source) auto-track through
+the GitLab Releases API.  GitLab publishes no asset digests, and
+two downloads from the same host prove nothing against an upstream
+compromise (owner decision 2026-12-17: keep only verification that
+has real effect), so a new version is adopted on first sight with
+its digest and size recorded in the pin, and every later run
+re-downloads the pinned asset once and fails loudly if the same
+version's bytes changed.  A pin hosted anywhere else cannot be
+verified by either route and is a verification failure, never
+reported as current.
 
 Bumps are applied per tool (P-20): one tool failing verification
 no longer blocks every other tool's verified bump.
@@ -155,16 +157,15 @@ def _download(url: str) -> tuple[str, int]:
 def _evaluate_gitlab_tool(
     pin: ToolPin, fetch_json: FetchJson, download: Download
 ) -> ToolOutcome:
-    """Auto-track a GitLab-hosted pin (paresh-patches, P-19).
+    """Auto-track a GitLab-hosted pin (paresh-patches).
 
-    GitLab publishes no asset digests, so the two routes are two
-    independent downloads of the same release asset over two
-    distinct gitlab.com URLs: the Releases API's direct asset URL
-    and the release downloads path.  Both must agree on digest and
-    size; anything else leaves the pin untouched.  This proves the
-    same transport integrity the GitHub route proves (see the
-    trust-source limitation in src/tool_manifest.py), and it is
-    the same evidence the pin was bootstrapped with.
+    First-sight recording plus same-version change detection (owner
+    decision 2026-12-17): a newer release is downloaded once and
+    its digest/size become the pin; while the pin is current, the
+    pinned asset is re-downloaded once per run and any digest/size
+    change under the same version fails verification (the workflow
+    then opens/updates the rejection issue and the pin does not
+    move, so builds keep refusing the changed bytes).
     """
     outcome = ToolOutcome(name=pin.name, status="current")
     project = urllib.parse.quote(f"{pin.user}/{pin.repo}", safe="")
@@ -198,8 +199,42 @@ def _evaluate_gitlab_tool(
         outcome.ledger.append(f"{pin.name}: latest GitLab release has no tag_name")
         return outcome
     if _version_key(latest_tag) <= _version_key(pin.version):
+        # Same-version change detection: one download per pinned
+        # asset, compared with the recorded digest/size.
+        for asset_name, recorded in pin.assets.items():
+            url = str(recorded.url or "")
+            parts = urllib.parse.urlparse(url)
+            if parts.scheme != "https" or parts.hostname != "gitlab.com":
+                outcome.status = "failed"
+                outcome.ledger.append(
+                    f"{pin.name}: pinned asset {asset_name!r} has no "
+                    "gitlab.com URL to re-check"
+                )
+                return outcome
+            try:
+                digest, size = download(url)
+            except Exception as error:  # noqa: BLE001 - ledger, then abort
+                outcome.status = "failed"
+                outcome.ledger.append(
+                    f"{pin.name}: re-check download of {asset_name} "
+                    f"failed: {error}"
+                )
+                return outcome
+            if digest != recorded.sha256 or (
+                recorded.size is not None and size != recorded.size
+            ):
+                outcome.status = "failed"
+                outcome.ledger.append(
+                    f"{pin.name}: pinned asset {asset_name} changed "
+                    f"under the same version {pin.version}: recorded "
+                    f"sha256 {recorded.sha256} "
+                    f"({recorded.size} bytes), now {digest} "
+                    f"({size} bytes); pin left unchanged"
+                )
+                return outcome
         outcome.ledger.append(
-            f"{pin.name}: pin {pin.version} is current (latest: {latest_tag})"
+            f"{pin.name}: pin {pin.version} is current (latest: "
+            f"{latest_tag}); pinned bytes unchanged"
         )
         return outcome
 
@@ -229,52 +264,18 @@ def _evaluate_gitlab_tool(
             f"{urllib.parse.quote(latest_tag, safe='')}/downloads/"
             f"{urllib.parse.quote(name, safe='')}"
         )
-        routes: list[str] = []
-        # The downloads path first: it is the URL written into the
-        # pin, so it must be one of the verified routes.
-        for candidate_url in (
-            downloads_url,
-            str(link.get("direct_asset_url") or ""),
-            str(link.get("url") or ""),
-        ):
-            parts = urllib.parse.urlparse(candidate_url)
-            if (
-                parts.scheme == "https"
-                and parts.hostname == "gitlab.com"
-                and candidate_url not in routes
-            ):
-                routes.append(candidate_url)
-        if len(routes) < 2:
+        try:
+            digest, size = download(downloads_url)
+        except Exception as error:  # noqa: BLE001 - ledger, then abort
             outcome.status = "failed"
             outcome.ledger.append(
-                f"{pin.name}: fewer than two distinct gitlab.com "
-                f"download routes for {name}; two-route verification "
-                "impossible"
+                f"{pin.name}: download of {name} via {downloads_url} "
+                f"failed: {error}"
             )
             return outcome
-        measured: list[tuple[str, int]] = []
-        for route in routes[:2]:
-            try:
-                measured.append(download(route))
-            except Exception as error:  # noqa: BLE001 - ledger, then abort
-                outcome.status = "failed"
-                outcome.ledger.append(
-                    f"{pin.name}: download of {name} via {route} failed: {error}"
-                )
-                return outcome
-        if measured[0] != measured[1]:
-            outcome.status = "failed"
-            outcome.ledger.append(
-                f"{pin.name}: digest/size disagreement for {name}: "
-                f"route 1 measured {measured[0][0]} ({measured[0][1]} "
-                f"bytes), route 2 measured {measured[1][0]} "
-                f"({measured[1][1]} bytes)"
-            )
-            return outcome
-        digest, size = measured[0]
         outcome.ledger.append(
-            f"{pin.name}: {name} verified by two independent "
-            f"downloads (sha256 {digest}, {size} bytes)"
+            f"{pin.name}: {name} recorded on first sight "
+            f"(sha256 {digest}, {size} bytes)"
         )
         new_assets[name] = {"url": downloads_url, "sha256": digest, "size": size}
     outcome.status = "bumped"

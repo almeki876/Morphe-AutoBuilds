@@ -269,6 +269,45 @@ def determine_required_sources(
     }
 
 
+def excluded_apps_for_missing(
+    missing_required: list[dict[str, str]],
+    required: list[str],
+    environ: dict[str, str],
+    app_sources: dict[str, set[str]],
+) -> tuple[list[str], list[str]]:
+    """Apps this run must exclude because their bundle is missing.
+
+    Owner decision 2026-12-17: a missing required bundle excludes
+    only the apps that use that source; unrelated apps in the same
+    run still build and publish.  Returns ``(excluded, run_apps)``;
+    the caller fails the job only when every run app is excluded
+    (an empty publication must never go green).  Excluded legs stay
+    in the matrix and fail on the missing bundle, so the existing
+    excluded-pairs / release-notes / state machinery records them
+    as not published and the next cycle retries them.
+    """
+    missing_sources = {entry["source"] for entry in missing_required}
+    requested_apps = list(
+        dict.fromkeys(
+            _split_env_list(environ.get("UPDATED_APPS", ""))
+            + _split_env_list(environ.get("APK_UPDATED_APPS", ""))
+        )
+    )
+    if requested_apps:
+        run_apps = requested_apps
+    else:
+        required_set = set(required)
+        run_apps = sorted(
+            app for app, sources in app_sources.items()
+            if sources & required_set
+        )
+    excluded = sorted(
+        app for app in run_apps
+        if app_sources.get(app, set()) & missing_sources
+    )
+    return excluded, sorted(run_apps)
+
+
 def _read_tool_failures() -> dict[str, dict]:
     """Per-source download-failure records from this job's resolver step.
 
@@ -329,6 +368,7 @@ def _write_failures(
     known_missing: list[dict[str, str]] | None = None,
     unrequired: list[dict[str, str]] | None = None,
     required: list[str] | None = None,
+    excluded_apps: list[str] | None = None,
 ) -> None:
     payload: dict[str, Any] = {"cache_tag": CACHE_TAG, "missing_sources": missing}
     if required is not None:
@@ -337,6 +377,8 @@ def _write_failures(
         payload["known_missing_sources"] = known_missing
     if unrequired:
         payload["unrequired_missing_sources"] = unrequired
+    if excluded_apps:
+        payload["excluded_apps"] = excluded_apps
     FAILURES_FILE.parent.mkdir(parents=True, exist_ok=True)
     temporary = FAILURES_FILE.with_name(f".{FAILURES_FILE.name}.part")
     temporary.write_text(
@@ -1114,9 +1156,21 @@ def main() -> int:
         local_sources_with_bundles,
         _read_tool_failures(),
     )
+    excluded_apps: list[str] = []
+    run_apps: list[str] = []
+    if missing_required:
+        try:
+            excluded_apps, run_apps = excluded_apps_for_missing(
+                missing_required, required, dict(os.environ),
+                load_app_sources(),
+            )
+        except RuntimeError as e:
+            logging.error("Cannot determine excluded apps: %s", e)
+            return 1
     if all_missing:
         _write_failures(
-            missing_required, known_missing, missing_unrequired, required
+            missing_required, known_missing, missing_unrequired, required,
+            excluded_apps,
         )
     for entry in known_missing:
         logging.warning(
@@ -1149,7 +1203,7 @@ def main() -> int:
             )
     if missing_required:
         for entry in missing_required:
-            apps = apps_by_source.get(entry["source"]) or []
+            apps = apps_by_source.get(entry["source"]) or excluded_apps
             if entry.get("reason") == "no-manifest":
                 logging.error(
                     "  ❌ App(s) %s need patch source %s, which has bundle "
@@ -1169,13 +1223,29 @@ def main() -> int:
                     entry["source"],
                     entry["tag"] or "<unresolved>",
                 )
-        logging.error(
-            "Patch bundle cache is incomplete for this run: %d required "
-            "source(s) have no bundle asset. See %s",
-            len(missing_required),
-            FAILURES_FILE,
-        )
-        return 1
+        if run_apps and set(excluded_apps) < set(run_apps):
+            # Owner decision 2026-12-17: exclude only the apps that
+            # need the missing bundle; unrelated apps still publish.
+            # The excluded legs remain in the matrix and fail on the
+            # missing bundle, so excluded-pairs/state recording and
+            # next-cycle retry work through the existing machinery.
+            logging.warning(
+                "Patch bundle cache is incomplete for %d required "
+                "source(s); excluding app(s) %s from this run and "
+                "continuing with the rest. See %s",
+                len(missing_required),
+                ", ".join(excluded_apps) or "<none>",
+                FAILURES_FILE,
+            )
+        else:
+            logging.error(
+                "Patch bundle cache is incomplete for this run: %d required "
+                "source(s) have no bundle asset and every app in this "
+                "run needs one. See %s",
+                len(missing_required),
+                FAILURES_FILE,
+            )
+            return 1
     if all_missing:
         logging.info(
             "Patch bundle cache is incomplete for unrequired sources only; continuing."
