@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "fing-paresh-arm64-v8a.apks",
+      "sha256": "25066dbab3103ef5b8f2e9e49a6249f932048554e8effeb79ea860086eb0aaa7",
+      "size": 17220859,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 60,
+      "timeout": 4,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/25066dbab3103ef5b8f2e9e49a6249f932048554e8effeb79ea860086eb0aaa7/detection",
+      "last_analysis_date": 1796925298,
+      "reanalyzed": false
+    }
+  ]
+}
