@@ -129,14 +129,54 @@ class SyncStats:
     unchanged: int = 0
 
 
+def _child_env(token: str | None) -> dict[str, str]:
+    """Environment for a `gh` child: only the token for THIS call.
+
+    The workflow environment also carries the backup PAT; handing
+    the whole environment to every `gh` invocation would expose
+    the backup credential to home-repo calls (and vice versa).
+    """
+    env = dict(os.environ)
+    for name in ("BACKUP_REPO_TOKEN", "PAT", "GITHUB_TOKEN"):
+        env.pop(name, None)
+    if token:
+        env["GH_TOKEN"] = token
+    return env
+
+
+def check_repo_access(
+    repository: str, token: str | None, *, role: str
+) -> None:
+    """Fail loudly, with the remedy named, when a repo is unreachable.
+
+    A 404 here means the token cannot see the repository at all
+    (expired/revoked PAT, missing permission, or the repository
+    does not exist) — GitHub deliberately answers 404 for private
+    repositories the caller cannot access.  Without this preflight
+    that condition surfaced as misleading per-draft "does not
+    exist" errors.
+    """
+    result = run_gh(
+        ["gh", "api", f"repos/{repository}", "--jq", ".full_name"],
+        token=token,
+    )
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout or "").strip()
+        raise BackupError(
+            f"Cannot access the {role} repository {repository}: "
+            f"{detail}. Check that the secret/token for this "
+            "repository is valid, unexpired, and granted access "
+            "to it (a private repository the token cannot see "
+            "answers 404)."
+        )
+
+
 def run_gh(
     command: list[str], *, token: str | None, timeout: float = 300
 ) -> subprocess.CompletedProcess[str]:
     """Run one `gh` command with an explicit token (module-level seam
     so the tests can substitute a fake `gh`)."""
-    env = dict(os.environ)
-    if token:
-        env["GH_TOKEN"] = token
+    env = _child_env(token)
     return subprocess.run(
         command, check=False, text=True, capture_output=True,
         timeout=timeout, env=env,
@@ -154,9 +194,7 @@ def run_gh_to_file(
     pass through text capture, and a multi-hundred-megabyte base APK
     must not be buffered in memory either.
     """
-    env = dict(os.environ)
-    if token:
-        env["GH_TOKEN"] = token
+    env = _child_env(token)
     with destination.open("wb") as handle:
         return subprocess.run(
             command, check=False, stdout=handle,
@@ -181,10 +219,9 @@ def _release_id(repository: str, tag: str, token: str | None) -> str | None:
     answers 404 for drafts even when they exist — so a by-tag
     "not found" is re-checked against the releases list, where
     drafts are visible.  Only a tag absent from the list too is
-    genuinely missing.  A failed list lookup degrades to None: the
-    caller's create/re-check flow then fails loudly on its own
-    instead of the mirror silently treating a live cache draft as
-    absent.
+    genuinely missing.  A failed list lookup raises: degrading
+    to None misdiagnosed inaccessible repositories as missing
+    drafts.
     """
     result = run_gh(
         [
@@ -213,19 +250,23 @@ def _release_id_from_list(
     repository: str, tag: str, token: str | None
 ) -> str | None:
     """Id of ``tag`` from the releases list (drafts included)."""
-    try:
-        result = run_gh(
-            [
-                "gh", "api", "--paginate",
-                f"repos/{repository}/releases?per_page=100",
-                "--jq", ".[] | [.id, .tag_name] | @tsv",
-            ],
-            token=token,
-        )
-    except Exception:  # noqa: BLE001 - degrade to "not found" above
-        return None
+    result = run_gh(
+        [
+            "gh", "api", "--paginate",
+            f"repos/{repository}/releases?per_page=100",
+            "--jq", ".[] | [.id, .tag_name] | @tsv",
+        ],
+        token=token,
+    )
     if result.returncode != 0:
-        return None
+        # Never degrade to "not found": that misdiagnosed an
+        # inaccessible repository / invisible drafts as a missing
+        # cache draft (2026-12-17 backup failures).
+        raise BackupError(
+            f"Could not list releases in {repository} while "
+            f"resolving draft {tag}: "
+            f"{(result.stderr or '').strip()}"
+        )
     for line in (result.stdout or "").splitlines():
         raw_id, _, listed_tag = line.partition("\t")
         if listed_tag.strip() == tag and raw_id.strip().isdigit():
@@ -359,7 +400,11 @@ def _download_asset(
     ):
         import hashlib
 
-        actual = hashlib.sha256(partial.read_bytes()).hexdigest()
+        hasher = hashlib.sha256()
+        with partial.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                hasher.update(chunk)
+        actual = hasher.hexdigest()
         if actual != record.digest[7:].lower():
             partial.unlink(missing_ok=True)
             raise BackupError(
@@ -491,7 +536,54 @@ def sync_draft(
     for record in delete:
         _delete_asset(dest_repository, record, dest_token)
         stats.deleted.append(record.name)
+    _verify_mirror(
+        source_records, dest_repository, tag, dest_token
+    )
     return stats
+
+
+def _verify_mirror(
+    source_records: list[AssetRecord], dest_repository: str,
+    tag: str, dest_token: str | None,
+) -> None:
+    """Completion confirmation: the destination must now hold
+    exactly the uploaded source assets (name + digest/size).
+
+    Upload success alone does not prove the backup is usable at
+    restore time; a silently incomplete mirror would only be
+    discovered during recovery.
+    """
+    dest_records = list_records(dest_repository, tag, dest_token)
+    if dest_records is None:
+        raise BackupError(
+            f"Backup verification failed: draft {tag} is missing "
+            f"in {dest_repository} after sync"
+        )
+    dest_by_name = {r.name: r for r in dest_records}
+    problems: list[str] = []
+    for record in source_records:
+        if record.state != "uploaded":
+            continue
+        dest = dest_by_name.get(record.name)
+        if dest is None:
+            problems.append(f"{record.name} missing")
+        elif dest.state != "uploaded":
+            problems.append(f"{record.name} not fully uploaded")
+        elif not _assets_match(record, dest):
+            problems.append(f"{record.name} digest/size mismatch")
+    source_names = {
+        r.name for r in source_records if r.state == "uploaded"
+    }
+    for name in dest_by_name:
+        if name not in source_names and name not in {
+            r.name for r in source_records
+        }:
+            problems.append(f"{name} unexpected in backup")
+    if problems:
+        raise BackupError(
+            f"Backup verification failed for {tag} in "
+            f"{dest_repository}: " + "; ".join(sorted(problems)[:10])
+        )
 
 
 def build_mirror_url(backup_repository: str, token: str = "") -> str:
@@ -538,7 +630,37 @@ def mirror_code(
         detail = (result.stderr or result.stdout or "").strip()
         if secret:
             detail = detail.replace(secret, "***")
-        raise BackupError(f"Code mirror push failed: {detail}")
+        hint = ""
+        if "not found" in detail.lower() or "404" in detail:
+            hint = (
+                " The backup repository is not accessible with "
+                "the backup token; check the PAT secret (expiry, "
+                "permissions, repository access)."
+            )
+        raise BackupError(f"Code mirror push failed: {detail}{hint}")
+    # Completion confirmation: the remote branch must point at
+    # the HEAD that was just pushed.
+    head = run_git(["git", "rev-parse", "HEAD"], cwd=repo_root)
+    remote = run_git(
+        [
+            "git", "-c", f"credential.helper={helper}",
+            "ls-remote", remote_url, f"refs/heads/{branch}",
+        ],
+        cwd=repo_root, env=env,
+    )
+    remote_sha = (remote.stdout or "").split()[0] if remote.stdout.split() else ""
+    if (
+        head.returncode != 0
+        or remote.returncode != 0
+        or remote_sha != (head.stdout or "").strip()
+    ):
+        detail = (remote.stderr or "").strip()
+        if secret:
+            detail = detail.replace(secret, "***")
+        raise BackupError(
+            "Code mirror verification failed: remote branch "
+            f"{branch} does not point at the pushed HEAD. {detail}"
+        )
 
 
 def _warn(message: str) -> None:
@@ -986,6 +1108,45 @@ def _backup(args: argparse.Namespace) -> int:
         )
         return 2
 
+    # Preflight: name an inaccessible repository (and the secret
+    # to check) once, instead of failing every component with
+    # misleading per-draft errors.  Components that need the
+    # unreachable side are skipped; the rest still run, and the
+    # failure surfaces through the issue below.
+    access_failed: dict[str, str] = {}
+    # The destination API is needed for cache mirroring and the
+    # remote state; a code-only run against a local git remote
+    # override does not touch it.
+    dest_api_needed = (
+        not args.skip_caches
+        or not args.no_remote_state
+        or not os.getenv("BACKUP_GIT_REMOTE", "").strip()
+    )
+    if dest_api_needed:
+        try:
+            check_repo_access(
+                args.backup_repo, backup_token,
+                role="backup destination",
+            )
+        except Exception as error:
+            access_failed["backup destination access"] = _scrub(
+                error, backup_token
+            )
+            _error(access_failed["backup destination access"])
+    home_accessible = True
+    if not args.skip_caches:
+        try:
+            check_repo_access(
+                args.repo, home_token, role="home (source)"
+            )
+        except Exception as error:
+            home_accessible = False
+            access_failed["home repository access"] = _scrub(
+                error, home_token
+            )
+            _error(access_failed["home repository access"])
+    dest_accessible = "backup destination access" not in access_failed
+
     # Previous state: local file and/or the backup repo's own copy,
     # whichever recorded the later success.
     previous_parts: list[dict | None] = []
@@ -997,7 +1158,7 @@ def _backup(args: argparse.Namespace) -> int:
         except Exception as error:
             _warn(f"Could not read backup state file "
                   f"{args.state_file}: {_scrub(error, backup_token)}")
-    if not args.no_remote_state:
+    if not args.no_remote_state and dest_accessible:
         try:
             previous_parts.append(
                 _read_remote_state(args.backup_repo, backup_token)
@@ -1020,8 +1181,8 @@ def _backup(args: argparse.Namespace) -> int:
         )
 
     succeeded: list[str] = []
-    failed: dict[str, str] = {}
-    if not args.skip_caches:
+    failed: dict[str, str] = dict(access_failed)
+    if not args.skip_caches and dest_accessible and home_accessible:
         for tag in CACHE_DRAFT_TAGS:
             name = f"cache {tag}"
             try:
@@ -1041,7 +1202,7 @@ def _backup(args: argparse.Namespace) -> int:
                 # and this failure surfaces below.
                 failed[name] = _scrub(error, backup_token, home_token)
                 _error(f"Cache backup of {tag} failed: {failed[name]}")
-    if not args.skip_code:
+    if not args.skip_code and dest_accessible:
         try:
             remote_url = os.getenv("BACKUP_GIT_REMOTE", "").strip() or (
                 build_mirror_url(args.backup_repo, backup_token)
@@ -1096,7 +1257,7 @@ def _backup(args: argparse.Namespace) -> int:
                 f"state file {args.state_file}: "
                 f"{_scrub(error, backup_token)}"
             )
-    if not args.no_remote_state:
+    if not args.no_remote_state and dest_accessible:
         try:
             _write_remote_state(args.backup_repo, backup_token, state)
         except Exception as error:

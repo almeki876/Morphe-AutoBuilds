@@ -47,6 +47,7 @@ class FakeGitHub:
         self.downloads: list[tuple[str, str, str]] = []
         self.deletes: list[tuple[str, str]] = []
         self.broken_repos: set[str] = set()
+        self.inaccessible_repos: set[str] = set()
         self.commands: list[list[str]] = []
         # P-21 failure issue: {number, title, body, state, comments}
         self.issues: list[dict] = []
@@ -86,8 +87,12 @@ class FakeGitHub:
         ]
         if "--repo" in command:
             mentioned.append(command[command.index("--repo") + 1])
+        if any(repo in self.inaccessible_repos for repo in mentioned):
+            return _completed(command, 1, "", "gh: Not Found (HTTP 404)")
         if any(repo in self.broken_repos for repo in mentioned):
             return _completed(command, 1, "", "HTTP 500: Server Error")
+        if command[:2] == ["gh", "api"] and command[-2:] == ["--jq", ".full_name"]:
+            return _completed(command, 0, mentioned[0] + "\n")
 
         if command[:3] == ["gh", "label", "create"]:
             return _completed(command, 0)
@@ -530,7 +535,67 @@ class RegistryAndWiringTests(unittest.TestCase):
         )
         # P-21: the script files/closes the failure issue itself.
         self.assertEqual(job["permissions"]["issues"], "write")
-        self.assertIn("--state-file", steps[0]["run"])
+        # Draft releases are invisible to read-only tokens; the
+        # job must hold contents: write or the source drafts look
+        # nonexistent (2026-12-17 backup failures).
+        self.assertEqual(job["permissions"]["contents"], "write")
+        # The local state file was never persisted by the workflow;
+        # remote state in the backup repo is the record.
+        self.assertNotIn("--state-file", steps[0]["run"])
+
+
+class AccessPreflightTests(unittest.TestCase):
+    """2026-12-17: inaccessible backup repo must be named as a
+    secret/access problem, not as missing cache drafts."""
+
+    def setUp(self):
+        self.fake = FakeGitHub()
+        for target, fake in (
+            ("run_gh", self.fake.run),
+            ("run_gh_to_file", self.fake.run_to_file),
+        ):
+            patcher = mock.patch.object(backup, target, fake)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_inaccessible_backup_repo_names_secret_check(self):
+        self.fake.add_asset(HOME, TAG, "a.apk", b"a")
+        self.fake.add_asset(HOME, TAG2, "b.mpp", b"b")
+        self.fake.inaccessible_repos.add(BACKUP)
+        with _env():
+            result = backup.main(["--repo", HOME])
+        self.assertEqual(result, 1)
+        self.assertEqual(len(self.fake.issues), 1)
+        body = self.fake.issues[0]["body"]
+        self.assertIn("backup destination access", body)
+        self.assertIn("Cannot access the backup destination", body)
+        self.assertIn("secret", body)
+        self.assertNotIn("does not exist", body)
+
+    def test_release_list_failure_is_loud_not_missing(self):
+        self.fake.broken_repos.add(HOME)
+        with self.assertRaises(backup.BackupError) as caught:
+            backup.list_records(HOME, TAG, "t")
+        self.assertNotIn("does not exist", str(caught.exception))
+
+    def test_child_env_carries_only_the_call_token(self):
+        with mock.patch.dict(
+            os.environ,
+            {"BACKUP_REPO_TOKEN": "pat", "PAT": "pat",
+             "GITHUB_TOKEN": "g", "GH_TOKEN": "ambient"},
+            clear=False,
+        ):
+            env = backup._child_env("home-token")
+        self.assertEqual(env["GH_TOKEN"], "home-token")
+        self.assertNotIn("BACKUP_REPO_TOKEN", env)
+        self.assertNotIn("PAT", env)
+        self.assertNotIn("GITHUB_TOKEN", env)
+
+    def test_verify_mirror_detects_incomplete_backup(self):
+        self.fake.add_asset(HOME, TAG, "a.apk", b"aaa")
+        source = backup.list_records(HOME, TAG, "t")
+        with self.assertRaises(backup.BackupError):
+            backup._verify_mirror(source, BACKUP, TAG, "t")
 
 
 if __name__ == "__main__":

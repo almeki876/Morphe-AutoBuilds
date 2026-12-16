@@ -1510,8 +1510,7 @@ jobs:
     # build hot path.  Failures surface (PDCA P-21): the script
     # exits non-zero, opens/updates one deduplicated issue in this
     # repository, and closes it after a fully successful backup.
-    # The last-success state is kept in the backup repository and
-    # also written to backup-state.json in the checkout.
+    # The last-success state is kept in the backup repository.
     if: >-
       ${{
         (github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
@@ -1520,7 +1519,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
-      contents: read
+      # contents: write is required to SEE the cache drafts:
+      # GitHub hides draft releases from read-only tokens, so with
+      # contents: read the source drafts looked nonexistent and
+      # every backup failed (2026-12-17; same shape as build.yml
+      # run 48546205637).
+      contents: write
       # P-21: file/update/close the backup failure issue.
       issues: write
 
@@ -1544,4 +1548,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BACKUP_REPO_TOKEN: ${{ secrets.PAT }}
-        run: python3 scripts/backup_cache_drafts.py --state-file backup-state.json
+        run: python3 scripts/backup_cache_drafts.py
