@@ -1,0 +1,87 @@
+app=windscribe-vpn
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/50131015835
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-17 19:09:30 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-17 19:09:32 cli: INFO: Package name: com.windscribe.vpn
+2026-12-17 19:09:32 cli: Most common compatible versions:
+2026-12-17 19:09:32 cli: 	4.3.2360 [versionCodes: ARM64_V8A=2360, ARMEABI_V7A=2360, X86_64=2360, X86=2360] (1 patch)
+2026-12-17 19:09:32 cli: 
+2026-12-17 19:09:32 list-versions for com.windscribe.vpn took 5.8s
+2026-12-17 19:09:32 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: com.windscribe.vpn', 'Most common compatible versions:', '\t4.3.2360 [versionCodes: ARM64_V8A=2360, ARMEABI_V7A=2360, X86_64=2360, X86=2360] (1 patch)']
+2026-12-17 19:09:32 CLI parsed compatible versions: ['4.3.2360']
+2026-12-17 19:09:33 📦 Using pre-downloaded tools from tools/rushiranpise (5 files)
+2026-12-17 19:09:34 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-17 19:09:35 cli: INFO: Package name: com.windscribe.vpn
+2026-12-17 19:09:35 cli: Most common compatible versions:
+2026-12-17 19:09:35 cli: 	4.3.2360 [versionCodes: ARM64_V8A=2360, ARMEABI_V7A=2360, X86_64=2360, X86=2360] (1 patch)
+2026-12-17 19:09:35 cli: 
+2026-12-17 19:09:35 list-versions for com.windscribe.vpn took 1.5s
+2026-12-17 19:09:35 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.windscribe.vpn', 'Most common compatible versions:', '\t4.3.2360 [versionCodes: ARM64_V8A=2360, ARMEABI_V7A=2360, X86_64=2360, X86=2360] (1 patch)']
+2026-12-17 19:09:35 CLI parsed compatible versions: ['4.3.2360']
+2026-12-17 19:09:39 ✓ F-Droid resolved patch-required Android identity 4.3.2360 -> 2360 (4.3)
+2026-12-17 19:09:39 APKPure history metadata status=200 package=com.windscribe.vpn
+2026-12-17 19:09:39 APKPure history metadata found 20 release row(s) for com.windscribe.vpn
+2026-12-17 19:09:39 APKPure CMS archive found 0 release row(s) for com.windscribe.vpn
+2026-12-17 19:09:40 Uptodown API byPackagename status=526 package=com.windscribe.vpn
+2026-12-17 19:09:40 Uptodown API package search status=526 package=com.windscribe.vpn
+2026-12-17 19:09:42 Uptodown exact current metadata status=200 package=com.windscribe.vpn
+2026-12-17 19:09:44 ⚠️  versionCode 2360 for com.windscribe.vpn 4.3 came only from different-distribution provider(s) fdroid and was not corroborated; not fixing it as the release identity
+2026-12-17 19:09:44 🧩 Patch-compatible release identities for windscribe-vpn: 4.3.2360
+2026-12-17 19:09:51 🪪 Google Play resolved versionCode 2360 from CLI [versionCodes: ...] for com.windscribe.vpn 4.3.2360
+2026-12-17 19:09:51 versionCode resolution source for com.windscribe.vpn 4.3.2360: patch-cli-metadata
+2026-12-17 19:09:51 🔐 Trying fast gplaydl Google Play path: package=com.windscribe.vpn exact-versionCode=2360 (4.3.2360)
+2026-12-17 19:09:52 ⚠️  Fast gplaydl failed for com.windscribe.vpn: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-17 19:09:52 🔐 Downloading current release through playfetch Google Play: package=com.windscribe.vpn device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-17 19:09:53 📥 playfetch payload progress: files=1 bytes=0
+2026-12-17 19:09:54 📥 playfetch payload progress: files=1 bytes=1605632
+2026-12-17 19:09:54 📥 playfetch payload progress: files=2 bytes=19235933
+2026-12-17 19:09:55 📥 playfetch payload progress: files=2 bytes=22070349
+2026-12-17 19:09:55 📥 playfetch payload progress: files=3 bytes=37190116
+2026-12-17 19:09:56 📥 playfetch payload progress: files=3 bytes=37894628
+2026-12-17 19:09:56 📥 playfetch payload progress: files=4 bytes=38020737
+2026-12-17 19:10:00 Observed signer certificate SHA-256 for com.windscribe.vpn-google-play.apks: 9fb357ca2d7f0acc7b3121985534490d0aa70f5dc61ca8ec593f3da1e9cd339b
+2026-12-17 19:10:01 Japanese resources: present (aapt resource configuration)
+2026-12-17 19:10:01 ✅ playfetch Google Play hashes and manifest verified: package=com.windscribe.vpn versionName=4.5.2424 versionCode=2424 files=3
+2026-12-17 19:10:02 Observed signer certificate SHA-256 for com.windscribe.vpn-google-play.apks: 9fb357ca2d7f0acc7b3121985534490d0aa70f5dc61ca8ec593f3da1e9cd339b
+2026-12-17 19:10:02 ⚠️  playfetch current release did not satisfy exact 2360 (4.3.2360) for com.windscribe.vpn; trying apkeep
+2026-12-17 19:10:02 🔐 Downloading current release through apkeep Google Play: package=com.windscribe.vpn device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-17 19:10:04 📥 apkeep payload progress: files=3 bytes=7905912
+2026-12-17 19:10:05 📥 apkeep payload progress: files=3 bytes=21014277
+2026-12-17 19:10:05 📥 apkeep payload progress: files=3 bytes=21505797
+2026-12-17 19:10:06 📥 apkeep payload progress: files=3 bytes=21997317
+2026-12-17 19:10:06 📥 apkeep payload progress: files=3 bytes=22587125
+2026-12-17 19:10:07 📥 apkeep payload progress: files=3 bytes=24553189
+2026-12-17 19:10:07 📥 apkeep payload progress: files=3 bytes=30549685
+2026-12-17 19:10:08 📥 apkeep payload progress: files=3 bytes=38018188
+2026-12-17 19:10:11 Observed signer certificate SHA-256 for com.windscribe.vpn-google-play.apks: 9fb357ca2d7f0acc7b3121985534490d0aa70f5dc61ca8ec593f3da1e9cd339b
+2026-12-17 19:10:11 Japanese resources: present (aapt resource configuration)
+2026-12-17 19:10:11 ✅ apkeep Google Play manifest verified: package=com.windscribe.vpn versionName=4.5.2424 versionCode=2424
+2026-12-17 19:10:12 Observed signer certificate SHA-256 for com.windscribe.vpn-google-play.apks: 9fb357ca2d7f0acc7b3121985534490d0aa70f5dc61ca8ec593f3da1e9cd339b
+2026-12-17 19:10:12 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-17 19:10:34    clone/patch/build finished in 22s
+2026-12-17 19:10:41    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 7s
+2026-12-17 19:10:43 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-17 19:10:43 🔐 Retrying Google Play with a fresh local JP device profile: package=com.windscribe.vpn exact-versionCode=2360 (4.3.2360)
+2026-12-17 19:10:46 📥 gplaydl payload progress: files=3 bytes=364567
+2026-12-17 19:10:46 📥 gplaydl payload progress: files=3 bytes=31710231
+2026-12-17 19:10:47 📥 gplaydl payload progress: files=3 bytes=41793932
+2026-12-17 19:10:47 gplaydl collected 3 APK file(s) for com.windscribe.vpn: com.windscribe.vpn-2360-config.arm64_v8a.apk, com.windscribe.vpn-2360-config.xxhdpi.apk, com.windscribe.vpn-2360.apk
+2026-12-17 19:10:50 Observed signer certificate SHA-256 for com.windscribe.vpn-google-play.apks: 9fb357ca2d7f0acc7b3121985534490d0aa70f5dc61ca8ec593f3da1e9cd339b
+2026-12-17 19:10:50 SIGNER_FIRST_OBSERVATION app=windscribe-vpn provider=google-play signer=9fb357ca2d7f0acc7b3121985534490d0aa70f5dc61ca8ec593f3da1e9cd339b date=2026-12-17: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-17 19:10:50 Japanese resources: present (aapt resource configuration)
+2026-12-17 19:10:51 🪪 Verified APK identity: package=com.windscribe.vpn versionName=4.3.2360 versionCode=2360
+2026-12-17 19:10:51 📥 Staged integrity-checked APK cache candidate: com.windscribe.vpn 4.3.2360 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-17 19:10:51 🧾 Recorded base APK source: windscribe-vpn 4.3.2360 -> aurora-google-play
+2026-12-17 19:10:51 ✅ Google Play selected as APK origin for windscribe-vpn v4.3.2360
+2026-12-17 19:10:51 Downloaded windscribe-vpn v4.3.2360 from the provider chain into base-apk-input/windscribe-vpn-rushiranpise-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-17 19:09:52 ⚠️  Fast gplaydl failed for com.windscribe.vpn: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration
+EOF

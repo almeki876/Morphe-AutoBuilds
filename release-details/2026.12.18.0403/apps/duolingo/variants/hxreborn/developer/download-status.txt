@@ -1,0 +1,41 @@
+app=duolingo
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/50131015835
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-17 19:05:28 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hxreborn/morphe-data (JAR-adjacent)
+2026-12-17 19:05:29 cli: INFO: Package name: com.duolingo
+2026-12-17 19:05:29 cli: Most common compatible versions:
+2026-12-17 19:05:29 cli: 	6.106.7 [versionCodes: ARM64_V8A=2508, ARMEABI_V7A=2508, X86_64=2508, X86=2508] (3 patches)
+2026-12-17 19:05:29 cli: 	6.108.3 [versionCodes: ARM64_V8A=2514, ARMEABI_V7A=2514, X86_64=2514, X86=2514] (3 patches)
+2026-12-17 19:05:29 cli: 
+2026-12-17 19:05:29 list-versions for com.duolingo took 2.4s
+2026-12-17 19:05:29 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hxreborn/morphe-data (JAR-adjacent)', 'INFO: Package name: com.duolingo', 'Most common compatible versions:', '\t6.106.7 [versionCodes: ARM64_V8A=2508, ARMEABI_V7A=2508, X86_64=2508, X86=2508] (3 patches)', '\t6.108.3 [versionCodes: ARM64_V8A=2514, ARMEABI_V7A=2514, X86_64=2514, X86=2514] (3 patches)']
+2026-12-17 19:05:29 CLI parsed compatible versions: ['6.108.3', '6.106.7']
+2026-12-17 19:05:35 📦 Using pre-downloaded tools from tools/hxreborn (23 files)
+2026-12-17 19:05:35 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-17 19:05:37 cli: INFO: Package name: com.duolingo
+2026-12-17 19:05:37 cli: Most common compatible versions:
+2026-12-17 19:05:37 cli: 	6.106.7 [versionCodes: ARM64_V8A=2508, ARMEABI_V7A=2508, X86_64=2508, X86=2508] (3 patches)
+2026-12-17 19:05:37 cli: 	6.108.3 [versionCodes: ARM64_V8A=2514, ARMEABI_V7A=2514, X86_64=2514, X86=2514] (3 patches)
+2026-12-17 19:05:37 cli: 
+2026-12-17 19:05:37 list-versions for com.duolingo took 1.8s
+2026-12-17 19:05:37 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.duolingo', 'Most common compatible versions:', '\t6.106.7 [versionCodes: ARM64_V8A=2508, ARMEABI_V7A=2508, X86_64=2508, X86=2508] (3 patches)', '\t6.108.3 [versionCodes: ARM64_V8A=2514, ARMEABI_V7A=2514, X86_64=2514, X86=2514] (3 patches)']
+2026-12-17 19:05:37 CLI parsed compatible versions: ['6.108.3', '6.106.7']
+2026-12-17 19:05:43 APKPure history metadata status=200 package=com.duolingo
+2026-12-17 19:05:43 APKPure history metadata found 20 release row(s) for com.duolingo
+2026-12-17 19:05:43 ✓ APKPure resolved patch-required Android identity 6.108.3 -> 2514 (6.108.3) via history API
+2026-12-17 19:05:43 ✓ APKPure resolved patch-required Android identity 6.106.7 -> 2508 (6.106.7) via history API
+2026-12-17 19:05:43 🧩 Patch-compatible release identities for duolingo: 2514 (6.108.3), 2508 (6.106.7)
+2026-12-17 19:05:59 📦 APK cache hit (GitHub): com.duolingo 6.108.3 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-17 19:06:01 Observed signer certificate SHA-256 for cached-duolingo-v6.108.3.apks: 1233ff6de4c70ef4d7deae54af15b167fc7cfd2539517bd2175870f3cb771731
+2026-12-17 19:06:05 Japanese resources: present (aapt resource configuration)
+2026-12-17 19:06:06 🪪 Verified APK identity: package=com.duolingo versionName=6.108.3 versionCode=2514
+2026-12-17 19:06:08 🧾 Recorded base APK source: duolingo 6.108.3 -> GitHub Base APK Cache (restored from cache)
+2026-12-17 19:06:08 ⚡ Exact Base APK cache hit for duolingo v6.108.3; skipping Google Play, Tailscale, and mirror providers
+2026-12-17 19:06:10 Downloaded duolingo v6.108.3 from the provider chain into base-apk-input/duolingo-hxreborn-arm64-v8a.apks
+EOF

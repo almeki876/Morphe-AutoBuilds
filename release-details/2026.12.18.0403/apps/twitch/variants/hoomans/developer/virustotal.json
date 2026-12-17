@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "twitch-hoomans-arm64-v8a.apks",
+      "sha256": "6478106123a93c2f632d61b78b7584f0d6c223bedf98f43c8973b7baa4449aca",
+      "size": 66345347,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 59,
+      "timeout": 4,
+      "failure": 1,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/6478106123a93c2f632d61b78b7584f0d6c223bedf98f43c8973b7baa4449aca/detection",
+      "last_analysis_date": 1796924895,
+      "reanalyzed": false
+    }
+  ]
+}

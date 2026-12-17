@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "kinemaster-rushiranpise-arm64-v8a.apks",
+      "sha256": "78058c18da0cc61d0f7846a0792009de7449e499ab8aeeda67c1ee401fafcf4d",
+      "size": 113617524,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 61,
+      "timeout": 5,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/78058c18da0cc61d0f7846a0792009de7449e499ab8aeeda67c1ee401fafcf4d/detection",
+      "last_analysis_date": 1796920787,
+      "reanalyzed": false
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+app=yuucho-ninsho
+source=rushiranpise-universal
+source_name=rushiranpise universal
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/50131015835
+
+traceback_or_error_tail<<EOF
+2026-12-17 19:06:40 cli: Enabled: false
+2026-12-17 19:06:40 cli: 
+2026-12-17 19:06:40 cli: Index: 20
+2026-12-17 19:06:40 cli: Name: Enable ROM signature spoofing
+2026-12-17 19:06:40 cli: Description: Spoofs the signature via the manifest meta-data "fake-signature". This patch only works with ROMs that support signature spoofing.
+2026-12-17 19:06:40 cli: Enabled: false
+2026-12-17 19:06:40 cli: 
+2026-12-17 19:06:40 cli: Index: 21
+2026-12-17 19:06:40 cli: Name: Spoof keystore security level
+2026-12-17 19:06:40 cli: Description: Forces apps to see Keymaster and Attestation security levels as 'StrongBox' (Level 2).
+2026-12-17 19:06:40 cli: Enabled: false
+2026-12-17 19:06:40 cli: 
+2026-12-17 19:06:40 cli: Index: 22
+2026-12-17 19:06:40 cli: Name: Spoof root of trust
+2026-12-17 19:06:40 cli: Description: Spoofs device integrity states (Locked Bootloader, Verified OS) for apps that perform local certificate attestation.
+2026-12-17 19:06:40 cli: Enabled: false
+2026-12-17 19:06:40 cli: 
+2026-12-17 19:06:40 cli: Index: 23
+2026-12-17 19:06:40 cli: Name: Set target SDK version 34
+2026-12-17 19:06:40 cli: Description: Changes the target SDK to version 34 (Android 14). For devices running Android 15+, this will disable edge-to-edge display.
+2026-12-17 19:06:40 cli: Enabled: false
+2026-12-17 19:06:40 cli: 
+2026-12-17 19:06:40 cli: Index: 24
+2026-12-17 19:06:40 cli: Name: Change version code
+2026-12-17 19:06:40 cli: Description: Changes the version code of the app. This will turn off app store updates and allows downgrading an existing app install to an older app version.
+2026-12-17 19:06:40 cli: Enabled: false
+2026-12-17 19:06:40 cli: 
+2026-12-17 19:06:40 cli: Index: 25
+2026-12-17 19:06:40 cli: Name: Disable PairIP license check
+2026-12-17 19:06:40 cli: Description: Disable PairIP license and VM checks.
+2026-12-17 19:06:40 cli: Enabled: false
+2026-12-17 19:06:40 cli: 
+2026-12-17 19:06:40 cli: Index: 26
+2026-12-17 19:06:40 cli: Name: Disable Sentry telemetry
+2026-12-17 19:06:40 cli: Description: Disables Sentry telemetry. See https://sentry.io/for/android/ for more information.
+2026-12-17 19:06:40 cli: Enabled: false
+2026-12-17 19:06:40 Patch compatibility is unrestricted (no version constraint); using the latest release
+2026-12-17 19:06:40 🔐 Trying fast gplaydl Google Play path: package=jp.japanpost.jp_bank.FIDOapp current release (no version candidate; no exact version requested)
+2026-12-17 19:06:42 ⚠️  Fast gplaydl failed for jp.japanpost.jp_bank.FIDOapp: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-17 19:06:42 🔐 Downloading current release through playfetch Google Play: package=jp.japanpost.jp_bank.FIDOapp device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-17 19:06:46 📥 playfetch payload progress: files=1 bytes=0
+2026-12-17 19:06:48 📥 playfetch payload progress: files=1 bytes=245760
+2026-12-17 19:06:49 📥 playfetch payload progress: files=1 bytes=933888
+2026-12-17 19:06:49 📥 playfetch payload progress: files=1 bytes=2080768
+2026-12-17 19:06:50 📥 playfetch payload progress: files=1 bytes=2883568
+2026-12-17 19:06:50 📥 playfetch payload progress: files=1 bytes=3735536
+2026-12-17 19:06:51 📥 playfetch payload progress: files=1 bytes=4767712
+2026-12-17 19:06:51 📥 playfetch payload progress: files=1 bytes=5816288
+2026-12-17 19:06:52 📥 playfetch payload progress: files=1 bytes=7028688
+2026-12-17 19:06:52 📥 playfetch payload progress: files=1 bytes=8060880
+2026-12-17 19:06:53 📥 playfetch payload progress: files=1 bytes=9191360
+2026-12-17 19:06:53 📥 playfetch payload progress: files=1 bytes=10272704
+2026-12-17 19:06:54 📥 playfetch payload progress: files=1 bytes=11403184
+2026-12-17 19:06:54 📥 playfetch payload progress: files=1 bytes=12631968
+2026-12-17 19:06:55 📥 playfetch payload progress: files=1 bytes=13811616
+2026-12-17 19:06:55 📥 playfetch payload progress: files=1 bytes=14958480
+2026-12-17 19:06:56 📥 playfetch payload progress: files=1 bytes=16269200
+2026-12-17 19:06:56 📥 playfetch payload progress: files=1 bytes=17366912
+2026-12-17 19:06:57 📥 playfetch payload progress: files=1 bytes=18513792
+2026-12-17 19:06:57 📥 playfetch payload progress: files=1 bytes=19660656
+2026-12-17 19:06:58 📥 playfetch payload progress: files=1 bytes=20725616
+2026-12-17 19:06:58 📥 playfetch payload progress: files=1 bytes=22085472
+2026-12-17 19:06:59 📥 playfetch payload progress: files=1 bytes=23265104
+2026-12-17 19:06:59 📥 playfetch payload progress: files=1 bytes=24543056
+2026-12-17 19:07:00 📥 playfetch payload progress: files=1 bytes=25804608
+2026-12-17 19:07:00 📥 playfetch payload progress: files=1 bytes=26951488
+2026-12-17 19:07:01 📥 playfetch payload progress: files=1 bytes=27934512
+2026-12-17 19:07:01 📥 playfetch payload progress: files=1 bytes=29015856
+2026-12-17 19:07:02 📥 playfetch payload progress: files=1 bytes=30408480
+2026-12-17 19:07:02 📥 playfetch payload progress: files=1 bytes=31833872
+2026-12-17 19:07:03 📥 playfetch payload progress: files=1 bytes=33029904
+2026-12-17 19:07:03 📥 playfetch payload progress: files=1 bytes=34455296
+2026-12-17 19:07:04 📥 playfetch payload progress: files=1 bytes=35766000
+2026-12-17 19:07:04 📥 playfetch payload progress: files=1 bytes=37388016
+2026-12-17 19:07:05 📥 playfetch payload progress: files=1 bytes=38551264
+2026-12-17 19:07:05 📥 playfetch payload progress: files=1 bytes=39780064
+2026-12-17 19:07:06 📥 playfetch payload progress: files=1 bytes=41221840
+2026-12-17 19:07:06 📥 playfetch payload progress: files=1 bytes=42548928
+2026-12-17 19:07:07 📥 playfetch payload progress: files=1 bytes=44023488
+2026-12-17 19:07:07 📥 playfetch payload progress: files=1 bytes=45399728
+2026-12-17 19:07:08 📥 playfetch payload progress: files=1 bytes=46677664
+2026-12-17 19:07:08 📥 playfetch payload progress: files=1 bytes=47824544
+2026-12-17 19:07:09 📥 playfetch payload progress: files=1 bytes=48660112
+2026-12-17 19:07:09 📥 playfetch payload progress: files=1 bytes=50298512
+2026-12-17 19:07:10 📥 playfetch payload progress: files=1 bytes=51707520
+2026-12-17 19:07:10 📥 playfetch payload progress: files=1 bytes=52936304
+2026-12-17 19:07:11 📥 playfetch payload progress: files=1 bytes=54394480
+2026-12-17 19:07:11 📥 playfetch payload progress: files=1 bytes=55705184
+2026-12-17 19:07:12 📥 playfetch payload progress: files=1 bytes=56966736
+2026-12-17 19:07:12 📥 playfetch payload progress: files=1 bytes=58359376
+2026-12-17 19:07:13 📥 playfetch payload progress: files=1 bytes=59358784
+2026-12-17 19:07:13 📥 playfetch payload progress: files=1 bytes=60833328
+2026-12-17 19:07:14 📥 playfetch payload progress: files=1 bytes=62012976
+2026-12-17 19:07:14 📥 playfetch payload progress: files=1 bytes=63487520
+2026-12-17 19:07:15 📥 playfetch payload progress: files=1 bytes=64781856
+2026-12-17 19:07:15 📥 playfetch payload progress: files=1 bytes=65994256
+2026-12-17 19:07:16 📥 playfetch payload progress: files=1 bytes=67206656
+2026-12-17 19:07:16 📥 playfetch payload progress: files=1 bytes=68320768
+2026-12-17 19:07:17 📥 playfetch payload progress: files=1 bytes=69713392
+2026-12-17 19:07:17 📥 playfetch payload progress: files=1 bytes=71024112
+2026-12-17 19:07:18 📥 playfetch payload progress: files=1 bytes=72465888
+2026-12-17 19:07:18 📥 playfetch payload progress: files=1 bytes=73924048
+2026-12-17 19:07:19 📥 playfetch payload progress: files=1 bytes=74923472
+2026-12-17 19:07:19 📥 playfetch payload progress: files=1 bytes=75677120
+2026-12-17 19:07:20 📥 playfetch payload progress: files=1 bytes=76873152
+2026-12-17 19:07:20 📥 playfetch payload progress: files=1 bytes=78003632
+2026-12-17 19:07:21 📥 playfetch payload progress: files=1 bytes=79216048
+2026-12-17 19:07:21 📥 playfetch payload progress: files=1 bytes=80608672
+2026-12-17 19:07:22 📥 playfetch payload progress: files=1 bytes=81952144
+2026-12-17 19:07:22 📥 playfetch payload progress: files=1 bytes=83033488
+2026-12-17 19:07:23 📥 playfetch payload progress: files=1 bytes=84311424
+2026-12-17 19:07:23 📥 playfetch payload progress: files=2 bytes=85085546
+2026-12-17 19:07:25 Japanese resources: present (aapt resource configuration)
+2026-12-17 19:07:25 ✅ playfetch Google Play hashes and manifest verified: package=jp.japanpost.jp_bank.FIDOapp versionName=18.0.0 versionCode=105 files=1
+2026-12-17 19:07:26 Japanese resources: present (aapt resource configuration)
+2026-12-17 19:07:26 🪪 Verified APK identity: package=jp.japanpost.jp_bank.FIDOapp versionName=18.0.0 versionCode=105
+2026-12-17 19:07:27 📥 Staged integrity-checked APK cache candidate: jp.japanpost.jp_bank.FIDOapp 18.0.0 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-17 19:07:27 🧾 Recorded base APK source: yuucho-ninsho 18.0.0 -> aurora-google-play
+2026-12-17 19:07:27 ✅ Google Play selected as APK origin for yuucho-ninsho v18.0.0
+2026-12-17 19:07:27 Downloaded yuucho-ninsho v18.0.0 from the provider chain into base-apk-input/yuucho-ninsho-rushiranpise-universal-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+Traceback (most recent call last):
+    raise RuntimeError(
+RuntimeError: yuucho-ninsho is configured for japan-first egress; requesting the workflow Tailscale retry before Google Play/provider network access
+2026-12-17 19:06:42 ⚠️  Fast gplaydl failed for jp.japanpost.jp_bank.FIDOapp: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the con
+EOF

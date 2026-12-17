@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "poweramp-mwbra130-arm64-v8a.apks",
+      "sha256": "e6d4e5abcbb5ebfb31a11ef14760a7755fbf17cae76bda5691bfa68e14ca3655",
+      "size": 13637556,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 63,
+      "timeout": 2,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/e6d4e5abcbb5ebfb31a11ef14760a7755fbf17cae76bda5691bfa68e14ca3655/detection",
+      "last_analysis_date": 1796920840,
+      "reanalyzed": false
+    }
+  ]
+}

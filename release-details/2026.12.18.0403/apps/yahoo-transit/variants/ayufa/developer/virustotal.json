@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "yahoo-transit-ayufa-arm64-v8a.apks",
+      "sha256": "e5fa991c6da6491aaa389530748f72db76a921b45258bad04f2ad005da0d9367",
+      "size": 38436665,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 56,
+      "timeout": 6,
+      "failure": 2,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/e5fa991c6da6491aaa389530748f72db76a921b45258bad04f2ad005da0d9367/detection",
+      "last_analysis_date": 1796948231,
+      "reanalyzed": false
+    }
+  ]
+}

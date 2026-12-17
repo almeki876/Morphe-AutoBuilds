@@ -1,0 +1,68 @@
+app=wps-office
+source=gindoki19
+source_name=ginDoki19
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/50131015835
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-17 19:04:52 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/gindoki19/morphe-data (JAR-adjacent)
+2026-12-17 19:04:53 cli: INFO: Package name: cn.wps.moffice_eng
+2026-12-17 19:04:53 cli: Most common compatible versions:
+2026-12-17 19:04:53 cli: 	26.11.2 [versionCodes: ARM64_V8A=1653, ARMEABI_V7A=1653, X86_64=1653, X86=1653] (1 patch)
+2026-12-17 19:04:53 cli: 
+2026-12-17 19:04:53 list-versions for cn.wps.moffice_eng took 4.4s
+2026-12-17 19:04:53 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/gindoki19/morphe-data (JAR-adjacent)', 'INFO: Package name: cn.wps.moffice_eng', 'Most common compatible versions:', '\t26.11.2 [versionCodes: ARM64_V8A=1653, ARMEABI_V7A=1653, X86_64=1653, X86=1653] (1 patch)']
+2026-12-17 19:04:53 CLI parsed compatible versions: ['26.11.2']
+2026-12-17 19:04:55 📦 Using pre-downloaded tools from tools/gindoki19 (13 files)
+2026-12-17 19:04:56 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-17 19:04:56 cli: INFO: Package name: cn.wps.moffice_eng
+2026-12-17 19:04:56 cli: Most common compatible versions:
+2026-12-17 19:04:56 cli: 	26.11.2 [versionCodes: ARM64_V8A=1653, ARMEABI_V7A=1653, X86_64=1653, X86=1653] (1 patch)
+2026-12-17 19:04:56 cli: 
+2026-12-17 19:04:56 list-versions for cn.wps.moffice_eng took 1.4s
+2026-12-17 19:04:56 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: cn.wps.moffice_eng', 'Most common compatible versions:', '\t26.11.2 [versionCodes: ARM64_V8A=1653, ARMEABI_V7A=1653, X86_64=1653, X86=1653] (1 patch)']
+2026-12-17 19:04:56 CLI parsed compatible versions: ['26.11.2']
+2026-12-17 19:05:03 APKPure history metadata status=200 package=cn.wps.moffice_eng
+2026-12-17 19:05:03 APKPure history metadata found 20 release row(s) for cn.wps.moffice_eng
+2026-12-17 19:05:03 ✓ APKPure resolved patch-required Android identity 26.11.2 -> 1653 (26.11.2) via history API
+2026-12-17 19:05:03 🧩 Patch-compatible release identities for wps-office: 1653 (26.11.2)
+2026-12-17 19:05:10 versionCode resolution source for cn.wps.moffice_eng 26.11.2: explicit-candidate
+2026-12-17 19:05:10 🔐 Trying fast gplaydl Google Play path: package=cn.wps.moffice_eng exact-versionCode=1653 (26.11.2)
+2026-12-17 19:05:11 ⚠️  Fast gplaydl failed for cn.wps.moffice_eng: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-17 19:05:11 🔐 Downloading current release through playfetch Google Play: package=cn.wps.moffice_eng device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-17 19:05:12 📥 playfetch payload progress: files=1 bytes=0
+2026-12-17 19:05:12 📥 playfetch payload progress: files=1 bytes=12582816
+2026-12-17 19:05:13 📥 playfetch payload progress: files=1 bytes=20971360
+2026-12-17 19:05:13 📥 playfetch payload progress: files=1 bytes=45940400
+2026-12-17 19:05:14 📥 playfetch payload progress: files=1 bytes=67108352
+2026-12-17 19:05:14 📥 playfetch payload progress: files=1 bytes=98565392
+2026-12-17 19:05:15 📥 playfetch payload progress: files=1 bytes=117439616
+2026-12-17 19:05:15 📥 playfetch payload progress: files=1 bytes=141966288
+2026-12-17 19:05:16 📥 playfetch payload progress: files=1 bytes=165673744
+2026-12-17 19:05:16 📥 playfetch payload progress: files=1 bytes=176159424
+2026-12-17 19:05:17 📥 playfetch payload progress: files=1 bytes=200407568
+2026-12-17 19:05:17 📥 playfetch payload progress: files=2 bytes=228425553
+2026-12-17 19:05:18 📥 playfetch payload progress: files=2 bytes=241008369
+2026-12-17 19:05:18 📥 playfetch payload progress: files=2 bytes=268271137
+2026-12-17 19:05:19 📥 playfetch payload progress: files=3 bytes=288399333
+2026-12-17 19:05:19 📥 playfetch payload progress: files=4 bytes=291212615
+2026-12-17 19:05:49 Observed signer certificate SHA-256 for cn.wps.moffice_eng-google-play.apks: 643990878d3ca83952a5be5f3e58d9f8bb6cdc57bf0f228700212071c68db3d7
+2026-12-17 19:05:55 Japanese resources: present (aapt resource configuration)
+2026-12-17 19:05:55 ✅ playfetch Google Play hashes and manifest verified: package=cn.wps.moffice_eng versionName=26.11.2 versionCode=1653 files=3
+2026-12-17 19:05:57 Observed signer certificate SHA-256 for cn.wps.moffice_eng-google-play.apks: 643990878d3ca83952a5be5f3e58d9f8bb6cdc57bf0f228700212071c68db3d7
+2026-12-17 19:06:02 Japanese resources: present (aapt resource configuration)
+2026-12-17 19:06:02 ✅ playfetch current Play release exactly matches requested candidate: package=cn.wps.moffice_eng versionName=26.11.2 versionCode=1653
+2026-12-17 19:06:06 Observed signer certificate SHA-256 for cn.wps.moffice_eng-google-play.apks: 643990878d3ca83952a5be5f3e58d9f8bb6cdc57bf0f228700212071c68db3d7
+2026-12-17 19:06:10 Japanese resources: present (aapt resource configuration)
+2026-12-17 19:06:12 🪪 Verified APK identity: package=cn.wps.moffice_eng versionName=26.11.2 versionCode=1653
+2026-12-17 19:06:15 📥 Staged integrity-checked APK cache candidate: cn.wps.moffice_eng 26.11.2 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-17 19:06:18 🧾 Recorded base APK source: wps-office 26.11.2 -> aurora-google-play
+2026-12-17 19:06:18 ✅ Google Play selected as APK origin for wps-office v26.11.2
+2026-12-17 19:06:20 Downloaded wps-office v26.11.2 from the provider chain into base-apk-input/wps-office-gindoki19-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-17 19:05:11 ⚠️  Fast gplaydl failed for cn.wps.moffice_eng: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration
+EOF

@@ -1,0 +1,53 @@
+app=google-photos
+source=rookie
+source_name=RookieEnough
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/50131015835
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-17 19:07:05 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)
+2026-12-17 19:07:06 cli: INFO: Package name: com.google.android.apps.photos
+2026-12-17 19:07:06 cli: Most common compatible versions:
+2026-12-17 19:07:06 cli: 	7.92.0.977185651 (3 patches)
+2026-12-17 19:07:06 cli: 	7.80.0.929302933 (3 patches)
+2026-12-17 19:07:06 cli: 
+2026-12-17 19:07:06 list-versions for com.google.android.apps.photos took 3.5s
+2026-12-17 19:07:06 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.photos', 'Most common compatible versions:', '\t7.92.0.977185651 (3 patches)', '\t7.80.0.929302933 (3 patches)']
+2026-12-17 19:07:06 CLI parsed compatible versions: ['7.92.0.977185651', '7.80.0.929302933']
+2026-12-17 19:07:08 📦 Using pre-downloaded tools from tools/rookie (4 files)
+2026-12-17 19:07:09 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-17 19:07:10 cli: INFO: Package name: com.google.android.apps.photos
+2026-12-17 19:07:10 cli: Most common compatible versions:
+2026-12-17 19:07:10 cli: 	7.92.0.977185651 (3 patches)
+2026-12-17 19:07:10 cli: 	7.80.0.929302933 (3 patches)
+2026-12-17 19:07:10 cli: 
+2026-12-17 19:07:10 list-versions for com.google.android.apps.photos took 1.5s
+2026-12-17 19:07:10 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.photos', 'Most common compatible versions:', '\t7.92.0.977185651 (3 patches)', '\t7.80.0.929302933 (3 patches)']
+2026-12-17 19:07:10 CLI parsed compatible versions: ['7.92.0.977185651', '7.80.0.929302933']
+2026-12-17 19:07:16 APKPure history metadata status=200 package=com.google.android.apps.photos
+2026-12-17 19:07:16 APKPure history metadata found 20 release row(s) for com.google.android.apps.photos
+2026-12-17 19:07:18 APKPure CMS archive found 84 release row(s) for com.google.android.apps.photos
+2026-12-17 19:07:18 ✓ APKPure resolved patch-required Android identity 7.92.0.977185651 -> 52372370 (7.92.0.977185651) via CMS archive
+2026-12-17 19:07:19 Uptodown API byPackagename status=526 package=com.google.android.apps.photos
+2026-12-17 19:07:19 Uptodown API package search status=526 package=com.google.android.apps.photos
+2026-12-17 19:07:19 Patch identity lookup via androidapksfree failed for google-photos: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-17 19:07:29 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/google-inc/photos/
+2026-12-17 19:07:29 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/photos/photos-7-80-0-929302933-release/
+2026-12-17 19:07:33 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/photos/photos-7-80-0-release/
+2026-12-17 19:07:36 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.apps.photos+7.80.0.929302933
+2026-12-17 19:07:40 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=photos+7.80.0.929302933
+2026-12-17 19:07:41 🧩 Patch-compatible release identities for google-photos: 52372370 (7.92.0.977185651), 7.80.0.929302933
+2026-12-17 19:07:54 📦 APK cache hit (GitHub): com.google.android.apps.photos 7.92.0.977185651 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-17 19:07:57 Observed signer certificate SHA-256 for cached-google-photos-v7.92.0.977185651.apks: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2026-12-17 19:07:59 Japanese resources: present (aapt resource configuration)
+2026-12-17 19:07:59 🪪 Verified APK identity: package=com.google.android.apps.photos versionName=7.92.0.977185651 versionCode=52372370
+2026-12-17 19:08:00 🧾 Recorded base APK source: google-photos 7.92.0.977185651 -> GitHub Base APK Cache (restored from cache)
+2026-12-17 19:08:00 ⚡ Exact Base APK cache hit for google-photos v7.92.0.977185651; skipping Google Play, Tailscale, and mirror providers
+2026-12-17 19:08:00 Downloaded google-photos v7.92.0.977185651 from the provider chain into base-apk-input/google-photos-rookie-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-17 19:07:19 Patch identity lookup via androidapksfree failed for google-photos: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+EOF

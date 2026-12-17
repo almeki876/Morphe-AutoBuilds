@@ -1,0 +1,44 @@
+app=windy
+source=amfakh
+source_name=amfakh
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/50131015835
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-17 19:09:39 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/amfakh/morphe-data (JAR-adjacent)
+2026-12-17 19:09:40 cli: INFO: Package name: com.windyty.android
+2026-12-17 19:09:40 cli: Most common compatible versions:
+2026-12-17 19:09:40 cli: 	51.3.2 [versionCodes: ARM64_V8A=5103023, ARMEABI_V7A=5103023, X86_64=5103023, X86=5103023] (3 patches)
+2026-12-17 19:09:40 cli: 	51.4.4 [versionCodes: ARM64_V8A=5104042, ARMEABI_V7A=5104042, X86_64=5104042, X86=5104042] (3 patches)
+2026-12-17 19:09:40 cli: 	51.5.0 [versionCodes: ARM64_V8A=5105000, ARMEABI_V7A=5105000, X86_64=5105000, X86=5105000] (3 patches)
+2026-12-17 19:09:40 cli: 
+2026-12-17 19:09:40 list-versions for com.windyty.android took 4.2s
+2026-12-17 19:09:40 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/amfakh/morphe-data (JAR-adjacent)', 'INFO: Package name: com.windyty.android', 'Most common compatible versions:', '\t51.3.2 [versionCodes: ARM64_V8A=5103023, ARMEABI_V7A=5103023, X86_64=5103023, X86=5103023] (3 patches)', '\t51.4.4 [versionCodes: ARM64_V8A=5104042, ARMEABI_V7A=5104042, X86_64=5104042, X86=5104042] (3 patches)', '\t51.5.0 [versionCodes: ARM64_V8A=5105000, ARMEABI_V7A=5105000, X86_64=5105000, X86=5105000] (3 patches)']
+2026-12-17 19:09:40 CLI parsed compatible versions: ['51.5.0', '51.4.4', '51.3.2']
+2026-12-17 19:09:42 📦 Using pre-downloaded tools from tools/amfakh (9 files)
+2026-12-17 19:09:42 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-17 19:09:43 cli: INFO: Package name: com.windyty.android
+2026-12-17 19:09:43 cli: Most common compatible versions:
+2026-12-17 19:09:43 cli: 	51.3.2 [versionCodes: ARM64_V8A=5103023, ARMEABI_V7A=5103023, X86_64=5103023, X86=5103023] (3 patches)
+2026-12-17 19:09:43 cli: 	51.4.4 [versionCodes: ARM64_V8A=5104042, ARMEABI_V7A=5104042, X86_64=5104042, X86=5104042] (3 patches)
+2026-12-17 19:09:43 cli: 	51.5.0 [versionCodes: ARM64_V8A=5105000, ARMEABI_V7A=5105000, X86_64=5105000, X86=5105000] (3 patches)
+2026-12-17 19:09:43 cli: 
+2026-12-17 19:09:43 list-versions for com.windyty.android took 1.4s
+2026-12-17 19:09:43 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.windyty.android', 'Most common compatible versions:', '\t51.3.2 [versionCodes: ARM64_V8A=5103023, ARMEABI_V7A=5103023, X86_64=5103023, X86=5103023] (3 patches)', '\t51.4.4 [versionCodes: ARM64_V8A=5104042, ARMEABI_V7A=5104042, X86_64=5104042, X86=5104042] (3 patches)', '\t51.5.0 [versionCodes: ARM64_V8A=5105000, ARMEABI_V7A=5105000, X86_64=5105000, X86=5105000] (3 patches)']
+2026-12-17 19:09:43 CLI parsed compatible versions: ['51.5.0', '51.4.4', '51.3.2']
+2026-12-17 19:09:50 APKPure history metadata status=200 package=com.windyty.android
+2026-12-17 19:09:50 APKPure history metadata found 20 release row(s) for com.windyty.android
+2026-12-17 19:09:50 ✓ APKPure resolved patch-required Android identity 51.5.0 -> 5105000 (51.5.0) via history API
+2026-12-17 19:09:50 ✓ APKPure resolved patch-required Android identity 51.4.4 -> 5104042 (51.4.4) via history API
+2026-12-17 19:09:50 ✓ APKPure resolved patch-required Android identity 51.3.2 -> 5103023 (51.3.2) via history API
+2026-12-17 19:09:50 🧩 Patch-compatible release identities for windy: 5105000 (51.5.0), 5104042 (51.4.4), 5103023 (51.3.2)
+2026-12-17 19:10:02 📦 APK cache hit (GitHub): com.windyty.android 51.5.0 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-17 19:10:03 Observed signer certificate SHA-256 for cached-windy-v51.5.0.apks: 487e861a84064f74742069e3062759f273f3909ed7ff242d37e8206aa3082663
+2026-12-17 19:10:04 Japanese resources: present (aapt resource configuration)
+2026-12-17 19:10:05 🪪 Verified APK identity: package=com.windyty.android versionName=51.5.0 versionCode=5105000
+2026-12-17 19:10:05 🧾 Recorded base APK source: windy 51.5.0 -> GitHub Base APK Cache (restored from cache)
+2026-12-17 19:10:05 ⚡ Exact Base APK cache hit for windy v51.5.0; skipping Google Play, Tailscale, and mirror providers
+2026-12-17 19:10:05 Downloaded windy v51.5.0 from the provider chain into base-apk-input/windy-amfakh-arm64-v8a.apks
+EOF

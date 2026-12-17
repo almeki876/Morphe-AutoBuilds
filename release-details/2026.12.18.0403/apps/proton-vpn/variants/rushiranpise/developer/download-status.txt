@@ -1,0 +1,47 @@
+app=proton-vpn
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/50131015835
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-17 19:05:11 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-17 19:05:12 cli: INFO: Package name: ch.protonvpn.android
+2026-12-17 19:05:12 cli: Most common compatible versions:
+2026-12-17 19:05:12 cli: 	5.19.78.0 [versionCodes: ARM64_V8A=605197800, ARMEABI_V7A=605197800, X86_64=605197800, X86=605197800] (1 patch)
+2026-12-17 19:05:12 cli: 
+2026-12-17 19:05:12 list-versions for ch.protonvpn.android took 6.2s
+2026-12-17 19:05:12 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: ch.protonvpn.android', 'Most common compatible versions:', '\t5.19.78.0 [versionCodes: ARM64_V8A=605197800, ARMEABI_V7A=605197800, X86_64=605197800, X86=605197800] (1 patch)']
+2026-12-17 19:05:12 CLI parsed compatible versions: ['5.19.78.0']
+2026-12-17 19:05:13 📦 Using pre-downloaded tools from tools/rushiranpise (5 files)
+2026-12-17 19:05:14 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-17 19:05:15 cli: INFO: Package name: ch.protonvpn.android
+2026-12-17 19:05:15 cli: Most common compatible versions:
+2026-12-17 19:05:15 cli: 	5.19.78.0 [versionCodes: ARM64_V8A=605197800, ARMEABI_V7A=605197800, X86_64=605197800, X86=605197800] (1 patch)
+2026-12-17 19:05:15 cli: 
+2026-12-17 19:05:15 list-versions for ch.protonvpn.android took 1.3s
+2026-12-17 19:05:15 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: ch.protonvpn.android', 'Most common compatible versions:', '\t5.19.78.0 [versionCodes: ARM64_V8A=605197800, ARMEABI_V7A=605197800, X86_64=605197800, X86=605197800] (1 patch)']
+2026-12-17 19:05:15 CLI parsed compatible versions: ['5.19.78.0']
+2026-12-17 19:05:21 ✓ F-Droid resolved patch-required Android identity 5.19.78.0 -> 605197800 (5.19.78.0)
+2026-12-17 19:05:22 APKPure history metadata status=200 package=ch.protonvpn.android
+2026-12-17 19:05:22 APKPure history metadata found 20 release row(s) for ch.protonvpn.android
+2026-12-17 19:05:22 APKPure CMS archive found 0 release row(s) for ch.protonvpn.android
+2026-12-17 19:05:22 Uptodown API byPackagename status=526 package=ch.protonvpn.android
+2026-12-17 19:05:22 Uptodown API package search status=526 package=ch.protonvpn.android
+2026-12-17 19:05:25 Uptodown exact current metadata status=200 package=ch.protonvpn.android
+2026-12-17 19:05:26 Patch identity lookup via apkcombo failed for proton-vpn: interactive bot protection returned HTTP 403 for https://apkcombo.com/ch.protonvpn.android/ch.protonvpn.android/old-versions/
+2026-12-17 19:05:26 ⚠️  versionCode 605197800 for ch.protonvpn.android 5.19.78.0 came only from different-distribution provider(s) fdroid and was not corroborated; not fixing it as the release identity
+2026-12-17 19:05:26 🧩 Patch-compatible release identities for proton-vpn: 5.19.78.0
+2026-12-17 19:05:40 📦 APK cache hit (GitHub): ch.protonvpn.android 5.19.78.0 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-17 19:05:43 Japanese resources: present (aapt resource configuration)
+2026-12-17 19:05:43 🪪 Verified APK identity: package=ch.protonvpn.android versionName=5.19.78.0 versionCode=605197800
+2026-12-17 19:05:43 🧾 Recorded base APK source: proton-vpn 5.19.78.0 -> GitHub Base APK Cache (restored from cache)
+2026-12-17 19:05:43 ⚡ Exact Base APK cache hit for proton-vpn v5.19.78.0; skipping Google Play, Tailscale, and mirror providers
+2026-12-17 19:05:43 Downloaded proton-vpn v5.19.78.0 from the provider chain into base-apk-input/proton-vpn-rushiranpise-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-17 19:05:26 Patch identity lookup via apkcombo failed for proton-vpn: interactive bot protection returned HTTP 403 for https://apkcombo.com/ch.protonvpn.android/ch.protonvpn.android/old-versions/
+EOF

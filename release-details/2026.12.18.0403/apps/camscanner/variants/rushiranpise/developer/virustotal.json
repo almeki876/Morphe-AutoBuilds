@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "camscanner-rushiranpise-arm64-v8a.apks",
+      "sha256": "98cb5d52c13f4fe486185aaa1c5de3b93c2a106f9df7aa0bfc0890ee4c89e768",
+      "size": 151462126,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 52,
+      "timeout": 11,
+      "failure": 1,
+      "unsupported": 10,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/98cb5d52c13f4fe486185aaa1c5de3b93c2a106f9df7aa0bfc0890ee4c89e768/detection",
+      "last_analysis_date": 1796921141,
+      "reanalyzed": false
+    }
+  ]
+}
