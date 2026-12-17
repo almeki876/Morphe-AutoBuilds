@@ -595,7 +595,7 @@ class BundleCacheGateTests(unittest.TestCase):
             )
             self.assertEqual(manifest["files"][0]["size"], len(b"bundle-bytes"))
 
-    def test_main_fails_when_configured_source_missing(self) -> None:
+    def test_main_excludes_only_affected_apps_when_source_missing(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             tools_dir = root / "tools"
@@ -639,7 +639,9 @@ class BundleCacheGateTests(unittest.TestCase):
                 ),
             ):
                 result = update_patch_bundle_cache.main()
-            self.assertEqual(result, 1)
+            # Owner decision 2026-12-17: only the apps using the missing
+            # source are excluded; the run itself continues.
+            self.assertEqual(result, 0)
             payload = json.loads(failures.read_text(encoding="utf-8"))
             self.assertEqual(
                 [entry["source"] for entry in payload["missing_sources"]],
