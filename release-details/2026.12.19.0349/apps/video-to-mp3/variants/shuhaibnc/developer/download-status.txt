@@ -1,0 +1,47 @@
+app=video-to-mp3
+source=shuhaibnc
+source_name=shuhaibnc
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/50362356737
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-18 18:55:18 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/shuhaibnc/morphe-data (JAR-adjacent)
+2026-12-18 18:55:19 cli: Dec 18, 2026 6:55:19 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-18 18:55:19 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-18 18:55:19 cli:   Shuhaib's Patches 1.19.0-dev.1 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/shuhaibnc/morphe-data/tmp/shadow/bundle-patches-1.19.0-dev.1-101701688039.mpp)
+2026-12-18 18:55:19 cli:     - "Remove all receivers" declared at app.template.patches.universal.removereceivers.RemoveReceiversKt.<clinit>(RemoveReceivers.kt:15)
+2026-12-18 18:55:19 cli:     - "Fake System Time" declared at app.template.patches.universal.stoptime.TimeStopKt.<clinit>(TimeStop.kt:13)
+2026-12-18 18:55:19 cli: INFO: Package name: mp3videoconverter.videotomp3.videotomp3converter
+2026-12-18 18:55:19 cli: Most common compatible versions:
+2026-12-18 18:55:19 cli: 	2.2.7.1 [versionCodes: ARM64_V8A=227100, ARMEABI_V7A=227100, X86_64=227100, X86=227100] (1 patch)
+2026-12-18 18:55:19 cli: 
+2026-12-18 18:55:19 list-versions for mp3videoconverter.videotomp3.videotomp3converter took 3.3s
+2026-12-18 18:55:19 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/shuhaibnc/morphe-data (JAR-adjacent)', 'Dec 18, 2026 6:55:19 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', "  Shuhaib's Patches 1.19.0-dev.1 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/shuhaibnc/morphe-data/tmp/shadow/bundle-patches-1.19.0-dev.1-101701688039.mpp)", '    - "Remove all receivers" declared at app.template.patches.universal.removereceivers.RemoveReceiversKt.<clinit>(RemoveReceivers.kt:15)', '    - "Fake System Time" declared at app.template.patches.universal.stoptime.TimeStopKt.<clinit>(TimeStop.kt:13)', 'INFO: Package name: mp3videoconverter.videotomp3.videotomp3converter', 'Most common compatible versions:', '\t2.2.7.1 [versionCodes: ARM64_V8A=227100, ARMEABI_V7A=227100, X86_64=227100, X86=227100] (1 patch)']
+2026-12-18 18:55:19 CLI parsed compatible versions: ['2.2.7.1']
+2026-12-18 18:55:21 📦 Using pre-downloaded tools from tools/shuhaibnc (4 files)
+2026-12-18 18:55:22 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-18 18:55:22 cli: Dec 18, 2026 6:55:22 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-18 18:55:22 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-18 18:55:22 cli:   Shuhaib's Patches 1.19.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.19.0-104944695465.mpp)
+2026-12-18 18:55:22 cli:     - "Remove all receivers" declared at app.template.patches.universal.removereceivers.RemoveReceiversKt.<clinit>(RemoveReceivers.kt:15)
+2026-12-18 18:55:22 cli:     - "Fake System Time" declared at app.template.patches.universal.stoptime.TimeStopKt.<clinit>(TimeStop.kt:13)
+2026-12-18 18:55:22 cli: INFO: Package name: mp3videoconverter.videotomp3.videotomp3converter
+2026-12-18 18:55:22 cli: Most common compatible versions:
+2026-12-18 18:55:22 cli: 	2.2.7.1 [versionCodes: ARM64_V8A=227100, ARMEABI_V7A=227100, X86_64=227100, X86=227100] (1 patch)
+2026-12-18 18:55:22 cli: 
+2026-12-18 18:55:22 list-versions for mp3videoconverter.videotomp3.videotomp3converter took 1.4s
+2026-12-18 18:55:22 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'Dec 18, 2026 6:55:22 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', "  Shuhaib's Patches 1.19.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.19.0-104944695465.mpp)", '    - "Remove all receivers" declared at app.template.patches.universal.removereceivers.RemoveReceiversKt.<clinit>(RemoveReceivers.kt:15)', '    - "Fake System Time" declared at app.template.patches.universal.stoptime.TimeStopKt.<clinit>(TimeStop.kt:13)', 'INFO: Package name: mp3videoconverter.videotomp3.videotomp3converter', 'Most common compatible versions:', '\t2.2.7.1 [versionCodes: ARM64_V8A=227100, ARMEABI_V7A=227100, X86_64=227100, X86=227100] (1 patch)']
+2026-12-18 18:55:22 CLI parsed compatible versions: ['2.2.7.1']
+2026-12-18 18:55:29 APKPure history metadata status=200 package=mp3videoconverter.videotomp3.videotomp3converter
+2026-12-18 18:55:29 APKPure history metadata found 20 release row(s) for mp3videoconverter.videotomp3.videotomp3converter
+2026-12-18 18:55:29 ✓ APKPure resolved patch-required Android identity 2.2.7.1 -> 227100 (2.2.7.1) via history API
+2026-12-18 18:55:29 🧩 Patch-compatible release identities for video-to-mp3: 227100 (2.2.7.1)
+2026-12-18 18:55:40 📦 APK cache hit (GitHub): mp3videoconverter.videotomp3.videotomp3converter 2.2.7.1 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-18 18:55:42 Japanese resources: present (aapt resource configuration)
+2026-12-18 18:55:43 🪪 Verified APK identity: package=mp3videoconverter.videotomp3.videotomp3converter versionName=2.2.7.1 versionCode=227100
+2026-12-18 18:55:43 🧾 Recorded base APK source: video-to-mp3 2.2.7.1 -> GitHub Base APK Cache (restored from cache)
+2026-12-18 18:55:43 ⚡ Exact Base APK cache hit for video-to-mp3 v2.2.7.1; skipping Google Play, Tailscale, and mirror providers
+2026-12-18 18:55:43 Downloaded video-to-mp3 v2.2.7.1 from the provider chain into base-apk-input/video-to-mp3-shuhaibnc-arm64-v8a.apks
+EOF
