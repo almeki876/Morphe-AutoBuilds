@@ -231,7 +231,12 @@ ROOT = Path(__file__).resolve().parents[1]
 # SpareSecretEnvTests) -- floor 3072 + 3 = 3075.
 # Pinned-source cap 2026-12-17 (+4, test_pdca_pinned_source_cap)
 # -- floor 3075 + 4 = 3079.
-MINIMUM_DISCOVERED_TESTS = 3084
+# Backup transient-transfer retry 2026-12-19 (+1,
+# test_backup_cache_drafts) -- floor 3084 + 1 = 3085.
+# 2026-12-19: backup destination moved to the BACKUP_REPO secret
+# (missing-destination config error + destination scrub tests)
+# -- floor 3085 + 2 = 3087.
+MINIMUM_DISCOVERED_TESTS = 3087
 
 
 def count_discovered(root: Path = ROOT) -> int:

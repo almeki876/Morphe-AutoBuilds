@@ -23,7 +23,7 @@ import yaml
 from scripts import backup_cache_drafts as backup
 
 HOME = "almeki876/Morphe-AutoBuilds"
-BACKUP = "OkiAir914/Morphe-AutoBuilds"
+BACKUP = "other-account/private-backup"
 TAG = backup.CACHE_DRAFT_TAGS[0]
 TAG2 = backup.CACHE_DRAFT_TAGS[1]
 
@@ -47,6 +47,7 @@ class FakeGitHub:
         self.downloads: list[tuple[str, str, str]] = []
         self.deletes: list[tuple[str, str]] = []
         self.broken_repos: set[str] = set()
+        self.transient_upload_failures = 0
         self.inaccessible_repos: set[str] = set()
         self.commands: list[list[str]] = []
         # P-21 failure issue: {number, title, body, state, comments}
@@ -198,6 +199,12 @@ class FakeGitHub:
             )
 
         if command[:3] == ["gh", "release", "upload"]:
+            if self.transient_upload_failures > 0:
+                self.transient_upload_failures -= 1
+                return _completed(
+                    command, 1, "",
+                    "HTTP 408: Upload body timed out due to inactivity",
+                )
             tag = command[3]
             path = Path(command[4])
             repo = command[command.index("--repo") + 1]
@@ -234,6 +241,7 @@ def _env(**overrides):
     env = {
         "GH_TOKEN": "home-token",
         "BACKUP_REPO_TOKEN": "backup-token",
+        "BACKUP_REPO": BACKUP,
     }
     env.update(overrides)
     return mock.patch.dict(os.environ, env, clear=False)
@@ -315,6 +323,22 @@ class BackupSyncTests(unittest.TestCase):
         self.assertEqual(self.fake.records(BACKUP, TAG2),
                          self.fake.records(HOME, TAG2))
 
+    def test_transient_upload_failure_is_retried(self):
+        # 2026-12-19 run 50463013728: one asset upload hit an HTTP
+        # 408 inactivity timeout and failed the whole component.
+        self.fake.add_asset(HOME, TAG, "a.apk", b"a")
+        self.fake.add_asset(HOME, TAG2, "bundle.mpp", b"bundle")
+        self.fake.transient_upload_failures = 2
+        with _env(), mock.patch.object(
+            backup.time, "sleep", lambda _s: None
+        ):
+            result = backup.main(["--repo", HOME, "--skip-code"])
+        self.assertEqual(result, 0)
+        self.assertEqual(self.fake.records(BACKUP, TAG),
+                         self.fake.records(HOME, TAG))
+        self.assertEqual(self.fake.records(BACKUP, TAG2),
+                         self.fake.records(HOME, TAG2))
+
     def test_backup_failure_surfaces_when_backup_repo_errors(self):
         # P-21: this used to warn and exit 0 (fail-soft).
         self.fake.add_asset(HOME, TAG, "a.apk", b"a")
@@ -337,7 +361,7 @@ class BackupSyncTests(unittest.TestCase):
     def test_backup_without_token_is_a_config_error(self):
         # P-21: a missing/expired token used to skip silently.
         self.fake.add_asset(HOME, TAG, "a.apk", b"a")
-        env = {"GH_TOKEN": "home-token"}
+        env = {"GH_TOKEN": "home-token", "BACKUP_REPO": BACKUP}
         with mock.patch.dict(os.environ, env, clear=False):
             os.environ.pop("BACKUP_REPO_TOKEN", None)
             os.environ.pop("PAT", None)
@@ -348,6 +372,21 @@ class BackupSyncTests(unittest.TestCase):
         self.assertEqual(len(self.fake.issues), 1)
         self.assertIn("BACKUP_REPO_TOKEN",
                       self.fake.issues[0]["body"])
+
+    def test_backup_without_destination_is_a_config_error(self):
+        self.fake.add_asset(HOME, TAG, "a.apk", b"a")
+        with _env():
+            os.environ.pop("BACKUP_REPO", None)
+            result = backup.main(["--repo", HOME, "--skip-code"])
+        self.assertEqual(result, 2)
+        self.assertEqual(self.fake.uploads, [])
+        self.assertIn("BACKUP_REPO", self.fake.issues[0]["body"])
+
+    def test_scrub_masks_destination_and_repo_name(self):
+        text = f"failed for {BACKUP} ({BACKUP.split('/')[1]})"
+        scrubbed = backup._scrub(text, BACKUP)
+        self.assertNotIn(BACKUP, scrubbed)
+        self.assertNotIn(BACKUP.split("/")[1], scrubbed)
 
 
 class DraftResolutionTests(unittest.TestCase):
@@ -512,8 +551,7 @@ class RegistryAndWiringTests(unittest.TestCase):
                 cache_policy.CACHE_DRAFTS["patch-bundle"].tag,
             },
         )
-        self.assertEqual(backup.DEFAULT_BACKUP_REPO,
-                         "OkiAir914/Morphe-AutoBuilds")
+        self.assertFalse(hasattr(backup, "DEFAULT_BACKUP_REPO"))
 
     def test_operations_job_is_scheduled_and_pat_authenticated(self):
         doc = yaml.safe_load(
@@ -532,6 +570,9 @@ class RegistryAndWiringTests(unittest.TestCase):
         self.assertEqual(len(steps), 1)
         self.assertEqual(
             steps[0]["env"]["BACKUP_REPO_TOKEN"], "${{ secrets.PAT }}"
+        )
+        self.assertEqual(
+            steps[0]["env"]["BACKUP_REPO"], "${{ secrets.BACKUP_REPO }}"
         )
         # P-21: the script files/closes the failure issue itself.
         self.assertEqual(job["permissions"]["issues"], "write")

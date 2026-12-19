@@ -247,12 +247,12 @@ python3 scripts/probe_apk_sources.py \
 
 ### バックアップと復元
 
-定期実行では `scripts/backup_cache_drafts.py` も動き、上記のキャッシュドラフト2件（ジョブログは除く）とコード自体を、別アカウント `OkiAir914` の非公開リポジトリ `Morphe-AutoBuilds` へ複製します。
+定期実行では `scripts/backup_cache_drafts.py` も動き、上記のキャッシュドラフト2件（ジョブログは除く）とコード自体を、別アカウントの非公開リポジトリ（宛先は `BACKUP_REPO` シークレットにのみ記載し、公開コードには書きません）へ複製します。
 
 - 各キャッシュドラフトはバックアップ先の同名ドラフトへ複製されます。名前・SHA-256・サイズを先に比べ、変わった資産だけを送り、ホーム側で消えた資産はバックアップ側からも消します。
 - 現在の `main` のコミットは、バックアップ先の `almeki-main` ブランチへ push されます。fast-forward のみで、force push はしません。
 
-バックアップが失敗するとissueが起票（または更新）され、次に成功すると閉じられます。静かに死ぬことはありません。ビルド自体は止めません。認証は、ホーム側が workflow のトークン、バックアップ側が `PAT` シークレット（`BACKUP_REPO_TOKEN` として渡されます）です。
+バックアップが失敗するとissueが起票（または更新）され、次に成功すると閉じられます。静かに死ぬことはありません。ビルド自体は止めません。認証は、ホーム側が workflow のトークン、バックアップ側が `PAT` シークレット（`BACKUP_REPO_TOKEN` として渡されます）です。このPATには、バックアップ先リポジトリだけを対象に、Contents の Read and write と Workflows の Read and write が必要です。Workflows 権限が無いと、`.github/workflows/*` を含むコードミラーが GitHub に拒否されます。
 
 主アカウントを失った場合の復元は、次の順で行います。
 

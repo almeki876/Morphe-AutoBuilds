@@ -8,9 +8,10 @@ account was suspended once already — every cached base APK and patch
 bundle is lost with it, and sources whose upstream has since died
 become unbuildable forever.
 
-Owner ruling (2026-12-10): the backup destination is a PRIVATE
-repository on a DIFFERENT account — ``OkiAir914/Morphe-AutoBuilds``,
-the existing backup repo — and the code is backed up too
+Owner ruling (2026-12-10, destination changed 2026-12-19): the
+backup destination is a PRIVATE repository on a DIFFERENT account,
+named only in the ``BACKUP_REPO`` secret (never in this public
+code, logs, or issues), and the code is backed up too
 ("コードもバックアップ").
 
 What this script does, at the scheduled operations cadence only:
@@ -60,7 +61,10 @@ Authentication: home-repo operations use the ambient ``GH_TOKEN``
 ``BACKUP_REPO_TOKEN`` (the workflow passes ``secrets.PAT``).  The
 token is handed to ``gh``/``git`` through the environment or the
 remote URL built in memory only — it is never printed, and error
-messages are scrubbed of it before logging.
+messages are scrubbed of it before logging.  The PAT needs Contents
+Read and write AND Workflows Read and write on the backup repo:
+the code mirror pushes ``.github/workflows/*`` and GitHub rejects
+that from a PAT without the workflow permission (2026-12-19).
 
 Stdlib only, and no ``src`` imports: the two cache tags below are
 repeated from ``src/cache_policy.py`` (the registry of record) and
@@ -75,11 +79,11 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
-DEFAULT_BACKUP_REPO = "OkiAir914/Morphe-AutoBuilds"
 BACKUP_BRANCH = "almeki-main"
 
 # The drafts mirrored by this backup (registry of record:
@@ -97,6 +101,25 @@ CACHE_DRAFT_TAGS: tuple[str, ...] = (
 # and the bound keeps a stalled transfer from eating the operations
 # job's timeout.
 TRANSFER_TIMEOUT_SECONDS = 1800
+
+# One transient transfer failure (e.g. an upload-body HTTP 408
+# inactivity timeout, 2026-12-19 run 50463013728) must not fail a
+# whole cache component after hundreds of assets already copied:
+# retry the single asset a bounded number of times.  Non-transient
+# errors (auth, not-found, validation) still fail immediately.
+TRANSFER_ATTEMPTS = 3
+TRANSFER_RETRY_DELAYS = (5.0, 15.0)
+_TRANSIENT_MARKERS = (
+    "http 408", "http 429", "http 500", "http 502", "http 503",
+    "http 504", "timed out", "timeout", "connection reset",
+    "connection aborted", "broken pipe", "eof occurred",
+    "temporarily unavailable",
+)
+
+
+def _is_transient(detail: str) -> bool:
+    lowered = detail.lower()
+    return any(marker in lowered for marker in _TRANSIENT_MARKERS)
 
 # Failure surfacing (P-21).  The issue title is the dedup key: it
 # must stay stable, or continued failures would file duplicates and
@@ -363,7 +386,7 @@ def ensure_draft(
             )
 
 
-def _download_asset(
+def _download_asset_once(
     repository: str, tag: str, record: AssetRecord, directory: Path,
     token: str | None,
 ) -> Path:
@@ -425,22 +448,45 @@ def _download_asset(
     return path
 
 
+def _download_asset(
+    repository: str, tag: str, record: AssetRecord, directory: Path,
+    token: str | None,
+) -> Path:
+    for attempt in range(TRANSFER_ATTEMPTS):
+        try:
+            return _download_asset_once(
+                repository, tag, record, directory, token
+            )
+        except BackupError as error:
+            if attempt + 1 >= TRANSFER_ATTEMPTS or not _is_transient(
+                str(error)
+            ):
+                raise
+            time.sleep(TRANSFER_RETRY_DELAYS[attempt])
+    raise AssertionError("unreachable")
+
+
 def _upload_asset(
     repository: str, tag: str, path: Path, token: str | None
 ) -> None:
-    result = run_gh(
-        [
-            "gh", "release", "upload", tag, str(path),
-            "--repo", repository,
-            "--clobber",
-        ],
-        token=token, timeout=TRANSFER_TIMEOUT_SECONDS,
-    )
-    if result.returncode != 0:
-        raise BackupError(
-            f"Could not upload asset {path.name} to {tag} in "
-            f"{repository}: {(result.stderr or '').strip()}"
+    for attempt in range(TRANSFER_ATTEMPTS):
+        result = run_gh(
+            [
+                "gh", "release", "upload", tag, str(path),
+                "--repo", repository,
+                "--clobber",
+            ],
+            token=token, timeout=TRANSFER_TIMEOUT_SECONDS,
         )
+        if result.returncode == 0:
+            return
+        detail = (result.stderr or "").strip()
+        if attempt + 1 >= TRANSFER_ATTEMPTS or not _is_transient(detail):
+            raise BackupError(
+                f"Could not upload asset {path.name} to {tag} in "
+                f"{repository}: {detail}"
+            )
+        time.sleep(TRANSFER_RETRY_DELAYS[attempt])
 
 
 def _delete_asset(
@@ -697,6 +743,10 @@ def _scrub(text: object, *secrets: str | None) -> str:
     for secret in secrets:
         if secret:
             result = result.replace(secret, "***")
+            # Also mask the repository-name part of an owner/repo
+            # destination appearing on its own.
+            if "/" in secret:
+                result = result.replace(secret.split("/", 1)[1], "***")
     return result
 
 
@@ -1063,7 +1113,7 @@ def _sync_issue(
                 )
             _close_backup_issues(args.repo, home_token, comment)
     except Exception as error:  # surfacing must not fail silently
-        return _scrub(error, home_token)
+        return _scrub(error, home_token, args.backup_repo)
     return None
 
 
@@ -1077,14 +1127,18 @@ def _backup(args: argparse.Namespace) -> int:
         requested.append("code mirror")
 
     config_errors: list[str] = []
+    if not args.backup_repo:
+        config_errors.append(
+            "BACKUP_REPO is not set; the backup destination is "
+            "named only in that secret"
+        )
     if not args.repo:
         config_errors.append(
             "No home repository given (--repo or GITHUB_REPOSITORY)"
         )
     if not backup_token:
         config_errors.append(
-            "BACKUP_REPO_TOKEN/PAT is not set; cannot back up to "
-            f"{args.backup_repo}"
+            "BACKUP_REPO_TOKEN/PAT is not set; cannot back up"
         )
     if not requested:
         config_errors.append(
@@ -1130,7 +1184,7 @@ def _backup(args: argparse.Namespace) -> int:
             )
         except Exception as error:
             access_failed["backup destination access"] = _scrub(
-                error, backup_token
+                error, backup_token, args.backup_repo
             )
             _error(access_failed["backup destination access"])
     home_accessible = True
@@ -1157,7 +1211,7 @@ def _backup(args: argparse.Namespace) -> int:
             )
         except Exception as error:
             _warn(f"Could not read backup state file "
-                  f"{args.state_file}: {_scrub(error, backup_token)}")
+                  f"{args.state_file}: {_scrub(error, backup_token, args.backup_repo)}")
     if not args.no_remote_state and dest_accessible:
         try:
             previous_parts.append(
@@ -1165,7 +1219,7 @@ def _backup(args: argparse.Namespace) -> int:
             )
         except Exception as error:
             _warn("Could not read the backup state from "
-                  f"{args.backup_repo}: {_scrub(error, backup_token)}")
+                  f"backup repository: {_scrub(error, backup_token, args.backup_repo)}")
     previous = _merge_states(*previous_parts)
     previous_success = previous["last_success_at"]
     previous_age = _age_days(previous_success, now)
@@ -1200,7 +1254,7 @@ def _backup(args: argparse.Namespace) -> int:
             except Exception as error:
                 # Keep going: the other components still back up,
                 # and this failure surfaces below.
-                failed[name] = _scrub(error, backup_token, home_token)
+                failed[name] = _scrub(error, backup_token, home_token, args.backup_repo)
                 _error(f"Cache backup of {tag} failed: {failed[name]}")
     if not args.skip_code and dest_accessible:
         try:
@@ -1212,13 +1266,13 @@ def _backup(args: argparse.Namespace) -> int:
             )
             print(
                 f"Code mirror: HEAD pushed to "
-                f"{args.backup_repo} branch {BACKUP_BRANCH}",
+                f"backup repository branch {BACKUP_BRANCH}",
                 flush=True,
             )
             succeeded.append("code mirror")
         except Exception as error:
             failed["code mirror"] = _scrub(
-                error, backup_token, home_token
+                error, backup_token, home_token, args.backup_repo
             )
             _error(f"Code mirror failed: {failed['code mirror']}")
 
@@ -1255,15 +1309,15 @@ def _backup(args: argparse.Namespace) -> int:
         except Exception as error:
             state_errors.append(
                 f"state file {args.state_file}: "
-                f"{_scrub(error, backup_token)}"
+                f"{_scrub(error, backup_token, args.backup_repo)}"
             )
     if not args.no_remote_state and dest_accessible:
         try:
             _write_remote_state(args.backup_repo, backup_token, state)
         except Exception as error:
             state_errors.append(
-                f"remote state in {args.backup_repo}: "
-                f"{_scrub(error, backup_token)}"
+                "remote state in backup repository: "
+                f"{_scrub(error, backup_token, args.backup_repo)}"
             )
     if state_errors:
         failed["backup state"] = "; ".join(state_errors)
@@ -1314,14 +1368,14 @@ def _check_freshness(args: argparse.Namespace) -> int:
             state = _read_remote_state(args.backup_repo, backup_token)
             if state is None:
                 read_error = (
-                    f"no backup state recorded in {args.backup_repo}"
+                    "no backup state recorded in backup repository"
                 )
         else:
             _error("BACKUP_REPO_TOKEN/PAT is not set and no "
                    "--state-file was given; cannot check freshness")
             return 2
     except Exception as error:
-        read_error = _scrub(error, backup_token)
+        read_error = _scrub(error, backup_token, args.backup_repo)
     last_success_at = state["last_success_at"] if state else None
     age = _age_days(last_success_at, now)
     stale = age is None or age > args.max_age_days
@@ -1373,6 +1427,10 @@ def _restore(args: argparse.Namespace) -> int:
         print("::error::BACKUP_REPO_TOKEN/PAT is required for restore",
               flush=True)
         return 2
+    if not args.backup_repo:
+        print("::error::BACKUP_REPO is required for restore",
+              flush=True)
+        return 2
     try:
         for tag in CACHE_DRAFT_TAGS:
             stats = sync_draft(
@@ -1386,7 +1444,9 @@ def _restore(args: argparse.Namespace) -> int:
                 flush=True,
             )
     except Exception as error:  # restore is operator-run: stay loud
-        print(f"::error::Cache restore failed: {error}", flush=True)
+        print("::error::Cache restore failed: "
+              f"{_scrub(error, backup_token, args.backup_repo)}",
+              flush=True)
         return 1
     print(
         "Cache restore complete. To restore the CODE, clone the "
@@ -1410,8 +1470,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--backup-repo",
-        default=os.getenv("BACKUP_REPO", DEFAULT_BACKUP_REPO),
-        help=f"Backup repository (default: {DEFAULT_BACKUP_REPO})",
+        default=os.getenv("BACKUP_REPO", ""),
+        help="Backup repository (default: $BACKUP_REPO; required)",
     )
     parser.add_argument(
         "--checkout",

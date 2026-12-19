@@ -253,12 +253,12 @@ Every cache tag follows the naming standard `<name>-v<N>[-<qualifier>...]`. Prun
 
 ### Backup and restore
 
-Every scheduled run also runs `scripts/backup_cache_drafts.py`, which mirrors the two cache drafts above (not the job-log archive) and the code itself to the private `Morphe-AutoBuilds` repository on a different account (`OkiAir914`):
+Every scheduled run also runs `scripts/backup_cache_drafts.py`, which mirrors the two cache drafts above (not the job-log archive) and the code itself to a private repository on a different account (named only in the `BACKUP_REPO` secret, never in this public code):
 
 - Each cache draft is mirrored to a same-named draft in the backup repository. Names, SHA-256 digests and sizes are compared first, so only changed assets move; assets that disappeared at home are removed from the mirror.
 - The current `main` commit is pushed to the `almeki-main` branch of the backup repository — fast-forward only, never forced.
 
-A backup failure opens (or updates) an issue and a later success closes it, so the backup cannot die silently; it still never blocks the build itself. It authenticates to the home repository with the workflow token and to the backup repository with the `PAT` secret (passed in as `BACKUP_REPO_TOKEN`).
+A backup failure opens (or updates) an issue and a later success closes it, so the backup cannot die silently; it still never blocks the build itself. It authenticates to the home repository with the workflow token and to the backup repository with the `PAT` secret (passed in as `BACKUP_REPO_TOKEN`). That PAT needs Contents Read and write and Workflows Read and write on the backup repository only — without the Workflows permission GitHub rejects the code mirror because it contains `.github/workflows/*`.
 
 If the primary account is ever lost, restore in this order:
 

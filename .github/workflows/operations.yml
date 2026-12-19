@@ -1504,7 +1504,8 @@ jobs:
     name: Back Up Caches and Code
     # R7-B-04: mirror the two cache drafts and the code itself to
     # the private backup repository on the other account
-    # (OkiAir914/Morphe-AutoBuilds), so an account loss cannot take
+    # (named only in the BACKUP_REPO secret), so an account
+    # loss cannot take
     # the caches or the history with it.  Runs only on the
     # daily 00:37 JST schedule (or by manual dispatch) — never in the
     # build hot path.  Failures surface (PDCA P-21): the script
@@ -1517,7 +1518,12 @@ jobs:
         (github.event_name == 'workflow_dispatch' && inputs.task == 'backup-repository')
       }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # 240: a first/full resync copies every cache asset (tens of
+    # GB) and exceeded 60 minutes on 2026-12-19 (run 50453602864,
+    # cancelled at the limit with a partial mirror). Steady-state
+    # runs are changed-only and finish far inside this bound;
+    # a timed-out run still resumes from the assets already copied.
+    timeout-minutes: 240
     permissions:
       # contents: write is required to SEE the cache drafts:
       # GitHub hides draft releases from read-only tokens, so with
@@ -1548,4 +1554,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BACKUP_REPO_TOKEN: ${{ secrets.PAT }}
+          BACKUP_REPO: ${{ secrets.BACKUP_REPO }}
         run: python3 scripts/backup_cache_drafts.py
