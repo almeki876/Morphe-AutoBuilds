@@ -52,6 +52,7 @@ class BackupSurfacingTests(unittest.TestCase):
         env = {
             "GH_TOKEN": "home-token",
             "BACKUP_REPO_TOKEN": "backup-token",
+            "BACKUP_REPO": BACKUP,
         }
         patcher = mock.patch.dict(os.environ, env, clear=False)
         patcher.start()
