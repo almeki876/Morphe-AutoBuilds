@@ -290,7 +290,7 @@
 
 ### SoundCloud
 
-リリース `2026.12.19.0349`（0日前）
+リリース `2026.12.19.0349`（1日前）
 
 [SoundCloud (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/soundcloud-arm64-v8a-v4n1x-v2026.11.20-release.apk)
 
@@ -466,13 +466,13 @@
 
 ### GitHub
 
-リリース `2026.12.19.0349`（0日前）
+リリース `2026.12.19.0349`（1日前）
 
 [GitHub (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/github-arm64-v8a-amfakh-v1.287.0.apk)
 
 ### Windy
 
-リリース `2026.12.19.0349`（0日前）
+リリース `2026.12.19.0349`（1日前）
 
 [Windy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/windy-arm64-v8a-amfakh-v51.5.0.apk)
 
@@ -566,7 +566,7 @@
 
 ### LINE
 
-リリース `2026.12.19.0349`（0日前）
+リリース `2026.12.19.0349`（1日前）
 
 [LINE (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/line-arm64-v8a-andrewliang25-v26.19.2.apk)
 
@@ -590,7 +590,7 @@
 
 ### Brave
 
-リリース `2026.12.19.0349`（0日前）
+リリース `2026.12.19.0349`（1日前）
 
 [Brave (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-09-05_06-02-JST/brave-universal-dh6k-v1.94.119.apk) · [Brave (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/brave-arm64-v8a-dh6k-v1.101.66.apk)
 

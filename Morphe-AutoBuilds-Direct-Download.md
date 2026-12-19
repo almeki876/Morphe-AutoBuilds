@@ -288,7 +288,7 @@ Release `2026.12.20.0318` (0 day(s) old)
 
 ### SoundCloud
 
-Release `2026.12.19.0349` (0 day(s) old)
+Release `2026.12.19.0349` (1 day(s) old)
 
 [SoundCloud (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/soundcloud-arm64-v8a-v4n1x-v2026.11.20-release.apk)
 
@@ -464,13 +464,13 @@ Release `2026.12.15.2220` (4 day(s) old)
 
 ### GitHub
 
-Release `2026.12.19.0349` (0 day(s) old)
+Release `2026.12.19.0349` (1 day(s) old)
 
 [GitHub (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/github-arm64-v8a-amfakh-v1.287.0.apk)
 
 ### Windy
 
-Release `2026.12.19.0349` (0 day(s) old)
+Release `2026.12.19.0349` (1 day(s) old)
 
 [Windy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/windy-arm64-v8a-amfakh-v51.5.0.apk)
 
@@ -564,7 +564,7 @@ Release `2026.12.18.0403` (1 day(s) old)
 
 ### LINE
 
-Release `2026.12.19.0349` (0 day(s) old)
+Release `2026.12.19.0349` (1 day(s) old)
 
 [LINE (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/line-arm64-v8a-andrewliang25-v26.19.2.apk)
 
@@ -588,7 +588,7 @@ Release `2026.12.17.0750` (2 day(s) old)
 
 ### Brave
 
-Release `2026.12.19.0349` (0 day(s) old)
+Release `2026.12.19.0349` (1 day(s) old)
 
 [Brave (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-09-05_06-02-JST/brave-universal-dh6k-v1.94.119.apk) · [Brave (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/brave-arm64-v8a-dh6k-v1.101.66.apk)
 
