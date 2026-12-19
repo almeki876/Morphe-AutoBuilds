@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "wps-office-gindoki19-arm64-v8a.apks",
+      "sha256": "9f3ce05cac1c9ffe2d755c00c361be27477fbcced1e87f75a9e82a400280e583",
+      "size": 170775241,
+      "analysis_id": "MzJlODliZDVjMzc3ZGM2YTYwZDJmOTM2MDhiNWFiNDc6MTc5NzUzNDQwNg==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 48,
+      "timeout": 17,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/9f3ce05cac1c9ffe2d755c00c361be27477fbcced1e87f75a9e82a400280e583/detection",
+      "last_analysis_date": 1797534406,
+      "reanalyzed": false
+    }
+  ]
+}

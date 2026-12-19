@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "smartnews-haukist-arm64-v8a.apks",
+      "sha256": "51cae48896346c49b98aca689384a60821e7bb8a95ff21b5c983322701b3f389",
+      "size": 36696712,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 57,
+      "timeout": 7,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/51cae48896346c49b98aca689384a60821e7bb8a95ff21b5c983322701b3f389/detection",
+      "last_analysis_date": 1796948134,
+      "reanalyzed": false
+    }
+  ]
+}

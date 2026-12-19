@@ -1,0 +1,60 @@
+app=pixiv
+source=rookie
+source_name=RookieEnough
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/50521070691
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-19 18:22:02 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)
+2026-12-19 18:22:03 cli: INFO: Package name: jp.pxv.android
+2026-12-19 18:22:03 cli: Most common compatible versions:
+2026-12-19 18:22:03 cli: 	6.141.1 (2 patches)
+2026-12-19 18:22:03 cli: 	6.196.0 (2 patches)
+2026-12-19 18:22:03 cli: 	6.202.1 (2 patches)
+2026-12-19 18:22:03 cli: 
+2026-12-19 18:22:03 list-versions for jp.pxv.android took 1.6s
+2026-12-19 18:22:03 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.pxv.android', 'Most common compatible versions:', '\t6.141.1 (2 patches)', '\t6.196.0 (2 patches)', '\t6.202.1 (2 patches)']
+2026-12-19 18:22:03 CLI parsed compatible versions: ['6.202.1', '6.196.0', '6.141.1']
+2026-12-19 18:22:05 📦 Using pre-downloaded tools from tools/rookie (4 files)
+2026-12-19 18:22:05 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-19 18:22:06 cli: INFO: Package name: jp.pxv.android
+2026-12-19 18:22:06 cli: Most common compatible versions:
+2026-12-19 18:22:06 cli: 	6.141.1 (2 patches)
+2026-12-19 18:22:06 cli: 	6.196.0 (2 patches)
+2026-12-19 18:22:06 cli: 	6.202.1 (2 patches)
+2026-12-19 18:22:06 cli: 
+2026-12-19 18:22:06 list-versions for jp.pxv.android took 1.4s
+2026-12-19 18:22:06 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.pxv.android', 'Most common compatible versions:', '\t6.141.1 (2 patches)', '\t6.196.0 (2 patches)', '\t6.202.1 (2 patches)']
+2026-12-19 18:22:06 CLI parsed compatible versions: ['6.202.1', '6.196.0', '6.141.1']
+2026-12-19 18:22:12 APKPure history metadata status=200 package=jp.pxv.android
+2026-12-19 18:22:12 APKPure history metadata found 20 release row(s) for jp.pxv.android
+2026-12-19 18:22:12 ✓ APKPure resolved patch-required Android identity 6.202.1 -> 69581 (6.202.1) via history API
+2026-12-19 18:22:12 ✓ APKPure resolved patch-required Android identity 6.196.0 -> 68251 (6.196.0) via history API
+2026-12-19 18:22:13 APKPure CMS archive found 46 release row(s) for jp.pxv.android
+2026-12-19 18:22:13 Uptodown API byPackagename status=526 package=jp.pxv.android
+2026-12-19 18:22:13 Uptodown API package search status=526 package=jp.pxv.android
+2026-12-19 18:22:15 Uptodown exact current metadata status=200 package=jp.pxv.android
+2026-12-19 18:22:15 Uptodown exact current metadata status=200 package=jp.pxv.android
+2026-12-19 18:22:15 Uptodown exact current metadata status=200 package=jp.pxv.android
+2026-12-19 18:22:15 Patch identity lookup via androidapksfree failed for pixiv: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-19 18:22:18 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/pixiv/pixiv/
+2026-12-19 18:22:19 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/pixiv/pixiv/pixiv-6-141-1-release/
+2026-12-19 18:22:23 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=jp.pxv.android+6.141.1
+2026-12-19 18:22:26 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=pixiv+6.141.1
+2026-12-19 18:22:27 APKCombo identity lookup failed for jp.pxv.android: HTTP Error 410: 
+2026-12-19 18:22:27 🧩 Patch-compatible release identities for pixiv: 69581 (6.202.1), 68251 (6.196.0), 6.141.1
+2026-12-19 18:22:38 📦 APK cache hit (GitHub): jp.pxv.android 6.202.1 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-19 18:22:38 Observed signer certificate SHA-256 for cached-pixiv-v6.202.1.apk: e9408c92d2d2eaa8e37f32cc065111c8cef1f926e753f5842b772c49f996d9fb
+2026-12-19 18:22:38 Japanese resources: present (aapt resource configuration)
+2026-12-19 18:22:38 🪪 Verified APK identity: package=jp.pxv.android versionName=6.202.1 versionCode=69581
+2026-12-19 18:22:39 🧾 Recorded base APK source: pixiv 6.202.1 -> GitHub Base APK Cache (restored from cache)
+2026-12-19 18:22:39 ⚡ Exact Base APK cache hit for pixiv v6.202.1; skipping Google Play, Tailscale, and mirror providers
+2026-12-19 18:22:39 Downloaded pixiv v6.202.1 from the provider chain into base-apk-input/pixiv-rookie-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-19 18:22:15 Patch identity lookup via androidapksfree failed for pixiv: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-19 18:22:27 APKCombo identity lookup failed for jp.pxv.android: HTTP Error 410: 
+EOF
