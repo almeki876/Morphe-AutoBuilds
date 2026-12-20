@@ -464,13 +464,13 @@ Release `2026.12.15.2220` (5 day(s) old)
 
 ### GitHub
 
-Release `2026.12.19.0349` (1 day(s) old)
+Release `2026.12.19.0349` (2 day(s) old)
 
 [GitHub (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/github-arm64-v8a-amfakh-v1.287.0.apk)
 
 ### Windy
 
-Release `2026.12.19.0349` (1 day(s) old)
+Release `2026.12.19.0349` (2 day(s) old)
 
 [Windy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/windy-arm64-v8a-amfakh-v51.5.0.apk)
 
@@ -564,7 +564,7 @@ Release `2026.12.18.0403` (2 day(s) old)
 
 ### LINE
 
-Release `2026.12.19.0349` (1 day(s) old)
+Release `2026.12.19.0349` (2 day(s) old)
 
 [LINE (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/line-arm64-v8a-andrewliang25-v26.19.2.apk)
 

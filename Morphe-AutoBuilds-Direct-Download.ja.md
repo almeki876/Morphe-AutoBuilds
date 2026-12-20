@@ -466,13 +466,13 @@
 
 ### GitHub
 
-リリース `2026.12.19.0349`（1日前）
+リリース `2026.12.19.0349`（2日前）
 
 [GitHub (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/github-arm64-v8a-amfakh-v1.287.0.apk)
 
 ### Windy
 
-リリース `2026.12.19.0349`（1日前）
+リリース `2026.12.19.0349`（2日前）
 
 [Windy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/windy-arm64-v8a-amfakh-v51.5.0.apk)
 
@@ -566,7 +566,7 @@
 
 ### LINE
 
-リリース `2026.12.19.0349`（1日前）
+リリース `2026.12.19.0349`（2日前）
 
 [LINE (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/line-arm64-v8a-andrewliang25-v26.19.2.apk)
 
