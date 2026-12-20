@@ -1,0 +1,60 @@
+app=smart_launcher
+source=heval
+source_name=heval
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/50661100628
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-20 18:28:36 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)
+2026-12-20 18:28:37 cli: INFO: Package name: ginlemon.flowerfree
+2026-12-20 18:28:37 cli: Most common compatible versions:
+2026-12-20 18:28:37 cli: 	6.6 build 031 [versionCodes: ARM64_V8A=660310, ARMEABI_V7A=660310, X86_64=660310, X86=660310] (7 patches)
+2026-12-20 18:28:37 cli: 
+2026-12-20 18:28:37 list-versions for ginlemon.flowerfree took 5.0s
+2026-12-20 18:28:37 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)', 'INFO: Package name: ginlemon.flowerfree', 'Most common compatible versions:', '\t6.6 build 031 [versionCodes: ARM64_V8A=660310, ARMEABI_V7A=660310, X86_64=660310, X86=660310] (7 patches)']
+2026-12-20 18:28:37 CLI parsed compatible versions: ['6.6 build 031']
+2026-12-20 18:28:41 📦 Using pre-downloaded tools from tools/heval (17 files)
+2026-12-20 18:28:41 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-20 18:28:43 cli: INFO: Package name: ginlemon.flowerfree
+2026-12-20 18:28:43 cli: Most common compatible versions:
+2026-12-20 18:28:43 cli: 	6.6 build 031 [versionCodes: ARM64_V8A=660310, ARMEABI_V7A=660310, X86_64=660310, X86=660310] (7 patches)
+2026-12-20 18:28:43 cli: 
+2026-12-20 18:28:43 list-versions for ginlemon.flowerfree took 1.6s
+2026-12-20 18:28:43 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: ginlemon.flowerfree', 'Most common compatible versions:', '\t6.6 build 031 [versionCodes: ARM64_V8A=660310, ARMEABI_V7A=660310, X86_64=660310, X86=660310] (7 patches)']
+2026-12-20 18:28:43 CLI parsed compatible versions: ['6.6 build 031']
+2026-12-20 18:29:45 Request to https://f-droid.org/archive/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 15762291 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 5.3s
+2026-12-20 18:29:54 APKPure history metadata status=200 package=ginlemon.flowerfree
+2026-12-20 18:29:54 APKPure history metadata found 20 release row(s) for ginlemon.flowerfree
+2026-12-20 18:29:54 ✓ APKPure resolved patch-required Android identity 6.6 build 031 -> 660310 (6.6 build 031) via history API
+2026-12-20 18:29:54 🧩 Patch-compatible release identities for smart_launcher: 660310 (6.6 build 031)
+2026-12-20 18:30:02 versionCode resolution source for ginlemon.flowerfree 6.6 build 031: explicit-candidate
+2026-12-20 18:30:02 🔐 Trying fast gplaydl Google Play path: package=ginlemon.flowerfree exact-versionCode=660310 (6.6 build 031)
+2026-12-20 18:30:03 ⚠️  Fast gplaydl failed for ginlemon.flowerfree: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-20 18:30:03 🔐 Downloading current release through playfetch Google Play: package=ginlemon.flowerfree device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-20 18:30:04 📥 playfetch payload progress: files=1 bytes=4194272
+2026-12-20 18:30:05 📥 playfetch payload progress: files=1 bytes=10551216
+2026-12-20 18:30:05 📥 playfetch payload progress: files=1 bytes=18874224
+2026-12-20 18:30:06 📥 playfetch payload progress: files=2 bytes=26862171
+2026-12-20 18:30:06 📥 playfetch payload progress: files=4 bytes=27059317
+2026-12-20 18:30:07 📥 playfetch payload progress: files=5 bytes=27124582
+2026-12-20 18:30:09 Observed signer certificate SHA-256 for ginlemon.flowerfree-google-play.apks: dbc3effb13da2f7447a07f29b9e9c605e301d001196301897a1656c75b22de60
+2026-12-20 18:30:10 Japanese resources: present (aapt resource configuration)
+2026-12-20 18:30:10 ✅ playfetch Google Play hashes and manifest verified: package=ginlemon.flowerfree versionName=6.6 build 031 versionCode=660310 files=4
+2026-12-20 18:30:11 Observed signer certificate SHA-256 for ginlemon.flowerfree-google-play.apks: dbc3effb13da2f7447a07f29b9e9c605e301d001196301897a1656c75b22de60
+2026-12-20 18:30:11 Japanese resources: present (aapt resource configuration)
+2026-12-20 18:30:11 ✅ playfetch current Play release exactly matches requested candidate: package=ginlemon.flowerfree versionName=6.6 build 031 versionCode=660310
+2026-12-20 18:30:12 Observed signer certificate SHA-256 for ginlemon.flowerfree-google-play.apks: dbc3effb13da2f7447a07f29b9e9c605e301d001196301897a1656c75b22de60
+2026-12-20 18:30:12 Japanese resources: present (aapt resource configuration)
+2026-12-20 18:30:13 🪪 Verified APK identity: package=ginlemon.flowerfree versionName=6.6 build 031 versionCode=660310
+2026-12-20 18:30:13 📥 Staged integrity-checked APK cache candidate: ginlemon.flowerfree 6.6 build 031 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-20 18:30:13 🧾 Recorded base APK source: smart_launcher 6.6 build 031 -> aurora-google-play
+2026-12-20 18:30:13 ✅ Google Play selected as APK origin for smart_launcher v6.6 build 031
+2026-12-20 18:30:13 Downloaded smart_launcher v6.6 build 031 from the provider chain into base-apk-input/smart_launcher-heval-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-20 18:29:45 Request to https://f-droid.org/archive/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 15762291 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 5.3s
+2026-12-20 18:30:03 ⚠️  Fast gplaydl failed for ginlemon.flowerfree: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuratio
+EOF

@@ -1,0 +1,46 @@
+app=duolingo
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/50661100628
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-20 18:28:32 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hxreborn/morphe-data (JAR-adjacent)
+2026-12-20 18:28:33 cli: INFO: Package name: com.duolingo
+2026-12-20 18:28:33 cli: Most common compatible versions:
+2026-12-20 18:28:33 cli: 	6.106.7 [versionCodes: ARM64_V8A=2508, ARMEABI_V7A=2508, X86_64=2508, X86=2508] (4 patches)
+2026-12-20 18:28:33 cli: 	6.108.3 [versionCodes: ARM64_V8A=2514, ARMEABI_V7A=2514, X86_64=2514, X86=2514] (4 patches)
+2026-12-20 18:28:33 cli: 
+2026-12-20 18:28:33 list-versions for com.duolingo took 3.9s
+2026-12-20 18:28:33 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hxreborn/morphe-data (JAR-adjacent)', 'INFO: Package name: com.duolingo', 'Most common compatible versions:', '\t6.106.7 [versionCodes: ARM64_V8A=2508, ARMEABI_V7A=2508, X86_64=2508, X86=2508] (4 patches)', '\t6.108.3 [versionCodes: ARM64_V8A=2514, ARMEABI_V7A=2514, X86_64=2514, X86=2514] (4 patches)']
+2026-12-20 18:28:33 CLI parsed compatible versions: ['6.108.3', '6.106.7']
+2026-12-20 18:28:40 📦 Using pre-downloaded tools from tools/hxreborn (27 files)
+2026-12-20 18:28:41 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-20 18:28:42 cli: INFO: Package name: com.duolingo
+2026-12-20 18:28:42 cli: Most common compatible versions:
+2026-12-20 18:28:42 cli: 	6.106.7 [versionCodes: ARM64_V8A=2508, ARMEABI_V7A=2508, X86_64=2508, X86=2508] (4 patches)
+2026-12-20 18:28:42 cli: 	6.108.3 [versionCodes: ARM64_V8A=2514, ARMEABI_V7A=2514, X86_64=2514, X86=2514] (4 patches)
+2026-12-20 18:28:42 cli: 
+2026-12-20 18:28:42 list-versions for com.duolingo took 1.6s
+2026-12-20 18:28:42 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.duolingo', 'Most common compatible versions:', '\t6.106.7 [versionCodes: ARM64_V8A=2508, ARMEABI_V7A=2508, X86_64=2508, X86=2508] (4 patches)', '\t6.108.3 [versionCodes: ARM64_V8A=2514, ARMEABI_V7A=2514, X86_64=2514, X86=2514] (4 patches)']
+2026-12-20 18:28:42 CLI parsed compatible versions: ['6.108.3', '6.106.7']
+2026-12-20 18:29:42 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 9607421 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 6.3s
+2026-12-20 18:29:53 APKPure history metadata status=200 package=com.duolingo
+2026-12-20 18:29:53 APKPure history metadata found 20 release row(s) for com.duolingo
+2026-12-20 18:29:53 ✓ APKPure resolved patch-required Android identity 6.108.3 -> 2514 (6.108.3) via history API
+2026-12-20 18:29:53 ✓ APKPure resolved patch-required Android identity 6.106.7 -> 2508 (6.106.7) via history API
+2026-12-20 18:29:53 🧩 Patch-compatible release identities for duolingo: 2514 (6.108.3), 2508 (6.106.7)
+2026-12-20 18:30:06 📦 APK cache hit (GitHub): com.duolingo 6.108.3 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-20 18:30:08 Observed signer certificate SHA-256 for cached-duolingo-v6.108.3.apks: 1233ff6de4c70ef4d7deae54af15b167fc7cfd2539517bd2175870f3cb771731
+2026-12-20 18:30:11 Japanese resources: present (aapt resource configuration)
+2026-12-20 18:30:12 🪪 Verified APK identity: package=com.duolingo versionName=6.108.3 versionCode=2514
+2026-12-20 18:30:14 🧾 Recorded base APK source: duolingo 6.108.3 -> GitHub Base APK Cache (restored from cache)
+2026-12-20 18:30:14 ⚡ Exact Base APK cache hit for duolingo v6.108.3; skipping Google Play, Tailscale, and mirror providers
+2026-12-20 18:30:15 Downloaded duolingo v6.108.3 from the provider chain into base-apk-input/duolingo-hxreborn-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-20 18:29:42 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 9607421 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 6.3s
+EOF

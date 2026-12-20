@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "gboard-jason-arm64-v8a.apks",
+      "sha256": "f543fa4c0367823eb8991c8d59b7c363cbdcc073ee3bcf07f9b1655ed6f3cb41",
+      "size": 46619040,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 57,
+      "timeout": 8,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/f543fa4c0367823eb8991c8d59b7c363cbdcc073ee3bcf07f9b1655ed6f3cb41/detection",
+      "last_analysis_date": 1796907176,
+      "reanalyzed": false
+    }
+  ]
+}

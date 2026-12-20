@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "alarmy-fluffy-arm64-v8a.apks",
+      "sha256": "3d5729d232690af71126134d6e4ade8210a0ef43cebda2d21fdddefe9fd84cc4",
+      "size": 114496206,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 64,
+      "timeout": 0,
+      "failure": 1,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/3d5729d232690af71126134d6e4ade8210a0ef43cebda2d21fdddefe9fd84cc4/detection",
+      "last_analysis_date": 1796925079,
+      "reanalyzed": false
+    }
+  ]
+}

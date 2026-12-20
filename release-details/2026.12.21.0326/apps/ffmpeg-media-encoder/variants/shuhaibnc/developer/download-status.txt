@@ -1,0 +1,127 @@
+app=ffmpeg-media-encoder
+source=shuhaibnc
+source_name=shuhaibnc
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/50661100628
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-20 18:33:45 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/shuhaibnc/morphe-data (JAR-adjacent)
+2026-12-20 18:33:46 cli: Dec 20, 2026 6:33:46 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-20 18:33:46 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-20 18:33:46 cli:   Shuhaib's Patches 1.19.0-dev.1 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/shuhaibnc/morphe-data/tmp/shadow/bundle-patches-1.19.0-dev.1-182845294009.mpp)
+2026-12-20 18:33:46 cli:     - "Remove all receivers" declared at app.template.patches.universal.removereceivers.RemoveReceiversKt.<clinit>(RemoveReceivers.kt:15)
+2026-12-20 18:33:46 cli:     - "Fake System Time" declared at app.template.patches.universal.stoptime.TimeStopKt.<clinit>(TimeStop.kt:13)
+2026-12-20 18:33:46 cli: INFO: Package name: com.silentlexx.ffmpeggui
+2026-12-20 18:33:46 cli: Most common compatible versions:
+2026-12-20 18:33:46 cli: 	Any
+2026-12-20 18:33:46 cli: 
+2026-12-20 18:33:46 list-versions for com.silentlexx.ffmpeggui took 2.5s
+2026-12-20 18:33:46 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/shuhaibnc/morphe-data (JAR-adjacent)', 'Dec 20, 2026 6:33:46 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', "  Shuhaib's Patches 1.19.0-dev.1 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/shuhaibnc/morphe-data/tmp/shadow/bundle-patches-1.19.0-dev.1-182845294009.mpp)", '    - "Remove all receivers" declared at app.template.patches.universal.removereceivers.RemoveReceiversKt.<clinit>(RemoveReceivers.kt:15)', '    - "Fake System Time" declared at app.template.patches.universal.stoptime.TimeStopKt.<clinit>(TimeStop.kt:13)', 'INFO: Package name: com.silentlexx.ffmpeggui', 'Most common compatible versions:', '\tAny']
+2026-12-20 18:33:46 Patch compatibility is unrestricted (any); using the latest release
+2026-12-20 18:33:50 📦 Using pre-downloaded tools from tools/shuhaibnc (5 files)
+2026-12-20 18:33:51 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-20 18:33:52 cli: Dec 20, 2026 6:33:52 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-20 18:33:52 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-20 18:33:52 cli:   Shuhaib's Patches 1.19.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.19.0-188485127456.mpp)
+2026-12-20 18:33:52 cli:     - "Remove all receivers" declared at app.template.patches.universal.removereceivers.RemoveReceiversKt.<clinit>(RemoveReceivers.kt:15)
+2026-12-20 18:33:52 cli:     - "Fake System Time" declared at app.template.patches.universal.stoptime.TimeStopKt.<clinit>(TimeStop.kt:13)
+2026-12-20 18:33:52 cli: INFO: Package name: com.silentlexx.ffmpeggui
+2026-12-20 18:33:52 cli: Most common compatible versions:
+2026-12-20 18:33:52 cli: 	Any
+2026-12-20 18:33:52 cli: 
+2026-12-20 18:33:52 list-versions for com.silentlexx.ffmpeggui took 1.3s
+2026-12-20 18:33:52 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'Dec 20, 2026 6:33:52 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', "  Shuhaib's Patches 1.19.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.19.0-188485127456.mpp)", '    - "Remove all receivers" declared at app.template.patches.universal.removereceivers.RemoveReceiversKt.<clinit>(RemoveReceivers.kt:15)', '    - "Fake System Time" declared at app.template.patches.universal.stoptime.TimeStopKt.<clinit>(TimeStop.kt:13)', 'INFO: Package name: com.silentlexx.ffmpeggui', 'Most common compatible versions:', '\tAny']
+2026-12-20 18:33:52 Patch compatibility is unrestricted (any); using the latest release
+2026-12-20 18:33:52 🔐 Trying fast gplaydl Google Play path: package=com.silentlexx.ffmpeggui current release (no version candidate; no exact version requested)
+2026-12-20 18:33:53 ⚠️  Fast gplaydl failed for com.silentlexx.ffmpeggui: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-20 18:33:53 🔐 Downloading current release through playfetch Google Play: package=com.silentlexx.ffmpeggui device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-20 18:33:54 📥 playfetch payload progress: files=1 bytes=0
+2026-12-20 18:34:24 📥 playfetch payload progress: files=1 bytes=0
+2026-12-20 18:34:54 📥 playfetch payload progress: files=0 bytes=0
+2026-12-20 18:34:54 ⚠️  playfetch failed for com.silentlexx.ffmpeggui: playfetch Google Play download failed: FFmpeg Media Encoder 6.1.3_1 (versionCode 6131) -> playfetch-google-play-nbxx4_ex/downloads
+3 files, 48.0 MiB (mode split)
+
+
+base.apk: Get "https://rr2---sn-uphho-hqal.gvt1.com/play-apps-download-default/download/by-id/AF3DWBfkGpzLDiMDFxTo4XhicYUCStAldu_bYSMV_CIXaT0cwhCp7A4GP3NXQrsogHD-kvUECjkmLqEPeRbaFo9E5hVfQLW5v-cCbtJyrNp69yPo8RYC16BAHPgZdBnGj6Cldi6aKhZS8ogyNJP5j7pWbgo86AUJ7A?cpn=scFfG8U5PSt8o8X8&ctier=L&xpc=EgVo5bjzNQ%3D%3D&fvip=5&met=1797791633,&mh=0C&mm=31,29&mn=sn-uphho-hqal,sn-vgqsrn6k&ms=au,rdu&mt=1797791347&mv=u&mvi=2&pl=16&rms=au,au&expire=1797964433&ip=9.234.164.94&ipbits=0&sparams=expire,ipbits,ip,q:,met,mh,mm,mn,ms,mv,mvi,pl,rms,ctier,xpc&signature=792F6EE2F6764BD1156023CBD85B9BE195143A37.AA2C9B9DB78278724E3CB44FA0D3053332262EFB&key=am3": dial tcp 202.191.98.77:443: i/o timeout
+  re-resolving the delivery and retrying
+error: base.apk: Get "https://rr2---sn-uphho-hqal.gvt1.com/play-apps-download-default/download/by-id/AF3DWBfkGpzLDiMDFxTo4XhicYUCStAldu_bYSMV_CIXaT0cwhCp7A4GP3NXQrsogHD-kvUECjkmLqEPeRbaFo9E5hVfQLW5v-cCbtJyrNp69yPo8RYC16BAHPgZdBnGj6Cldi6aKhZS8ogyNJP5j7pWbgo86AUJ7A?cpn=qSjjQjiKZhXYuZfM&ctier=L&xpc=EgVo5bjzNQ%3D%3D&fvip=5&met=1797791664,&mh=0C&mm=31,29&mn=sn-uphho-hqal,sn-vgqsrn6k&ms=au,rdu&mt=1797791347&mv=u&mvi=2&pl=16&rms=au,au&expire=1797964464&ip=9.234.164.94&ipbits=0&sparams=expire,ipbits,ip,q:,met,mh,mm,mn,ms,mv,mvi,pl,rms,ctier,xpc&signature=E6A62A12E853E4E19CB0309AAF3816BEBCE23C41.2A0F159B4CF20B1FD30A8569CF2ED741BC75D113&key=am3": dial tcp 202.191.98.77:443: i/o timeout
+
+hint: the request never reached Google.
+  playfetch honours HTTPS_PROXY / HTTP_PROXY / NO_PROXY if you would rather be explicit.; trying apkeep
+2026-12-20 18:34:54 🔐 Downloading current release through apkeep Google Play: package=com.silentlexx.ffmpeggui device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-20 18:35:26 ⚠️  apkeep failed for com.silentlexx.ffmpeggui: apkeep Google Play fallback produced no usable APKs: Downloading com.silentlexx.ffmpeggui from Google Play...; trying fresh-profile gplaydl safety net
+2026-12-20 18:35:26 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-20 18:35:50    clone/patch/build finished in 24s
+2026-12-20 18:35:56    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 6s
+2026-12-20 18:35:59 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-20 18:35:59 🔐 Retrying Google Play with a fresh local JP device profile: package=com.silentlexx.ffmpeggui current release (no version candidate; no exact version requested)
+2026-12-20 18:36:02 ⚠️  Google Play rescue download failed for ffmpeg-media-encoder (current): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; playfetch: playfetch Google Play download failed: FFmpeg Media Encoder 6.1.3_1 (versionCode 6131) -> playfetch-google-play-nbxx4_ex/downloads
+3 files, 48.0 MiB (mode split)
+
+
+base.apk: Get "https://rr2---sn-uphho-hqal.gvt1.com/play-apps-download-default/download/by-id/AF3DWBfkGpzLDiMDFxTo4XhicYUCStAldu_bYSMV_CIXaT0cwhCp7A4GP3NXQrsogHD-kvUECjkmLqEPeRbaFo9E5hVfQLW5v-cCbtJyrNp69yPo8RYC16BAHPgZdBnGj6Cldi6aKhZS8ogyNJP5j7pWbgo86AUJ7A?cpn=scFfG8U5PSt8o8X8&ctier=L&xpc=EgVo5bjzNQ%3D%3D&fvip=5&met=1797791633,&mh=0C&mm=31,29&mn=sn-uphho-hqal,sn-vgqsrn6k&ms=au,rdu&mt=1797791347&mv=u&mvi=2&pl=16&rms=au,au&expire=1797964433&ip=9.234.164.94&ipbits=0&sparams=expire,ipbits,ip,q:,met,mh,mm,mn,ms,mv,mvi,pl,rms,ctier,xpc&signature=792F6EE2F6764BD1156023CBD85B9BE195143A37.AA2C9B9DB78278724E3CB44FA0D3053332262EFB&key=am3": dial tcp 202.191.98.77:443: i/o timeout
+  re-resolving the delivery and retrying
+error: base.apk: Get "https://rr2---sn-uphho-hqal.gvt1.com/play-apps-download-default/download/by-id/AF3DWBfkGpzLDiMDFxTo4XhicYUCStAldu_bYSMV_CIXaT0cwhCp7A4GP3NXQrsogHD-kvUECjkmLqEPeRbaFo9E5hVfQLW5v-cCbtJyrNp69yPo8RYC16BAHPgZdBnGj6Cldi6aKhZS8ogyNJP5j7pWbgo86AUJ7A?cpn=qSjjQjiKZhXYuZfM&ctier=L&xpc=EgVo5bjzNQ%3D%3D&fvip=5&met=1797791664,&mh=0C&mm=31,29&mn=sn-uphho-hqal,sn-vgqsrn6k&ms=au,rdu&mt=1797791347&mv=u&mvi=2&pl=16&rms=au,au&expire=1797964464&ip=9.234.164.94&ipbits=0&sparams=expire,ipbits,ip,q:,met,mh,mm,mn,ms,mv,mvi,pl,rms,ctier,xpc&signature=E6A62A12E853E4E19CB0309AAF3816BEBCE23C41.2A0F159B4CF20B1FD30A8569CF2ED741BC75D113&key=am3": dial tcp 202.191.98.77:443: i/o timeout
+
+hint: the request never reached Google.
+  playfetch honours HTTPS_PROXY / HTTP_PROXY / NO_PROXY if you would rather be explicit.; apkeep: apkeep Google Play fallback produced no usable APKs: Downloading com.silentlexx.ffmpeggui from Google Play...; fresh-profile-gplaydl: fresh-profile gplaydl exited non-zero: [31m│[0m   [2m157 [0m[2m│   │   │   [0m[94mtry[0m:                                                       [31m│[0m
+[31m│[0m [31m❱ [0m158 [2m│   │   │   │   [0m[96mself[0m.gen.throw(typ, value, traceback)                  [31m│[0m
+[31m│[0m   [2m159 [0m[2m│   │   │   [0m[94mexcept[0m [96mStopIteration[0m [94mas[0m exc:                               [31m│[0m
+[31m│[0m   [2m160 [0m[2m│   │   │   │   [0m[2m# Suppress StopIteration *unless* it's the same [0m       [31m│[0m
+[31m│[0m       [2mexception that[0m                                                         [31m│[0m
+[31m│[0m   [2m161 [0m[2m│   │   │   │   [0m[2m# was passed to throw().  This prevents a [0m             [31m│[0m
+[31m│[0m       [2mStopIteration[0m                                                          [31m│[0m
+[31m│[0m                                                                              [31m│[0m
+[31m│[0m [2m/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/httpx/_[0m [31m│[0m
+[31m│[0m [2mtransports/[0m[1mdefault.py[0m:118 in map_httpcore_exceptions                         [31m│[0m
+[31m│[0m                                                                              [31m│[0m
+[31m│[0m   [2m115 [0m[2m│   │   │   [0m[94mraise[0m                                                      [31m│[0m
+[31m│[0m   [2m116 [0m[2m│   │   [0m                                                               [31m│[0m
+[31m│[0m   [2m117 [0m[2m│   │   [0mmessage = [96mstr[0m(exc)                                             [31m│[0m
+[31m│[0m [31m❱ [0m118 [2m│   │   [0m[1;4;94mraise[0m[1;4m mapped_exc(message) [0m[1;4;94mfrom[0m[1;4;90m [0m[1;4;96mexc[0m                             [31m│[0m
+[31m│[0m   [2m119 [0m                                                                       [31m│[0m
+[31m│[0m   [2m120 [0m                                                                       [31m│[0m
+[31m│[0m   [2m121 [0m[94mclass[0m[90m [0m[4;92mResponseStream[0m(SyncByteStream):                                  [31m│[0m
+[31m╰──────────────────────────────────────────────────────────────────────────────╯[0m
+[1;91mConnectError: [0mAll connection attempts failed; trying next candidate or fallback downloaders
+2026-12-20 18:36:02 ⚠️  apkmirror: CLI/patch version lookup failed for ffmpeg-media-encoder, falling back to get_latest_version
+2026-12-20 18:36:04 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/silentlexx-ua/ffmpeg-media-encoder/
+2026-12-20 18:36:06 APKMirror discovery page recovered via browser: https://www.apkmirror.com/uploads/?appcategory=ffmpeg-media-encoder
+2026-12-20 18:36:10 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.silentlexx.ffmpeggui
+2026-12-20 18:36:13 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=ffmpeg-media-encoder
+2026-12-20 18:36:13 ❌ apkmirror: could not resolve any version for ffmpeg-media-encoder
+2026-12-20 18:36:13 🛟 fdroid: derived fallback config for ffmpeg-media-encoder from package com.silentlexx.ffmpeggui
+2026-12-20 18:36:13 ⚠️  fdroid: CLI/patch version lookup failed for ffmpeg-media-encoder, falling back to get_latest_version
+2026-12-20 18:36:18 ❌ fdroid: could not resolve any version for ffmpeg-media-encoder
+2026-12-20 18:36:18 ⚠️  apkpure: CLI/patch version lookup failed for ffmpeg-media-encoder, falling back to get_latest_version
+2026-12-20 18:36:19 APKPure history metadata status=200 package=com.silentlexx.ffmpeggui
+2026-12-20 18:36:19 APKPure history metadata found 20 release row(s) for com.silentlexx.ffmpeggui
+2026-12-20 18:36:19 APKPure history API reports 6131 (6.1.3_1) for ffmpeg-media-encoder
+2026-12-20 18:36:19 🔍 apkpure: trying compatible version 6.1.3_1 for ffmpeg-media-encoder
+2026-12-20 18:36:29 📦 APK cache hit (GitHub): com.silentlexx.ffmpeggui 6.1.3_1 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-20 18:36:31 Japanese resources: present (aapt resource configuration)
+2026-12-20 18:36:32 🧾 Recorded base APK source: ffmpeg-media-encoder 6.1.3_1 -> GitHub Base APK Cache (restored from cache)
+2026-12-20 18:36:33 Japanese resources: present (aapt resource configuration)
+2026-12-20 18:36:33 🪪 Verified APK identity: package=com.silentlexx.ffmpeggui versionName=6.1.3_1 versionCode=6131
+2026-12-20 18:36:34 Downloaded ffmpeg-media-encoder v6.1.3_1 from the provider chain into base-apk-input/ffmpeg-media-encoder-shuhaibnc-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-20 18:33:53 ⚠️  Fast gplaydl failed for com.silentlexx.ffmpeggui: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configu
+2026-12-20 18:34:54 ⚠️  playfetch failed for com.silentlexx.ffmpeggui: playfetch Google Play download failed: FFmpeg Media Encoder 6.1.3_1 (versionCode 6131) -> playfetch-google-play-nbxx4_ex/downloads
+error: base.apk: Get "https://rr2---sn-uphho-hqal.gvt1.com/play-apps-download-default/download/by-id/AF3DWBfkGpzLDiMDFxTo4XhicYUCStAldu_bYSMV_CIXaT0cwhCp7A4GP3NXQrsogHD-kvUECjkmLqEPeRbaFo9E5hVfQLW5v-cCbtJyrNp69yPo8RYC16BAHPgZdBnGj6Cldi6aKhZS8ogyNJP5j7pWbgo86AUJ7A?cpn=qSjjQjiKZhXYuZfM&ctier=L&xpc=EgVo5bjzNQ%3D%3D&fvip=5&met=1797791664,&mh=0C&mm=31,29&mn=sn-uphho-hqal,sn-vgqsrn6k&ms=au,rdu&mt=1797791347&mv=u&mvi=2&pl=16&rms=au,au&expire=1797964464&ip=9.234.164.94&ipbits=0&sparams=expire,ipbits,ip,
+2026-12-20 18:35:26 ⚠️  apkeep failed for com.silentlexx.ffmpeggui: apkeep Google Play fallback produced no usable APKs: Downloading com.silentlexx.ffmpeggui from Google Play...; trying fresh-profile gplaydl safety net
+2026-12-20 18:36:02 ⚠️  Google Play rescue download failed for ffmpeg-media-encoder (current): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the wo
+error: base.apk: Get "https://rr2---sn-uphho-hqal.gvt1.com/play-apps-download-default/download/by-id/AF3DWBfkGpzLDiMDFxTo4XhicYUCStAldu_bYSMV_CIXaT0cwhCp7A4GP3NXQrsogHD-kvUECjkmLqEPeRbaFo9E5hVfQLW5v-cCbtJyrNp69yPo8RYC16BAHPgZdBnGj6Cldi6aKhZS8ogyNJP5j7pWbgo86AUJ7A?cpn=qSjjQjiKZhXYuZfM&ctier=L&xpc=EgVo5bjzNQ%3D%3D&fvip=5&met=1797791664,&mh=0C&mm=31,29&mn=sn-uphho-hqal,sn-vgqsrn6k&ms=au,rdu&mt=1797791347&mv=u&mvi=2&pl=16&rms=au,au&expire=1797964464&ip=9.234.164.94&ipbits=0&sparams=expire,ipbits,ip,
+[31m│[0m [31m❱ [0m158 [2m│   │   │   │   [0m[96mself[0m.gen.throw(typ, value, traceback)                  [31m│[0m
+[31m│[0m       [2mexception that[0m                                                         [31m│[0m
+[31m│[0m [2mtransports/[0m[1mdefault.py[0m:118 in map_httpcore_exceptions                         [31m│[0m
+[1;91mConnectError: [0mAll connection attempts failed; trying next candidate or fallback downloaders
+2026-12-20 18:36:02 ⚠️  apkmirror: CLI/patch version lookup failed for ffmpeg-media-encoder, falling back to get_latest_version
+2026-12-20 18:36:13 ❌ apkmirror: could not resolve any version for ffmpeg-media-encoder
+2026-12-20 18:36:13 ⚠️  fdroid: CLI/patch version lookup failed for ffmpeg-media-encoder, falling back to get_latest_version
+2026-12-20 18:36:18 ❌ fdroid: could not resolve any version for ffmpeg-media-encoder
+2026-12-20 18:36:18 ⚠️  apkpure: CLI/patch version lookup failed for ffmpeg-media-encoder, falling back to get_latest_version
+EOF
