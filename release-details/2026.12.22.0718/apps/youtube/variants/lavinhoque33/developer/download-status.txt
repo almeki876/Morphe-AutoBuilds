@@ -1,0 +1,65 @@
+app=youtube
+source=lavinhoque33
+source_name=lavinhoque33
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/50909251014
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-21 22:20:46 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/lavinhoque33/morphe-data (JAR-adjacent)
+2026-12-21 22:20:47 cli: INFO: Package name: com.google.android.youtube
+2026-12-21 22:20:47 cli: Most common compatible versions:
+2026-12-21 22:20:47 cli: 	21.49.128 (117 patches)
+2026-12-21 22:20:47 cli: 	21.39.525 (116 patches)
+2026-12-21 22:20:47 cli: 	21.13.164 (116 patches)
+2026-12-21 22:20:47 cli: 	20.05.46 (116 patches)
+2026-12-21 22:20:47 cli: 
+2026-12-21 22:20:48 list-versions for com.google.android.youtube took 3.9s
+2026-12-21 22:20:48 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/lavinhoque33/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.youtube', 'Most common compatible versions:', '\t21.49.128 (117 patches)', '\t21.39.525 (116 patches)', '\t21.13.164 (116 patches)', '\t20.05.46 (116 patches)']
+2026-12-21 22:20:48 CLI parsed compatible versions: ['21.49.128', '21.39.525', '21.13.164', '20.05.46']
+2026-12-21 22:20:52 📦 Using pre-downloaded tools from tools/lavinhoque33 (16 files)
+2026-12-21 22:20:53 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-21 22:20:54 cli: INFO: Package name: com.google.android.youtube
+2026-12-21 22:20:54 cli: Most common compatible versions:
+2026-12-21 22:20:54 cli: 	21.49.128 (117 patches)
+2026-12-21 22:20:54 cli: 	21.39.525 (116 patches)
+2026-12-21 22:20:54 cli: 	21.13.164 (116 patches)
+2026-12-21 22:20:54 cli: 	20.05.46 (116 patches)
+2026-12-21 22:20:54 cli: 
+2026-12-21 22:20:54 list-versions for com.google.android.youtube took 1.6s
+2026-12-21 22:20:54 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.youtube', 'Most common compatible versions:', '\t21.49.128 (117 patches)', '\t21.39.525 (116 patches)', '\t21.13.164 (116 patches)', '\t20.05.46 (116 patches)']
+2026-12-21 22:20:54 CLI parsed compatible versions: ['21.49.128', '21.39.525', '21.13.164', '20.05.46']
+2026-12-21 22:21:28 APKPure history metadata status=200 package=com.google.android.youtube
+2026-12-21 22:21:28 APKPure history metadata found 20 release row(s) for com.google.android.youtube
+2026-12-21 22:21:29 APKPure CMS archive found 173 release row(s) for com.google.android.youtube
+2026-12-21 22:21:29 ✓ APKPure resolved patch-required Android identity 21.39.525 -> 1561299928 (21.39.525) via CMS archive
+2026-12-21 22:21:29 ✓ APKPure resolved patch-required Android identity 21.13.164 -> 1561063732 (21.13.164) via CMS archive
+2026-12-21 22:21:29 Uptodown API byPackagename status=526 package=com.google.android.youtube
+2026-12-21 22:21:29 Uptodown API package search status=526 package=com.google.android.youtube
+2026-12-21 22:21:30 Uptodown exact current metadata status=200 package=com.google.android.youtube
+2026-12-21 22:21:30 Uptodown exact current metadata status=200 package=com.google.android.youtube
+2026-12-21 22:21:30 Uptodown exact current metadata status=200 package=com.google.android.youtube
+2026-12-21 22:21:30 Uptodown exact current metadata status=200 package=com.google.android.youtube
+2026-12-21 22:21:31 Patch identity lookup via androidapksfree failed for youtube: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-21 22:21:40 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube/youtube-21-49-128-release/
+2026-12-21 22:21:41 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube/
+2026-12-21 22:21:44 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.youtube+21.49.128
+2026-12-21 22:21:48 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=youtube+21.49.128
+2026-12-21 22:21:51 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube/youtube-20-05-46-release/
+2026-12-21 22:21:55 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.youtube+20.05.46
+2026-12-21 22:21:58 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=youtube+20.05.46
+2026-12-21 22:21:59 ✓ Aptoide resolved patch-required Android identity 21.49.128 -> 1561319616 (21.49.128)
+2026-12-21 22:21:59 🧩 Patch-compatible release identities for youtube: 1561319616 (21.49.128), 1561299928 (21.39.525), 1561063732 (21.13.164), 20.05.46
+2026-12-21 22:22:09 📦 APK cache hit (GitHub): com.google.android.youtube 21.13.164 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-21 22:22:11 Observed signer certificate SHA-256 for cached-youtube-v21.13.164.apks: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2026-12-21 22:22:13 Japanese resources: present (aapt resource configuration)
+2026-12-21 22:22:13 🪪 Verified APK identity: package=com.google.android.youtube versionName=21.13.164 versionCode=1561063732
+2026-12-21 22:22:14 🧾 Recorded base APK source: youtube 21.13.164 -> GitHub Base APK Cache (restored from cache)
+2026-12-21 22:22:14 ⚡ Exact Base APK cache hit for youtube v21.13.164; skipping Google Play, Tailscale, and mirror providers
+2026-12-21 22:22:15 Downloaded youtube v21.13.164 from the provider chain into base-apk-input/youtube-lavinhoque33-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-21 22:21:31 Patch identity lookup via androidapksfree failed for youtube: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+EOF

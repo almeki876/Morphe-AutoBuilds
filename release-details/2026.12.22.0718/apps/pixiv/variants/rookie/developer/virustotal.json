@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "pixiv-rookie-arm64-v8a.apk",
+      "sha256": "8237a28a57f318e9898ced6964d01563344a6f80e65ae17524e129689e7c7597",
+      "size": 38708177,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 66,
+      "timeout": 0,
+      "failure": 1,
+      "unsupported": 6,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/8237a28a57f318e9898ced6964d01563344a6f80e65ae17524e129689e7c7597/detection",
+      "last_analysis_date": 1796229585,
+      "reanalyzed": false
+    }
+  ]
+}

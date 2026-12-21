@@ -1,0 +1,10 @@
+# Lightroom Mobile — VirusTotal
+
+**対象:** パッチ適用前に取得したBase APK（配布元から取得/キャッシュ復元した原本）
+
+- **結果:** ✅ Clean
+- **スキャン対象:** 1 file(s)
+
+| File | SHA-256 | Malicious | Suspicious | Verdict | Method | VirusTotal |
+| --- | --- | ---: | ---: | --- | --- | --- |
+| `lightroom-mightymichs-arm64-v8a.apks` | `83a61809b828ab6f05030fd6c7ef60bfb8869b9e11a012ec4082c429dfe15eae` | 0 | 0 | Clean | `persistent hash cache` | [Open](https://www.virustotal.com/gui/file/83a61809b828ab6f05030fd6c7ef60bfb8869b9e11a012ec4082c429dfe15eae/detection) |

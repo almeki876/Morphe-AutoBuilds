@@ -1,0 +1,106 @@
+app=tasker
+source=heval
+source_name=heval
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/50909251014
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-21 22:26:39 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)
+2026-12-21 22:26:41 cli: WARN: No compatible versions found in: tools/heval/patches-3.7.0-dev.3.mpp
+2026-12-21 22:26:41 list-versions for net.dinglisch.android.taskerm took 4.3s
+2026-12-21 22:26:41 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)', 'WARN: No compatible versions found in: tools/heval/patches-3.7.0-dev.3.mpp']
+2026-12-21 22:26:41 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)
+2026-12-21 22:26:42 cli: INFO: Index: 15
+2026-12-21 22:26:42 cli: Name: Remove screenshot restriction
+2026-12-21 22:26:42 cli: Description: Allows screenshots and screen recording in apps that block them.
+2026-12-21 22:26:42 cli: Enabled: false
+2026-12-21 22:26:42 cli: 
+2026-12-21 22:26:42 cli: Index: 16
+2026-12-21 22:26:42 cli: Name: Change version code
+2026-12-21 22:26:42 cli: Description: Raises the app's version code so the Play Store stops offering updates.
+2026-12-21 22:26:42 cli: Enabled: false
+2026-12-21 22:26:42 Patch compatibility is unrestricted (no version constraint); using the latest release
+2026-12-21 22:26:48 📦 Using pre-downloaded tools from tools/heval (18 files)
+2026-12-21 22:26:48 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-21 22:26:49 cli: WARN: No compatible versions found in: patches-3.7.0-dev.3.mpp
+2026-12-21 22:26:49 list-versions for net.dinglisch.android.taskerm took 1.6s
+2026-12-21 22:26:49 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'WARN: No compatible versions found in: patches-3.7.0-dev.3.mpp']
+2026-12-21 22:26:50 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-21 22:26:51 cli: INFO: Index: 15
+2026-12-21 22:26:51 cli: Name: Remove screenshot restriction
+2026-12-21 22:26:51 cli: Description: Allows screenshots and screen recording in apps that block them.
+2026-12-21 22:26:51 cli: Enabled: false
+2026-12-21 22:26:51 cli: 
+2026-12-21 22:26:51 cli: Index: 16
+2026-12-21 22:26:51 cli: Name: Change version code
+2026-12-21 22:26:51 cli: Description: Raises the app's version code so the Play Store stops offering updates.
+2026-12-21 22:26:51 cli: Enabled: false
+2026-12-21 22:26:51 Patch compatibility is unrestricted (no version constraint); using the latest release
+2026-12-21 22:26:51 🔐 Trying fast gplaydl Google Play path: package=net.dinglisch.android.taskerm current release (no version candidate; no exact version requested)
+2026-12-21 22:26:51 ⚠️  Fast gplaydl failed for net.dinglisch.android.taskerm: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-21 22:26:51 🔐 Downloading current release through playfetch Google Play: package=net.dinglisch.android.taskerm device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-21 22:26:52 ⚠️  playfetch failed for net.dinglisch.android.taskerm: playfetch Google Play download failed: error: play checkin: HTTP 502: <!DOCTYPE html>
+<html lang=en>
+  <meta charset=utf-8>
+  <meta name=viewport content="initial-scale=1, minimum-scale=1, width=device-width">
+  <title>Error 502 (Server Error)!!1</title>
+  <style>
+    *...; trying apkeep
+2026-12-21 22:26:52 🔐 Downloading current release through apkeep Google Play: package=net.dinglisch.android.taskerm device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-21 22:26:53 ⚠️  apkeep failed for net.dinglisch.android.taskerm: apkeep Google Play fallback produced no usable APKs: Downloading net.dinglisch.android.taskerm from Google Play...; trying fresh-profile gplaydl safety net
+2026-12-21 22:26:53 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-21 22:27:11    clone/patch/build finished in 18s
+2026-12-21 22:27:16    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 3s
+2026-12-21 22:27:21 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-21 22:27:21 🔐 Retrying Google Play with a fresh local JP device profile: package=net.dinglisch.android.taskerm current release (no version candidate; no exact version requested)
+2026-12-21 22:27:42 ⚠️  Google Play rescue download failed for tasker (current): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; playfetch: playfetch Google Play download failed: error: play checkin: HTTP 502: <!DOCTYPE html>
+<html lang=en>
+  <meta charset=utf-8>
+  <meta name=viewport content="initial-scale=1, minimum-scale=1, width=device-width">
+  <title>Error 502 (Server Error)!!1</title>
+  <style>
+    *...; apkeep: apkeep Google Play fallback produced no usable APKs: Downloading net.dinglisch.android.taskerm from Google Play...; fresh-profile-gplaydl: fresh-profile gplaydl exited non-zero: 2026-12-21 22:27:39 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-21 22:27:39 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=net.dinglisch.android.taskerm&ot=1&vc=5455 "HTTP/1.1 200 OK"
+2026-12-21 22:27:39 HTTP Request: POST http://127.0.0.1:37101/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-21 22:27:39 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=net.dinglisch.android.taskerm "HTTP/1.1 200 OK"
+2026-12-21 22:27:39 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-21 22:27:39 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=net.dinglisch.android.taskerm&ot=1&vc=5455 "HTTP/1.1 400 Bad Request"
+2026-12-21 22:27:40 HTTP Request: POST http://127.0.0.1:37101/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-21 22:27:40 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=net.dinglisch.android.taskerm "HTTP/1.1 200 OK"
+2026-12-21 22:27:40 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-21 22:27:40 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=net.dinglisch.android.taskerm&ot=1&vc=5455 "HTTP/1.1 200 OK"
+2026-12-21 22:27:41 HTTP Request: POST http://127.0.0.1:37101/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-21 22:27:41 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=net.dinglisch.android.taskerm "HTTP/1.1 200 OK"
+2026-12-21 22:27:41 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-21 22:27:41 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=net.dinglisch.android.taskerm&ot=1&vc=5455 "HTTP/1.1 200 OK"
+The account could not acquire net.dinglisch.android.taskerm with any fresh 
+priority device profile (Pv:not-purchased, D2:not-purchased, eV:not-purchased, 
+iq:not-purchased, Fj:not-purchased, HE:not-purchased, VP:not-purchased, 
+Hb:not-purchased, p6:not-purchased, B1:not-purchased, 1Z:not-purchased, 
+7M:not-supported, 8r:not-purchased, F-:not-purchased, L8:not-purchased, 
+Yc:not-purchased, b2:PlayAPIError, lv:not-purchased, wD:not-purchased).; trying next candidate or fallback downloaders
+2026-12-21 22:27:42 ⚠️  apkpure: CLI/patch version lookup failed for tasker, falling back to get_latest_version
+2026-12-21 22:27:42 APKPure history metadata status=200 package=net.dinglisch.android.taskerm
+2026-12-21 22:27:42 APKPure history metadata found 10 release row(s) for net.dinglisch.android.taskerm
+2026-12-21 22:27:42 APKPure history API reports 5443 (6.6.18) for tasker
+2026-12-21 22:27:42 🔍 apkpure: trying compatible version 6.6.18 for tasker
+2026-12-21 22:27:54 📦 APK cache hit (GitHub): net.dinglisch.android.taskerm 6.6.18 profile=apkpure-arm64-v8a-generic-v1
+2026-12-21 22:27:55 Japanese resources: present (aapt resource configuration)
+2026-12-21 22:27:55 🧾 Recorded base APK source: tasker 6.6.18 -> GitHub Base APK Cache (restored from cache)
+2026-12-21 22:27:56 Japanese resources: present (aapt resource configuration)
+2026-12-21 22:27:56 🪪 Verified APK identity: package=net.dinglisch.android.taskerm versionName=6.6.18 versionCode=5443
+2026-12-21 22:27:56 Downloaded tasker v6.6.18 from the provider chain into base-apk-input/tasker-heval-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-21 22:26:51 ⚠️  Fast gplaydl failed for net.dinglisch.android.taskerm: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the co
+2026-12-21 22:26:52 ⚠️  playfetch failed for net.dinglisch.android.taskerm: playfetch Google Play download failed: error: play checkin: HTTP 502: <!DOCTYPE html>
+  <title>Error 502 (Server Error)!!1</title>
+2026-12-21 22:26:53 ⚠️  apkeep failed for net.dinglisch.android.taskerm: apkeep Google Play fallback produced no usable APKs: Downloading net.dinglisch.android.taskerm from Google Play...; trying fresh-profile gplaydl safety net
+2026-12-21 22:27:42 ⚠️  Google Play rescue download failed for tasker (current): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes 
+  <title>Error 502 (Server Error)!!1</title>
+Yc:not-purchased, b2:PlayAPIError, lv:not-purchased, wD:not-purchased).; trying next candidate or fallback downloaders
+2026-12-21 22:27:42 ⚠️  apkpure: CLI/patch version lookup failed for tasker, falling back to get_latest_version
+EOF

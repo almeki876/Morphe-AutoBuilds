@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "xodo-gindoki19-arm64-v8a.apk",
+      "sha256": "30f2a08074517a48f3fceddffcda7170d6ebdf769bfad4fc14a6cf7609c5b4c5",
+      "size": 159089253,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 62,
+      "timeout": 4,
+      "failure": 0,
+      "unsupported": 7,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/30f2a08074517a48f3fceddffcda7170d6ebdf769bfad4fc14a6cf7609c5b4c5/detection",
+      "last_analysis_date": 1796640991,
+      "reanalyzed": false
+    }
+  ]
+}
