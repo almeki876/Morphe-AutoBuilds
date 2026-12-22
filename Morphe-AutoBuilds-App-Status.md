@@ -4,16 +4,16 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-22 07:45 JST
+- Generated: 2026-12-22 12:33 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
-| YouTube | Morphe | `21.49.127` | 2026-12-22 07:18 | OK |
-| YouTube | Anddea | `21.49.127` | 2026-12-22 07:18 | OK |
-| YouTube | lavinhoque33 | `21.49.127` | 2026-12-22 07:18 | OK |
-| YouTube Music | Morphe | `9.47.53` | 2026-12-22 07:18 | OK |
-| YouTube Music | Anddea | `9.47.53` | 2026-12-22 07:18 | OK |
-| YouTube Music | lavinhoque33 | `9.47.53` | 2026-12-22 07:18 | OK |
+| YouTube | Morphe | `21.49.127` | 2026-12-22 12:23 | OK |
+| YouTube | Anddea | `21.49.127` | 2026-12-22 12:23 | OK |
+| YouTube | lavinhoque33 | `21.49.127` | 2026-12-22 12:23 | OK |
+| YouTube Music | Morphe | `9.47.53` | 2026-12-22 12:23 | OK |
+| YouTube Music | Anddea | `9.47.53` | 2026-12-22 12:23 | OK |
+| YouTube Music | lavinhoque33 | `9.47.53` | 2026-12-22 12:23 | OK |
 | AdGuard | rushiranpise | `4.16.2` | 2026-12-18 04:03 | OK |
 | Prime Video | semicoloncolonel | `3.0.484.2547` | 2026-12-22 07:18 | OK |
 | Duolingo | hxreborn | `2514 (6.108.3)` | 2026-12-22 07:18 | OK |

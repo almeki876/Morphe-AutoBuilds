@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-22 07:45 JST
+- 最終更新日時: 2026-12-22 12:32 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -64,15 +64,15 @@
 
 ### YouTube
 
-リリース `2026.12.22.0718`（0日前）
+リリース `2026.12.22.1223`（0日前）
 
-[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/youtube-arm64-v8a-morphe-v21.23.492.apk)
+[YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.1223/youtube-arm64-v8a-morphe-v21.23.492.apk)
 
 ### YouTube Music
 
-リリース `2026.12.21.0326`（1日前）
+リリース `2026.12.22.1223`（0日前）
 
-[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.21.0326/youtube-music-arm64-v8a-morphe-v9.15.51.apk)
+[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.1223/youtube-music-arm64-v8a-morphe-v9.15.51.apk)
 
 ## [Anddea](https://github.com/anddea/revanced-patches)
 
@@ -84,9 +84,9 @@
 
 ### YouTube Music
 
-リリース `2026.12.15.2220`（6日前）
+リリース `2026.12.22.1223`（0日前）
 
-[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.2220/youtube-music-arm64-v8a-revanced-anddea-v9.15.51.apk)
+[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.1223/youtube-music-arm64-v8a-revanced-anddea-v9.15.51.apk)
 
 ## [lavinhoque33](https://github.com/lavinhoque33/revanced-patches)
 
@@ -98,9 +98,9 @@
 
 ### YouTube Music
 
-リリース `2026.12.22.0718`（0日前）
+リリース `2026.12.22.1223`（0日前）
 
-[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/youtube-music-arm64-v8a-lavinhoque33-v9.15.51.apk)
+[YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.1223/youtube-music-arm64-v8a-lavinhoque33-v9.15.51.apk)
 
 ## [rushiranpise](https://github.com/rushiranpise/morphe-patches)
 
@@ -582,7 +582,7 @@
 
 ### Fing
 
-リリース `2026.12.17.0750`（4日前）
+リリース `2026.12.17.0750`（5日前）
 
 [Fing (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.17.0750/fing-arm64-v8a-paresh-v12.12.0.apk)
 

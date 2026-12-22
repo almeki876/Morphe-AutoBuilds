@@ -4,16 +4,16 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
 
-- 生成日時: 2026-12-22 07:45 JST
+- 生成日時: 2026-12-22 12:33 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
-| YouTube | Morphe | `21.49.127` | 2026-12-22 07:18 | OK |
-| YouTube | Anddea | `21.49.127` | 2026-12-22 07:18 | OK |
-| YouTube | lavinhoque33 | `21.49.127` | 2026-12-22 07:18 | OK |
-| YouTube Music | Morphe | `9.47.53` | 2026-12-22 07:18 | OK |
-| YouTube Music | Anddea | `9.47.53` | 2026-12-22 07:18 | OK |
-| YouTube Music | lavinhoque33 | `9.47.53` | 2026-12-22 07:18 | OK |
+| YouTube | Morphe | `21.49.127` | 2026-12-22 12:23 | OK |
+| YouTube | Anddea | `21.49.127` | 2026-12-22 12:23 | OK |
+| YouTube | lavinhoque33 | `21.49.127` | 2026-12-22 12:23 | OK |
+| YouTube Music | Morphe | `9.47.53` | 2026-12-22 12:23 | OK |
+| YouTube Music | Anddea | `9.47.53` | 2026-12-22 12:23 | OK |
+| YouTube Music | lavinhoque33 | `9.47.53` | 2026-12-22 12:23 | OK |
 | AdGuard | rushiranpise | `4.16.2` | 2026-12-18 04:03 | OK |
 | Prime Video | semicoloncolonel | `3.0.484.2547` | 2026-12-22 07:18 | OK |
 | Duolingo | hxreborn | `2514 (6.108.3)` | 2026-12-22 07:18 | OK |
