@@ -52,6 +52,7 @@ _GH_SHELLING_MODULES = {
     "scripts.api_count_report",
     "scripts.backup_cache_drafts",
     "scripts.check_dispatch_quota",
+    "scripts.check_slot_guard",
     "scripts.draft_release",
     "scripts.create_release",
     "scripts.close_resolved_build_issues",

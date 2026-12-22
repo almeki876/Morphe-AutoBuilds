@@ -49,6 +49,7 @@ class ApkVersionMonitorWorkflowTests(unittest.TestCase):
         # The 23:00 JST check and the 00:37 JST housekeeping jobs
         # each carry their own cron in their `if:`.
         expected = {
+            "check-slot-guard": "0 14 * * *",
             "check-upstream": "0 14 * * *",
             "update-tool-manifest": "37 15 * * *",
             "verify-download-links": "37 15 * * *",
