@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
 
-- 生成日時: 2026-12-23 05:54 JST
+- 生成日時: 2026-12-23 07:58 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -43,9 +43,9 @@
 | Word | rushiranpise | `2006247667 (16.0.20228.20090)` | 2026-12-18 04:03 | OK |
 | Windscribe VPN | rushiranpise | `4.5.2424` | 2026-12-18 04:03 | OK |
 | Viber | RookieEnough | `29.8.1.0` | 2026-12-23 05:27 | OK |
-| GitHub | amfakh | `958 (1.287.0)` | 2026-12-23 05:27 | OK |
+| GitHub | amfakh | `958 (1.287.0)` | 2026-12-23 07:50 | OK |
 | Lightroom Mobile | mightymichs | `711201110 (12.0.11)` | 2026-12-22 07:18 | OK |
-| Windy | amfakh | `5105000 (51.5.0)` | 2026-12-22 07:18 | OK |
+| Windy | amfakh | `5105001 (51.5.0)` | 2026-12-23 07:50 | OK |
 | Xodo | ginDoki19 | `211040001 (11.4.0)` | 2026-12-23 05:27 | OK |
 | XRecorder | rimixyz | `2.5.7` | 2026-12-15 22:20 | OK |
 | Alarmy | rabilrbl | `26.44.3` | 2026-12-23 05:27 | OK |
@@ -136,7 +136,7 @@
 - **Viber**: 順位: Google Play → APKMirror → GitHub → F-Droid → Softonic → Aptoide → APKCombo → APKPure / 最後に成功: — / 根拠: APKCombo 成功0・失敗1・ゲート却下0; APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功0・失敗2・ゲート却下0; Aptoide 成功0・失敗1・ゲート却下0; Google Play 成功0・失敗4・ゲート却下0
 - **GitHub**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Lightroom Mobile**: 順位: Google Play → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Windy**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Windy**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功2・失敗0・ゲート却下0
 - **Xodo**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **XRecorder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Alarmy**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし

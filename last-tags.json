@@ -56,7 +56,7 @@
   "apk_viber": "29.8.1.0",
   "apk_github": "958 (1.287.0)",
   "apk_lightroom": "711201110 (12.0.11)",
-  "apk_windy": "5105000 (51.5.0)",
+  "apk_windy": "5105001 (51.5.0)",
   "apk_xodo": "211040001 (11.4.0)",
   "apk_xrecorder": "2.5.7",
   "apk_alarmy": "26.44.3",
@@ -118,7 +118,7 @@
   "apk_bitwarden": "22056 (2026.11.1)",
   "apk_slack": "90016485 (26.12.20.0)",
   "lavinhoque33": "v1.73.0",
-  "amfakh": "v2.33.0",
+  "amfakh": "v2.34.0",
   "morphe_toolchain_digests": {
     "cli_tag": "v2.6.3",
     "patch_tag": "v2.6.0-dev.10",

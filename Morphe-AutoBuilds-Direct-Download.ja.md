@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-23 05:54 JST
+- 最終更新日時: 2026-12-23 07:57 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -92,7 +92,7 @@
 
 ### YouTube
 
-リリース `2026.12.22.0718`（0日前）
+リリース `2026.12.22.0718`（1日前）
 
 [YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/youtube-arm64-v8a-lavinhoque33-v21.13.164.apk)
 
@@ -290,7 +290,7 @@
 
 ### SoundCloud
 
-リリース `2026.12.22.0718`（0日前）
+リリース `2026.12.22.0718`（1日前）
 
 [SoundCloud (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/soundcloud-arm64-v8a-v4n1x-v2026.11.20-release.apk)
 
@@ -466,27 +466,27 @@
 
 ### GitHub
 
-リリース `2026.12.23.0527`（0日前）
+リリース `2026.12.23.0750`（0日前）
 
-[GitHub (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/github-arm64-v8a-amfakh-v1.287.0.apk)
+[GitHub (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0750/github-arm64-v8a-amfakh-v1.287.0.apk)
 
 ### Windy
 
-リリース `2026.12.22.0718`（0日前）
+リリース `2026.12.23.0750`（0日前）
 
-[Windy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/windy-arm64-v8a-amfakh-v51.5.0.apk)
+[Windy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0750/windy-arm64-v8a-amfakh-v51.5.0.apk)
 
 ## [mightymichs](https://github.com/mich111discord/MightyMichs-Patches)
 
 ### Lightroom Mobile
 
-リリース `2026.12.22.0718`（0日前）
+リリース `2026.12.22.0718`（1日前）
 
 [Lightroom Mobile (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/lightroom-arm64-v8a-mightymichs-v12.0.11.apk)
 
 ### Audio Editor
 
-リリース `2026.12.22.0718`（0日前）
+リリース `2026.12.22.0718`（1日前）
 
 [Audio Editor (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/audio-editor-arm64-v8a-mightymichs-v2.01.65.1014.apk)
 
@@ -602,7 +602,7 @@
 
 ### Brave Nightly
 
-リリース `2026.12.22.0718`（0日前）
+リリース `2026.12.22.0718`（1日前）
 
 [Brave Nightly (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/brave-nightly-arm64-v8a-dh6k-v1.104.11.apk)
 
@@ -610,7 +610,7 @@
 
 ### Bitwarden
 
-リリース `2026.12.22.0718`（0日前）
+リリース `2026.12.22.0718`（1日前）
 
 [Bitwarden (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/bitwarden-universal-zimza1abim-v2026.10.1.apk) · [Bitwarden (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/bitwarden-arm64-v8a-zimza1abim-v2026.11.1.apk)
 
@@ -680,7 +680,7 @@
 
 ### TimeTree
 
-リリース `2026.12.22.0718`（0日前）
+リリース `2026.12.22.0718`（1日前）
 
 [TimeTree (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/timetree-arm64-v8a-rico-v15.40.1.apk)
 

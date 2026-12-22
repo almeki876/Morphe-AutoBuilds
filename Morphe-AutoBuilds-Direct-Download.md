@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-23 05:54 JST
+- Last updated: 2026-12-23 07:57 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -90,7 +90,7 @@ Release `2026.12.22.1223` (0 day(s) old)
 
 ### YouTube
 
-Release `2026.12.22.0718` (0 day(s) old)
+Release `2026.12.22.0718` (1 day(s) old)
 
 [YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/youtube-arm64-v8a-lavinhoque33-v21.13.164.apk)
 
@@ -288,7 +288,7 @@ Release `2026.12.23.0527` (0 day(s) old)
 
 ### SoundCloud
 
-Release `2026.12.22.0718` (0 day(s) old)
+Release `2026.12.22.0718` (1 day(s) old)
 
 [SoundCloud (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/soundcloud-arm64-v8a-v4n1x-v2026.11.20-release.apk)
 
@@ -464,27 +464,27 @@ Release `2026.12.15.2220` (7 day(s) old)
 
 ### GitHub
 
-Release `2026.12.23.0527` (0 day(s) old)
+Release `2026.12.23.0750` (0 day(s) old)
 
-[GitHub (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/github-arm64-v8a-amfakh-v1.287.0.apk)
+[GitHub (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0750/github-arm64-v8a-amfakh-v1.287.0.apk)
 
 ### Windy
 
-Release `2026.12.22.0718` (0 day(s) old)
+Release `2026.12.23.0750` (0 day(s) old)
 
-[Windy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/windy-arm64-v8a-amfakh-v51.5.0.apk)
+[Windy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0750/windy-arm64-v8a-amfakh-v51.5.0.apk)
 
 ## [mightymichs](https://github.com/mich111discord/MightyMichs-Patches)
 
 ### Lightroom Mobile
 
-Release `2026.12.22.0718` (0 day(s) old)
+Release `2026.12.22.0718` (1 day(s) old)
 
 [Lightroom Mobile (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/lightroom-arm64-v8a-mightymichs-v12.0.11.apk)
 
 ### Audio Editor
 
-Release `2026.12.22.0718` (0 day(s) old)
+Release `2026.12.22.0718` (1 day(s) old)
 
 [Audio Editor (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/audio-editor-arm64-v8a-mightymichs-v2.01.65.1014.apk)
 
@@ -600,7 +600,7 @@ Release `2026.12.23.0527` (0 day(s) old)
 
 ### Brave Nightly
 
-Release `2026.12.22.0718` (0 day(s) old)
+Release `2026.12.22.0718` (1 day(s) old)
 
 [Brave Nightly (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/brave-nightly-arm64-v8a-dh6k-v1.104.11.apk)
 
@@ -608,7 +608,7 @@ Release `2026.12.22.0718` (0 day(s) old)
 
 ### Bitwarden
 
-Release `2026.12.22.0718` (0 day(s) old)
+Release `2026.12.22.0718` (1 day(s) old)
 
 [Bitwarden (universal)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/bitwarden-universal-zimza1abim-v2026.10.1.apk) · [Bitwarden (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/bitwarden-arm64-v8a-zimza1abim-v2026.11.1.apk)
 
@@ -678,7 +678,7 @@ Release `2026.12.23.0527` (0 day(s) old)
 
 ### TimeTree
 
-Release `2026.12.22.0718` (0 day(s) old)
+Release `2026.12.22.0718` (1 day(s) old)
 
 [TimeTree (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/timetree-arm64-v8a-rico-v15.40.1.apk)
 

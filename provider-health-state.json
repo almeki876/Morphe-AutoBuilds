@@ -196,7 +196,8 @@
     "51158538507|windy|amfakh|google-play|1|2026-12-22T20:34:15.884477+00:00": "2026-12-22T20:34:15.884477+00:00",
     "51158538507|wps-office|gindoki19|google-play|1|2026-12-22T20:32:26.362018+00:00": "2026-12-22T20:32:26.362018+00:00",
     "51158538507|yuucho-ninsho|rushiranpise-universal|google-play|1|2026-12-22T20:31:38.945804+00:00": "2026-12-22T20:31:38.945804+00:00",
-    "51158538507|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-22T20:32:46.543641+00:00": "2026-12-22T20:32:46.543641+00:00"
+    "51158538507|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-22T20:32:46.543641+00:00": "2026-12-22T20:32:46.543641+00:00",
+    "51188651908|windy|amfakh|google-play|1|2026-12-22T22:53:18.059966+00:00": "2026-12-22T22:53:18.059966+00:00"
   },
   "apps": {
     "brave": {
@@ -1221,10 +1222,10 @@
           "gate_rejections": 0,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-22T20:34:15.884477+00:00",
-          "last_success_at": "2026-12-22T20:34:15.884477+00:00",
+          "last_outcome_at": "2026-12-22T22:53:18.059966+00:00",
+          "last_success_at": "2026-12-22T22:53:18.059966+00:00",
           "opened_at": null,
-          "successes": 1
+          "successes": 2
         }
       }
     },
@@ -1372,10 +1373,10 @@
       "consecutive_failures": 0,
       "failure_apps": [],
       "last_failure_at": "2026-12-11T12:56:10.669655+00:00",
-      "last_outcome_at": "2026-12-22T20:37:46.303145+00:00",
+      "last_outcome_at": "2026-12-22T22:53:18.059966+00:00",
       "opened_at": null,
       "total_failures": 16,
-      "total_successes": 86
+      "total_successes": 87
     },
     "uptodown": {
       "consecutive_failures": 1,
