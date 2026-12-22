@@ -782,6 +782,33 @@ def _first_error_line(error: str) -> str:
     return ""
 
 
+def _silently_skipped_patches(
+    selected_patches: list[str] | None,
+    applied_patches: list[str],
+    failed_patches: list[str],
+    disabled_patches: list[str] | None = None,
+) -> list[str]:
+    """Selected patches the CLI neither applied nor reported failed.
+
+    The CLI prunes some selected patches without a failure report
+    (version check, dependency pruning -- e.g. Morphe's "Gemini
+    support for Android Auto" on YouTube Music, 2026-12-22).  These
+    are exclusions to record with a reason, not silent successes and
+    not whole-build failures, unless the patch was required or
+    explicitly requested.
+    """
+    applied_lower = {name.casefold() for name in applied_patches}
+    failed_lower = {name.casefold() for name in failed_patches}
+    disabled_lower = {name.casefold() for name in disabled_patches or []}
+    return [
+        name
+        for name in dict.fromkeys(selected_patches or [])
+        if name.casefold() not in applied_lower
+        and name.casefold() not in failed_lower
+        and name.casefold() not in disabled_lower
+    ]
+
+
 def _semantic_patch_failure(
     failed_patches: list[str],
     required_patches: list[str],
@@ -790,6 +817,7 @@ def _semantic_patch_failure(
     failure_details: dict[str, str] | None = None,
     selected_patches: list[str] | None = None,
     disabled_patches: list[str] | None = None,
+    requested_patches: list[str] | None = None,
 ) -> tuple[str, str, list[str]] | None:
     """Return a hard failure when CLI success does not mean full patch success."""
 
@@ -816,28 +844,43 @@ def _semantic_patch_failure(
     required_failures = [
         name for name in required_patches if name.casefold() not in applied_lower
     ]
-    count_mismatch = (
-        applying_count is not None and applying_count != len(applied_patches)
-    )
     # A build that applied nothing is an unpatched APK, however the CLI exited
     # (for example when every patch was skipped by the version check).
     nothing_applied = not applied_patches
-    # A patch the build explicitly selected (-e) that the CLI neither
-    # applied nor reported failed was silently skipped (version check,
-    # dependency pruning): the output then quietly lacks a feature the
-    # configuration asked for.
-    selected_missing = [
-        name
-        for name in dict.fromkeys(selected_patches or [])
-        if name.casefold() not in applied_lower
-        and name.casefold() not in failed_lower
+    # A selected patch the CLI neither applied nor reported failed was
+    # silently skipped (version check, dependency pruning).  For a
+    # dynamically selected patch that is an exclusion to record with a
+    # reason (see _write_build_report), not a whole-build failure:
+    # one inapplicable default patch must not drop the whole app
+    # (YouTube Music / Morphe, 2026-12-22).  Required and explicitly
+    # requested (force_enable) patches keep failing hard, so a needed
+    # feature is never hidden behind a success.
+    selected_missing = _silently_skipped_patches(
+        selected_patches, applied_patches, failed_patches, disabled_patches
+    )
+    must_apply_lower = {
+        name.casefold()
+        for name in list(required_patches) + list(requested_patches or [])
+    }
+    missing_must_apply = [
+        name for name in selected_missing if name.casefold() in must_apply_lower
     ]
+    # The announced count may include the skipped/failed patches or
+    # may already exclude them; either way a difference explained by
+    # recorded outcomes is not a mismatch.  Only an unexplained
+    # difference means outcomes were lost.
+    count_mismatch = applying_count is not None and applying_count not in (
+        len(applied_patches),
+        len(applied_patches) + len(selected_missing),
+        len(applied_patches) + len(selected_missing) + len(failed_patches),
+        len(applied_patches) + len(failed_patches),
+    )
     if (
         not failed_patches
         and not required_failures
         and not count_mismatch
         and not nothing_applied
-        and not selected_missing
+        and not missing_must_apply
     ):
         return None
 
@@ -859,10 +902,10 @@ def _semantic_patch_failure(
         )
     if nothing_applied and not failed_patches and not required_failures:
         details.append("no patch was applied to the APK")
-    if selected_missing:
+    if missing_must_apply:
         details.append(
-            "selected patch was neither applied nor reported failed "
-            "(silently skipped): " + ", ".join(selected_missing)
+            "required/requested patch was neither applied nor reported "
+            "failed (silently skipped): " + ", ".join(missing_must_apply)
         )
     category = (
         "REQUIRED_PATCH_FAILED" if required_failures else "PATCH_APPLY_FAILED"
@@ -1636,6 +1679,7 @@ def _write_build_report(
         if name.casefold() not in _disabled_names
     ]
     required_patches = list(dict.fromkeys(required_patches or []))
+    _applied_reported = applied_patches is not None
     if applied_patches is None:
         # Before patch execution there is no actual CLI result yet. Keep the
         # existing selection-based preview for the intermediate report only.
@@ -1655,6 +1699,45 @@ def _write_build_report(
         for index in range(0, len(disables), 2)
         if index + 1 < len(disables)
     ]
+    # Selected patches the CLI silently skipped (neither applied nor
+    # reported failed) are recorded as exclusions with the reason, so
+    # the release record shows what is missing and why.  They are not
+    # feature failures: a dynamically selected patch the CLI pruned
+    # (version/dependency check) must not make the leg partial and
+    # unpublishable.  Required/requested patches never reach here as
+    # success -- the semantic gate fails the build first.  The
+    # "[runtime-skipped]" prefix keeps them report-only for issue
+    # lifecycle (scripts/report_build_failure.py).
+    skipped_patches: list[str] = []
+    if _applied_reported:
+        _must_apply = {
+            name.casefold()
+            for name in required_patches + list(patch_config.force_enable)
+        }
+        skipped_patches = [
+            name
+            for name in _silently_skipped_patches(
+                [
+                    enables[index + 1]
+                    for index in range(0, len(enables) - 1, 2)
+                ],
+                applied_patches,
+                failed_patches,
+                [item["name"] for item in excluded_patches],
+            )
+            if name.casefold() not in _must_apply
+        ]
+        excluded_patches = excluded_patches + [
+            {
+                "name": name,
+                "reason": (
+                    "[runtime-skipped] selected but CLI neither applied "
+                    "nor reported it failed (likely version/dependency "
+                    "check); excluded from this build"
+                ),
+            }
+            for name in skipped_patches
+        ]
     requested_patches = sorted(set(patch_config.force_enable))
     missing_requested = [
         {
@@ -1707,6 +1790,7 @@ def _write_build_report(
         "applying_count": applying_count,
         "applied_patches": applied_patches,
         "excluded_patches": excluded_patches,
+        "skipped_patches": skipped_patches,
         "disabled_patches": [item["name"] for item in excluded_patches],
         "feature_failures": feature_failures,
         "failed_patches": failed_patches,
@@ -2624,7 +2708,19 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
             disabled_patches=[
                 disables[index + 1] for index in range(0, len(disables) - 1, 2)
             ],
+            requested_patches=patch_config.force_enable,
         )
+        for _skipped in _silently_skipped_patches(
+            [enables[index + 1] for index in range(0, len(enables) - 1, 2)],
+            applied_patches,
+            failed_patches,
+            [disables[index + 1] for index in range(0, len(disables) - 1, 2)],
+        ):
+            logging.warning(
+                "Patch excluded (CLI neither applied nor reported it "
+                "failed; likely version/dependency check): %s",
+                _skipped,
+            )
         if semantic_failure is not None:
             category, summary, required_failures = semantic_failure
             _write_build_report(

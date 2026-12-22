@@ -327,10 +327,12 @@ class PatchResultGatingTests(unittest.TestCase):
 
 
 class SelectedPatchGatingTests(unittest.TestCase):
-    def test_selected_patch_silently_skipped_is_a_failure(self) -> None:
+    def test_selected_patch_silently_skipped_is_excluded_not_failure(self) -> None:
         # Selected via -e, absent from both applied and failed: the CLI
-        # skipped it (version check / dependency pruning) and the build
-        # must not report success.
+        # skipped it (version check / dependency pruning).  A
+        # dynamically selected patch is recorded as an exclusion and
+        # the build continues (YouTube Music / Morphe, 2026-12-22);
+        # it must not drop the whole app.
         failure = _semantic_patch_failure(
             [],
             [],
@@ -339,8 +341,56 @@ class SelectedPatchGatingTests(unittest.TestCase):
             None,
             selected_patches=["Applied patch", "Skipped patch"],
         )
+        self.assertIsNone(failure)
+
+    def test_skipped_required_patch_still_fails(self) -> None:
+        failure = _semantic_patch_failure(
+            [],
+            ["Skipped patch"],
+            ["Applied patch"],
+            None,
+            None,
+            selected_patches=["Applied patch", "Skipped patch"],
+        )
         self.assertIsNotNone(failure)
         self.assertIn("Skipped patch", failure[1])
+
+    def test_skipped_requested_patch_still_fails(self) -> None:
+        failure = _semantic_patch_failure(
+            [],
+            [],
+            ["Applied patch"],
+            None,
+            None,
+            selected_patches=["Applied patch", "Skipped patch"],
+            requested_patches=["Skipped patch"],
+        )
+        self.assertIsNotNone(failure)
+        self.assertIn("Skipped patch", failure[1])
+
+    def test_count_difference_explained_by_skip_passes(self) -> None:
+        # Announced count includes the skipped patch.
+        self.assertIsNone(
+            _semantic_patch_failure(
+                [],
+                [],
+                ["Applied patch"],
+                2,
+                None,
+                selected_patches=["Applied patch", "Skipped patch"],
+            )
+        )
+        # Announced count already excludes the skipped patch.
+        self.assertIsNone(
+            _semantic_patch_failure(
+                [],
+                [],
+                ["Applied patch"],
+                1,
+                None,
+                selected_patches=["Applied patch", "Skipped patch"],
+            )
+        )
 
     def test_selected_patch_reported_failed_is_not_double_counted(self) -> None:
         failure = _semantic_patch_failure(
@@ -353,6 +403,44 @@ class SelectedPatchGatingTests(unittest.TestCase):
         )
         self.assertIsNotNone(failure)
         self.assertNotIn("silently skipped", failure[1])
+
+    def test_skipped_patch_recorded_as_exclusion_in_report(self) -> None:
+        config = PatchConfig(app_name="example", source="source")
+        old_cwd = Path.cwd()
+        with tempfile.TemporaryDirectory() as directory:
+            os.chdir(directory)
+            try:
+                _write_build_report(
+                    "example",
+                    "source",
+                    "1.0",
+                    "source",
+                    ["-e", "Applied patch", "-e", "Skipped patch"],
+                    [],
+                    config,
+                    "success",
+                    failed_patches=[],
+                    applied_patches=["Applied patch"],
+                    applying_count=2,
+                )
+                report = json.loads(
+                    Path("build-metadata/build-report.json").read_text(
+                        encoding="utf-8"
+                    )
+                )
+            finally:
+                os.chdir(old_cwd)
+        self.assertEqual(report["skipped_patches"], ["Skipped patch"])
+        self.assertEqual(report["lifecycle_status"], "success_full")
+        self.assertTrue(report["fully_applied"])
+        # Recorded for the release record, but report-only for issue
+        # lifecycle and not partial (see lifecycle assertions above).
+        self.assertEqual(
+            [item["name"] for item in report["feature_failures"]],
+            ["Skipped patch"],
+        )
+        excluded = {item["name"]: item["reason"] for item in report["excluded_patches"]}
+        self.assertIn("[runtime-skipped]", excluded["Skipped patch"])
 
     def test_all_selected_applied_passes(self) -> None:
         failure = _semantic_patch_failure(
