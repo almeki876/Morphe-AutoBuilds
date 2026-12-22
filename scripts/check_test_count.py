@@ -238,7 +238,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # -- floor 3085 + 2 = 3087.
 # External-cron check-slot duplicate guard 2026-12-22 (+21,
 # tests/test_check_slot_guard.py) -- floor 3091 + 21 = 3112.
-MINIMUM_DISCOVERED_TESTS = 3112
+# 2026-12-23 windy sibling-code fix: CLI [versionCodes] identity
+# (+3, test_versioncodes_cli_metadata /
+# test_configured_identity_enrichment) -- floor 3112 + 3 = 3115.
+MINIMUM_DISCOVERED_TESTS = 3115
 
 
 def count_discovered(root: Path = ROOT) -> int:

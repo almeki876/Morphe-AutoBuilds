@@ -89,6 +89,32 @@ class DynamicIdentityEnrichmentTests(unittest.TestCase):
             )
         self.assertEqual(candidates, [requested])
 
+    def test_provider_vote_outside_cli_version_codes_is_rejected(self) -> None:
+        # windy/amfakh 2026-12-23: the patch CLI asserted code
+        # 5105000 for 51.5.0, APKPure voted the 5105001 sibling, and
+        # the sibling became the release identity (evicting the
+        # correct cached APK) before every patch was skipped.
+        from src.versioning import parse_candidate
+
+        requested = parse_candidate(
+            "51.5.0 [versionCodes: ARM64_V8A=5105000, "
+            "ARMEABI_V7A=5105000, X86_64=5105000, X86=5105000] (3 patches)"
+        )
+        sibling = types.SimpleNamespace(
+            resolve_candidate_identities=lambda package, candidates: [
+                VersionCandidate(name="51.5.0", code="5105001")
+            ]
+        )
+        with (
+            mock.patch.object(providers, "IDENTITY_MODULES", {"metadata": sibling}),
+            mock.patch.object(providers, "IDENTITY_RESOLUTION_PRIORITY", ("metadata",)),
+        ):
+            candidates = providers.resolve_patch_candidates(
+                "windy", "com.windyty.android", [requested]
+            )
+        self.assertEqual(candidates[0].code, "5105000")
+        self.assertFalse(candidates[0].matches("51.5.0", "5105001"))
+
     def test_unresolved_identity_does_not_fall_back_to_local_config(self) -> None:
         requested = VersionCandidate(name="9.8.7", raw="9.8.7 (2 patches)")
         with (

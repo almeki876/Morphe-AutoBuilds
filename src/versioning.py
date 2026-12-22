@@ -14,7 +14,32 @@ import re
 
 
 _PATCH_COUNT_RE = re.compile(r"\s+\(\d+\s+patch(?:es)?\)\s*$", re.IGNORECASE)
-_VERSION_CODES_METADATA_RE = re.compile(r"\s+\[versionCodes:\s*[^\]]+\]\s*$", re.IGNORECASE)
+_VERSION_CODES_METADATA_RE = re.compile(
+    r"\s+\[versionCodes:\s*(?P<codes>[^\]]+)\]\s*$", re.IGNORECASE
+)
+_VERSION_CODE_ENTRY_RE = re.compile(r"\b[A-Za-z0-9_]+=(\d+)\b")
+
+
+def cli_version_codes(raw: str | None) -> tuple[str, ...]:
+    """Distinct versionCodes a patch CLI ``[versionCodes: ...]`` table asserts.
+
+    The table is the patch bundle's compatibility constraint, not
+    display metadata: the CLI filters patches by versionCode, so a
+    same-name sibling build outside this set (windy 51.5.0 code
+    5105001 vs the compatible 5105000) gets every patch skipped as
+    incompatible.  Callers must not let provider metadata substitute
+    a code outside the asserted set.
+    """
+    if not raw:
+        return ()
+    match = re.search(r"\[versionCodes:\s*([^\]]+)\]", raw, re.IGNORECASE)
+    if not match:
+        return ()
+    codes: list[str] = []
+    for code in _VERSION_CODE_ENTRY_RE.findall(match.group(1)):
+        if code not in codes:
+            codes.append(code)
+    return tuple(codes)
 _CODE_AND_NAME_RE = re.compile(
     r"^(?P<code>\d+)\s+\((?P<name>\d[^()]*)\)(?:\s+.*)?$"
 )
@@ -398,11 +423,18 @@ def parse_candidate(line: str) -> VersionCandidate | None:
         return None
 
     value = _PATCH_COUNT_RE.sub("", value).strip()
-    # Some patch CLIs append per-architecture versionCode diagnostics after the
-    # actual versionName. They are display metadata, not part of the Android
-    # manifest identity, so strip only that bounded trailing annotation before
-    # exact matching/provider lookup.
+    # Some patch CLIs append a per-architecture versionCode table after
+    # the actual versionName. Strip the annotation from the name, but
+    # keep its codes: they are the compatibility constraint the CLI
+    # itself enforces when filtering patches. When every ABI agrees
+    # on one code it is the candidate's exact identity; when ABIs
+    # disagree the distinct codes ride along as alternates so exact-
+    # code routes can try each and provider votes outside the set can
+    # be rejected (see cli_version_codes).
+    annotated_codes = cli_version_codes(value)
     value = _VERSION_CODES_METADATA_RE.sub("", value).strip()
+    annotation_code = annotated_codes[0] if len(annotated_codes) == 1 else None
+    annotation_alternates = annotated_codes if len(annotated_codes) > 1 else ()
 
     match = _CODE_AND_NAME_RE.match(value)
     if match:
@@ -420,7 +452,10 @@ def parse_candidate(line: str) -> VersionCandidate | None:
             # attach the real code later.  A fragment that is NOT a
             # name component (e.g. "2508 (6.106.7)") is a real code
             # claim and is kept as-is.
-            return VersionCandidate(name=name, raw=line)
+            return VersionCandidate(
+                name=name, code=annotation_code,
+                alternate_codes=annotation_alternates, raw=line,
+            )
         return VersionCandidate(name=name, code=code, raw=line)
 
     match = _NAME_AND_CODE_RE.match(value)
@@ -429,7 +464,10 @@ def parse_candidate(line: str) -> VersionCandidate | None:
         code = match.group("code")
         if code in name.split("."):
             # Same display-fragment rule as above, mirrored form.
-            return VersionCandidate(name=name, raw=line)
+            return VersionCandidate(
+                name=name, code=annotation_code,
+                alternate_codes=annotation_alternates, raw=line,
+            )
         return VersionCandidate(name=name, code=code, raw=line)
 
     if value.isdigit():
@@ -439,9 +477,15 @@ def parse_candidate(line: str) -> VersionCandidate | None:
         # not assert the value as the code.  Resolution attaches the
         # real manifest code from provider metadata, and only then does
         # matches() compare codes.
-        return VersionCandidate(name=value, raw=line)
+        return VersionCandidate(
+            name=value, code=annotation_code,
+            alternate_codes=annotation_alternates, raw=line,
+        )
     if re.match(r"^\d", value):
-        return VersionCandidate(name=value, raw=line)
+        return VersionCandidate(
+            name=value, code=annotation_code,
+            alternate_codes=annotation_alternates, raw=line,
+        )
 
     # Vendor version labels are not guaranteed to begin with a digit. Poweramp,
     # for example, reports ``build-1025-bundle-play``. Its embedded build number
@@ -449,7 +493,10 @@ def parse_candidate(line: str) -> VersionCandidate | None:
     # APK uses 1025004). Keep only the exact versionName here; a provider may
     # enrich the candidate with the real manifest versionCode once discovered.
     if _BUILD_VERSION_RE.match(value):
-        return VersionCandidate(name=value, raw=line)
+        return VersionCandidate(
+            name=value, code=annotation_code,
+            alternate_codes=annotation_alternates, raw=line,
+        )
     return None
 
 

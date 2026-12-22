@@ -734,6 +734,25 @@ def resolve_patch_candidates(
             # already in ``requested`` must not make the corroborating
             # (or contradicting) same-distribution vote look like a
             # different release and get discarded (P-54).
+            # The patch CLI's [versionCodes: ...] table is the
+            # compatibility constraint: a provider vote outside the
+            # asserted set is a same-name sibling the patches reject
+            # (windy 51.5.0/5105001 vs compatible 5105000), however
+            # authoritative the provider listing looks. Discard it
+            # instead of letting it become the release identity and
+            # evict the correct cached APK as poisoned.
+            asserted_codes = versioning.cli_version_codes(originals[index].raw)
+            if asserted_codes and candidate.code and candidate.code not in asserted_codes:
+                logging.warning(
+                    "Ignoring %s identity %s for patch-required %s: "
+                    "versionCode outside the patch CLI compatible set %s",
+                    provider,
+                    candidate.describe(),
+                    requested.describe(),
+                    ", ".join(asserted_codes),
+                )
+                accepted.append(requested)
+                continue
             if originals[index].matches(candidate.name, candidate.code) or (
                 votes[index]
                 and not originals[index].code
