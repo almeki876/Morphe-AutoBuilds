@@ -1,0 +1,66 @@
+app=windy
+source=amfakh
+source_name=amfakh
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51188651908
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-22 22:51:51 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/amfakh/morphe-data (JAR-adjacent)
+2026-12-22 22:51:52 cli: INFO: Package name: com.windyty.android
+2026-12-22 22:51:52 cli: Most common compatible versions:
+2026-12-22 22:51:52 cli: 	51.3.2 [versionCodes: ARM64_V8A=5103023, ARMEABI_V7A=5103023, X86_64=5103023, X86=5103023] (4 patches)
+2026-12-22 22:51:52 cli: 	51.4.4 [versionCodes: ARM64_V8A=5104042, ARMEABI_V7A=5104042, X86_64=5104042, X86=5104042] (4 patches)
+2026-12-22 22:51:52 cli: 	51.5.0 [versionCodes: ARM64_V8A=5105001, ARMEABI_V7A=5105001, X86_64=5105001, X86=5105001] (4 patches)
+2026-12-22 22:51:52 cli: 
+2026-12-22 22:51:52 list-versions for com.windyty.android took 3.0s
+2026-12-22 22:51:52 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/amfakh/morphe-data (JAR-adjacent)', 'INFO: Package name: com.windyty.android', 'Most common compatible versions:', '\t51.3.2 [versionCodes: ARM64_V8A=5103023, ARMEABI_V7A=5103023, X86_64=5103023, X86=5103023] (4 patches)', '\t51.4.4 [versionCodes: ARM64_V8A=5104042, ARMEABI_V7A=5104042, X86_64=5104042, X86=5104042] (4 patches)', '\t51.5.0 [versionCodes: ARM64_V8A=5105001, ARMEABI_V7A=5105001, X86_64=5105001, X86=5105001] (4 patches)']
+2026-12-22 22:51:52 CLI parsed compatible versions: ['5105001 (51.5.0)', '5104042 (51.4.4)', '5103023 (51.3.2)']
+2026-12-22 22:51:56 📦 Using pre-downloaded tools from tools/amfakh (14 files)
+2026-12-22 22:51:56 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-22 22:51:58 cli: INFO: Package name: com.windyty.android
+2026-12-22 22:51:58 cli: Most common compatible versions:
+2026-12-22 22:51:58 cli: 	51.3.2 [versionCodes: ARM64_V8A=5103023, ARMEABI_V7A=5103023, X86_64=5103023, X86=5103023] (4 patches)
+2026-12-22 22:51:58 cli: 	51.4.4 [versionCodes: ARM64_V8A=5104042, ARMEABI_V7A=5104042, X86_64=5104042, X86=5104042] (4 patches)
+2026-12-22 22:51:58 cli: 	51.5.0 [versionCodes: ARM64_V8A=5105001, ARMEABI_V7A=5105001, X86_64=5105001, X86=5105001] (4 patches)
+2026-12-22 22:51:58 cli: 
+2026-12-22 22:51:58 list-versions for com.windyty.android took 1.8s
+2026-12-22 22:51:58 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.windyty.android', 'Most common compatible versions:', '\t51.3.2 [versionCodes: ARM64_V8A=5103023, ARMEABI_V7A=5103023, X86_64=5103023, X86=5103023] (4 patches)', '\t51.4.4 [versionCodes: ARM64_V8A=5104042, ARMEABI_V7A=5104042, X86_64=5104042, X86=5104042] (4 patches)', '\t51.5.0 [versionCodes: ARM64_V8A=5105001, ARMEABI_V7A=5105001, X86_64=5105001, X86=5105001] (4 patches)']
+2026-12-22 22:51:58 CLI parsed compatible versions: ['5105001 (51.5.0)', '5104042 (51.4.4)', '5103023 (51.3.2)']
+2026-12-22 22:52:40 APKPure history metadata status=200 package=com.windyty.android
+2026-12-22 22:52:40 APKPure history metadata found 20 release row(s) for com.windyty.android
+2026-12-22 22:52:40 ✓ APKPure resolved patch-required Android identity 5105001 (51.5.0) -> 5105001 (51.5.0) via history API
+2026-12-22 22:52:40 ✓ APKPure resolved patch-required Android identity 5104042 (51.4.4) -> 5104042 (51.4.4) via history API
+2026-12-22 22:52:40 ✓ APKPure resolved patch-required Android identity 5103023 (51.3.2) -> 5103023 (51.3.2) via history API
+2026-12-22 22:52:40 🧩 Patch-compatible release identities for windy: 5105001 (51.5.0), 5104042 (51.4.4), 5103023 (51.3.2)
+2026-12-22 22:52:51 📦 APK cache hit (GitHub): com.windyty.android 51.5.0 profile=cache-arm64-v8a-generic-v1
+2026-12-22 22:52:53 Observed signer certificate SHA-256 for cached-windy-v51.5.0.apks: 487e861a84064f74742069e3062759f273f3909ed7ff242d37e8206aa3082663
+2026-12-22 22:52:54 APK cache returned an identity mismatch for windy 51.5.0: APK version mismatch: expected 5105001 (51.5.0), actual 5105000 (51.5.0)
+2026-12-22 22:52:54 🗑️  Evicted 1 poisoned APK cache asset(s) for com.windyty.android 51.5.0
+2026-12-22 22:53:01 🗑️  Deleted poisoned remote APK cache asset baseapk-v2--p_Y29tLndpbmR5dHkuYW5kcm9pZA--v_NTEuNS4w--fffabae8e1f7ca427a2f931364f5de24b759f9db60fa09a20dcc2630be78299a--dp_cache-arm64-v8a-generic-v1.apks
+2026-12-22 22:53:03 versionCode resolution source for com.windyty.android 51.5.0: explicit-candidate
+2026-12-22 22:53:03 🔐 Trying fast gplaydl Google Play path: package=com.windyty.android exact-versionCode=5105001 (51.5.0)
+2026-12-22 22:53:04 ⚠️  Fast gplaydl failed for com.windyty.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-22 22:53:04 🔐 Downloading current release through playfetch Google Play: package=com.windyty.android device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-22 22:53:05 📥 playfetch payload progress: files=1 bytes=14679952
+2026-12-22 22:53:05 📥 playfetch payload progress: files=1 bytes=41942720
+2026-12-22 22:53:06 📥 playfetch payload progress: files=5 bytes=50150390
+2026-12-22 22:53:10 Observed signer certificate SHA-256 for com.windyty.android-google-play.apks: 487e861a84064f74742069e3062759f273f3909ed7ff242d37e8206aa3082663
+2026-12-22 22:53:12 Japanese resources: present (aapt resource configuration)
+2026-12-22 22:53:12 ✅ playfetch Google Play hashes and manifest verified: package=com.windyty.android versionName=51.5.0 versionCode=5105001 files=4
+2026-12-22 22:53:13 Observed signer certificate SHA-256 for com.windyty.android-google-play.apks: 487e861a84064f74742069e3062759f273f3909ed7ff242d37e8206aa3082663
+2026-12-22 22:53:14 Japanese resources: present (aapt resource configuration)
+2026-12-22 22:53:14 ✅ playfetch current Play release exactly matches requested candidate: package=com.windyty.android versionName=51.5.0 versionCode=5105001
+2026-12-22 22:53:15 Observed signer certificate SHA-256 for com.windyty.android-google-play.apks: 487e861a84064f74742069e3062759f273f3909ed7ff242d37e8206aa3082663
+2026-12-22 22:53:16 Japanese resources: present (aapt resource configuration)
+2026-12-22 22:53:17 🪪 Verified APK identity: package=com.windyty.android versionName=51.5.0 versionCode=5105001
+2026-12-22 22:53:17 📥 Staged integrity-checked APK cache candidate: com.windyty.android 51.5.0 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-22 22:53:18 🧾 Recorded base APK source: windy 51.5.0 -> aurora-google-play
+2026-12-22 22:53:18 ✅ Google Play selected as APK origin for windy v51.5.0
+2026-12-22 22:53:18 Downloaded windy v51.5.0 from the provider chain into base-apk-input/windy-amfakh-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-22 22:53:04 ⚠️  Fast gplaydl failed for com.windyty.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuratio
+EOF
