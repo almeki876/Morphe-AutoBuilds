@@ -51,7 +51,7 @@ Patched APKs are signed differently from official releases. As a result, an APK 
 
 ## Updates
 
-Patch sources and target apps are checked every two days (around 12:17 JST). Only affected combinations are rebuilt when possible.
+Patch sources and target apps are checked daily (scheduled for 23:00 JST). Only affected combinations are rebuilt when possible.
 
 To be notified of new versions, register your apps in Obtainium or ObtainX using the links above — that is the recommended update path. On GitHub, you can also choose **Watch → Custom → Releases**, or subscribe to the [release feed](https://github.com/almeki876/Morphe-AutoBuilds/releases.atom).
 
