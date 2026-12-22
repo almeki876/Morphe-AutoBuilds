@@ -2,9 +2,12 @@ name: Repository Operations
 
 # P-14: the schedule marker in the run name is how the
 # scheduled-run watch tells the two daily slots apart (the
-# workflow_run payload carries no schedule field). Empty for
-# manual dispatch.
-run-name: Repository Operations [schedule=${{ github.event.schedule }}]
+# workflow_run payload carries no schedule field). The slot
+# marker identifies the external-cron dispatch of the 23:00 JST
+# slot (slot=external-2300-jst) versus a manual dispatch
+# (slot=manual, the default); the check-slot guard and the
+# watch key on it. Empty schedule for manual dispatch.
+run-name: Repository Operations [schedule=${{ github.event.schedule }}] [slot=${{ inputs.slot }}]
 
 on:
   schedule:
@@ -60,6 +63,14 @@ on:
         required: false
         default: '15'
         type: string
+      slot:
+        description: Check-slot claimant (external cron only; humans keep manual)
+        required: false
+        default: manual
+        type: choice
+        options:
+          - manual
+          - external-2300-jst
 
 permissions:
   contents: read
@@ -74,6 +85,56 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Duplicate guard for the 23:00 JST check slot: the external
+  # cron dispatches task=check-upstream with
+  # slot=external-2300-jst at 23:00 JST, and the GitHub schedule
+  # below stays as backup but often starts hours late.  This
+  # light job decides from run history whether an earlier
+  # claimant already completed (skip the heavy chain), is still
+  # running (wait for its outcome, then skip or proceed as the
+  # backup), or failed / never ran (proceed).  Manual dispatches
+  # and the 00:37 JST housekeeping slot never enter the guard.
+  # See scripts/check_slot_guard.py.
+  check-slot-guard:
+    name: Check Slot Guard
+    if: >-
+      ${{
+        (github.event_name == 'schedule' && github.event.schedule == '0 14 * * *') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream' && inputs.slot == 'external-2300-jst')
+      }}
+    # Guard decisions are serialized so two claimants cannot
+    # decide at the same moment; the heavy jobs keep their own
+    # groups below.
+    concurrency:
+      group: operations-check-slot-guard
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-24.04
+    # Covers the guard's bounded wait for an active claimant
+    # (70 minutes) plus checkout and API retries.
+    timeout-minutes: 80
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      proceed: ${{ steps.guard.outputs.proceed }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Standard library only, so no dependency install: this
+      # job must stay light, including when it only skips.
+      - name: Decide Whether This Run Owns the Check Slot
+        id: guard
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          python3 scripts/check_slot_guard.py
+          --self-id "${{ github.run_id }}"
+          --repo "${{ github.repository }}"
+
   check-upstream:
     name: Check Upstream Updates
     # Pin auto-tracking runs first (also in the 23:00 JST slot,
@@ -81,13 +142,15 @@ jobs:
     # minutes earlier is what this check and the build it
     # dispatches resolve against.  A failed pin job does not block
     # the check: the old pin still caps pinned sources.
-    needs: update-tool-manifest
+    needs: [update-tool-manifest, check-slot-guard]
     if: >-
       ${{
         always() &&
         needs.update-tool-manifest.result != 'cancelled' &&
-        ((github.event_name == 'schedule' && github.event.schedule == '0 14 * * *') ||
-        (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream'))
+        ((github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream' && inputs.slot != 'external-2300-jst') ||
+        (((github.event_name == 'schedule' && github.event.schedule == '0 14 * * *') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream' && inputs.slot == 'external-2300-jst')) &&
+        needs.check-slot-guard.outputs.proceed == 'true'))
       }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -499,9 +562,10 @@ jobs:
           APK_UPDATED_APPS: ${{ steps.apkver.outputs.apk_updated_apps }}
           SOURCE_TAGS: ${{ steps.all_sources.outputs.source_tags }}
           REPOSITORY: ${{ github.repository }}
-          # Scheduled-origin marker for the run watch: only a
-          # schedule-fired check marks its build as scheduled.
-          SCHEDULED_ORIGIN: ${{ github.event_name == 'schedule' && github.run_id || '' }}
+          # Scheduled-origin marker for the run watch: a
+          # schedule-fired or external-cron slot check marks its
+          # build as scheduled; a manual check does not.
+          SCHEDULED_ORIGIN: ${{ (github.event_name == 'schedule' || inputs.slot == 'external-2300-jst') && github.run_id || '' }}
         run: |
           # Rate-limit budget guard (E-B1, extended 2026-12-11):
           # dispatching a build into an exhausted API quota makes
@@ -719,10 +783,15 @@ jobs:
   #   - script absent (not landed yet) -> the job no-ops quietly.
   update-tool-manifest:
     name: Auto-Track Pinned Tool Versions
+    needs: check-slot-guard
     if: >-
       ${{
-        (github.event_name == 'schedule' && (github.event.schedule == '37 15 * * *' || github.event.schedule == '0 14 * * *')) ||
-        (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream')
+        always() &&
+        ((github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream' && inputs.slot != 'external-2300-jst') ||
+        (((github.event_name == 'schedule' && github.event.schedule == '0 14 * * *') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream' && inputs.slot == 'external-2300-jst')) &&
+        needs.check-slot-guard.outputs.proceed == 'true'))
       }}
     concurrency:
       group: main-branch-push

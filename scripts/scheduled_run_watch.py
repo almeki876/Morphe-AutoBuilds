@@ -18,9 +18,13 @@ Two entry points, both driven by
    creation-time window for runs that predate the marker; a run
    whose slot cannot be determined is tagged ``unknown`` and its
    success closes only ``unknown``-tagged issues.
-   "Scheduled-origin" means either the run itself was
-   triggered by ``schedule``, or it is a build dispatched by the
-   scheduled operations run.  A dispatched build carries no
+   "Scheduled-origin" means the run itself was triggered by
+   ``schedule``, it is the external-cron dispatch of the 23:00
+   JST slot (``slot=external-2300-jst`` input, echoed as a
+   ``[slot=...]`` marker in the operations run name), or it is a
+   build dispatched by such an operations run.  A manual
+   check-upstream dispatch (``slot=manual``, the default) is
+   never scheduled-origin.  A dispatched build carries no
    schedule event of its own, so origin is established by, in
    order:
 
@@ -46,7 +50,11 @@ Two entry points, both driven by
    occurrence (judged once the occurrence is ``SLOT_GRACE`` old,
    so ordinary cron delay does not false-alert; a run delayed
    past the grace files the missing issue and its later success
-   closes it again).  A slot with no such run gets its own
+   closes it again).  For the 23:00 JST slot, the external-cron
+   dispatch counts as that slot running, so a delayed or absent
+   GitHub schedule does not false-alert when the external
+   trigger already ran it; a manual dispatch never counts.
+   A slot with no such run gets its own
    "no scheduled run" issue, closed when that slot runs again.
    This catches a schedule that never fired -- including just
    one of the two slots -- which no ``workflow_run`` event can
@@ -84,6 +92,12 @@ BOT_ACTOR = "github-actions[bot]"
 CORRELATION_GRACE = timedelta(minutes=10)
 _MARKER_RE = re.compile(r"\[scheduled-origin=([^\]\s]+)\]")
 _SCHEDULE_MARKER_RE = re.compile(r"\[schedule=([^\]]+)\]")
+# The external cron (cron-job.org) dispatches operations.yml with
+# inputs.slot=external-2300-jst; operations.yml echoes it in the
+# run name.  Keep in sync with the slot input there and with
+# scripts/check_slot_guard.py.
+EXTERNAL_SLOT = "external-2300-jst"
+_SLOT_MARKER_RE = re.compile(r"\[slot=([^\]]+)\]")
 _SLOT_TAG_RE = re.compile(r"\[slot ([^\]]+)\]")
 
 # The two daily Repository Operations slots (operations.yml).
@@ -161,15 +175,44 @@ def _parse_time(value: object) -> datetime | None:
     return parsed
 
 
+def is_external_slot_run(run: dict) -> bool:
+    """True for the external-cron dispatch of the 23:00 JST slot."""
+    if str(run.get("event") or "") not in ("", "workflow_dispatch"):
+        return False
+    title = str(run.get("display_title") or run.get("displayTitle") or "")
+    match = _SLOT_MARKER_RE.search(title)
+    return bool(match) and match.group(1).strip() == EXTERNAL_SLOT
+
+
 def scheduled_origin(run: dict) -> str:
     """Origin label if the payload alone proves scheduled origin."""
     if str(run.get("event") or "") == "schedule":
         return "schedule"
+    if is_external_slot_run(run):
+        return "external cron slot dispatch"
     if str(run.get("event") or "") == "workflow_dispatch":
         match = _MARKER_RE.search(str(run.get("display_title") or ""))
         if match:
             return f"scheduled dispatch (operations run {match.group(1)})"
     return ""
+
+
+def is_check_slot_claimant(run: dict) -> bool:
+    """True if a run claims the 23:00 JST check slot.
+
+    Claimants are the GitHub schedule for that slot and the
+    external-cron dispatch.  Manual check-upstream dispatches
+    and the housekeeping slot never claim it.  Runs recorded
+    before the slot marker existed (no event field in the
+    listing) fall back to the schedule marker / time window.
+    """
+    if is_external_slot_run(run):
+        return True
+    event = str(run.get("event") or "")
+    if event not in ("", "schedule"):
+        return False
+    slot = operations_slot(run)
+    return slot is not None and slot["id"] == "check"
 
 
 def operations_slot(run: dict) -> dict | None:
@@ -184,6 +227,8 @@ def operations_slot(run: dict) -> dict | None:
     is why the marker exists.  Anything outside both windows is
     unknown rather than guessed.
     """
+    if is_external_slot_run(run):
+        return OPERATIONS_SLOTS[0]
     title = str(
         run.get("display_title") or run.get("displayTitle") or ""
     )
@@ -193,6 +238,10 @@ def operations_slot(run: dict) -> dict | None:
         for slot in OPERATIONS_SLOTS:
             if cron == slot["cron"]:
                 return slot
+        return None
+    if str(run.get("event") or "") not in ("", "schedule"):
+        # A manual dispatch inside a slot's time window is not
+        # that slot running.
         return None
     created = _parse_time(run.get("created_at") or run.get("createdAt"))
     if created is None:
@@ -228,7 +277,8 @@ def decide(event: dict, origin: str = "") -> dict:
     # the untagged title shape.
     slot_label = (
         _slot_label(run)
-        if name == OPERATIONS_WORKFLOW_NAME and trigger == "schedule"
+        if name == OPERATIONS_WORKFLOW_NAME
+        and (trigger == "schedule" or is_external_slot_run(run))
         else ""
     )
     decision = {
@@ -354,9 +404,9 @@ def _correlate_scheduled_dispatch(event: dict, gh_call,
         [
             "run", "list",
             "--workflow", OPERATIONS_WORKFLOW_FILE,
-            "--event", "schedule",
-            "--limit", "20",
-            "--json", "databaseId,createdAt,updatedAt,displayTitle",
+            "--limit", "50",
+            "--json",
+            "databaseId,createdAt,updatedAt,displayTitle,event",
         ],
         repo,
     )
@@ -364,13 +414,17 @@ def _correlate_scheduled_dispatch(event: dict, gh_call,
     for ops in runs if isinstance(runs, list) else []:
         if not isinstance(ops, dict):
             continue
-        # Only the 23:00 JST check slot dispatches builds; a build
-        # created during the housekeeping slot was not dispatched
-        # by it.  An undetermined slot stays eligible (fail-visible
-        # for pre-marker runs).
-        slot = operations_slot(ops)
-        if slot is not None and slot["id"] != "check":
-            continue
+        # Only a 23:00 JST check-slot claimant (GitHub schedule
+        # or external-cron dispatch) dispatches scheduled builds;
+        # a build created during housekeeping or a manual
+        # operations dispatch was not dispatched by the slot.
+        # An undetermined pre-marker run stays eligible
+        # (fail-visible).
+        if not is_check_slot_claimant(ops):
+            slot = operations_slot(ops)
+            event = str(ops.get("event") or "")
+            if slot is not None or event not in ("", "schedule"):
+                continue
         start = _parse_time(ops.get("createdAt"))
         end = _parse_time(ops.get("updatedAt"))
         if start is None or end is None:
@@ -471,10 +525,9 @@ def check_missing(now: datetime, gh_call=run_gh, repo: str = "",
         [
             "run", "list",
             "--workflow", OPERATIONS_WORKFLOW_FILE,
-            "--event", "schedule",
-            "--limit", "20",
+            "--limit", "50",
             "--json",
-            "databaseId,createdAt,status,conclusion,displayTitle",
+            "databaseId,createdAt,status,conclusion,displayTitle,event",
         ],
         repo,
     )
@@ -499,6 +552,13 @@ def check_missing(now: datetime, gh_call=run_gh, repo: str = "",
         present_run = None
         for created, run_slot, ops in parsed_runs:
             if run_slot is None or run_slot["id"] != slot["id"]:
+                continue
+            if slot["id"] == "check":
+                # The external-cron dispatch counts for this
+                # slot; a manual dispatch never does.
+                if not is_check_slot_claimant(ops):
+                    continue
+            elif str(ops.get("event") or "") not in ("", "schedule"):
                 continue
             if (
                 expected - SLOT_WINDOW_BEFORE
@@ -575,6 +635,9 @@ def check_missing(now: datetime, gh_call=run_gh, repo: str = "",
                 "",
                 "- The other daily slot running does not cover "
                 "this slot; each slot is checked separately.",
+                "- For the 23:00 JST slot, an external-cron "
+                "dispatch counts as the slot running; neither "
+                "trigger produced a run for this occurrence.",
                 "",
                 "The schedule for this slot may not be firing. "
                 "This issue closes automatically once this slot "

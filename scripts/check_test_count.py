@@ -236,7 +236,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-19: backup destination moved to the BACKUP_REPO secret
 # (missing-destination config error + destination scrub tests)
 # -- floor 3085 + 2 = 3087.
-MINIMUM_DISCOVERED_TESTS = 3091
+# External-cron check-slot duplicate guard 2026-12-22 (+21,
+# tests/test_check_slot_guard.py) -- floor 3091 + 21 = 3112.
+MINIMUM_DISCOVERED_TESTS = 3112
 
 
 def count_discovered(root: Path = ROOT) -> int:
