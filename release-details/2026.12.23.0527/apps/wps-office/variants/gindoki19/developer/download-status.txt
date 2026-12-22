@@ -1,0 +1,97 @@
+app=wps-office
+source=gindoki19
+source_name=ginDoki19
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51158538507
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-22 20:29:46 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/gindoki19/morphe-data (JAR-adjacent)
+2026-12-22 20:29:46 cli: INFO: Package name: cn.wps.moffice_eng
+2026-12-22 20:29:46 cli: Most common compatible versions:
+2026-12-22 20:29:46 cli: 	26.12.1 [versionCodes: ARM64_V8A=1661, ARMEABI_V7A=1661, X86_64=1661, X86=1661] (1 patch)
+2026-12-22 20:29:46 cli: 
+2026-12-22 20:29:46 list-versions for cn.wps.moffice_eng took 1.5s
+2026-12-22 20:29:46 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/gindoki19/morphe-data (JAR-adjacent)', 'INFO: Package name: cn.wps.moffice_eng', 'Most common compatible versions:', '\t26.12.1 [versionCodes: ARM64_V8A=1661, ARMEABI_V7A=1661, X86_64=1661, X86=1661] (1 patch)']
+2026-12-22 20:29:46 CLI parsed compatible versions: ['26.12.1']
+2026-12-22 20:29:49 📦 Using pre-downloaded tools from tools/gindoki19 (19 files)
+2026-12-22 20:29:50 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-22 20:29:50 cli: INFO: Package name: cn.wps.moffice_eng
+2026-12-22 20:29:50 cli: Most common compatible versions:
+2026-12-22 20:29:50 cli: 	26.12.1 [versionCodes: ARM64_V8A=1661, ARMEABI_V7A=1661, X86_64=1661, X86=1661] (1 patch)
+2026-12-22 20:29:50 cli: 
+2026-12-22 20:29:50 list-versions for cn.wps.moffice_eng took 1.3s
+2026-12-22 20:29:50 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: cn.wps.moffice_eng', 'Most common compatible versions:', '\t26.12.1 [versionCodes: ARM64_V8A=1661, ARMEABI_V7A=1661, X86_64=1661, X86=1661] (1 patch)']
+2026-12-22 20:29:50 CLI parsed compatible versions: ['26.12.1']
+2026-12-22 20:30:50 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 17448563 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 5.1s
+2026-12-22 20:30:59 HTTP 502 from https://f-droid.org/archive/index-v2.json (attempt 1/2); retrying in 5.0s
+2026-12-22 20:31:04 F-Droid index metadata status=502 url=https://f-droid.org/archive/index-v2.json
+2026-12-22 20:31:05 APKPure history metadata status=200 package=cn.wps.moffice_eng
+2026-12-22 20:31:05 APKPure history metadata found 20 release row(s) for cn.wps.moffice_eng
+2026-12-22 20:31:05 ✓ APKPure resolved patch-required Android identity 26.12.1 -> 1661 (26.12.1) via history API
+2026-12-22 20:31:05 🧩 Patch-compatible release identities for wps-office: 1661 (26.12.1)
+2026-12-22 20:31:13 versionCode resolution source for cn.wps.moffice_eng 26.12.1: explicit-candidate
+2026-12-22 20:31:13 🔐 Trying fast gplaydl Google Play path: package=cn.wps.moffice_eng exact-versionCode=1661 (26.12.1)
+2026-12-22 20:31:14 ⚠️  Fast gplaydl failed for cn.wps.moffice_eng: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-22 20:31:14 🔐 Downloading current release through playfetch Google Play: package=cn.wps.moffice_eng device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-22 20:31:15 📥 playfetch payload progress: files=1 bytes=0
+2026-12-22 20:31:16 📥 playfetch payload progress: files=1 bytes=10485680
+2026-12-22 20:31:16 📥 playfetch payload progress: files=1 bytes=14679952
+2026-12-22 20:31:17 📥 playfetch payload progress: files=1 bytes=16777088
+2026-12-22 20:31:17 📥 playfetch payload progress: files=1 bytes=27262768
+2026-12-22 20:31:18 📥 playfetch payload progress: files=1 bytes=37748448
+2026-12-22 20:31:19 📥 playfetch payload progress: files=1 bytes=39845584
+2026-12-22 20:31:19 📥 playfetch payload progress: files=1 bytes=54525536
+2026-12-22 20:31:20 📥 playfetch payload progress: files=1 bytes=62914080
+2026-12-22 20:31:20 📥 playfetch payload progress: files=1 bytes=69205488
+2026-12-22 20:31:21 📥 playfetch payload progress: files=1 bytes=75496896
+2026-12-22 20:31:21 📥 playfetch payload progress: files=1 bytes=77594032
+2026-12-22 20:31:22 📥 playfetch payload progress: files=1 bytes=81788304
+2026-12-22 20:31:22 📥 playfetch payload progress: files=1 bytes=85982576
+2026-12-22 20:31:23 📥 playfetch payload progress: files=1 bytes=88079712
+2026-12-22 20:31:23 📥 playfetch payload progress: files=1 bytes=96468256
+2026-12-22 20:31:24 📥 playfetch payload progress: files=1 bytes=104856800
+2026-12-22 20:31:24 📥 playfetch payload progress: files=1 bytes=115342480
+2026-12-22 20:31:25 📥 playfetch payload progress: files=1 bytes=121633888
+2026-12-22 20:31:25 📥 playfetch payload progress: files=1 bytes=125828160
+2026-12-22 20:31:26 📥 playfetch payload progress: files=1 bytes=132119568
+2026-12-22 20:31:26 📥 playfetch payload progress: files=1 bytes=138410976
+2026-12-22 20:31:27 📥 playfetch payload progress: files=1 bytes=153090928
+2026-12-22 20:31:27 📥 playfetch payload progress: files=1 bytes=161479472
+2026-12-22 20:31:28 📥 playfetch payload progress: files=1 bytes=165673744
+2026-12-22 20:31:28 📥 playfetch payload progress: files=1 bytes=176159424
+2026-12-22 20:31:29 📥 playfetch payload progress: files=1 bytes=180353696
+2026-12-22 20:31:31 📥 playfetch payload progress: files=1 bytes=186645104
+2026-12-22 20:31:31 📥 playfetch payload progress: files=1 bytes=190839376
+2026-12-22 20:31:32 📥 playfetch payload progress: files=1 bytes=195033648
+2026-12-22 20:31:32 📥 playfetch payload progress: files=1 bytes=201325056
+2026-12-22 20:31:33 📥 playfetch payload progress: files=1 bytes=207616464
+2026-12-22 20:31:33 📥 playfetch payload progress: files=1 bytes=211810736
+2026-12-22 20:31:34 📥 playfetch payload progress: files=1 bytes=218102144
+2026-12-22 20:31:34 📥 playfetch payload progress: files=2 bytes=223257762
+2026-12-22 20:31:35 📥 playfetch payload progress: files=2 bytes=253764530
+2026-12-22 20:31:35 📥 playfetch payload progress: files=2 bytes=260055938
+2026-12-22 20:31:36 📥 playfetch payload progress: files=2 bytes=273638178
+2026-12-22 20:31:36 📥 playfetch payload progress: files=3 bytes=282338614
+2026-12-22 20:31:37 📥 playfetch payload progress: files=3 bytes=284501286
+2026-12-22 20:31:37 📥 playfetch payload progress: files=4 bytes=285180568
+2026-12-22 20:32:01 Observed signer certificate SHA-256 for cn.wps.moffice_eng-google-play.apks: 643990878d3ca83952a5be5f3e58d9f8bb6cdc57bf0f228700212071c68db3d7
+2026-12-22 20:32:06 Japanese resources: present (aapt resource configuration)
+2026-12-22 20:32:06 ✅ playfetch Google Play hashes and manifest verified: package=cn.wps.moffice_eng versionName=26.12.1 versionCode=1661 files=3
+2026-12-22 20:32:08 Observed signer certificate SHA-256 for cn.wps.moffice_eng-google-play.apks: 643990878d3ca83952a5be5f3e58d9f8bb6cdc57bf0f228700212071c68db3d7
+2026-12-22 20:32:12 Japanese resources: present (aapt resource configuration)
+2026-12-22 20:32:12 ✅ playfetch current Play release exactly matches requested candidate: package=cn.wps.moffice_eng versionName=26.12.1 versionCode=1661
+2026-12-22 20:32:15 Observed signer certificate SHA-256 for cn.wps.moffice_eng-google-play.apks: 643990878d3ca83952a5be5f3e58d9f8bb6cdc57bf0f228700212071c68db3d7
+2026-12-22 20:32:19 Japanese resources: present (aapt resource configuration)
+2026-12-22 20:32:21 🪪 Verified APK identity: package=cn.wps.moffice_eng versionName=26.12.1 versionCode=1661
+2026-12-22 20:32:23 📥 Staged integrity-checked APK cache candidate: cn.wps.moffice_eng 26.12.1 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-22 20:32:26 🧾 Recorded base APK source: wps-office 26.12.1 -> aurora-google-play
+2026-12-22 20:32:26 ✅ Google Play selected as APK origin for wps-office v26.12.1
+2026-12-22 20:32:27 Downloaded wps-office v26.12.1 from the provider chain into base-apk-input/wps-office-gindoki19-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-22 20:30:50 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 17448563 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 5.1s
+2026-12-22 20:31:14 ⚠️  Fast gplaydl failed for cn.wps.moffice_eng: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration
+EOF

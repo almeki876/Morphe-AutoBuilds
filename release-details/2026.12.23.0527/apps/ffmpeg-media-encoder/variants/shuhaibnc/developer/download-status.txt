@@ -1,0 +1,133 @@
+app=ffmpeg-media-encoder
+source=shuhaibnc
+source_name=shuhaibnc
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51158538507
+
+traceback_or_error_tail<<EOF
+2026-12-22 20:36:12 cli: 	Any
+2026-12-22 20:36:12 cli: 
+2026-12-22 20:36:12 list-versions for com.silentlexx.ffmpeggui took 4.0s
+2026-12-22 20:36:12 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/shuhaibnc/morphe-data (JAR-adjacent)', 'Dec 22, 2026 8:36:12 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', "  Shuhaib's Patches 1.19.0-dev.1 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/shuhaibnc/morphe-data/tmp/shadow/bundle-patches-1.19.0-dev.1-112265587747.mpp)", '    - "Remove all receivers" declared at app.template.patches.universal.removereceivers.RemoveReceiversKt.<clinit>(RemoveReceivers.kt:15)', '    - "Fake System Time" declared at app.template.patches.universal.stoptime.TimeStopKt.<clinit>(TimeStop.kt:13)', 'INFO: Package name: com.silentlexx.ffmpeggui', 'Most common compatible versions:', '\tAny']
+2026-12-22 20:36:12 Patch compatibility is unrestricted (any); using the latest release
+2026-12-22 20:36:15 📦 Using pre-downloaded tools from tools/shuhaibnc (5 files)
+2026-12-22 20:36:16 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-22 20:36:16 cli: Dec 22, 2026 8:36:16 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults
+2026-12-22 20:36:16 cli: WARNING: Universal patches must be declared with default false, so they are loaded with default false:
+2026-12-22 20:36:16 cli:   Shuhaib's Patches 1.19.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.19.0-116500335416.mpp)
+2026-12-22 20:36:16 cli:     - "Remove all receivers" declared at app.template.patches.universal.removereceivers.RemoveReceiversKt.<clinit>(RemoveReceivers.kt:15)
+2026-12-22 20:36:16 cli:     - "Fake System Time" declared at app.template.patches.universal.stoptime.TimeStopKt.<clinit>(TimeStop.kt:13)
+2026-12-22 20:36:16 cli: INFO: Package name: com.silentlexx.ffmpeggui
+2026-12-22 20:36:16 cli: Most common compatible versions:
+2026-12-22 20:36:16 cli: 	Any
+2026-12-22 20:36:16 cli: 
+2026-12-22 20:36:16 list-versions for com.silentlexx.ffmpeggui took 1.0s
+2026-12-22 20:36:16 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'Dec 22, 2026 8:36:16 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults', 'WARNING: Universal patches must be declared with default false, so they are loaded with default false:', "  Shuhaib's Patches 1.19.0 (/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/shadow/bundle-patches-1.19.0-116500335416.mpp)", '    - "Remove all receivers" declared at app.template.patches.universal.removereceivers.RemoveReceiversKt.<clinit>(RemoveReceivers.kt:15)', '    - "Fake System Time" declared at app.template.patches.universal.stoptime.TimeStopKt.<clinit>(TimeStop.kt:13)', 'INFO: Package name: com.silentlexx.ffmpeggui', 'Most common compatible versions:', '\tAny']
+2026-12-22 20:36:16 Patch compatibility is unrestricted (any); using the latest release
+2026-12-22 20:36:16 🔐 Trying fast gplaydl Google Play path: package=com.silentlexx.ffmpeggui current release (no version candidate; no exact version requested)
+2026-12-22 20:36:17 ⚠️  Fast gplaydl failed for com.silentlexx.ffmpeggui: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-22 20:36:17 🔐 Downloading current release through playfetch Google Play: package=com.silentlexx.ffmpeggui device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-22 20:36:18 📥 playfetch payload progress: files=1 bytes=0
+2026-12-22 20:36:19 📥 playfetch payload progress: files=1 bytes=2785264
+2026-12-22 20:36:19 📥 playfetch payload progress: files=1 bytes=8355792
+2026-12-22 20:36:20 📥 playfetch payload progress: files=1 bytes=14663584
+2026-12-22 20:36:20 📥 playfetch payload progress: files=1 bytes=20561776
+2026-12-22 20:36:21 📥 playfetch payload progress: files=2 bytes=24859645
+2026-12-22 20:36:22 📥 playfetch payload progress: files=2 bytes=25169861
+2026-12-22 20:36:22 📥 playfetch payload progress: files=2 bytes=26956781
+2026-12-22 20:36:23 📥 playfetch payload progress: files=2 bytes=29003688
+2026-12-22 20:36:24 📥 playfetch payload progress: files=2 bytes=29119453
+2026-12-22 20:36:25 📥 playfetch payload progress: files=2 bytes=29200287
+2026-12-22 20:36:26 📥 playfetch payload progress: files=2 bytes=29265823
+2026-12-22 20:36:26 📥 playfetch payload progress: files=2 bytes=29331359
+2026-12-22 20:36:27 📥 playfetch payload progress: files=2 bytes=29396895
+2026-12-22 20:36:28 📥 playfetch payload progress: files=2 bytes=29462431
+2026-12-22 20:36:29 📥 playfetch payload progress: files=2 bytes=29527967
+2026-12-22 20:36:30 📥 playfetch payload progress: files=2 bytes=29593503
+2026-12-22 20:36:31 📥 playfetch payload progress: files=2 bytes=29659039
+2026-12-22 20:36:32 📥 playfetch payload progress: files=2 bytes=29724575
+2026-12-22 20:36:33 📥 playfetch payload progress: files=2 bytes=29790111
+2026-12-22 20:36:34 📥 playfetch payload progress: files=2 bytes=29855647
+2026-12-22 20:36:35 📥 playfetch payload progress: files=2 bytes=29921183
+2026-12-22 20:36:36 📥 playfetch payload progress: files=2 bytes=29986719
+2026-12-22 20:36:37 📥 playfetch payload progress: files=2 bytes=30052255
+2026-12-22 20:36:38 📥 playfetch payload progress: files=2 bytes=30117791
+2026-12-22 20:36:38 📥 playfetch payload progress: files=2 bytes=30183327
+2026-12-22 20:36:39 📥 playfetch payload progress: files=2 bytes=30248863
+2026-12-22 20:36:40 📥 playfetch payload progress: files=2 bytes=30314399
+2026-12-22 20:36:41 📥 playfetch payload progress: files=2 bytes=30379935
+2026-12-22 20:36:43 📥 playfetch payload progress: files=2 bytes=30445471
+2026-12-22 20:36:45 📥 playfetch payload progress: files=2 bytes=30511007
+2026-12-22 20:36:47 📥 playfetch payload progress: files=2 bytes=30576543
+2026-12-22 20:36:48 📥 playfetch payload progress: files=2 bytes=30642079
+2026-12-22 20:36:49 📥 playfetch payload progress: files=2 bytes=30707615
+2026-12-22 20:36:50 📥 playfetch payload progress: files=2 bytes=30773151
+2026-12-22 20:36:51 📥 playfetch payload progress: files=2 bytes=30838687
+2026-12-22 20:36:52 📥 playfetch payload progress: files=2 bytes=30904223
+2026-12-22 20:36:53 📥 playfetch payload progress: files=2 bytes=30969759
+2026-12-22 20:36:54 📥 playfetch payload progress: files=2 bytes=31035295
+2026-12-22 20:36:54 📥 playfetch payload progress: files=2 bytes=31100831
+2026-12-22 20:36:55 📥 playfetch payload progress: files=2 bytes=33214344
+2026-12-22 20:36:56 📥 playfetch payload progress: files=2 bytes=33391223
+2026-12-22 20:36:56 📥 playfetch payload progress: files=2 bytes=34983809
+2026-12-22 20:36:57 📥 playfetch payload progress: files=2 bytes=35311489
+2026-12-22 20:36:57 📥 playfetch payload progress: files=2 bytes=35410952
+2026-12-22 20:36:58 📥 playfetch payload progress: files=2 bytes=35491686
+2026-12-22 20:36:59 📥 playfetch payload progress: files=2 bytes=35622758
+2026-12-22 20:36:59 📥 playfetch payload progress: files=2 bytes=35688294
+2026-12-22 20:37:00 📥 playfetch payload progress: files=2 bytes=35819366
+2026-12-22 20:37:00 📥 playfetch payload progress: files=2 bytes=35884902
+2026-12-22 20:37:01 📥 playfetch payload progress: files=2 bytes=35950438
+2026-12-22 20:37:01 📥 playfetch payload progress: files=2 bytes=36015974
+2026-12-22 20:37:02 📥 playfetch payload progress: files=2 bytes=36081510
+2026-12-22 20:37:02 📥 playfetch payload progress: files=2 bytes=36147046
+2026-12-22 20:37:03 📥 playfetch payload progress: files=2 bytes=36212582
+2026-12-22 20:37:04 📥 playfetch payload progress: files=2 bytes=36278118
+2026-12-22 20:37:05 📥 playfetch payload progress: files=2 bytes=36357886
+2026-12-22 20:37:06 📥 playfetch payload progress: files=2 bytes=36423422
+2026-12-22 20:37:07 📥 playfetch payload progress: files=2 bytes=36491110
+2026-12-22 20:37:07 📥 playfetch payload progress: files=2 bytes=36556646
+2026-12-22 20:37:08 📥 playfetch payload progress: files=2 bytes=36622182
+2026-12-22 20:37:09 📥 playfetch payload progress: files=2 bytes=36687718
+2026-12-22 20:37:10 📥 playfetch payload progress: files=2 bytes=36753254
+2026-12-22 20:37:11 📥 playfetch payload progress: files=2 bytes=36818790
+2026-12-22 20:37:13 📥 playfetch payload progress: files=2 bytes=36884326
+2026-12-22 20:37:14 📥 playfetch payload progress: files=2 bytes=36949862
+2026-12-22 20:37:16 📥 playfetch payload progress: files=2 bytes=37015398
+2026-12-22 20:37:18 📥 playfetch payload progress: files=2 bytes=37080934
+2026-12-22 20:37:20 📥 playfetch payload progress: files=2 bytes=37146470
+2026-12-22 20:37:21 📥 playfetch payload progress: files=2 bytes=37212006
+2026-12-22 20:37:23 📥 playfetch payload progress: files=2 bytes=37277542
+2026-12-22 20:37:25 📥 playfetch payload progress: files=2 bytes=37343078
+2026-12-22 20:37:26 📥 playfetch payload progress: files=2 bytes=37408614
+2026-12-22 20:37:28 📥 playfetch payload progress: files=2 bytes=39489366
+2026-12-22 20:37:28 📥 playfetch payload progress: files=2 bytes=39605133
+2026-12-22 20:37:29 📥 playfetch payload progress: files=2 bytes=39761203
+2026-12-22 20:37:29 📥 playfetch payload progress: files=2 bytes=41580365
+2026-12-22 20:37:30 📥 playfetch payload progress: files=2 bytes=41705925
+2026-12-22 20:37:31 📥 playfetch payload progress: files=2 bytes=43733869
+2026-12-22 20:37:32 📥 playfetch payload progress: files=2 bytes=44149490
+2026-12-22 20:37:32 📥 playfetch payload progress: files=2 bytes=44575474
+2026-12-22 20:37:33 📥 playfetch payload progress: files=2 bytes=44740500
+2026-12-22 20:37:34 📥 playfetch payload progress: files=2 bytes=45697153
+2026-12-22 20:37:34 📥 playfetch payload progress: files=2 bytes=45831005
+2026-12-22 20:37:36 📥 playfetch payload progress: files=2 bytes=46108439
+2026-12-22 20:37:37 📥 playfetch payload progress: files=2 bytes=47928141
+2026-12-22 20:37:38 📥 playfetch payload progress: files=2 bytes=48566024
+2026-12-22 20:37:38 📥 playfetch payload progress: files=2 bytes=49989578
+2026-12-22 20:37:39 📥 playfetch payload progress: files=3 bytes=50263335
+2026-12-22 20:37:39 📥 playfetch payload progress: files=4 bytes=50365323
+2026-12-22 20:37:44 Japanese resources: present (aapt resource configuration)
+2026-12-22 20:37:44 ✅ playfetch Google Play hashes and manifest verified: package=com.silentlexx.ffmpeggui versionName=6.1.3_1 versionCode=6131 files=3
+2026-12-22 20:37:45 Japanese resources: present (aapt resource configuration)
+2026-12-22 20:37:45 🪪 Verified APK identity: package=com.silentlexx.ffmpeggui versionName=6.1.3_1 versionCode=6131
+2026-12-22 20:37:46 📥 Staged integrity-checked APK cache candidate: com.silentlexx.ffmpeggui 6.1.3_1 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-22 20:37:46 🧾 Recorded base APK source: ffmpeg-media-encoder 6.1.3_1 -> aurora-google-play
+2026-12-22 20:37:46 ✅ Google Play selected as APK origin for ffmpeg-media-encoder v6.1.3_1
+2026-12-22 20:37:46 Downloaded ffmpeg-media-encoder v6.1.3_1 from the provider chain into base-apk-input/ffmpeg-media-encoder-shuhaibnc-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-22 20:36:17 ⚠️  Fast gplaydl failed for com.silentlexx.ffmpeggui: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configu
+EOF

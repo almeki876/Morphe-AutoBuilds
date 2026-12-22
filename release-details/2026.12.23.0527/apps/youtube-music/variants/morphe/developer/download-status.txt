@@ -1,0 +1,49 @@
+app=youtube-music
+source=morphe
+source_name=Morphe
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51158538507
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-22 20:29:27 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/morphe/morphe-data (JAR-adjacent)
+2026-12-22 20:29:29 cli: INFO: Package name: com.google.android.apps.youtube.music
+2026-12-22 20:29:29 cli: Most common compatible versions:
+2026-12-22 20:29:29 cli: 	9.35.54 (74 patches)
+2026-12-22 20:29:29 cli: 	9.15.51 (74 patches)
+2026-12-22 20:29:29 cli: 
+2026-12-22 20:29:29 list-versions for com.google.android.apps.youtube.music took 2.1s
+2026-12-22 20:29:29 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/morphe/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.youtube.music', 'Most common compatible versions:', '\t9.35.54 (74 patches)', '\t9.15.51 (74 patches)']
+2026-12-22 20:29:29 CLI parsed compatible versions: ['9.35.54', '9.15.51']
+2026-12-22 20:29:38 📦 Using pre-downloaded tools from tools/morphe (21 files)
+2026-12-22 20:29:39 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-22 20:29:40 cli: INFO: Package name: com.google.android.apps.youtube.music
+2026-12-22 20:29:40 cli: Most common compatible versions:
+2026-12-22 20:29:40 cli: 	9.35.54 (74 patches)
+2026-12-22 20:29:40 cli: 	9.15.51 (74 patches)
+2026-12-22 20:29:40 cli: 
+2026-12-22 20:29:40 list-versions for com.google.android.apps.youtube.music took 1.9s
+2026-12-22 20:29:40 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.youtube.music', 'Most common compatible versions:', '\t9.35.54 (74 patches)', '\t9.15.51 (74 patches)']
+2026-12-22 20:29:40 CLI parsed compatible versions: ['9.35.54', '9.15.51']
+2026-12-22 20:30:40 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 4795293 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 6.9s
+2026-12-22 20:30:50 HTTP 502 from https://f-droid.org/archive/index-v2.json (attempt 1/2); retrying in 7.6s
+2026-12-22 20:30:58 F-Droid index metadata status=502 url=https://f-droid.org/archive/index-v2.json
+2026-12-22 20:30:58 APKPure history metadata status=200 package=com.google.android.apps.youtube.music
+2026-12-22 20:30:58 APKPure history metadata found 20 release row(s) for com.google.android.apps.youtube.music
+2026-12-22 20:30:59 APKPure CMS archive found 66 release row(s) for com.google.android.apps.youtube.music
+2026-12-22 20:30:59 APKPure CMS archive lists 2 versionCodes for 9.35.54 (no ABI metadata); trying 93554230 first, alternates 93554240
+2026-12-22 20:30:59 ✓ APKPure resolved patch-required Android identity 9.15.51 -> 91551240 (9.15.51) via CMS archive
+2026-12-22 20:30:59 🧩 Patch-compatible release identities for youtube-music: 93554230 (9.35.54), 91551240 (9.15.51)
+2026-12-22 20:31:15 📦 APK cache hit (GitHub): com.google.android.apps.youtube.music 9.15.51 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-22 20:31:17 Observed signer certificate SHA-256 for cached-youtube-music-v9.15.51.apks: 6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1, a2a1ad7ba7f41dfca4514e2afeb90691719af6d0fdbed4b09bbf0ed897701ceb
+2026-12-22 20:31:18 Japanese resources: present (aapt resource configuration)
+2026-12-22 20:31:19 🪪 Verified APK identity: package=com.google.android.apps.youtube.music versionName=9.15.51 versionCode=91551240
+2026-12-22 20:31:19 🧾 Recorded base APK source: youtube-music 9.15.51 -> GitHub Base APK Cache (restored from cache)
+2026-12-22 20:31:19 ⚡ Exact Base APK cache hit for youtube-music v9.15.51; skipping Google Play, Tailscale, and mirror providers
+2026-12-22 20:31:20 Downloaded youtube-music v9.15.51 from the provider chain into base-apk-input/youtube-music-morphe-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-22 20:30:40 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 4795293 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 6.9s
+EOF

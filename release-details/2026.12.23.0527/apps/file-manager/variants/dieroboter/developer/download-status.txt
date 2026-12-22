@@ -1,0 +1,69 @@
+app=file-manager
+source=dieroboter
+source_name=dieroboter
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51158538507
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-22 20:35:59 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/dieroboter/morphe-data (JAR-adjacent)
+2026-12-22 20:36:00 cli: INFO: Package name: com.alphainventor.filemanager
+2026-12-22 20:36:00 cli: Most common compatible versions:
+2026-12-22 20:36:00 cli: 	3.8.7 (4 patches)
+2026-12-22 20:36:00 cli: 
+2026-12-22 20:36:00 list-versions for com.alphainventor.filemanager took 4.1s
+2026-12-22 20:36:00 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/dieroboter/morphe-data (JAR-adjacent)', 'INFO: Package name: com.alphainventor.filemanager', 'Most common compatible versions:', '\t3.8.7 (4 patches)']
+2026-12-22 20:36:00 CLI parsed compatible versions: ['3.8.7']
+2026-12-22 20:36:03 📦 Using pre-downloaded tools from tools/dieroboter (9 files)
+2026-12-22 20:36:03 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-22 20:36:04 cli: INFO: Package name: com.alphainventor.filemanager
+2026-12-22 20:36:04 cli: Most common compatible versions:
+2026-12-22 20:36:04 cli: 	3.8.7 (4 patches)
+2026-12-22 20:36:04 cli: 
+2026-12-22 20:36:04 list-versions for com.alphainventor.filemanager took 1.5s
+2026-12-22 20:36:04 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.alphainventor.filemanager', 'Most common compatible versions:', '\t3.8.7 (4 patches)']
+2026-12-22 20:36:04 CLI parsed compatible versions: ['3.8.7']
+2026-12-22 20:36:12 Uptodown API byPackagename status=526 package=com.alphainventor.filemanager
+2026-12-22 20:36:12 Uptodown API package search status=526 package=com.alphainventor.filemanager
+2026-12-22 20:36:16 Uptodown exact current metadata status=200 package=com.alphainventor.filemanager
+2026-12-22 20:36:16 VirusTotal exact-hash metadata status=200 package=com.alphainventor.filemanager
+2026-12-22 20:36:19 VirusTotal bundled-file metadata status=200 package=com.alphainventor.filemanager
+2026-12-22 20:36:19 ✓ Resolved patch-required Android identity 3.8.7 -> 2403087 (3.8.7)
+2026-12-22 20:36:19 🧩 Patch-compatible release identities for file-manager: 2403087 (3.8.7)
+2026-12-22 20:36:27 versionCode resolution source for com.alphainventor.filemanager 3.8.7: explicit-candidate
+2026-12-22 20:36:27 🔐 Trying fast gplaydl Google Play path: package=com.alphainventor.filemanager exact-versionCode=2403087 (3.8.7)
+2026-12-22 20:36:28 ⚠️  Fast gplaydl failed for com.alphainventor.filemanager: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-22 20:36:28 🔐 Downloading current release through playfetch Google Play: package=com.alphainventor.filemanager device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-22 20:36:29 📥 playfetch payload progress: files=1 bytes=0
+2026-12-22 20:36:30 📥 playfetch payload progress: files=1 bytes=6291408
+2026-12-22 20:36:30 📥 playfetch payload progress: files=2 bytes=23545084
+2026-12-22 20:36:32 Japanese resources: present (aapt resource configuration)
+2026-12-22 20:36:32 ✅ playfetch Google Play hashes and manifest verified: package=com.alphainventor.filemanager versionName=3.8.5 versionCode=2403085 files=1
+2026-12-22 20:36:32 ⚠️  playfetch current release did not satisfy exact 2403087 (3.8.7) for com.alphainventor.filemanager; trying apkeep
+2026-12-22 20:36:32 🔐 Downloading current release through apkeep Google Play: package=com.alphainventor.filemanager device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-22 20:36:34 📥 apkeep payload progress: files=1 bytes=23543690
+2026-12-22 20:36:35 Japanese resources: present (aapt resource configuration)
+2026-12-22 20:36:35 ✅ apkeep Google Play manifest verified: package=com.alphainventor.filemanager versionName=3.8.5 versionCode=2403085
+2026-12-22 20:36:35 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-22 20:37:03    clone/patch/build finished in 28s
+2026-12-22 20:37:08    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 5s
+2026-12-22 20:37:11 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-22 20:37:11 🔐 Retrying Google Play with a fresh local JP device profile: package=com.alphainventor.filemanager exact-versionCode=2403087 (3.8.7)
+2026-12-22 20:37:14 📥 gplaydl payload progress: files=1 bytes=8861264
+2026-12-22 20:37:14 📥 gplaydl payload progress: files=1 bytes=10825547
+2026-12-22 20:37:15 📥 gplaydl payload progress: files=1 bytes=16336511
+2026-12-22 20:37:15 📥 gplaydl payload progress: files=1 bytes=21323349
+2026-12-22 20:37:16 📥 gplaydl payload progress: files=1 bytes=22198726
+2026-12-22 20:37:16 gplaydl collected 1 APK file(s) for com.alphainventor.filemanager: com.alphainventor.filemanager-2403087.apk
+2026-12-22 20:37:17 Japanese resources: present (aapt resource configuration)
+2026-12-22 20:37:17 🪪 Verified APK identity: package=com.alphainventor.filemanager versionName=3.8.7 versionCode=2403087
+2026-12-22 20:37:17 📥 Staged integrity-checked APK cache candidate: com.alphainventor.filemanager 3.8.7 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-22 20:37:17 🧾 Recorded base APK source: file-manager 3.8.7 -> aurora-google-play
+2026-12-22 20:37:17 ✅ Google Play selected as APK origin for file-manager v3.8.7
+2026-12-22 20:37:17 Downloaded file-manager v3.8.7 from the provider chain into base-apk-input/file-manager-dieroboter-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-22 20:36:28 ⚠️  Fast gplaydl failed for com.alphainventor.filemanager: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the co
+EOF

@@ -1,0 +1,112 @@
+app=brave-beta
+source=dh6k
+source_name=dh6k
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51158538507
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-22 20:34:47 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/dh6k/morphe-data (JAR-adjacent)
+2026-12-22 20:34:48 cli: INFO: Package name: com.brave.browser_beta
+2026-12-22 20:34:48 cli: Most common compatible versions:
+2026-12-22 20:34:48 cli: 	Any
+2026-12-22 20:34:48 cli: 
+2026-12-22 20:34:48 list-versions for com.brave.browser_beta took 1.1s
+2026-12-22 20:34:48 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/dh6k/morphe-data (JAR-adjacent)', 'INFO: Package name: com.brave.browser_beta', 'Most common compatible versions:', '\tAny']
+2026-12-22 20:34:48 CLI parsed compatible versions: []
+2026-12-22 20:34:50 📦 Using pre-downloaded tools from tools/dh6k (6 files)
+2026-12-22 20:34:50 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-22 20:34:51 cli: INFO: Package name: com.brave.browser_beta
+2026-12-22 20:34:51 cli: Most common compatible versions:
+2026-12-22 20:34:51 cli: 	Any
+2026-12-22 20:34:51 cli: 
+2026-12-22 20:34:51 list-versions for com.brave.browser_beta took 1.0s
+2026-12-22 20:34:51 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.brave.browser_beta', 'Most common compatible versions:', '\tAny']
+2026-12-22 20:34:51 CLI parsed compatible versions: []
+2026-12-22 20:34:51 🧩 Patch-compatible release identities for brave-beta: 
+2026-12-22 20:34:51 🔐 Trying fast gplaydl Google Play path: package=com.brave.browser_beta current release (no version candidate; no exact version requested)
+2026-12-22 20:34:52 ⚠️  Fast gplaydl failed for com.brave.browser_beta: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-22 20:34:52 🔐 Downloading current release through playfetch Google Play: package=com.brave.browser_beta device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-22 20:34:53 📥 playfetch payload progress: files=1 bytes=0
+2026-12-22 20:34:53 📥 playfetch payload progress: files=1 bytes=999424
+2026-12-22 20:34:54 📥 playfetch payload progress: files=1 bytes=6979536
+2026-12-22 20:34:54 📥 playfetch payload progress: files=1 bytes=10420160
+2026-12-22 20:34:55 📥 playfetch payload progress: files=1 bytes=14614432
+2026-12-22 20:34:55 📥 playfetch payload progress: files=1 bytes=19070832
+2026-12-22 20:34:56 📥 playfetch payload progress: files=1 bytes=25100112
+2026-12-22 20:34:56 📥 playfetch payload progress: files=1 bytes=28180272
+2026-12-22 20:34:57 📥 playfetch payload progress: files=1 bytes=33488656
+2026-12-22 20:34:57 📥 playfetch payload progress: files=1 bytes=37682928
+2026-12-22 20:34:58 📥 playfetch payload progress: files=1 bytes=41352912
+2026-12-22 20:34:58 📥 playfetch payload progress: files=1 bytes=47316640
+2026-12-22 20:34:59 📥 playfetch payload progress: files=1 bytes=52362880
+2026-12-22 20:34:59 📥 playfetch payload progress: files=1 bytes=56557152
+2026-12-22 20:35:00 📥 playfetch payload progress: files=1 bytes=60882480
+2026-12-22 20:35:00 📥 playfetch payload progress: files=1 bytes=65994256
+2026-12-22 20:35:01 📥 playfetch payload progress: files=1 bytes=71237104
+2026-12-22 20:35:01 📥 playfetch payload progress: files=1 bytes=75431376
+2026-12-22 20:35:02 📥 playfetch payload progress: files=1 bytes=79625648
+2026-12-22 20:35:02 📥 playfetch payload progress: files=1 bytes=83819920
+2026-12-22 20:35:03 📥 playfetch payload progress: files=1 bytes=88014192
+2026-12-22 20:35:03 📥 playfetch payload progress: files=1 bytes=92208464
+2026-12-22 20:35:04 📥 playfetch payload progress: files=1 bytes=96402736
+2026-12-22 20:35:04 📥 playfetch payload progress: files=1 bytes=101776640
+2026-12-22 20:35:05 📥 playfetch payload progress: files=1 bytes=106577120
+2026-12-22 20:35:05 📥 playfetch payload progress: files=1 bytes=108985552
+2026-12-22 20:35:06 📥 playfetch payload progress: files=1 bytes=113179824
+2026-12-22 20:35:06 📥 playfetch payload progress: files=1 bytes=117505152
+2026-12-22 20:35:07 📥 playfetch payload progress: files=1 bytes=122420320
+2026-12-22 20:35:07 📥 playfetch payload progress: files=1 bytes=127859776
+2026-12-22 20:35:08 📥 playfetch payload progress: files=1 bytes=134151184
+2026-12-22 20:35:08 📥 playfetch payload progress: files=1 bytes=138345456
+2026-12-22 20:35:09 📥 playfetch payload progress: files=1 bytes=142539728
+2026-12-22 20:35:09 📥 playfetch payload progress: files=1 bytes=146734000
+2026-12-22 20:35:10 📥 playfetch payload progress: files=1 bytes=151124864
+2026-12-22 20:35:10 📥 playfetch payload progress: files=1 bytes=157219680
+2026-12-22 20:35:11 📥 playfetch payload progress: files=1 bytes=160168768
+2026-12-22 20:35:11 📥 playfetch payload progress: files=1 bytes=165608224
+2026-12-22 20:35:12 📥 playfetch payload progress: files=1 bytes=169933552
+2026-12-22 20:35:12 📥 playfetch payload progress: files=1 bytes=174389968
+2026-12-22 20:35:13 📥 playfetch payload progress: files=1 bytes=180288176
+2026-12-22 20:35:13 📥 playfetch payload progress: files=1 bytes=183270032
+2026-12-22 20:35:14 📥 playfetch payload progress: files=1 bytes=186579584
+2026-12-22 20:35:14 📥 playfetch payload progress: files=1 bytes=190773856
+2026-12-22 20:35:15 📥 playfetch payload progress: files=1 bytes=194968128
+2026-12-22 20:35:15 📥 playfetch payload progress: files=1 bytes=199490064
+2026-12-22 20:35:16 📥 playfetch payload progress: files=1 bytes=203487728
+2026-12-22 20:35:16 📥 playfetch payload progress: files=1 bytes=208075216
+2026-12-22 20:35:17 📥 playfetch payload progress: files=1 bytes=213842352
+2026-12-22 20:35:17 📥 playfetch payload progress: files=1 bytes=218085776
+2026-12-22 20:35:18 📥 playfetch payload progress: files=1 bytes=222230896
+2026-12-22 20:35:18 📥 playfetch payload progress: files=1 bytes=226556224
+2026-12-22 20:35:19 📥 playfetch payload progress: files=1 bytes=230750496
+2026-12-22 20:35:19 📥 playfetch payload progress: files=1 bytes=234813712
+2026-12-22 20:35:20 📥 playfetch payload progress: files=1 bytes=239532256
+2026-12-22 20:35:20 📥 playfetch payload progress: files=1 bytes=245299392
+2026-12-22 20:35:21 📥 playfetch payload progress: files=1 bytes=249493664
+2026-12-22 20:35:21 📥 playfetch payload progress: files=1 bytes=253687936
+2026-12-22 20:35:22 📥 playfetch payload progress: files=1 bytes=257882208
+2026-12-22 20:35:22 📥 playfetch payload progress: files=1 bytes=262404144
+2026-12-22 20:35:23 📥 playfetch payload progress: files=1 bytes=266467344
+2026-12-22 20:35:23 📥 playfetch payload progress: files=2 bytes=269095239
+2026-12-22 20:35:24 📥 playfetch payload progress: files=2 bytes=273223991
+2026-12-22 20:35:24 📥 playfetch payload progress: files=2 bytes=279515399
+2026-12-22 20:35:25 📥 playfetch payload progress: files=3 bytes=280089168
+2026-12-22 20:35:25 📥 playfetch payload progress: files=4 bytes=280978536
+2026-12-22 20:35:26 📥 playfetch payload progress: files=5 bytes=282489146
+2026-12-22 20:35:44 Observed signer certificate SHA-256 for com.brave.browser_beta-google-play.apks: 9c2db70513515fdbfbbc585b3edf3d7123d4dc67c94ffd306361c1d79bbf18ac
+2026-12-22 20:35:47 Japanese resources: present (aapt resource configuration)
+2026-12-22 20:35:47 ✅ playfetch Google Play hashes and manifest verified: package=com.brave.browser_beta versionName=1.103.53 versionCode=430305304 files=4
+2026-12-22 20:35:50 Observed signer certificate SHA-256 for com.brave.browser_beta-google-play.apks: 9c2db70513515fdbfbbc585b3edf3d7123d4dc67c94ffd306361c1d79bbf18ac
+2026-12-22 20:35:53 Japanese resources: present (aapt resource configuration)
+2026-12-22 20:35:54 🪪 Verified APK identity: package=com.brave.browser_beta versionName=1.103.53 versionCode=430305304
+2026-12-22 20:35:56 📥 Staged integrity-checked APK cache candidate: com.brave.browser_beta 1.103.53 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-22 20:35:58 🧾 Recorded base APK source: brave-beta 1.103.53 -> aurora-google-play
+2026-12-22 20:35:58 ✅ Google Play selected as APK origin for brave-beta v1.103.53
+2026-12-22 20:35:59 Downloaded brave-beta v1.103.53 from the provider chain into base-apk-input/brave-beta-dh6k-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-22 20:34:52 ⚠️  Fast gplaydl failed for com.brave.browser_beta: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configura
+EOF
