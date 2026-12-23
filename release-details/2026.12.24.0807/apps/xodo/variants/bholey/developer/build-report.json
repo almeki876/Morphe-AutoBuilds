@@ -1,0 +1,51 @@
+{
+  "app_name": "xodo",
+  "source": "bholey",
+  "patch_source": "bholey",
+  "source_name": "bholey",
+  "version": "11.5.0",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 2,
+  "applied_patches": [
+    "Disable Telemetry",
+    "Unlock Pro"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Custom name and icon",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Bypass ADB/Developer Options Detection",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable Firebase",
+      "reason": "[runtime-skipped] Google"
+    },
+    {
+      "name": "Disable Facebook SDK Tracking",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "xodo-arm64-v8a-bholey-v11.5.0.apk"
+  ],
+  "output_package": "com.xodo.pdf.reader",
+  "output_version_code": 211050000
+}

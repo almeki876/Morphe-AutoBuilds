@@ -1,0 +1,72 @@
+app=xodo
+source=bholey
+source_name=BholeyKaBhakt
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51457667520
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-23 23:09:10 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bholey/morphe-data (JAR-adjacent)
+2026-12-23 23:09:11 cli: INFO: Package name: com.xodo.pdf.reader
+2026-12-23 23:09:11 cli: Most common compatible versions:
+2026-12-23 23:09:11 cli: 	11.5.0 (2 patches)
+2026-12-23 23:09:11 cli: 	11.3.2 (2 patches)
+2026-12-23 23:09:11 cli: 
+2026-12-23 23:09:11 list-versions for com.xodo.pdf.reader took 1.8s
+2026-12-23 23:09:11 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bholey/morphe-data (JAR-adjacent)', 'INFO: Package name: com.xodo.pdf.reader', 'Most common compatible versions:', '\t11.5.0 (2 patches)', '\t11.3.2 (2 patches)']
+2026-12-23 23:09:11 CLI parsed compatible versions: ['11.5.0', '11.3.2']
+2026-12-23 23:09:13 📦 Using pre-downloaded tools from tools/bholey (6 files)
+2026-12-23 23:09:14 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-23 23:09:15 cli: INFO: Package name: com.xodo.pdf.reader
+2026-12-23 23:09:15 cli: Most common compatible versions:
+2026-12-23 23:09:15 cli: 	11.5.0 (2 patches)
+2026-12-23 23:09:15 cli: 	11.3.2 (2 patches)
+2026-12-23 23:09:15 cli: 
+2026-12-23 23:09:15 list-versions for com.xodo.pdf.reader took 1.5s
+2026-12-23 23:09:15 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.xodo.pdf.reader', 'Most common compatible versions:', '\t11.5.0 (2 patches)', '\t11.3.2 (2 patches)']
+2026-12-23 23:09:15 CLI parsed compatible versions: ['11.5.0', '11.3.2']
+2026-12-23 23:09:26 APKPure history metadata status=200 package=com.xodo.pdf.reader
+2026-12-23 23:09:26 APKPure history metadata found 20 release row(s) for com.xodo.pdf.reader
+2026-12-23 23:09:26 ✓ APKPure resolved patch-required Android identity 11.5.0 -> 211050000 (11.5.0) via history API
+2026-12-23 23:09:26 ✓ APKPure resolved patch-required Android identity 11.3.2 -> 211030200 (11.3.2) via history API
+2026-12-23 23:09:26 🧩 Patch-compatible release identities for xodo: 211050000 (11.5.0), 211030200 (11.3.2)
+2026-12-23 23:09:35 versionCode resolution source for com.xodo.pdf.reader 11.5.0: explicit-candidate
+2026-12-23 23:09:35 🔐 Trying fast gplaydl Google Play path: package=com.xodo.pdf.reader exact-versionCode=211050000 (11.5.0)
+2026-12-23 23:09:36 ⚠️  Fast gplaydl failed for com.xodo.pdf.reader: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-23 23:09:36 🔐 Downloading current release through playfetch Google Play: package=com.xodo.pdf.reader device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-23 23:09:37 📥 playfetch payload progress: files=1 bytes=4194272
+2026-12-23 23:09:37 📥 playfetch payload progress: files=1 bytes=12582816
+2026-12-23 23:09:38 📥 playfetch payload progress: files=1 bytes=14679952
+2026-12-23 23:09:38 📥 playfetch payload progress: files=1 bytes=25165632
+2026-12-23 23:09:39 📥 playfetch payload progress: files=1 bytes=37748448
+2026-12-23 23:09:39 📥 playfetch payload progress: files=1 bytes=46136992
+2026-12-23 23:09:40 📥 playfetch payload progress: files=1 bytes=54525536
+2026-12-23 23:09:40 📥 playfetch payload progress: files=1 bytes=67108352
+2026-12-23 23:09:41 📥 playfetch payload progress: files=1 bytes=79691168
+2026-12-23 23:09:41 📥 playfetch payload progress: files=1 bytes=88079712
+2026-12-23 23:09:42 📥 playfetch payload progress: files=1 bytes=102759664
+2026-12-23 23:09:42 📥 playfetch payload progress: files=1 bytes=117439616
+2026-12-23 23:09:43 📥 playfetch payload progress: files=1 bytes=130022432
+2026-12-23 23:09:43 📥 playfetch payload progress: files=1 bytes=134249472
+2026-12-23 23:09:44 📥 playfetch payload progress: files=1 bytes=140508112
+2026-12-23 23:09:44 📥 playfetch payload progress: files=1 bytes=146799520
+2026-12-23 23:09:45 📥 playfetch payload progress: files=2 bytes=159160456
+2026-12-23 23:09:46 Observed signer certificate SHA-256 for com.xodo.pdf.reader-google-play.apk: 4b64ff7b9eabd688754309e19167b3db49cd327577f37081c9bcbf19deab10a3
+2026-12-23 23:09:47 Japanese resources: present (aapt resource configuration)
+2026-12-23 23:09:47 ✅ playfetch Google Play hashes and manifest verified: package=com.xodo.pdf.reader versionName=11.5.0 versionCode=211050000 files=1
+2026-12-23 23:09:47 Observed signer certificate SHA-256 for com.xodo.pdf.reader-google-play.apk: 4b64ff7b9eabd688754309e19167b3db49cd327577f37081c9bcbf19deab10a3
+2026-12-23 23:09:48 Japanese resources: present (aapt resource configuration)
+2026-12-23 23:09:48 ✅ playfetch current Play release exactly matches requested candidate: package=com.xodo.pdf.reader versionName=11.5.0 versionCode=211050000
+2026-12-23 23:09:49 Observed signer certificate SHA-256 for com.xodo.pdf.reader-google-play.apk: 4b64ff7b9eabd688754309e19167b3db49cd327577f37081c9bcbf19deab10a3
+2026-12-23 23:09:49 Japanese resources: present (aapt resource configuration)
+2026-12-23 23:09:49 🪪 Verified APK identity: package=com.xodo.pdf.reader versionName=11.5.0 versionCode=211050000
+2026-12-23 23:09:49 📥 Staged integrity-checked APK cache candidate: com.xodo.pdf.reader 11.5.0 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-23 23:09:50 🧾 Recorded base APK source: xodo 11.5.0 -> aurora-google-play
+2026-12-23 23:09:50 ✅ Google Play selected as APK origin for xodo v11.5.0
+2026-12-23 23:09:50 Downloaded xodo v11.5.0 from the provider chain into base-apk-input/xodo-bholey-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-23 23:09:36 ⚠️  Fast gplaydl failed for com.xodo.pdf.reader: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuratio
+EOF
