@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-24 08:14 JST
+- Generated: 2026-12-24 08:53 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Last built version and last successful release (date and time, JST) for every co
 | Proton VPN | rushiranpise | `5.22.3.0` | 2026-12-18 04:03 | OK |
 | Smart Launcher | heval99 | `660310 (6.6 build 031)` | 2026-12-24 04:58 | OK |
 | SoundCloud | V4n1X | `2026.12.02-tv-release` | 2026-12-22 07:18 | OK |
-| WPS Office | ginDoki19 | `1661 (26.12.1)` | 2026-12-23 05:27 | OK |
+| WPS Office | ginDoki19 | `1661 (26.12.1)` | 2026-12-24 08:46 | OK |
 | MEGA | rushiranpise | `262370820 (16.12(262370820)(dcdf0a7f27))` | 2026-12-18 04:03 | OK |
 | Proton Mail | hxreborn | `19432 (7.12.13)` | 2026-12-23 23:26 | OK |
 | ゆうちょ通帳 | rushiranpise universal | `41 (24.0.0)` | 2026-12-24 04:58 | OK |
@@ -100,6 +100,7 @@ Last built version and last successful release (date and time, JST) for every co
 | Tasker | heval99 | `5443 (6.6.18)` | 2026-12-24 04:58 | OK |
 | FFmpeg Media Encoder | shuhaibnc | `6131 (6.1.3_1)` | 2026-12-24 04:58 | OK |
 | Video to MP3 | shuhaibnc | `2.2.8` | 2026-12-24 04:58 | OK |
+| XRecorder | hoodles | `2.5.7` | 2026-12-15 22:20 | Not yet built |
 
 ## Provider order
 

@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-24 08:14 JST
+- Last updated: 2026-12-24 08:52 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -296,9 +296,9 @@ Release `2026.12.22.0718` (2 day(s) old)
 
 ### WPS Office
 
-Release `2026.12.23.0527` (1 day(s) old)
+Release `2026.12.24.0846` (0 day(s) old)
 
-[WPS Office (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/wps-office-arm64-v8a-gindoki19-v26.12.1.apk)
+[WPS Office (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0846/wps-office-arm64-v8a-gindoki19-v26.12.1.apk)
 
 ## [rushiranpise universal](https://github.com/rushiranpise/Ri-Vanced-Universal-Morphe-Patches)
 
