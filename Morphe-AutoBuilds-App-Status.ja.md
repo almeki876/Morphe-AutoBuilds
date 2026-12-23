@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
 
-- 生成日時: 2026-12-24 05:12 JST
+- 生成日時: 2026-12-24 08:14 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@
 | GitHub | amfakh | `958 (1.287.0)` | 2026-12-23 07:50 | OK |
 | Lightroom Mobile | mightymichs | `711201110 (12.0.11)` | 2026-12-22 07:18 | OK |
 | Windy | amfakh | `5105001 (51.5.0)` | 2026-12-23 07:50 | OK |
-| Xodo | ginDoki19 | `211040001 (11.4.0)` | 2026-12-23 05:27 | OK |
+| Xodo | BholeyKaBhakt | `211050000 (11.5.0)` | 2026-12-24 08:07 | OK |
 | XRecorder | rimixyz | `2.5.7` | 2026-12-15 22:20 | OK |
 | Alarmy | rabilrbl | `26.44.3` | 2026-12-24 04:58 | OK |
 | AliExpress | Quantro100 | `8.181.0` | 2026-12-15 22:20 | OK |
@@ -137,7 +137,7 @@
 - **GitHub**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Lightroom Mobile**: 順位: Google Play → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Windy**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功2・失敗0・ゲート却下0
-- **Xodo**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
+- **Xodo**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **XRecorder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Alarmy**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **AliExpress**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
@@ -181,6 +181,6 @@
 - **TimeTree**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功6・失敗0・ゲート却下0
 - **Audio Editor**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Musicolet Cast Plugin**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Tasker**: 順位: Google Play → GitHub → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid → APKMirror / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗7・ゲート却下0; APKPure 成功8・失敗0・ゲート却下0; F-Droid 成功0・失敗2・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0
+- **Tasker**: 順位: Google Play → GitHub → F-Droid → APKMirror → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗7・ゲート却下0; APKPure 成功8・失敗0・ゲート却下0; F-Droid 成功0・失敗2・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0
 - **FFmpeg Media Encoder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功0・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功10・失敗0・ゲート却下0
 - **Video to MP3**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし

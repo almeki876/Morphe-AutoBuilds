@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-24 05:12 JST
+- Generated: 2026-12-24 08:14 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ Last built version and last successful release (date and time, JST) for every co
 | GitHub | amfakh | `958 (1.287.0)` | 2026-12-23 07:50 | OK |
 | Lightroom Mobile | mightymichs | `711201110 (12.0.11)` | 2026-12-22 07:18 | OK |
 | Windy | amfakh | `5105001 (51.5.0)` | 2026-12-23 07:50 | OK |
-| Xodo | ginDoki19 | `211040001 (11.4.0)` | 2026-12-23 05:27 | OK |
+| Xodo | BholeyKaBhakt | `211050000 (11.5.0)` | 2026-12-24 08:07 | OK |
 | XRecorder | rimixyz | `2.5.7` | 2026-12-15 22:20 | OK |
 | Alarmy | rabilrbl | `26.44.3` | 2026-12-24 04:58 | OK |
 | AliExpress | Quantro100 | `8.181.0` | 2026-12-15 22:20 | OK |
@@ -137,7 +137,7 @@ Last built version and last successful release (date and time, JST) for every co
 - **GitHub**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Lightroom Mobile**: Order: Google Play → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Windy**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 2 / fail 0 / gate-rejected 0
-- **Xodo**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Xodo**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **XRecorder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Alarmy**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **AliExpress**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
@@ -181,6 +181,6 @@ Last built version and last successful release (date and time, JST) for every co
 - **TimeTree**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 6 / fail 0 / gate-rejected 0
 - **Audio Editor**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Musicolet Cast Plugin**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
-- **Tasker**: Order: Google Play → GitHub → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid → APKMirror / Last successful: APKPure / Basis: APKMirror ok 0 / fail 7 / gate-rejected 0; APKPure ok 8 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 2 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
+- **Tasker**: Order: Google Play → GitHub → F-Droid → APKMirror → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: APKPure / Basis: APKMirror ok 0 / fail 7 / gate-rejected 0; APKPure ok 8 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 2 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
 - **FFmpeg Media Encoder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 0 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 1 / gate-rejected 0; Google Play ok 10 / fail 0 / gate-rejected 0
 - **Video to MP3**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history

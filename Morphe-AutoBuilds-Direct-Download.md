@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-24 05:11 JST
+- Last updated: 2026-12-24 08:14 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -23,7 +23,7 @@ If you are unsure, use `arm64-v8a` when available, otherwise use `universal`.
 - [Nova Launcher](#nova-launcher), [Gboard](#gboard), [Sleep as Android](#sleep-as-android)
 - [Smart Launcher](#smart-launcher), [Tasker](#tasker)
 - [SoundCloud](#soundcloud)
-- [WPS Office](#wps-office), [Xodo](#xodo)
+- [WPS Office](#wps-office)
 - [ゆうちょ通帳](#ゆうちょ通帳), [ゆうちょ認証](#ゆうちょ認証)
 - [Crunchyroll](#crunchyroll)
 - [Photomath](#photomath), [Pixiv](#pixiv), [Adobe Photoshop Mix](#adobe-photoshop-mix), [Google Photos](#google-photos), [Google Recorder](#google-recorder), [Viber](#viber), [Amazon Music](#amazon-music)
@@ -34,6 +34,7 @@ If you are unsure, use `arm64-v8a` when available, otherwise use `universal`.
 - [Twitch (Android TV)](#twitch-android-tv), [Prime Video (Android TV)](#prime-video-android-tv), [Netflix](#netflix), [Disney+](#disney)
 - [GitHub](#github), [Windy](#windy)
 - [Lightroom Mobile](#lightroom-mobile), [Audio Editor](#audio-editor)
+- [Xodo](#xodo), [Speedtest](#speedtest)
 - [XRecorder](#xrecorder)
 - [Alarmy](#alarmy)
 - [AliExpress](#aliexpress)
@@ -44,7 +45,6 @@ If you are unsure, use `arm64-v8a` when available, otherwise use `universal`.
 - [Prime Video (Android TV)](#prime-video-android-tv)
 - [Poweramp](#poweramp)
 - [LINE](#line)
-- [Speedtest](#speedtest)
 - [Fing](#fing)
 - [Brave](#brave), [Brave Beta](#brave-beta), [Brave Nightly](#brave-nightly)
 - [Bitwarden](#bitwarden)
@@ -90,7 +90,7 @@ Release `2026.12.22.1223` (1 day(s) old)
 
 ### YouTube
 
-Release `2026.12.22.0718` (1 day(s) old)
+Release `2026.12.22.0718` (2 day(s) old)
 
 [YouTube (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/youtube-arm64-v8a-lavinhoque33-v21.13.164.apk)
 
@@ -254,7 +254,7 @@ Release `2026.12.23.2326` (0 day(s) old)
 
 ### Nova Launcher
 
-Release `2026.12.23.0527` (0 day(s) old)
+Release `2026.12.23.0527` (1 day(s) old)
 
 [Nova Launcher (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/nova-arm64-v8a-morning-entree-v88600-8.8.6.apk)
 
@@ -266,7 +266,7 @@ Release `2026-08-20_23-55-JST` (125 day(s) old)
 
 ### Sleep as Android
 
-Release `2026.12.23.0527` (0 day(s) old)
+Release `2026.12.23.0527` (1 day(s) old)
 
 [Sleep as Android (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/sleep-as-android-arm64-v8a-morning-entree-v20260616.apk)
 
@@ -288,23 +288,17 @@ Release `2026.12.24.0458` (0 day(s) old)
 
 ### SoundCloud
 
-Release `2026.12.22.0718` (1 day(s) old)
+Release `2026.12.22.0718` (2 day(s) old)
 
 [SoundCloud (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/soundcloud-arm64-v8a-v4n1x-v2026.11.20-release.apk)
 
-## [ginDoki19](https://github.com/ginDoki19/GinArena-patch)
+## [ginDoki19](https://gitlab.com/ginDoki19/gin-patches)
 
 ### WPS Office
 
-Release `2026.12.23.0527` (0 day(s) old)
+Release `2026.12.23.0527` (1 day(s) old)
 
 [WPS Office (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/wps-office-arm64-v8a-gindoki19-v26.12.1.apk)
-
-### Xodo
-
-Release `2026.12.23.0527` (0 day(s) old)
-
-[Xodo (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/xodo-arm64-v8a-gindoki19-v11.4.0.apk)
 
 ## [rushiranpise universal](https://github.com/rushiranpise/Ri-Vanced-Universal-Morphe-Patches)
 
@@ -464,13 +458,13 @@ Release `2026.12.15.2220` (8 day(s) old)
 
 ### GitHub
 
-Release `2026.12.23.0750` (0 day(s) old)
+Release `2026.12.23.0750` (1 day(s) old)
 
 [GitHub (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0750/github-arm64-v8a-amfakh-v1.287.0.apk)
 
 ### Windy
 
-Release `2026.12.23.0750` (0 day(s) old)
+Release `2026.12.23.0750` (1 day(s) old)
 
 [Windy (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0750/windy-arm64-v8a-amfakh-v51.5.0.apk)
 
@@ -478,15 +472,29 @@ Release `2026.12.23.0750` (0 day(s) old)
 
 ### Lightroom Mobile
 
-Release `2026.12.22.0718` (1 day(s) old)
+Release `2026.12.22.0718` (2 day(s) old)
 
 [Lightroom Mobile (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/lightroom-arm64-v8a-mightymichs-v12.0.11.apk)
 
 ### Audio Editor
 
-Release `2026.12.22.0718` (1 day(s) old)
+Release `2026.12.22.0718` (2 day(s) old)
 
 [Audio Editor (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/audio-editor-arm64-v8a-mightymichs-v2.01.65.1014.apk)
+
+## [BholeyKaBhakt](https://github.com/BholeyKaBhakt/android-patches-xtra)
+
+### Xodo
+
+Release `2026.12.24.0807` (0 day(s) old)
+
+[Xodo (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0807/xodo-arm64-v8a-bholey-v11.5.0.apk)
+
+### Speedtest
+
+Release `2026.12.21.0326` (3 day(s) old)
+
+[Speedtest (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.21.0326/speedtest-arm64-v8a-bholey-v7.1.4.apk)
 
 ## [rimixyz](https://github.com/rimixyz/morphe-patches)
 
@@ -568,19 +576,11 @@ Release `2026.12.19.0349` (5 day(s) old)
 
 [LINE (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.19.0349/line-arm64-v8a-andrewliang25-v26.19.2.apk)
 
-## [BholeyKaBhakt](https://github.com/BholeyKaBhakt/android-patches-xtra)
-
-### Speedtest
-
-Release `2026.12.21.0326` (3 day(s) old)
-
-[Speedtest (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.21.0326/speedtest-arm64-v8a-bholey-v7.1.4.apk)
-
 ## [Paresh-Maheshwari](https://gitlab.com/Paresh-Maheshwari/paresh-patches)
 
 ### Fing
 
-Release `2026.12.17.0750` (6 day(s) old)
+Release `2026.12.17.0750` (7 day(s) old)
 
 [Fing (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.17.0750/fing-arm64-v8a-paresh-v12.12.0.apk)
 
@@ -594,13 +594,13 @@ Release `2026.12.21.0326` (3 day(s) old)
 
 ### Brave Beta
 
-Release `2026.12.23.0527` (0 day(s) old)
+Release `2026.12.23.0527` (1 day(s) old)
 
 [Brave Beta (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/brave-beta-arm64-v8a-dh6k-v1.103.53.apk)
 
 ### Brave Nightly
 
-Release `2026.12.22.0718` (1 day(s) old)
+Release `2026.12.22.0718` (2 day(s) old)
 
 [Brave Nightly (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/brave-nightly-arm64-v8a-dh6k-v1.104.11.apk)
 
@@ -670,7 +670,7 @@ Release `2026.12.24.0458` (0 day(s) old)
 
 ### File Manager
 
-Release `2026.12.23.0527` (0 day(s) old)
+Release `2026.12.23.0527` (1 day(s) old)
 
 [File Manager (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/file-manager-arm64-v8a-dieroboter-v3.8.7.apk)
 
@@ -678,7 +678,7 @@ Release `2026.12.23.0527` (0 day(s) old)
 
 ### TimeTree
 
-Release `2026.12.22.0718` (1 day(s) old)
+Release `2026.12.22.0718` (2 day(s) old)
 
 [TimeTree (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/timetree-arm64-v8a-rico-v15.40.1.apk)
 
