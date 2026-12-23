@@ -1,0 +1,38 @@
+app=smart_launcher
+source=heval
+source_name=heval
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51423475469
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-23 19:59:58 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)
+2026-12-23 19:59:59 cli: INFO: Package name: ginlemon.flowerfree
+2026-12-23 19:59:59 cli: Most common compatible versions:
+2026-12-23 19:59:59 cli: 	6.6 build 031 [versionCodes: ARM64_V8A=660310, ARMEABI_V7A=660310, X86_64=660310, X86=660310] (7 patches)
+2026-12-23 19:59:59 cli: 
+2026-12-23 19:59:59 list-versions for ginlemon.flowerfree took 1.6s
+2026-12-23 19:59:59 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)', 'INFO: Package name: ginlemon.flowerfree', 'Most common compatible versions:', '\t6.6 build 031 [versionCodes: ARM64_V8A=660310, ARMEABI_V7A=660310, X86_64=660310, X86=660310] (7 patches)']
+2026-12-23 19:59:59 CLI parsed compatible versions: ['660310 (6.6 build 031)']
+2026-12-23 20:00:02 📦 Using pre-downloaded tools from tools/heval (22 files)
+2026-12-23 20:00:03 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-23 20:00:04 cli: INFO: Package name: ginlemon.flowerfree
+2026-12-23 20:00:04 cli: Most common compatible versions:
+2026-12-23 20:00:04 cli: 	6.6 build 031 [versionCodes: ARM64_V8A=660310, ARMEABI_V7A=660310, X86_64=660310, X86=660310] (7 patches)
+2026-12-23 20:00:04 cli: 
+2026-12-23 20:00:04 list-versions for ginlemon.flowerfree took 1.4s
+2026-12-23 20:00:04 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: ginlemon.flowerfree', 'Most common compatible versions:', '\t6.6 build 031 [versionCodes: ARM64_V8A=660310, ARMEABI_V7A=660310, X86_64=660310, X86=660310] (7 patches)']
+2026-12-23 20:00:04 CLI parsed compatible versions: ['660310 (6.6 build 031)']
+2026-12-23 20:00:24 APKPure history metadata status=200 package=ginlemon.flowerfree
+2026-12-23 20:00:24 APKPure history metadata found 20 release row(s) for ginlemon.flowerfree
+2026-12-23 20:00:24 ✓ APKPure resolved patch-required Android identity 660310 (6.6 build 031) -> 660310 (6.6 build 031) via history API
+2026-12-23 20:00:24 🧩 Patch-compatible release identities for smart_launcher: 660310 (6.6 build 031)
+2026-12-23 20:00:35 📦 APK cache hit (GitHub): ginlemon.flowerfree 6.6 build 031 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-23 20:00:36 Observed signer certificate SHA-256 for cached-smart_launcher-v6.6-build-031.apks: dbc3effb13da2f7447a07f29b9e9c605e301d001196301897a1656c75b22de60
+2026-12-23 20:00:37 Japanese resources: present (aapt resource configuration)
+2026-12-23 20:00:37 🪪 Verified APK identity: package=ginlemon.flowerfree versionName=6.6 build 031 versionCode=660310
+2026-12-23 20:00:37 🧾 Recorded base APK source: smart_launcher 6.6 build 031 -> GitHub Base APK Cache (restored from cache)
+2026-12-23 20:00:37 ⚡ Exact Base APK cache hit for smart_launcher v6.6 build 031; skipping Google Play, Tailscale, and mirror providers
+2026-12-23 20:00:37 Downloaded smart_launcher v6.6 build 031 from the provider chain into base-apk-input/smart_launcher-heval-arm64-v8a.apks
+EOF
