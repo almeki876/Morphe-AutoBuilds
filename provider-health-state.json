@@ -206,7 +206,12 @@
     "51352084188|tasker|heval|apkpure|1|2026-12-23T14:33:34.015592+00:00": "2026-12-23T14:33:34.015592+00:00",
     "51352084188|tasker|heval|google-play|0|2026-12-23T14:33:18.910177+00:00": "2026-12-23T14:33:18.910177+00:00",
     "51352084188|yuucho-ninsho|rushiranpise-universal|google-play|1|2026-12-23T14:29:57.746973+00:00": "2026-12-23T14:29:57.746973+00:00",
-    "51352084188|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-23T14:30:43.978387+00:00": "2026-12-23T14:30:43.978387+00:00"
+    "51352084188|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-23T14:30:43.978387+00:00": "2026-12-23T14:30:43.978387+00:00",
+    "51423475469|ffmpeg-media-encoder|shuhaibnc|google-play|1|2026-12-23T20:01:29.704909+00:00": "2026-12-23T20:01:29.704909+00:00",
+    "51423475469|tasker|heval|apkpure|1|2026-12-23T20:01:48.234359+00:00": "2026-12-23T20:01:48.234359+00:00",
+    "51423475469|tasker|heval|google-play|0|2026-12-23T20:01:32.053370+00:00": "2026-12-23T20:01:32.053370+00:00",
+    "51423475469|yuucho-ninsho|rushiranpise-universal|google-play|1|2026-12-23T20:01:24.759246+00:00": "2026-12-23T20:01:24.759246+00:00",
+    "51423475469|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-23T20:02:33.715072+00:00": "2026-12-23T20:02:33.715072+00:00"
   },
   "apps": {
     "brave": {
@@ -478,10 +483,10 @@
           "gate_rejections": 0,
           "infra_failures": 1,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-23T14:32:17.113620+00:00",
-          "last_success_at": "2026-12-23T14:32:17.113620+00:00",
+          "last_outcome_at": "2026-12-23T20:01:29.704909+00:00",
+          "last_success_at": "2026-12-23T20:01:29.704909+00:00",
           "opened_at": null,
-          "successes": 9
+          "successes": 10
         }
       }
     },
@@ -865,7 +870,7 @@
           "successes": 0
         },
         "apkpure": {
-          "cache_hits": 9,
+          "cache_hits": 10,
           "consecutive_failures": 0,
           "failure_causes": {},
           "failure_runs": [],
@@ -901,7 +906,7 @@
           "cache_hits": 0,
           "consecutive_failures": 2,
           "failure_causes": {
-            "infrastructure": 9
+            "infrastructure": 10
           },
           "failure_runs": [
             "48724096898",
@@ -909,7 +914,7 @@
           ],
           "failures": 2,
           "gate_rejections": 0,
-          "infra_failures": 9,
+          "infra_failures": 10,
           "last_failure_at": "2026-12-11T12:49:31.416708+00:00",
           "last_outcome_at": "2026-12-11T12:49:31.416708+00:00",
           "last_success_at": null,
@@ -1285,10 +1290,10 @@
           "gate_rejections": 0,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-23T14:29:57.746973+00:00",
-          "last_success_at": "2026-12-23T14:29:57.746973+00:00",
+          "last_outcome_at": "2026-12-23T20:01:24.759246+00:00",
+          "last_success_at": "2026-12-23T20:01:24.759246+00:00",
           "opened_at": null,
-          "successes": 10
+          "successes": 11
         }
       }
     },
@@ -1303,10 +1308,10 @@
           "gate_rejections": 0,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-23T14:30:43.978387+00:00",
-          "last_success_at": "2026-12-23T14:30:43.978387+00:00",
+          "last_outcome_at": "2026-12-23T20:02:33.715072+00:00",
+          "last_success_at": "2026-12-23T20:02:33.715072+00:00",
           "opened_at": null,
-          "successes": 10
+          "successes": 11
         }
       }
     }
@@ -1382,10 +1387,10 @@
       "consecutive_failures": 0,
       "failure_apps": [],
       "last_failure_at": "2026-12-11T12:56:10.669655+00:00",
-      "last_outcome_at": "2026-12-23T14:32:17.113620+00:00",
+      "last_outcome_at": "2026-12-23T20:02:33.715072+00:00",
       "opened_at": null,
       "total_failures": 16,
-      "total_successes": 92
+      "total_successes": 95
     },
     "uptodown": {
       "consecutive_failures": 1,
