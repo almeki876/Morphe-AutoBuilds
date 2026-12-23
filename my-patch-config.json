@@ -844,6 +844,11 @@
       "app_name": "video-to-mp3",
       "source": "shuhaibnc",
       "disable": []
+    },
+    {
+      "app_name": "xrecorder",
+      "source": "hoodles",
+      "disable": []
     }
   ]
 }

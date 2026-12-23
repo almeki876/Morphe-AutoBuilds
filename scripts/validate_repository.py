@@ -105,9 +105,10 @@ SOURCE_ITEM_KEYS = {"name", "user", "repo", "tag", "gitlab", "codeberg"}
 # Sources whose upstream repository is disabled.  Their patch entries are
 # kept (never dropped without the maintainer's decision) but flagged so
 # the dead entries are visible instead of failing mysteriously later.
-DEAD_SOURCES = {
-    "hoo-dles": "upstream repository hoo-dles/morphe-patches is disabled",
-}
+# (hoo-dles was listed here while its GitHub repository was disabled;
+# the successor source is registered as hoodles on Codeberg since
+# 2026-12-24, so no source is currently dead.)
+DEAD_SOURCES: dict[str, str] = {}
 # almeki876/Morphe-AutoBuilds is the live operating repository (restored
 # 2026-12-09).  The previous home, OkiAir914/Morphe-AutoBuilds, is a
 # stopped private backup that returns 404 to the public; it must never

@@ -1,0 +1,16 @@
+[
+    {
+        "name": "hoodles"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-cli",
+        "tag": "latest"
+    },
+    {
+        "user": "hoodles",
+        "repo": "morphe-patches",
+        "tag": "latest",
+        "codeberg": true
+    }
+]
