@@ -351,7 +351,10 @@ class AppMetadataValueTests(_TempRootTestCase):
 
 
 class DeadSourceWarningTests(_TempRootTestCase):
-    def test_hoo_dles_entry_warns_but_is_kept(self) -> None:
+    def test_dead_source_entry_warns_but_is_kept(self) -> None:
+        # hoo-dles was the production dead source until its successor
+        # hoodles was registered on Codeberg (2026-12-24); the warning
+        # mechanism itself is exercised with an injected entry.
         with tempfile.TemporaryDirectory() as directory:
             root = self._root(directory)
             self._write(root, "sources/hoo-dles.json", [{"name": "hoo-dles"}])
@@ -360,11 +363,15 @@ class DeadSourceWarningTests(_TempRootTestCase):
                 "my-patch-config.json",
                 {"patch_list": [{"app_name": "duolingo", "source": "hoo-dles"}]},
             )
-            result = self._run(
-                root,
-                validate_repository._validate_patch_config,
-                {"duolingo": {"com.duolingo"}},
-            )
+            with mock.patch.dict(
+                validate_repository.DEAD_SOURCES,
+                {"hoo-dles": "upstream repository is disabled"},
+            ):
+                result = self._run(
+                    root,
+                    validate_repository._validate_patch_config,
+                    {"duolingo": {"com.duolingo"}},
+                )
         self.assertEqual(result.errors, [])
         self.assertEqual(len(result.warnings), 1)
         self.assertIn("dead source hoo-dles", result.warnings[0])

@@ -201,9 +201,9 @@ class RefreshObtainiumCatalogTests(unittest.TestCase):
             imported = json.loads(
                 (Path(tmp) / "obtainium-apps.json").read_text(encoding="utf-8")
             )
-            # 90 = 92 configured targets minus ibs_paint and icon-packer,
+            # 91 = 93 configured targets minus ibs_paint and icon-packer,
             # removed on 2026-12-09 (fix K; no viable patch source).
-            self.assertEqual(len(imported["apps"]), 90)
+            self.assertEqual(len(imported["apps"]), 91)
             self.assertTrue((Path(tmp) / "obtainium").is_dir())
 
 
