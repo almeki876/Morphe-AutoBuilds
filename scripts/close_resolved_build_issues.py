@@ -869,14 +869,29 @@ def close_probe(run_url: str) -> int:
     return _close_for_reports(reports, run_url, download_only=True)
 
 
-def sync_source_health_issue(failures: list[dict], run_url: str = "") -> int:
+def sync_source_health_issue(
+    failures: list[dict],
+    run_url: str = "",
+    *,
+    resolved_count: int | None = None,
+    invalid_source_files: list[str] | None = None,
+) -> int:
     """Open/update/close the patch-source health issue (P-11).
 
-    Returns 1 while any source is failing (so the post-dispatch step
-    fails the job after builds were dispatched), 0 once healthy
-    (closing the tracking issue with evidence), and 2 when the issue
-    state itself could not be read or written — never green by
-    accident.
+    While sources are failing the health issue is filed/updated either
+    way.  The return code decides whether the slot itself fails:
+
+    - 0 (degraded, recorded exclusion): at least one source resolved
+      and no source file is invalid.  One dead upstream must not fail
+      the whole 23:00 slot -- a failed external claimant lets the
+      delayed backup schedule re-run the entire heavy check, and the
+      health issue already carries the alert until recovery.
+    - 1: no source resolved at all (detection effectively did not
+      happen, so the backup schedule must retry), an invalid source
+      file (our own configuration bug), or unknown context
+      (``resolved_count is None`` keeps the old fail-closed default).
+    - 2: the issue state itself could not be read or written --
+      never green by accident.
     """
     try:
         result = subprocess.run(
@@ -971,6 +986,19 @@ def sync_source_health_issue(failures: list[dict], run_url: str = "") -> int:
         except (subprocess.CalledProcessError, OSError) as error:
             print(f"::error::Could not report source health failure: {error}")
             return 2
+        if resolved_count and not invalid_source_files:
+            names = ", ".join(
+                str(failure.get("source"))
+                for failure in failures
+                if isinstance(failure, dict)
+            )
+            print(
+                f"::warning::Patch source(s) unreachable ({names}); "
+                f"{resolved_count} source(s) resolved and dispatched. "
+                "Recorded as an exclusion via the source health issue; "
+                "the slot itself does not fail."
+            )
+            return 0
         return 1
 
     if existing:
@@ -1052,11 +1080,34 @@ def main() -> int:
         "--sync-source-health",
         action="store_true",
         help="Sync the patch-source health issue from SOURCE_FAILURES "
-        "(JSON) or FAILED_SOURCES (comma list); exits 1 while failing.",
+        "(JSON) or FAILED_SOURCES (comma list). Exits 1 while failing "
+        "with no source resolved or an invalid source file; a partial "
+        "failure with SOURCE_RESOLVED_COUNT > 0 is alerted via the "
+        "issue without failing the slot.",
     )
     args = parser.parse_args()
     if args.sync_source_health:
-        return sync_source_health_issue(_source_failures_from_env(), args.run_url)
+        resolved_raw = os.environ.get("SOURCE_RESOLVED_COUNT", "").strip()
+        try:
+            resolved_count = int(resolved_raw) if resolved_raw else None
+        except ValueError:
+            resolved_count = None
+        invalid_raw = os.environ.get("INVALID_SOURCE_FILES", "").strip()
+        try:
+            invalid_parsed = json.loads(invalid_raw) if invalid_raw else []
+        except json.JSONDecodeError:
+            invalid_parsed = ["(unparseable INVALID_SOURCE_FILES)"]
+        invalid_files = (
+            [str(item) for item in invalid_parsed]
+            if isinstance(invalid_parsed, list)
+            else ["(unparseable INVALID_SOURCE_FILES)"]
+        )
+        return sync_source_health_issue(
+            _source_failures_from_env(),
+            args.run_url,
+            resolved_count=resolved_count,
+            invalid_source_files=invalid_files,
+        )
     if args.probe_run:
         close_probe(args.run_url)
     else:

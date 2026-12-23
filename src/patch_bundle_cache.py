@@ -488,7 +488,28 @@ def get_cached_bundle_tags(repository: str | None = None, token: str | None = No
     The tag per source is chosen deterministically with
     :func:`select_cached_tag` (newest release; moving selectors are
     never reported) instead of whichever asset the listing happened to
-    return last (W1-10/C3-02/C2-14).
+    return last (W1-10/C3-02/C2-14).  Callers that must tell "cache
+    is empty" apart from "cache could not be listed" (a draft release
+    is invisible to a contents:read token) use
+    :func:`get_cached_bundle_tags_with_status`.
+    """
+    tags, _known = get_cached_bundle_tags_with_status(repository, token)
+    return tags
+
+
+def get_cached_bundle_tags_with_status(
+    repository: str | None = None, token: str | None = None
+) -> tuple[dict[str, str], bool]:
+    """Return ``({source_name: tag}, listing_known)`` for the draft cache.
+
+    ``listing_known`` is True only when a listing actually succeeded
+    (gh exit 0, or the draft release was found via PyGithub).  When
+    every route fails -- e.g. the job token is contents:read, which
+    cannot see draft releases at all -- it is False and the empty
+    dict must not be read as "no cached bundle exists"
+    (2026-12-23: the 23:00 check job reported exactly that for
+    gindoki19 while the bundle was cached and the build job, with
+    contents:write, restored it fine).
     """
     repo_slug = (repository or os.environ.get("GITHUB_REPOSITORY", "")).strip()
     tok = (token or os.environ.get("GITHUB_TOKEN", "")).strip()
@@ -528,8 +549,8 @@ def get_cached_bundle_tags(repository: str | None = None, token: str | None = No
                 "--jq", ".assets.[].name",
             ]
             result = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False)
-            if result.returncode == 0 and result.stdout:
-                return _collapse(result.stdout.splitlines())
+            if result.returncode == 0:
+                return _collapse(result.stdout.splitlines()), True
         except Exception as e:
             logging.warning("gh release view failed: %s", e)
 
@@ -540,11 +561,11 @@ def get_cached_bundle_tags(repository: str | None = None, token: str | None = No
             repo = gh.get_repo(repo_slug)
             rel = find_cache_release(repo, create=False)
             if rel:
-                return _collapse(asset.name for asset in rel.get_assets())
+                return _collapse(asset.name for asset in rel.get_assets()), True
         except Exception as e:
             logging.warning("PyGithub get_cached_bundle_tags failed: %s", e)
 
-    return {}
+    return {}, False
 
 
 def restore_cached_bundle_with_tag(

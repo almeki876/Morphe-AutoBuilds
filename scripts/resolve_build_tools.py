@@ -84,7 +84,24 @@ def resolve_all(environ: dict[str, str]) -> dict[str, str]:
                 f"selector {value!r}, not a resolved release tag"
             )
     last_tags = _read_last_tags()
+    # A contents:write pre-job may supply the draft-cache tag map
+    # (this job's contents:read token cannot see draft releases).
+    # CACHED_BUNDLE_TAGS_KNOWN=false, or no supplied map and a failed
+    # listing, means "unknown" -- never "no cached bundle exists".
     cached_bundle_tags: dict[str, str] | None = None
+    cached_listing_known = False
+    supplied_cached = environ.get("CACHED_BUNDLE_TAGS_JSON", "").strip()
+    if supplied_cached:
+        parsed_cached = json.loads(supplied_cached)
+        if not isinstance(parsed_cached, dict):
+            raise ValueError("CACHED_BUNDLE_TAGS_JSON must be a JSON object")
+        cached_bundle_tags = {
+            str(k): str(v) for k, v in parsed_cached.items() if str(v).strip()
+        }
+        cached_listing_known = (
+            environ.get("CACHED_BUNDLE_TAGS_KNOWN", "").strip().lower()
+            == "true"
+        )
     resolved = {}
     unresolved_sources = {}
     for source in sources:
@@ -95,10 +112,36 @@ def resolve_all(environ: dict[str, str]) -> dict[str, str]:
             if cached_bundle_tags is None:
                 try:
                     from src import patch_bundle_cache
-                    cached_bundle_tags = patch_bundle_cache.get_cached_bundle_tags()
+                    (
+                        cached_bundle_tags,
+                        cached_listing_known,
+                    ) = patch_bundle_cache.get_cached_bundle_tags_with_status()
                 except Exception:
                     cached_bundle_tags = {}
+                    cached_listing_known = False
             cached_tag = str(cached_bundle_tags.get(name) or "").strip()
+            if not cached_tag and not cached_listing_known:
+                # Listing failed (e.g. draft invisible to this job's
+                # token): fall back to the last recorded tag rather
+                # than dropping the source as uncached.
+                recorded = str(last_tags.get(name) or "").strip()
+                if recorded and recorded.casefold() not in MOVING_SELECTORS:
+                    print(
+                        f"WARNING: source '{name}' upstream resolution "
+                        f"failed ({error}) and the draft bundle cache "
+                        "could not be listed from this job; using last "
+                        f"recorded tag '{recorded}'",
+                        file=sys.stderr,
+                    )
+                    tag = recorded
+                    pin = _load_tool_manifest().tool_for_repo(
+                        str(source.get("owner") or ""),
+                        str(source.get("repo") or ""),
+                    )
+                    if pin is not None and tag != pin.version:
+                        tag = pin.version
+                    resolved[name] = tag
+                    continue
             if cached_tag and cached_tag.casefold() in MOVING_SELECTORS:
                 # The cached-tag fallback must enforce the same ban the
                 # front door applies to supplied tags (W1-10/C3-02):
@@ -128,13 +171,22 @@ def resolve_all(environ: dict[str, str]) -> dict[str, str]:
                 )
                 tag = cached_tag
             else:
+                cache_note = (
+                    "no cached bundle exists in draft release"
+                    if cached_listing_known
+                    else "the draft bundle cache could not be listed "
+                    "from this job and no last recorded tag exists"
+                )
                 print(
-                    f"WARNING: skipping source '{name}': upstream release could not be resolved ({error}) and no cached bundle exists in draft release",
+                    f"WARNING: skipping source '{name}': upstream release could not be resolved ({error}) and {cache_note}",
                     file=sys.stderr,
                 )
                 unresolved_sources[name] = {
                     "source": name,
-                    "reasons": [f"Upstream release could not be resolved: {error}"],
+                    "reasons": [
+                        f"Upstream release could not be resolved: {error}; "
+                        f"{cache_note}"
+                    ],
                 }
                 continue
         if not tag:

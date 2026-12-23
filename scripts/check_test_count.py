@@ -241,7 +241,13 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-23 windy sibling-code fix: CLI [versionCodes] identity
 # (+3, test_versioncodes_cli_metadata /
 # test_configured_identity_enrichment) -- floor 3112 + 3 = 3115.
-MINIMUM_DISCOVERED_TESTS = 3115
+# 2026-12-23 partial source-failure degraded slot (+3,
+# test_pdca_b4_child1 SourceHealthIssueSyncTests)
+# -- floor 3115 + 3 = 3118.
+# 2026-12-24 draft-cache listing status (+3,
+# test_w1c_bundle_integrity CacheListingStatusTests)
+# -- floor 3118 + 3 = 3121.
+MINIMUM_DISCOVERED_TESTS = 3121
 
 
 def count_discovered(root: Path = ROOT) -> int:

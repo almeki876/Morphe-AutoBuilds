@@ -145,7 +145,7 @@ class UpstreamHealthTests(unittest.TestCase):
 
 
 class SourceHealthIssueSyncTests(unittest.TestCase):
-    def _sync(self, failures, issues, run_url="https://example.invalid/run/9"):
+    def _sync(self, failures, issues, run_url="https://example.invalid/run/9", **kwargs):
         commands = []
 
         def fake_run(args, **_kwargs):
@@ -157,7 +157,7 @@ class SourceHealthIssueSyncTests(unittest.TestCase):
             return subprocess.CompletedProcess(args, 0, stdout="", stderr="")
 
         with mock.patch.object(cleanup.subprocess, "run", fake_run):
-            rc = cleanup.sync_source_health_issue(failures, run_url)
+            rc = cleanup.sync_source_health_issue(failures, run_url, **kwargs)
         return rc, commands
 
     def test_failure_creates_issue_and_returns_nonzero(self) -> None:
@@ -180,6 +180,38 @@ class SourceHealthIssueSyncTests(unittest.TestCase):
             ["7"],
         )
         self.assertFalse([c for c in commands if c[:3] == ["gh", "issue", "create"]])
+
+    def test_partial_failure_alerts_without_failing_slot(self) -> None:
+        # One dead source, others resolved: the health issue is
+        # filed, but the slot does not fail (a failed claimant would
+        # make the delayed backup schedule re-run the heavy check).
+        rc, commands = self._sync(
+            [{"source": "gone", "reason": "HTTP 404"}],
+            [],
+            resolved_count=42,
+            invalid_source_files=[],
+        )
+        self.assertEqual(rc, 0)
+        creates = [c for c in commands if c[:3] == ["gh", "issue", "create"]]
+        self.assertEqual(len(creates), 1)
+
+    def test_all_sources_failed_still_fails(self) -> None:
+        rc, _commands = self._sync(
+            [{"source": "gone", "reason": "HTTP 404"}],
+            [],
+            resolved_count=0,
+            invalid_source_files=[],
+        )
+        self.assertEqual(rc, 1)
+
+    def test_invalid_source_file_still_fails(self) -> None:
+        rc, _commands = self._sync(
+            [{"source": "broken", "reason": "invalid source file"}],
+            [],
+            resolved_count=42,
+            invalid_source_files=["broken"],
+        )
+        self.assertEqual(rc, 1)
 
     def test_recovery_closes_issue_with_evidence(self) -> None:
         issues = [{"number": 7, "title": cleanup.SOURCE_HEALTH_ISSUE_TITLE}]

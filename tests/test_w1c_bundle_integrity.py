@@ -320,8 +320,8 @@ class TagSelectionTests(unittest.TestCase):
                     ),
                     mock.patch.object(
                         patch_bundle_cache,
-                        "get_cached_bundle_tags",
-                        return_value={"demo": "latest"},
+                        "get_cached_bundle_tags_with_status",
+                        return_value=({"demo": "latest"}, True),
                     ),
                 ):
                     with self.assertRaises(RuntimeError):
@@ -351,13 +351,88 @@ class TagSelectionTests(unittest.TestCase):
             ),
             mock.patch.object(
                 patch_bundle_cache,
-                "get_cached_bundle_tags",
-                return_value={"demo": "v1.2.3"},
+                "get_cached_bundle_tags_with_status",
+                return_value=({"demo": "v1.2.3"}, True),
             ),
         ):
             self.assertEqual(
                 resolve_build_tools.resolve_all({}), {"demo": "v1.2.3"}
             )
+
+
+class CacheListingStatusTests(unittest.TestCase):
+    def test_failed_listing_is_unknown_not_empty(self) -> None:
+        fake = mock.Mock(returncode=1, stdout="", stderr="not found")
+        with (
+            mock.patch("subprocess.run", return_value=fake),
+            mock.patch.object(
+                patch_bundle_cache, "_get_github", return_value=None
+            ),
+        ):
+            tags, known = (
+                patch_bundle_cache.get_cached_bundle_tags_with_status(
+                    repository="owner/repo", token="t"
+                )
+            )
+        self.assertEqual(tags, {})
+        self.assertFalse(known)
+
+    def test_successful_empty_listing_is_known(self) -> None:
+        fake = mock.Mock(returncode=0, stdout="", stderr="")
+        with mock.patch("subprocess.run", return_value=fake):
+            tags, known = (
+                patch_bundle_cache.get_cached_bundle_tags_with_status(
+                    repository="owner/repo", token="t"
+                )
+            )
+        self.assertEqual(tags, {})
+        self.assertTrue(known)
+
+    def test_resolver_unknown_listing_uses_last_recorded_tag(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            previous = Path.cwd()
+            try:
+                os.chdir(tmp)
+                Path("last-tags.json").write_text(
+                    json.dumps({"demo": "v9.9.9"}), encoding="utf-8"
+                )
+                with (
+                    mock.patch.object(
+                        resolve_build_tools,
+                        "iter_sources",
+                        return_value=[{"name": "demo"}],
+                    ),
+                    mock.patch.object(
+                        resolve_build_tools,
+                        "resolve_source_tag",
+                        side_effect=RuntimeError("upstream gone"),
+                    ),
+                ):
+                    # Supplied by the contents:write pre-job; known
+                    # listing with the cached tag present.
+                    self.assertEqual(
+                        resolve_build_tools.resolve_all(
+                            {
+                                "CACHED_BUNDLE_TAGS_JSON": json.dumps(
+                                    {"demo": "v1.2.3"}
+                                ),
+                                "CACHED_BUNDLE_TAGS_KNOWN": "true",
+                            }
+                        ),
+                        {"demo": "v1.2.3"},
+                    )
+                    # Unknown listing: last recorded tag, not a drop.
+                    self.assertEqual(
+                        resolve_build_tools.resolve_all(
+                            {
+                                "CACHED_BUNDLE_TAGS_JSON": "{}",
+                                "CACHED_BUNDLE_TAGS_KNOWN": "false",
+                            }
+                        ),
+                        {"demo": "v9.9.9"},
+                    )
+            finally:
+                os.chdir(previous)
 
 
 class PruneGuardTests(unittest.TestCase):

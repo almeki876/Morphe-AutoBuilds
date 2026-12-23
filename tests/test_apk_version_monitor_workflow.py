@@ -51,6 +51,7 @@ class ApkVersionMonitorWorkflowTests(unittest.TestCase):
         expected = {
             "check-slot-guard": "0 14 * * *",
             "check-upstream": "0 14 * * *",
+            "cached-bundle-tags": "0 14 * * *",
             "update-tool-manifest": "37 15 * * *",
             "verify-download-links": "37 15 * * *",
             "backup-repository": "37 15 * * *",

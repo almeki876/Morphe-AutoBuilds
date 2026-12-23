@@ -12,9 +12,15 @@ release, or is declared in an invalid source file is a failure, not a silent
 writes an issue-ready summary to ``upstream-source-health.md``, and only
 then exits 1 when any source failed.  The caller must therefore run this
 step with ``continue-on-error: true``, dispatch builds from the outputs,
-and afterwards fail/report via
+and afterwards report via
 ``close_resolved_build_issues.py --sync-source-health`` so detected
-updates are never blocked by an unrelated broken source.
+updates are never blocked by an unrelated broken source.  A partial
+failure (some sources resolved, no invalid source files) is a recorded
+exclusion alerted through the health issue, not a failed slot: failing
+the whole 23:00 run for one dead source made the delayed backup
+schedule re-run the entire heavy check (2026-12-23, gindoki19 upstream
+account vanished).  The sync step still fails the job when no source
+resolved at all or a source file is invalid.
 
 Crash contract (P-11 residual): a crash before the outputs are written
 (corrupt ``last-tags.json``, an unexpected exception) must not vanish
@@ -360,6 +366,7 @@ def _run() -> int:
         f"failed_sources={','.join(failed_sources)}",
         f"source_failures={json.dumps(failures, separators=(',', ':'))}",
         f"invalid_source_files={json.dumps(invalid_source_files, separators=(',', ':'))}",
+        f"source_resolved_count={len(source_tags)}",
         f"source_health_issue_title={SOURCE_HEALTH_ISSUE_TITLE}",
     ]
     output_file = os.environ.get("GITHUB_OUTPUT")

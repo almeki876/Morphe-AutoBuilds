@@ -135,6 +135,47 @@ jobs:
           --self-id "${{ github.run_id }}"
           --repo "${{ github.repository }}"
 
+  # The patch-bundle cache lives in a draft release, invisible to
+  # check-upstream's contents:read token (2026-12-23: it reported
+  # "no cached bundle exists" for a cached source).  This small
+  # contents:write pre-job lists the cached tags and hands them to
+  # check-upstream as outputs; the heavy job's token stays read-only.
+  cached-bundle-tags:
+    name: List Cached Bundle Tags
+    needs: check-slot-guard
+    if: >-
+      ${{
+        always() &&
+        ((github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream' && inputs.slot != 'external-2300-jst') ||
+        (((github.event_name == 'schedule' && github.event.schedule == '0 14 * * *') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream' && inputs.slot == 'external-2300-jst')) &&
+        needs.check-slot-guard.outputs.proceed == 'true'))
+      }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      cached_bundle_tags_json: ${{ steps.list.outputs.cached_bundle_tags_json }}
+      cached_bundle_tags_known: ${{ steps.list.outputs.cached_bundle_tags_known }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: ./.github/actions/setup-python-project
+        with:
+          install-dependencies: 'true'
+
+      - name: List Cached Bundle Tags
+        id: list
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/list_cached_bundle_tags.py
+
   check-upstream:
     name: Check Upstream Updates
     # Pin auto-tracking runs first (also in the 23:00 JST slot,
@@ -142,7 +183,7 @@ jobs:
     # minutes earlier is what this check and the build it
     # dispatches resolve against.  A failed pin job does not block
     # the check: the old pin still caps pinned sources.
-    needs: [update-tool-manifest, check-slot-guard]
+    needs: [update-tool-manifest, check-slot-guard, cached-bundle-tags]
     if: >-
       ${{
         always() &&
@@ -220,6 +261,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SOURCE_TAGS_JSON: ${{ steps.all_sources.outputs.source_tags }}
+          CACHED_BUNDLE_TAGS_JSON: ${{ needs.cached-bundle-tags.outputs.cached_bundle_tags_json }}
+          CACHED_BUNDLE_TAGS_KNOWN: ${{ needs.cached-bundle-tags.outputs.cached_bundle_tags_known }}
           CONFIG_HASH: ${{ hashFiles('my-patch-config.json', 'arch-config.json', 'sources/**') }}
         run: python3 scripts/resolve_build_tools.py
 
@@ -738,9 +781,13 @@ jobs:
           fi
 
       # P-11: file/update/close the patch-source health issue.
-      # Runs after dispatch so detected updates are never blocked;
-      # exits 1 while source failures continue, which reddens the
-      # job after the build has been dispatched. A pre-output
+      # Runs after dispatch so detected updates are never blocked.
+      # A partial source failure (some sources resolved, no invalid
+      # source files) is alerted via the issue without reddening the
+      # job: a failed slot claimant would let the delayed backup
+      # schedule re-run the whole heavy check. The step still exits
+      # 1 when no source resolved or a source file is invalid. A
+      # pre-output
       # crash writes source_health_ok=false itself, so it reaches
       # this step too; a crash that wrote nothing is caught by
       # the stage gate above instead (this step stays skipped,
@@ -750,6 +797,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SOURCE_FAILURES: ${{ steps.all_sources.outputs.source_failures }}
+          SOURCE_RESOLVED_COUNT: ${{ steps.all_sources.outputs.source_resolved_count }}
+          INVALID_SOURCE_FILES: ${{ steps.all_sources.outputs.invalid_source_files }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python3 scripts/close_resolved_build_issues.py --sync-source-health
 
