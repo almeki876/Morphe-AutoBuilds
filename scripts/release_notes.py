@@ -273,6 +273,8 @@ def _source_url(source: str) -> str:
 
     user = str(repo_record["user"])
     repo = str(repo_record["repo"])
+    if repo_record.get("codeberg"):
+        return f"https://codeberg.org/{user}/{repo}"
     if repo_record.get("gitlab"):
         return f"https://gitlab.com/{user}/{repo}"
     return f"https://github.com/{user}/{repo}"

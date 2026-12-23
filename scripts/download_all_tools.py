@@ -647,11 +647,19 @@ def main(argv: list[str] | None = None) -> int:
                     tag = cli_pin.version
 
             release_key = (
-                user, repo, tag, bool(repo_info.get("gitlab")), not is_cli_repo,
+                user,
+                repo,
+                tag,
+                bool(repo_info.get("gitlab")),
+                bool(repo_info.get("codeberg")),
+                not is_cli_repo,
             )
             try:
                 if release_key in release_cache:
                     release = release_cache[release_key]
+                elif repo_info.get("codeberg"):
+                    release = utils.detect_codeberg_release(user, repo, tag)
+                    release_cache[release_key] = release
                 elif repo_info.get("gitlab"):
                     release = utils.detect_gitlab_release(user, repo, tag)
                     release_cache[release_key] = release
@@ -769,7 +777,9 @@ def main(argv: list[str] | None = None) -> int:
             # the CLI repo this is the original W1-19 behaviour; audit
             # M4 extends it to patch sources: GitLab publishes no asset
             # digests at all, so the one GitLab patch source (paresh)
-            # is pinned in tools-manifest.json like a tool.  An
+            # is pinned in tools-manifest.json like a tool.  Codeberg
+            # likewise publishes no API asset digest, so a Codeberg
+            # patch source needs the same manifest pin.  An
             # upstream release changes the asset name, which is not in
             # the pin, so the source fails closed until the pin is
             # bumped — it can no longer fail on EVERY run just for

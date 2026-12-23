@@ -853,7 +853,9 @@ def download_required(source: str) -> tuple[list[Path], str]:
             tag = pin.version
 
         try:
-            if repo_info.get("gitlab"):
+            if repo_info.get("codeberg"):
+                release = utils.detect_codeberg_release(user, repo, tag)
+            elif repo_info.get("gitlab"):
                 release = utils.detect_gitlab_release(user, repo, tag)
             else:
                 # CLI follows GitHub's "releases/latest" (stable only); patch

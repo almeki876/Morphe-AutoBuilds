@@ -191,7 +191,12 @@ def source_metadata(root: Path = Path("sources")) -> dict[str, tuple[str, str | 
             repositories[-1] if repositories else None,
         )
         if preferred:
-            host = "gitlab.com" if preferred.get("gitlab") else "github.com"
+            if preferred.get("codeberg"):
+                host = "codeberg.org"
+            elif preferred.get("gitlab"):
+                host = "gitlab.com"
+            else:
+                host = "github.com"
             url = f"https://{host}/{preferred['user']}/{preferred['repo']}"
         else:
             url = None

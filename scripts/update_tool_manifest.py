@@ -17,7 +17,8 @@ the whole run: the manifest is left untouched and the exit code is
 non-zero, with a per-tool ledger explaining each verdict.
 
 GitLab-hosted pins (the paresh-patches source) auto-track through
-the GitLab Releases API.  GitLab publishes no asset digests, and
+the GitLab Releases API, and Codeberg-hosted pins through the
+Codeberg Releases API.  Neither publishes asset digests, and
 two downloads from the same host prove nothing against an upstream
 compromise (owner decision 2026-12-17: keep only verification that
 has real effect), so a new version is adopted on first sight with
@@ -76,9 +77,9 @@ FetchJson = Callable[[str], Any]
 Download = Callable[[str], tuple[str, int]]
 
 # Download guard rails (C-04): verification downloads only ever come
-# from the two release hosts the pins themselves use, and no pinned
+# from the release hosts the pins themselves use, and no pinned
 # tool asset is anywhere near this size (the largest is ~50 MB).
-_DOWNLOAD_HOSTS = {"github.com", "gitlab.com"}
+_DOWNLOAD_HOSTS = {"github.com", "gitlab.com", "codeberg.org"}
 _MAX_DOWNLOAD_BYTES = 512 * 1024 * 1024
 
 
@@ -289,6 +290,144 @@ def _evaluate_gitlab_tool(
     return outcome
 
 
+def _evaluate_codeberg_tool(
+    pin: ToolPin, fetch_json: FetchJson, download: Download
+) -> ToolOutcome:
+    """Auto-track a Codeberg-hosted pin.
+
+    Same verification shape as the GitLab path (owner decision
+    2026-12-17): Codeberg publishes no asset digests, so a newer
+    release is downloaded once and its digest/size become the pin;
+    while the pin is current, the pinned asset is re-downloaded
+    once per run and any digest/size change under the same version
+    fails verification.
+    """
+    outcome = ToolOutcome(name=pin.name, status="current")
+    api = (
+        f"https://codeberg.org/api/v1/repos/{pin.user}/{pin.repo}"
+        "/releases?limit=100"
+    )
+    try:
+        releases = fetch_json(api)
+    except Exception as error:  # noqa: BLE001 - ledger, then abort
+        outcome.status = "failed"
+        outcome.ledger.append(f"{pin.name}: Codeberg releases query failed: {error}")
+        return outcome
+    if not isinstance(releases, list):
+        outcome.status = "failed"
+        outcome.ledger.append(
+            f"{pin.name}: Codeberg API returned a non-list payload for {api}"
+        )
+        return outcome
+    published = [
+        release
+        for release in releases
+        if isinstance(release, dict)
+        and release.get("published_at")
+        and not release.get("draft")
+    ]
+    published.sort(key=lambda release: str(release["published_at"]), reverse=True)
+    if not published:
+        outcome.status = "failed"
+        outcome.ledger.append(f"{pin.name}: Codeberg project has no published release")
+        return outcome
+    release = published[0]
+    latest_tag = str(release.get("tag_name") or "").strip()
+    if not latest_tag:
+        outcome.status = "failed"
+        outcome.ledger.append(f"{pin.name}: latest Codeberg release has no tag_name")
+        return outcome
+    if _version_key(latest_tag) <= _version_key(pin.version):
+        for asset_name, recorded in pin.assets.items():
+            url = str(recorded.url or "")
+            parts = urllib.parse.urlparse(url)
+            if parts.scheme != "https" or parts.hostname != "codeberg.org":
+                outcome.status = "failed"
+                outcome.ledger.append(
+                    f"{pin.name}: pinned asset {asset_name!r} has no "
+                    "codeberg.org URL to re-check"
+                )
+                return outcome
+            try:
+                digest, size = download(url)
+            except Exception as error:  # noqa: BLE001 - ledger, then abort
+                outcome.status = "failed"
+                outcome.ledger.append(
+                    f"{pin.name}: re-check download of {asset_name} "
+                    f"failed: {error}"
+                )
+                return outcome
+            if digest != recorded.sha256 or (
+                recorded.size is not None and size != recorded.size
+            ):
+                outcome.status = "failed"
+                outcome.ledger.append(
+                    f"{pin.name}: pinned asset {asset_name} changed "
+                    f"under the same version {pin.version}: recorded "
+                    f"sha256 {recorded.sha256} "
+                    f"({recorded.size} bytes), now {digest} "
+                    f"({size} bytes); pin left unchanged"
+                )
+                return outcome
+        outcome.ledger.append(
+            f"{pin.name}: pin {pin.version} is current (latest: "
+            f"{latest_tag}); pinned bytes unchanged"
+        )
+        return outcome
+
+    assets = {
+        str(asset.get("name") or ""): asset
+        for asset in release.get("assets") or []
+        if isinstance(asset, dict)
+    }
+    new_assets: dict[str, Any] = {}
+    for asset_name in pin.assets:
+        candidates = _candidate_asset_names(asset_name, pin.version, latest_tag)
+        found = [name for name in candidates if name in assets]
+        if len(found) != 1:
+            outcome.status = "failed"
+            outcome.ledger.append(
+                f"{pin.name}: asset {asset_name!r} not found under an "
+                f"expected name in {latest_tag} (looked for "
+                f"{candidates}); a rename beyond the version "
+                "substitution needs human review"
+            )
+            return outcome
+        name = found[0]
+        downloads_url = str(assets[name].get("browser_download_url") or "")
+        parts = urllib.parse.urlparse(downloads_url)
+        if parts.scheme != "https" or parts.hostname != "codeberg.org":
+            outcome.status = "failed"
+            outcome.ledger.append(
+                f"{pin.name}: asset {name!r} download URL is not on "
+                f"codeberg.org: {downloads_url!r}"
+            )
+            return outcome
+        try:
+            digest, size = download(downloads_url)
+        except Exception as error:  # noqa: BLE001 - ledger, then abort
+            outcome.status = "failed"
+            outcome.ledger.append(
+                f"{pin.name}: download of {name} via {downloads_url} "
+                f"failed: {error}"
+            )
+            return outcome
+        outcome.ledger.append(
+            f"{pin.name}: {name} recorded on first sight "
+            f"(sha256 {digest}, {size} bytes)"
+        )
+        new_assets[name] = {"url": downloads_url, "sha256": digest, "size": size}
+    outcome.status = "bumped"
+    outcome.new_entry = {
+        "user": pin.user,
+        "repo": pin.repo,
+        "version": latest_tag,
+        "assets": new_assets,
+    }
+    outcome.ledger.append(f"{pin.name}: pin bumped {pin.version} -> {latest_tag}")
+    return outcome
+
+
 def evaluate_tool(
     pin: ToolPin, fetch_json: FetchJson, download: Download
 ) -> ToolOutcome:
@@ -298,6 +437,8 @@ def evaluate_tool(
     }
     if hosts == {"gitlab.com"}:
         return _evaluate_gitlab_tool(pin, fetch_json, download)
+    if hosts == {"codeberg.org"}:
+        return _evaluate_codeberg_tool(pin, fetch_json, download)
     if hosts != {"github.com"}:
         # No verification route exists for this host.  That is a
         # failure to verify, not "current" (P-19): reporting it as

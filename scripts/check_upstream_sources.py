@@ -1,6 +1,7 @@
 """Check every patch source declared in sources/*.json for a new release.
 
-GitHub/GitLab Releases are authoritative and prereleases are included. Tag-only
+GitHub/GitLab/Codeberg Releases are authoritative and prereleases are
+included. Tag-only
 refs are deliberately ignored because the build requires Release assets.
 
 Health contract (P-11): a source that cannot be fetched, has no published
@@ -98,6 +99,12 @@ def _gitlab_release_has_patch_bundle(release: dict) -> bool:
     )
 
 
+def _codeberg_release_has_patch_bundle(release: dict) -> bool:
+    # Codeberg (Gitea/Forgejo) release payloads carry a flat assets
+    # list with name/browser_download_url, the GitHub shape.
+    return _github_release_has_patch_bundle(release)
+
+
 def latest_tag(owner: str, repo: str) -> str:
     headers = {
         "Accept": "application/vnd.github+json",
@@ -165,6 +172,33 @@ def latest_gitlab_tag(owner: str, repo: str) -> str:
     return releases[0]["tag_name"] if releases else ""
 
 
+def latest_codeberg_tag(owner: str, repo: str) -> str:
+    # Same selection as the GitLab path: prereleases (dev builds)
+    # are included and version order decides, publication time only
+    # breaks ties.  Drafts are never published releases.
+    request = Request(
+        f"https://codeberg.org/api/v1/repos/{owner}/{repo}"
+        "/releases?limit=100",
+        headers={"User-Agent": "Morphe-AutoBuilds"},
+    )
+    with urlopen(request, timeout=30) as response:
+        releases = json.load(response)
+    releases = [
+        release
+        for release in releases
+        if release.get("published_at")
+        and not release.get("draft")
+        and _codeberg_release_has_patch_bundle(release)
+    ]
+    releases.sort(
+        key=lambda release: _release_order_key(
+            release.get("tag_name"), release.get("published_at")
+        ),
+        reverse=True,
+    )
+    return releases[0]["tag_name"] if releases else ""
+
+
 def iter_sources_with_errors() -> tuple[list[dict], list[dict]]:
     """Return (valid sources, failures) for sources/*.json.
 
@@ -219,6 +253,7 @@ def iter_sources_with_errors() -> tuple[list[dict], list[dict]]:
             "repo": repo,
             "ref": str(patch.get("tag") or "latest"),
             "gitlab": bool(patch.get("gitlab")),
+            "codeberg": bool(patch.get("codeberg")),
         })
     return sources, failures
 
@@ -260,6 +295,8 @@ def _cap_to_manifest_pin(source: dict, tag: str) -> str:
 def resolve_source_tag(source: dict) -> str:
     if source["ref"] != "latest":
         tag = source["ref"]
+    elif source.get("codeberg"):
+        tag = latest_codeberg_tag(source["owner"], source["repo"])
     elif source["gitlab"]:
         tag = latest_gitlab_tag(source["owner"], source["repo"])
     else:

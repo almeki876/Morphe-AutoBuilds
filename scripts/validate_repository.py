@@ -101,7 +101,7 @@ PATCH_ENTRY_KEYS = {
 }
 PATCH_OPTION_KEYS = {"patch", "key", "value"}
 ARCH_ENTRY_KEYS = {"app_name", "source", "arches", "arch"}
-SOURCE_ITEM_KEYS = {"name", "user", "repo", "tag", "gitlab"}
+SOURCE_ITEM_KEYS = {"name", "user", "repo", "tag", "gitlab", "codeberg"}
 # Sources whose upstream repository is disabled.  Their patch entries are
 # kept (never dropped without the maintainer's decision) but flagged so
 # the dead entries are visible instead of failing mysteriously later.
@@ -601,6 +601,16 @@ def _validate_sources(validation: Validation) -> None:
             for field in ("user", "repo", "tag"):
                 if not isinstance(item.get(field), str) or not item[field].strip():
                     validation.error(f"{context}: missing release field {field}")
+            # Host flags select the release API; a truthy non-bool or
+            # both flags at once would silently pick one host and
+            # resolve the source against the wrong upstream.
+            for flag in ("gitlab", "codeberg"):
+                if flag in item and not isinstance(item[flag], bool):
+                    validation.error(f"{context}: {flag} must be a boolean")
+            if item.get("gitlab") and item.get("codeberg"):
+                validation.error(
+                    f"{context}: gitlab and codeberg are mutually exclusive"
+                )
 
 
 def _known_state_keys() -> set[str] | None:

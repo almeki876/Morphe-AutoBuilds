@@ -1205,3 +1205,94 @@ def detect_gitlab_release(
                     f"after {retries} attempts: {e}"
                 )
     raise last_err
+
+
+def detect_codeberg_release(
+    user: str,
+    repo: str,
+    tag: str = "latest",
+    retries: int = 3,
+    retry_delay: int = 10,
+) -> dict:
+    """Fetch a Codeberg (Gitea/Forgejo) release in the GitHub shape.
+
+    Selection mirrors detect_gitlab_release: "latest" takes the
+    newest published release (the API lists newest first, prerelease
+    dev builds included, drafts excluded); an exact tag must exist
+    or the lookup fails loudly instead of falling back.
+    """
+    import json
+    import urllib.request
+
+    url = (
+        f"https://codeberg.org/api/v1/repos/{user}/{repo}"
+        "/releases?limit=100"
+    )
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "Morphe-AutoBuilds", "Accept": "application/json"},
+    )
+    last_err = None
+    for attempt in range(1, retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                published = [
+                    rel
+                    for rel in data
+                    if isinstance(rel, dict)
+                    and rel.get("published_at")
+                    and not rel.get("draft")
+                ]
+                if not published:
+                    raise ValueError(
+                        f"No releases found for Codeberg repo {user}/{repo}"
+                    )
+
+                selected = None
+                if tag in ["latest", "latest-tag", ""]:
+                    selected = published[0]
+                else:
+                    for rel in published:
+                        if rel.get("tag_name") == tag or rel.get("name") == tag:
+                            selected = rel
+                            break
+                    if not selected:
+                        raise ValueError(
+                            f"Codeberg repo {user}/{repo} has no release "
+                            f"for tag {tag!r}"
+                        )
+
+                assets = [
+                    {
+                        "name": asset.get("name"),
+                        "browser_download_url": asset.get(
+                            "browser_download_url"
+                        ),
+                    }
+                    for asset in selected.get("assets", [])
+                    if isinstance(asset, dict)
+                ]
+                logging.info(
+                    f"Fetched Codeberg release: {selected.get('tag_name')}"
+                )
+                return {
+                    "tag_name": selected.get("tag_name"),
+                    "name": selected.get("name"),
+                    "assets": assets,
+                    "created_at": selected.get("published_at"),
+                }
+        except Exception as e:
+            last_err = e
+            if attempt < retries:
+                logging.warning(
+                    f"⚠️  Codeberg release fetch failed for {user}/{repo} "
+                    f"(attempt {attempt}/{retries}): {e} — retrying in {retry_delay}s..."
+                )
+                time.sleep(retry_delay)
+            else:
+                logging.error(
+                    f"❌ Codeberg release fetch failed for {user}/{repo} "
+                    f"after {retries} attempts: {e}"
+                )
+    raise last_err
