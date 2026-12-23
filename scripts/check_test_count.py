@@ -249,7 +249,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # -- floor 3118 + 3 = 3121.
 # 2026-12-24 Codeberg patch-source support (+12,
 # tests/test_codeberg_source.py) -- floor 3121 + 12 = 3133.
-MINIMUM_DISCOVERED_TESTS = 3133
+MINIMUM_DISCOVERED_TESTS = 3134
 
 
 def count_discovered(root: Path = ROOT) -> int:

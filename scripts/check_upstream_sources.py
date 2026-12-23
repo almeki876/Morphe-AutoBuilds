@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -75,9 +76,19 @@ def _release_order_key(tag: object, published_at: object) -> tuple:
     ``v1.9.0`` it built the hotfix and never saw ``v2.0.0`` at all.
     Version order decides; publication time only breaks ties (and
     orders tags with no numeric component).
+
+    Channel-prefixed tags (``integration-v1.0.1-dev.2``) are a
+    separate release line, not a newer version of the plain line:
+    gin-patches' integration line outranked its current plain
+    ``v0.2.0`` by version number alone and the source resolved to a
+    stale December bundle.  Plain version tags (``v1.2.3`` /
+    ``1.2.3``) therefore rank above channel-prefixed ones; a repo
+    publishing only channel tags still resolves among themselves.
     """
-    key = version_name_order_key(str(tag or ""))
-    return (key is not None, key or ((0,), 0, 0), str(published_at or ""))
+    text = str(tag or "")
+    plain = re.match(r"v?\d", text, re.IGNORECASE) is not None
+    key = version_name_order_key(text)
+    return (plain, key is not None, key or ((0,), 0, 0), str(published_at or ""))
 
 
 def _github_release_has_patch_bundle(release: dict) -> bool:
