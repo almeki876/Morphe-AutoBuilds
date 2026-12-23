@@ -9,7 +9,8 @@
     },
     {
         "user": "ginDoki19",
-        "repo": "GinArena-patch",
-        "tag": "latest"
+        "repo": "gin-patches",
+        "tag": "latest",
+        "gitlab": true
     }
 ]
