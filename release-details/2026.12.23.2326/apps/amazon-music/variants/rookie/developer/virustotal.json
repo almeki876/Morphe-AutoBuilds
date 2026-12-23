@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "amazon-music-rookie-arm64-v8a.apks",
+      "sha256": "e8bd96137cfdfcb1ad478c08eac22b8e971001597e1bdbb8be7eb7b3aa1fd9c8",
+      "size": 122425910,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 61,
+      "timeout": 3,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/e8bd96137cfdfcb1ad478c08eac22b8e971001597e1bdbb8be7eb7b3aa1fd9c8/detection",
+      "last_analysis_date": 1796925356,
+      "reanalyzed": false
+    }
+  ]
+}
