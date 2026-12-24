@@ -1,0 +1,54 @@
+app=lightroom
+source=mightymichs
+source_name=mightymichs
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51601310292
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-24 14:36:09 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/mightymichs/morphe-data (JAR-adjacent)
+2026-12-24 14:36:10 cli: INFO: Package name: com.adobe.lrmobile
+2026-12-24 14:36:10 cli: Most common compatible versions:
+2026-12-24 14:36:10 cli: 	12.0.11 (3 patches)
+2026-12-24 14:36:10 cli: 	12.0.02 (3 patches)
+2026-12-24 14:36:10 cli: 
+2026-12-24 14:36:10 list-versions for com.adobe.lrmobile took 4.3s
+2026-12-24 14:36:10 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/mightymichs/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adobe.lrmobile', 'Most common compatible versions:', '\t12.0.11 (3 patches)', '\t12.0.02 (3 patches)']
+2026-12-24 14:36:10 CLI parsed compatible versions: ['12.0.11', '12.0.02']
+2026-12-24 14:36:12 📦 Using pre-downloaded tools from tools/mightymichs (8 files)
+2026-12-24 14:36:13 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-24 14:36:13 cli: INFO: Package name: com.adobe.lrmobile
+2026-12-24 14:36:13 cli: Most common compatible versions:
+2026-12-24 14:36:13 cli: 	12.0.11 (3 patches)
+2026-12-24 14:36:13 cli: 	12.0.02 (3 patches)
+2026-12-24 14:36:13 cli: 
+2026-12-24 14:36:13 list-versions for com.adobe.lrmobile took 1.0s
+2026-12-24 14:36:13 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adobe.lrmobile', 'Most common compatible versions:', '\t12.0.11 (3 patches)', '\t12.0.02 (3 patches)']
+2026-12-24 14:36:13 CLI parsed compatible versions: ['12.0.11', '12.0.02']
+2026-12-24 14:36:21 Uptodown API byPackagename status=526 package=com.adobe.lrmobile
+2026-12-24 14:36:21 Uptodown API package search status=526 package=com.adobe.lrmobile
+2026-12-24 14:36:23 Uptodown exact current metadata status=200 package=com.adobe.lrmobile
+2026-12-24 14:36:23 Uptodown exact current metadata status=200 package=com.adobe.lrmobile
+2026-12-24 14:36:23 Patch identity lookup via androidapksfree failed for lightroom: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-24 14:36:40 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/adobe/lightroom/lightroom-photo-video-editor-12-0-11-release/
+2026-12-24 14:36:40 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/adobe/lightroom/
+2026-12-24 14:36:44 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.adobe.lrmobile+12.0.11
+2026-12-24 14:36:47 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=lightroom+12.0.11
+2026-12-24 14:36:51 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/adobe/lightroom/lightroom-photo-video-editor-12-0-02-release/
+2026-12-24 14:36:55 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.adobe.lrmobile+12.0.02
+2026-12-24 14:36:58 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=lightroom+12.0.02
+2026-12-24 14:36:58 ✓ Aptoide resolved patch-required Android identity 12.0.11 -> 711201110 (12.0.11)
+2026-12-24 14:36:58 ✓ Aptoide resolved patch-required Android identity 12.0.02 -> 711201010 (12.0.02)
+2026-12-24 14:36:58 🧩 Patch-compatible release identities for lightroom: 711201110 (12.0.11), 711201010 (12.0.02)
+2026-12-24 14:37:15 📦 APK cache hit (GitHub): com.adobe.lrmobile 12.0.11 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-24 14:37:20 Japanese resources: present (aapt resource configuration)
+2026-12-24 14:37:21 🪪 Verified APK identity: package=com.adobe.lrmobile versionName=12.0.11 versionCode=711201110
+2026-12-24 14:37:23 🧾 Recorded base APK source: lightroom 12.0.11 -> GitHub Base APK Cache (restored from cache)
+2026-12-24 14:37:23 ⚡ Exact Base APK cache hit for lightroom v12.0.11; skipping Google Play, Tailscale, and mirror providers
+2026-12-24 14:37:24 Downloaded lightroom v12.0.11 from the provider chain into base-apk-input/lightroom-mightymichs-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-24 14:36:23 Patch identity lookup via androidapksfree failed for lightroom: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+EOF
