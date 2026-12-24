@@ -1,0 +1,99 @@
+app=duolingo
+source=hxreborn
+source_name=hxreborn
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51477788696
+apk=duolingo-arm64-v8a-hxreborn-v6.108.3.apk
+
+traceback_or_error_tail<<EOF
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-duolingo-arm64-v8a/patching-1798074798776/merge/tmp_5dd67fa9
+INFO: Found modules: 3
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=true
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-duolingo-arm64-v8a/patching-1798074798776/merge/.build-input-arm64-v8a-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for com.duolingo v6.108.3...
+INFO: Skipping disabled: Override certificate pinning (default)
+INFO: Skipping disabled: Disable Play Store updates (default)
+INFO: Skipping disabled: Enable debug mode (default)
+INFO: Skipping disabled: Disable dynamic app icon (default)
+INFO: Skipping disabled: Skip collected puzzle pieces (default)
+INFO: Skipping disabled: Unlimited RampUp time (default)
+INFO: Applying 5 patches...
+INFO: Deleting existing temporary files directory
+INFO: Executing patches
+INFO: Building instruction indexes for 91115 classes...
+INFO: Extracting raw resources on request
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 18437 files can be decoded
+INFO: Applied: AMOLED dark theme
+INFO: Applied: Disable tracking
+INFO: Applied: Prevent screenshot detection
+INFO: Applied: Skip lesson widget promos
+INFO: Applied: Unlock premium
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 333 unchanged extension classes to 9 DEX files
+INFO: Changed 25 of 91452 classes to mutable
+INFO: Writing 25 new classes to new DEX files
+INFO: Processing 25 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-duolingo-arm64-v8a/patching-1798074798776/patcher/patched/newDex
+INFO: Stripped 21 modified and 0 removed classes from 6 original DEX files
+INFO: Carried the baseline profile over to 11 DEX files
+INFO: Compiling modified resources
+INFO: Stripping libs (keeping architectures arm64-v8a, armeabi-v7a, x86, x86_64)
+INFO: Stripped 0 lib files
+INFO: Decoded 1 of 18437 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 528 of 528 values in 2 files, 6 resource files and 0 configurations of patches for com.duolingo
+INFO: Reusing 18313 unchanged archive entries, rebuilding 8 entries, dropping 0 entries, leaving out 12 replaced entries
+INFO: Resource APK scan: 100ms write: 400ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/duolingo-arm64-v8a-patch-v6.108.3.apk
+INFO: Patching took 7.9 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-duolingo-arm64-v8a.json
+INFO: Update available: v2.8.0 (current: v2.7.0)
+Run 'morphe-desktop utility update' or download from https://github.com/MorpheApp/morphe-desktop/releases/tag/v2.8.0
+2026-12-24 01:13:29 Anddea custom icon proof skipped for duolingo-arm64-v8a-patch-v6.108.3.apk (APP_NAME='duolingo', SOURCE='hxreborn')
+2026-12-24 01:13:29 Validated patched APK: 181870531 bytes (ABIs: arm64-v8a)
+2026-12-24 01:13:41 Normalized patched APK ZIP headers
+2026-12-24 01:13:43 Anddea custom icon proof skipped for duolingo-arm64-v8a-patch-v6.108.3.apk (APP_NAME='duolingo', SOURCE='hxreborn')
+2026-12-24 01:13:44 Japanese resources: present (aapt resource configuration)
+2026-12-24 01:13:44 patched output identity mismatch: verified com.duolingo 6.108.3 (2514)
+2026-12-24 01:13:44 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-24 01:13:44 [SIZE] patched: 179233406 bytes (duolingo-arm64-v8a-patch-v6.108.3.apk)
+2026-12-24 01:13:44 versionCode floor for com.duolingo: 2514 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-24 01:13:51 Japanese resources: present (aapt resource configuration)
+2026-12-24 01:13:51 signed output identity mismatch: verified com.duolingo 6.108.3 (2514)
+2026-12-24 01:13:51 [SIZE] signed: 180706495 bytes (duolingo-arm64-v8a-hxreborn-v6.108.3.apk)
+✅ APK built: duolingo-arm64-v8a-hxreborn-v6.108.3.apk
+✅ Built arm64-v8a: duolingo-arm64-v8a-hxreborn-v6.108.3.apk
+
+🎯 1 APK(s) built for 'duolingo':
+   📱 duolingo-arm64-v8a-hxreborn-v6.108.3.apk
+EOF
+
+error_lines<<EOF
+Description: Stores the local encryption key in the TEE instead of StrongBox. Prevents the Encryption error on devices whose StrongBox rejects the key.
+Description: Stops Sentry error reporting and session replay, Datadog logs and traces, Firebase Analytics and Mapbox telemetry from collecting usage data.
+Description: Stops crash and error reports from reaching Sentry.
+Name: Explain Google Drive errors
+Description: Shows how to fix Google Drive backup and restore errors when GmsCore support is not applied.
+2026-12-24 01:13:15 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

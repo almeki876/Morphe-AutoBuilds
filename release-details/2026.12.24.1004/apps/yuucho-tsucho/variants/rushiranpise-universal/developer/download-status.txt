@@ -1,0 +1,136 @@
+app=yuucho-tsucho
+source=rushiranpise-universal
+source_name=rushiranpise universal
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51477788696
+
+traceback_or_error_tail<<EOF
+2026-12-24 01:07:46 📥 playfetch payload progress: files=1 bytes=51805824
+2026-12-24 01:07:46 📥 playfetch payload progress: files=1 bytes=52674160
+2026-12-24 01:07:47 📥 playfetch payload progress: files=1 bytes=53542512
+2026-12-24 01:07:47 📥 playfetch payload progress: files=1 bytes=54492784
+2026-12-24 01:07:48 📥 playfetch payload progress: files=1 bytes=55426656
+2026-12-24 01:07:48 📥 playfetch payload progress: files=1 bytes=56262240
+2026-12-24 01:07:49 📥 playfetch payload progress: files=1 bytes=56999504
+2026-12-24 01:07:49 📥 playfetch payload progress: files=1 bytes=57802320
+2026-12-24 01:07:50 📥 playfetch payload progress: files=1 bytes=58736192
+2026-12-24 01:07:50 📥 playfetch payload progress: files=1 bytes=59539008
+2026-12-24 01:07:51 📥 playfetch payload progress: files=1 bytes=60571200
+2026-12-24 01:07:51 📥 playfetch payload progress: files=1 bytes=61636144
+2026-12-24 01:07:52 📥 playfetch payload progress: files=1 bytes=62750256
+2026-12-24 01:07:52 📥 playfetch payload progress: files=1 bytes=63536672
+2026-12-24 01:07:53 📥 playfetch payload progress: files=1 bytes=64208416
+2026-12-24 01:07:53 📥 playfetch payload progress: files=1 bytes=65142288
+2026-12-24 01:07:54 📥 playfetch payload progress: files=1 bytes=66059792
+2026-12-24 01:07:54 📥 playfetch payload progress: files=1 bytes=66895376
+2026-12-24 01:07:55 📥 playfetch payload progress: files=1 bytes=67911168
+2026-12-24 01:07:55 📥 playfetch payload progress: files=1 bytes=68795904
+2026-12-24 01:07:56 📥 playfetch payload progress: files=1 bytes=69697008
+2026-12-24 01:07:56 📥 playfetch payload progress: files=1 bytes=70614512
+2026-12-24 01:07:57 📥 playfetch payload progress: files=1 bytes=71400928
+2026-12-24 01:07:57 📥 playfetch payload progress: files=1 bytes=72269280
+2026-12-24 01:07:58 📥 playfetch payload progress: files=1 bytes=72941024
+2026-12-24 01:07:58 📥 playfetch payload progress: files=1 bytes=73907664
+2026-12-24 01:07:59 📥 playfetch payload progress: files=1 bytes=74792400
+2026-12-24 01:07:59 📥 playfetch payload progress: files=1 bytes=75595200
+2026-12-24 01:08:00 📥 playfetch payload progress: files=1 bytes=76365248
+2026-12-24 01:08:00 📥 playfetch payload progress: files=1 bytes=77086144
+2026-12-24 01:08:01 📥 playfetch payload progress: files=1 bytes=78085552
+2026-12-24 01:08:01 📥 playfetch payload progress: files=1 bytes=78986672
+2026-12-24 01:08:02 📥 playfetch payload progress: files=1 bytes=79805856
+2026-12-24 01:08:02 📥 playfetch payload progress: files=1 bytes=80674208
+2026-12-24 01:08:03 📥 playfetch payload progress: files=1 bytes=81493408
+2026-12-24 01:08:03 📥 playfetch payload progress: files=1 bytes=82427280
+2026-12-24 01:08:04 📥 playfetch payload progress: files=1 bytes=83393936
+2026-12-24 01:08:04 📥 playfetch payload progress: files=1 bytes=84245888
+2026-12-24 01:08:05 📥 playfetch payload progress: files=1 bytes=85245312
+2026-12-24 01:08:05 📥 playfetch payload progress: files=1 bytes=86113648
+2026-12-24 01:08:06 📥 playfetch payload progress: files=1 bytes=87211376
+2026-12-24 01:08:06 📥 playfetch payload progress: files=1 bytes=88128864
+2026-12-24 01:08:07 📥 playfetch payload progress: files=1 bytes=89242976
+2026-12-24 01:08:07 📥 playfetch payload progress: files=1 bytes=90127712
+2026-12-24 01:08:08 📥 playfetch payload progress: files=1 bytes=91028816
+2026-12-24 01:08:08 📥 playfetch payload progress: files=1 bytes=92061008
+2026-12-24 01:08:09 📥 playfetch payload progress: files=1 bytes=93011264
+2026-12-24 01:08:09 📥 playfetch payload progress: files=1 bytes=93977920
+2026-12-24 01:08:10 📥 playfetch payload progress: files=1 bytes=95059248
+2026-12-24 01:08:10 📥 playfetch payload progress: files=1 bytes=95976752
+2026-12-24 01:08:11 📥 playfetch payload progress: files=1 bytes=96943392
+2026-12-24 01:08:11 📥 playfetch payload progress: files=1 bytes=97844512
+2026-12-24 01:08:12 📥 playfetch payload progress: files=1 bytes=98811152
+2026-12-24 01:08:12 📥 playfetch payload progress: files=1 bytes=99630352
+2026-12-24 01:08:13 📥 playfetch payload progress: files=1 bytes=100564240
+2026-12-24 01:08:13 📥 playfetch payload progress: files=1 bytes=101498112
+2026-12-24 01:08:14 📥 playfetch payload progress: files=1 bytes=102481152
+2026-12-24 01:08:14 📥 playfetch payload progress: files=1 bytes=103431408
+2026-12-24 01:08:15 📥 playfetch payload progress: files=1 bytes=104365296
+2026-12-24 01:08:15 📥 playfetch payload progress: files=1 bytes=105118944
+2026-12-24 01:08:16 📥 playfetch payload progress: files=1 bytes=105872608
+2026-12-24 01:08:16 📥 playfetch payload progress: files=1 bytes=106691808
+2026-12-24 01:08:17 📥 playfetch payload progress: files=1 bytes=107592912
+2026-12-24 01:08:17 📥 playfetch payload progress: files=1 bytes=108510416
+2026-12-24 01:08:18 📥 playfetch payload progress: files=1 bytes=109427904
+2026-12-24 01:08:18 📥 playfetch payload progress: files=2 bytes=109655366
+2026-12-24 01:08:19 📥 playfetch payload progress: files=2 bytes=109770054
+2026-12-24 01:08:20 📥 playfetch payload progress: files=2 bytes=110884166
+2026-12-24 01:08:20 📥 playfetch payload progress: files=2 bytes=112506166
+2026-12-24 01:08:21 📥 playfetch payload progress: files=2 bytes=114193702
+2026-12-24 01:08:21 📥 playfetch payload progress: files=2 bytes=115651878
+2026-12-24 01:08:22 📥 playfetch payload progress: files=2 bytes=117388566
+2026-12-24 01:08:22 📥 playfetch payload progress: files=2 bytes=118846726
+2026-12-24 01:08:23 📥 playfetch payload progress: files=2 bytes=119944454
+2026-12-24 01:08:23 📥 playfetch payload progress: files=2 bytes=121386230
+2026-12-24 01:08:24 📥 playfetch payload progress: files=2 bytes=122811622
+2026-12-24 01:08:24 📥 playfetch payload progress: files=2 bytes=124105958
+2026-12-24 01:08:25 📥 playfetch payload progress: files=2 bytes=125449430
+2026-12-24 01:08:25 📥 playfetch payload progress: files=2 bytes=126940358
+2026-12-24 01:08:26 📥 playfetch payload progress: files=2 bytes=128267462
+2026-12-24 01:08:26 📥 playfetch payload progress: files=2 bytes=129627318
+2026-12-24 01:08:27 📥 playfetch payload progress: files=2 bytes=131298470
+2026-12-24 01:08:27 📥 playfetch payload progress: files=2 bytes=132723862
+2026-12-24 01:08:28 📥 playfetch payload progress: files=2 bytes=132756630
+2026-12-24 01:08:28 📥 playfetch payload progress: files=2 bytes=133067926
+2026-12-24 01:08:29 📥 playfetch payload progress: files=2 bytes=133985430
+2026-12-24 01:08:29 📥 playfetch payload progress: files=2 bytes=135492742
+2026-12-24 01:08:30 📥 playfetch payload progress: files=2 bytes=137507958
+2026-12-24 01:08:30 📥 playfetch payload progress: files=2 bytes=139080806
+2026-12-24 01:08:31 📥 playfetch payload progress: files=2 bytes=140653670
+2026-12-24 01:08:31 📥 playfetch payload progress: files=2 bytes=142029910
+2026-12-24 01:08:32 📥 playfetch payload progress: files=2 bytes=143651910
+2026-12-24 01:08:32 📥 playfetch payload progress: files=2 bytes=144880710
+2026-12-24 01:08:33 📥 playfetch payload progress: files=2 bytes=146273334
+2026-12-24 01:08:33 📥 playfetch payload progress: files=2 bytes=147174454
+2026-12-24 01:08:34 📥 playfetch payload progress: files=2 bytes=148321318
+2026-12-24 01:08:34 📥 playfetch payload progress: files=2 bytes=149861398
+2026-12-24 01:08:35 📥 playfetch payload progress: files=2 bytes=151024662
+2026-12-24 01:08:35 📥 playfetch payload progress: files=2 bytes=152515590
+2026-12-24 01:08:36 📥 playfetch payload progress: files=3 bytes=152910849
+2026-12-24 01:08:36 📥 playfetch payload progress: files=3 bytes=152927233
+2026-12-24 01:08:37 📥 playfetch payload progress: files=3 bytes=153025537
+2026-12-24 01:08:37 📥 playfetch payload progress: files=3 bytes=153254913
+2026-12-24 01:08:38 📥 playfetch payload progress: files=4 bytes=153456451
+2026-12-24 01:08:39 📥 playfetch payload progress: files=4 bytes=153603907
+2026-12-24 01:08:40 📥 playfetch payload progress: files=4 bytes=153816899
+2026-12-24 01:08:40 📥 playfetch payload progress: files=4 bytes=154029891
+2026-12-24 01:08:41 📥 playfetch payload progress: files=4 bytes=154242883
+2026-12-24 01:08:41 📥 playfetch payload progress: files=4 bytes=154455875
+2026-12-24 01:08:42 📥 playfetch payload progress: files=4 bytes=154734403
+2026-12-24 01:08:42 📥 playfetch payload progress: files=4 bytes=154980163
+2026-12-24 01:08:43 📥 playfetch payload progress: files=5 bytes=155182319
+2026-12-24 01:08:57 Japanese resources: present (aapt resource configuration)
+2026-12-24 01:08:57 ✅ playfetch Google Play hashes and manifest verified: package=jp.japanpost.jp_bank.bankbookapp versionName=24.0.0 versionCode=41 files=4
+2026-12-24 01:09:01 Japanese resources: present (aapt resource configuration)
+2026-12-24 01:09:02 🪪 Verified APK identity: package=jp.japanpost.jp_bank.bankbookapp versionName=24.0.0 versionCode=41
+2026-12-24 01:09:03 📥 Staged integrity-checked APK cache candidate: jp.japanpost.jp_bank.bankbookapp 24.0.0 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-24 01:09:04 🧾 Recorded base APK source: yuucho-tsucho 24.0.0 -> aurora-google-play
+2026-12-24 01:09:04 ✅ Google Play selected as APK origin for yuucho-tsucho v24.0.0
+2026-12-24 01:09:05 Downloaded yuucho-tsucho v24.0.0 from the provider chain into base-apk-input/yuucho-tsucho-rushiranpise-universal-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+Traceback (most recent call last):
+    raise RuntimeError(
+RuntimeError: yuucho-tsucho is configured for japan-first egress; requesting the workflow Tailscale retry before Google Play/provider network access
+2026-12-24 01:07:07 ⚠️  Fast gplaydl failed for jp.japanpost.jp_bank.bankbookapp: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the
+EOF
