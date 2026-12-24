@@ -212,7 +212,8 @@
     "51423475469|tasker|heval|google-play|0|2026-12-23T20:01:32.053370+00:00": "2026-12-23T20:01:32.053370+00:00",
     "51423475469|yuucho-ninsho|rushiranpise-universal|google-play|1|2026-12-23T20:01:24.759246+00:00": "2026-12-23T20:01:24.759246+00:00",
     "51423475469|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-23T20:02:33.715072+00:00": "2026-12-23T20:02:33.715072+00:00",
-    "51457667520|xodo|bholey|google-play|1|2026-12-23T23:09:50.379713+00:00": "2026-12-23T23:09:50.379713+00:00"
+    "51457667520|xodo|bholey|google-play|1|2026-12-23T23:09:50.379713+00:00": "2026-12-23T23:09:50.379713+00:00",
+    "51464968372|xrecorder|hoodles|google-play|1|2026-12-24T00:02:38.756831+00:00": "2026-12-24T00:02:38.756831+00:00"
   },
   "apps": {
     "brave": {
@@ -1280,6 +1281,24 @@
         }
       }
     },
+    "xrecorder": {
+      "providers": {
+        "google-play": {
+          "cache_hits": 0,
+          "consecutive_failures": 0,
+          "failure_causes": {},
+          "failure_runs": [],
+          "failures": 0,
+          "gate_rejections": 0,
+          "infra_failures": 0,
+          "last_failure_at": null,
+          "last_outcome_at": "2026-12-24T00:02:38.756831+00:00",
+          "last_success_at": "2026-12-24T00:02:38.756831+00:00",
+          "opened_at": null,
+          "successes": 1
+        }
+      }
+    },
     "yahoo-transit": {
       "providers": {
         "google-play": {
@@ -1406,10 +1425,10 @@
       "consecutive_failures": 0,
       "failure_apps": [],
       "last_failure_at": "2026-12-11T12:56:10.669655+00:00",
-      "last_outcome_at": "2026-12-23T23:09:50.379713+00:00",
+      "last_outcome_at": "2026-12-24T00:02:38.756831+00:00",
       "opened_at": null,
       "total_failures": 16,
-      "total_successes": 96
+      "total_successes": 97
     },
     "uptodown": {
       "consecutive_failures": 1,

@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-24 08:52 JST
+- Last updated: 2026-12-24 09:07 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -57,6 +57,7 @@ If you are unsure, use `arm64-v8a` when available, otherwise use `universal`.
 - [File Manager](#file-manager)
 - [TimeTree](#timetree)
 - [FFmpeg Media Encoder](#ffmpeg-media-encoder), [Video to MP3](#video-to-mp3)
+- [XRecorder](#xrecorder)
 
 ## [Morphe](https://github.com/MorpheApp/morphe-patches)
 
@@ -500,9 +501,9 @@ Release `2026.12.21.0326` (3 day(s) old)
 
 ### XRecorder
 
-Release `2026.12.15.2220` (8 day(s) old)
+Release `2026.12.24.0859` (0 day(s) old)
 
-[XRecorder (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.2220/xrecorder-arm64-v8a-rimixyz-v2.5.6.1.apk)
+[XRecorder (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0859/xrecorder-arm64-v8a-rimixyz-v2.5.6.1.apk)
 
 ## [rabilrbl](https://github.com/rabilrbl/fluffy-patches)
 
@@ -695,3 +696,11 @@ Release `2026.12.24.0458` (0 day(s) old)
 Release `2026.12.24.0458` (0 day(s) old)
 
 [Video to MP3 (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0458/video-to-mp3-arm64-v8a-shuhaibnc-v2.2.7.1.apk)
+
+## [hoodles](https://codeberg.org/hoodles/morphe-patches)
+
+### XRecorder
+
+Release `2026.12.24.0859` (0 day(s) old)
+
+[XRecorder (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0859/xrecorder-arm64-v8a-hoodles-v2.5.1.1.apk)

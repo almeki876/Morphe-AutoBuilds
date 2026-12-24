@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-24 08:52 JST
+- 最終更新日時: 2026-12-24 09:07 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -59,6 +59,7 @@
 - [File Manager](#file-manager)
 - [TimeTree](#timetree)
 - [FFmpeg Media Encoder](#ffmpeg-media-encoder), [Video to MP3](#video-to-mp3)
+- [XRecorder](#xrecorder)
 
 ## [Morphe](https://github.com/MorpheApp/morphe-patches)
 
@@ -502,9 +503,9 @@
 
 ### XRecorder
 
-リリース `2026.12.15.2220`（8日前）
+リリース `2026.12.24.0859`（0日前）
 
-[XRecorder (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.2220/xrecorder-arm64-v8a-rimixyz-v2.5.6.1.apk)
+[XRecorder (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0859/xrecorder-arm64-v8a-rimixyz-v2.5.6.1.apk)
 
 ## [rabilrbl](https://github.com/rabilrbl/fluffy-patches)
 
@@ -697,3 +698,11 @@
 リリース `2026.12.24.0458`（0日前）
 
 [Video to MP3 (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0458/video-to-mp3-arm64-v8a-shuhaibnc-v2.2.7.1.apk)
+
+## [hoodles](https://codeberg.org/hoodles/morphe-patches)
+
+### XRecorder
+
+リリース `2026.12.24.0859`（0日前）
+
+[XRecorder (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0859/xrecorder-arm64-v8a-hoodles-v2.5.1.1.apk)

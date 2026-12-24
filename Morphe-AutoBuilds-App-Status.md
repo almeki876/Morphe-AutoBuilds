@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-24 08:53 JST
+- Generated: 2026-12-24 09:08 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ Last built version and last successful release (date and time, JST) for every co
 | Lightroom Mobile | mightymichs | `711201110 (12.0.11)` | 2026-12-22 07:18 | OK |
 | Windy | amfakh | `5105001 (51.5.0)` | 2026-12-23 07:50 | OK |
 | Xodo | BholeyKaBhakt | `211050000 (11.5.0)` | 2026-12-24 08:07 | OK |
-| XRecorder | rimixyz | `2.5.7` | 2026-12-15 22:20 | OK |
+| XRecorder | rimixyz | `2.5.7` | 2026-12-24 08:59 | OK |
 | Alarmy | rabilrbl | `26.44.3` | 2026-12-24 04:58 | OK |
 | AliExpress | Quantro100 | `8.181.0` | 2026-12-15 22:20 | OK |
 | Adobe Scan | rushiranpise | `26.10.29` | 2026-12-18 04:03 | OK |
@@ -100,7 +100,7 @@ Last built version and last successful release (date and time, JST) for every co
 | Tasker | heval99 | `5443 (6.6.18)` | 2026-12-24 04:58 | OK |
 | FFmpeg Media Encoder | shuhaibnc | `6131 (6.1.3_1)` | 2026-12-24 04:58 | OK |
 | Video to MP3 | shuhaibnc | `2.2.8` | 2026-12-24 04:58 | OK |
-| XRecorder | hoodles | `2.5.7` | 2026-12-15 22:20 | Not yet built |
+| XRecorder | hoodles | `2.5.7` | 2026-12-24 08:59 | Not yet built |
 
 ## Provider order
 
@@ -139,7 +139,7 @@ Last built version and last successful release (date and time, JST) for every co
 - **Lightroom Mobile**: Order: Google Play → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Windy**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 2 / fail 0 / gate-rejected 0
 - **Xodo**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
-- **XRecorder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **XRecorder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Alarmy**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **AliExpress**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Adobe Scan**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
