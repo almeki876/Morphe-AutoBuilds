@@ -220,7 +220,13 @@
     "51477788696|tasker|heval|fdroid|0|2026-12-24T01:10:55.260202+00:00": "2026-12-24T01:10:55.260202+00:00",
     "51477788696|tasker|heval|google-play|0|2026-12-24T01:10:48.806615+00:00": "2026-12-24T01:10:48.806615+00:00",
     "51477788696|yuucho-ninsho|rushiranpise-universal|google-play|1|2026-12-24T01:07:47.957555+00:00": "2026-12-24T01:07:47.957555+00:00",
-    "51477788696|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-24T01:09:04.726780+00:00": "2026-12-24T01:09:04.726780+00:00"
+    "51477788696|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-24T01:09:04.726780+00:00": "2026-12-24T01:09:04.726780+00:00",
+    "51601310292|brave|dh6k|google-play|1|2026-12-24T14:37:17.545597+00:00": "2026-12-24T14:37:17.545597+00:00",
+    "51601310292|ffmpeg-media-encoder|shuhaibnc|google-play|1|2026-12-24T14:37:12.083520+00:00": "2026-12-24T14:37:12.083520+00:00",
+    "51601310292|tasker|heval|apkpure|1|2026-12-24T14:38:17.606692+00:00": "2026-12-24T14:38:17.606692+00:00",
+    "51601310292|tasker|heval|google-play|0|2026-12-24T14:38:01.647652+00:00": "2026-12-24T14:38:01.647652+00:00",
+    "51601310292|yuucho-ninsho|rushiranpise-universal|google-play|1|2026-12-24T14:35:40.882484+00:00": "2026-12-24T14:35:40.882484+00:00",
+    "51601310292|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-24T14:36:12.585477+00:00": "2026-12-24T14:36:12.585477+00:00"
   },
   "apps": {
     "brave": {
@@ -234,10 +240,10 @@
           "gate_rejections": 0,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-20T18:34:23.439813+00:00",
-          "last_success_at": "2026-12-20T18:34:23.439813+00:00",
+          "last_outcome_at": "2026-12-24T14:37:17.545597+00:00",
+          "last_success_at": "2026-12-24T14:37:17.545597+00:00",
           "opened_at": null,
-          "successes": 8
+          "successes": 9
         }
       }
     },
@@ -492,10 +498,10 @@
           "gate_rejections": 0,
           "infra_failures": 1,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-24T01:10:19.679920+00:00",
-          "last_success_at": "2026-12-24T01:10:19.679920+00:00",
+          "last_outcome_at": "2026-12-24T14:37:12.083520+00:00",
+          "last_success_at": "2026-12-24T14:37:12.083520+00:00",
           "opened_at": null,
-          "successes": 11
+          "successes": 12
         }
       }
     },
@@ -880,7 +886,7 @@
           "successes": 0
         },
         "apkpure": {
-          "cache_hits": 11,
+          "cache_hits": 12,
           "consecutive_failures": 0,
           "failure_causes": {},
           "failure_runs": [],
@@ -917,7 +923,7 @@
           "cache_hits": 0,
           "consecutive_failures": 2,
           "failure_causes": {
-            "infrastructure": 11
+            "infrastructure": 12
           },
           "failure_runs": [
             "48724096898",
@@ -925,7 +931,7 @@
           ],
           "failures": 2,
           "gate_rejections": 0,
-          "infra_failures": 11,
+          "infra_failures": 12,
           "last_failure_at": "2026-12-11T12:49:31.416708+00:00",
           "last_outcome_at": "2026-12-11T12:49:31.416708+00:00",
           "last_success_at": null,
@@ -1337,10 +1343,10 @@
           "gate_rejections": 0,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-24T01:07:47.957555+00:00",
-          "last_success_at": "2026-12-24T01:07:47.957555+00:00",
+          "last_outcome_at": "2026-12-24T14:35:40.882484+00:00",
+          "last_success_at": "2026-12-24T14:35:40.882484+00:00",
           "opened_at": null,
-          "successes": 12
+          "successes": 13
         }
       }
     },
@@ -1355,10 +1361,10 @@
           "gate_rejections": 0,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-24T01:09:04.726780+00:00",
-          "last_success_at": "2026-12-24T01:09:04.726780+00:00",
+          "last_outcome_at": "2026-12-24T14:36:12.585477+00:00",
+          "last_success_at": "2026-12-24T14:36:12.585477+00:00",
           "opened_at": null,
-          "successes": 12
+          "successes": 13
         }
       }
     }
@@ -1434,10 +1440,10 @@
       "consecutive_failures": 0,
       "failure_apps": [],
       "last_failure_at": "2026-12-11T12:56:10.669655+00:00",
-      "last_outcome_at": "2026-12-24T01:10:19.679920+00:00",
+      "last_outcome_at": "2026-12-24T14:37:17.545597+00:00",
       "opened_at": null,
       "total_failures": 16,
-      "total_successes": 100
+      "total_successes": 104
     },
     "uptodown": {
       "consecutive_failures": 1,
