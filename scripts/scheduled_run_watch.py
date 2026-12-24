@@ -179,7 +179,10 @@ def is_external_slot_run(run: dict) -> bool:
     """True for the external-cron dispatch of the 23:00 JST slot."""
     if str(run.get("event") or "") not in ("", "workflow_dispatch"):
         return False
-    title = str(run.get("display_title") or run.get("displayTitle") or "")
+    title = str(
+        run.get("display_title") or run.get("displayTitle")
+        or run.get("name") or ""
+    )
     match = _SLOT_MARKER_RE.search(title)
     return bool(match) and match.group(1).strip() == EXTERNAL_SLOT
 
@@ -191,7 +194,9 @@ def scheduled_origin(run: dict) -> str:
     if is_external_slot_run(run):
         return "external cron slot dispatch"
     if str(run.get("event") or "") == "workflow_dispatch":
-        match = _MARKER_RE.search(str(run.get("display_title") or ""))
+        match = _MARKER_RE.search(
+            str(run.get("display_title") or run.get("name") or "")
+        )
         if match:
             return f"scheduled dispatch (operations run {match.group(1)})"
     return ""
@@ -230,7 +235,8 @@ def operations_slot(run: dict) -> dict | None:
     if is_external_slot_run(run):
         return OPERATIONS_SLOTS[0]
     title = str(
-        run.get("display_title") or run.get("displayTitle") or ""
+        run.get("display_title") or run.get("displayTitle")
+        or run.get("name") or ""
     )
     match = _SCHEDULE_MARKER_RE.search(title)
     if match:
@@ -259,6 +265,35 @@ def _slot_label(run: dict) -> str:
     return slot["label"] if slot else UNKNOWN_SLOT_LABEL
 
 
+def _workflow_base_name(run: dict) -> str:
+    """Workflow name without run-name markers.
+
+    The real workflow_run payload's ``name`` is the run name
+    ("Repository Operations [schedule=0 14 * * *] [slot=]"), not
+    the workflow name, so comparing it verbatim against
+    OPERATIONS_WORKFLOW_NAME never matched: slot tags were never
+    applied and the external/schedule claimants of one slot were
+    treated as different workflows (issues #1705/#1706).
+    """
+    name = str(run.get("name") or "unknown workflow")
+    return name.split(" [", 1)[0].strip() or name
+
+
+def _issue_slot_label(title: str) -> str:
+    """Slot label an open watch issue belongs to, or "".
+
+    Current titles carry "[slot <label>]"; titles filed before the
+    name normalization above embed the run-name markers instead
+    ("[slot=external-2300-jst]" / "[schedule=<cron>]"), which map
+    to the same slot.  A plain untagged legacy title stays "".
+    """
+    tag = _SLOT_TAG_RE.search(title)
+    if tag:
+        return tag.group(1)
+    slot = operations_slot({"display_title": title, "event": ""})
+    return slot["label"] if slot else ""
+
+
 def decide(event: dict, origin: str = "") -> dict:
     """Pure alert/close decision for one workflow_run event payload.
 
@@ -269,7 +304,7 @@ def decide(event: dict, origin: str = "") -> dict:
     """
     run = _run_record(event)
     run_id = run.get("id")
-    name = str(run.get("name") or "unknown workflow")
+    name = _workflow_base_name(run)
     conclusion = str(run.get("conclusion") or "")
     trigger = str(run.get("event") or "")
     origin = origin or scheduled_origin(run)
@@ -462,8 +497,7 @@ def ensure_alert(event: dict, gh_call=run_gh, repo: str = "") -> dict:
                 # P-14: a slot's success closes only that slot's
                 # issues.  The other slot's failure/absence issue
                 # and legacy untagged issues stay open.
-                tag = _SLOT_TAG_RE.search(title)
-                if not tag or tag.group(1) != decision["slot"]:
+                if _issue_slot_label(title) != decision["slot"]:
                     continue
             stale.append(issue)
         slot_note = (

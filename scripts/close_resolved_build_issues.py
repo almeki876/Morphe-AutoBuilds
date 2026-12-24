@@ -763,6 +763,73 @@ def _close_deconfigured(run_url: str, apps_root: Path | None = None) -> int:
         )
     return closed
 
+def _close_scan_failure_issue(
+    run_url: str, successful_count: int, release_tag: str = ""
+) -> int:
+    """Close the generic workflow-failure issue after a published run.
+
+    The fallback issue ("Automated APK build workflow failed", filed
+    by handle-build-failure in build.yml) promises "this issue
+    closes after a successful retry", but nothing ever closed it:
+    #1687 stayed open from 2026-12-15 through many successful
+    releases.  A run that published a release with successful leg
+    reports is that successful retry; a later stage failure in the
+    same run re-files a fresh issue via handle-build-failure.
+    """
+    title = report_build_failure.SCAN_FAILURE_TITLE
+    try:
+        result = subprocess.run(
+            [
+                "gh", "issue", "list",
+                "--state", "open",
+                "--limit", "5000",
+                "--json", "number,title",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        issues = json.loads(result.stdout or "[]")
+    except (subprocess.CalledProcessError, OSError, ValueError) as error:
+        print(f"Warning: could not list issues for scan-failure close: {error}")
+        return 0
+    closed = 0
+    for issue in issues if isinstance(issues, list) else []:
+        if not isinstance(issue, dict):
+            continue
+        if str(issue.get("title") or "") != title:
+            continue
+        number = int(issue.get("number") or 0)
+        if not number:
+            continue
+        message = (
+            "A later build run published a release successfully, "
+            "so the workflow failure tracked here no longer "
+            "reproduces. Closing as resolved."
+        )
+        message += "\n" + _evidence_block(
+            "scan-failure-recovered",
+            f"published release {release_tag or '(tag not recorded)'} "
+            f"with {successful_count} successful leg report(s)",
+            version=release_tag,
+            run_url=run_url,
+        )
+        try:
+            subprocess.run(
+                [
+                    "gh", "issue", "close", str(number),
+                    "--comment", message,
+                ],
+                check=True,
+            )
+        except (subprocess.CalledProcessError, OSError) as error:
+            print(f"Warning: could not close scan-failure issue #{number}: {error}")
+            continue
+        closed += 1
+        print(f"Closed scan-failure issue #{number}.")
+    return closed
+
+
 def close_resolved(
     root: Path,
     run_url: str,
@@ -791,6 +858,11 @@ def close_resolved(
         release_tag=release_tag or recorded_tag,
         published=published,
     )
+    if published:
+        closed += _close_scan_failure_issue(
+            run_url, len(successful),
+            release_tag=release_tag or recorded_tag,
+        )
     return closed + _close_deconfigured(run_url)
 
 

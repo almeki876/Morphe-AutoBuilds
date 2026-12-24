@@ -266,5 +266,45 @@ class WorkflowShapeTests(unittest.TestCase):
         self.assertNotIn("contents: write", text)
 
 
+
+class RealPayloadNameTests(unittest.TestCase):
+    """Real workflow_run payloads carry the run name in ``name``."""
+
+    def test_external_failure_title_carries_slot_tag(self):
+        decision = watch.decide(_event(
+            name="Repository Operations [schedule=] "
+                 "[slot=external-2300-jst]",
+            trigger="workflow_dispatch", conclusion="failure",
+            run_id=51350419651,
+            display_title="Repository Operations [schedule=] "
+                          "[slot=external-2300-jst]"))
+        self.assertTrue(decision["alert"])
+        self.assertEqual(decision["slot"], "23:00 JST")
+        self.assertIn("[slot 23:00 JST]", decision["title"])
+
+    def test_external_success_closes_legacy_marker_titles(self):
+        # #1705/#1706 shape: untagged titles embedding run markers.
+        issues = [
+            {"number": 1705, "title": "[scheduled-run-watch] Repository "
+             "Operations [schedule=] [slot=external-2300-jst] "
+             "run 51350419651 concluded failure"},
+            {"number": 1706, "title": "[scheduled-run-watch] Repository "
+             "Operations [schedule=0 14 * * *] [slot=] "
+             "run 51422157021 concluded failure"},
+            {"number": 7, "title": "[scheduled-run-watch] Repository "
+             "Operations [schedule=37 15 * * *] [slot=] "
+             "run 999 concluded failure"},
+        ]
+        gh = FakeGh(issues=issues)
+        result = watch.ensure_alert(
+            _event(name="Repository Operations [schedule=] "
+                        "[slot=external-2300-jst]",
+                   trigger="workflow_dispatch", conclusion="success",
+                   run_id=600,
+                   display_title="Repository Operations [schedule=] "
+                                 "[slot=external-2300-jst]"),
+            gh_call=gh, repo="owner/repo")
+        self.assertEqual(sorted(result["closed_issues"]), [1705, 1706])
+
 if __name__ == "__main__":
     unittest.main()

@@ -193,3 +193,30 @@ class ReportOnlyFeatureCleanupTests(unittest.TestCase):
             ):
                 assert cleanup.close_resolved(tmp_path, "") == 1
                 assert [cmd[3] for cmd in commands if cmd[:3] == ["gh", "issue", "close"]] == ["1314"]
+
+
+class ScanFailureCloseTests(unittest.TestCase):
+    def test_published_run_closes_generic_workflow_failure_issue(self):
+        # #1687: the fallback issue promised auto-close after a
+        # successful retry, but no path ever closed it.
+        issues = [
+            {"number": 1687, "title": "Automated APK build workflow failed"},
+            {"number": 9, "title": "[Build Failure] x - y - Download"},
+        ]
+        commands = []
+
+        def fake_run(args, **_kwargs):
+            commands.append(list(args))
+            if args[:3] == ["gh", "issue", "list"]:
+                return subprocess.CompletedProcess(
+                    args, 0, stdout=json.dumps(issues))
+            return subprocess.CompletedProcess(args, 0, stdout="")
+
+        with mock.patch.object(cleanup.subprocess, "run", fake_run):
+            closed = cleanup._close_scan_failure_issue(
+                "https://example.invalid/runs/1", 3,
+                release_tag="2026.12.24.0859")
+        self.assertEqual(closed, 1)
+        closes = [c for c in commands if c[:3] == ["gh", "issue", "close"]]
+        self.assertEqual([c[3] for c in closes], ["1687"])
+        self.assertIn("scan-failure-recovered", closes[0][-1])

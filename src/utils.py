@@ -782,7 +782,6 @@ _POLICY_NOISE_PREFIXES = (
     "most common compatible versions",   # "Most common compatible versions:"
     "- \"",                              # ' - "Remove all receivers" ...'
     "- '",
-    "shuhai",                            # "Shuhaib's Patches ..."
     "universal patches must",            # WARNING continuation lines
     "declared at ",                      # stack-like lines from PatchLoader
     "app.template.",                     # fully-qualified class names
@@ -912,6 +911,10 @@ def get_supported_version_candidates(
             if lc.startswith(_LOG_LEVEL_PREFIXES):
                 return True
             if lc.startswith(_POLICY_NOISE_PREFIXES):
+                return True
+            # Bundle descriptor from the PatchLoader universal-patch
+            # warning, any bundle: "<Name> Patches <ver> (<path>.mpp)".
+            if re.match(r"^.+ patches [0-9][^ ]* \(.*\.(?:mpp|rvp)\)$", lc):
                 return True
             # Lines that end with a colon are section headers, not policy tokens.
             if lc.endswith(":"):

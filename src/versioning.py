@@ -57,6 +57,18 @@ _RELEASE_SUFFIX_RE = re.compile(
 _DISCOVERED_VERSION_CODES: dict[tuple[str, str], str] = {}
 _UNRESTRICTED_POLICIES = frozenset({"any", "null"})
 _LIST_VERSIONS_HEADINGS = frozenset({"most common compatible versions:"})
+# PatchLoader universal-patch warning block (any bundle): a JVM
+# timestamp line, the WARNING line, a bundle descriptor
+# "<Name> Patches <version> (<path>.mpp)", and one
+# '- "<patch>" declared at ...' line per universal patch.  These are
+# loader diagnostics, never version policy; hardcoding one bundle's
+# name (shuhaibnc) left every other bundle's Any policy unreadable
+# (morning-entree gboard, degraded issue since 2026-12-16).
+_BUNDLE_DESCRIPTOR_RE = re.compile(
+    r"^.+ patches [0-9][^ ]* \(.*\.(?:mpp|rvp)\)$", re.IGNORECASE)
+_UNIVERSAL_WARNING_RE = re.compile(
+    r"^(?:[a-z]{3} \d{1,2}, \d{4} .*checkuniversalpatchdefaults"
+    r"|- \".+\" declared at .*)$", re.IGNORECASE)
 _LOG_PREFIXES = ("info:", "warning:", "error:", "usage:")
 
 
@@ -529,7 +541,12 @@ def parse_candidates(output: str) -> ParsedCandidates:
         # value. Log-prefixed lines are likewise metadata. Anything else must
         # remain fail-closed so an upstream format change cannot silently turn
         # into an unrestricted APK selection.
-        if value in _LIST_VERSIONS_HEADINGS or value.startswith(_LOG_PREFIXES):
+        if (
+            value in _LIST_VERSIONS_HEADINGS
+            or value.startswith(_LOG_PREFIXES)
+            or _BUNDLE_DESCRIPTOR_RE.match(stripped)
+            or _UNIVERSAL_WARNING_RE.match(stripped)
+        ):
             continue
         unrecognized = True
 

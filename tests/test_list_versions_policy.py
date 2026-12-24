@@ -172,5 +172,37 @@ class ListVersionsPolicyTests(unittest.TestCase):
         self.assertEqual(candidates, [])
 
 
+    def test_morning_entree_universal_warning_any_is_accepted(self):
+        """Regression: gboard/morning-entree degraded since 2026-12-16.
+
+        The bundle descriptor line names the bundle, so a hardcoded
+        bundle-name prefix (shuhaibnc) left this Any policy
+        unreadable and every check filed pinned-lookup-failed.
+        """
+        output = "\n".join(
+            [
+                "INFO: Morphe data root: /home/runner/work/tools/morning-entree/morphe-data (JAR-adjacent)",
+                "Dec 23, 2026 7:48:20 PM app.morphe.patcher.patch.PatchLoader$Companion checkUniversalPatchDefaults",
+                "WARNING: Universal patches must be declared with default false, so they are loaded with default false:",
+                "  Morning Entree Patches 1.22.0 (/home/runner/work/tools/morning-entree/morphe-data/tmp/shadow/bundle-patches-1.22.0-667774050278.mpp)",
+                '    - "Unlock RevenueCat" declared at morningentree.morphe.patches.all.premium.UnlockRevenueCatEntitlementPatchKt.<clinit>(UnlockRevenueCatEntitlementPatch.kt:24)',
+                "INFO: Package name: com.google.android.inputmethod.latin",
+                "Most common compatible versions:",
+                "\tAny",
+            ]
+        )
+        self.assertTrue(parse_candidates(output).unrestricted)
+        with (
+            patch.object(cli_compat, "detect_cli_kind", return_value=cli_compat.MORPHE),
+            patch.object(utils, "run_process", return_value=output),
+        ):
+            candidates = utils.get_supported_version_candidates(
+                "com.google.android.inputmethod.latin",
+                "morphe-cli.jar",
+                "patches.mpp",
+            )
+        self.assertEqual(candidates, [])
+
+
 if __name__ == "__main__":
     unittest.main()
