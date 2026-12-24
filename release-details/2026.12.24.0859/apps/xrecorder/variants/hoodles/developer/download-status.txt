@@ -1,0 +1,79 @@
+app=xrecorder
+source=hoodles
+source_name=hoodles
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51464968372
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-24 00:00:46 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hoodles/morphe-data (JAR-adjacent)
+2026-12-24 00:00:47 cli: INFO: Package name: videoeditor.videorecorder.screenrecorder
+2026-12-24 00:00:47 cli: Most common compatible versions:
+2026-12-24 00:00:47 cli: 	2.5.1.1 (1 patch)
+2026-12-24 00:00:47 cli: 
+2026-12-24 00:00:47 list-versions for videoeditor.videorecorder.screenrecorder took 1.9s
+2026-12-24 00:00:47 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hoodles/morphe-data (JAR-adjacent)', 'INFO: Package name: videoeditor.videorecorder.screenrecorder', 'Most common compatible versions:', '\t2.5.1.1 (1 patch)']
+2026-12-24 00:00:47 CLI parsed compatible versions: ['2.5.1.1']
+2026-12-24 00:00:48 📦 Using pre-downloaded tools from tools/hoodles (2 files)
+2026-12-24 00:00:49 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-24 00:00:50 cli: INFO: Package name: videoeditor.videorecorder.screenrecorder
+2026-12-24 00:00:50 cli: Most common compatible versions:
+2026-12-24 00:00:50 cli: 	2.5.1.1 (1 patch)
+2026-12-24 00:00:50 cli: 
+2026-12-24 00:00:50 list-versions for videoeditor.videorecorder.screenrecorder took 1.6s
+2026-12-24 00:00:50 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: videoeditor.videorecorder.screenrecorder', 'Most common compatible versions:', '\t2.5.1.1 (1 patch)']
+2026-12-24 00:00:50 CLI parsed compatible versions: ['2.5.1.1']
+2026-12-24 00:01:20 APKPure history metadata status=200 package=videoeditor.videorecorder.screenrecorder
+2026-12-24 00:01:20 APKPure history metadata found 20 release row(s) for videoeditor.videorecorder.screenrecorder
+2026-12-24 00:01:20 APKPure CMS archive found 34 release row(s) for videoeditor.videorecorder.screenrecorder
+2026-12-24 00:01:20 ✓ APKPure resolved patch-required Android identity 2.5.1.1 -> 2511001 (2.5.1.1) via CMS archive
+2026-12-24 00:01:20 🧩 Patch-compatible release identities for xrecorder: 2511001 (2.5.1.1)
+2026-12-24 00:01:29 versionCode resolution source for videoeditor.videorecorder.screenrecorder 2.5.1.1: explicit-candidate
+2026-12-24 00:01:29 🔐 Trying fast gplaydl Google Play path: package=videoeditor.videorecorder.screenrecorder exact-versionCode=2511001 (2.5.1.1)
+2026-12-24 00:01:30 ⚠️  Fast gplaydl failed for videoeditor.videorecorder.screenrecorder: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-24 00:01:30 🔐 Downloading current release through playfetch Google Play: package=videoeditor.videorecorder.screenrecorder device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-24 00:01:31 📥 playfetch payload progress: files=1 bytes=0
+2026-12-24 00:01:32 📥 playfetch payload progress: files=1 bytes=2097136
+2026-12-24 00:01:33 📥 playfetch payload progress: files=1 bytes=10485680
+2026-12-24 00:01:34 📥 playfetch payload progress: files=1 bytes=25165632
+2026-12-24 00:01:34 📥 playfetch payload progress: files=1 bytes=31457040
+2026-12-24 00:01:35 📥 playfetch payload progress: files=2 bytes=32924984
+2026-12-24 00:01:36 📥 playfetch payload progress: files=2 bytes=37119256
+2026-12-24 00:01:36 📥 playfetch payload progress: files=3 bytes=42892854
+2026-12-24 00:01:37 📥 playfetch payload progress: files=4 bytes=43085775
+2026-12-24 00:01:38 📥 playfetch payload progress: files=5 bytes=43214673
+2026-12-24 00:01:44 Observed signer certificate SHA-256 for videoeditor.videorecorder.screenrecorder-google-play.apks: 11d5525d76147b28fc6d974abc56710576cf14a7ce78cf8e75fd8a67e312cec0
+2026-12-24 00:01:45 Japanese resources: present (aapt resource configuration)
+2026-12-24 00:01:45 ✅ playfetch Google Play hashes and manifest verified: package=videoeditor.videorecorder.screenrecorder versionName=2.5.7 versionCode=2570000 files=4
+2026-12-24 00:01:46 Observed signer certificate SHA-256 for videoeditor.videorecorder.screenrecorder-google-play.apks: 11d5525d76147b28fc6d974abc56710576cf14a7ce78cf8e75fd8a67e312cec0
+2026-12-24 00:01:47 ⚠️  playfetch current release did not satisfy exact 2511001 (2.5.1.1) for videoeditor.videorecorder.screenrecorder; trying apkeep
+2026-12-24 00:01:47 🔐 Downloading current release through apkeep Google Play: package=videoeditor.videorecorder.screenrecorder device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-24 00:01:49 📥 apkeep payload progress: files=4 bytes=43211504
+2026-12-24 00:01:54 Observed signer certificate SHA-256 for videoeditor.videorecorder.screenrecorder-google-play.apks: 11d5525d76147b28fc6d974abc56710576cf14a7ce78cf8e75fd8a67e312cec0
+2026-12-24 00:01:55 Japanese resources: present (aapt resource configuration)
+2026-12-24 00:01:55 ✅ apkeep Google Play manifest verified: package=videoeditor.videorecorder.screenrecorder versionName=2.5.7 versionCode=2570000
+2026-12-24 00:01:57 Observed signer certificate SHA-256 for videoeditor.videorecorder.screenrecorder-google-play.apks: 11d5525d76147b28fc6d974abc56710576cf14a7ce78cf8e75fd8a67e312cec0
+2026-12-24 00:01:57 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-24 00:02:22    clone/patch/build finished in 26s
+2026-12-24 00:02:26    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 4s
+2026-12-24 00:02:29 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-24 00:02:29 🔐 Retrying Google Play with a fresh local JP device profile: package=videoeditor.videorecorder.screenrecorder exact-versionCode=2511001 (2.5.1.1)
+2026-12-24 00:02:31 📥 gplaydl payload progress: files=4 bytes=2753532
+2026-12-24 00:02:31 📥 gplaydl payload progress: files=4 bytes=10274409
+2026-12-24 00:02:32 📥 gplaydl payload progress: files=5 bytes=20583788
+2026-12-24 00:02:32 📥 gplaydl payload progress: files=5 bytes=25847285
+2026-12-24 00:02:33 📥 gplaydl payload progress: files=5 bytes=30332903
+2026-12-24 00:02:33 gplaydl collected 5 APK file(s) for videoeditor.videorecorder.screenrecorder: videoeditor.videorecorder.screenrecorder-2511001-config.arm64_v8a.apk, videoeditor.videorecorder.screenrecorder-2511001-config.en.apk, videoeditor.videorecorder.screenrecorder-2511001-config.ja.apk, videoeditor.videorecorder.screenrecorder-2511001-config.xxhdpi.apk, videoeditor.videorecorder.screenrecorder-2511001.apk
+2026-12-24 00:02:37 Observed signer certificate SHA-256 for videoeditor.videorecorder.screenrecorder-google-play.apks: 11d5525d76147b28fc6d974abc56710576cf14a7ce78cf8e75fd8a67e312cec0
+2026-12-24 00:02:38 Japanese resources: present (aapt resource configuration)
+2026-12-24 00:02:38 🪪 Verified APK identity: package=videoeditor.videorecorder.screenrecorder versionName=2.5.1.1 versionCode=2511001
+2026-12-24 00:02:38 📥 Staged integrity-checked APK cache candidate: videoeditor.videorecorder.screenrecorder 2.5.1.1 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-24 00:02:38 🧾 Recorded base APK source: xrecorder 2.5.1.1 -> aurora-google-play
+2026-12-24 00:02:38 ✅ Google Play selected as APK origin for xrecorder v2.5.1.1
+2026-12-24 00:02:38 Downloaded xrecorder v2.5.1.1 from the provider chain into base-apk-input/xrecorder-hoodles-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-24 00:01:30 ⚠️  Fast gplaydl failed for videoeditor.videorecorder.screenrecorder: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset).
+EOF

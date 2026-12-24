@@ -1,0 +1,54 @@
+{
+  "app_name": "xrecorder",
+  "source": "hoodles",
+  "patch_source": "hoodles",
+  "source_name": "hoodles",
+  "version": "2.5.1.1",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 1,
+  "applied_patches": [
+    "Enable Pro"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Hide app icon",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Enable debug",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Change package name",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "MicroG integration",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable Pairip license check",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "xrecorder-arm64-v8a-hoodles-v2.5.1.1.apk"
+  ],
+  "output_package": "videoeditor.videorecorder.screenrecorder",
+  "output_version_code": 2561002
+}

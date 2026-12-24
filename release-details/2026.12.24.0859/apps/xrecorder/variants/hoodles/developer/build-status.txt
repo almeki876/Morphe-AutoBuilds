@@ -1,0 +1,95 @@
+app=xrecorder
+source=hoodles
+source_name=hoodles
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51464968372
+apk=xrecorder-arm64-v8a-hoodles-v2.5.1.1.apk
+
+traceback_or_error_tail<<EOF
+Index: 76
+Name: Enable Pro
+Description: Enables app features locked behind the subscription paywall.
+Enabled: true
+
+Index: 77
+Name: Enable Pro
+Description: null
+Enabled: true
+2026-12-24 00:05:46 enable_patches=[]  disable_patches=[]
+2026-12-24 00:05:46 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.8.0-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-xrecorder-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-xrecorder-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.47.2-dev.2.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/xrecorder-arm64-v8a-patch-v2.5.1.1.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apks
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-xrecorder-arm64-v8a/patching-1798070748364/merge/tmp_5dd67fa9
+INFO: Found modules: 5
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=true
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-xrecorder-arm64-v8a/patching-1798070748364/merge/.build-input-arm64-v8a-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for videoeditor.videorecorder.screenrecorder v2.5.1.1...
+INFO: Skipping disabled: Hide app icon (default)
+INFO: Skipping disabled: Enable debug (default)
+INFO: Skipping disabled: Change package name (default)
+INFO: Skipping disabled: MicroG integration (default)
+INFO: Skipping disabled: Disable Pairip license check (default)
+INFO: Applying 1 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding all resources
+INFO: Leaving 22 native library files in the input APK
+INFO: Sanitizing unpatched strings
+INFO: Escaping strings
+INFO: Building instruction indexes for 21353 classes...
+INFO: Executing patches
+INFO: Applied: Enable Pro
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Changed 52 of 21354 classes to mutable
+INFO: Writing 52 new classes to new DEX files
+INFO: Processing 52 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-xrecorder-arm64-v8a/patching-1798070748364/patcher/patched/newDex
+INFO: Stripped 51 modified and 0 removed classes from 2 original DEX files
+INFO: Carried the baseline profile over to 3 DEX files
+INFO: Compiling modified resources
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 3336 unchanged archive entries, rebuilding 2 entries, dropping 0 entries, leaving out 8 replaced entries
+INFO: Resource APK scan: 100ms write: 400ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/xrecorder-arm64-v8a-patch-v2.5.1.1.apk
+INFO: Patching took 4.8 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-xrecorder-arm64-v8a.json
+2026-12-24 00:05:53 Anddea custom icon proof skipped for xrecorder-arm64-v8a-patch-v2.5.1.1.apk (APP_NAME='xrecorder', SOURCE='hoodles')
+2026-12-24 00:05:53 Validated patched APK: 22301165 bytes (ABIs: arm64-v8a)
+2026-12-24 00:05:55 Normalized patched APK ZIP headers
+2026-12-24 00:05:55 Anddea custom icon proof skipped for xrecorder-arm64-v8a-patch-v2.5.1.1.apk (APP_NAME='xrecorder', SOURCE='hoodles')
+2026-12-24 00:05:55 Japanese resources: present (aapt resource configuration)
+2026-12-24 00:05:55 patched output identity mismatch: verified videoeditor.videorecorder.screenrecorder 2.5.1.1 (2511001)
+2026-12-24 00:05:55 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-24 00:05:55 [SIZE] patched: 21700726 bytes (xrecorder-arm64-v8a-patch-v2.5.1.1.apk)
+2026-12-24 00:05:57 versionCode floor for videoeditor.videorecorder.screenrecorder: 2561002 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-24 00:06:00 Japanese resources: present (aapt resource configuration)
+2026-12-24 00:06:00 signed output identity mismatch: verified videoeditor.videorecorder.screenrecorder 2.5.1.1 (2561002)
+2026-12-24 00:06:00 [SIZE] signed: 21996170 bytes (xrecorder-arm64-v8a-hoodles-v2.5.1.1.apk)
+✅ APK built: xrecorder-arm64-v8a-hoodles-v2.5.1.1.apk
+✅ Built arm64-v8a: xrecorder-arm64-v8a-hoodles-v2.5.1.1.apk
+
+🎯 1 APK(s) built for 'xrecorder':
+   📱 xrecorder-arm64-v8a-hoodles-v2.5.1.1.apk
+EOF
+
+error_lines<<EOF
+Description: Rename certain permissions shared across Amazon apps. Applying this patch can fix installation errors, but can also break features in certain apps.
+2026-12-24 00:05:46 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

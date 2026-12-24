@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "xrecorder-rimixyz-arm64-v8a.apks",
+      "sha256": "e0e9e2f42b7a93313961cabf94a403c171a7adcb45e9d5154dade5df1be61e0a",
+      "size": 25560028,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 61,
+      "timeout": 4,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/e0e9e2f42b7a93313961cabf94a403c171a7adcb45e9d5154dade5df1be61e0a/detection",
+      "last_analysis_date": 1796920703,
+      "reanalyzed": false
+    }
+  ]
+}
