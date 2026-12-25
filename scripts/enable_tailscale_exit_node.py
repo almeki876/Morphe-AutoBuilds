@@ -89,14 +89,33 @@ def wait_for_peer(ip: str) -> bool:
     while True:
         attempt += 1
         try:
+            # --until-direct=false: by default tailscale ping exits
+            # non-zero when every pong arrived via DERP relay, even
+            # though the peer is reachable and can carry exit-node
+            # traffic. On 2026-12-25 that misread a DERP-reachable
+            # galaxy-a21-1 as unreachable for 9 attempts while the
+            # diagnostic ping immediately ponged via DERP(tok).
+            # Reachability is the gate here; the internet probe and
+            # Japan egress verification after enabling still decide
+            # whether the route actually works.
             ping = _run(
-                ["tailscale", "ping", "-c", "1", f"--timeout={PING_TIMEOUT}", ip],
+                [
+                    "tailscale",
+                    "ping",
+                    "-c",
+                    "1",
+                    "--until-direct=false",
+                    f"--timeout={PING_TIMEOUT}",
+                    ip,
+                ],
                 timeout=PING_ATTEMPT_HARD_LIMIT_SECONDS,
             )
             if ping.returncode == 0:
                 _log(f"Exit node {ip} answered ping (attempt {attempt}).")
                 return True
-            _log(f"Ping {attempt} to {ip} got no reply.")
+            detail = (ping.stdout or ping.stderr or "").strip().splitlines()
+            suffix = f" ({detail[-1]})" if detail else ""
+            _log(f"Ping {attempt} to {ip} got no reply.{suffix}")
         except subprocess.TimeoutExpired:
             _log(f"Ping {attempt} to {ip} timed out.")
         if time.monotonic() + PING_RETRY_INTERVAL_SECONDS >= deadline:

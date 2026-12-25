@@ -258,7 +258,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # test_update_tool_manifest) -- floor 3139 + 1 = 3140.
 # 2026-12-25 tool-manifest issue auto-close (#1709) (+1,
 # test_g3_workflow_root_causes) -- floor 3140 + 1 = 3141.
-MINIMUM_DISCOVERED_TESTS = 3141
+# 2026-12-25 DERP pong reachability (#1710) (+2,
+# test_tailscale_exit_node_safety) -- floor 3141 + 2 = 3143.
+MINIMUM_DISCOVERED_TESTS = 3143
 
 
 def count_discovered(root: Path = ROOT) -> int:

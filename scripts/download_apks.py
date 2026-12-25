@@ -398,8 +398,12 @@ def _enable_unique_japan_exit_node() -> None:
         check=True,
         timeout=15,
     )
+    # --until-direct=false: DERP-relayed pongs prove reachability;
+    # the default exits non-zero without a direct path (2026-12-25
+    # galaxy-a21-1 false unreachable). Egress verification below
+    # remains the deciding check.
     subprocess.run(
-        [executable, "ping", exit_node_ip],
+        [executable, "ping", "-c", "1", "--until-direct=false", exit_node_ip],
         check=True,
         timeout=15,
     )

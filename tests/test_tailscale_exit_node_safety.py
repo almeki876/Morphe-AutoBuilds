@@ -74,6 +74,32 @@ class EnableExitNodeTests(unittest.TestCase):
             self.assertEqual(mod.main(["galaxy-a21-1"]), 0)
         self.assertEqual(len(pings), 3)
 
+    def test_derp_relayed_pong_counts_as_reachable(self) -> None:
+        """Regression 2026-12-25 (#1710): tailscale ping defaults to
+        --until-direct, exiting non-zero when every pong arrived via
+        DERP. galaxy-a21-1 was DERP-reachable (diagnostic pong via
+        DERP(tok) immediately after) yet 9 attempts read as
+        unreachable and filed a false degraded issue. The pre-flight
+        ping must accept relayed pongs."""
+        import json
+
+        pings = []
+
+        def fake_run(args, timeout):
+            if args[:3] == ["tailscale", "status", "--json"]:
+                return _cp(0, json.dumps(STATUS))
+            if args[:2] == ["tailscale", "ping"]:
+                pings.append(args)
+            return _cp(0)
+
+        with mock.patch.object(mod, "_run", fake_run), mock.patch.object(
+            mod, "internet_reachable", return_value=True
+        ):
+            self.assertEqual(mod.main(["galaxy-a21-1"]), 0)
+        self.assertTrue(pings)
+        for ping in pings:
+            self.assertIn("--until-direct=false", ping)
+
     def test_route_is_restored_when_internet_is_dead_after_enable(self) -> None:
         import json
 
@@ -139,6 +165,21 @@ class EnableExitNodeTests(unittest.TestCase):
                 expect_flag,
                 argv,
             )
+
+
+    def test_every_tailscale_ping_accepts_derp_pongs(self) -> None:
+        """Mechanical sweep: no ping call site may rely on the
+        --until-direct default (see #1710 regression above)."""
+        for path in (
+            "scripts/enable_tailscale_exit_node.py",
+            "scripts/download_apks.py",
+        ):
+            text = Path(path).read_text(encoding="utf-8")
+            ping_lines = [
+                line for line in text.splitlines() if '"ping"' in line
+            ]
+            self.assertTrue(ping_lines, path)
+            self.assertIn("--until-direct=false", text, path)
 
 
 class WorkflowCancellationTests(unittest.TestCase):
