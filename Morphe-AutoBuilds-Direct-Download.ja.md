@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-26 02:25 JST
+- 最終更新日時: 2026-12-26 02:45 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -178,9 +178,9 @@
 
 ### Speedtest
 
-リリース `2026.12.25.1547`（0日前）
+リリース `2026.12.26.0235`（0日前）
 
-[Speedtest (arm64-v8a) v7.1.2 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/speedtest-arm64-v8a-rushiranpise-v7.1.2.apk)
+[Speedtest (arm64-v8a) v7.1.2 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/speedtest-arm64-v8a-rushiranpise-v7.1.2.apk)
 
 ### SD Maid SE
 
@@ -440,9 +440,9 @@
 
 ### Netflix
 
-リリース `2026.12.25.1916`（0日前）
+リリース `2026.12.26.0235`（0日前）
 
-[Netflix (armeabi-v7a) v13.0.1-build-25028 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
+[Netflix (armeabi-v7a) v13.0.1-build-25028 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
 
 ### Disney+
 
@@ -454,9 +454,9 @@
 
 ### GitHub
 
-リリース `2026.12.24.2331`（1日前）
+リリース `2026.12.26.0235`（0日前）
 
-[GitHub (arm64-v8a) v1.287.0 · 2026-12-24](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.2331/github-arm64-v8a-amfakh-v1.287.0.apk)
+[GitHub (arm64-v8a) v1.289.1 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/github-arm64-v8a-amfakh-v1.289.1.apk)
 
 ### Windy
 
@@ -488,9 +488,9 @@
 
 ### Speedtest
 
-リリース `2026.12.21.0326`（4日前）
+リリース `2026.12.26.0235`（0日前）
 
-[Speedtest (arm64-v8a) v7.1.4 · 2026-12-21](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.21.0326/speedtest-arm64-v8a-bholey-v7.1.4.apk)
+[Speedtest (arm64-v8a) v7.1.6 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/speedtest-arm64-v8a-bholey-v7.1.6.apk)
 
 ## [rimixyz](https://github.com/rimixyz/morphe-patches)
 
@@ -560,9 +560,9 @@
 
 ### LINE
 
-リリース `2026.12.25.1547`（0日前）
+リリース `2026.12.26.0235`（0日前）
 
-[LINE (arm64-v8a) v26.19.2 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/line-arm64-v8a-andrewliang25-v26.19.2.apk)
+[LINE (arm64-v8a) v26.20.0 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/line-arm64-v8a-andrewliang25-v26.20.0.apk)
 
 ## [Paresh-Maheshwari](https://gitlab.com/Paresh-Maheshwari/paresh-patches)
 
@@ -596,9 +596,9 @@
 
 ### Bitwarden
 
-リリース `2026.12.25.1916`（0日前）
+リリース `2026.12.26.0235`（0日前）
 
-[Bitwarden (universal) v2026.10.1 · 2026-12-03](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/bitwarden-universal-zimza1abim-v2026.10.1.apk) · [Bitwarden (arm64-v8a) v2026.11.1 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/bitwarden-arm64-v8a-zimza1abim-v2026.11.1.apk)
+[Bitwarden (universal) v2026.10.1 · 2026-12-03](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/bitwarden-universal-zimza1abim-v2026.10.1.apk) · [Bitwarden (arm64-v8a) v2026.12.0 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/bitwarden-arm64-v8a-zimza1abim-v2026.12.0.apk)
 
 ## [venus](https://github.com/VenusIsJaded/Venus-Patches)
 
