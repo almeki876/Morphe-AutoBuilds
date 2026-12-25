@@ -237,7 +237,21 @@
     "51720917808|tasker|heval|apkpure|1|2026-12-25T04:10:41.847360+00:00": "2026-12-25T04:10:41.847360+00:00",
     "51720917808|tasker|heval|google-play|0|2026-12-25T04:10:29.006652+00:00": "2026-12-25T04:10:29.006652+00:00",
     "51720917808|yuucho-ninsho|rushiranpise-universal|google-play|1|2026-12-25T04:11:24.139048+00:00": "2026-12-25T04:11:24.139048+00:00",
-    "51720917808|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-25T04:13:35.482655+00:00": "2026-12-25T04:13:35.482655+00:00"
+    "51720917808|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-25T04:13:35.482655+00:00": "2026-12-25T04:13:35.482655+00:00",
+    "51741303461|brave-beta|dh6k|google-play|1|2026-12-25T06:51:57.013971+00:00": "2026-12-25T06:51:57.013971+00:00",
+    "51741303461|brave-nightly|dh6k|google-play|1|2026-12-25T06:51:56.767746+00:00": "2026-12-25T06:51:56.767746+00:00",
+    "51741303461|brave|dh6k|google-play|1|2026-12-25T06:51:42.958108+00:00": "2026-12-25T06:51:42.958108+00:00",
+    "51741303461|tasker|heval|apkpure|1|2026-12-25T06:53:52.869293+00:00": "2026-12-25T06:53:52.869293+00:00",
+    "51741303461|tasker|heval|google-play|0|2026-12-25T06:53:39.883014+00:00": "2026-12-25T06:53:39.883014+00:00",
+    "51741303461|twitch-android-tv|ajstrick81|apkcombo|0|2026-12-25T06:50:38.047620+00:00": "2026-12-25T06:50:38.047620+00:00",
+    "51741303461|twitch-android-tv|ajstrick81|apkmirror|0|2026-12-25T06:50:26.415610+00:00": "2026-12-25T06:50:26.415610+00:00",
+    "51741303461|twitch-android-tv|ajstrick81|apkmirror|1|2026-12-25T06:59:44.644640+00:00": "2026-12-25T06:59:44.644640+00:00",
+    "51741303461|twitch-android-tv|ajstrick81|apkpure|0|2026-12-25T06:50:27.240848+00:00": "2026-12-25T06:50:27.240848+00:00",
+    "51741303461|twitch-android-tv|ajstrick81|aptoide|0|2026-12-25T06:50:37.383443+00:00": "2026-12-25T06:50:37.383443+00:00",
+    "51741303461|twitch-android-tv|ajstrick81|fdroid|0|2026-12-25T06:50:26.654397+00:00": "2026-12-25T06:50:26.654397+00:00",
+    "51741303461|twitch-android-tv|ajstrick81|google-play|0|2026-12-25T06:50:11.544119+00:00": "2026-12-25T06:50:11.544119+00:00",
+    "51741303461|twitch-android-tv|ajstrick81|google-play|0|2026-12-25T06:58:38.183030+00:00": "2026-12-25T06:58:38.183030+00:00",
+    "51741303461|twitch-android-tv|ajstrick81|uptodown|0|2026-12-25T06:50:36.470738+00:00": "2026-12-25T06:50:36.470738+00:00"
   },
   "apps": {
     "brave": {
@@ -251,10 +265,10 @@
           "gate_rejections": 0,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-24T14:37:17.545597+00:00",
-          "last_success_at": "2026-12-24T14:37:17.545597+00:00",
+          "last_outcome_at": "2026-12-25T06:51:42.958108+00:00",
+          "last_success_at": "2026-12-25T06:51:42.958108+00:00",
           "opened_at": null,
-          "successes": 9
+          "successes": 10
         }
       }
     },
@@ -321,10 +335,10 @@
           "gate_rejections": 0,
           "infra_failures": 1,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-22T20:35:58.336141+00:00",
-          "last_success_at": "2026-12-22T20:35:58.336141+00:00",
+          "last_outcome_at": "2026-12-25T06:51:57.013971+00:00",
+          "last_success_at": "2026-12-25T06:51:57.013971+00:00",
           "opened_at": null,
-          "successes": 4
+          "successes": 5
         }
       }
     },
@@ -339,10 +353,10 @@
           "gate_rejections": 0,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-21T22:26:06.145669+00:00",
-          "last_success_at": "2026-12-21T22:26:06.145669+00:00",
+          "last_outcome_at": "2026-12-25T06:51:56.767746+00:00",
+          "last_success_at": "2026-12-25T06:51:56.767746+00:00",
           "opened_at": null,
-          "successes": 6
+          "successes": 7
         }
       }
     },
@@ -897,7 +911,7 @@
           "successes": 0
         },
         "apkpure": {
-          "cache_hits": 14,
+          "cache_hits": 15,
           "consecutive_failures": 0,
           "failure_causes": {},
           "failure_runs": [],
@@ -934,7 +948,7 @@
           "cache_hits": 0,
           "consecutive_failures": 2,
           "failure_causes": {
-            "infrastructure": 14
+            "infrastructure": 15
           },
           "failure_runs": [
             "48724096898",
@@ -942,7 +956,7 @@
           ],
           "failures": 2,
           "gate_rejections": 0,
-          "infra_failures": 14,
+          "infra_failures": 15,
           "last_failure_at": "2026-12-11T12:49:31.416708+00:00",
           "last_outcome_at": "2026-12-11T12:49:31.416708+00:00",
           "last_success_at": null,
@@ -1027,18 +1041,19 @@
       "providers": {
         "apkcombo": {
           "cache_hits": 0,
-          "consecutive_failures": 1,
+          "consecutive_failures": 2,
           "failure_causes": {
-            "provider": 1
+            "provider": 2
           },
           "failure_runs": [
-            "49548484216"
+            "49548484216",
+            "51741303461"
           ],
-          "failures": 1,
+          "failures": 2,
           "gate_rejections": 0,
           "infra_failures": 0,
-          "last_failure_at": "2026-12-15T13:28:52.151841+00:00",
-          "last_outcome_at": "2026-12-15T13:28:52.151841+00:00",
+          "last_failure_at": "2026-12-25T06:50:38.047620+00:00",
+          "last_outcome_at": "2026-12-25T06:50:38.047620+00:00",
           "last_success_at": null,
           "opened_at": null,
           "successes": 0
@@ -1047,70 +1062,74 @@
           "cache_hits": 0,
           "consecutive_failures": 0,
           "failure_causes": {
-            "provider": 1
+            "provider": 2
           },
           "failure_runs": [
-            "49548484216"
+            "49548484216",
+            "51741303461"
           ],
-          "failures": 1,
+          "failures": 2,
           "gate_rejections": 0,
           "infra_failures": 0,
-          "last_failure_at": "2026-12-15T13:28:27.426971+00:00",
-          "last_outcome_at": "2026-12-15T13:37:49.907970+00:00",
-          "last_success_at": "2026-12-15T13:37:49.907970+00:00",
+          "last_failure_at": "2026-12-25T06:50:26.415610+00:00",
+          "last_outcome_at": "2026-12-25T06:59:44.644640+00:00",
+          "last_success_at": "2026-12-25T06:59:44.644640+00:00",
           "opened_at": null,
-          "successes": 1
+          "successes": 2
         },
         "apkpure": {
           "cache_hits": 0,
-          "consecutive_failures": 1,
+          "consecutive_failures": 2,
           "failure_causes": {
-            "provider": 1
+            "provider": 2
           },
           "failure_runs": [
-            "49548484216"
+            "49548484216",
+            "51741303461"
           ],
-          "failures": 1,
+          "failures": 2,
           "gate_rejections": 0,
           "infra_failures": 0,
-          "last_failure_at": "2026-12-15T13:28:27.916431+00:00",
-          "last_outcome_at": "2026-12-15T13:28:27.916431+00:00",
+          "last_failure_at": "2026-12-25T06:50:27.240848+00:00",
+          "last_outcome_at": "2026-12-25T06:50:27.240848+00:00",
           "last_success_at": null,
           "opened_at": null,
           "successes": 0
         },
         "aptoide": {
           "cache_hits": 0,
-          "consecutive_failures": 1,
+          "consecutive_failures": 2,
           "failure_causes": {
-            "provider": 1
+            "provider": 2
           },
           "failure_runs": [
-            "49548484216"
+            "49548484216",
+            "51741303461"
           ],
-          "failures": 1,
+          "failures": 2,
           "gate_rejections": 0,
           "infra_failures": 0,
-          "last_failure_at": "2026-12-15T13:28:51.439937+00:00",
-          "last_outcome_at": "2026-12-15T13:28:51.439937+00:00",
+          "last_failure_at": "2026-12-25T06:50:37.383443+00:00",
+          "last_outcome_at": "2026-12-25T06:50:37.383443+00:00",
           "last_success_at": null,
           "opened_at": null,
           "successes": 0
         },
         "fdroid": {
           "cache_hits": 0,
-          "consecutive_failures": 1,
+          "consecutive_failures": 2,
           "failure_causes": {
-            "provider": 1
+            "provider": 2
           },
           "failure_runs": [
-            "49548484216"
+            "49548484216",
+            "51741303461"
           ],
-          "failures": 1,
+          "failures": 2,
           "gate_rejections": 0,
           "infra_failures": 0,
-          "last_failure_at": "2026-12-15T13:28:27.539538+00:00",
-          "last_outcome_at": "2026-12-15T13:28:27.539538+00:00",
+          "last_failure_at": "2026-12-25T06:50:26.654397+00:00",
+          "last_outcome_at": "2026-12-25T06:50:26.654397+00:00",
           "last_success_at": null,
           "opened_at": null,
           "successes": 0
@@ -1119,12 +1138,12 @@
           "cache_hits": 0,
           "consecutive_failures": 0,
           "failure_causes": {
-            "infrastructure": 2
+            "infrastructure": 4
           },
           "failure_runs": [],
           "failures": 0,
           "gate_rejections": 0,
-          "infra_failures": 2,
+          "infra_failures": 4,
           "last_failure_at": null,
           "last_outcome_at": null,
           "last_success_at": null,
@@ -1133,18 +1152,19 @@
         },
         "uptodown": {
           "cache_hits": 0,
-          "consecutive_failures": 1,
+          "consecutive_failures": 2,
           "failure_causes": {
-            "provider": 1
+            "provider": 2
           },
           "failure_runs": [
-            "49548484216"
+            "49548484216",
+            "51741303461"
           ],
-          "failures": 1,
+          "failures": 2,
           "gate_rejections": 0,
           "infra_failures": 0,
-          "last_failure_at": "2026-12-15T13:28:50.723707+00:00",
-          "last_outcome_at": "2026-12-15T13:28:50.723707+00:00",
+          "last_failure_at": "2026-12-25T06:50:36.470738+00:00",
+          "last_outcome_at": "2026-12-25T06:50:36.470738+00:00",
           "last_success_at": null,
           "opened_at": null,
           "successes": 0
@@ -1386,30 +1406,30 @@
       "failure_apps": [
         "twitch-android-tv"
       ],
-      "last_failure_at": "2026-12-15T13:28:52.151841+00:00",
-      "last_outcome_at": "2026-12-15T13:28:52.151841+00:00",
+      "last_failure_at": "2026-12-25T06:50:38.047620+00:00",
+      "last_outcome_at": "2026-12-25T06:50:38.047620+00:00",
       "opened_at": null,
-      "total_failures": 4,
+      "total_failures": 5,
       "total_successes": 0
     },
     "apkmirror": {
-      "consecutive_failures": 1,
-      "failure_apps": [
-        "tasker"
-      ],
-      "last_failure_at": "2026-12-24T01:11:19.915288+00:00",
-      "last_outcome_at": "2026-12-24T01:11:19.915288+00:00",
-      "opened_at": null,
-      "total_failures": 20,
-      "total_successes": 3
-    },
-    "apkpure": {
       "consecutive_failures": 0,
       "failure_apps": [],
-      "last_failure_at": "2026-12-15T13:28:27.916431+00:00",
-      "last_outcome_at": "2026-12-15T13:36:47.995318+00:00",
+      "last_failure_at": "2026-12-25T06:50:26.415610+00:00",
+      "last_outcome_at": "2026-12-25T06:59:44.644640+00:00",
       "opened_at": null,
-      "total_failures": 5,
+      "total_failures": 21,
+      "total_successes": 4
+    },
+    "apkpure": {
+      "consecutive_failures": 1,
+      "failure_apps": [
+        "twitch-android-tv"
+      ],
+      "last_failure_at": "2026-12-25T06:50:27.240848+00:00",
+      "last_outcome_at": "2026-12-25T06:50:27.240848+00:00",
+      "opened_at": null,
+      "total_failures": 6,
       "total_successes": 15
     },
     "aptoide": {
@@ -1417,14 +1437,14 @@
       "failure_apps": [
         "twitch-android-tv"
       ],
-      "last_failure_at": "2026-12-15T13:28:51.439937+00:00",
-      "last_outcome_at": "2026-12-15T13:28:51.439937+00:00",
+      "last_failure_at": "2026-12-25T06:50:37.383443+00:00",
+      "last_outcome_at": "2026-12-25T06:50:37.383443+00:00",
       "opened_at": null,
-      "total_failures": 4,
+      "total_failures": 5,
       "total_successes": 0
     },
     "fdroid": {
-      "consecutive_failures": 8,
+      "consecutive_failures": 9,
       "failure_apps": [
         "photoshop-mix",
         "twitch-android-tv",
@@ -1432,10 +1452,10 @@
         "tasker",
         "ffmpeg-media-encoder"
       ],
-      "last_failure_at": "2026-12-24T01:10:55.260202+00:00",
-      "last_outcome_at": "2026-12-24T01:10:55.260202+00:00",
-      "opened_at": "2026-12-24T01:10:55.260202+00:00",
-      "total_failures": 8,
+      "last_failure_at": "2026-12-25T06:50:26.654397+00:00",
+      "last_outcome_at": "2026-12-25T06:50:26.654397+00:00",
+      "opened_at": "2026-12-25T06:50:26.654397+00:00",
+      "total_failures": 9,
       "total_successes": 0
     },
     "github": {
@@ -1451,20 +1471,20 @@
       "consecutive_failures": 0,
       "failure_apps": [],
       "last_failure_at": "2026-12-11T12:56:10.669655+00:00",
-      "last_outcome_at": "2026-12-25T04:13:35.482655+00:00",
+      "last_outcome_at": "2026-12-25T06:51:57.013971+00:00",
       "opened_at": null,
       "total_failures": 16,
-      "total_successes": 111
+      "total_successes": 114
     },
     "uptodown": {
       "consecutive_failures": 1,
       "failure_apps": [
         "twitch-android-tv"
       ],
-      "last_failure_at": "2026-12-15T13:28:50.723707+00:00",
-      "last_outcome_at": "2026-12-15T13:28:50.723707+00:00",
+      "last_failure_at": "2026-12-25T06:50:36.470738+00:00",
+      "last_outcome_at": "2026-12-25T06:50:36.470738+00:00",
       "opened_at": null,
-      "total_failures": 3,
+      "total_failures": 4,
       "total_successes": 0
     }
   },
