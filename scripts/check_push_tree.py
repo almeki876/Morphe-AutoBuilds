@@ -83,6 +83,7 @@ KNOWN_TOP_LEVEL = frozenset(
         "Morphe-AutoBuilds-Obtainium.md",
         "README.ja.md",
         "README.md",
+        "RESEAM-ANDDEA.md",
         "SETUP.ja.md",
         "SETUP.md",
         "app-metadata",
