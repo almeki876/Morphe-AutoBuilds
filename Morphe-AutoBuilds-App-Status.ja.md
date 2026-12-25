@@ -4,16 +4,16 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
 
-- 生成日時: 2026-12-25 12:45 JST
+- 生成日時: 2026-12-25 13:22 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
-| YouTube | Morphe | `21.49.127` | 2026-12-25 12:24 | OK |
-| YouTube | Anddea | `21.49.127` | 2026-12-25 12:24 | OK |
-| YouTube | lavinhoque33 | `21.49.127` | 2026-12-25 12:24 | OK |
-| YouTube Music | Morphe | `9.47.53` | 2026-12-25 12:24 | OK |
-| YouTube Music | Anddea | `9.47.53` | 2026-12-25 12:24 | OK |
-| YouTube Music | lavinhoque33 | `9.47.53` | 2026-12-25 12:24 | OK |
+| YouTube | Morphe | `21.49.127` | 2026-12-25 13:07 | OK |
+| YouTube | Anddea | `21.49.127` | 2026-12-25 13:07 | OK |
+| YouTube | lavinhoque33 | `21.49.127` | 2026-12-25 13:07 | OK |
+| YouTube Music | Morphe | `9.47.53` | 2026-12-25 13:07 | OK |
+| YouTube Music | Anddea | `9.47.53` | 2026-12-25 13:07 | OK |
+| YouTube Music | lavinhoque33 | `9.47.53` | 2026-12-25 13:07 | OK |
 | AdGuard | rushiranpise | `4.16.2` | 2026-12-18 04:03 | OK |
 | Prime Video | semicoloncolonel | `3.0.484.2547` | 2026-12-25 12:24 | OK |
 | Duolingo | hxreborn | `2514 (6.108.3)` | 2026-12-25 12:24 | OK |
@@ -24,9 +24,9 @@
 | WPS Office | ginDoki19 | `1661 (26.12.1)` | 2026-12-25 12:24 | OK |
 | MEGA | rushiranpise | `262370820 (16.12(262370820)(dcdf0a7f27))` | 2026-12-18 04:03 | OK |
 | Proton Mail | hxreborn | `19432 (7.12.13)` | 2026-12-25 12:24 | OK |
-| ゆうちょ通帳 | rushiranpise universal | `41 (24.0.0)` | 2026-12-25 12:24 | OK |
-| ゆうちょ認証 | rushiranpise universal | `105 (18.0.0)` | 2026-12-25 12:24 | OK |
-| Crunchyroll | NekoGryphou | `1215 (3.125.0)` | 2026-12-25 12:24 | OK |
+| ゆうちょ通帳 | rushiranpise universal | `41 (24.0.0)` | 2026-12-25 13:07 | OK |
+| ゆうちょ認証 | rushiranpise universal | `105 (18.0.0)` | 2026-12-25 13:07 | OK |
+| Crunchyroll | NekoGryphou | `1215 (3.125.0)` | 2026-12-25 13:07 | OK |
 | Photomath | RookieEnough | `70001016 (8.48.0)` | 2026-12-23 23:26 | OK |
 | Pixiv | RookieEnough | `6.207.0` | 2026-12-23 23:26 | OK |
 | Adobe Photoshop Mix | RookieEnough | `57 (2.6.3)` | 2026-12-23 23:26 | OK |
@@ -35,7 +35,7 @@
 | Google Photos | RookieEnough | `8.4.0.1038368332` | 2026-12-23 23:26 | OK |
 | Google Recorder | RookieEnough | `42458413 (4.2.20261122.1036639304)` | 2026-12-23 23:26 | OK |
 | Threads | durgesh0505 | `458.0.0.54.164` | 2026-12-15 22:20 | OK |
-| TikTok | icysymmetra | `48.1.4` | 2026-12-25 12:24 | OK |
+| TikTok | icysymmetra | `48.1.4` | 2026-12-25 13:07 | OK |
 | Tumblr | arandomhooman | `47.5.0.107` | 2026-12-25 12:24 | OK |
 | Twitch | arandomhooman | `3007026 (30.7.2)` | 2026-12-25 12:24 | OK |
 | Twitch (Android TV) | ajstrick81 | `13.0.0.3` | 2026-12-15 22:20 | OK |
@@ -48,7 +48,7 @@
 | Windy | amfakh | `5105001 (51.5.0)` | 2026-12-24 23:31 | OK |
 | Xodo | BholeyKaBhakt | `211050000 (11.5.0)` | 2026-12-24 08:07 | OK |
 | XRecorder | rimixyz | `2.5.7` | 2026-12-24 08:59 | OK |
-| Alarmy | rabilrbl | `26.44.3` | 2026-12-25 12:24 | OK |
+| Alarmy | rabilrbl | `26.44.3` | 2026-12-25 13:07 | OK |
 | AliExpress | Quantro100 | `8.181.0` | 2026-12-15 22:20 | OK |
 | Adobe Scan | rushiranpise | `26.10.29` | 2026-12-18 04:03 | OK |
 | Adobe Acrobat | arandomhooman | `26.7.2.47401` | 2026-12-25 12:24 | OK |
@@ -59,9 +59,9 @@
 | Kahoot! | rushiranpise | `6.7.9.1` | 2026-12-18 04:03 | OK |
 | InShot | arandomhooman | `1539 (2.214.1539)` | 2026-12-25 12:24 | OK |
 | iLovePDF | kiraio-moe | `4.3.0` | 2026-12-15 22:20 | OK |
-| Gboard | jasonwu1994 | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-25 12:24 | OK |
-| Gboard | jkennethcarino | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-25 12:24 | 未ビルド |
-| Gboard | Entree3k | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-25 12:24 | 未ビルド |
+| Gboard | jasonwu1994 | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-25 13:07 | OK |
+| Gboard | jkennethcarino | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-25 13:07 | 未ビルド |
+| Gboard | Entree3k | `176125038 (18.8.3.1022711984-release-arm64-v8a)` | 2026-12-25 13:07 | 未ビルド |
 | Prime Video (Android TV) | ajstrick81 | `6.24.15+v16.0.1.422-allAbis` | 2026-12-15 22:20 | OK |
 | Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.15+v16.0.1.422-allAbis` | 2026-12-15 22:20 | OK |
 | Poweramp | mwbra130 | `1031004 (build-1031-bundle-play)` | 2026-12-25 12:24 | OK |
@@ -91,15 +91,15 @@
 | Claude | proteus | `1.261207.19` | 2026-12-18 04:03 | OK |
 | Yahoo! Transit | ayufa | `481 (8.5.8)` | 2026-12-21 03:26 | OK |
 | Slack | slick | `90016485 (26.12.20.0)` | 2026-12-15 22:20 | OK |
-| SmartNews | haukist | `1147 (26.10.30)` | 2026-12-25 12:24 | OK |
+| SmartNews | haukist | `1147 (26.10.30)` | 2026-12-25 13:07 | OK |
 | File Manager | dieroboter | `2403087 (3.8.7)` | 2026-12-25 12:24 | OK |
 | Poweramp | arandomhooman | `1031004 (build-1031-bundle-play)` | 2026-12-25 12:24 | OK |
 | TimeTree | rico | `154001 (15.40.1)` | 2026-12-22 07:18 | OK |
 | Audio Editor | mightymichs | `2.01.67.1126` | 2026-12-24 23:31 | OK |
 | Musicolet Cast Plugin | hxreborn | `9 (1.9)` | 2026-12-25 12:24 | OK |
-| Tasker | heval99 | `5443 (6.6.18)` | 2026-12-25 12:24 | OK |
-| FFmpeg Media Encoder | shuhaibnc | `6131 (6.1.3_1)` | 2026-12-25 12:24 | OK |
-| Video to MP3 | shuhaibnc | `2.2.8` | 2026-12-25 12:24 | OK |
+| Tasker | heval99 | `5443 (6.6.18)` | 2026-12-25 13:07 | OK |
+| FFmpeg Media Encoder | shuhaibnc | `6131 (6.1.3_1)` | 2026-12-25 13:07 | OK |
+| Video to MP3 | shuhaibnc | `2.2.8` | 2026-12-25 13:07 | OK |
 | XRecorder | hoodles | `2.5.7` | 2026-12-24 08:59 | 未ビルド |
 
 ## 取得元の順位 (Provider order)
@@ -116,8 +116,8 @@
 - **WPS Office**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功2・失敗0・ゲート却下0
 - **MEGA**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Proton Mail**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **ゆうちょ通帳**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功14・失敗0・ゲート却下0
-- **ゆうちょ認証**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功14・失敗0・ゲート却下0
+- **ゆうちょ通帳**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功15・失敗0・ゲート却下0
+- **ゆうちょ認証**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功15・失敗0・ゲート却下0
 - **Crunchyroll**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Photomath**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功10・失敗0・ゲート却下0
 - **Pixiv**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
@@ -183,5 +183,5 @@
 - **Audio Editor**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Musicolet Cast Plugin**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Tasker**: 順位: Google Play → GitHub → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid → APKMirror / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗8・ゲート却下0; APKPure 成功8・失敗0・ゲート却下0; F-Droid 成功0・失敗3・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0
-- **FFmpeg Media Encoder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功0・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功13・失敗0・ゲート却下0
+- **FFmpeg Media Encoder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功0・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功14・失敗0・ゲート却下0
 - **Video to MP3**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし

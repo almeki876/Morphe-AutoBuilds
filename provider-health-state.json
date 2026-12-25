@@ -232,7 +232,12 @@
     "51713282872|tasker|heval|google-play|0|2026-12-25T03:31:06.553031+00:00": "2026-12-25T03:31:06.553031+00:00",
     "51713282872|twitch|hoomans|google-play|1|2026-12-25T03:30:29.610401+00:00": "2026-12-25T03:30:29.610401+00:00",
     "51713282872|yuucho-ninsho|rushiranpise-universal|google-play|1|2026-12-25T03:28:18.974195+00:00": "2026-12-25T03:28:18.974195+00:00",
-    "51713282872|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-25T03:29:32.566360+00:00": "2026-12-25T03:29:32.566360+00:00"
+    "51713282872|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-25T03:29:32.566360+00:00": "2026-12-25T03:29:32.566360+00:00",
+    "51720917808|ffmpeg-media-encoder|shuhaibnc|google-play|1|2026-12-25T04:09:22.616521+00:00": "2026-12-25T04:09:22.616521+00:00",
+    "51720917808|tasker|heval|apkpure|1|2026-12-25T04:10:41.847360+00:00": "2026-12-25T04:10:41.847360+00:00",
+    "51720917808|tasker|heval|google-play|0|2026-12-25T04:10:29.006652+00:00": "2026-12-25T04:10:29.006652+00:00",
+    "51720917808|yuucho-ninsho|rushiranpise-universal|google-play|1|2026-12-25T04:11:24.139048+00:00": "2026-12-25T04:11:24.139048+00:00",
+    "51720917808|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-25T04:13:35.482655+00:00": "2026-12-25T04:13:35.482655+00:00"
   },
   "apps": {
     "brave": {
@@ -504,10 +509,10 @@
           "gate_rejections": 0,
           "infra_failures": 1,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-25T03:30:23.909496+00:00",
-          "last_success_at": "2026-12-25T03:30:23.909496+00:00",
+          "last_outcome_at": "2026-12-25T04:09:22.616521+00:00",
+          "last_success_at": "2026-12-25T04:09:22.616521+00:00",
           "opened_at": null,
-          "successes": 13
+          "successes": 14
         }
       }
     },
@@ -892,7 +897,7 @@
           "successes": 0
         },
         "apkpure": {
-          "cache_hits": 13,
+          "cache_hits": 14,
           "consecutive_failures": 0,
           "failure_causes": {},
           "failure_runs": [],
@@ -929,7 +934,7 @@
           "cache_hits": 0,
           "consecutive_failures": 2,
           "failure_causes": {
-            "infrastructure": 13
+            "infrastructure": 14
           },
           "failure_runs": [
             "48724096898",
@@ -937,7 +942,7 @@
           ],
           "failures": 2,
           "gate_rejections": 0,
-          "infra_failures": 13,
+          "infra_failures": 14,
           "last_failure_at": "2026-12-11T12:49:31.416708+00:00",
           "last_outcome_at": "2026-12-11T12:49:31.416708+00:00",
           "last_success_at": null,
@@ -1349,10 +1354,10 @@
           "gate_rejections": 0,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-25T03:28:18.974195+00:00",
-          "last_success_at": "2026-12-25T03:28:18.974195+00:00",
+          "last_outcome_at": "2026-12-25T04:11:24.139048+00:00",
+          "last_success_at": "2026-12-25T04:11:24.139048+00:00",
           "opened_at": null,
-          "successes": 14
+          "successes": 15
         }
       }
     },
@@ -1367,10 +1372,10 @@
           "gate_rejections": 0,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-25T03:29:32.566360+00:00",
-          "last_success_at": "2026-12-25T03:29:32.566360+00:00",
+          "last_outcome_at": "2026-12-25T04:13:35.482655+00:00",
+          "last_success_at": "2026-12-25T04:13:35.482655+00:00",
           "opened_at": null,
-          "successes": 14
+          "successes": 15
         }
       }
     }
@@ -1446,10 +1451,10 @@
       "consecutive_failures": 0,
       "failure_apps": [],
       "last_failure_at": "2026-12-11T12:56:10.669655+00:00",
-      "last_outcome_at": "2026-12-25T03:30:29.610401+00:00",
+      "last_outcome_at": "2026-12-25T04:13:35.482655+00:00",
       "opened_at": null,
       "total_failures": 16,
-      "total_successes": 108
+      "total_successes": 111
     },
     "uptodown": {
       "consecutive_failures": 1,
