@@ -35,19 +35,23 @@ class EnvPinningTests(unittest.TestCase):
 
 
 class AppStatusTests(unittest.TestCase):
-    def test_last_successful_releases_picks_newest_tag_per_app(self) -> None:
+    def test_last_successful_releases_picks_newest_tag_per_leg(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for tag, apps in (
-                ("2026.01.01.0000", ("youtube", "discord")),
-                ("2026.02.01.0000", ("youtube",)),
-                ("not-a-tag", ("discord",)),
+            for tag, legs in (
+                ("2026.01.01.0000",
+                 (("youtube", "morphe"), ("discord", "dyno"))),
+                ("2026.02.01.0000", (("youtube", "morphe"),)),
+                ("not-a-tag", (("discord", "dyno"),)),
             ):
-                for app in apps:
-                    (root / tag / "apps" / app).mkdir(parents=True)
+                for app, source in legs:
+                    (root / tag / "apps" / app / "variants"
+                     / source).mkdir(parents=True)
             releases = status.last_successful_releases(root)
-        self.assertEqual(releases["youtube"], "2026.02.01.0000")
-        self.assertEqual(releases["discord"], "2026.01.01.0000")
+        self.assertEqual(releases[("youtube", "morphe")],
+                         "2026.02.01.0000")
+        self.assertEqual(releases[("discord", "dyno")],
+                         "2026.01.01.0000")
 
     def test_render_shows_version_source_and_date(self) -> None:
         # The version cell is the published leg version, never the
@@ -55,7 +59,7 @@ class AppStatusTests(unittest.TestCase):
         rendered = status.render(
             {"apk_youtube": "21.49.127"},
             [("youtube", "morphe"), ("discord", "semicoloncolonel")],
-            {"youtube": "2026.02.01.1200"},
+            {("youtube", "morphe"): "2026.02.01.1200"},
             "en",
             published={("youtube", "morphe"): "21.23.492"},
         )

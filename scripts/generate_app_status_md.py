@@ -13,8 +13,13 @@ version was last built, and when it last shipped successfully.
 - The last successful release comes from the committed
   release-details archive: its per-release directories are named by
   their minute-granular tags (``YYYY.MM.DD.HHMM``, JST) and hold one
-  ``apps/<app>`` entry per shipped app, so the newest tag containing
-  the app is its last success.
+  ``apps/<app>/variants/<source>`` entry per shipped leg, so the
+  newest tag containing that leg is its last success.  Keying by app
+  alone printed the newest leg's date on every leg of a multi-source
+  app (2026-12-25 reinspection A-D3).  The gboard adobo /
+  morning-entree config legs ship inside the integrated jason leg,
+  so their rows show that leg's version/date with an integrated
+  marker instead of "Not yet built".
 
 The pages are regenerated wherever the download catalogs are
 regenerated: the persist step of save_successful_state and the
@@ -68,11 +73,20 @@ def load_state(path: Path = STATE_FILE) -> dict:
     return state
 
 
+# Config legs that ship inside another leg's integrated build
+# (prepare_matrix.GBOARD_SOURCES): their own variant directory never
+# appears in the archive, so the integrated leg's record is theirs.
+INTEGRATED_LEGS = {
+    ("gboard", "adobo"): ("gboard", "jason"),
+    ("gboard", "morning-entree"): ("gboard", "jason"),
+}
+
+
 def last_successful_releases(
     details_root: Path = DETAILS_ROOT,
-) -> dict[str, str]:
-    """Map app slug -> newest release tag whose archive contains it."""
-    latest: dict[str, str] = {}
+) -> dict[tuple[str, str], str]:
+    """Map (app, source) -> newest release tag shipping that leg."""
+    latest: dict[tuple[str, str], str] = {}
     if not details_root.is_dir():
         return latest
     tags = sorted(
@@ -88,8 +102,13 @@ def last_successful_releases(
         if not apps_dir.is_dir():
             continue
         for app_dir in apps_dir.iterdir():
-            if app_dir.is_dir() and app_dir.name not in latest:
-                latest[app_dir.name] = tag
+            variants_dir = app_dir / "variants"
+            if not app_dir.is_dir() or not variants_dir.is_dir():
+                continue
+            for variant_dir in variants_dir.iterdir():
+                key = (app_dir.name, variant_dir.name)
+                if variant_dir.is_dir() and key not in latest:
+                    latest[key] = tag
     return latest
 
 
@@ -396,6 +415,7 @@ _TEXT = {
         "generated": "Generated",
         "stale": "Stale — no build activity for over 7 days; treat as out of date.",
         "withheld_note": "Withheld by the VirusTotal gate; not distributed.",
+        "integrated": "Included in the {source} build",
     },
     "ja": {
         "title": "# アプリの状態",
@@ -419,6 +439,7 @@ _TEXT = {
         "generated": "生成日時",
         "stale": "古い情報です — 7日以上ビルドの記録がありません。",
         "withheld_note": "VirusTotalゲートで差し止め中のため配布していません。",
+        "integrated": "{source}版に統合",
     },
 }
 
@@ -455,7 +476,7 @@ def _status_cell(
 def render(
     state: dict,
     targets: list[tuple[str, str]],
-    releases: dict[str, str],
+    releases: dict[tuple[str, str], str],
     language: str = "en",
     outcomes: dict[tuple[str, str], str] | None = None,
     *,
@@ -493,15 +514,27 @@ def render(
         # APK version, not the built one, and must never be printed
         # as the last built version (2026-12-25).
         detail = (details or {}).get((app, source)) or {}
+        integrated = INTEGRATED_LEGS.get((app, source))
         version = (
             str((published or {}).get((app, source)) or "").strip()
             or str(state.get(f"apk_{app}__{source}") or "").strip()
             or str(detail.get("version") or "").strip()
+            or (
+                str((published or {}).get(integrated) or "").strip()
+                if integrated
+                else ""
+            )
         )
         version_cell = f"`{version}`" if version else "—"
-        tag = releases.get(app)
+        tag = releases.get((app, source)) or (
+            releases.get(integrated) if integrated else None
+        )
         release_cell = _format_tag(tag) if tag else "—"
-        if (app, source) in withheld:
+        if integrated and (app, source) not in (outcomes or {}):
+            status_cell = text["integrated"].format(
+                source=SOURCE_LABELS.get(integrated[1], integrated[1])
+            )
+        elif (app, source) in withheld:
             # HQ-C-08: withheld apps are shown withheld, never "OK".
             status_cell = text["status"]["withheld"]
         else:

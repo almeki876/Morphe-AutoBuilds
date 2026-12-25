@@ -69,3 +69,41 @@ class StaleCoordinatesTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AppStatusPerLegDateTests(unittest.TestCase):
+    """A-D3: each leg shows its own last successful release date."""
+
+    def test_legs_of_one_app_show_their_own_dates(self):
+        from scripts import generate_app_status_md as status
+
+        rendered = status.render(
+            {},
+            [("youtube", "morphe"), ("youtube", "revanced-anddea")],
+            {
+                ("youtube", "morphe"): "2026.12.25.1547",
+                ("youtube", "revanced-anddea"): "2026.12.15.2220",
+            },
+            "en",
+            published={
+                ("youtube", "morphe"): "21.23.492",
+                ("youtube", "revanced-anddea"): "21.13.164",
+            },
+        )
+        self.assertIn("2026-12-25 15:47", rendered)
+        self.assertIn("2026-12-15 22:20", rendered)
+
+    def test_gboard_integrated_legs_show_integrated_record(self):
+        from scripts import generate_app_status_md as status
+
+        rendered = status.render(
+            {},
+            [("gboard", "jason"), ("gboard", "adobo"),
+             ("gboard", "morning-entree")],
+            {("gboard", "jason"): "2026.12.25.1547"},
+            "en",
+            published={("gboard", "jason"): "18.8.3"},
+        )
+        self.assertEqual(rendered.count("Included in the"), 2)
+        self.assertEqual(rendered.count("| Not yet built |"), 1)
+        self.assertEqual(rendered.count("`18.8.3`"), 3)
