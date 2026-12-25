@@ -12,7 +12,11 @@ from urllib.parse import urlencode, urljoin
 from bs4 import BeautifulSoup
 
 from src import utils
-from src.versioning import VersionCandidate, parse_candidate
+from src.versioning import (
+    VersionCandidate,
+    parse_candidate,
+    version_name_order_key,
+)
 
 
 _API_BASE = "https://www.uptodown.app/eapi"
@@ -33,11 +37,19 @@ _API_VERSIONS_MAX_PAGES = 20
 
 
 def _natural_version_key(version: str) -> tuple:
-    """Compare dotted/mixed versions numerically instead of lexicographically."""
-    return tuple(
+    """Canonical version order (src.versioning), natural fallback.
+
+    D-04: a private natural key ordered ``26.22.0+rc3`` above the
+    plain release while every other system ranked it below.
+    Unorderable names keep the old natural token order.
+    """
+    key = version_name_order_key(version)
+    if key is not None:
+        return (1, key, ())
+    return (0, ((0,), 0, 0), tuple(
         (0, int(part)) if part.isdigit() else (1, part.casefold())
         for part in re.findall(r"\d+|[^\d]+", version)
-    )
+    ))
 
 
 def _entry_candidate(entry: dict) -> VersionCandidate | None:

@@ -758,9 +758,10 @@ def _stability_component(version: str) -> list[int]:
     """
     lowered = version.casefold()
     for token, rank in _PRERELEASE_RANKS:
-        if re.search(rf"[-+_.]{token}\d*(?![a-z])", lowered):
-            return [0, rank]
-    return [1, 9]
+        match = re.search(rf"[-+_.]{token}[._]?(\d*)(?![a-z])", lowered)
+        if match:
+            return [0, rank, int(match.group(1)) if match.group(1) else 0]
+    return [1, 9, 0]
 
 
 def normalize_version(version: str) -> list[int]:
@@ -768,8 +769,15 @@ def normalize_version(version: str) -> list[int]:
     # are provenance, not version components.  Without this,
     # ``26.22.0+rc3-2026.12.02`` outranked the plain ``26.22.0``
     # release and ``26.16.0-rc2-2026.09.08`` outranked ``26.16.0``.
+    original = version
     version = version.split('+', 1)[0]
     version = re.sub(r"[-_.]\d{4}\.\d{1,2}\.\d{1,2}$", "", version)
+    # D-04: the prerelease number is not a version component
+    # (1.2.3-dev.1 must not outrank 1.2.3 via a 4th component).
+    version = re.sub(
+        r"[-+_.](?:alpha|beta|preview|pre|rc|dev|snapshot)"
+        r"(?:[._]?\d+)?(?![a-z])",
+        "", version, flags=re.IGNORECASE)
     parts = version.split('.')
     normalized = []
     for part in parts:
@@ -786,14 +794,16 @@ def normalize_version(version: str) -> list[int]:
         normalized.append(0)
 
     # Include build number in comparison for versions like "6.6 build 002"
-    build_match = re.search(r'build\s+(\d+)', version, re.IGNORECASE)
+    build_match = re.search(r'build[-\s]+(\d+)', version, re.IGNORECASE)
     normalized.append(int(build_match.group(1)) if build_match else 0)
 
     # Also check for parentheses format like "32.30.0(1575420)"
     paren_match = re.search(r'\((\d+)\)$', version)
     normalized.append(int(paren_match.group(1)) if paren_match else 0)
 
-    normalized.extend(_stability_component(version))
+    # D-04: a prerelease token after '+' (26.22.0+rc3) ranks below
+    # the plain release, matching src/versioning.py.
+    normalized.extend(_stability_component(original))
     return normalized
 
 def get_highest_version(versions: list[str]) -> str | None:

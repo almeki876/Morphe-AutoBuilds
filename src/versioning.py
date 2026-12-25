@@ -98,8 +98,16 @@ def version_name_order_key(name: str) -> tuple | None:
     ``1.21.0-release`` -> ``1.21.0``) false-fired as updates.  This
     key makes those comparisons explicit:
 
-    - ``+...`` build metadata is not a version component and is
-      dropped (``26.22.0+rc3-2026.12.02`` orders as ``26.22.0``).
+    - ``+...`` build metadata is not a version component and its
+      digits are dropped, but a prerelease token after ``+`` still
+      ranks below the plain release (``26.22.0+rc3-2026.12.02`` <
+      ``26.22.0``): vendors ship rc builds in that spelling, and the
+      cache/state order keys already treated it as a prerelease, so
+      detection ordering the other way could rewind state
+      (2026-12-25 reinspection D-04).  This is the one canonical
+      ordering; cache_policy / patch_bundle_cache /
+      save_successful_state mirror it and a cross-system test pins
+      sign agreement on shared vectors.
     - A separator-delimited prerelease token ranks below the plain
       release of the same components (``1.2.3-rc1`` < ``1.2.3``).
     - ``-release`` / architecture suffixes and trailing zero
@@ -113,7 +121,12 @@ def version_name_order_key(name: str) -> tuple | None:
     text = str(name).strip()
     if not text:
         return None
-    # Build metadata after '+' never orders releases.
+    # A prerelease token after '+' (vendor rc spelling) still ranks
+    # below the plain release; other build metadata never orders.
+    metadata_prerelease = None
+    if "+" in text:
+        metadata_prerelease = _PRERELEASE_TOKEN_RE.search(
+            "+" + text.split("+", 1)[1])
     text = text.split("+", 1)[0]
     text = _RELEASE_SUFFIX_RE.sub("", text)
     text = _ARCH_SUFFIX_RE.sub("", text)
@@ -125,11 +138,12 @@ def version_name_order_key(name: str) -> tuple | None:
         text = text[1:]
     prerelease_rank = 9
     prerelease_number = 0
-    match = _PRERELEASE_TOKEN_RE.search(text)
+    match = _PRERELEASE_TOKEN_RE.search(text) or metadata_prerelease
     if match:
         prerelease_rank = _PRERELEASE_RANK[match.group(1).casefold()]
         prerelease_number = int(match.group(2)) if match.group(2) else 0
-        text = text[: match.start()] + text[match.end() :]
+        if match is not metadata_prerelease:
+            text = text[: match.start()] + text[match.end() :]
     components = [int(part) for part in re.findall(r"\d+", text)]
     if not components:
         return None

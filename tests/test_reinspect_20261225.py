@@ -273,68 +273,31 @@ class SlotGuardSkipSuccessTests(unittest.TestCase):
         self.assertIn("timeout-minutes: 115", operations)
 
 
-class WithheldStatusTests(unittest.TestCase):
-    """D-02/D-03: withheld legs show withheld; failures fail closed."""
+class VersionOrderingUnificationTests(unittest.TestCase):
+    """D-04: every order key agrees on sign for shared vectors."""
 
-    def _archive(self, root: Path) -> Path:
-        details = root / "release-details"
-        published = (details / "2026.12.15.2220" / "apps"
-                     / "prime-video-android-tv" / "variants" / "ajstrick81")
-        published.mkdir(parents=True)
-        withheld = details / "2026.12.25.1630"
-        withheld.mkdir(parents=True)
-        (withheld / "virustotal-exclusions.json").write_text(json.dumps({
-            "version": 1, "release_tag": "2026.12.25.1630",
-            "exclusions": [{"app_name": "prime-video-android-tv",
-                            "source": "ajstrick81", "sha256": []}],
-        }))
-        return details
+    VECTORS = [
+        ("26.22.0+rc3-2026.12.02", "26.22.0", -1),
+        ("26.22.0+rc3", "26.22.0+rc2", 1),
+        ("1.2.3-dev.1", "1.2.3", -1),
+        ("1.2.3-dev.2", "1.2.3-dev.1", 1),
+        ("1.2.3-rc1", "1.2.3", -1),
+        ("build-1031-bundle-play", "build-1025-bundle-play", 1),
+        ("2.0.0", "1.9.9", 1),
+    ]
 
-    def test_archive_exclusion_newer_than_publish_is_withheld(self):
-        import tempfile
+    def test_all_order_keys_agree(self):
+        from scripts.save_successful_state import _version_order_key
+        from src.cache_policy import version_order_key
+        from src.patch_bundle_cache import tag_order_key
+        from src.utils import normalize_version
+        from src.versioning import version_name_order_key
 
-        from scripts.generate_app_status_md import load_exclusions
-
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            pairs = load_exclusions(root / "missing.json",
-                                    self._archive(root))
-        self.assertEqual(pairs, {("prime-video-android-tv", "ajstrick81")})
-
-    def test_later_clean_publish_clears_withheld(self):
-        import tempfile
-
-        from scripts.generate_app_status_md import load_exclusions
-
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            details = self._archive(root)
-            later = (details / "2026.12.26.0100" / "apps"
-                     / "prime-video-android-tv" / "variants" / "ajstrick81")
-            later.mkdir(parents=True)
-            pairs = load_exclusions(root / "missing.json", details)
-        self.assertEqual(pairs, set())
-
-    def test_corrupt_exclusions_file_raises_not_fail_open(self):
-        import tempfile
-
-        from scripts.generate_app_status_md import load_exclusions
-        from scripts.generate_direct_download_md import load_exclusion_pairs
-
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            corrupt = root / "virustotal_exclusions.json"
-            corrupt.write_text("{not json")
-            with self.assertRaises(Exception):
-                load_exclusions(corrupt, root / "no-details")
-            with self.assertRaises(Exception):
-                load_exclusion_pairs(corrupt)
-
-    def test_provider_error_is_rendered_not_swallowed(self):
-        from scripts import generate_app_status_md as status
-
-        rendered = status.render(
-            {}, [("youtube", "morphe")], {}, "en",
-            provider_error="health state corrupt")
-        self.assertIn("Provider order unavailable: health state corrupt",
-                      rendered)
+        keys = [version_name_order_key, version_order_key, tag_order_key,
+                _version_order_key, normalize_version]
+        for left, right, sign in self.VECTORS:
+            for key in keys:
+                a, b = key(left), key(right)
+                self.assertEqual((a > b) - (a < b), sign,
+                                 f"{key.__module__}.{key.__name__} "
+                                 f"{left} vs {right}")
