@@ -26,14 +26,19 @@ if str(REPOSITORY_ROOT) not in sys.path:
 from src import cache_policy
 from src.patch_bundle_cache import (
     CACHE_TAG,
+    CONTENT_MANIFEST_FILENAME,
     _get_github,
     _is_safe_cache_filename,
     _parse_manifest,
+    build_content_manifest,
+    content_manifest_stats,
     find_cache_release,
     is_cacheable_tool_file,
     is_patch_bundle_file,
     make_asset_name,
     parse_asset_name,
+    parse_content_manifest,
+    restore_cached_bundle_with_tag,
     upload_with_retry,
 )
 
@@ -688,7 +693,70 @@ def build_manifest(
 
 
 
-def plan_asset_cap_prune(existing_assets, effective_tags, cap):
+def _asset_sha256(asset) -> str | None:
+    """Server-side sha256 of a release asset, when the API reports it."""
+    digest = getattr(asset, "digest", None)
+    if isinstance(digest, str) and digest.startswith("sha256:"):
+        value = digest.split(":", 1)[1].casefold()
+        if len(value) == 64 and all(
+            char in "0123456789abcdef" for char in value
+        ):
+            return value
+    return None
+
+
+def _content_records(existing_assets, effective_tags, extra_records=()):
+    """Logical-key records for the content manifest (dedup).
+
+    One record per parseable non-manifest asset whose server digest
+    is known, plus caller-supplied records for logical keys stored
+    only via a canonical asset (deduped uploads skipped this run).
+    Candidates for a digest are ordered current-tag copies first,
+    then by name, so the canonical asset is a live bundle member
+    rather than a stale copy prune would otherwise evict.
+    """
+    by_digest: dict[str, list[str]] = defaultdict(list)
+    logicals: dict[str, tuple[str, int]] = {}
+    for name, asset in existing_assets.items():
+        if name == CONTENT_MANIFEST_FILENAME:
+            continue
+        if isinstance(getattr(asset, "state", None), str) and (
+            asset.state != "uploaded"
+        ):
+            continue
+        parsed = parse_asset_name(name)
+        if not parsed or parsed[2] == MANIFEST_FILENAME:
+            continue
+        sha256 = _asset_sha256(asset)
+        if sha256 is None:
+            continue
+        logicals[name] = (sha256, _safe_asset_size(asset))
+        by_digest[sha256].append(name)
+    for record in extra_records:
+        logicals[record["logical"]] = (record["sha256"], record["size"])
+        for candidate in record.get("candidates") or []:
+            if candidate not in by_digest[record["sha256"]]:
+                by_digest[record["sha256"]].append(candidate)
+
+    def _candidate_key(name: str):
+        parsed = parse_asset_name(name)
+        current = bool(
+            parsed and effective_tags.get(parsed[0]) == parsed[1]
+        )
+        return (0 if current else 1, name)
+
+    return [
+        {
+            "logical": logical,
+            "sha256": sha256,
+            "size": size,
+            "candidates": sorted(by_digest.get(sha256, []), key=_candidate_key),
+        }
+        for logical, (sha256, size) in sorted(logicals.items())
+    ]
+
+
+def plan_asset_cap_prune(existing_assets, effective_tags, cap, protected=()):
     """Asset names to delete so the draft fits the asset cap (P-22).
 
     Candidates are assets that cannot be a source's current bundle:
@@ -701,7 +769,13 @@ def plan_asset_cap_prune(existing_assets, effective_tags, cap):
     if cap <= 0 or len(existing_assets) <= cap:
         return []
     candidates = []
+    protected = set(protected) | {CONTENT_MANIFEST_FILENAME}
     for name, asset in existing_assets.items():
+        if name in protected:
+            # Canonical content asset referenced by other logical
+            # keys (refcount prune protection), or the content
+            # manifest itself: never an eviction candidate.
+            continue
         parsed = parse_asset_name(name)
         if parsed and effective_tags.get(parsed[0]) == parsed[1]:
             continue
@@ -719,6 +793,7 @@ def plan_intra_tag_prune(
     source_assets: list[tuple[str, str, Any]],
     tag: str,
     keep_filenames: set[str],
+    protected=(),
 ) -> list[str]:
     """Asset names at ``tag`` that are not part of the current set.
 
@@ -744,7 +819,9 @@ def plan_intra_tag_prune(
     present_names = {asset_name for asset_name, _tag, _obj in source_assets}
     doomed: list[str] = []
     for asset_name, asset_tag, _obj in source_assets:
-        if asset_tag != tag:
+        if asset_tag != tag or asset_name in set(protected):
+            # Refcount-protected canonical content asset: other
+            # logical keys resolve to these bytes.
             continue
         parsed = parse_asset_name(asset_name)
         if not parsed:
@@ -759,6 +836,188 @@ def plan_intra_tag_prune(
         ):
             doomed.append(asset_name)
     return doomed
+
+
+def _sync_content_manifest(
+    release,
+    existing_assets,
+    pruned_names,
+    effective_tags,
+    extra_records,
+    token,
+    repository,
+    assets_by_source,
+    assets_before,
+    bytes_before,
+) -> bool:
+    """Rebuild and upload the content manifest when it changed.
+
+    Entries cover every surviving logical asset with a known server
+    digest plus this run's deduped/uploaded logical keys.  An
+    unchanged manifest is not re-uploaded (no churn, no probe).
+    Replacement deletes the old asset first; readers in that window
+    fall back to legacy names (dual-read), so there is no
+    cache-miss storm.  Returns True when a new manifest was
+    uploaded.  Legacy duplicate copies are never deleted here.
+    """
+    surviving = {
+        name: asset
+        for name, asset in existing_assets.items()
+        if name not in pruned_names
+    }
+    records = _content_records(surviving, effective_tags, extra_records)
+    manifest = build_content_manifest(records)
+    entries = manifest["entries"]
+    if not entries:
+        logging.info(
+            "Content manifest: no digest-known logical keys; "
+            "skipping (legacy asset names only)"
+        )
+        return False
+    stats = content_manifest_stats(entries)
+    payload = (
+        json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True)
+        + "\n"
+    ).encode("utf-8")
+
+    existing = existing_assets.get(CONTENT_MANIFEST_FILENAME)
+    if existing is not None and CONTENT_MANIFEST_FILENAME not in pruned_names:
+        raw = _download_asset_bytes(existing, token)
+        current = parse_content_manifest(raw) if raw is not None else None
+        if current == entries:
+            logging.info(
+                "Content manifest unchanged: %d logical key(s), "
+                "%d distinct digest(s), %d duplicate entr(ies) "
+                "(%d duplicate byte(s) still stored as legacy copies)",
+                stats["entries"],
+                stats["digests"],
+                stats["duplicate_entries"],
+                stats["duplicate_bytes"],
+            )
+            return False
+
+    with tempfile.TemporaryDirectory() as manifest_dir:
+        manifest_path = Path(manifest_dir) / CONTENT_MANIFEST_FILENAME
+        manifest_path.write_bytes(payload)
+        if existing is not None:
+            try:
+                existing.delete_asset()
+            except Exception as e:
+                logging.warning(
+                    "Failed to replace content manifest %s: %s",
+                    CONTENT_MANIFEST_FILENAME,
+                    e,
+                )
+                return False
+        if not upload_with_retry(
+            release, manifest_path, CONTENT_MANIFEST_FILENAME
+        ):
+            logging.error(
+                "  ❌ Content manifest upload failed; readers keep "
+                "using legacy asset names (dual-read fallback)"
+            )
+            return False
+    new_logical = {
+        record["logical"]
+        for record in extra_records
+        if record["logical"] not in surviving
+    }
+    assets_after = (
+        len(surviving)
+        + len(new_logical)
+        + (0 if existing is not None else 1)
+    )
+    bytes_after = (
+        sum(_safe_asset_size(asset) for asset in surviving.values())
+        + sum(
+            record["size"]
+            for record in extra_records
+            if record["logical"] in new_logical
+            and record["candidates"][:1] == [record["logical"]]
+        )
+        + len(payload)
+        - (_safe_asset_size(existing) if existing is not None else 0)
+    )
+    logging.info(
+        "  ⬆️  Uploaded content manifest: %d logical key(s) -> "
+        "%d distinct digest(s); %d duplicate entr(ies), "
+        "%d duplicate byte(s) still stored as legacy copies "
+        "(not deleted in dual-read stage); draft assets "
+        "%d -> ~%d, bytes %d -> ~%d",
+        stats["entries"],
+        stats["digests"],
+        stats["duplicate_entries"],
+        stats["duplicate_bytes"],
+        assets_before,
+        assets_after,
+        bytes_before,
+        bytes_after,
+    )
+
+    # Real-run proof, only when the manifest changed and the
+    # workflow opted in: restore the smallest bundle that resolves
+    # at least one file through the content manifest, into a temp
+    # dir.  Failure is loud but not fatal -- legacy copies remain
+    # and readers fall back to them; legacy deletion stays blocked
+    # until this proof passes in a real run.
+    if os.environ.get("PATCH_BUNDLE_CONTENT_MANIFEST_PROBE") == "1":
+        manifested = {
+            (source, tag)
+            for source, source_assets in assets_by_source.items()
+            for asset_name, tag, _obj in source_assets
+            if asset_name not in pruned_names
+            for parsed in [parse_asset_name(asset_name)]
+            if parsed and parsed[2] == MANIFEST_FILENAME
+        }
+        totals: dict[tuple[str, str], int] = defaultdict(int)
+        deduped_sources: set[tuple[str, str]] = set()
+        for logical, entry in entries.items():
+            parsed = parse_asset_name(logical)
+            if not parsed:
+                continue
+            key = (parsed[0], parsed[1])
+            totals[key] += entry["size"]
+            if entry["asset"] != logical:
+                deduped_sources.add(key)
+        candidates = sorted(
+            (totals[key], key)
+            for key in deduped_sources & manifested
+        )
+        if not candidates:
+            logging.warning(
+                "  ⚠️ Content-manifest probe skipped: no manifested "
+                "bundle resolves through the content manifest yet"
+            )
+        else:
+            _total, (probe_source, probe_tag) = candidates[0]
+            with tempfile.TemporaryDirectory() as probe_dir:
+                restored, restored_tag = restore_cached_bundle_with_tag(
+                    probe_source,
+                    Path(probe_dir),
+                    repository=repository,
+                    token=token,
+                )
+            if restored and restored_tag == probe_tag:
+                logging.info(
+                    "  ✅ Content-manifest probe: restored %s@%s "
+                    "via content manifest + legacy fallback "
+                    "(%d file(s): %s)",
+                    probe_source,
+                    probe_tag,
+                    len(restored),
+                    ", ".join(restored),
+                )
+            else:
+                logging.error(
+                    "  ❌ Content-manifest probe FAILED for %s@%s "
+                    "(restored=%s tag=%s); legacy copies must not "
+                    "be deleted",
+                    probe_source,
+                    probe_tag,
+                    restored,
+                    restored_tag,
+                )
+    return True
 
 
 def main() -> int:
@@ -849,7 +1108,28 @@ def main() -> int:
     _effective = {
         source: _effective_tag(source) for source in configured_sources()
     }
-    for _name in plan_asset_cap_prune(existing_assets, _effective, _cap):
+    # Content dedup (dual-read stage): canonical assets referenced
+    # by other logical keys are prune-protected by refcount, and a
+    # digest already stored under any logical key is not uploaded
+    # again.  Legacy duplicate copies are kept until restore via
+    # the content manifest is proven in a real run.
+    _initial_records = _content_records(existing_assets, _effective)
+    _initial_entries = build_content_manifest(_initial_records)["entries"]
+    protected_assets: set[str] = cache_policy.protected_content_assets(
+        _initial_entries
+    )
+    digest_index: dict[str, list[str]] = defaultdict(list)
+    for _record in _initial_records:
+        for _candidate in _record["candidates"]:
+            if _candidate not in digest_index[_record["sha256"]]:
+                digest_index[_record["sha256"]].append(_candidate)
+    deduped_records: list[dict[str, Any]] = []
+    uploaded_records: list[dict[str, Any]] = []
+    _assets_before = _accounting["count"]
+    _bytes_before = _accounting["total_bytes"]
+    for _name in plan_asset_cap_prune(
+        existing_assets, _effective, _cap, protected_assets
+    ):
         try:
             existing_assets[_name].delete_asset()
             del existing_assets[_name]
@@ -953,12 +1233,60 @@ def main() -> int:
                         if entry[0] != asset_name
                     ]
 
+                # Content dedup: upload only when this digest is not
+                # already stored under another logical key.  The
+                # local sha256 is computed here, so a skipped upload
+                # is byte-verified, and the logical key is recorded
+                # in the content manifest pointing at the canonical
+                # asset (which becomes prune-protected).
+                local_sha256 = _sha256_file(file_path)
+                local_size = file_path.stat().st_size
+                canonical_candidates = [
+                    name
+                    for name in digest_index.get(local_sha256, [])
+                    if name != asset_name and name not in replaced_assets
+                ]
+                if canonical_candidates:
+                    canonical = canonical_candidates[0]
+                    protected_assets.add(canonical)
+                    verified_files[source_name].add(file_path.name)
+                    deduped_records.append(
+                        {
+                            "logical": asset_name,
+                            "sha256": local_sha256,
+                            "size": local_size,
+                            "candidates": canonical_candidates,
+                        }
+                    )
+                    assets_by_source[source_name].append(
+                        (asset_name, tag, None)
+                    )
+                    replaced_assets.discard(asset_name)
+                    logging.info(
+                        "  ♻️  Dedup: %s already stored as %s "
+                        "(sha256 %s); skipping duplicate upload",
+                        asset_name,
+                        canonical,
+                        local_sha256,
+                    )
+                    continue
+
                 logging.info("  ⬆️  Uploading patch bundle to draft release: %s", asset_name)
                 if upload_with_retry(release, file_path, asset_name):
                     uploaded_count += 1
                     replaced_assets.discard(asset_name)
                     assets_by_source[source_name].append((asset_name, tag, None))
                     uploaded_files[source_name].append(file_path)
+                    uploaded_records.append(
+                        {
+                            "logical": asset_name,
+                            "sha256": local_sha256,
+                            "size": local_size,
+                            "candidates": [asset_name],
+                        }
+                    )
+                    if asset_name not in digest_index[local_sha256]:
+                        digest_index[local_sha256].append(asset_name)
                 elif asset_name in replaced_assets:
                     logging.error(
                         "  ❌ Re-upload of %s failed after the stale asset "
@@ -1006,6 +1334,15 @@ def main() -> int:
 
         for asset_name, asset_tag, asset_obj in source_assets:
             if asset_tag != current_tag and asset_obj is not None:
+                if asset_name in protected_assets:
+                    # Canonical content asset: other logical keys
+                    # resolve to these bytes (refcount protection).
+                    logging.info(
+                        "  ♻️  Keeping canonical content asset %s "
+                        "(referenced by other logical keys)",
+                        asset_name,
+                    )
+                    continue
                 try:
                     asset_obj.delete_asset()
                     pruned_names.add(asset_name)
@@ -1042,7 +1379,9 @@ def main() -> int:
         }
         if not local_names.issubset(present_at_tag):
             continue
-        if plan_intra_tag_prune(source_name, source_assets, tag, local_names):
+        if plan_intra_tag_prune(
+            source_name, source_assets, tag, local_names, protected_assets
+        ):
             intra_tag_candidates[source_name] = (tag, local_names)
 
     # Integrity manifests (S-07): for every source whose files changed
@@ -1200,7 +1539,11 @@ def main() -> int:
                 )
                 continue
         doomed = plan_intra_tag_prune(
-            source_name, assets_by_source[source_name], tag, local_names
+            source_name,
+            assets_by_source[source_name],
+            tag,
+            local_names,
+            protected_assets,
         )
         objects = {
             asset_name: asset_obj
@@ -1239,6 +1582,19 @@ def main() -> int:
     }
     legacy_backfill_manifests(
         release, assets_by_source, effective_tags, token, pruned_names
+    )
+
+    _sync_content_manifest(
+        release,
+        existing_assets,
+        pruned_names,
+        effective_tags,
+        deduped_records + uploaded_records,
+        token,
+        repository,
+        assets_by_source,
+        _assets_before,
+        _bytes_before,
     )
 
     logging.info("✅ Patch bundle cache update complete (%d new asset(s) uploaded).", uploaded_count)

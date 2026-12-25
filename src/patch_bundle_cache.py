@@ -16,6 +16,7 @@ import logging
 import mimetypes
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 import time
@@ -39,6 +40,17 @@ CACHE_RELEASE_MSG = (
     "intentionally hidden and must not be published manually."
 )
 MANIFEST_FILENAME = "cache-manifest.json"
+# Content-addressed dedup (2026-12-26, dual-read stage): one manifest
+# asset in the same draft maps every logical asset name
+# (source--tag--file) to the sha256 of its bytes and to the single
+# canonical asset that stores those bytes.  Identical bytes under many
+# logical keys (measured: the CLI jar x44, ~2.23 GB of duplicates) are
+# uploaded once; readers resolve logical -> digest -> canonical asset
+# and fall back to the legacy logical asset name when the content
+# manifest is absent, corrupt, or disagrees with the per-source
+# manifest.  Legacy copies are NOT deleted in this stage: deletion
+# waits until a real run proves restore via this manifest.
+CONTENT_MANIFEST_FILENAME = "content-manifest-v1.json"
 
 # Values that name a moving target rather than a release.  A cached
 # bundle recorded under one of these is not a pin: it must never be
@@ -327,6 +339,127 @@ def _parse_manifest(raw: bytes, source_name: str, tag: str) -> dict[str, tuple[s
     return expected
 
 
+def _is_sha256_hex(value: Any) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and all(char in "0123456789abcdef" for char in value.casefold())
+    )
+
+
+def parse_content_manifest(raw: bytes) -> dict[str, dict[str, Any]] | None:
+    """Validate a content-manifest payload.
+
+    Returns ``{logical_asset_name: {"sha256", "size", "asset"}}`` or
+    None when missing/corrupt/invalid.  Any single invalid entry
+    invalidates the whole manifest: readers then use the legacy
+    logical names (dual-read fallback) instead of trusting a
+    partially-good index, and never install bytes the per-source
+    sha256 manifest does not also assert.
+    """
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    if not isinstance(data, dict) or data.get("version") != 1:
+        return None
+    entries = data.get("entries")
+    if not isinstance(entries, dict) or not entries:
+        return None
+    parsed: dict[str, dict[str, Any]] = {}
+    for logical, entry in entries.items():
+        if not isinstance(logical, str) or not isinstance(entry, dict):
+            return None
+        logical_parsed = parse_asset_name(logical)
+        if not logical_parsed or logical_parsed[2] == MANIFEST_FILENAME:
+            return None
+        sha256 = entry.get("sha256")
+        size = entry.get("size")
+        asset = entry.get("asset")
+        if (
+            not _is_sha256_hex(sha256)
+            or isinstance(size, bool)
+            or not isinstance(size, int)
+            or size < 0
+            or not _is_safe_cache_filename(asset)
+            or asset == CONTENT_MANIFEST_FILENAME
+        ):
+            return None
+        parsed[logical] = {
+            "sha256": sha256.casefold(),
+            "size": size,
+            "asset": asset,
+        }
+    return parsed
+
+
+def build_content_manifest(
+    records: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Build the content manifest from logical-key records.
+
+    Each record is ``{"logical", "sha256", "size", "candidates"}``
+    where ``candidates`` are the asset names actually storing those
+    bytes, best first (the writer prefers a copy at its source's
+    current tag).  The first candidate becomes the canonical asset;
+    records without a candidate or a valid digest are dropped rather
+    than pointing at bytes that may not exist.  ``digests`` carries
+    the refcount prune protection is computed from.
+    """
+    entries: dict[str, dict[str, Any]] = {}
+    for record in records:
+        logical = record.get("logical")
+        sha256 = record.get("sha256")
+        size = record.get("size")
+        candidates = [
+            name
+            for name in record.get("candidates") or []
+            if _is_safe_cache_filename(name)
+            and name != CONTENT_MANIFEST_FILENAME
+        ]
+        if (
+            not isinstance(logical, str)
+            or not parse_asset_name(logical)
+            or parse_asset_name(logical)[2] == MANIFEST_FILENAME
+            or not _is_sha256_hex(sha256)
+            or isinstance(size, bool)
+            or not isinstance(size, int)
+            or size < 0
+            or not candidates
+        ):
+            continue
+        entries[logical] = {
+            "sha256": sha256.casefold(),
+            "size": size,
+            "asset": candidates[0],
+        }
+    digests: dict[str, dict[str, Any]] = {}
+    for entry in entries.values():
+        slot = digests.setdefault(
+            entry["sha256"],
+            {"asset": entry["asset"], "size": entry["size"], "refcount": 0},
+        )
+        slot["refcount"] += 1
+    return {"version": 1, "entries": entries, "digests": digests}
+
+
+def content_manifest_stats(entries: dict[str, dict[str, Any]]) -> dict[str, int]:
+    """Entry/digest/duplicate accounting for logs and prune plans."""
+    by_digest: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for entry in entries.values():
+        by_digest[entry["sha256"]].append(entry)
+    return {
+        "entries": len(entries),
+        "digests": len(by_digest),
+        "duplicate_entries": len(entries) - len(by_digest),
+        "duplicate_bytes": sum(
+            entry["size"]
+            for group in by_digest.values()
+            for entry in group[1:]
+        ),
+    }
+
+
 def _verify_and_install(
     staged: dict[str, Path],
     source_name: str,
@@ -568,6 +701,161 @@ def get_cached_bundle_tags_with_status(
     return {}, False
 
 
+def _gh_download_patterns(
+    repo_slug: str, env: dict, patterns: list[str], dest_dir: Path
+) -> bool:
+    cmd = ["gh", "release", "download", CACHE_TAG, "--repo", repo_slug]
+    for pattern in patterns:
+        cmd.extend(["--pattern", pattern])
+    cmd.extend(["--dir", str(dest_dir), "--clobber"])
+    result = subprocess.run(
+        cmd, env=env, capture_output=True, text=True, check=False
+    )
+    return result.returncode == 0
+
+
+def _apply_content_manifest_gh(
+    staged_by_tag: dict[str, dict[str, Path]],
+    staging_dir: Path,
+    source_name: str,
+    repo_slug: str,
+    env: dict,
+) -> None:
+    """Dual-read resolution over the gh-staged legacy download.
+
+    Downloads the content manifest (one small asset) and, for every
+    staged tag whose per-source manifest agrees with a content entry,
+    the canonical asset storing those bytes (one batched download).
+    A missing/corrupt content manifest, a digest disagreement, or a
+    missing/mismatched canonical asset leaves the legacy staged file
+    in place for that filename -- fail-safe to the pre-dedup path,
+    never a wrong bundle (the per-source sha256 verification in
+    _verify_and_install is unchanged) and never a retry storm (at
+    most two extra gh calls per restore).
+    """
+    manifest_dir = staging_dir / ".content-manifest"
+    manifest_dir.mkdir(parents=True, exist_ok=True)
+    if not _gh_download_patterns(
+        repo_slug, env, [CONTENT_MANIFEST_FILENAME], manifest_dir
+    ):
+        logging.info(
+            "  ℹ️ No content manifest in patch bundle cache; "
+            "restoring %s via legacy asset names",
+            source_name,
+        )
+        return
+    manifest_path = manifest_dir / CONTENT_MANIFEST_FILENAME
+    try:
+        entries = parse_content_manifest(manifest_path.read_bytes())
+    except OSError:
+        entries = None
+    if entries is None:
+        logging.warning(
+            "  ⚠️ Content manifest is corrupt/invalid; restoring %s "
+            "via legacy asset names",
+            source_name,
+        )
+        return
+
+    plans: dict[str, dict[str, dict[str, Any]]] = {}
+    needed: set[str] = set()
+    for tag, files in staged_by_tag.items():
+        manifest_file = files.get(MANIFEST_FILENAME)
+        if manifest_file is None:
+            continue
+        try:
+            expected = _parse_manifest(
+                manifest_file.read_bytes(), source_name, tag
+            )
+        except OSError:
+            expected = None
+        if expected is None:
+            continue
+        for filename, (want_sha, want_size) in expected.items():
+            logical = make_asset_name(source_name, tag, filename)
+            entry = entries.get(logical)
+            if entry is None or entry["asset"] == logical:
+                continue
+            if entry["sha256"] != want_sha or entry["size"] != want_size:
+                logging.warning(
+                    "  ⚠️ Content manifest entry for %s disagrees with "
+                    "the bundle manifest (digest/size); using the "
+                    "legacy asset for %s",
+                    logical,
+                    filename,
+                )
+                continue
+            plans.setdefault(tag, {})[filename] = entry
+            if not (staging_dir / entry["asset"]).is_file():
+                needed.add(entry["asset"])
+    if needed and not _gh_download_patterns(
+        repo_slug, env, sorted(needed), staging_dir
+    ):
+        logging.warning(
+            "  ⚠️ Could not download canonical content asset(s) %s; "
+            "using legacy assets where present",
+            sorted(needed),
+        )
+    for tag, file_plans in plans.items():
+        for filename, entry in file_plans.items():
+            canonical_path = staging_dir / entry["asset"]
+            try:
+                verified = (
+                    canonical_path.is_file()
+                    and canonical_path.stat().st_size == entry["size"]
+                    and _sha256_file(canonical_path) == entry["sha256"]
+                )
+            except OSError:
+                verified = False
+            if not verified:
+                logging.warning(
+                    "  ⚠️ Canonical asset %s for %s@%s/%s is missing or "
+                    "fails sha256; using the legacy asset where present",
+                    entry["asset"],
+                    source_name,
+                    tag,
+                    filename,
+                )
+                continue
+            resolved_dir = staging_dir / ".resolved" / tag
+            resolved_dir.mkdir(parents=True, exist_ok=True)
+            resolved_path = resolved_dir / filename
+            shutil.copyfile(canonical_path, resolved_path)
+            staged_by_tag[tag][filename] = resolved_path
+            logging.info(
+                "  ⚡ Content-manifest resolution: %s -> %s "
+                "(sha256 %s) for %s@%s/%s",
+                make_asset_name(source_name, tag, filename),
+                entry["asset"],
+                entry["sha256"],
+                source_name,
+                tag,
+                filename,
+            )
+
+
+def _download_asset_curl(asset: Any, dest_path: Path, tok: str) -> bool:
+    """Download one release asset to dest_path via .part + rename."""
+    part_path = dest_path.with_name(dest_path.name + ".part")
+    headers = ["-H", "Accept: application/octet-stream"]
+    config = ""
+    if tok:
+        # AC-06: credentials via stdin config, never argv.
+        headers.extend(["--config", "-"])
+        config = f'header = "Authorization: token {tok}"\n'
+    cmd = [
+        "curl", "-fsSL", "--retry", "3", *headers,
+        asset.url, "-o", str(part_path),
+    ]
+    if subprocess.run(
+        cmd, capture_output=True, check=False, input=config.encode()
+    ).returncode != 0:
+        part_path.unlink(missing_ok=True)
+        return False
+    part_path.replace(dest_path)
+    return True
+
+
 def restore_cached_bundle_with_tag(
     source_name: str,
     dest_dir: Path,
@@ -623,6 +911,9 @@ def restore_cached_bundle_with_tag(
                             )
                             continue
                         staged_by_tag[tag][orig_filename] = downloaded
+                    _apply_content_manifest_gh(
+                        staged_by_tag, staging_dir, source_name, repo_slug, env
+                    )
                     candidates = _ordered_cached_tags(
                         tag
                         for tag, files in staged_by_tag.items()
@@ -668,6 +959,7 @@ def restore_cached_bundle_with_tag(
             rel = find_cache_release(repo, create=False)
             if rel:
                 assets_by_tag: dict[str, list[tuple[Any, str]]] = defaultdict(list)
+                assets_by_name: dict[str, Any] = {}
                 for asset in rel.get_assets():
                     # A starter asset is an interrupted upload: its
                     # bytes are incomplete by definition and must
@@ -679,11 +971,36 @@ def restore_cached_bundle_with_tag(
                             asset.name,
                         )
                         continue
+                    assets_by_name[asset.name] = asset
                     parsed = parse_asset_name(asset.name)
                     if not parsed or parsed[0] != source_name:
                         continue
                     _, tag, orig_filename = parsed
                     assets_by_tag[tag].append((asset, orig_filename))
+                # Dual-read: load the content manifest when present.
+                # Absent/corrupt means legacy logical names only.
+                content_entries: dict[str, dict[str, Any]] | None = None
+                content_asset = assets_by_name.get(CONTENT_MANIFEST_FILENAME)
+                if content_asset is not None:
+                    with tempfile.TemporaryDirectory(
+                        prefix=".content-manifest-", dir=dest_dir
+                    ) as manifest_staging:
+                        manifest_path = (
+                            Path(manifest_staging) / CONTENT_MANIFEST_FILENAME
+                        )
+                        if _download_asset_curl(content_asset, manifest_path, tok):
+                            try:
+                                content_entries = parse_content_manifest(
+                                    manifest_path.read_bytes()
+                                )
+                            except OSError:
+                                content_entries = None
+                    if content_entries is None:
+                        logging.warning(
+                            "  ⚠️ Content manifest is corrupt/invalid; "
+                            "restoring %s via legacy asset names",
+                            source_name,
+                        )
                 # Audit M1: validate every selected-tag filename
                 # BEFORE any download writes to disk.  The old code
                 # built the curl output path from the raw asset name
@@ -702,10 +1019,27 @@ def restore_cached_bundle_with_tag(
                         source_name,
                     )
                     return [], None
+                def _tag_has_bundle(tag: str, entries: list) -> bool:
+                    if any(fn != MANIFEST_FILENAME for _, fn in entries):
+                        return True
+                    # Deduped bundle: only the per-source manifest
+                    # remains under this source's names, the bytes
+                    # resolve through the content manifest.
+                    if content_entries and any(
+                        fn == MANIFEST_FILENAME for _, fn in entries
+                    ):
+                        return any(
+                            (parsed := parse_asset_name(logical))
+                            and parsed[0] == source_name
+                            and parsed[1] == tag
+                            for logical in content_entries
+                        )
+                    return False
+
                 candidates = _ordered_cached_tags(
                     tag
                     for tag, entries in assets_by_tag.items()
-                    if any(fn != MANIFEST_FILENAME for _, fn in entries)
+                    if _tag_has_bundle(tag, entries)
                 )
                 if not candidates:
                     if assets_by_tag:
@@ -725,27 +1059,151 @@ def restore_cached_bundle_with_tag(
                     ) as staging:
                         staging_dir = Path(staging)
                         staged: dict[str, Path] = {}
+                        legacy_by_file = {
+                            fn: asset
+                            for asset, fn in assets_by_tag[selected]
+                        }
+                        # Manifest first: it decides which files the
+                        # bundle must contain, so content-manifest
+                        # resolution can supply files whose legacy
+                        # asset was deduped away.
+                        manifest_asset = legacy_by_file.get(MANIFEST_FILENAME)
+                        expected = None
+                        if manifest_asset is not None:
+                            manifest_path = staging_dir / MANIFEST_FILENAME
+                            if _download_asset_curl(
+                                manifest_asset, manifest_path, tok
+                            ):
+                                staged[MANIFEST_FILENAME] = manifest_path
+                                try:
+                                    expected = _parse_manifest(
+                                        manifest_path.read_bytes(),
+                                        source_name,
+                                        selected,
+                                    )
+                                except OSError:
+                                    expected = None
                         download_failed = False
-                        for asset, orig_filename in assets_by_tag[selected]:
-                            part_path = staging_dir / f"{orig_filename}.part"
-                            headers = ["-H", "Accept: application/octet-stream"]
-                            config = ""
-                            if tok:
-                                # AC-06: credentials via stdin config, never argv.
-                                headers.extend(["--config", "-"])
-                                config = f'header = "Authorization: token {tok}"\n'
-                            cmd = ["curl", "-fsSL", "--retry", "3", *headers, asset.url, "-o", str(part_path)]
-                            if subprocess.run(cmd, capture_output=True, check=False, input=config.encode()).returncode != 0:
+                        if expected is not None:
+                            extra_legacy = (
+                                set(legacy_by_file)
+                                - {MANIFEST_FILENAME}
+                                - set(expected)
+                            )
+                            if extra_legacy:
+                                # Preserve the fail-closed set check:
+                                # legacy assets the manifest does not
+                                # list reject this tag, exactly as the
+                                # gh path's staged-set comparison does.
                                 logging.error(
-                                    "  ❌ Failed to download cached file %s for %s@%s",
-                                    orig_filename,
+                                    "  ❌ Cached bundle for %s@%s has "
+                                    "extra legacy files %s; refusing "
+                                    "this tag",
                                     source_name,
                                     selected,
+                                    sorted(extra_legacy),
                                 )
-                                download_failed = True
-                                break
+                                continue
+                        filenames = (
+                            sorted(expected)
+                            if expected is not None
+                            else sorted(
+                                fn
+                                for fn in legacy_by_file
+                                if fn != MANIFEST_FILENAME
+                            )
+                        )
+                        for orig_filename in filenames:
+                            logical = make_asset_name(
+                                source_name, selected, orig_filename
+                            )
+                            entry = (
+                                content_entries.get(logical)
+                                if content_entries
+                                else None
+                            )
+                            canonical_asset = None
+                            if entry is not None and expected is not None:
+                                want_sha, want_size = expected[orig_filename]
+                                if (
+                                    entry["sha256"] == want_sha
+                                    and entry["size"] == want_size
+                                    and entry["asset"] != logical
+                                ):
+                                    canonical_asset = assets_by_name.get(
+                                        entry["asset"]
+                                    )
+                                    if canonical_asset is None:
+                                        logging.warning(
+                                            "  ⚠️ Canonical asset %s for "
+                                            "%s is absent; using the "
+                                            "legacy asset where present",
+                                            entry["asset"],
+                                            logical,
+                                        )
+                                elif entry["asset"] != logical:
+                                    logging.warning(
+                                        "  ⚠️ Content manifest entry "
+                                        "for %s disagrees with the "
+                                        "bundle manifest; using the "
+                                        "legacy asset",
+                                        logical,
+                                    )
                             final_path = staging_dir / orig_filename
-                            part_path.replace(final_path)
+                            downloaded = False
+                            if canonical_asset is not None and (
+                                _download_asset_curl(
+                                    canonical_asset, final_path, tok
+                                )
+                            ):
+                                try:
+                                    downloaded = (
+                                        final_path.stat().st_size
+                                        == entry["size"]
+                                        and _sha256_file(final_path)
+                                        == entry["sha256"]
+                                    )
+                                except OSError:
+                                    downloaded = False
+                                if downloaded:
+                                    logging.info(
+                                        "  ⚡ Content-manifest "
+                                        "resolution: %s -> %s "
+                                        "(sha256 %s) for %s@%s/%s",
+                                        logical,
+                                        entry["asset"],
+                                        entry["sha256"],
+                                        source_name,
+                                        selected,
+                                        orig_filename,
+                                    )
+                                else:
+                                    logging.warning(
+                                        "  ⚠️ Canonical asset %s for "
+                                        "%s fails sha256; using the "
+                                        "legacy asset where present",
+                                        entry["asset"],
+                                        logical,
+                                    )
+                                    final_path.unlink(missing_ok=True)
+                            if not downloaded:
+                                legacy_asset = legacy_by_file.get(
+                                    orig_filename
+                                )
+                                if legacy_asset is None or not (
+                                    _download_asset_curl(
+                                        legacy_asset, final_path, tok
+                                    )
+                                ):
+                                    logging.error(
+                                        "  ❌ Failed to download cached "
+                                        "file %s for %s@%s",
+                                        orig_filename,
+                                        source_name,
+                                        selected,
+                                    )
+                                    download_failed = True
+                                    break
                             staged[orig_filename] = final_path
                         if download_failed:
                             continue

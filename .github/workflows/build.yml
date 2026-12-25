@@ -277,6 +277,11 @@ jobs:
           UPDATED_SOURCES: ${{ github.event.inputs.updated_sources }}
           UPDATED_APPS: ${{ github.event.inputs.updated_apps }}
           APK_UPDATED_APPS: ${{ github.event.inputs.apk_updated_apps }}
+          # Content-dedup dual-read proof: when (and only when) the
+          # content manifest changes, restore one deduped bundle
+          # through it in this step. Legacy copies stay until that
+          # proof passes in a real run.
+          PATCH_BUNDLE_CONTENT_MANIFEST_PROBE: "1"
         run: python3 -m scripts.update_patch_bundle_cache
 
       # Install the checksum-pinned Play clients once per run into

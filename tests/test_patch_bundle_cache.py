@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from src import patch_bundle_cache
+from src import cache_policy, patch_bundle_cache
 from scripts import update_patch_bundle_cache
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -72,12 +72,23 @@ class _FakeGhReleaseDownload:
     def __call__(self, cmd, **kwargs):
         self.calls.append((list(cmd), kwargs))
         dest = Path(cmd[cmd.index("--dir") + 1])
-        pattern = cmd[cmd.index("--pattern") + 1]
+        patterns = [
+            cmd[index + 1]
+            for index, arg in enumerate(cmd)
+            if arg == "--pattern"
+        ]
         dest.mkdir(parents=True, exist_ok=True)
+        matched = False
         for name, data in self.remote_assets.items():
-            if fnmatch.fnmatchcase(name, pattern):
+            if any(fnmatch.fnmatchcase(name, pattern) for pattern in patterns):
+                matched = True
                 (dest / name).write_bytes(data)
-        return mock.Mock(returncode=0, stdout="", stderr="")
+        # Real gh exits nonzero when a pattern matches no asset; the
+        # dual-read content-manifest probe relies on that to fall
+        # back to legacy names when no manifest exists yet.
+        return mock.Mock(
+            returncode=0 if matched else 1, stdout="", stderr=""
+        )
 
 
 class PatchBundleCacheTests(unittest.TestCase):
@@ -132,7 +143,12 @@ class PatchBundleCacheTests(unittest.TestCase):
             self.assertEqual(
                 (dest_dir / "patches.mpp").read_bytes(), b"fake mpp content"
             )
-            self.assertEqual(len(gh.calls), 1)
+            # Dual-read: legacy download + one content-manifest probe
+            # (absent here, so the legacy names above are what restored).
+            self.assertEqual(len(gh.calls), 2)
+            self.assertIn(
+                patch_bundle_cache.CONTENT_MANIFEST_FILENAME, gh.calls[1][0]
+            )
             cmd, kwargs = gh.calls[0]
             # W1-09: the download now lands in a staging directory
             # inside dest_dir (verified there, then installed), so
@@ -205,7 +221,8 @@ class PatchBundleCacheTests(unittest.TestCase):
             # AO-X-18a: assert the EXACT uploaded set — a duplicate or
             # extra upload must fail this test (assert_any_call let
             # both through).
-            self.assertEqual(fake_upload.call_count, 2)
+            # Bundle + per-source manifest + content manifest (dedup).
+            self.assertEqual(fake_upload.call_count, 3)
             self.assertIn(
                 mock.call(
                     fake_release,
@@ -227,6 +244,7 @@ class PatchBundleCacheTests(unittest.TestCase):
                         patch_bundle_cache.make_asset_name(
                             "morphe", "v2.0.0", "patches-v2.mpp"
                         ),
+                        patch_bundle_cache.CONTENT_MANIFEST_FILENAME,
                     ]
                 ),
             )
@@ -415,7 +433,8 @@ class RestoreViaGhRealismTests(unittest.TestCase):
             self.assertEqual(
                 [p.name for p in dest_dir.iterdir() if "--" in p.name], []
             )
-            self.assertEqual(len(gh.calls), 1)
+            # Legacy download + content-manifest probe (absent: fallback).
+            self.assertEqual(len(gh.calls), 2)
 
     def test_prefix_colliding_sources_do_not_cross_restore(self) -> None:
         # "morphe" is a textual prefix of "morphe-extended"; the gh
@@ -1001,6 +1020,261 @@ class R7B2ManifestlessDeadlockTests(unittest.TestCase):
                 )
             self.assertEqual(restored, [])
             self.assertFalse((dest_dir / "patches.mpp").exists())
+
+
+class ContentManifestDedupTests(unittest.TestCase):
+    """Dual-read content dedup (2026-12-26): logical -> digest ->
+    canonical asset, legacy name fallback, refcount prune guard."""
+
+    def _remote(self, *, legacy_jar=True, canonical=None, entry_sha=None,
+                content_raw=None):
+        jar = _zip_bytes({"cli.txt": b"shared cli jar"})
+        patches = _zip_bytes({"patches.txt": b"beta patches"})
+        remote = _remote_with_manifest(
+            "beta", "v1", {"patches.mpp": patches, "cli.jar": jar}
+        )
+        beta_jar = patch_bundle_cache.make_asset_name("beta", "v1", "cli.jar")
+        alpha_jar = patch_bundle_cache.make_asset_name("alpha", "v1", "cli.jar")
+        if not legacy_jar:
+            del remote[beta_jar]
+        remote[alpha_jar] = jar if canonical is None else canonical
+        if content_raw is None:
+            manifest = patch_bundle_cache.build_content_manifest([
+                {
+                    "logical": beta_jar,
+                    "sha256": entry_sha or hashlib.sha256(jar).hexdigest(),
+                    "size": len(jar),
+                    "candidates": [alpha_jar],
+                },
+                {
+                    "logical": patch_bundle_cache.make_asset_name(
+                        "beta", "v1", "patches.mpp"
+                    ),
+                    "sha256": hashlib.sha256(patches).hexdigest(),
+                    "size": len(patches),
+                    "candidates": [
+                        patch_bundle_cache.make_asset_name(
+                            "beta", "v1", "patches.mpp"
+                        )
+                    ],
+                },
+            ])
+            content_raw = json.dumps(manifest).encode("utf-8")
+        remote[patch_bundle_cache.CONTENT_MANIFEST_FILENAME] = content_raw
+        return remote, jar, alpha_jar
+
+    def _restore(self, remote):
+        gh = _FakeGhReleaseDownload(remote)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        dest_dir = Path(tmp.name)
+        with mock.patch("subprocess.run", gh):
+            restored = patch_bundle_cache.restore_cached_bundle(
+                "beta", dest_dir, repository="owner/repo", token="test-token"
+            )
+        return restored, dest_dir, gh
+
+    def test_restore_via_content_manifest_without_legacy_copy(self):
+        remote, jar, alpha_jar = self._remote(legacy_jar=False)
+        restored, dest_dir, gh = self._restore(remote)
+        self.assertEqual(sorted(restored), ["cli.jar", "patches.mpp"])
+        self.assertEqual((dest_dir / "cli.jar").read_bytes(), jar)
+        patterns = [
+            arg for cmd, _ in gh.calls for arg in cmd
+        ]
+        self.assertIn(alpha_jar, patterns)
+
+    def test_corrupt_content_manifest_falls_back_to_legacy(self):
+        remote, jar, _ = self._remote(content_raw=b"not json")
+        restored, dest_dir, _gh = self._restore(remote)
+        self.assertEqual(sorted(restored), ["cli.jar", "patches.mpp"])
+        self.assertEqual((dest_dir / "cli.jar").read_bytes(), jar)
+
+    def test_digest_mismatch_falls_back_to_legacy_no_wrong_bundle(self):
+        remote, jar, alpha_jar = self._remote(entry_sha="0" * 64)
+        restored, dest_dir, gh = self._restore(remote)
+        self.assertEqual(sorted(restored), ["cli.jar", "patches.mpp"])
+        self.assertEqual((dest_dir / "cli.jar").read_bytes(), jar)
+        patterns = [arg for cmd, _ in gh.calls for arg in cmd]
+        self.assertNotIn(alpha_jar, patterns)
+
+    def test_wrong_canonical_bytes_fall_back_to_legacy(self):
+        jar = _zip_bytes({"cli.txt": b"shared cli jar"})
+        wrong = b"x" * len(jar)
+        remote, _jar, _ = self._remote(canonical=wrong)
+        restored, dest_dir, _gh = self._restore(remote)
+        self.assertEqual(sorted(restored), ["cli.jar", "patches.mpp"])
+        self.assertEqual((dest_dir / "cli.jar").read_bytes(), jar)
+
+    def test_wrong_canonical_without_legacy_installs_nothing(self):
+        jar = _zip_bytes({"cli.txt": b"shared cli jar"})
+        remote, _jar, _ = self._remote(
+            legacy_jar=False, canonical=b"x" * len(jar)
+        )
+        restored, dest_dir, _gh = self._restore(remote)
+        self.assertEqual(restored, [])
+        self.assertFalse((dest_dir / "cli.jar").exists())
+
+    def test_parse_content_manifest_rejects_invalid_entry(self):
+        remote, _jar, _ = self._remote()
+        raw = remote[patch_bundle_cache.CONTENT_MANIFEST_FILENAME]
+        entries = patch_bundle_cache.parse_content_manifest(raw)
+        self.assertIsNotNone(entries)
+        stats = patch_bundle_cache.content_manifest_stats(entries)
+        self.assertEqual(stats["entries"], 2)
+        bad = json.loads(raw)
+        bad["entries"][next(iter(bad["entries"]))]["sha256"] = "nope"
+        self.assertIsNone(
+            patch_bundle_cache.parse_content_manifest(
+                json.dumps(bad).encode("utf-8")
+            )
+        )
+
+    def test_refcount_protection_blocks_all_prune_plans(self):
+        remote, _jar, alpha_jar = self._remote()
+        entries = patch_bundle_cache.parse_content_manifest(
+            remote[patch_bundle_cache.CONTENT_MANIFEST_FILENAME]
+        )
+        protected = cache_policy.protected_content_assets(entries)
+        self.assertEqual(protected, {alpha_jar})
+        self.assertEqual(
+            cache_policy.content_refcounts(entries)[alpha_jar], 1
+        )
+        asset = mock.Mock()
+        asset.created_at = None
+        asset.updated_at = None
+        assets = {
+            alpha_jar: asset,
+            patch_bundle_cache.CONTENT_MANIFEST_FILENAME: asset,
+            "stale--v0--old.mpp": asset,
+        }
+        doomed = update_patch_bundle_cache.plan_asset_cap_prune(
+            assets, {"alpha": "v2"}, cap=1, protected=protected
+        )
+        self.assertNotIn(alpha_jar, doomed)
+        self.assertNotIn(
+            patch_bundle_cache.CONTENT_MANIFEST_FILENAME, doomed
+        )
+        intra = update_patch_bundle_cache.plan_intra_tag_prune(
+            "alpha",
+            [(alpha_jar, "v1", object())],
+            "v1",
+            set(),
+            protected,
+        )
+        self.assertEqual(intra, [])
+
+    def test_writer_skips_duplicate_upload_and_records_logical_key(self):
+        jar = _zip_bytes({"cli.txt": b"shared cli jar"})
+        alpha_patches = _zip_bytes({"patches.txt": b"alpha"})
+        beta_patches = _zip_bytes({"patches.txt": b"beta"})
+        with tempfile.TemporaryDirectory() as tmp:
+            tools_dir = Path(tmp) / "tools"
+            for source, patches in (
+                ("alpha", alpha_patches),
+                ("beta", beta_patches),
+            ):
+                source_dir = tools_dir / source
+                source_dir.mkdir(parents=True)
+                (source_dir / "patches.mpp").write_bytes(patches)
+                (source_dir / "cli.jar").write_bytes(jar)
+
+            def asset(source, filename, data):
+                obj = mock.Mock()
+                obj.name = patch_bundle_cache.make_asset_name(
+                    source, "v1", filename
+                )
+                obj.size = len(data) if data else 1
+                obj.state = "uploaded"
+                obj.digest = (
+                    "sha256:" + hashlib.sha256(data).hexdigest()
+                    if data is not None
+                    else None
+                )
+                obj.url = None
+                obj.browser_download_url = None
+                obj.delete_asset = mock.Mock()
+                return obj
+
+            existing = [
+                asset("alpha", "patches.mpp", alpha_patches),
+                asset("alpha", "cli.jar", jar),
+                asset("alpha", "cache-manifest.json", None),
+            ]
+            fake_release = mock.Mock()
+            fake_release.tag_name = patch_bundle_cache.CACHE_TAG
+            fake_release.get_assets.return_value = existing
+            fake_repo = mock.Mock()
+            fake_repo.get_releases.return_value = [fake_release]
+            fake_gh = mock.Mock()
+            fake_gh.get_repo.return_value = fake_repo
+            uploads = {}
+
+            def fake_upload(release, path, asset_name):
+                uploads[asset_name] = Path(path).read_bytes()
+                return True
+
+            with (
+                mock.patch.object(
+                    update_patch_bundle_cache, "TOOLS_DIR", tools_dir
+                ),
+                mock.patch.object(
+                    update_patch_bundle_cache,
+                    "_get_github",
+                    return_value=fake_gh,
+                ),
+                mock.patch.object(
+                    update_patch_bundle_cache,
+                    "upload_with_retry",
+                    side_effect=fake_upload,
+                ),
+                mock.patch.object(
+                    update_patch_bundle_cache,
+                    "configured_sources",
+                    return_value=["alpha", "beta"],
+                ),
+                mock.patch.object(
+                    update_patch_bundle_cache,
+                    "FAILURES_FILE",
+                    Path(tmp) / "cache-population-failures.json",
+                ),
+                mock.patch.dict(
+                    "os.environ",
+                    {
+                        "GITHUB_TOKEN": "test_token",
+                        "GITHUB_REPOSITORY": "owner/repo",
+                        "SOURCE_TAGS_JSON": json.dumps(
+                            {"alpha": "v1", "beta": "v1"}
+                        ),
+                    },
+                    clear=False,
+                ),
+            ):
+                result = update_patch_bundle_cache.main()
+
+            self.assertEqual(result, 0)
+            beta_jar = patch_bundle_cache.make_asset_name(
+                "beta", "v1", "cli.jar"
+            )
+            alpha_jar = patch_bundle_cache.make_asset_name(
+                "alpha", "v1", "cli.jar"
+            )
+            # The duplicate jar bytes are not uploaded again; beta's
+            # patches, beta's manifest, and the content manifest are.
+            self.assertNotIn(beta_jar, uploads)
+            self.assertIn(
+                patch_bundle_cache.CONTENT_MANIFEST_FILENAME, uploads
+            )
+            entries = patch_bundle_cache.parse_content_manifest(
+                uploads[patch_bundle_cache.CONTENT_MANIFEST_FILENAME]
+            )
+            self.assertEqual(entries[beta_jar]["asset"], alpha_jar)
+            self.assertEqual(
+                entries[beta_jar]["sha256"],
+                hashlib.sha256(jar).hexdigest(),
+            )
+            for obj in existing:
+                obj.delete_asset.assert_not_called()
 
 
 if __name__ == "__main__":

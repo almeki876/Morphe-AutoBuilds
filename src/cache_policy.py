@@ -348,6 +348,43 @@ def plan_version_prune(
     return sorted(name for group in evict for name in group.names)
 
 
+def content_refcounts(entries: dict) -> dict[str, int]:
+    """Refcount per canonical asset in a content manifest (dedup).
+
+    ``entries`` maps logical asset name -> {"sha256", "size",
+    "asset"} (src.patch_bundle_cache.parse_content_manifest).
+    """
+    counts: dict[str, int] = {}
+    for entry in entries.values():
+        asset = entry.get("asset") if isinstance(entry, dict) else None
+        if isinstance(asset, str) and asset:
+            counts[asset] = counts.get(asset, 0) + 1
+    return counts
+
+
+def protected_content_assets(entries: dict) -> set[str]:
+    """Canonical assets prune must never delete.
+
+    An asset referenced by a logical key other than itself, or by
+    more than one logical key, is the only stored copy of those
+    bytes: evicting it (old-tag, intra-tag, or asset-cap prune)
+    would break every referencing bundle while their manifests
+    still assert the digest.  It becomes prunable only when a
+    rebuilt manifest no longer references it (refcount zero).
+    """
+    protected: set[str] = set()
+    counts = content_refcounts(entries)
+    for logical, entry in entries.items():
+        if not isinstance(entry, dict):
+            continue
+        asset = entry.get("asset")
+        if isinstance(asset, str) and asset and (
+            asset != logical or counts.get(asset, 0) > 1
+        ):
+            protected.add(asset)
+    return protected
+
+
 # --- HQ-C2 additions -------------------------------------------------------
 PROVIDER_PRIORITY = ("google-play", "github", "apkmirror", "uptodown", "apkpure", "aptoide", "apkcombo", "fdroid", "aurora")
 def provider_rank(profile_or_provider: str | None) -> int:

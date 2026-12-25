@@ -292,7 +292,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # test_reinspect_20261225) -- floor 3209 + 2 = 3211.
 # 2026-12-25 VT stale-verdict re-upload (+4,
 # test_virustotal_reupload) -- floor 3207 + 4 = 3211.
-MINIMUM_DISCOVERED_TESTS = 3211
+# 2026-12-26 patch-bundle content dedup dual-read (+8,
+# test_patch_bundle_cache ContentManifestDedupTests)
+# -- floor 3211 + 8 = 3219.
+MINIMUM_DISCOVERED_TESTS = 3219
 
 
 def count_discovered(root: Path = ROOT) -> int:
