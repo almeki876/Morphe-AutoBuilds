@@ -4,12 +4,12 @@
     },
     {
         "user": "MorpheApp",
-        "repo": "morphe-cli",
+        "repo": "morphe-desktop",
         "tag": "latest"
     },
     {
         "user": "semicoloncolonel",
-        "repo": "mobile-morphe-patches",
+        "repo": "mobile-enhancement-patches",
         "tag": "latest"
     }
 ]

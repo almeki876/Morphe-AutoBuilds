@@ -101,7 +101,7 @@ Release `2026.12.25.1307` (0 day(s) old)
 
 [YouTube Music (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1307/youtube-music-arm64-v8a-lavinhoque33-v9.15.51.apk)
 
-## [rushiranpise](https://github.com/rushiranpise/morphe-patches)
+## [rushiranpise](https://github.com/rushiforai/morphe-patches)
 
 ### AdGuard
 
@@ -217,7 +217,7 @@ Release `2026.12.25.1547` (0 day(s) old)
 
 [Countdown Widget (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/countdown-widget-arm64-v8a-rushiranpise-v3.2.0.apk)
 
-## [semicoloncolonel](https://github.com/semicoloncolonel/mobile-morphe-patches)
+## [semicoloncolonel](https://github.com/semicoloncolonel/mobile-enhancement-patches)
 
 ### Prime Video
 
@@ -605,7 +605,7 @@ Release `2026.12.25.1547` (0 day(s) old)
 
 [Brave Nightly (arm64-v8a)](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/brave-nightly-arm64-v8a-dh6k-v1.104.11.apk)
 
-## [zimza1abim](https://github.com/zimza1abim/kanye-morphe-patches)
+## [zimza1abim](https://github.com/zimza1abim/blue-morphe-patches)
 
 ### Bitwarden
 

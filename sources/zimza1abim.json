@@ -4,12 +4,12 @@
   },
   {
     "user": "MorpheApp",
-    "repo": "morphe-cli",
+    "repo": "morphe-desktop",
     "tag": "latest"
   },
   {
     "user": "zimza1abim",
-    "repo": "kanye-morphe-patches",
+    "repo": "blue-morphe-patches",
     "tag": "latest"
   }
 ]

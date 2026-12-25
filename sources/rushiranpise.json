@@ -4,11 +4,11 @@
     },
     {
         "user": "MorpheApp",
-        "repo": "morphe-cli",
+        "repo": "morphe-desktop",
         "tag": "latest"
     },
     {
-        "user": "rushiranpise",
+        "user": "rushiforai",
         "repo": "morphe-patches",
         "tag": "latest"
     }
