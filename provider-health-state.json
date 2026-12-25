@@ -272,7 +272,9 @@
     "51797247527|photoshop-mix|rookie|google-play|0|2026-12-25T14:13:11.159488+00:00": "2026-12-25T14:13:11.159488+00:00",
     "51797247527|tasker|heval|apkmirror|0|2026-12-25T14:15:12.150638+00:00": "2026-12-25T14:15:12.150638+00:00",
     "51797247527|tasker|heval|apkpure|1|2026-12-25T14:15:24.993121+00:00": "2026-12-25T14:15:24.993121+00:00",
-    "51797247527|tasker|heval|google-play|0|2026-12-25T14:14:48.751259+00:00": "2026-12-25T14:14:48.751259+00:00"
+    "51797247527|tasker|heval|google-play|0|2026-12-25T14:14:48.751259+00:00": "2026-12-25T14:14:48.751259+00:00",
+    "51810048778|tasker|heval|apkpure|1|2026-12-25T15:56:30.229653+00:00": "2026-12-25T15:56:30.229653+00:00",
+    "51810048778|tasker|heval|google-play|0|2026-12-25T15:56:17.975126+00:00": "2026-12-25T15:56:17.975126+00:00"
   },
   "apps": {
     "brave": {
@@ -936,7 +938,7 @@
           "successes": 0
         },
         "apkpure": {
-          "cache_hits": 17,
+          "cache_hits": 18,
           "consecutive_failures": 0,
           "failure_causes": {},
           "failure_runs": [],
@@ -973,7 +975,7 @@
           "cache_hits": 0,
           "consecutive_failures": 2,
           "failure_causes": {
-            "infrastructure": 17
+            "infrastructure": 18
           },
           "failure_runs": [
             "48724096898",
@@ -981,7 +983,7 @@
           ],
           "failures": 2,
           "gate_rejections": 0,
-          "infra_failures": 17,
+          "infra_failures": 18,
           "last_failure_at": "2026-12-11T12:49:31.416708+00:00",
           "last_outcome_at": "2026-12-11T12:49:31.416708+00:00",
           "last_success_at": null,

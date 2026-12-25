@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
 
-- 生成日時: 2026-12-25 23:22 JST
+- 生成日時: 2026-12-26 01:00 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -59,9 +59,9 @@
 | Kahoot! | rushiranpise | `6.6.7` | 2026-12-25 15:47 | OK |
 | InShot | arandomhooman | `2.214.1539` | 2026-12-25 12:24 | OK |
 | iLovePDF | kiraio-moe | `4.0.1` | 2026-12-15 22:20 | OK |
-| Gboard | jasonwu1994 | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-25 23:10 | OK |
-| Gboard | jkennethcarino | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-25 23:10 | jasonwu1994版に統合 |
-| Gboard | Entree3k | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-25 23:10 | jasonwu1994版に統合 |
+| Gboard | jasonwu1994 | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | OK |
+| Gboard | jkennethcarino | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | jasonwu1994版に統合 |
+| Gboard | Entree3k | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | jasonwu1994版に統合 |
 | Prime Video (Android TV) | ajstrick81 | `6.24.7+v16.0.0.332-allAbis` | 2026-12-25 22:08 | OK |
 | Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.7+v16.0.0.332-allAbis` | 2026-12-25 22:08 | OK |
 | Poweramp | mwbra130 | `build-1031-bundle-play` | 2026-12-18 04:03 | OK |
@@ -97,7 +97,7 @@
 | TimeTree | rico | `15.40.1` | 2026-12-22 07:18 | OK |
 | Audio Editor | mightymichs | `2.01.65.1014` | 2026-12-24 23:31 | OK |
 | Musicolet Cast Plugin | hxreborn | `1.9` | 2026-12-25 23:10 | OK |
-| Tasker | heval99 | `6.6.18` | 2026-12-25 23:10 | OK |
+| Tasker | heval99 | `6.6.18` | 2026-12-26 00:54 | OK |
 | FFmpeg Media Encoder | shuhaibnc | `6.1.3_1` | 2026-12-25 13:07 | OK |
 | Video to MP3 | shuhaibnc | `2.2.7.1` | 2026-12-25 13:07 | OK |
 | XRecorder | hoodles | `2.5.1.1` | 2026-12-24 08:59 | 未ビルド |

@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-25 23:22 JST
+- Last updated: 2026-12-26 00:59 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -76,7 +76,7 @@ Release `2026.12.25.2310` (0 day(s) old)
 
 ### YouTube
 
-Release `2026.12.15.2220` (9 day(s) old)
+Release `2026.12.15.2220` (10 day(s) old)
 
 [YouTube (arm64-v8a) v21.13.164 · 2026-12-15](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.2220/youtube-arm64-v8a-revanced-anddea-v21.13.164.apk)
 
@@ -274,9 +274,9 @@ Release `2026.12.25.1224` (0 day(s) old)
 
 ### Tasker
 
-Release `2026.12.25.2310` (0 day(s) old)
+Release `2026.12.26.0054` (0 day(s) old)
 
-[Tasker (arm64-v8a) v6.6.18 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2310/tasker-arm64-v8a-heval-v6.6.18.apk)
+[Tasker (arm64-v8a) v6.6.18 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0054/tasker-arm64-v8a-heval-v6.6.18.apk)
 
 ## [V4n1X](https://github.com/V4n1X/morphe-patches)
 
@@ -364,7 +364,7 @@ Release `2026.12.25.2310` (0 day(s) old)
 
 ### Google News
 
-Release `2026.12.15.2220` (9 day(s) old)
+Release `2026.12.15.2220` (10 day(s) old)
 
 [Google News (arm64-v8a) v5.163.0.947799485 · 2026-12-15](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.2220/google-news-arm64-v8a-docbt-v5.163.0.947799485.apk)
 
@@ -372,7 +372,7 @@ Release `2026.12.15.2220` (9 day(s) old)
 
 ### Threads
 
-Release `2026.12.15.2220` (9 day(s) old)
+Release `2026.12.15.2220` (10 day(s) old)
 
 [Threads (arm64-v8a) v434.0.0.41.74 · 2026-12-15](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.2220/threads-arm64-v8a-durgesh0505-v434.0.0.41.74.apk)
 
@@ -452,13 +452,13 @@ Release `2026.12.25.1916` (0 day(s) old)
 
 ### GitHub
 
-Release `2026.12.24.2331` (0 day(s) old)
+Release `2026.12.24.2331` (1 day(s) old)
 
 [GitHub (arm64-v8a) v1.287.0 · 2026-12-24](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.2331/github-arm64-v8a-amfakh-v1.287.0.apk)
 
 ### Windy
 
-Release `2026.12.24.2331` (0 day(s) old)
+Release `2026.12.24.2331` (1 day(s) old)
 
 [Windy (arm64-v8a) v51.5.0 · 2026-12-24](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.2331/windy-arm64-v8a-amfakh-v51.5.0.apk)
 
@@ -466,13 +466,13 @@ Release `2026.12.24.2331` (0 day(s) old)
 
 ### Lightroom Mobile
 
-Release `2026.12.24.2331` (0 day(s) old)
+Release `2026.12.24.2331` (1 day(s) old)
 
 [Lightroom Mobile (arm64-v8a) v12.0.11 · 2026-12-24](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.2331/lightroom-arm64-v8a-mightymichs-v12.0.11.apk)
 
 ### Audio Editor
 
-Release `2026.12.24.2331` (0 day(s) old)
+Release `2026.12.24.2331` (1 day(s) old)
 
 [Audio Editor (arm64-v8a) v2.01.65.1014 · 2026-12-24](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.2331/audio-editor-arm64-v8a-mightymichs-v2.01.65.1014.apk)
 
@@ -510,7 +510,7 @@ Release `2026.12.25.1307` (0 day(s) old)
 
 ### AliExpress
 
-Release `2026.12.15.2220` (9 day(s) old)
+Release `2026.12.15.2220` (10 day(s) old)
 
 [AliExpress (arm64-v8a) v8.162.8 · 2026-12-15](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.2220/aliexpress-arm64-v8a-quantro-v8.162.8.apk)
 
@@ -518,7 +518,7 @@ Release `2026.12.15.2220` (9 day(s) old)
 
 ### KineStop
 
-Release `2026.12.15.2220` (9 day(s) old)
+Release `2026.12.15.2220` (10 day(s) old)
 
 [KineStop (arm64-v8a) v5.1 · 2026-12-15](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.2220/kinestop-arm64-v8a-shaun-the-sheep-patches-v5.1.apk)
 
@@ -526,7 +526,7 @@ Release `2026.12.15.2220` (9 day(s) old)
 
 ### iLovePDF
 
-Release `2026.12.15.2220` (9 day(s) old)
+Release `2026.12.15.2220` (10 day(s) old)
 
 [iLovePDF (arm64-v8a) v4.0.1 · 2026-12-15](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.2220/ilovepdf-arm64-v8a-lain-v4.0.1.apk)
 
@@ -534,9 +534,9 @@ Release `2026.12.15.2220` (9 day(s) old)
 
 ### Gboard
 
-Release `2026.12.25.2310` (0 day(s) old)
+Release `2026.12.26.0054` (0 day(s) old)
 
-[Gboard (arm64-v8a) v18.8.3.1022711984-release-arm64-v8a · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2310/gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk)
+[Gboard (arm64-v8a) v18.8.3.1022711984-release-arm64-v8a · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0054/gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk)
 
 ## [ajstrick81 (Clone)](https://github.com/ajstrick81/morphe-androidtv-patches)
 
@@ -602,7 +602,7 @@ Release `2026.12.25.1916` (0 day(s) old)
 
 ### Discord
 
-Release `2026.12.15.2220` (9 day(s) old)
+Release `2026.12.15.2220` (10 day(s) old)
 
 [Discord (universal) v351.11.-.Stable · 2026-11-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/discord-universal-venus-v351.11.-.Stable.apk) · [Discord (arm64-v8a) v351.11---Stable · 2026-12-15](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.2220/discord-arm64-v8a-venus-v351.11---Stable.apk)
 
@@ -610,7 +610,7 @@ Release `2026.12.15.2220` (9 day(s) old)
 
 ### CamScanner
 
-Release `2026.12.15.2220` (9 day(s) old)
+Release `2026.12.15.2220` (10 day(s) old)
 
 [CamScanner (universal) v7.27.0.2609220000 · 2026-11-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/camscanner-universal-dyno-v7.27.0.2609220000.apk) · [CamScanner (arm64-v8a) v7.27.0.2609220000 · 2026-12-15](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.2220/camscanner-arm64-v8a-dyno-v7.27.0.2609220000.apk)
 
@@ -640,7 +640,7 @@ Release `2026.12.25.1916` (0 day(s) old)
 
 ### Slack
 
-Release `2026.12.15.2220` (9 day(s) old)
+Release `2026.12.15.2220` (10 day(s) old)
 
 [Slack (universal) v26.11.30.0 · 2026-11-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/slack-universal-slick-v26.11.30.0.apk) · [Slack (arm64-v8a) v26.12.20.0 · 2026-12-15](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.2220/slack-arm64-v8a-slick-v26.12.20.0.apk)
 
