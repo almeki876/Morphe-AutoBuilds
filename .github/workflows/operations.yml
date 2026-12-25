@@ -4,9 +4,10 @@ name: Repository Operations
 # scheduled-run watch tells the two daily slots apart (the
 # workflow_run payload carries no schedule field). The slot
 # marker identifies the external-cron dispatch of the 23:00 JST
-# slot (slot=external-2300-jst) versus a manual dispatch
-# (slot=manual, the default); the check-slot guard and the
-# watch key on it. Empty schedule for manual dispatch.
+# slot (slot=external-2300-jst) or of the 00:37 JST housekeeping
+# slot (slot=external-0037-jst) versus a manual dispatch
+# (slot=manual, the default); the slot guards and the watch key
+# on it. Empty schedule for manual dispatch.
 run-name: Repository Operations [schedule=${{ github.event.schedule }}] [slot=${{ inputs.slot }}]
 
 on:
@@ -42,6 +43,7 @@ on:
           - rebuild-release-details
           - register-google-play
           - backup-repository
+          - housekeeping
       package:
         description: Package name(s) for Google Play diagnosis
         required: false
@@ -70,13 +72,14 @@ on:
         default: '15'
         type: string
       slot:
-        description: Check-slot claimant (external cron only; humans keep manual)
+        description: Slot claimant (external cron only; humans keep manual)
         required: false
         default: manual
         type: choice
         options:
           - manual
           - external-2300-jst
+          - external-0037-jst
 
 permissions:
   contents: read
@@ -84,7 +87,8 @@ permissions:
 # Scheduled runs share one group per cron with cancel-in-progress,
 # so a stale run of the same slot is superseded instead of piling
 # up alongside its successor, while a different slot (delayed
-# housekeeping vs the slot backup) can never cancel it mid-backup
+# housekeeping vs the check-slot backup) can never cancel it
+# mid-backup
 # (2026-12-25 reinspection B1). Manual dispatches get a per-run
 # group and are never cancelled by this — several operations (e.g.
 # register-google-play) wait on a human and must not be killed by a
@@ -102,7 +106,8 @@ jobs:
   # claimant already completed (skip the heavy chain), is still
   # running (wait for its outcome, then skip or proceed as the
   # backup), or failed / never ran (proceed).  Manual dispatches
-  # and the 00:37 JST housekeeping slot never enter the guard.
+  # and the 00:37 JST housekeeping slot never enter this guard
+  # (it has its own, housekeeping-slot-guard below).
   # See scripts/check_slot_guard.py.
   check-slot-guard:
     name: Check Slot Guard
@@ -141,6 +146,63 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >-
           python3 scripts/check_slot_guard.py
+          --self-id "${{ github.run_id }}"
+          --repo "${{ github.repository }}"
+
+  # Duplicate guard for the 00:37 JST housekeeping slot: the
+  # external cron dispatches task=housekeeping with
+  # slot=external-0037-jst at 00:37 JST, and the GitHub schedule
+  # stays as backup but often starts hours late.  This light job
+  # decides per housekeeping job (pinned-tool tracking,
+  # download-link verification, backup) from run history whether
+  # an earlier claimant already completed it (skip that job), is
+  # still running (wait for its outcome, then skip or proceed as
+  # the backup), or failed / never ran (proceed).  In particular
+  # a backup that already succeeded never runs again for the
+  # same slot.  Manual dispatches (slot=manual, including a
+  # manual task=housekeeping) and the 23:00 JST check slot never
+  # enter this guard.  See scripts/housekeeping_slot_guard.py.
+  housekeeping-slot-guard:
+    name: Housekeeping Slot Guard
+    if: >-
+      ${{
+        (github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'housekeeping' && inputs.slot == 'external-0037-jst')
+      }}
+    # Guard decisions are serialized so two claimants cannot
+    # decide at the same moment; the heavy jobs keep their own
+    # groups below.
+    concurrency:
+      group: operations-housekeeping-slot-guard
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-24.04
+    # Covers the guard's bounded wait for an active claimant
+    # (260 minutes, the backup job's 240-minute ceiling plus
+    # margin) plus checkout and API retries.
+    timeout-minutes: 275
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      proceed: ${{ steps.guard.outputs.proceed }}
+      proceed_tool_manifest: ${{ steps.guard.outputs.proceed_tool_manifest }}
+      proceed_verify_download_links: ${{ steps.guard.outputs.proceed_verify_download_links }}
+      proceed_backup: ${{ steps.guard.outputs.proceed_backup }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Standard library only, so no dependency install: this
+      # job must stay light, including when it only skips.
+      - name: Decide Whether This Run Owns the Housekeeping Slot
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 scripts/housekeeping_slot_guard.py
           --self-id "${{ github.run_id }}"
           --repo "${{ github.repository }}"
 
@@ -843,11 +905,14 @@ jobs:
   #   - script absent (not landed yet) -> the job no-ops quietly.
   update-tool-manifest:
     name: Auto-Track Pinned Tool Versions
-    needs: check-slot-guard
+    needs: [check-slot-guard, housekeeping-slot-guard]
     if: >-
       ${{
         always() &&
-        ((github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
+        (((github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'housekeeping' && inputs.slot == 'external-0037-jst')) &&
+        needs.housekeeping-slot-guard.outputs.proceed_tool_manifest == 'true') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'housekeeping' && inputs.slot == 'manual') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'tool-manifest') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream' && inputs.slot != 'external-2300-jst') ||
         (((github.event_name == 'schedule' && github.event.schedule == '0 14 * * *') ||
@@ -1258,9 +1323,14 @@ jobs:
 
   verify-download-links:
     name: Verify and Repair Download Links
+    needs: housekeeping-slot-guard
     if: >-
       ${{
-        (github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
+        always() &&
+        (((github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'housekeeping' && inputs.slot == 'external-0037-jst')) &&
+        needs.housekeeping-slot-guard.outputs.proceed_verify_download_links == 'true') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'housekeeping' && inputs.slot == 'manual') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'verify-download-links')
       }}
     # Serialize pushes to main across workflows (E-ISS-14); see the
@@ -1672,14 +1742,20 @@ jobs:
     # (named only in the BACKUP_REPO secret), so an account
     # loss cannot take
     # the caches or the history with it.  Runs only on the
-    # daily 00:37 JST schedule (or by manual dispatch) — never in the
-    # build hot path.  Failures surface (PDCA P-21): the script
+    # daily 00:37 JST slot (external cron, or the GitHub schedule
+    # as its guarded backup; or by manual dispatch) — never in
+    # the build hot path.  Failures surface (PDCA P-21): the script
     # exits non-zero, opens/updates one deduplicated issue in this
     # repository, and closes it after a fully successful backup.
     # The last-success state is kept in the backup repository.
+    needs: housekeeping-slot-guard
     if: >-
       ${{
-        (github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
+        always() &&
+        (((github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'housekeeping' && inputs.slot == 'external-0037-jst')) &&
+        needs.housekeeping-slot-guard.outputs.proceed_backup == 'true') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'housekeeping' && inputs.slot == 'manual') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'backup-repository')
       }}
     runs-on: ubuntu-24.04

@@ -115,6 +115,8 @@ def check(root: Path) -> list[str]:
     # --- Scheduled operations jobs ----------------------------------
     for job in (
         "check-upstream",
+        "check-slot-guard",
+        "housekeeping-slot-guard",
         "update-tool-manifest",
         "verify-download-links",
         "backup-repository",
@@ -245,9 +247,11 @@ def check(root: Path) -> list[str]:
     task_options = re.findall(
         r"^          - ([a-z][a-z-]*)$", operations_yml, re.MULTILINE)
     # The task choice list is the first options block; slot options
-    # (manual / external-2300-jst) are documented in prose instead.
+    # (manual / external-2300-jst / external-0037-jst) are
+    # documented in prose instead.
     task_options = [o for o in task_options
-                    if o not in ("manual", "external-2300-jst")]
+                    if o not in ("manual", "external-2300-jst",
+                                 "external-0037-jst")]
     require(bool(task_options), "operations task options parsed as empty")
     for option in task_options:
         for label, doc in (("SETUP.md", setup_en), ("SETUP.ja.md", setup_ja)):

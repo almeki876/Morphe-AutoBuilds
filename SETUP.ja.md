@@ -68,10 +68,13 @@ Actions画面では、通常ビルド、全アプリの手動ビルド、CI、�
 | `rebuild-release-details` | 公開済みReleaseに保存された転送用アセットを使って詳細を再生成します。`release_tag` と `run_id` が必要です。 |
 | `register-google-play` | gplaydl用Googleアカウントを登録します。`expected_email` が必要です。 |
 | `backup-repository` | キャッシュ用ドラフトとコードをバックアップリポジトリへ複写します。00:37 JST枠で自動実行され、手動でも実行できます。 |
+| `housekeeping` | 00:37 JST枠の保守作業全体（`update-tool-manifest`、`verify-download-links`、`backup-repository`）を1回の起動で実行します。外部cronは `slot=external-0037-jst` で枠を請求し、手動実行は `slot=manual` のままで枠を請求しません。 |
 
 全アプリビルドは `Build All Apps` から実行し、保守・診断用の `Repository Operations` とは分けています。スケジュール実行は毎日2枠（日本時間）あります。23:00枠では `check-upstream` と固定ツール版の自動追随（`update-tool-manifest`、選択式タスクではありません）が動き、00:37枠では `verify-download-links`、`backup-repository`（後述のキャッシュ・コードのバックアップ）と固定ツール版の自動追随が動きます。ビルドに含まれないリポジトリのチェック（push/PR時のRepository Validation、Dependabot、週次の保守リマインダー）は、スケジュールがあるものは深夜0時台（日本時間）に行います。それ以外のタスクは手動実行のみで、診断やアカウント登録は必要な場合だけ実行してください。
 
-23:00 JST枠の主起動は外部cron（Cloudflare Worker）で、23:00 JSTに `task=check-upstream`、`slot=external-2300-jst` で `operations.yml` を起動します（GitHub自身のスケジュールは数時間遅れることがあるため）。同じ枠のGitHubスケジュールは予備として残り、slot guard（`scripts/check_slot_guard.py`）が重い処理を実行する請求者を1つだけに絞ります。外部起動が成功していれば遅延スケジュールはskipし、失敗または未実行なら予備として実行します。手動実行は `slot=manual` のままで、枠を請求しません。
+23:00 JST枠の主起動は外部cron（Cloudflare Worker）で、23:00 JSTに `task=check-upstream`、`slot=external-2300-jst` で `operations.yml` を起動します（GitHub自身のスケジュールは数時間遅れることがあるため）。同じ枠のGitHubスケジュールは予備として残り、slot guard（`check-slot-guard`、`scripts/check_slot_guard.py`）が重い処理を実行する請求者を1つだけに絞ります。外部起動が成功していれば遅延スケジュールはskipし、失敗または未実行なら予備として実行します。手動実行は `slot=manual` のままで、枠を請求しません。
+
+00:37 JST枠も同じ形です。外部cronが00:37 JSTに `task=housekeeping`、`slot=external-0037-jst` で起動し、GitHubスケジュールは予備として残ります。housekeeping slot guard（`housekeeping-slot-guard`、`scripts/housekeeping_slot_guard.py`）が実行履歴から保守ジョブごとに判定し、その枠で既に成功したジョブ（特にバックアップ）は再実行せず、実行中の請求者は完了まで待ち、外部起動が失敗または未実行なら遅延スケジュールが未成功のジョブだけを予備として実行します。
 
 パッチソースは全てGitHubではありません。`sources/<name>.json` の項目に `"gitlab": true`（gindoki19、paresh）または `"codeberg": true`（hoodles）を付けると、そのホストからReleaseを解決します。ソース名は状態やカタログで使う安定したキーで、`user`/`repo` の座標だけがホストを指します。GitLab/Codebergのパッチバンドルは発行元のasset digestが無いため、ツールと同様に `tools-manifest.json` へ固定します。
 

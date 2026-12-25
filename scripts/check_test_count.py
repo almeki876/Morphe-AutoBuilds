@@ -295,7 +295,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-26 patch-bundle content dedup dual-read (+8,
 # test_patch_bundle_cache ContentManifestDedupTests)
 # -- floor 3211 + 8 = 3219.
-MINIMUM_DISCOVERED_TESTS = 3219
+# 2026-12-26 housekeeping external-trigger guard (+17,
+# test_housekeeping_slot_guard) -- floor 3219 + 17 = 3236.
+MINIMUM_DISCOVERED_TESTS = 3236
 
 
 def count_discovered(root: Path = ROOT) -> int:

@@ -50,6 +50,7 @@ class ApkVersionMonitorWorkflowTests(unittest.TestCase):
         # each carry their own cron in their `if:`.
         expected = {
             "check-slot-guard": "0 14 * * *",
+            "housekeeping-slot-guard": "37 15 * * *",
             "check-upstream": "0 14 * * *",
             "cached-bundle-tags": "0 14 * * *",
             "update-tool-manifest": "37 15 * * *",

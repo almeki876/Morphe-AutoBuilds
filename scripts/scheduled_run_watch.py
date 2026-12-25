@@ -20,8 +20,10 @@ Two entry points, both driven by
    success closes only ``unknown``-tagged issues.
    "Scheduled-origin" means the run itself was triggered by
    ``schedule``, it is the external-cron dispatch of the 23:00
-   JST slot (``slot=external-2300-jst`` input, echoed as a
-   ``[slot=...]`` marker in the operations run name), or it is a
+   JST slot (``slot=external-2300-jst`` input) or of the 00:37
+   JST housekeeping slot (``slot=external-0037-jst`` input), each
+   echoed as a ``[slot=...]`` marker in the operations run name,
+   or it is a
    build dispatched by such an operations run.  A manual
    check-upstream dispatch (``slot=manual``, the default) is
    never scheduled-origin.  A dispatched build carries no
@@ -54,7 +56,8 @@ Two entry points, both driven by
    dispatch counts as that slot running, so a delayed or absent
    GitHub schedule does not false-alert when the external
    trigger already ran it; a manual dispatch never counts.
-   A slot with no such run gets its own
+   For the 00:37 JST slot, the external-cron dispatch likewise
+   counts as that slot running.  A slot with no such run gets its own
    "no scheduled run" issue, closed when that slot runs again.
    This catches a schedule that never fired -- including just
    one of the two slots -- which no ``workflow_run`` event can
@@ -92,11 +95,14 @@ BOT_ACTOR = "github-actions[bot]"
 CORRELATION_GRACE = timedelta(minutes=10)
 _MARKER_RE = re.compile(r"\[scheduled-origin=([^\]\s]+)\]")
 _SCHEDULE_MARKER_RE = re.compile(r"\[schedule=([^\]]+)\]")
-# The external cron (cron-job.org) dispatches operations.yml with
-# inputs.slot=external-2300-jst; operations.yml echoes it in the
-# run name.  Keep in sync with the slot input there and with
-# scripts/check_slot_guard.py.
+# The external cron (Cloudflare Worker) dispatches operations.yml
+# with inputs.slot=external-2300-jst for the 23:00 JST check slot
+# and inputs.slot=external-0037-jst for the 00:37 JST housekeeping
+# slot; operations.yml echoes it in the run name.  Keep in sync
+# with the slot input there and with scripts/check_slot_guard.py /
+# scripts/housekeeping_slot_guard.py.
 EXTERNAL_SLOT = "external-2300-jst"
+EXTERNAL_HOUSEKEEPING_SLOT = "external-0037-jst"
 _SLOT_MARKER_RE = re.compile(r"\[slot=([^\]]+)\]")
 _SLOT_TAG_RE = re.compile(r"\[slot ([^\]]+)\]")
 
@@ -175,23 +181,34 @@ def _parse_time(value: object) -> datetime | None:
     return parsed
 
 
-def is_external_slot_run(run: dict) -> bool:
-    """True for the external-cron dispatch of the 23:00 JST slot."""
-    if str(run.get("event") or "") not in ("", "workflow_dispatch"):
-        return False
+def _slot_marker(run: dict) -> str:
     title = str(
         run.get("display_title") or run.get("displayTitle")
         or run.get("name") or ""
     )
     match = _SLOT_MARKER_RE.search(title)
-    return bool(match) and match.group(1).strip() == EXTERNAL_SLOT
+    return match.group(1).strip() if match else ""
+
+
+def is_external_slot_run(run: dict) -> bool:
+    """True for the external-cron dispatch of the 23:00 JST slot."""
+    if str(run.get("event") or "") not in ("", "workflow_dispatch"):
+        return False
+    return _slot_marker(run) == EXTERNAL_SLOT
+
+
+def is_external_housekeeping_run(run: dict) -> bool:
+    """True for the external-cron dispatch of the 00:37 JST slot."""
+    if str(run.get("event") or "") not in ("", "workflow_dispatch"):
+        return False
+    return _slot_marker(run) == EXTERNAL_HOUSEKEEPING_SLOT
 
 
 def scheduled_origin(run: dict) -> str:
     """Origin label if the payload alone proves scheduled origin."""
     if str(run.get("event") or "") == "schedule":
         return "schedule"
-    if is_external_slot_run(run):
+    if is_external_slot_run(run) or is_external_housekeeping_run(run):
         return "external cron slot dispatch"
     if str(run.get("event") or "") == "workflow_dispatch":
         match = _MARKER_RE.search(
@@ -220,6 +237,23 @@ def is_check_slot_claimant(run: dict) -> bool:
     return slot is not None and slot["id"] == "check"
 
 
+def is_housekeeping_slot_claimant(run: dict) -> bool:
+    """True if a run claims the 00:37 JST housekeeping slot.
+
+    Claimants are the GitHub schedule for that slot and the
+    external-cron dispatch.  Manual dispatches (including a
+    manual ``task=housekeeping`` with ``slot=manual``) and the
+    23:00 JST check slot never claim it.
+    """
+    if is_external_housekeeping_run(run):
+        return True
+    event = str(run.get("event") or "")
+    if event not in ("", "schedule"):
+        return False
+    slot = operations_slot(run)
+    return slot is not None and slot["id"] == "housekeeping"
+
+
 def operations_slot(run: dict) -> dict | None:
     """Which daily operations slot a run belongs to, or None.
 
@@ -234,6 +268,8 @@ def operations_slot(run: dict) -> dict | None:
     """
     if is_external_slot_run(run):
         return OPERATIONS_SLOTS[0]
+    if is_external_housekeeping_run(run):
+        return OPERATIONS_SLOTS[1]
     title = str(
         run.get("display_title") or run.get("displayTitle")
         or run.get("name") or ""
@@ -313,7 +349,8 @@ def decide(event: dict, origin: str = "") -> dict:
     slot_label = (
         _slot_label(run)
         if name == OPERATIONS_WORKFLOW_NAME
-        and (trigger == "schedule" or is_external_slot_run(run))
+        and (trigger == "schedule" or is_external_slot_run(run)
+             or is_external_housekeeping_run(run))
         else ""
     )
     decision = {
@@ -587,12 +624,12 @@ def check_missing(now: datetime, gh_call=run_gh, repo: str = "",
         for created, run_slot, ops in parsed_runs:
             if run_slot is None or run_slot["id"] != slot["id"]:
                 continue
+            # The external-cron dispatch counts for its slot;
+            # a manual dispatch never does.
             if slot["id"] == "check":
-                # The external-cron dispatch counts for this
-                # slot; a manual dispatch never does.
                 if not is_check_slot_claimant(ops):
                     continue
-            elif str(ops.get("event") or "") not in ("", "schedule"):
+            elif not is_housekeeping_slot_claimant(ops):
                 continue
             if (
                 expected - SLOT_WINDOW_BEFORE
@@ -669,7 +706,7 @@ def check_missing(now: datetime, gh_call=run_gh, repo: str = "",
                 "",
                 "- The other daily slot running does not cover "
                 "this slot; each slot is checked separately.",
-                "- For the 23:00 JST slot, an external-cron "
+                "- For both daily slots, an external-cron "
                 "dispatch counts as the slot running; neither "
                 "trigger produced a run for this occurrence.",
                 "",

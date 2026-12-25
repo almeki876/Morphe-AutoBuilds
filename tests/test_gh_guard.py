@@ -53,6 +53,7 @@ _GH_SHELLING_MODULES = {
     "scripts.backup_cache_drafts",
     "scripts.check_dispatch_quota",
     "scripts.check_slot_guard",
+    "scripts.housekeeping_slot_guard",
     "scripts.draft_release",
     "scripts.create_release",
     "scripts.close_resolved_build_issues",
