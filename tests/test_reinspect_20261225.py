@@ -301,3 +301,48 @@ class VersionOrderingUnificationTests(unittest.TestCase):
                 self.assertEqual((a > b) - (a < b), sign,
                                  f"{key.__module__}.{key.__name__} "
                                  f"{left} vs {right}")
+
+
+class UpstreamRetryTests(unittest.TestCase):
+    """D-07: transient upstream HTTP failures retry, real ones raise."""
+
+    def test_429_retries_then_succeeds_and_404_raises(self):
+        import io
+        from unittest import mock
+        from urllib.error import HTTPError
+
+        from scripts import check_upstream_sources as check
+
+        class Response(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                self.close()
+
+            def geturl(self):
+                return "https://example.invalid/releases"
+
+        calls = []
+
+        def flaky(request, timeout=30):
+            calls.append(1)
+            if len(calls) < 3:
+                raise HTTPError(request.full_url, 429, "rate", {}, None)
+            return Response(b'[{"tag_name": "v1"}]')
+
+        with mock.patch.object(check, "urlopen", flaky):
+            payload, url = check._urlopen_json(
+                check.Request("https://example.invalid/releases"),
+                sleep=lambda _s: None)
+        self.assertEqual(payload, [{"tag_name": "v1"}])
+        self.assertEqual(len(calls), 3)
+
+        def missing(request, timeout=30):
+            raise HTTPError(request.full_url, 404, "no", {}, None)
+
+        with mock.patch.object(check, "urlopen", missing):
+            with self.assertRaises(HTTPError):
+                check._urlopen_json(
+                    check.Request("https://example.invalid/releases"),
+                    sleep=lambda _s: None)

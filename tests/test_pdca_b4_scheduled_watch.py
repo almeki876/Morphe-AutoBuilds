@@ -272,12 +272,26 @@ class WorkflowShapeTests(unittest.TestCase):
         # Every curl fetch in every workflow must retry transient
         # errors so a rate-limit blip cannot silently drop an
         # alert (or a pinned-tool download).
+        # D-07: any curl/wget invocation (any flag order, continued
+        # lines joined) must carry retry flags; comments mentioning
+        # curl_cffi are not invocations.
+        import re
+
         workflows = ROOT / ".github" / "workflows"
         offenders = []
         for path in sorted(workflows.glob("*.yml")):
-            for line in path.read_text(encoding="utf-8").splitlines():
-                if "curl -fsSL" in line and "--retry" not in line:
-                    offenders.append(f"{path.name}: {line.strip()}")
+            text = path.read_text(encoding="utf-8")
+            text = text.replace("\\\n", " ")
+            for line in text.splitlines():
+                stripped = line.strip()
+                if stripped.startswith("#"):
+                    continue
+                if re.search(r"(?<![\w-])curl(?![\w-])", line) and \
+                        "--retry" not in line:
+                    offenders.append(f"{path.name}: {stripped}")
+                if re.search(r"(?<![\w-])wget(?![\w-])", line) and \
+                        "--tries" not in line:
+                    offenders.append(f"{path.name}: {stripped}")
         self.assertEqual(offenders, [])
 
 

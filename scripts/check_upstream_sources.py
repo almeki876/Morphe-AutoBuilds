@@ -56,6 +56,7 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlparse
@@ -268,6 +269,34 @@ def _select_tag(releases: list[dict], published_key: str, has_bundle) -> str:
     return usable[0]["tag_name"] if usable else ""
 
 
+def _urlopen_json(request, *, attempts: int = 3, sleep=time.sleep):
+    """GET JSON with bounded retry on transient failures (D-07).
+
+    A single-shot request turned a 429/5xx blip into a source-check
+    failure for the whole slot.  Only transient statuses (429, 5xx)
+    and connection errors retry, with backoff; other HTTP errors
+    raise immediately so real misconfiguration stays visible.
+    Returns ``(payload, final_url)``.
+    """
+    last_error = None
+    for attempt in range(attempts):
+        try:
+            with urlopen(request, timeout=30) as response:
+                payload = json.load(response)
+                final_url = (
+                    response.geturl() if hasattr(response, "geturl") else "")
+            return payload, final_url
+        except HTTPError as error:
+            if error.code != 429 and error.code < 500:
+                raise
+            last_error = error
+        except (URLError, TimeoutError, ConnectionError) as error:
+            last_error = error
+        if attempt < attempts - 1:
+            sleep(5 * (attempt + 1))
+    raise last_error
+
+
 def latest_tag(owner: str, repo: str) -> str:
     headers = {
         "Accept": "application/vnd.github+json",
@@ -282,9 +311,7 @@ def latest_tag(owner: str, repo: str) -> str:
     )
     final_url = ""
     try:
-        with urlopen(request, timeout=30) as response:
-            releases = json.load(response)
-            final_url = response.geturl() if hasattr(response, "geturl") else ""
+        releases, final_url = _urlopen_json(request)
     except HTTPError as error:
         # GitHub's error body says why the request failed (rate limit vs.
         # blocked/private repository); the bare status code cannot
@@ -317,9 +344,7 @@ def latest_gitlab_tag(owner: str, repo: str) -> str:
         f"https://gitlab.com/api/v4/projects/{project}/releases?per_page=100",
         headers={"User-Agent": "Morphe-AutoBuilds"},
     )
-    with urlopen(request, timeout=30) as response:
-        releases = json.load(response)
-        final_url = response.geturl() if hasattr(response, "geturl") else ""
+    releases, final_url = _urlopen_json(request)
     global _LAST_RELEASE_DIAGNOSTICS
     tag = _select_tag(releases, "released_at", _gitlab_release_has_patch_bundle)
     _LAST_RELEASE_DIAGNOSTICS = _release_diagnostics(
@@ -339,9 +364,7 @@ def latest_codeberg_tag(owner: str, repo: str) -> str:
         "/releases?limit=100",
         headers={"User-Agent": "Morphe-AutoBuilds"},
     )
-    with urlopen(request, timeout=30) as response:
-        releases = json.load(response)
-        final_url = response.geturl() if hasattr(response, "geturl") else ""
+    releases, final_url = _urlopen_json(request)
     global _LAST_RELEASE_DIAGNOSTICS
     tag = _select_tag(releases, "published_at", _codeberg_release_has_patch_bundle)
     _LAST_RELEASE_DIAGNOSTICS = _release_diagnostics(
