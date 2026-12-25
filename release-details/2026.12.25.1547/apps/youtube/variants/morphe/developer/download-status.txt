@@ -1,0 +1,65 @@
+app=youtube
+source=morphe
+source_name=Morphe
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51741303461
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-25 06:48:34 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/morphe/morphe-data (JAR-adjacent)
+2026-12-25 06:48:36 cli: INFO: Package name: com.google.android.youtube
+2026-12-25 06:48:36 cli: Most common compatible versions:
+2026-12-25 06:48:36 cli: 	21.35.448 (144 patches)
+2026-12-25 06:48:36 cli: 	21.28.208 (144 patches)
+2026-12-25 06:48:36 cli: 	21.23.492 (144 patches)
+2026-12-25 06:48:36 cli: 	20.26.46 (144 patches)
+2026-12-25 06:48:36 cli: 
+2026-12-25 06:48:36 list-versions for com.google.android.youtube took 5.2s
+2026-12-25 06:48:36 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/morphe/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.youtube', 'Most common compatible versions:', '\t21.35.448 (144 patches)', '\t21.28.208 (144 patches)', '\t21.23.492 (144 patches)', '\t20.26.46 (144 patches)']
+2026-12-25 06:48:36 CLI parsed compatible versions: ['21.35.448', '21.28.208', '21.23.492', '20.26.46']
+2026-12-25 06:48:38 📦 Using pre-downloaded tools from tools/morphe (3 files)
+2026-12-25 06:48:38 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-25 06:48:40 cli: INFO: Package name: com.google.android.youtube
+2026-12-25 06:48:40 cli: Most common compatible versions:
+2026-12-25 06:48:40 cli: 	21.35.448 (144 patches)
+2026-12-25 06:48:40 cli: 	21.28.208 (144 patches)
+2026-12-25 06:48:40 cli: 	21.23.492 (144 patches)
+2026-12-25 06:48:40 cli: 	20.26.46 (144 patches)
+2026-12-25 06:48:40 cli: 
+2026-12-25 06:48:40 list-versions for com.google.android.youtube took 2.0s
+2026-12-25 06:48:40 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.youtube', 'Most common compatible versions:', '\t21.35.448 (144 patches)', '\t21.28.208 (144 patches)', '\t21.23.492 (144 patches)', '\t20.26.46 (144 patches)']
+2026-12-25 06:48:40 CLI parsed compatible versions: ['21.35.448', '21.28.208', '21.23.492', '20.26.46']
+2026-12-25 06:48:47 APKPure history metadata status=200 package=com.google.android.youtube
+2026-12-25 06:48:47 APKPure history metadata found 20 release row(s) for com.google.android.youtube
+2026-12-25 06:48:49 APKPure CMS archive found 173 release row(s) for com.google.android.youtube
+2026-12-25 06:48:49 ✓ APKPure resolved patch-required Android identity 21.23.492 -> 1561177001 (21.23.492) via CMS archive
+2026-12-25 06:48:49 ✓ APKPure resolved patch-required Android identity 20.26.46 -> 1555445184 (20.26.46) via CMS archive
+2026-12-25 06:48:49 Uptodown API byPackagename status=526 package=com.google.android.youtube
+2026-12-25 06:48:49 Uptodown API package search status=526 package=com.google.android.youtube
+2026-12-25 06:48:52 Uptodown exact current metadata status=200 package=com.google.android.youtube
+2026-12-25 06:48:52 Uptodown exact current metadata status=200 package=com.google.android.youtube
+2026-12-25 06:48:52 Uptodown exact current metadata status=200 package=com.google.android.youtube
+2026-12-25 06:48:52 Uptodown exact current metadata status=200 package=com.google.android.youtube
+2026-12-25 06:48:52 Patch identity lookup via androidapksfree failed for youtube: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-25 06:49:06 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube/youtube-21-35-448-release/
+2026-12-25 06:49:07 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube/
+2026-12-25 06:49:10 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.youtube+21.35.448
+2026-12-25 06:49:14 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=youtube+21.35.448
+2026-12-25 06:49:17 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube/youtube-21-28-208-release/
+2026-12-25 06:49:21 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.youtube+21.28.208
+2026-12-25 06:49:24 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=youtube+21.28.208
+2026-12-25 06:49:25 ✓ Aptoide resolved patch-required Android identity 1555445184 (20.26.46) -> 1555445184 (20.26.46)
+2026-12-25 06:49:26 🧩 Patch-compatible release identities for youtube: 21.35.448, 21.28.208, 1561177001 (21.23.492), 1555445184 (20.26.46)
+2026-12-25 06:49:37 📦 APK cache hit (GitHub): com.google.android.youtube 21.23.492 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-25 06:49:40 Observed signer certificate SHA-256 for cached-youtube-v21.23.492.apks: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2026-12-25 06:49:43 Japanese resources: present (aapt resource configuration)
+2026-12-25 06:49:43 🪪 Verified APK identity: package=com.google.android.youtube versionName=21.23.492 versionCode=1561177001
+2026-12-25 06:49:44 🧾 Recorded base APK source: youtube 21.23.492 -> GitHub Base APK Cache (restored from cache)
+2026-12-25 06:49:44 ⚡ Exact Base APK cache hit for youtube v21.23.492; skipping Google Play, Tailscale, and mirror providers
+2026-12-25 06:49:45 Downloaded youtube v21.23.492 from the provider chain into base-apk-input/youtube-morphe-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-25 06:48:52 Patch identity lookup via androidapksfree failed for youtube: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+EOF

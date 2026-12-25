@@ -1,0 +1,94 @@
+app=brave
+source=dh6k
+source_name=dh6k
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51741303461
+apk=brave-arm64-v8a-dh6k-v1.101.68.apk
+
+traceback_or_error_tail<<EOF
+Name: Disable analytics
+Description: Disables analytics and tracking from multiple SDKs, including AppMetrica, MyTracker, Firebase, Sentry, Google Analytics, Amplitude, Mixpanel, Adjust, AppsFlyer, Facebook, MoEngage, and comScore, through manifest opt-outs and exact runtime entry points when present. Custom or server-side telemetry is not covered.
+Enabled: false
+2026-12-25 07:03:00 enable_patches=[]  disable_patches=[]
+2026-12-25 07:03:01 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.8.0-all.jar patch --force --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-brave-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-brave-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.10.0.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/brave-arm64-v8a-patch-v1.101.68.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apks
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-brave-arm64-v8a/patching-1798182185707/merge/tmp_5dd67fa9
+INFO: Found modules: 4
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=false
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-brave-arm64-v8a/patching-1798182185707/merge/.build-input-arm64-v8a-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for com.brave.browser v1.101.68...
+INFO: Skipping disabled: Change app icon (default)
+INFO: Skipping disabled: Change app name (default)
+INFO: Skipping disabled: Brave AMOLED theme (default)
+INFO: Skipping disabled: Brave NTP four-column tiles (default)
+INFO: Skipping disabled: Custom NTP wallpaper (default)
+INFO: Skipping disabled: Disable analytics (default)
+INFO: Applying 2 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 5136 files can be decoded
+INFO: Building instruction indexes for 27333 classes...
+INFO: Executing patches
+Dec 25, 2026 7:03:09 AM app.morphe.patches.brave.MockBraveOriginPremiumPatchKt resolveRestartInvokeSmali$lambda$0
+WARNING: Skipping parameterized Brave Origin UI snackbar helper Lorg/chromium/chrome/browser/settings/BraveOriginPreferences;->I4(II)V; toggle state is persisted via SharedPreferences.
+INFO: Applied: Brave Origin
+[Startup Performance] Enforced android:extractNativeLibs=true
+[Startup Performance] Neutralized OEM partner customizations via 4 hooks (b; init(c), incognito, homepage, delegate)
+INFO: Applied: Brave Startup Performance Optimization
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Changed 9 of 27333 classes to mutable
+INFO: Writing 9 new classes to new DEX files
+INFO: Processing 9 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-brave-arm64-v8a/patching-1798182185707/patcher/patched/newDex
+INFO: Stripped 9 modified and 0 removed classes from 1 original DEX files
+INFO: Compiling modified resources
+INFO: extractNativeLibs changed to true, restaging native libraries
+INFO: Decoded 108 of 5136 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 0 of 0 values in 0 files, 1 resource files and 0 configurations of patches for com.brave.browser
+INFO: Reusing 5056 unchanged archive entries, rebuilding 3 entries, dropping 5 entries, leaving out 3 replaced entries
+INFO: Resource APK scan: 0s write: 800ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/brave-arm64-v8a-patch-v1.101.68.apk
+INFO: Patching took 6.1 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-brave-arm64-v8a.json
+2026-12-25 07:03:13 Anddea custom icon proof skipped for brave-arm64-v8a-patch-v1.101.68.apk (APP_NAME='brave', SOURCE='dh6k')
+2026-12-25 07:03:13 Validated patched APK: 267574282 bytes (ABIs: arm64-v8a)
+2026-12-25 07:03:15 Normalized patched APK ZIP headers
+2026-12-25 07:03:16 Anddea custom icon proof skipped for brave-arm64-v8a-patch-v1.101.68.apk (APP_NAME='brave', SOURCE='dh6k')
+2026-12-25 07:03:16 Japanese resources: present (aapt resource configuration)
+2026-12-25 07:03:16 patched output identity mismatch: verified com.brave.browser 1.101.68 (430106804)
+2026-12-25 07:03:16 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-25 07:03:16 [SIZE] patched: 266944711 bytes (brave-arm64-v8a-patch-v1.101.68.apk)
+2026-12-25 07:03:16 versionCode floor for com.brave.browser: 430106804 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-25 07:03:21 Japanese resources: present (aapt resource configuration)
+2026-12-25 07:03:21 signed output identity mismatch: verified com.brave.browser 1.101.68 (430106804)
+2026-12-25 07:03:21 [SIZE] signed: 267385878 bytes (brave-arm64-v8a-dh6k-v1.101.68.apk)
+✅ APK built: brave-arm64-v8a-dh6k-v1.101.68.apk
+✅ Built arm64-v8a: brave-arm64-v8a-dh6k-v1.101.68.apk
+
+🎯 1 APK(s) built for 'brave':
+   📱 brave-arm64-v8a-dh6k-v1.101.68.apk
+EOF
+
+error_lines<<EOF
+2026-12-25 07:03:01 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

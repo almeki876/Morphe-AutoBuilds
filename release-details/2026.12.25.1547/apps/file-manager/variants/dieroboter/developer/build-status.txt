@@ -1,0 +1,96 @@
+app=file-manager
+source=dieroboter
+source_name=dieroboter
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51741303461
+apk=file-manager-arm64-v8a-dieroboter-v3.8.7.apk
+
+traceback_or_error_tail<<EOF
+Enabled: true
+
+Index: 47
+Name: Disable banner and interstitial ads
+Description: No-ops the native bridge methods that show banner and interstitial ads (LiteRobTopActivity._enableBanner / _showInterstitial) and makes _hasCachedInterstitial report false. Rewarded video ads are left working.
+Enabled: true
+
+Index: 48
+Name: Disable rate prompts
+Description: Makes AppRater.tryShowRateDialog a no-op, so the 'Thanks for playing!' rate prompt never shows. The explicit rate action is untouched.
+Enabled: true
+
+Index: 49
+Name: Strip ad tracking permissions
+Description: Removes the ad identifier permissions (AD_ID and the Ad Services permissions: ad ID, attribution and topics) and the Amazon PrivacyPass attestation permission from the manifest.
+Enabled: true
+2026-12-25 07:03:16 enable_patches=[]  disable_patches=[]
+2026-12-25 07:03:17 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.8.0-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-file-manager-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-file-manager-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.7.0.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/file-manager-arm64-v8a-patch-v3.8.7.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apk
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for com.alphainventor.filemanager v3.8.7...
+INFO: Skipping disabled: microG support (default)
+INFO: Applying 4 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding all resources
+INFO: Leaving 7 native library files in the input APK
+INFO: Sanitizing unpatched strings
+INFO: Escaping strings
+INFO: Executing patches
+INFO: Building instruction indexes for 21608 classes...
+INFO: Applied: Disable analytics and telemetry
+INFO: Applied: Hide premium section in settings
+INFO: Applied: Remove ad and tracking components
+INFO: Applied: Unlock premium
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Changed 6 of 21608 classes to mutable
+INFO: Writing 6 new classes to new DEX files
+INFO: Processing 6 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-file-manager-arm64-v8a/patching-1798182198849/patcher/patched/newDex
+INFO: Stripped 6 modified and 0 removed classes from 2 original DEX files
+INFO: Carried the baseline profile over to 2 DEX files
+INFO: Compiling modified resources
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 2117 unchanged archive entries, rebuilding 2 entries, dropping 0 entries, leaving out 5 replaced entries
+INFO: Resource APK scan: 200ms write: 300ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/file-manager-arm64-v8a-patch-v3.8.7.apk
+INFO: Patching took 4.2 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-file-manager-arm64-v8a.json
+2026-12-25 07:03:23 Anddea custom icon proof skipped for file-manager-arm64-v8a-patch-v3.8.7.apk (APP_NAME='file-manager', SOURCE='dieroboter')
+2026-12-25 07:03:23 Validated patched APK: 13517232 bytes (ABIs: arm64-v8a, armeabi-v7a, x86, x86_64)
+2026-12-25 07:03:24 Removed 3 non-target native libraries
+2026-12-25 07:03:24 Anddea custom icon proof skipped for file-manager-arm64-v8a-patch-v3.8.7.apk (APP_NAME='file-manager', SOURCE='dieroboter')
+2026-12-25 07:03:25 Japanese resources: present (aapt resource configuration)
+2026-12-25 07:03:25 patched output identity mismatch: verified com.alphainventor.filemanager 3.8.7 (2403087)
+2026-12-25 07:03:25 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-25 07:03:25 [SIZE] patched: 12802276 bytes (file-manager-arm64-v8a-patch-v3.8.7.apk)
+2026-12-25 07:03:26 Removed split-required manifest markers (requiredSplitTypes, splitTypes) so the single APK installs.
+2026-12-25 07:03:26 versionCode floor for com.alphainventor.filemanager: 2403087 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-25 07:03:28 Japanese resources: present (aapt resource configuration)
+2026-12-25 07:03:28 signed output identity mismatch: verified com.alphainventor.filemanager 3.8.7 (2403087)
+2026-12-25 07:03:28 [SIZE] signed: 12999115 bytes (file-manager-arm64-v8a-dieroboter-v3.8.7.apk)
+✅ APK built: file-manager-arm64-v8a-dieroboter-v3.8.7.apk
+✅ Built arm64-v8a: file-manager-arm64-v8a-dieroboter-v3.8.7.apk
+
+🎯 1 APK(s) built for 'file-manager':
+   📱 file-manager-arm64-v8a-dieroboter-v3.8.7.apk
+EOF
+
+error_lines<<EOF
+Description: Removes the bundled 32-bit native libraries (libandengine.so for armeabi, armeabi-v7a and x86). The engine's native loading is exception-guarded in the stock code and falls back to its Java implementation, so the game becomes ABI-neutral and installs on 64-bit-only devices.
+Description: Disables Firebase Crashlytics data collection and empties the app's Crashlytics log/exception calls, which otherwise report the server URL and configuration on every start and stop.
+2026-12-25 07:03:17 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

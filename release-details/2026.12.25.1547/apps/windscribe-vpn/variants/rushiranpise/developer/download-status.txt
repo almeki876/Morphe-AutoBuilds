@@ -1,0 +1,39 @@
+app=windscribe-vpn
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51741303461
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-25 06:48:39 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-25 06:48:40 cli: INFO: Package name: com.windscribe.vpn
+2026-12-25 06:48:40 cli: Most common compatible versions:
+2026-12-25 06:48:40 cli: 	4.3.2360 [versionCodes: ARM64_V8A=2360, ARMEABI_V7A=2360, X86_64=2360, X86=2360] (1 patch)
+2026-12-25 06:48:40 cli: 
+2026-12-25 06:48:40 list-versions for com.windscribe.vpn took 3.7s
+2026-12-25 06:48:40 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: com.windscribe.vpn', 'Most common compatible versions:', '\t4.3.2360 [versionCodes: ARM64_V8A=2360, ARMEABI_V7A=2360, X86_64=2360, X86=2360] (1 patch)']
+2026-12-25 06:48:40 CLI parsed compatible versions: ['2360 (4.3.2360)']
+2026-12-25 06:48:41 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-25 06:48:41 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-25 06:48:42 cli: INFO: Package name: com.windscribe.vpn
+2026-12-25 06:48:42 cli: Most common compatible versions:
+2026-12-25 06:48:42 cli: 	4.3.2360 [versionCodes: ARM64_V8A=2360, ARMEABI_V7A=2360, X86_64=2360, X86=2360] (1 patch)
+2026-12-25 06:48:42 cli: 
+2026-12-25 06:48:42 list-versions for com.windscribe.vpn took 1.3s
+2026-12-25 06:48:42 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.windscribe.vpn', 'Most common compatible versions:', '\t4.3.2360 [versionCodes: ARM64_V8A=2360, ARMEABI_V7A=2360, X86_64=2360, X86=2360] (1 patch)']
+2026-12-25 06:48:42 CLI parsed compatible versions: ['2360 (4.3.2360)']
+2026-12-25 06:48:49 APKPure history metadata status=200 package=com.windscribe.vpn
+2026-12-25 06:48:49 APKPure history metadata found 20 release row(s) for com.windscribe.vpn
+2026-12-25 06:48:49 ✓ APKPure resolved patch-required Android identity 2360 (4.3.2360) -> 2360 (4.3.2360) via history API
+2026-12-25 06:48:49 🧩 Patch-compatible release identities for windscribe-vpn: 2360 (4.3.2360)
+2026-12-25 06:49:01 📦 APK cache hit (GitHub): com.windscribe.vpn 4.3.2360 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-25 06:49:02 Observed signer certificate SHA-256 for cached-windscribe-vpn-v4.3.2360.apks: 9fb357ca2d7f0acc7b3121985534490d0aa70f5dc61ca8ec593f3da1e9cd339b
+2026-12-25 06:49:02 SIGNER_FIRST_OBSERVATION app=windscribe-vpn provider=unknown signer=9fb357ca2d7f0acc7b3121985534490d0aa70f5dc61ca8ec593f3da1e9cd339b date=2026-12-25: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-25 06:49:02 Japanese resources: present (aapt resource configuration)
+2026-12-25 06:49:03 🪪 Verified APK identity: package=com.windscribe.vpn versionName=4.3.2360 versionCode=2360
+2026-12-25 06:49:03 🧾 Recorded base APK source: windscribe-vpn 4.3.2360 -> GitHub Base APK Cache (restored from cache)
+2026-12-25 06:49:03 ⚡ Exact Base APK cache hit for windscribe-vpn v4.3.2360; skipping Google Play, Tailscale, and mirror providers
+2026-12-25 06:49:03 Downloaded windscribe-vpn v4.3.2360 from the provider chain into base-apk-input/windscribe-vpn-rushiranpise-arm64-v8a.apks
+EOF

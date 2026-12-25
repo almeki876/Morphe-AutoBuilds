@@ -1,0 +1,38 @@
+app=amazon-shopping
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51741303461
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-25 06:48:39 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-25 06:48:40 cli: INFO: Package name: com.amazon.mShop.android.shopping
+2026-12-25 06:48:40 cli: Most common compatible versions:
+2026-12-25 06:48:40 cli: 	32.19.0.100 [versionCodes: ARM64_V8A=1243250306, ARMEABI_V7A=1243250306, X86_64=1243250306, X86=1243250306] (8 patches)
+2026-12-25 06:48:40 cli: 
+2026-12-25 06:48:40 list-versions for com.amazon.mShop.android.shopping took 1.7s
+2026-12-25 06:48:40 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: com.amazon.mShop.android.shopping', 'Most common compatible versions:', '\t32.19.0.100 [versionCodes: ARM64_V8A=1243250306, ARMEABI_V7A=1243250306, X86_64=1243250306, X86=1243250306] (8 patches)']
+2026-12-25 06:48:40 CLI parsed compatible versions: ['1243250306 (32.19.0.100)']
+2026-12-25 06:48:40 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-25 06:48:41 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-25 06:48:42 cli: INFO: Package name: com.amazon.mShop.android.shopping
+2026-12-25 06:48:42 cli: Most common compatible versions:
+2026-12-25 06:48:42 cli: 	32.19.0.100 [versionCodes: ARM64_V8A=1243250306, ARMEABI_V7A=1243250306, X86_64=1243250306, X86=1243250306] (8 patches)
+2026-12-25 06:48:42 cli: 
+2026-12-25 06:48:42 list-versions for com.amazon.mShop.android.shopping took 1.2s
+2026-12-25 06:48:42 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.amazon.mShop.android.shopping', 'Most common compatible versions:', '\t32.19.0.100 [versionCodes: ARM64_V8A=1243250306, ARMEABI_V7A=1243250306, X86_64=1243250306, X86=1243250306] (8 patches)']
+2026-12-25 06:48:42 CLI parsed compatible versions: ['1243250306 (32.19.0.100)']
+2026-12-25 06:48:46 APKPure history metadata status=200 package=com.amazon.mShop.android.shopping
+2026-12-25 06:48:46 APKPure history metadata found 20 release row(s) for com.amazon.mShop.android.shopping
+2026-12-25 06:48:46 ✓ APKPure resolved patch-required Android identity 1243250306 (32.19.0.100) -> 1243250306 (32.19.0.100) via history API
+2026-12-25 06:48:46 🧩 Patch-compatible release identities for amazon-shopping: 1243250306 (32.19.0.100)
+2026-12-25 06:48:57 📦 APK cache hit (GitHub): com.amazon.mShop.android.shopping 32.19.0.100 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-25 06:48:59 Observed signer certificate SHA-256 for cached-amazon-shopping-v32.19.0.100.apks: 2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625
+2026-12-25 06:49:01 Japanese resources: present (aapt resource configuration)
+2026-12-25 06:49:02 🪪 Verified APK identity: package=com.amazon.mShop.android.shopping versionName=32.19.0.100 versionCode=1243250306
+2026-12-25 06:49:03 🧾 Recorded base APK source: amazon-shopping 32.19.0.100 -> GitHub Base APK Cache (restored from cache)
+2026-12-25 06:49:03 ⚡ Exact Base APK cache hit for amazon-shopping v32.19.0.100; skipping Google Play, Tailscale, and mirror providers
+2026-12-25 06:49:04 Downloaded amazon-shopping v32.19.0.100 from the provider chain into base-apk-input/amazon-shopping-rushiranpise-arm64-v8a.apks
+EOF

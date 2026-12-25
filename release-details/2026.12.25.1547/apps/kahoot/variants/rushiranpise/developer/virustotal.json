@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "kahoot-rushiranpise-arm64-v8a.apks",
+      "sha256": "69daa6262dd50369440a91a37d9277a9efc62a80482be83ce07c3377708a70e1",
+      "size": 78983658,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 62,
+      "timeout": 2,
+      "failure": 1,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/69daa6262dd50369440a91a37d9277a9efc62a80482be83ce07c3377708a70e1/detection",
+      "last_analysis_date": 1796930377,
+      "reanalyzed": false
+    }
+  ]
+}
