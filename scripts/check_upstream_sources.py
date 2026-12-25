@@ -23,6 +23,23 @@ schedule re-run the entire heavy check (2026-12-23, gindoki19 upstream
 account vanished).  The sync step still fails the job when no source
 resolved at all or a source file is invalid.
 
+Detection-health contract (2026-12-25, owner order): a source whose
+registered config/state no longer matches upstream reality must not
+pass silently.  Each of these is a named health failure (health
+issue + recorded exclusion; detected updates still dispatch):
+a newer plain-version release with no accepted patch bundle (asset
+format/naming change, e.g. revanced-anddea v5.0.0 shipping only
+``.reseam`` while detection kept reporting the old bundle tag as
+UNCHANGED), a resolved tag older than the recorded tag (withdrawn
+release, channel/test tag stuck, ordering mismatch), an upstream
+tag held back by a tools-manifest pin the auto-follow did not move
+(pin lag), an upstream repository that redirects to a different
+owner/repo than ``sources/*.json`` registers (moved/renamed; the
+issue names the exact correction, identity is never guessed), and
+duplicate registered source names.  Safe auto-correction stays with
+the existing mechanisms (pin auto-follow, state persist); ambiguous
+identity changes surface as errors for a decision.
+
 Crash contract (P-11 residual): a crash before the outputs are written
 (corrupt ``last-tags.json``, an unexpected exception) must not vanish
 behind ``continue-on-error``.  ``main()`` therefore writes failure
@@ -41,7 +58,7 @@ import re
 import sys
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote
+from urllib.parse import quote, unquote, urlparse
 from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -131,6 +148,126 @@ def _codeberg_release_has_patch_bundle(release: dict) -> bool:
     return _github_release_has_patch_bundle(release)
 
 
+# Diagnostics from the most recent latest_*_tag call, consumed by
+# resolve_source_tag (the check is sequential, one source at a time).
+_LAST_RELEASE_DIAGNOSTICS: list[str] = []
+
+
+def _asset_names(release: dict, host: str) -> list[str]:
+    if host == "gitlab":
+        assets = release.get("assets", {})
+        links = assets.get("links", []) if isinstance(assets, dict) else []
+        return [str(link.get("name") or "") for link in links if isinstance(link, dict)]
+    return [
+        str(asset.get("name") or "")
+        for asset in release.get("assets", [])
+        if isinstance(asset, dict)
+    ]
+
+
+def _identity_mismatch(host: str, owner: str, repo: str, final_url: str) -> str:
+    """Reason string when the API redirected to another owner/repo.
+
+    A renamed/moved repository keeps answering through the redirect,
+    so the registered config silently goes stale (and breaks the
+    day the old name is reused).  The redirect target is unambiguous
+    evidence of the new identity, but re-registering a source is a
+    decision: surface it with the exact correction, never guess.
+    """
+    if not final_url:
+        return ""
+    path = unquote(urlparse(final_url).path)
+    patterns = {
+        "github": r"^/repos/([^/]+)/([^/]+)/releases",
+        "codeberg": r"^/api/v1/repos/([^/]+)/([^/]+)/releases",
+        "gitlab": r"^/api/v4/projects/([^/]+)/releases",
+    }
+    match = re.match(patterns[host], path)
+    if not match:
+        return ""
+    if host == "gitlab":
+        actual = match.group(1)
+        if actual.isdigit():
+            return ""  # numeric project id: identity not comparable
+        actual_owner, _, actual_repo = actual.partition("/")
+    else:
+        actual_owner, actual_repo = match.group(1), match.group(2)
+    if (actual_owner.casefold(), actual_repo.casefold()) == (
+        owner.casefold(),
+        repo.casefold(),
+    ):
+        return ""
+    return (
+        f"registered source {owner}/{repo} redirects to "
+        f"{actual_owner}/{actual_repo} on {host}; update "
+        "sources/*.json user/repo to the new identity"
+    )
+
+
+def _release_diagnostics(
+    releases: list[dict],
+    *,
+    host: str,
+    owner: str,
+    repo: str,
+    final_url: str,
+    published_key: str,
+    has_bundle,
+    selected_tag: str,
+) -> list[str]:
+    """Mismatch reasons between registered state and upstream reality."""
+    reasons = []
+    mismatch = _identity_mismatch(host, owner, repo, final_url)
+    if mismatch:
+        reasons.append(mismatch)
+    for release in releases:
+        if not release.get(published_key) or release.get("draft"):
+            continue
+        if release.get("upcoming_release"):
+            continue
+        tag = str(release.get("tag_name") or "")
+        # Only a plain version tag counts: channel/diagnostic tags
+        # (diagnostic-build, integration-*) are separate lines whose
+        # non-bundle releases are legitimately ignored.
+        if not re.match(r"v?\d", tag, re.IGNORECASE):
+            continue
+        if has_bundle(release):
+            continue
+        if selected_tag and _release_order_key(
+            tag, release.get(published_key)
+        ) <= _release_order_key(selected_tag, ""):
+            continue
+        names = ", ".join(name for name in _asset_names(release, host) if name)
+        reasons.append(
+            f"upstream release {tag} is newer than the newest "
+            f"patch-bundle release {selected_tag or '(none)'} but "
+            "carries no accepted patch bundle asset "
+            f"(.mpp/.rvp/patch jar); assets: {names or '(none)'}; "
+            "asset format or naming changed, detection would "
+            "silently stay on the old tag"
+        )
+        break
+    return reasons
+
+
+def _select_tag(releases: list[dict], published_key: str, has_bundle) -> str:
+    usable = [
+        release
+        for release in releases
+        if release.get(published_key)
+        and not release.get("draft")
+        and not release.get("upcoming_release")
+        and has_bundle(release)
+    ]
+    usable.sort(
+        key=lambda release: _release_order_key(
+            release.get("tag_name"), release.get(published_key)
+        ),
+        reverse=True,
+    )
+    return usable[0]["tag_name"] if usable else ""
+
+
 def latest_tag(owner: str, repo: str) -> str:
     headers = {
         "Accept": "application/vnd.github+json",
@@ -143,9 +280,11 @@ def latest_tag(owner: str, repo: str) -> str:
         f"https://api.github.com/repos/{owner}/{repo}/releases?per_page=100",
         headers=headers,
     )
+    final_url = ""
     try:
         with urlopen(request, timeout=30) as response:
             releases = json.load(response)
+            final_url = response.geturl() if hasattr(response, "geturl") else ""
     except HTTPError as error:
         # GitHub's error body says why the request failed (rate limit vs.
         # blocked/private repository); the bare status code cannot
@@ -162,18 +301,14 @@ def latest_tag(owner: str, repo: str) -> str:
             f"{detail or '(no message in response body)'}"
         )
         raise
-    releases = [
-        release
-        for release in releases
-        if release.get("published_at") and _github_release_has_patch_bundle(release)
-    ]
-    releases.sort(
-        key=lambda release: _release_order_key(
-            release.get("tag_name"), release.get("published_at")
-        ),
-        reverse=True,
+    global _LAST_RELEASE_DIAGNOSTICS
+    tag = _select_tag(releases, "published_at", _github_release_has_patch_bundle)
+    _LAST_RELEASE_DIAGNOSTICS = _release_diagnostics(
+        releases, host="github", owner=owner, repo=repo,
+        final_url=final_url, published_key="published_at",
+        has_bundle=_github_release_has_patch_bundle, selected_tag=tag,
     )
-    return releases[0]["tag_name"] if releases else ""
+    return tag
 
 
 def latest_gitlab_tag(owner: str, repo: str) -> str:
@@ -184,20 +319,15 @@ def latest_gitlab_tag(owner: str, repo: str) -> str:
     )
     with urlopen(request, timeout=30) as response:
         releases = json.load(response)
-    releases = [
-        release
-        for release in releases
-        if release.get("released_at")
-        and not release.get("upcoming_release")
-        and _gitlab_release_has_patch_bundle(release)
-    ]
-    releases.sort(
-        key=lambda release: _release_order_key(
-            release.get("tag_name"), release.get("released_at")
-        ),
-        reverse=True,
+        final_url = response.geturl() if hasattr(response, "geturl") else ""
+    global _LAST_RELEASE_DIAGNOSTICS
+    tag = _select_tag(releases, "released_at", _gitlab_release_has_patch_bundle)
+    _LAST_RELEASE_DIAGNOSTICS = _release_diagnostics(
+        releases, host="gitlab", owner=owner, repo=repo,
+        final_url=final_url, published_key="released_at",
+        has_bundle=_gitlab_release_has_patch_bundle, selected_tag=tag,
     )
-    return releases[0]["tag_name"] if releases else ""
+    return tag
 
 
 def latest_codeberg_tag(owner: str, repo: str) -> str:
@@ -211,20 +341,15 @@ def latest_codeberg_tag(owner: str, repo: str) -> str:
     )
     with urlopen(request, timeout=30) as response:
         releases = json.load(response)
-    releases = [
-        release
-        for release in releases
-        if release.get("published_at")
-        and not release.get("draft")
-        and _codeberg_release_has_patch_bundle(release)
-    ]
-    releases.sort(
-        key=lambda release: _release_order_key(
-            release.get("tag_name"), release.get("published_at")
-        ),
-        reverse=True,
+        final_url = response.geturl() if hasattr(response, "geturl") else ""
+    global _LAST_RELEASE_DIAGNOSTICS
+    tag = _select_tag(releases, "published_at", _codeberg_release_has_patch_bundle)
+    _LAST_RELEASE_DIAGNOSTICS = _release_diagnostics(
+        releases, host="codeberg", owner=owner, repo=repo,
+        final_url=final_url, published_key="published_at",
+        has_bundle=_codeberg_release_has_patch_bundle, selected_tag=tag,
     )
-    return releases[0]["tag_name"] if releases else ""
+    return tag
 
 
 def iter_sources_with_errors() -> tuple[list[dict], list[dict]]:
@@ -320,16 +445,40 @@ def _cap_to_manifest_pin(source: dict, tag: str) -> str:
     return pin.version
 
 
+# Mismatch reasons from the most recent resolve_source_tag call,
+# consumed by _run as named health failures.
+_LAST_SOURCE_DIAGNOSTICS: list[str] = []
+
+
 def resolve_source_tag(source: dict) -> str:
+    global _LAST_SOURCE_DIAGNOSTICS, _LAST_RELEASE_DIAGNOSTICS
+    _LAST_RELEASE_DIAGNOSTICS = []
     if source["ref"] != "latest":
-        tag = source["ref"]
-    elif source.get("codeberg"):
+        # Explicit config pin: automatic detection is disabled by
+        # decision, so upstream drift is not a mismatch.
+        _LAST_SOURCE_DIAGNOSTICS = []
+        return _cap_to_manifest_pin(source, source["ref"])
+    if source.get("codeberg"):
         tag = latest_codeberg_tag(source["owner"], source["repo"])
     elif source["gitlab"]:
         tag = latest_gitlab_tag(source["owner"], source["repo"])
     else:
         tag = latest_tag(source["owner"], source["repo"])
-    return _cap_to_manifest_pin(source, tag)
+    diagnostics = list(_LAST_RELEASE_DIAGNOSTICS)
+    capped = _cap_to_manifest_pin(source, tag)
+    if capped != tag:
+        # Pin auto-tracking runs before this check in the same job
+        # and checks out latest main, so a pin still behind (or
+        # ahead of) upstream means auto-follow could not verify
+        # the new release.  Holding silently hid exactly that
+        # (gin-patches, #1709); surface it as a health failure.
+        diagnostics.append(
+            f"upstream tag {tag} does not match the verified "
+            f"tools-manifest pin {capped}; pin auto-follow did not "
+            "move the pin, so this source is held at the pin"
+        )
+    _LAST_SOURCE_DIAGNOSTICS = diagnostics
+    return capped
 
 
 # Set once the dispatch/health outputs have been written, so the
@@ -338,7 +487,7 @@ _OUTPUTS_WRITTEN = False
 
 
 def _run() -> int:
-    global _OUTPUTS_WRITTEN
+    global _OUTPUTS_WRITTEN, _LAST_SOURCE_DIAGNOSTICS
     try:
         state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -364,10 +513,26 @@ def _run() -> int:
     for failure in failures:
         print(f"ERROR: {failure['source']}: {failure['reason']}")
 
+    # Duplicate registered names would silently overwrite each
+    # other in source_tags/state; that is a config mismatch.
+    seen_names: set[str] = set()
+    for source_spec in sources:
+        if source_spec["name"] in seen_names:
+            failures.append({
+                "source": source_spec["name"],
+                "reason": (
+                    "duplicate registered source name "
+                    f"{source_spec['name']!r} in sources/*.json; "
+                    "registrations overwrite each other in state"
+                ),
+            })
+        seen_names.add(source_spec["name"])
+
     updated_sources: list[str] = []
     source_tags: dict[str, str] = {}
     for source_spec in sources:
         source = source_spec["name"]
+        _LAST_SOURCE_DIAGNOSTICS = []
         try:
             current = resolve_source_tag(source_spec)
         except Exception as error:
@@ -377,6 +542,9 @@ def _run() -> int:
                 "reason": f"could not fetch release: {error}",
             })
             continue
+        for reason in _LAST_SOURCE_DIAGNOSTICS:
+            print(f"ERROR: {source}: {reason}")
+            failures.append({"source": source, "reason": reason})
 
         previous = state.get(source, "")
         if source_spec["ref"] != "latest":
@@ -401,10 +569,20 @@ def _run() -> int:
             # re-resolve it and revive the old bundle in any build
             # dispatched for other reasons.
             source_tags[source] = previous
-            print(
-                f"WARNING: {source}: resolved tag {current} is older "
-                f"than recorded {previous}; not treating as an update"
+            # Not an update, but not silent either (2026-12-25):
+            # a resolved tag older than recorded means the recorded
+            # release was withdrawn/renamed, a channel/test tag is
+            # stuck in state, or ordering disagrees with upstream.
+            # Every such cycle used to pass green while the source
+            # never updated again.
+            reason = (
+                f"resolved tag {current} is older than recorded "
+                f"{previous}; recorded release may be withdrawn or "
+                "renamed, or a channel/test tag is stuck in state; "
+                "not treating as an update"
             )
+            print(f"ERROR: {source}: {reason}")
+            failures.append({"source": source, "reason": reason})
         elif current != previous:
             source_tags[source] = current
             updated_sources.append(source)

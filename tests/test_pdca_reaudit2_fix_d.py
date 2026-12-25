@@ -354,7 +354,11 @@ class OlderUpstreamTagTests(unittest.TestCase):
                     },
                 ),
             ):
-                self.assertEqual(check_upstream_sources.main(), 0)
+                # 2026-12-25 detection-health contract: older than
+                # recorded is a named health failure (rc 1), not a
+                # silent warning; the recorded tag is still handed
+                # downstream below.
+                self.assertEqual(check_upstream_sources.main(), 1)
             lines = dict(
                 line.split("=", 1)
                 for line in output.read_text().splitlines()
