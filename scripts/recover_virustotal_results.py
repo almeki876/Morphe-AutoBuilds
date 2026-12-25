@@ -72,6 +72,46 @@ API_BASE = "https://www.virustotal.com/api/v3"
 MAX_REANALYSIS_ATTEMPTS = 3
 MAX_NOT_FOUND_ATTEMPTS = 6
 REANALYSIS_BACKOFF_SECONDS = 15.0
+# A stale verdict (older than the freshness limit) needs a brand-new
+# analysis of a large APK, which routinely outlives the normal 600s
+# recovery budget (Prime Video Android TV, 2026-12-25: 97-day-old
+# verdict, reanalysis queued, 600s exhausted with no fresh verdict).
+# Only that case extends the deadline, to this cap from recovery
+# start; the normal budget is unchanged.  Polling backs off so the
+# longer wait does not burn API quota (P-63).
+STALE_RECOVERY_BUDGET_SECONDS = 1800.0
+POLL_INTERVAL_SECONDS = 30.0
+MAX_POLL_INTERVAL_SECONDS = 120.0
+# How long to wait before re-POSTing /analyse after VT answered 409
+# AlreadyExistsError (an analysis is already queued for the hash).
+QUEUED_REANALYSIS_RECHECK_SECONDS = 120.0
+
+
+class VirusTotalApiError(RuntimeError):
+    """A VT API error with its code/message preserved.
+
+    The old code collapsed every non-200 into a generic RuntimeError
+    naming only the HTTP status, so a 409 AlreadyExistsError (an
+    analysis is already queued -- not quota, not auth) was
+    indistinguishable in the log from a real failure and burned the
+    reanalysis attempt cap.  Callers branch on ``status``/``code``
+    and every log/issue line carries the VT code and message.
+    """
+
+    def __init__(self, status: int, code: str, message: str, context: str):
+        self.status = status
+        self.code = code
+        self.message = message
+        detail = f"{code}: {message}" if code or message else "no error detail"
+        super().__init__(f"VirusTotal {context} HTTP {status} ({detail})")
+
+    @property
+    def is_already_queued(self) -> bool:
+        return self.status == 409 or self.code == "AlreadyExistsError"
+
+    @property
+    def is_quota(self) -> bool:
+        return is_quota_error(self.status, self.code)
 CACHE_VERSION = 1
 CACHE_ENGINE_CATEGORIES = frozenset({"malicious", "suspicious"})
 # VirusTotal file records use the raw stat names on the right; the
@@ -158,6 +198,18 @@ def _error_code(payload: dict[str, Any]) -> str:
     if isinstance(error, dict):
         return str(error.get("code") or "")
     return ""
+
+
+def _api_error(
+    status: int, payload: dict[str, Any], context: str
+) -> VirusTotalApiError:
+    error = payload.get("error")
+    code = ""
+    message = ""
+    if isinstance(error, dict):
+        code = str(error.get("code") or "")
+        message = str(error.get("message") or "")[:300]
+    return VirusTotalApiError(status, code, message, context)
 
 
 class VirusTotalLookup:
@@ -299,18 +351,36 @@ class VirusTotalLookup:
         if status == 404:
             return None
         if status != 200:
-            raise RuntimeError(f"VirusTotal lookup HTTP {status} for {sha256[:12]}")
+            raise _api_error(status, payload, f"lookup for {sha256[:12]}...")
         attributes = payload.get("data", {}).get("attributes", {})
         return attributes if isinstance(attributes, dict) else {}
 
-    def reanalyze(self, sha256: str) -> str:
+    def reanalyze(self, sha256: str) -> str | None:
+        """Request a fresh analysis; return its ID.
+
+        Returns None when VT answers 409 AlreadyExistsError: an
+        analysis for this hash is already queued (typically the
+        sibling leg sharing the same base APK requested it first).
+        That is progress, not failure -- the caller polls the file
+        record for the queued analysis instead of burning attempts.
+        """
         status, payload = self._request(
             "POST", f"{API_BASE}/files/{quote(sha256)}/analyse"
         )
         if status not in (200, 201):
-            raise RuntimeError(
-                f"VirusTotal reanalysis HTTP {status} for {sha256[:12]}"
+            error = _api_error(
+                status, payload, f"reanalysis for {sha256[:12]}..."
             )
+            if error.is_already_queued:
+                print(
+                    f"VirusTotal recovery: reanalysis for "
+                    f"{sha256[:12]}... is already queued "
+                    f"(HTTP {status}, {error.code}: {error.message}); "
+                    "polling the file record for its completion.",
+                    flush=True,
+                )
+                return None
+            raise error
         analysis_id = payload.get("data", {}).get("id")
         if not isinstance(analysis_id, str) or not analysis_id:
             raise RuntimeError(
@@ -326,7 +396,7 @@ class VirusTotalLookup:
         if status == 404:
             return None
         if status != 200:
-            raise RuntimeError(f"VirusTotal analysis HTTP {status}")
+            raise _api_error(status, payload, "analysis lookup")
         attributes = payload.get("data", {}).get("attributes", {})
         return attributes if isinstance(attributes, dict) else {}
 
@@ -633,6 +703,7 @@ def recover(
     sleeper: Callable[[float], None] = time.sleep,
     wall_clock: Callable[[], float] = time.time,
     usage_path: Path | None = None,
+    stale_budget_seconds: float = STALE_RECOVERY_BUDGET_SECONDS,
 ) -> int:
     """Append recovered verdicts to the merged report; returns count.
 
@@ -743,7 +814,8 @@ def recover(
         else VirusTotalLookup(api_key, request_interval=request_interval)
     )
     max_age = cache_max_age_seconds()
-    deadline = clock() + max(0.0, budget_seconds)
+    started_at = clock()
+    deadline = started_at + max(0.0, budget_seconds)
     set_deadline = getattr(client, "set_deadline", None)
     if callable(set_deadline):
         set_deadline(deadline)
@@ -754,7 +826,41 @@ def recover(
     analysis_ids: dict[str, str] = {}
     last_attributes: dict[str, dict[str, Any]] = {}
     last_reason: dict[str, str] = {}
+    # Per-hash exclusion category for the gate/issue reason, so a
+    # withheld pair names 409-queued vs quota vs stale vs no-verdict
+    # instead of a silent "unknown" (2026-12-25).
+    last_category: dict[str, str] = {}
+    # Hashes whose fresh analysis VT confirmed as already queued
+    # (409): one request per hash is enough, shared by every file
+    # with that hash (missing is already grouped by SHA-256).
+    queued_hashes: set[str] = set()
+    budget_extended = False
+    poll_interval = POLL_INTERVAL_SECONDS
     pending = dict(missing)
+
+    def extend_budget_for_stale(sha256: str, why: str) -> None:
+        """Extend the deadline once for a stale-verdict reanalysis.
+
+        Only the stale case (a fresh analysis of a large APK must
+        complete from scratch) gets the longer budget; every other
+        recovery keeps the normal cap.
+        """
+        nonlocal deadline, budget_extended
+        if budget_extended:
+            return
+        extended = started_at + max(0.0, stale_budget_seconds)
+        if extended <= deadline:
+            return
+        budget_extended = True
+        deadline = extended
+        if callable(set_deadline):
+            set_deadline(deadline)
+        print(
+            f"VirusTotal recovery: {sha256[:12]}... {why}; extending "
+            f"the recovery budget to {stale_budget_seconds:.0f}s "
+            f"(normal budget {budget_seconds:.0f}s).",
+            flush=True,
+        )
 
     def accept(sha256: str, entry: dict[str, Any]) -> None:
         # Land and persist immediately: recovery results must
@@ -780,10 +886,19 @@ def recover(
             return False
         if clock() >= deadline:
             return False
-        reanalysis_attempts[sha256] = attempts + 1
         try:
-            analysis_ids[sha256] = client.reanalyze(sha256)
+            analysis_id = client.reanalyze(sha256)
         except (RuntimeError, URLError, OSError) as error:
+            # A real failure burns an attempt; the VT code/message
+            # rides along in the error text and the category.
+            reanalysis_attempts[sha256] = attempts + 1
+            if isinstance(error, VirusTotalApiError) and error.is_quota:
+                last_category[sha256] = (
+                    f"quota: VirusTotal quota exhausted "
+                    f"({error.code}: {error.message})"
+                )
+            else:
+                last_category[sha256] = f"reanalysis-error: {error}"
             backoff = min(
                 60.0,
                 REANALYSIS_BACKOFF_SECONDS * (2 ** attempts),
@@ -801,6 +916,27 @@ def recover(
                 flush=True,
             )
             return False
+        if analysis_id is None:
+            # 409 AlreadyExistsError: the analysis is already
+            # queued.  Do not burn an attempt and do not re-POST
+            # every round; poll the file record and recheck only
+            # after the queued interval.
+            queued_hashes.add(sha256)
+            last_category[sha256] = (
+                "analysis-queued-409: VirusTotal already has a "
+                "fresh analysis queued for this hash "
+                "(409 AlreadyExistsError); it did not complete "
+                "within the recovery budget"
+            )
+            reanalysis_next_at[sha256] = (
+                clock() + QUEUED_REANALYSIS_RECHECK_SECONDS
+            )
+            extend_budget_for_stale(
+                sha256, "has a queued fresh analysis (409)"
+            )
+            return False
+        reanalysis_attempts[sha256] = attempts + 1
+        analysis_ids[sha256] = analysis_id
         print(
             f"VirusTotal recovery: requested fresh analysis "
             f"for {sha256[:12]}... (attempt "
@@ -899,6 +1035,16 @@ def recover(
                 try:
                     attributes = client.lookup(sha256)
                 except (RuntimeError, URLError, OSError) as error:
+                    if (
+                        isinstance(error, VirusTotalApiError)
+                        and error.is_quota
+                    ):
+                        last_category[sha256] = (
+                            "quota: VirusTotal quota exhausted "
+                            f"({error.code}: {error.message})"
+                        )
+                    else:
+                        last_category[sha256] = f"lookup-error: {error}"
                     print(
                         f"::warning::VirusTotal recovery lookup failed "
                         f"for {sha256[:12]}...: {error}",
@@ -942,7 +1088,10 @@ def recover(
                     attributes,
                     now=wall_clock(),
                     max_age=max_age,
-                    reanalyzed=reanalysis_attempts.get(sha256, 0) > 0,
+                    reanalyzed=(
+                        reanalysis_attempts.get(sha256, 0) > 0
+                        or sha256 in queued_hashes
+                    ),
                 )
                 if entry is not None:
                     accept(sha256, entry)
@@ -951,17 +1100,69 @@ def recover(
                     attributes, now=wall_clock(), max_age=max_age
                 )
                 note_reason(sha256, reason)
+                stats = _stats(attributes)
+                is_stale = (
+                    bool(stats)
+                    and sum(stats.values()) > 0
+                    and _fresh_date(
+                        attributes, now=wall_clock(), max_age=max_age
+                    )
+                    is None
+                )
+                if is_stale:
+                    if sha256 not in queued_hashes:
+                        last_category[sha256] = (
+                            "stale-verdict: the recorded VirusTotal "
+                            f"verdict is older than "
+                            f"{max_age / 86400:.0f} days and the fresh "
+                            "analysis did not complete within the "
+                            "recovery budget"
+                        )
+                    extend_budget_for_stale(
+                        sha256, "has a stale VirusTotal verdict"
+                    )
+                elif sha256 not in last_category:
+                    last_category[sha256] = f"no-verdict: {reason}"
                 if _needs_reanalysis(
                     attributes, now=wall_clock(), max_age=max_age
                 ):
                     maybe_reanalyze(sha256)
             if not pending or clock() >= deadline:
                 break
-            sleeper(min(30.0, max(0.0, deadline - clock())))
+            # Back off between rounds (30s -> 60s -> 120s cap) so
+            # the extended stale budget polls less, not more (P-63).
+            sleeper(min(poll_interval, max(0.0, deadline - clock())))
+            poll_interval = min(
+                MAX_POLL_INTERVAL_SECONDS, poll_interval * 2
+            )
     finally:
         _record_usage(client, usage_path)
 
     if pending:
+        # Record why each hash stayed inconclusive so the gate's
+        # exclusion reason (and the tracking issue) distinguishes
+        # 409-queued / quota / stale / no-verdict instead of a
+        # silent "unknown".  Notes are keyed by file name; they are
+        # not scan failures, so a later recovery run still retries.
+        notes = payload.get("recovery_notes")
+        if not isinstance(notes, list):
+            notes = []
+            payload["recovery_notes"] = notes
+        for sha256 in sorted(pending):
+            category = last_category.get(
+                sha256,
+                "no-verdict: no conclusive VirusTotal verdict was "
+                "recorded within the recovery budget",
+            )
+            for filename in sorted(pending[sha256]):
+                note = f"{filename}: {category}"
+                if note not in notes:
+                    notes.append(note)
+                print(
+                    f"::warning::VirusTotal recovery: {note}",
+                    flush=True,
+                )
+        _write_report(payload, report_path, markdown_path, title)
         print(
             "::warning::VirusTotal recovery ended; still missing "
             f"verdicts for {sum(len(v) for v in pending.values())} "
@@ -1012,6 +1213,19 @@ def main(argv: list[str] | None = None) -> int:
             f"{raw_budget!r}; using 600s."
         )
         budget = 600.0
+    raw_stale_budget = os.environ.get(
+        "VT_RECOVERY_STALE_BUDGET_SECONDS",
+        str(STALE_RECOVERY_BUDGET_SECONDS),
+    )
+    try:
+        stale_budget = float(raw_stale_budget)
+    except ValueError:
+        print(
+            f"::warning::VT_RECOVERY_STALE_BUDGET_SECONDS is not a "
+            f"number: {raw_stale_budget!r}; using "
+            f"{STALE_RECOVERY_BUDGET_SECONDS:.0f}s."
+        )
+        stale_budget = STALE_RECOVERY_BUDGET_SECONDS
     raw_interval = os.environ.get("VT_REQUEST_INTERVAL_SECONDS", "8")
     try:
         interval = float(raw_interval)
@@ -1024,6 +1238,7 @@ def main(argv: list[str] | None = None) -> int:
             args.base_inputs,
             api_key=api_keys_from_env(),
             budget_seconds=budget,
+            stale_budget_seconds=stale_budget,
             request_interval=interval,
             title=args.title,
             usage_path=(

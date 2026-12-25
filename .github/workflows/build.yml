@@ -2111,12 +2111,16 @@ jobs:
       # exactly as before.
       - name: Recover Missing VirusTotal Results
         continue-on-error: true
-        timeout-minutes: 15
+        # 40 min: a stale-verdict reanalysis may use the extended
+        # 1800s recovery budget (VT_RECOVERY_STALE_BUDGET_SECONDS);
+        # the normal 600s budget is unchanged.
+        timeout-minutes: 40
         env:
           VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
           VIRUSTOTAL_API_KEY_2: ${{ secrets.VIRUSTOTAL_API_KEY_2 }}
           VIRUSTOTAL_API_KEY_3: ${{ secrets.VIRUSTOTAL_API_KEY_3 }}
           VT_RECOVERY_BUDGET_SECONDS: '600'
+          VT_RECOVERY_STALE_BUDGET_SECONDS: '1800'
           VT_REQUEST_INTERVAL_SECONDS: '8'
           VT_API_USAGE_PATH: virustotal-api-usage.json
           # Provenance stamp for a report recovered from manifests alone.
@@ -2581,12 +2585,16 @@ jobs:
       # exactly as before.
       - name: Recover Missing VirusTotal Results
         continue-on-error: true
-        timeout-minutes: 15
+        # 40 min: a stale-verdict reanalysis may use the extended
+        # 1800s recovery budget (VT_RECOVERY_STALE_BUDGET_SECONDS);
+        # the normal 600s budget is unchanged.
+        timeout-minutes: 40
         env:
           VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
           VIRUSTOTAL_API_KEY_2: ${{ secrets.VIRUSTOTAL_API_KEY_2 }}
           VIRUSTOTAL_API_KEY_3: ${{ secrets.VIRUSTOTAL_API_KEY_3 }}
           VT_RECOVERY_BUDGET_SECONDS: '600'
+          VT_RECOVERY_STALE_BUDGET_SECONDS: '1800'
           VT_REQUEST_INTERVAL_SECONDS: '8'
           VT_API_USAGE_PATH: virustotal-api-usage.json
           # Provenance stamp for a report recovered from manifests alone.

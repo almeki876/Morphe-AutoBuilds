@@ -654,6 +654,14 @@ def compute_exclusions(
     failures = payload.get("failures")
     if not isinstance(failures, list):
         failures = []
+    # Recovery notes (2026-12-25): why a hash stayed inconclusive at
+    # the release gate -- 409-queued / quota / stale / no-verdict --
+    # recorded by recover_virustotal_results as "<file>: <category>".
+    # They name the exclusion reason instead of a silent "unknown";
+    # they are not failures and never change the gate decision.
+    recovery_notes = payload.get("recovery_notes")
+    if not isinstance(recovery_notes, list):
+        recovery_notes = []
 
     exclusions: list[Exclusion] = []
     for app_name, source in pairs:
@@ -668,6 +676,12 @@ def compute_exclusions(
         matched_failures = [
             str(item)
             for item in failures
+            if isinstance(item, str)
+            and file_matches_pair(item, app_name, source)
+        ]
+        matched_notes = [
+            str(item)
+            for item in recovery_notes
             if isinstance(item, str)
             and file_matches_pair(item, app_name, source)
         ]
@@ -728,6 +742,11 @@ def compute_exclusions(
                     reason=(
                         "No VirusTotal scan result was recorded for this "
                         "app's base APK, so it cannot be published as scanned."
+                        + (
+                            " Recovery: " + "; ".join(matched_notes) + "."
+                            if matched_notes
+                            else ""
+                        )
                     ),
                 )
             )
@@ -787,6 +806,10 @@ def compute_exclusions(
                     "The VirusTotal scan result for "
                     f"{', '.join(hash_mismatched)} does not match the "
                     "SHA-256 recorded for the downloaded base file."
+                )
+            if matched_notes:
+                reasons.append(
+                    "Recovery: " + "; ".join(matched_notes) + "."
                 )
             exclusions.append(
                 Exclusion(

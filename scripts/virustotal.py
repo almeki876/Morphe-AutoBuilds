@@ -105,6 +105,13 @@ class VirusTotalClient:
         self.global_deadline = global_deadline
 
         self._local = threading.local()
+        # Same-hash dedupe (2026-12-25): two legs sharing one base
+        # APK hash must not both POST /analyse -- the second gets
+        # 409 AlreadyExistsError.  Cache the lookup per hash so one
+        # request serves every file with that hash in this process;
+        # across jobs the 409 handling below is the dedupe.
+        self._lookup_cache: dict[str, HashLookup] = {}
+        self._lookup_cache_lock = threading.Lock()
         self._last_request = 0.0
         self._current_request_interval = self.request_interval
         self._successful_requests = 0
@@ -408,7 +415,53 @@ class VirusTotalClient:
             }
         return results
 
+    def _request_reanalysis(
+        self, report_url: str, path: Path
+    ) -> str | None:
+        """POST /analyse; return the analysis ID, or None on 409.
+
+        409 AlreadyExistsError means a fresh analysis for this hash
+        is already queued (a sibling leg sharing the base APK, or
+        an earlier run).  That is progress, not a scan failure: the
+        caller polls the file record for the queued analysis.  The
+        VT error code/message is logged, never swallowed.
+        """
+        response = self.request(
+            "POST", f"{report_url}/analyse", expected=(200, 201, 409)
+        )
+        if response.status_code == 409:
+            print(
+                f"::warning::VirusTotal reanalysis for {path.name} is "
+                f"already queued (HTTP 409, "
+                f"{self._key_ring.scrub(self._error_message(response))}); "
+                "polling the file record for its completion.",
+                flush=True,
+            )
+            return None
+        analysis_id = str(response.json().get("data", {}).get("id") or "")
+        if not analysis_id:
+            raise VirusTotalError(
+                f"VirusTotal did not return an analysis ID for {path.name}"
+            )
+        return analysis_id
+
     def lookup_hash(self, path: Path, sha256: str) -> HashLookup:
+        with self._lookup_cache_lock:
+            cached = self._lookup_cache.get(sha256)
+        if cached is not None:
+            print(
+                f"VirusTotal: reusing the in-flight lookup for "
+                f"{path.name} (same base APK hash {sha256[:12]}...); "
+                "no duplicate reanalysis request.",
+                flush=True,
+            )
+            return cached
+        lookup = self._lookup_hash_uncached(path, sha256)
+        with self._lookup_cache_lock:
+            self._lookup_cache.setdefault(sha256, lookup)
+        return lookup
+
+    def _lookup_hash_uncached(self, path: Path, sha256: str) -> HashLookup:
         report_url = f"{API_BASE}/files/{quote(sha256)}"
         response = self.request("GET", report_url, expected=(200, 404))
         if response.status_code == 404:
@@ -418,12 +471,7 @@ class VirusTotalClient:
         stats = self._stats(attributes)
         if not stats:
             print(f"Requesting a fresh analysis for {path.name}...", flush=True)
-            response = self.request("POST", f"{report_url}/analyse")
-            analysis_id = str(response.json().get("data", {}).get("id") or "")
-            if not analysis_id:
-                raise VirusTotalError(
-                    f"VirusTotal did not return an analysis ID for {path.name}"
-                )
+            analysis_id = self._request_reanalysis(report_url, path)
             return HashLookup(sha256, analysis_id, {}, {}, "reanalyzed", None, True)
 
         engines = self._engine_results(attributes, "last_analysis_results")
@@ -451,12 +499,7 @@ class VirusTotalClient:
                 "requesting a fresh analysis.",
                 flush=True,
             )
-            response = self.request("POST", f"{report_url}/analyse")
-            analysis_id = str(response.json().get("data", {}).get("id") or "")
-            if not analysis_id:
-                raise VirusTotalError(
-                    f"VirusTotal did not return an analysis ID for {path.name}"
-                )
+            analysis_id = self._request_reanalysis(report_url, path)
             return HashLookup(
                 sha256,
                 analysis_id,
@@ -571,6 +614,79 @@ class VirusTotalClient:
             f"{self.analysis_timeout / 60:.0f} minutes for {filename}"
         )
 
+    def wait_for_file_verdict(
+        self, sha256: str, filename: str
+    ) -> tuple[dict[str, int], dict[str, dict[str, object]], int | None]:
+        """Poll the file record for an already-queued analysis (409).
+
+        VT gave no analysis ID because one is already queued for
+        this hash; completion shows up as a fresh last_analysis_date
+        with conclusive stats on the file record.  The stale stats
+        that triggered reanalysis are never returned: only a fresh
+        date concludes, and the deadline fails closed.
+        """
+        deadline = time.monotonic() + self.analysis_timeout
+        if self.global_deadline is not None:
+            deadline = min(deadline, self.global_deadline)
+        report_url = f"{API_BASE}/files/{quote(sha256)}"
+        delay = self.initial_poll_delay
+        while time.monotonic() < deadline:
+            if delay > 0:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    break
+                time.sleep(min(delay, remaining))
+            delay = min(
+                max(self.poll_interval, delay * 2) if delay else self.poll_interval,
+                120.0,
+            )
+            response = self.request(
+                "GET", report_url, expected=(200, 404)
+            )
+            if response.status_code == 404:
+                print(
+                    f"VirusTotal queued analysis for {filename}: "
+                    "file record not visible yet; waiting...",
+                    flush=True,
+                )
+                continue
+            attributes = response.json().get("data", {}).get(
+                "attributes", {}
+            )
+            stats = self._stats(attributes)
+            date = self._strict_date(
+                attributes.get("last_analysis_date")
+            )
+            is_fresh = (
+                date is not None
+                and 0 <= date <= time.time() + 300
+                and time.time() - date <= self.max_analysis_age_seconds
+            )
+            completed = sum(
+                stats.get(key, 0)
+                for key in (
+                    "malicious", "suspicious", "harmless", "undetected"
+                )
+            )
+            if is_fresh and completed > 0:
+                engines = self._engine_results(
+                    attributes, "last_analysis_results"
+                )
+                return stats, engines, date
+            print(
+                f"VirusTotal queued analysis for {filename}: "
+                f"not fresh/conclusive yet "
+                f"(last_analysis_date={date!r}, "
+                f"completed_engines={completed}); waiting...",
+                flush=True,
+            )
+        raise VirusTotalAnalysisTimeout(
+            "VirusTotal analysis-queued-409: the already-queued "
+            f"fresh analysis for {filename} did not complete "
+            f"within {self.analysis_timeout / 60:.0f} minutes; "
+            "the stale verdict must not be reused"
+        )
+
     def _result_from_lookup(self, path: Path, lookup: HashLookup) -> ScanResult:
         analysis_id = lookup.analysis_id
         stats = lookup.stats
@@ -578,6 +694,17 @@ class VirusTotalClient:
         method = lookup.method
         last_analysis_date = lookup.last_analysis_date
         reanalyzed = lookup.reanalyzed
+        if not analysis_id and reanalyzed:
+            # 409 AlreadyExistsError: a fresh analysis is already
+            # queued for this hash; poll the file record.  The
+            # stale stats in the lookup are never a verdict.
+            try:
+                stats, engines, completed_date = (
+                    self.wait_for_file_verdict(lookup.sha256, path.name)
+                )
+                last_analysis_date = completed_date or int(time.time())
+            except VirusTotalAnalysisTimeout as error:
+                raise VirusTotalError(str(error)) from error
         if analysis_id:
             try:
                 stats, engines, completed_date = self.wait_for_analysis(

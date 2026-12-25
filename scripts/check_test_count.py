@@ -269,7 +269,12 @@ ROOT = Path(__file__).resolve().parents[1]
 # -- floor 3148 + 23 = 3171.
 # 2026-12-25 countdown-widget Uptodown route (#1711) (+2,
 # test_app_metadata) -- floor 3171 + 2 = 3173.
-MINIMUM_DISCOVERED_TESTS = 3181
+# 2026-12-25 source registration/upstream mismatch health errors
+# (+8) -- floor 3173 + 8 = 3181.
+# 2026-12-25 VirusTotal 409 already-queued handling / stale budget
+# extension / same-hash dedupe (+9, test_virustotal_409_recovery)
+# -- floor 3181 + 9 = 3190.
+MINIMUM_DISCOVERED_TESTS = 3190
 
 
 def count_discovered(root: Path = ROOT) -> int:
