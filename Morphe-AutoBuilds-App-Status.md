@@ -4,36 +4,36 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-25 22:15 JST
+- Generated: 2026-12-25 23:22 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
-| YouTube | Morphe | `21.23.492` | 2026-12-25 19:16 | OK |
+| YouTube | Morphe | `21.23.492` | 2026-12-25 23:10 | OK |
 | YouTube | Anddea | `21.13.164` | 2026-12-15 22:20 | OK |
 | YouTube | lavinhoque33 | `21.13.164` | 2026-12-25 13:07 | OK |
-| YouTube Music | Morphe | `9.15.51` | 2026-12-25 19:16 | OK |
+| YouTube Music | Morphe | `9.15.51` | 2026-12-25 23:10 | OK |
 | YouTube Music | Anddea | `9.15.51` | 2026-12-22 12:23 | OK |
 | YouTube Music | lavinhoque33 | `9.15.51` | 2026-12-25 13:07 | OK |
 | AdGuard | rushiranpise | `4.14.68` | 2026-12-25 15:47 | OK |
-| Prime Video | semicoloncolonel | `3.0.483.2247` | 2026-12-25 12:24 | OK |
-| Duolingo | hxreborn | `6.108.3` | 2026-12-25 15:47 | OK |
+| Prime Video | semicoloncolonel | `3.0.483.2247` | 2026-12-25 23:10 | OK |
+| Duolingo | hxreborn | `6.108.3` | 2026-12-25 23:10 | OK |
 | Nova Launcher | Entree3k | `88600 (8.8.6)` | 2026-12-23 05:27 | OK |
 | Proton VPN | rushiranpise | `5.19.78.0` | 2026-12-25 15:47 | OK |
 | Smart Launcher | heval99 | `6.6 build 031` | 2026-12-25 12:24 | OK |
 | SoundCloud | V4n1X | `2026.11.20-release` | 2026-12-22 07:18 | OK |
 | WPS Office | ginDoki19 | `26.12.1` | 2026-12-25 12:24 | OK |
 | MEGA | rushiranpise | `16.12(262370820)(dcdf0a7f27)` | 2026-12-25 15:47 | OK |
-| Proton Mail | hxreborn | `7.12.13` | 2026-12-25 15:47 | OK |
+| Proton Mail | hxreborn | `7.12.13` | 2026-12-25 23:10 | OK |
 | ゆうちょ通帳 | rushiranpise universal | `24.0.0` | 2026-12-25 13:07 | OK |
 | ゆうちょ認証 | rushiranpise universal | `18.0.0` | 2026-12-25 13:07 | OK |
 | Crunchyroll | NekoGryphou | `3.125.0` | 2026-12-25 13:07 | OK |
-| Photomath | RookieEnough | `8.48.0` | 2026-12-23 23:26 | OK |
-| Pixiv | RookieEnough | `6.202.1` | 2026-12-23 23:26 | OK |
-| Adobe Photoshop Mix | RookieEnough | `2.6.3` | 2026-12-23 23:26 | OK |
+| Photomath | RookieEnough | `8.48.0` | 2026-12-25 23:10 | OK |
+| Pixiv | RookieEnough | `6.202.1` | 2026-12-25 23:10 | OK |
+| Adobe Photoshop Mix | RookieEnough | `2.6.3` | 2026-12-25 23:10 | OK |
 | Amazon Shopping | rushiranpise | `32.19.0.100` | 2026-12-25 15:47 | OK |
 | Google News | docbt | `5.163.0.947799485` | 2026-12-15 22:20 | OK |
-| Google Photos | RookieEnough | `7.92.0.977185651` | 2026-12-23 23:26 | OK |
-| Google Recorder | RookieEnough | `4.2.20261122.1036639304` | 2026-12-23 23:26 | OK |
+| Google Photos | RookieEnough | `7.92.0.977185651` | 2026-12-25 23:10 | OK |
+| Google Recorder | RookieEnough | `4.2.20261122.1036639304` | 2026-12-25 23:10 | OK |
 | Threads | durgesh0505 | `434.0.0.41.74` | 2026-12-15 22:20 | OK |
 | TikTok | icysymmetra | `48.1.3` | 2026-12-25 13:07 | OK |
 | Tumblr | arandomhooman | `45.8.0.110` | 2026-12-25 12:24 | OK |
@@ -42,7 +42,7 @@ Last built version and last successful release (date and time, JST) for every co
 | 1.1.1.1 | rushiranpise | `6.38.11` | 2026-12-25 15:47 | OK |
 | Word | rushiranpise | `16.0.20228.20090` | 2026-12-25 15:47 | OK |
 | Windscribe VPN | rushiranpise | `4.3.2360` | 2026-12-25 15:47 | OK |
-| Viber | RookieEnough | `26.1.2.0` | 2026-12-23 23:26 | OK |
+| Viber | RookieEnough | `26.1.2.0` | 2026-12-25 23:10 | OK |
 | GitHub | amfakh | `1.287.0` | 2026-12-24 23:31 | OK |
 | Lightroom Mobile | mightymichs | `12.0.11` | 2026-12-24 23:31 | OK |
 | Windy | amfakh | `51.5.0` | 2026-12-24 23:31 | OK |
@@ -59,9 +59,9 @@ Last built version and last successful release (date and time, JST) for every co
 | Kahoot! | rushiranpise | `6.6.7` | 2026-12-25 15:47 | OK |
 | InShot | arandomhooman | `2.214.1539` | 2026-12-25 12:24 | OK |
 | iLovePDF | kiraio-moe | `4.0.1` | 2026-12-15 22:20 | OK |
-| Gboard | jasonwu1994 | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-25 19:16 | OK |
-| Gboard | jkennethcarino | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-25 19:16 | Included in the jasonwu1994 build |
-| Gboard | Entree3k | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-25 19:16 | Included in the jasonwu1994 build |
+| Gboard | jasonwu1994 | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-25 23:10 | OK |
+| Gboard | jkennethcarino | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-25 23:10 | Included in the jasonwu1994 build |
+| Gboard | Entree3k | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-25 23:10 | Included in the jasonwu1994 build |
 | Prime Video (Android TV) | ajstrick81 | `6.24.7+v16.0.0.332-allAbis` | 2026-12-25 22:08 | OK |
 | Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.7+v16.0.0.332-allAbis` | 2026-12-25 22:08 | OK |
 | Poweramp | mwbra130 | `build-1031-bundle-play` | 2026-12-18 04:03 | OK |
@@ -75,7 +75,7 @@ Last built version and last successful release (date and time, JST) for every co
 | Fing | Paresh-Maheshwari | `12.12.0` | 2026-12-17 07:50 | OK |
 | File Manager | rushiranpise | `3.8.2` | 2026-12-25 15:47 | OK |
 | Excel | rushiranpise | `16.0.20228.20090` | 2026-12-25 15:47 | OK |
-| Amazon Music | RookieEnough | `26.36.1` | 2026-12-23 23:26 | OK |
+| Amazon Music | RookieEnough | `26.36.1` | 2026-12-25 23:10 | OK |
 | Brave | dh6k | `1.101.68` | 2026-12-25 15:47 | OK |
 | Brave Beta | dh6k | `1.103.53` | 2026-12-25 15:47 | OK |
 | Brave Nightly | dh6k | `1.104.11` | 2026-12-25 15:47 | OK |
@@ -83,7 +83,7 @@ Last built version and last successful release (date and time, JST) for every co
 | CamScanner | rushiranpise | `7.24.5.2608200000` | 2026-12-25 15:47 | OK |
 | Countdown Widget | rushiranpise | `3.2.0` | 2026-12-25 15:47 | OK |
 | Disney+ | ajstrick81 | `26.16.0+rc2-2026.09.08` | 2026-12-25 19:16 | OK |
-| Musicolet | hxreborn | `6.14.1 build540` | 2026-12-25 15:47 | OK |
+| Musicolet | hxreborn | `6.14.1 build540` | 2026-12-25 23:10 | OK |
 | Bitwarden | zimza1abim | `2026.11.1` | 2026-12-25 19:16 | OK |
 | Discord | venus | `351.11 - Stable` | 2026-12-15 22:20 | OK |
 | CamScanner | dyno | `7.27.0.2609220000` | 2026-12-15 22:20 | OK |
@@ -96,8 +96,8 @@ Last built version and last successful release (date and time, JST) for every co
 | Poweramp | arandomhooman | `build-1025-bundle-play` | 2026-12-25 12:24 | OK |
 | TimeTree | rico | `15.40.1` | 2026-12-22 07:18 | OK |
 | Audio Editor | mightymichs | `2.01.65.1014` | 2026-12-24 23:31 | OK |
-| Musicolet Cast Plugin | hxreborn | `1.9` | 2026-12-25 15:47 | OK |
-| Tasker | heval99 | `6.6.18` | 2026-12-25 19:16 | OK |
+| Musicolet Cast Plugin | hxreborn | `1.9` | 2026-12-25 23:10 | OK |
+| Tasker | heval99 | `6.6.18` | 2026-12-25 23:10 | OK |
 | FFmpeg Media Encoder | shuhaibnc | `6.1.3_1` | 2026-12-25 13:07 | OK |
 | Video to MP3 | shuhaibnc | `2.2.7.1` | 2026-12-25 13:07 | OK |
 | XRecorder | hoodles | `2.5.1.1` | 2026-12-24 08:59 | Not yet built |
@@ -119,13 +119,13 @@ Last built version and last successful release (date and time, JST) for every co
 - **ゆうちょ通帳**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 15 / fail 0 / gate-rejected 0
 - **ゆうちょ認証**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 15 / fail 0 / gate-rejected 0
 - **Crunchyroll**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
-- **Photomath**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 10 / fail 0 / gate-rejected 0
+- **Photomath**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 11 / fail 0 / gate-rejected 0
 - **Pixiv**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
-- **Adobe Photoshop Mix**: Order: Google Play → GitHub → F-Droid → APKMirror → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: APKPure / Basis: APKMirror ok 0 / fail 4 / gate-rejected 0; APKPure ok 4 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 2 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
+- **Adobe Photoshop Mix**: Order: Google Play → GitHub → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid → APKMirror / Last successful: APKPure / Basis: APKMirror ok 0 / fail 5 / gate-rejected 0; APKPure ok 4 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 3 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
 - **Amazon Shopping**: Order: Google Play → APKPure → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Google News**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Google Photos**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
-- **Google Recorder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 13 / fail 0 / gate-rejected 0
+- **Google Recorder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 14 / fail 0 / gate-rejected 0
 - **Threads**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **TikTok**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Tumblr**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
@@ -182,6 +182,6 @@ Last built version and last successful release (date and time, JST) for every co
 - **TimeTree**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 6 / fail 0 / gate-rejected 0
 - **Audio Editor**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Musicolet Cast Plugin**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
-- **Tasker**: Order: Google Play → GitHub → APKMirror → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid / Last successful: APKPure / Basis: APKMirror ok 0 / fail 9 / gate-rejected 0; APKPure ok 8 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 3 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
+- **Tasker**: Order: Google Play → GitHub → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid → APKMirror / Last successful: APKPure / Basis: APKMirror ok 0 / fail 10 / gate-rejected 0; APKPure ok 8 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 3 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
 - **FFmpeg Media Encoder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 0 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 1 / gate-rejected 0; Google Play ok 14 / fail 0 / gate-rejected 0
 - **Video to MP3**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
