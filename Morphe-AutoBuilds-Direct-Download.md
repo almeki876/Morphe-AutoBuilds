@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-26 00:59 JST
+- Last updated: 2026-12-26 01:58 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -62,15 +62,15 @@ If you are unsure, use `arm64-v8a` when available, otherwise use `universal`.
 
 ### YouTube
 
-Release `2026.12.25.2310` (0 day(s) old)
+Release `2026.12.26.0142` (0 day(s) old)
 
-[YouTube (arm64-v8a) v21.23.492 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2310/youtube-arm64-v8a-morphe-v21.23.492.apk)
+[YouTube (arm64-v8a) v21.23.492 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0142/youtube-arm64-v8a-morphe-v21.23.492.apk)
 
 ### YouTube Music
 
-Release `2026.12.25.2310` (0 day(s) old)
+Release `2026.12.26.0142` (0 day(s) old)
 
-[YouTube Music (arm64-v8a) v9.15.51 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2310/youtube-music-arm64-v8a-morphe-v9.15.51.apk)
+[YouTube Music (arm64-v8a) v9.35.54 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0142/youtube-music-arm64-v8a-morphe-v9.35.54.apk)
 
 ## [Anddea](https://github.com/anddea/revanced-patches)
 
@@ -90,15 +90,15 @@ Release `2026.12.22.1223` (3 day(s) old)
 
 ### YouTube
 
-Release `2026.12.25.1307` (0 day(s) old)
+Release `2026.12.26.0142` (0 day(s) old)
 
-[YouTube (arm64-v8a) v21.13.164 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1307/youtube-arm64-v8a-lavinhoque33-v21.13.164.apk)
+[YouTube (arm64-v8a) v21.49.128 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0142/youtube-arm64-v8a-lavinhoque33-v21.49.128.apk)
 
 ### YouTube Music
 
-Release `2026.12.25.1307` (0 day(s) old)
+Release `2026.12.26.0142` (0 day(s) old)
 
-[YouTube Music (arm64-v8a) v9.15.51 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1307/youtube-music-arm64-v8a-lavinhoque33-v9.15.51.apk)
+[YouTube Music (arm64-v8a) v9.50.51 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0142/youtube-music-arm64-v8a-lavinhoque33-v9.50.51.apk)
 
 ## [rushiranpise](https://github.com/rushiforai/morphe-patches)
 

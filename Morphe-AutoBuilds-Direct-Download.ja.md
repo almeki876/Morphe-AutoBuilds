@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-26 00:59 JST
+- 最終更新日時: 2026-12-26 01:58 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -64,15 +64,15 @@
 
 ### YouTube
 
-リリース `2026.12.25.2310`（0日前）
+リリース `2026.12.26.0142`（0日前）
 
-[YouTube (arm64-v8a) v21.23.492 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2310/youtube-arm64-v8a-morphe-v21.23.492.apk)
+[YouTube (arm64-v8a) v21.23.492 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0142/youtube-arm64-v8a-morphe-v21.23.492.apk)
 
 ### YouTube Music
 
-リリース `2026.12.25.2310`（0日前）
+リリース `2026.12.26.0142`（0日前）
 
-[YouTube Music (arm64-v8a) v9.15.51 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2310/youtube-music-arm64-v8a-morphe-v9.15.51.apk)
+[YouTube Music (arm64-v8a) v9.35.54 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0142/youtube-music-arm64-v8a-morphe-v9.35.54.apk)
 
 ## [Anddea](https://github.com/anddea/revanced-patches)
 
@@ -92,15 +92,15 @@
 
 ### YouTube
 
-リリース `2026.12.25.1307`（0日前）
+リリース `2026.12.26.0142`（0日前）
 
-[YouTube (arm64-v8a) v21.13.164 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1307/youtube-arm64-v8a-lavinhoque33-v21.13.164.apk)
+[YouTube (arm64-v8a) v21.49.128 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0142/youtube-arm64-v8a-lavinhoque33-v21.49.128.apk)
 
 ### YouTube Music
 
-リリース `2026.12.25.1307`（0日前）
+リリース `2026.12.26.0142`（0日前）
 
-[YouTube Music (arm64-v8a) v9.15.51 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1307/youtube-music-arm64-v8a-lavinhoque33-v9.15.51.apk)
+[YouTube Music (arm64-v8a) v9.50.51 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0142/youtube-music-arm64-v8a-lavinhoque33-v9.50.51.apk)
 
 ## [rushiranpise](https://github.com/rushiforai/morphe-patches)
 

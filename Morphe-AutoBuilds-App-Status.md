@@ -4,16 +4,16 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-26 01:24 JST
+- Generated: 2026-12-26 01:59 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
-| YouTube | Morphe | `21.23.492` | 2026-12-25 23:10 | OK |
+| YouTube | Morphe | `21.23.492` | 2026-12-26 01:42 | OK |
 | YouTube | Anddea | `21.13.164` | 2026-12-15 22:20 | OK |
-| YouTube | lavinhoque33 | `21.13.164` | 2026-12-25 13:07 | OK |
-| YouTube Music | Morphe | `9.15.51` | 2026-12-25 23:10 | OK |
+| YouTube | lavinhoque33 | `21.49.128` | 2026-12-26 01:42 | OK |
+| YouTube Music | Morphe | `9.35.54` | 2026-12-26 01:42 | OK |
 | YouTube Music | Anddea | `9.15.51` | 2026-12-22 12:23 | OK |
-| YouTube Music | lavinhoque33 | `9.15.51` | 2026-12-25 13:07 | OK |
+| YouTube Music | lavinhoque33 | `9.50.51` | 2026-12-26 01:42 | OK |
 | AdGuard | rushiranpise | `4.14.68` | 2026-12-25 15:47 | OK |
 | Prime Video | semicoloncolonel | `3.0.483.2247` | 2026-12-25 23:10 | OK |
 | Duolingo | hxreborn | `6.108.3` | 2026-12-25 23:10 | OK |
@@ -104,8 +104,8 @@ Last built version and last successful release (date and time, JST) for every co
 
 ## Provider order
 
-- **YouTube**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
-- **YouTube Music**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **YouTube**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: APKCombo ok 0 / fail 1 / gate-rejected 0; APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 0 / fail 1 / gate-rejected 0; Aptoide ok 0 / fail 1 / gate-rejected 0; F-Droid ok 0 / fail 1 / gate-rejected 0; Google Play ok 1 / fail 1 / gate-rejected 0; Uptodown ok 0 / fail 1 / gate-rejected 0
+- **YouTube Music**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 2 / fail 0 / gate-rejected 1
 - **AdGuard**: Order: GitHub → APKMirror → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Prime Video**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Duolingo**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
