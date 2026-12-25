@@ -1,0 +1,65 @@
+app=duolingo
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51819756996
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-25 17:16:35 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hxreborn/morphe-data (JAR-adjacent)
+2026-12-25 17:16:36 cli: INFO: Package name: com.duolingo
+2026-12-25 17:16:36 cli: Most common compatible versions:
+2026-12-25 17:16:36 cli: 	6.108.3 [versionCodes: ARM64_V8A=2514, ARMEABI_V7A=2514, X86_64=2514, X86=2514] (5 patches)
+2026-12-25 17:16:36 cli: 	6.109.5 [versionCodes: ARM64_V8A=2520, ARMEABI_V7A=2520, X86_64=2520, X86=2520] (5 patches)
+2026-12-25 17:16:36 cli: 
+2026-12-25 17:16:36 list-versions for com.duolingo took 3.2s
+2026-12-25 17:16:36 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hxreborn/morphe-data (JAR-adjacent)', 'INFO: Package name: com.duolingo', 'Most common compatible versions:', '\t6.108.3 [versionCodes: ARM64_V8A=2514, ARMEABI_V7A=2514, X86_64=2514, X86=2514] (5 patches)', '\t6.109.5 [versionCodes: ARM64_V8A=2520, ARMEABI_V7A=2520, X86_64=2520, X86=2520] (5 patches)']
+2026-12-25 17:16:36 CLI parsed compatible versions: ['2520 (6.109.5)', '2514 (6.108.3)']
+2026-12-25 17:16:37 📦 Using pre-downloaded tools from tools/hxreborn (2 files)
+2026-12-25 17:16:38 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-25 17:16:39 cli: INFO: Package name: com.duolingo
+2026-12-25 17:16:39 cli: Most common compatible versions:
+2026-12-25 17:16:39 cli: 	6.108.3 [versionCodes: ARM64_V8A=2514, ARMEABI_V7A=2514, X86_64=2514, X86=2514] (5 patches)
+2026-12-25 17:16:39 cli: 	6.109.5 [versionCodes: ARM64_V8A=2520, ARMEABI_V7A=2520, X86_64=2520, X86=2520] (5 patches)
+2026-12-25 17:16:39 cli: 
+2026-12-25 17:16:39 list-versions for com.duolingo took 1.5s
+2026-12-25 17:16:39 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.duolingo', 'Most common compatible versions:', '\t6.108.3 [versionCodes: ARM64_V8A=2514, ARMEABI_V7A=2514, X86_64=2514, X86=2514] (5 patches)', '\t6.109.5 [versionCodes: ARM64_V8A=2520, ARMEABI_V7A=2520, X86_64=2520, X86=2520] (5 patches)']
+2026-12-25 17:16:39 CLI parsed compatible versions: ['2520 (6.109.5)', '2514 (6.108.3)']
+2026-12-25 17:16:49 APKPure history metadata status=200 package=com.duolingo
+2026-12-25 17:16:49 APKPure history metadata found 20 release row(s) for com.duolingo
+2026-12-25 17:16:49 ✓ APKPure resolved patch-required Android identity 2520 (6.109.5) -> 2520 (6.109.5) via history API
+2026-12-25 17:16:49 ✓ APKPure resolved patch-required Android identity 2514 (6.108.3) -> 2514 (6.108.3) via history API
+2026-12-25 17:16:49 🧩 Patch-compatible release identities for duolingo: 2520 (6.109.5), 2514 (6.108.3)
+2026-12-25 17:16:56 🧩 duolingo: latest compatible 6.109.5 is not cached but an older compatible version is; trying the bundle-specified latest through the providers first
+2026-12-25 17:16:56 versionCode resolution source for com.duolingo 6.109.5: explicit-candidate
+2026-12-25 17:16:56 🔐 Trying fast gplaydl Google Play path: package=com.duolingo exact-versionCode=2520 (6.109.5)
+2026-12-25 17:16:57 ⚠️  Fast gplaydl failed for com.duolingo: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-25 17:16:57 🔐 Downloading current release through playfetch Google Play: package=com.duolingo device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-25 17:16:58 📥 playfetch payload progress: files=1 bytes=10485680
+2026-12-25 17:16:59 📥 playfetch payload progress: files=1 bytes=48234128
+2026-12-25 17:16:59 📥 playfetch payload progress: files=1 bytes=81788304
+2026-12-25 17:17:00 📥 playfetch payload progress: files=1 bytes=119536752
+2026-12-25 17:17:00 📥 playfetch payload progress: files=1 bytes=155188064
+2026-12-25 17:17:01 📥 playfetch payload progress: files=2 bytes=181479159
+2026-12-25 17:17:01 📥 playfetch payload progress: files=2 bytes=187770567
+2026-12-25 17:17:02 📥 playfetch payload progress: files=2 bytes=212133399
+2026-12-25 17:17:02 📥 playfetch payload progress: files=4 bytes=228480487
+2026-12-25 17:17:15 Observed signer certificate SHA-256 for com.duolingo-google-play.apks: 1233ff6de4c70ef4d7deae54af15b167fc7cfd2539517bd2175870f3cb771731
+2026-12-25 17:17:18 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:17:18 ✅ playfetch Google Play hashes and manifest verified: package=com.duolingo versionName=6.109.5 versionCode=2520 files=3
+2026-12-25 17:17:20 Observed signer certificate SHA-256 for com.duolingo-google-play.apks: 1233ff6de4c70ef4d7deae54af15b167fc7cfd2539517bd2175870f3cb771731
+2026-12-25 17:17:22 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:17:22 ✅ playfetch current Play release exactly matches requested candidate: package=com.duolingo versionName=6.109.5 versionCode=2520
+2026-12-25 17:17:24 Observed signer certificate SHA-256 for com.duolingo-google-play.apks: 1233ff6de4c70ef4d7deae54af15b167fc7cfd2539517bd2175870f3cb771731
+2026-12-25 17:17:26 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:17:27 🪪 Verified APK identity: package=com.duolingo versionName=6.109.5 versionCode=2520
+2026-12-25 17:17:28 📥 Staged integrity-checked APK cache candidate: com.duolingo 6.109.5 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-25 17:17:30 🧾 Recorded base APK source: duolingo 6.109.5 -> aurora-google-play
+2026-12-25 17:17:30 ✅ Google Play selected as APK origin for duolingo v6.109.5
+2026-12-25 17:17:31 Downloaded duolingo v6.109.5 from the provider chain into base-apk-input/duolingo-hxreborn-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-25 17:16:57 ⚠️  Fast gplaydl failed for com.duolingo: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: regi
+EOF

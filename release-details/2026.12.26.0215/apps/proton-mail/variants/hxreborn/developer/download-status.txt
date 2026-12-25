@@ -1,0 +1,63 @@
+app=proton-mail
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51819756996
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-25 17:16:40 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hxreborn/morphe-data (JAR-adjacent)
+2026-12-25 17:16:42 cli: INFO: Package name: ch.protonmail.android
+2026-12-25 17:16:42 cli: Most common compatible versions:
+2026-12-25 17:16:42 cli: 	7.12.13 [versionCodes: ARM64_V8A=19432, ARMEABI_V7A=19432, X86_64=19432, X86=19432] (13 patches)
+2026-12-25 17:16:42 cli: 	7.12.14 [versionCodes: ARM64_V8A=19532, ARMEABI_V7A=19532, X86_64=19532, X86=19532] (13 patches)
+2026-12-25 17:16:42 cli: 
+2026-12-25 17:16:42 list-versions for ch.protonmail.android took 4.0s
+2026-12-25 17:16:42 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hxreborn/morphe-data (JAR-adjacent)', 'INFO: Package name: ch.protonmail.android', 'Most common compatible versions:', '\t7.12.13 [versionCodes: ARM64_V8A=19432, ARMEABI_V7A=19432, X86_64=19432, X86=19432] (13 patches)', '\t7.12.14 [versionCodes: ARM64_V8A=19532, ARMEABI_V7A=19532, X86_64=19532, X86=19532] (13 patches)']
+2026-12-25 17:16:42 CLI parsed compatible versions: ['19532 (7.12.14)', '19432 (7.12.13)']
+2026-12-25 17:16:43 📦 Using pre-downloaded tools from tools/hxreborn (2 files)
+2026-12-25 17:16:43 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-25 17:16:45 cli: INFO: Package name: ch.protonmail.android
+2026-12-25 17:16:45 cli: Most common compatible versions:
+2026-12-25 17:16:45 cli: 	7.12.13 [versionCodes: ARM64_V8A=19432, ARMEABI_V7A=19432, X86_64=19432, X86=19432] (13 patches)
+2026-12-25 17:16:45 cli: 	7.12.14 [versionCodes: ARM64_V8A=19532, ARMEABI_V7A=19532, X86_64=19532, X86=19532] (13 patches)
+2026-12-25 17:16:45 cli: 
+2026-12-25 17:16:45 list-versions for ch.protonmail.android took 1.9s
+2026-12-25 17:16:45 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: ch.protonmail.android', 'Most common compatible versions:', '\t7.12.13 [versionCodes: ARM64_V8A=19432, ARMEABI_V7A=19432, X86_64=19432, X86=19432] (13 patches)', '\t7.12.14 [versionCodes: ARM64_V8A=19532, ARMEABI_V7A=19532, X86_64=19532, X86=19532] (13 patches)']
+2026-12-25 17:16:45 CLI parsed compatible versions: ['19532 (7.12.14)', '19432 (7.12.13)']
+2026-12-25 17:16:51 APKPure history metadata status=200 package=ch.protonmail.android
+2026-12-25 17:16:51 APKPure history metadata found 20 release row(s) for ch.protonmail.android
+2026-12-25 17:16:51 ✓ APKPure resolved patch-required Android identity 19532 (7.12.14) -> 19532 (7.12.14) via history API
+2026-12-25 17:16:51 ✓ APKPure resolved patch-required Android identity 19432 (7.12.13) -> 19432 (7.12.13) via history API
+2026-12-25 17:16:51 🧩 Patch-compatible release identities for proton-mail: 19532 (7.12.14), 19432 (7.12.13)
+2026-12-25 17:16:58 🧩 proton-mail: latest compatible 7.12.14 is not cached but an older compatible version is; trying the bundle-specified latest through the providers first
+2026-12-25 17:16:58 versionCode resolution source for ch.protonmail.android 7.12.14: explicit-candidate
+2026-12-25 17:16:58 🔐 Trying fast gplaydl Google Play path: package=ch.protonmail.android exact-versionCode=19532 (7.12.14)
+2026-12-25 17:16:59 ⚠️  Fast gplaydl failed for ch.protonmail.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-25 17:16:59 🔐 Downloading current release through playfetch Google Play: package=ch.protonmail.android device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-25 17:17:00 📥 playfetch payload progress: files=1 bytes=3194864
+2026-12-25 17:17:00 📥 playfetch payload progress: files=1 bytes=37830368
+2026-12-25 17:17:01 📥 playfetch payload progress: files=1 bytes=68337152
+2026-12-25 17:17:01 📥 playfetch payload progress: files=1 bytes=97795360
+2026-12-25 17:17:02 📥 playfetch payload progress: files=1 bytes=123731024
+2026-12-25 17:17:02 📥 playfetch payload progress: files=1 bytes=160201536
+2026-12-25 17:17:03 📥 playfetch payload progress: files=2 bytes=177963741
+2026-12-25 17:17:04 Observed signer certificate SHA-256 for ch.protonmail.android-google-play.apk: dcc9439ec1a6c6a8d0203f3423ee42bcc8b970628e53cb73a0393f398dd5b853
+2026-12-25 17:17:06 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:17:06 ✅ playfetch Google Play hashes and manifest verified: package=ch.protonmail.android versionName=7.12.14 versionCode=19532 files=1
+2026-12-25 17:17:06 Observed signer certificate SHA-256 for ch.protonmail.android-google-play.apk: dcc9439ec1a6c6a8d0203f3423ee42bcc8b970628e53cb73a0393f398dd5b853
+2026-12-25 17:17:07 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:17:07 ✅ playfetch current Play release exactly matches requested candidate: package=ch.protonmail.android versionName=7.12.14 versionCode=19532
+2026-12-25 17:17:07 Observed signer certificate SHA-256 for ch.protonmail.android-google-play.apk: dcc9439ec1a6c6a8d0203f3423ee42bcc8b970628e53cb73a0393f398dd5b853
+2026-12-25 17:17:07 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:17:07 🪪 Verified APK identity: package=ch.protonmail.android versionName=7.12.14 versionCode=19532
+2026-12-25 17:17:08 📥 Staged integrity-checked APK cache candidate: ch.protonmail.android 7.12.14 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-25 17:17:08 🧾 Recorded base APK source: proton-mail 7.12.14 -> aurora-google-play
+2026-12-25 17:17:08 ✅ Google Play selected as APK origin for proton-mail v7.12.14
+2026-12-25 17:17:08 Downloaded proton-mail v7.12.14 from the provider chain into base-apk-input/proton-mail-hxreborn-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-25 17:16:59 ⚠️  Fast gplaydl failed for ch.protonmail.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurat
+EOF
