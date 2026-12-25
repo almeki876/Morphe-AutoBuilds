@@ -267,6 +267,12 @@ class WorkflowShapeTests(unittest.TestCase):
                              "housekeeping-slot-guard")
         self.assertIn("housekeeping-slot-guard",
                       jobs["update-tool-manifest"]["needs"])
+        # An unbalanced job `if:` makes the whole workflow file
+        # invalid on GitHub (run named by its path, no jobs);
+        # pin parenthesis balance for every job gate.
+        for name, job in jobs.items():
+            expr = str(job.get("if") or "")
+            self.assertEqual(expr.count("("), expr.count(")"), name)
 
     def test_manual_housekeeping_runs_unguarded(self):
         jobs = self.doc["jobs"]

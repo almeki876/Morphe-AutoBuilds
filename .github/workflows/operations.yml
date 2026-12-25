@@ -909,7 +909,7 @@ jobs:
     if: >-
       ${{
         always() &&
-        (((github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
+        ((((github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'housekeeping' && inputs.slot == 'external-0037-jst')) &&
         needs.housekeeping-slot-guard.outputs.proceed_tool_manifest == 'true') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'housekeeping' && inputs.slot == 'manual') ||
@@ -1327,11 +1327,11 @@ jobs:
     if: >-
       ${{
         always() &&
-        (((github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
+        ((((github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'housekeeping' && inputs.slot == 'external-0037-jst')) &&
         needs.housekeeping-slot-guard.outputs.proceed_verify_download_links == 'true') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'housekeeping' && inputs.slot == 'manual') ||
-        (github.event_name == 'workflow_dispatch' && inputs.task == 'verify-download-links')
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'verify-download-links'))
       }}
     # Serialize pushes to main across workflows (E-ISS-14); see the
     # persist-successful-state job in build.yml.
@@ -1752,11 +1752,11 @@ jobs:
     if: >-
       ${{
         always() &&
-        (((github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
+        ((((github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'housekeeping' && inputs.slot == 'external-0037-jst')) &&
         needs.housekeeping-slot-guard.outputs.proceed_backup == 'true') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'housekeeping' && inputs.slot == 'manual') ||
-        (github.event_name == 'workflow_dispatch' && inputs.task == 'backup-repository')
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'backup-repository'))
       }}
     runs-on: ubuntu-24.04
     # 240: a first/full resync copies every cache asset (tens of
