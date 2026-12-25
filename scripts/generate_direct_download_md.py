@@ -40,6 +40,11 @@ ASSET_RE = re.compile(
 RELEASES_URL = "https://github.com/almeki876/Morphe-AutoBuilds/releases"
 JST = timezone(timedelta(hours=9), name="JST")
 
+# Config legs superseded by an integrated build leg: their last
+# standalone assets (2026-08) must not stay in the catalog next to
+# the current integrated APK (2026-12-25 reinspection A-D4).
+SUPERSEDED_TARGETS = {("gboard", "adobo"), ("gboard", "morning-entree")}
+
 ARCH_ORDER = {
     "universal": 0,
     "arm64-v8a": 1,
@@ -160,7 +165,9 @@ def newest_assets(
                     release_tag=tag,
                     release_published_at=_release_timestamp(release),
                 )
-            if item is None or (targets and (item.app, item.source) not in targets):
+            if item is None or (item.app, item.source) in SUPERSEDED_TARGETS or (
+                targets and (item.app, item.source) not in targets
+            ):
                 if release_index == 0:
                     unmatched_by_name.setdefault(name, asset)
                 continue
@@ -244,6 +251,31 @@ def _asset_age(published_at: str, *, japanese: bool) -> str:
         parsed = parsed.replace(tzinfo=timezone.utc)
     days = max(0, (datetime.now(timezone.utc) - parsed).days)
     return f"{days}日前" if japanese else f"{days} day(s) old"
+
+
+def _asset_date(published_at: str) -> str:
+    """JST calendar date of a release timestamp, or "" if unknown."""
+    if not published_at:
+        return ""
+    try:
+        parsed = datetime.fromisoformat(published_at.replace("Z", "+00:00"))
+    except ValueError:
+        return ""
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(JST).strftime("%Y-%m-%d")
+
+
+def _is_stale_arch(item: ApkAsset, newest: ApkAsset) -> bool:
+    """True when an arch asset lags the leg's newest by over 30 days."""
+    try:
+        mine = datetime.fromisoformat(
+            item.release_published_at.replace("Z", "+00:00"))
+        theirs = datetime.fromisoformat(
+            newest.release_published_at.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return theirs - mine > timedelta(days=30)
 
 
 def render(
@@ -388,10 +420,20 @@ def render(
                 continue
             # W3-05: the link text names the app, not just the arch --
             # a bare [arm64-v8a] is meaningless out of context (search
-            # results, screen readers, copied links).
-            links = [
-                f"[{app_label(app)} ({item.arch})]({item.url})" for item in assets
-            ]
+            # results, screen readers, copied links).  A-D4: it also
+            # carries the asset's own version and release date, and an
+            # arch build far older than the leg's newest is marked
+            # old, so a months-old secondary-arch APK is never picked
+            # silently as if current.
+            links = []
+            for item in assets:
+                label = f"{app_label(app)} ({item.arch}) v{item.version}"
+                date = _asset_date(item.release_published_at)
+                if date:
+                    label += f" · {date}"
+                if _is_stale_arch(item, newest_item):
+                    label += " · 旧版" if japanese else " · old"
+                links.append(f"[{label}]({item.url})")
             lines.extend([" · ".join(links), ""])
 
     if not parsed:

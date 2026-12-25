@@ -107,3 +107,67 @@ class AppStatusPerLegDateTests(unittest.TestCase):
         self.assertEqual(rendered.count("Included in the"), 2)
         self.assertEqual(rendered.count("| Not yet built |"), 1)
         self.assertEqual(rendered.count("`18.8.3`"), 3)
+
+
+class StaleArchCatalogTests(unittest.TestCase):
+    """A-D4: stale secondary-arch links are labelled, gboard's go."""
+
+    def _render(self, releases, targets):
+        import tempfile
+
+        from scripts.generate_direct_download_md import render
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config = root / "my-patch-config.json"
+            config.write_text(json.dumps({"patch_list": [
+                {"app_name": app, "source": source}
+                for app, source in targets
+            ]}))
+            return render(releases, source_root=root, config_path=config)
+
+    def test_old_arch_link_carries_version_date_and_old_marker(self):
+        output = self._render(
+            [
+                {"tag_name": "2026.12.25.1547",
+                 "published_at": "2026-12-25T06:47:00Z",
+                 "assets": [{
+                     "name": "photomath-arm64-v8a-rushiranpise-v8.48.0.apk",
+                     "browser_download_url": "https://example.invalid/new.apk",
+                 }]},
+                {"tag_name": "2026.07.23.0000",
+                 "published_at": "2026-07-23T00:00:00Z",
+                 "assets": [{
+                     "name": "photomath-universal-rushiranpise-v8.47.1.apk",
+                     "browser_download_url": "https://example.invalid/old.apk",
+                 }]},
+            ],
+            [("photomath", "rushiranpise")],
+        )
+        self.assertIn("v8.48.0 · 2026-12-25]", output)
+        self.assertIn("v8.47.1 · 2026-07-23 · old]", output)
+
+    def test_gboard_superseded_legs_leave_the_catalog(self):
+        output = self._render(
+            [
+                {"tag_name": "2026.12.25.1547",
+                 "published_at": "2026-12-25T06:47:00Z",
+                 "assets": [{
+                     "name": "gboard-arm64-v8a-jason-v18.8.3.apk",
+                     "browser_download_url": "https://example.invalid/j.apk",
+                 }]},
+                {"tag_name": "2026.08.20.0000",
+                 "published_at": "2026-08-20T00:00:00Z",
+                 "assets": [
+                     {"name": "gboard-arm64-v8a-adobo-v18.0.3.apk",
+                      "browser_download_url": "https://example.invalid/a.apk"},
+                     {"name": "gboard-arm64-v8a-morning-entree-v18.0.3.apk",
+                      "browser_download_url": "https://example.invalid/m.apk"},
+                 ]},
+            ],
+            [("gboard", "jason"), ("gboard", "adobo"),
+             ("gboard", "morning-entree")],
+        )
+        self.assertIn("example.invalid/j.apk", output)
+        self.assertNotIn("example.invalid/a.apk", output)
+        self.assertNotIn("example.invalid/m.apk", output)

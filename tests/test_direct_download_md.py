@@ -73,8 +73,8 @@ class DirectDownloadMarkdownTests(unittest.TestCase):
         self.assertIn("### YouTube", output)
         # W3-05: link text names the app and the architecture, and
         # an index links to each app section.
-        self.assertIn("[YouTube (universal)](https://example.invalid/youtube-universal.apk)", output)
-        self.assertIn("[YouTube (arm64-v8a)](https://example.invalid/youtube-arm64.apk)", output)
+        self.assertIn("[YouTube (universal) v21.04.223 · 2026-08-24](https://example.invalid/youtube-universal.apk)", output)
+        self.assertIn("[YouTube (arm64-v8a) v21.04.223 · 2026-08-24](https://example.invalid/youtube-arm64.apk)", output)
         self.assertIn("## Index", output)
         self.assertIn("[YouTube](#youtube)", output)
         self.assertNotIn("⬇️", output)
@@ -110,7 +110,7 @@ class DirectDownloadMarkdownTests(unittest.TestCase):
         )
         self.assertIn("- 最終更新日時: 2026-08-24 09:00 JST", output)
         self.assertIn("分からない場合は、通常は `arm64-v8a`", output)
-        self.assertIn("[YouTube (arm64-v8a)](https://example.invalid/youtube.apk)", output)
+        self.assertIn("[YouTube (arm64-v8a) v21.04.223 · 2026-08-24](https://example.invalid/youtube.apk)", output)
         self.assertIn("## 索引", output)
 
     def test_render_matches_obtainium_patch_config_order(self):
@@ -252,7 +252,7 @@ class DirectDownloadMarkdownTests(unittest.TestCase):
                 "published_at": "2026-08-24T02:00:00Z",
                 "assets": [
                     {
-                        "name": "gboard-arm64-v8a-adobo-v18.0.3.apk",
+                        "name": "gboard-arm64-v8a-jason-v18.0.3.apk",
                         "browser_download_url": valid_url,
                     }
                 ],
@@ -262,7 +262,7 @@ class DirectDownloadMarkdownTests(unittest.TestCase):
                 "published_at": "2026-08-23T02:00:00Z",
                 "assets": [
                     {
-                        "name": "gboard-arm64-v8a-adobo-v18.0.3.954559732-beta-arm64-v8a-v8a.apk",
+                        "name": "gboard-arm64-v8a-jason-v18.0.3.954559732-beta-arm64-v8a-v8a.apk",
                         "browser_download_url": bogus_url,
                     }
                 ],
@@ -273,12 +273,12 @@ class DirectDownloadMarkdownTests(unittest.TestCase):
             output = render(
                 releases,
                 source_root=root,
-                config_path=self._config(root, [("gboard", "adobo")]),
+                config_path=self._config(root, [("gboard", "jason")]),
             )
 
         self.assertIn(valid_url, output)
         self.assertNotIn(bogus_url, output)
-        self.assertNotIn("## adobo-v18", output)
+        self.assertNotIn("## jason-v18", output)
 
     def test_parse_asset_with_arch_suffixed_version(self):
         """Regression: Gboard vanished from the catalog (2026-12-09).
