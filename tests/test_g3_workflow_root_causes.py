@@ -342,6 +342,18 @@ class ToolManifestAutoTrackTests(unittest.TestCase):
         self.assertIn("outcome == 'failure'", step["if"])
         self.assertIn("gh issue create", step["run"])
 
+    def test_verified_update_closes_the_issue(self) -> None:
+        # #1709: recovery must close the verification issue; only a
+        # fully verified run (exit 0/3, never partial 4) may do so.
+        step = _step(
+            self.job,
+            name="Close Tool Manifest Verification Issue",
+        )
+        self.assertIn("exit_code == '0'", step["if"])
+        self.assertIn("exit_code == '3'", step["if"])
+        self.assertNotIn("exit_code == '4'", step["if"])
+        self.assertIn("gh issue close", step["run"])
+
 
 class BundleCacheScopeEnvTests(unittest.TestCase):
     """AO2-WF-01 (workflow leg): the completeness gate's scope env must

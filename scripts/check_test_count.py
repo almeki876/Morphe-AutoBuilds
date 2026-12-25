@@ -256,7 +256,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # -- floor 3138 + 1 = 3139.
 # 2026-12-25 GitLab generic-package asset link (#1709) (+1,
 # test_update_tool_manifest) -- floor 3139 + 1 = 3140.
-MINIMUM_DISCOVERED_TESTS = 3140
+# 2026-12-25 tool-manifest issue auto-close (#1709) (+1,
+# test_g3_workflow_root_causes) -- floor 3140 + 1 = 3141.
+MINIMUM_DISCOVERED_TESTS = 3141
 
 
 def count_discovered(root: Path = ROOT) -> int:

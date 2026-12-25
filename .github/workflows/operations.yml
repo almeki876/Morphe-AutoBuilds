@@ -990,6 +990,23 @@ jobs:
             gh issue create --title "$title" --body-file tool-manifest-issue.md
           fi
 
+      # A fully verified run (exit 0 current or 3 bumped, never the
+      # partial 4) closes the verification issue with evidence;
+      # without this the issue stayed open after recovery (#1709).
+      - name: Close Tool Manifest Verification Issue
+        if: ${{ steps.tool-manifest-update.outcome == 'success' && steps.tool-manifest-update.outputs.present == 'true' && (steps.tool-manifest-update.outputs.exit_code == '0' || steps.tool-manifest-update.outputs.exit_code == '3') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Tool manifest update could not be verified"
+          issue=$(gh issue list --state open --search "$title in:title" --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+          if [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "Tool manifest verification succeeded in $RUN_URL; closing."
+          fi
+
   provider-health:
     name: Check Provider and Build Tool Health
     if: >-
