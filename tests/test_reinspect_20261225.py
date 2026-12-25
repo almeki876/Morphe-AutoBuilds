@@ -195,6 +195,12 @@ class OperationsWorkflowTests(unittest.TestCase):
     def test_configuration_check_is_dispatchable(self):
         self.assertIn("workflow_dispatch:", self.configuration)
 
+    def test_refresh_job_installs_dependencies_for_status_pages(self):
+        start = self.operations.index("  refresh-download-links:")
+        end = self.operations.index("  verify-download-links:")
+        self.assertIn("install-dependencies: 'true'",
+                      self.operations[start:end])
+
     def test_provider_health_runs_weekly(self):
         self.assertIn("- cron: '17 16 * * 0'", self.operations)
         self.assertIn(

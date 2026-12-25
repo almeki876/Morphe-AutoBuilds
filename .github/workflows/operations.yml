@@ -1171,10 +1171,14 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # Dependencies are required: generate_app_status_md imports
+      # src.providers for the provider-order section, and without
+      # them that section silently vanished from the regenerated
+      # status pages (2026-12-25 refresh proof run).
       - name: Setup Python
         uses: ./.github/actions/setup-python-project
         with:
-          install-dependencies: 'false'
+          install-dependencies: 'true'
 
       - name: Fetch Release History
         env:
