@@ -190,6 +190,73 @@ class UpdateToolManifestTests(unittest.TestCase):
             gitlab_downloads = [u for u in downloaded if "gitlab.com" in u]
             self.assertEqual(len(gitlab_downloads), 1)
 
+    def test_gitlab_generic_package_asset_uses_api_link_not_constructed_url(
+        self,
+    ) -> None:
+        # #1709: gin-patches assets are generic packages; the
+        # constructed /-/releases/<tag>/downloads/<name> URL 404s.
+        # The download must use the API asset link verbatim.
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "tools-manifest.json"
+            data = {
+                "schema": 1,
+                "tools": {
+                    "gin-patches": {
+                        "user": "ginDoki19",
+                        "repo": "gin-patches",
+                        "version": "v0.2.0",
+                        "assets": {
+                            "patches-0.2.0.mpp": {
+                                "url": "https://gitlab.com/api/v4/projects/89958166/packages/generic/gin-patches/0.2.0/patches-0.2.0.mpp",
+                                "sha256": "c" * 64,
+                                "size": 456,
+                            }
+                        },
+                    }
+                },
+            }
+            path.write_text(json.dumps(data), encoding="utf-8")
+            generic_url = (
+                "https://gitlab.com/api/v4/projects/89958166/packages/"
+                "generic/gin-patches/0.3.0-dev.1/patches-0.3.0-dev.1.mpp"
+            )
+            releases = [
+                {
+                    "tag_name": "v0.3.0-dev.1",
+                    "released_at": "2026-12-24T00:00:00Z",
+                    "assets": {
+                        "links": [
+                            {
+                                "name": "patches-0.3.0-dev.1.mpp",
+                                "url": generic_url,
+                                "direct_asset_url": generic_url,
+                            }
+                        ]
+                    },
+                }
+            ]
+            downloaded: list[str] = []
+
+            def download(url: str) -> tuple[str, int]:
+                downloaded.append(url)
+                if "/-/releases/" in url:
+                    raise OSError("HTTP Error 404: Not Found")
+                return FIXTURE_DIGEST, len(FIXTURE_BYTES)
+
+            code = updater.run(
+                manifest=path,
+                fetch_json=lambda _url: releases,
+                download=download,
+            )
+            self.assertEqual(code, updater.EXIT_BUMPED)
+            self.assertEqual(downloaded, [generic_url])
+            updated = json.loads(path.read_text(encoding="utf-8"))
+            gin = updated["tools"]["gin-patches"]
+            self.assertEqual(gin["version"], "v0.3.0-dev.1")
+            self.assertEqual(
+                gin["assets"]["patches-0.3.0-dev.1.mpp"]["url"], generic_url
+            )
+
     def test_gitlab_same_version_change_fails_and_changes_nothing(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "tools-manifest.json"

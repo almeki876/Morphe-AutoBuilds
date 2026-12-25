@@ -260,11 +260,22 @@ def _evaluate_gitlab_tool(
             return outcome
         name = found[0]
         link = links[name]
-        downloads_url = (
-            f"https://gitlab.com/{pin.user}/{pin.repo}/-/releases/"
-            f"{urllib.parse.quote(latest_tag, safe='')}/downloads/"
-            f"{urllib.parse.quote(name, safe='')}"
+        # Use the asset link the API reports, never a constructed
+        # /-/releases/<tag>/downloads/<name> URL: that shape only
+        # exists for release-upload assets (paresh); generic-package
+        # assets (gin-patches) live under /api/v4/projects/.../
+        # packages/generic/... and the constructed URL 404s (#1709).
+        downloads_url = str(
+            link.get("direct_asset_url") or link.get("url") or ""
         )
+        parts = urllib.parse.urlparse(downloads_url)
+        if parts.scheme != "https" or parts.hostname != "gitlab.com":
+            outcome.status = "failed"
+            outcome.ledger.append(
+                f"{pin.name}: asset {name!r} download URL is not on "
+                f"gitlab.com: {downloads_url!r}"
+            )
+            return outcome
         try:
             digest, size = download(downloads_url)
         except Exception as error:  # noqa: BLE001 - ledger, then abort

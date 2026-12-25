@@ -254,7 +254,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-25 workflow curl retry gate (+1,
 # test_pdca_b4_scheduled_watch WorkflowShapeTests)
 # -- floor 3138 + 1 = 3139.
-MINIMUM_DISCOVERED_TESTS = 3139
+# 2026-12-25 GitLab generic-package asset link (#1709) (+1,
+# test_update_tool_manifest) -- floor 3139 + 1 = 3140.
+MINIMUM_DISCOVERED_TESTS = 3140
 
 
 def count_discovered(root: Path = ROOT) -> int:
