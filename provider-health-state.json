@@ -226,7 +226,13 @@
     "51601310292|tasker|heval|apkpure|1|2026-12-24T14:38:17.606692+00:00": "2026-12-24T14:38:17.606692+00:00",
     "51601310292|tasker|heval|google-play|0|2026-12-24T14:38:01.647652+00:00": "2026-12-24T14:38:01.647652+00:00",
     "51601310292|yuucho-ninsho|rushiranpise-universal|google-play|1|2026-12-24T14:35:40.882484+00:00": "2026-12-24T14:35:40.882484+00:00",
-    "51601310292|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-24T14:36:12.585477+00:00": "2026-12-24T14:36:12.585477+00:00"
+    "51601310292|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-24T14:36:12.585477+00:00": "2026-12-24T14:36:12.585477+00:00",
+    "51713282872|ffmpeg-media-encoder|shuhaibnc|google-play|1|2026-12-25T03:30:23.909496+00:00": "2026-12-25T03:30:23.909496+00:00",
+    "51713282872|tasker|heval|apkpure|1|2026-12-25T03:31:19.615222+00:00": "2026-12-25T03:31:19.615222+00:00",
+    "51713282872|tasker|heval|google-play|0|2026-12-25T03:31:06.553031+00:00": "2026-12-25T03:31:06.553031+00:00",
+    "51713282872|twitch|hoomans|google-play|1|2026-12-25T03:30:29.610401+00:00": "2026-12-25T03:30:29.610401+00:00",
+    "51713282872|yuucho-ninsho|rushiranpise-universal|google-play|1|2026-12-25T03:28:18.974195+00:00": "2026-12-25T03:28:18.974195+00:00",
+    "51713282872|yuucho-tsucho|rushiranpise-universal|google-play|1|2026-12-25T03:29:32.566360+00:00": "2026-12-25T03:29:32.566360+00:00"
   },
   "apps": {
     "brave": {
@@ -498,10 +504,10 @@
           "gate_rejections": 0,
           "infra_failures": 1,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-24T14:37:12.083520+00:00",
-          "last_success_at": "2026-12-24T14:37:12.083520+00:00",
+          "last_outcome_at": "2026-12-25T03:30:23.909496+00:00",
+          "last_success_at": "2026-12-25T03:30:23.909496+00:00",
           "opened_at": null,
-          "successes": 12
+          "successes": 13
         }
       }
     },
@@ -886,7 +892,7 @@
           "successes": 0
         },
         "apkpure": {
-          "cache_hits": 12,
+          "cache_hits": 13,
           "consecutive_failures": 0,
           "failure_causes": {},
           "failure_runs": [],
@@ -923,7 +929,7 @@
           "cache_hits": 0,
           "consecutive_failures": 2,
           "failure_causes": {
-            "infrastructure": 12
+            "infrastructure": 13
           },
           "failure_runs": [
             "48724096898",
@@ -931,7 +937,7 @@
           ],
           "failures": 2,
           "gate_rejections": 0,
-          "infra_failures": 12,
+          "infra_failures": 13,
           "last_failure_at": "2026-12-11T12:49:31.416708+00:00",
           "last_outcome_at": "2026-12-11T12:49:31.416708+00:00",
           "last_success_at": null,
@@ -1005,10 +1011,10 @@
           "gate_rejections": 0,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-17T19:10:41.439946+00:00",
-          "last_success_at": "2026-12-17T19:10:41.439946+00:00",
+          "last_outcome_at": "2026-12-25T03:30:29.610401+00:00",
+          "last_success_at": "2026-12-25T03:30:29.610401+00:00",
           "opened_at": null,
-          "successes": 2
+          "successes": 3
         }
       }
     },
@@ -1343,10 +1349,10 @@
           "gate_rejections": 0,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-24T14:35:40.882484+00:00",
-          "last_success_at": "2026-12-24T14:35:40.882484+00:00",
+          "last_outcome_at": "2026-12-25T03:28:18.974195+00:00",
+          "last_success_at": "2026-12-25T03:28:18.974195+00:00",
           "opened_at": null,
-          "successes": 13
+          "successes": 14
         }
       }
     },
@@ -1361,10 +1367,10 @@
           "gate_rejections": 0,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-24T14:36:12.585477+00:00",
-          "last_success_at": "2026-12-24T14:36:12.585477+00:00",
+          "last_outcome_at": "2026-12-25T03:29:32.566360+00:00",
+          "last_success_at": "2026-12-25T03:29:32.566360+00:00",
           "opened_at": null,
-          "successes": 13
+          "successes": 14
         }
       }
     }
@@ -1440,10 +1446,10 @@
       "consecutive_failures": 0,
       "failure_apps": [],
       "last_failure_at": "2026-12-11T12:56:10.669655+00:00",
-      "last_outcome_at": "2026-12-24T14:37:17.545597+00:00",
+      "last_outcome_at": "2026-12-25T03:30:29.610401+00:00",
       "opened_at": null,
       "total_failures": 16,
-      "total_successes": 104
+      "total_successes": 108
     },
     "uptodown": {
       "consecutive_failures": 1,
