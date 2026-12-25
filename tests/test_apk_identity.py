@@ -682,13 +682,18 @@ class DeclaredOutputIdentityTests(unittest.TestCase):
                 package, "morphe", PatchConfig(app_name="x", source="morphe")
             )
             self.assertEqual(codes, {"2147483647"})
-        # Not declared for other sources or other Morphe apps.
+        # Other sources do not get Morphe's bundle-default declaration,
+        # but the version-code floor registry now records INT_MAX for
+        # the stock YouTube package (bot state record 2026-12-25), and
+        # the floor gate raises any source's build to that floor, so
+        # the floor code is a declared output identity for every
+        # source. Not declared for other Morphe apps without a floor.
         _, codes = _declared_output_identity(
             "com.google.android.youtube",
             "revanced-anddea",
             PatchConfig(app_name="youtube", source="revanced-anddea"),
         )
-        self.assertEqual(codes, set())
+        self.assertEqual(codes, {"2147483647"})
         _, codes = _declared_output_identity(
             "com.google.android.gm",
             "morphe",
