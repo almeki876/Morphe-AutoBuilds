@@ -22,6 +22,8 @@ The main files and folders are:
 | `.github/workflows/` | When workflows run and how jobs are connected |
 | `tests/` | Regression tests |
 
+The root `patches-list.json` is a legacy snapshot kept for reference; the build reads each bundle's own `tools/<source>/patches-list.json` at build time, not the root file.
+
 Put complex decisions and network operations in `src/` or `scripts/`, not in long YAML blocks. Workflows should mainly describe when to run a task and which script to call.
 
 Workflows that need Python use the shared `.github/actions/setup-python-project` composite action. It selects Python 3.11 and can install `requirements.txt` when the job needs project dependencies; set `install-dependencies: 'false'` for standard-library-only tasks. This keeps Python versions and dependency setup consistent without installing packages in every job.
@@ -36,6 +38,8 @@ The Actions page keeps the main build, a one-click full build, validation, and m
 | `Build All Apps` (`build-all-apps.yml`) | One-click manual entry point that starts `build.yml` for every enabled app/source. |
 | `Repository Validation` (`configuration-check.yml`) | Runs automatically for pushes to the main branches and pull requests. |
 | `Repository Operations` (`operations.yml`) | Runs scheduled maintenance or a selected manual maintenance task. |
+| `Scheduled Run Watch` (`scheduled-run-watch.yml`) | Alerts when a scheduled operations/build run fails or a daily slot never runs; closes its issues on recovery. |
+| `Dependabot Auto-merge and Maintenance Reminders` (`dependabot-automerge.yml`) | Auto-merges eligible Dependabot PRs and files weekly maintenance reminders. |
 
 Use `Build All Apps` when you want to rebuild everything; it does not share the maintenance task selector. A full build also starts automatically when the commit message subject of a commit pushed to `main` starts with the standalone marker `[BuildAllApps]`; a mere mention of `BuildAllApps` never starts one. A `[skip ci]` in the push message vetoes that trigger; the build workflow's own commits already carry `[skip ci]`, so they never start a full build.
 
@@ -61,15 +65,21 @@ Select **Repository Operations → Run workflow** and choose one task from the `
 | Task | Purpose |
 | --- | --- |
 | `check-upstream` | Checks patch and APK updates; starts a build when changes are found. Runs automatically every day at 23:00 Japan time. |
-| `provider-health` | Checks APK providers and build tools. Manual only. |
+| `provider-health` | Checks APK providers and build tools. Runs weekly (Mon 01:17 JST) and can be dispatched manually. |
+| `tool-manifest` | Runs only the pinned-tool version tracking (`update-tool-manifest`) without the update check. |
 | `refresh-download-links` | Regenerates the English and Japanese APK catalogs. Manual only; successful build-state updates also refresh both catalogs. |
 | `verify-download-links` | Verifies the catalog download links and repairs the ones that no longer resolve. Runs automatically on the schedule below; can also be dispatched manually. |
 | `diagnose-google-play` | Diagnoses Google Play downloads for the supplied packages and optional version code. |
 | `verify-japan-egress` | Checks the Tailscale connection and confirms the outbound IP is in Japan. |
 | `rebuild-release-details` | Regenerates details for an existing Release from the transfer assets stored on that Release. Requires `release_tag` and `run_id`. |
 | `register-google-play` | Registers the Google account used by gplaydl. Requires `expected_email`. |
+| `backup-repository` | Mirrors the cache drafts and code to the backup repository (see Backup and restore). Runs in the 00:37 JST slot; can also be dispatched manually. |
 
-Keep the full-build entry point separate from maintenance operations. Two scheduled slots run each day (Japan time): the 23:00 slot runs `check-upstream` together with the automatic pinned-tool version tracking (`update-tool-manifest`, not a selectable task), and the 00:37 slot runs `verify-download-links`, `backup-repository` (the cache/code backup described below), and the pinned-tool tracking again. Repository checks that are not part of the build (Repository Validation on push/PR, Dependabot, and the weekly maintenance reminders) run after midnight Japan time where they are scheduled. Every other task runs only when dispatched manually; use manual diagnostic or account-registration tasks only when needed.
+Keep the full-build entry point separate from maintenance operations. Two scheduled slots run each day (Japan time): the 23:00 slot runs `check-upstream` together with the automatic pinned-tool version tracking (`update-tool-manifest`, also selectable alone as the `tool-manifest` task), and the 00:37 slot runs `verify-download-links`, `backup-repository` (the cache/code backup described below), and the pinned-tool tracking again. Repository checks that are not part of the build (Repository Validation on push/PR, Dependabot, and the weekly maintenance reminders) run after midnight Japan time where they are scheduled. Every other task runs only when dispatched manually; use manual diagnostic or account-registration tasks only when needed.
+
+The 23:00 JST slot's primary trigger is an external cron (Cloudflare Worker) that dispatches `operations.yml` with `task=check-upstream` and `slot=external-2300-jst` at 23:00 JST, because GitHub's own schedule often starts hours late. The GitHub schedule for the same slot stays as backup: the check-slot guard (`scripts/check_slot_guard.py`) lets exactly one claimant run the heavy chain — if the external run succeeded, the delayed schedule skips; if it failed or never ran, the delayed schedule proceeds as the backup. Humans dispatching manually keep `slot=manual` and never claim the slot.
+
+Patch sources are not all on GitHub: a `sources/<name>.json` entry may carry `"gitlab": true` (gindoki19, paresh) or `"codeberg": true` (hoodles) to resolve releases from that host instead. The source *name* is the stable key used in state and catalogs; only the `user`/`repo` coordinates point at the host. GitLab/Codeberg patch bundles have no publisher asset digests, so they are pinned in `tools-manifest.json` like tools.
 
 ## Asset transfer via draft releases
 
@@ -81,7 +91,7 @@ Manual build dispatches go through `python3 scripts/dispatch_build.py --repo <ow
 
 ## release-details archive retention
 
-`release-details/` is the committed per-release evidence archive (28 releases, ~18 MB at 2026-12-15). It is load-bearing: versionCode floor seeding/repair, release-details rebuilds, and the app-status catalog read it. Retention policy (PDCA P-82): keep every release; do not prune by age. The cost is checkout size on every job, mitigated where a job needs almost nothing (the tripwire job sparse-checks-out only its monitor script). Revisit only when the archive passes ~64 MB, and then only with a migration that preserves floor seeding and rebuild inputs (for example moving old releases to a draft-release asset archive) — never by deleting directories outright.
+`release-details/` is the committed per-release evidence archive (51 releases, ~45 MB at 2026-12-25, approaching the ~64 MB revisit threshold below). It is load-bearing: versionCode floor seeding/repair, release-details rebuilds, and the app-status catalog read it. Retention policy (PDCA P-82): keep every release; do not prune by age. The cost is checkout size on every job, mitigated where a job needs almost nothing (the tripwire job sparse-checks-out only its monitor script). Revisit only when the archive passes ~64 MB, and then only with a migration that preserves floor seeding and rebuild inputs (for example moving old releases to a draft-release asset archive) — never by deleting directories outright.
 
 ## Before changing a workflow
 
@@ -111,6 +121,8 @@ Add these under the repository's **Settings → Secrets and variables → Action
 | `GPLAY_AAS_TOKEN` | AAS token obtained through the gplaydl Authenticator |
 | `TS_OAUTH_CLIENT_ID` | Connects GitHub Actions to Tailscale |
 | `TS_OAUTH_SECRET` | Connects GitHub Actions to Tailscale |
+| `BACKUP_REPO` | Backup repository (`owner/repo`) for the cache/code mirror; the destination is named only in this secret, never in code or docs |
+| `REGISTRATION_URL_WEBHOOK_URL` | Private operator webhook required before Google Play account registration can run |
 
 ### Repository variables
 
@@ -202,8 +214,11 @@ Before opening a pull request, run:
 ```bash
 pip install --require-hashes -r requirements.txt
 python3 scripts/validate_repository.py
-python3 -m compileall -q src scripts
-python3 -m unittest discover tests
+python3 scripts/check_docs_consistency.py
+python3 scripts/check_test_count.py
+python3 -m compileall -q src scripts tests
+python3 -m unittest discover tests -t .
+python3 scripts/ci_fast_gate.py
 ```
 
 The `Repository Validation` workflow runs the corresponding configuration, syntax, and unit-test checks on GitHub Actions.
@@ -233,7 +248,7 @@ Without `--download-dir`, the script checks only the first bytes from the resolv
 
 ## Scheduled updates and saved state
 
-The `check-upstream` task in `Repository Operations` checks patch sources and APK updates every day at 23:00 Japan time (owner decision 2026-12-15; this replaced the former every-two-days schedule, whose day-of-month cron also wobbled at month boundaries). It dispatches `build.yml` only for changed targets, so a daily check does not mean a daily full build. The automatic pinned-tool version tracking runs in the same 23:00 slot (and again in the 00:37 slot, which also runs the download-link verification and the backup described above); every other operations task runs only when dispatched manually.
+The `check-upstream` task in `Repository Operations` checks patch sources and APK updates every day at 23:00 Japan time (owner decision 2026-12-15; this replaced the former every-two-days schedule, whose day-of-month cron also wobbled at month boundaries). It dispatches `build.yml` only for changed targets, so a daily check does not mean a daily full build. The automatic pinned-tool version tracking runs in the same 23:00 slot (and again in the 00:37 slot, which also runs the download-link verification and the backup described above); provider health runs weekly (Mon 01:17 JST); every other operations task runs only when dispatched manually.
 
 Successful build state is saved in `last-tags.json`. If another workflow pushes to `main` at the same time, the state-saving script reapplies only this run's changes to the latest `main` before pushing. It does not force-push.
 
@@ -253,7 +268,7 @@ Every cache tag follows the naming standard `<name>-v<N>[-<qualifier>...]`. Prun
 
 ### Backup and restore
 
-Every scheduled run also runs `scripts/backup_cache_drafts.py`, which mirrors the two cache drafts above (not the job-log archive) and the code itself to a private repository on a different account (named only in the `BACKUP_REPO` secret, never in this public code):
+The 00:37 JST housekeeping slot (and a manual `backup-repository` dispatch) runs `scripts/backup_cache_drafts.py`, which mirrors the two cache drafts above (not the job-log archive) and the code itself to a private repository on a different account (named only in the `BACKUP_REPO` secret, never in this public code):
 
 - Each cache draft is mirrored to a same-named draft in the backup repository. Names, SHA-256 digests and sizes are compared first, so only changed assets move; assets that disappeared at home are removed from the mirror.
 - The current `main` commit is pushed to the `almeki-main` branch of the backup repository — fast-forward only, never forced.

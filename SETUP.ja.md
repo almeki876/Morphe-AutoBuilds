@@ -32,6 +32,8 @@ Actions画面では、通常ビルド、全アプリの手動ビルド、CI、�
 | `Build All Apps` (`build-all-apps.yml`) | 全ての有効なアプリとパッチソースをまとめてビルドする専用の手動入口です。 |
 | `Repository Validation` (`configuration-check.yml`) | main系ブランチへのpushとPull Requestで、設定とテストを自動検証します。 |
 | `Repository Operations` (`operations.yml`) | 定期メンテナンス、または選択した保守作業を実行します。 |
+| `Scheduled Run Watch` (`scheduled-run-watch.yml`) | 定期実行の失敗や日次枠の未実行を通知し、回復時にIssueを閉じます。 |
+| `Dependabot Auto-merge and Maintenance Reminders` (`dependabot-automerge.yml`) | 条件を満たすDependabot PRの自動マージと週次の保守リマインダーを行います。 |
 
 全アプリをビルドするときは `Build All Apps` を実行してください。保守作業の選択メニューには統合していません。なお、`main` へのコミットのメッセージの件名が独立したマーカー `[BuildAllApps]` で始まる場合に限り、全アプリビルドが自動で起動します。`BuildAllApps` への言及だけでは起動しません。メッセージに `[skip ci]` が含まれている場合は、この自動起動は行われません。ビルドWorkflow自身のコミットにはすでに `[skip ci]` が付いているため、全アプリビルドが起動することはありません。
 
@@ -57,19 +59,29 @@ Actions画面では、通常ビルド、全アプリの手動ビルド、CI、�
 | Task | 内容 |
 | --- | --- |
 | `check-upstream` | パッチとAPKの更新を確認し、更新があればビルドを開始します。毎日23:00（日本時間）に自動実行されます。 |
-| `provider-health` | APK取得元とビルドツールを検査します。手動実行のみです。 |
+| `provider-health` | APK取得元とビルドツールを検査します。週次（月曜01:17 JST）に自動実行され、手動でも実行できます。 |
+| `tool-manifest` | 更新確認なしで固定ツール版の自動追随（`update-tool-manifest`）だけを実行します。 |
 | `refresh-download-links` | APK直リンク一覧の英語版・日本語版を再生成します。手動実行のみで、ビルド成功時にも更新されます。 |
 | `verify-download-links` | 一覧のダウンロードリンクを検証し、解決できなくなったものを修復します。下記のスケジュールで自動実行され、手動でも実行できます。 |
 | `diagnose-google-play` | 指定したpackageと任意のversion codeでGoogle Play取得を診断します。 |
 | `verify-japan-egress` | Tailscale接続を確認し、外向きIPが日本であることを検証します。 |
 | `rebuild-release-details` | 公開済みReleaseに保存された転送用アセットを使って詳細を再生成します。`release_tag` と `run_id` が必要です。 |
 | `register-google-play` | gplaydl用Googleアカウントを登録します。`expected_email` が必要です。 |
+| `backup-repository` | キャッシュ用ドラフトとコードをバックアップリポジトリへ複写します。00:37 JST枠で自動実行され、手動でも実行できます。 |
 
 全アプリビルドは `Build All Apps` から実行し、保守・診断用の `Repository Operations` とは分けています。スケジュール実行は毎日2枠（日本時間）あります。23:00枠では `check-upstream` と固定ツール版の自動追随（`update-tool-manifest`、選択式タスクではありません）が動き、00:37枠では `verify-download-links`、`backup-repository`（後述のキャッシュ・コードのバックアップ）と固定ツール版の自動追随が動きます。ビルドに含まれないリポジトリのチェック（push/PR時のRepository Validation、Dependabot、週次の保守リマインダー）は、スケジュールがあるものは深夜0時台（日本時間）に行います。それ以外のタスクは手動実行のみで、診断やアカウント登録は必要な場合だけ実行してください。
+
+23:00 JST枠の主起動は外部cron（Cloudflare Worker）で、23:00 JSTに `task=check-upstream`、`slot=external-2300-jst` で `operations.yml` を起動します（GitHub自身のスケジュールは数時間遅れることがあるため）。同じ枠のGitHubスケジュールは予備として残り、slot guard（`scripts/check_slot_guard.py`）が重い処理を実行する請求者を1つだけに絞ります。外部起動が成功していれば遅延スケジュールはskipし、失敗または未実行なら予備として実行します。手動実行は `slot=manual` のままで、枠を請求しません。
+
+パッチソースは全てGitHubではありません。`sources/<name>.json` の項目に `"gitlab": true`（gindoki19、paresh）または `"codeberg": true`（hoodles）を付けると、そのホストからReleaseを解決します。ソース名は状態やカタログで使う安定したキーで、`user`/`repo` の座標だけがホストを指します。GitLab/Codebergのパッチバンドルは発行元のasset digestが無いため、ツールと同様に `tools-manifest.json` へ固定します。
 
 ## ドラフトReleaseによるアセット転送
 
 フルビルドでは実行ごとにタグ専用のドラフトReleaseを作り、転送ハブとして使います。ビルドジョブは完成APKとアプリごとの状態データを `ci-transfer-*` という名前のアセットとしてアップロードし、後段のジョブが収集し、最後に転送用アセットを削除してドラフトを公開します。小さなレッグ間の受け渡しには保持1日のGitHub Actionsアーティファクト（`leg-meta`、`leg-status`、`build-output`、`api-count`）も現行経路の一部として使います。大きなデータはドラフトRelease側に置き、アーティファクトはメタデータとカウンタだけを運びます。失敗・キャンセルされた実行のドラフトは残りますが、24時間以上経過した残置ドラフトは後のフルビルドが自動で削除します（24時間未満のものは残ります）。キャッシュ用ドラフト（`Automated patch bundle cache`、`Automated base APK cache`）は別物で、削除対象にはなりません。download-probe 実行ではドラフトを作りません。
+
+## release-detailsアーカイブの保持
+
+`release-details/` はコミット済みのリリースごとの証拠アーカイブです（2026-12-25時点で51リリース・約45MB、下記の見直し目安64MBに接近）。versionCodeの下限の種付け・修復、release-detailsの再生成、アプリ状態カタログがこれを読みます。保持方針: 全リリースを保持し、古さで削除しないこと。コストは各ジョブのcheckoutサイズで、ほぼ何も要らないジョブはsparse checkoutで緩和しています。アーカイブが約64MBを超えた場合にのみ、下限の種付けと再生成入力を保つ移行（例: 古いリリースをドラフトReleaseのアセットアーカイブへ移す）と合わせて見直し、ディレクトリをそのまま削除しないでください。
 
 ## Workflowを変更するときの原則
 
@@ -99,6 +111,8 @@ Repository Secrets:
 | `GPLAY_AAS_TOKEN` | gplaydl Authenticatorで取得したAAS token |
 | `TS_OAUTH_CLIENT_ID` | Tailscale Actions接続 |
 | `TS_OAUTH_SECRET` | Tailscale Actions接続 |
+| `BACKUP_REPO` | キャッシュ・コード複写先のバックアップリポジトリ（`owner/repo`）。宛先名はこのsecretの中だけに置き、コードやドキュメントには書かない |
+| `REGISTRATION_URL_WEBHOOK_URL` | Google Playアカウント登録の実行前に必要な非公開の運用者webhook |
 
 Repository Variables:
 
@@ -194,8 +208,11 @@ Actions cacheに加え、成功したVT結果はRelease assetにも永続化し�
 ```bash
 pip install --require-hashes -r requirements.txt
 python3 scripts/validate_repository.py
-python3 -m compileall -q src scripts
-python3 -m unittest discover tests
+python3 scripts/check_docs_consistency.py
+python3 scripts/check_test_count.py
+python3 -m compileall -q src scripts tests
+python3 -m unittest discover tests -t .
+python3 scripts/ci_fast_gate.py
 ```
 
 GitHub Actionsの `Repository Validation` も同じ系統の検証を行います。
@@ -340,3 +357,20 @@ Dependabot PRは週次保守リマインダーissueに載ります。
 ## 利用者向け情報
 
 APKのダウンロード方法、アーキテクチャ、安全性、問題報告など、利用者が必要な情報は [README.ja.md](./README.ja.md) に限定します。内部実装をREADMEへ増やさず、このSETUPへ追記してください。
+
+## 残留リスクと単一障害点
+
+2026-12-15記録（PDCA batch 8、P-40/P-66）。既知で当面受け入れている露出で、緩和策は未実装です。
+
+### 2経路digest検証は輸送を証明し、発行元は証明しない（P-40）
+
+固定ツールは同じassetを2経路でダウンロードし、digestの一致を要求して検証します。どちらの経路も最終的には発行元がアップロードしたバイト列を配るため、一致が証明するのは輸送中の破損・差し替えが無かったことであり、発行元のアカウントやReleaseパイプラインが侵害されていないことではありません。侵害された上流は、2経路で一致する悪意あるassetを公開でき、固定はそれへ追随します。解決したタグで取得するパッチバンドルも同様です。発行元の真正性（署名、隔離期間、更新ごとの保守者レビュー）は現在検証していません。
+
+第三者パッチバンドルはCLIが読み込む実行可能コードで、認証情報を持つジョブ内で動きます。子プロセスはジョブの認証情報を環境から継承せず、バンドル読み込みはimport時の副作用ではありませんが、バンドルコードはジョブと同じOSユーザーで動き、ワークスペースのファイルを変更できます。完全な分離（認証情報の無い別ジョブ）は未実装です。
+
+### 単一障害点（P-66）
+
+- **運用アカウント。** リポジトリ、Release、キャッシュ、Actionsは全て1つのGitHubアカウントの下にあり、過去に1回停止（2026-12-04、ホスト型計算資源の負荷）して2026-12-09に復旧しました。別アカウントへのコード・キャッシュのバックアップはありますが、復旧は手作業です。アカウントを再び失えば、人が他所へ復旧するまでビルドと公開は止まります。
+- **Google Playアカウント。** 1つのアカウント／AAS tokenが大半のアプリのPlay優先取得経路を担います。Googleが制限すれば、それらのアプリは遅い、または古い／取得できない取得元へフォールバックします（新しいアカウントを登録するまで）。登録には現在 `REGISTRATION_URL_WEBHOOK_URL` secret（非公開の運用者webhook）が実行前に必要です。
+- **Tailscale出口ノード。** 日本の出口ノードは1つです。到達できない場合は設計上、警告Issue付きで既定経路へ劣化しますが、日本向けアプリ（ゆうちょ2アプリ）にはその間、代替経路がありません。
+- **GitHubのみの取得元。** adguardはGitHubからのみ取得します。その上流が公開を止めれば、フォールバック取得元なしにアプリの更新が止まります。

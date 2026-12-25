@@ -20,6 +20,10 @@ This script pins the load-bearing facts:
 - duplicated pins that must not drift: actionlint literal in
   configuration-check.yml vs tools-manifest.json, and the two
   go-version inputs in operations.yml vs each other.
+- every workflow file, operations task option, and workflow
+  ``secrets.*`` reference (names only) documented in both SETUP
+  guides, and java-version inputs in agreement (2026-12-25
+  reinspection D-06/D-08: the tables had silently fallen behind).
 
 Exit code 0 means consistent; every mismatch is printed and the exit
 code is 1.  Run from the repository root:
@@ -231,6 +235,44 @@ def check(root: Path) -> list[str]:
             f"Python {python_version.group(1)}" in setup_en,
             "SETUP.md: Python runtime pin not documented",
         )
+    # --- Workflow / task / secret tables vs reality (D-06) ----------
+    workflow_files = sorted(
+        path.name for path in (root / ".github" / "workflows").glob("*.yml"))
+    require(bool(workflow_files), "no workflow files found")
+    for name in workflow_files:
+        for label, doc in (("SETUP.md", setup_en), ("SETUP.ja.md", setup_ja)):
+            require(name in doc, f"{label}: workflow {name} not documented")
+    task_options = re.findall(
+        r"^          - ([a-z][a-z-]*)$", operations_yml, re.MULTILINE)
+    # The task choice list is the first options block; slot options
+    # (manual / external-2300-jst) are documented in prose instead.
+    task_options = [o for o in task_options
+                    if o not in ("manual", "external-2300-jst")]
+    require(bool(task_options), "operations task options parsed as empty")
+    for option in task_options:
+        for label, doc in (("SETUP.md", setup_en), ("SETUP.ja.md", setup_ja)):
+            require(f"`{option}`" in doc,
+                    f"{label}: operations task {option} not documented")
+    secret_names = set()
+    for name in workflow_files:
+        secret_names |= set(re.findall(
+            r"secrets\.([A-Z][A-Z0-9_]*)",
+            _read(root, f".github/workflows/{name}")))
+    secret_names.discard("GITHUB_TOKEN")
+    for secret in sorted(secret_names):
+        for label, doc in (("SETUP.md", setup_en), ("SETUP.ja.md", setup_ja)):
+            require(f"`{secret}`" in doc,
+                    f"{label}: secret {secret} not documented (name only)")
+    java_versions = []
+    for name in workflow_files:
+        java_versions += re.findall(
+            r"java-version:\s*'([^']+)'",
+            _read(root, f".github/workflows/{name}"))
+    require(
+        len(java_versions) >= 1 and len(set(java_versions)) == 1,
+        f"java-version inputs disagree: {java_versions}",
+    )
+
     require("ubuntu-24.04" in setup_en, "SETUP.md: ubuntu-24.04 pin not documented")
     require(
         "Temurin" in setup_en and "21" in setup_en,
