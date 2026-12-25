@@ -324,13 +324,13 @@
 
 リリース `2026.12.25.2310`（0日前）
 
-[Photomath (universal) v8.47.1 · 2026-07-23 · 旧版](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-07-23_20-09-JST/photomath-universal-rookie-v8.47.1.apk) · [Photomath (arm64-v8a) v8.48.0 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2310/photomath-arm64-v8a-rookie-v8.48.0.apk)
+[Photomath (arm64-v8a) v8.48.0 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2310/photomath-arm64-v8a-rookie-v8.48.0.apk)
 
 ### Pixiv
 
 リリース `2026.12.25.2310`（0日前）
 
-[Pixiv (universal) v6.141.1 · 2026-08-07 · 旧版](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-07_14-35-JST/pixiv-universal-rookie-v6.141.1.apk) · [Pixiv (arm64-v8a) v6.202.1 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2310/pixiv-arm64-v8a-rookie-v6.202.1.apk)
+[Pixiv (arm64-v8a) v6.202.1 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2310/pixiv-arm64-v8a-rookie-v6.202.1.apk)
 
 ### Adobe Photoshop Mix
 
@@ -436,13 +436,13 @@
 
 リリース `2026.12.25.2208`（0日前）
 
-[Prime Video (Android TV) (arm64-v8a) v6.23.23+v15.5.0.70-armv7a · 2026-08-20 · 旧版](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/prime-video-android-tv-arm64-v8a-ajstrick81-v6.23.23%2Bv15.5.0.70-armv7a.apk) · [Prime Video (Android TV) (armeabi-v7a) v6.24.7-v16.0.0.332-allAbis · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2208/prime-video-android-tv-armeabi-v7a-ajstrick81-v6.24.7-v16.0.0.332-allAbis.apk)
+[Prime Video (Android TV) (armeabi-v7a) v6.24.7-v16.0.0.332-allAbis · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2208/prime-video-android-tv-armeabi-v7a-ajstrick81-v6.24.7-v16.0.0.332-allAbis.apk)
 
 ### Netflix
 
 リリース `2026.12.25.1916`（0日前）
 
-[Netflix (arm64-v8a) v13.0.1.build.25028 · 2026-08-20 · 旧版](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/netflix-ninja-arm64-v8a-ajstrick81-v13.0.1.build.25028.apk) · [Netflix (armeabi-v7a) v13.0.1-build-25028 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
+[Netflix (armeabi-v7a) v13.0.1-build-25028 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
 
 ### Disney+
 
@@ -578,7 +578,7 @@
 
 リリース `2026.12.25.1547`（0日前）
 
-[Brave (universal) v1.94.119 · 2026-09-05 · 旧版](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-09-05_06-02-JST/brave-universal-dh6k-v1.94.119.apk) · [Brave (arm64-v8a) v1.101.68 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/brave-arm64-v8a-dh6k-v1.101.68.apk)
+[Brave (arm64-v8a) v1.101.68 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/brave-arm64-v8a-dh6k-v1.101.68.apk)
 
 ### Brave Beta
 
