@@ -1,6 +1,10 @@
 name: Repository Validation
 
 on:
+  # Manual dispatch validates the current head on demand; rerunning
+  # an old push run only retests its old SHA (2026-12-25
+  # reinspection B3).
+  workflow_dispatch:
   pull_request:
   push:
     branches:

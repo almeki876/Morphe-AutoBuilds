@@ -20,6 +20,11 @@ on:
     # builds stay manual-only.
     - cron: '0 14 * * *'
     - cron: '37 15 * * *'
+    # Provider health weekly (Mon 01:17 JST): manual-only meant its
+    # health issue auto-close depended on a human dispatch and
+    # provider rot surfaced only inside builds (2026-12-25
+    # reinspection B3).  ~24 min once a week is the load cost.
+    - cron: '17 16 * * 0'
   workflow_dispatch:
     inputs:
       task:
@@ -28,6 +33,7 @@ on:
         type: choice
         options:
           - check-upstream
+          - tool-manifest
           - provider-health
           - refresh-download-links
           - verify-download-links
@@ -75,13 +81,16 @@ on:
 permissions:
   contents: read
 
-# Scheduled runs share one group with cancel-in-progress, so a stale
-# scheduled run is superseded instead of piling up alongside its
-# successor. Manual dispatches get a per-run group and are never
-# cancelled by this — several operations (e.g. register-google-play)
-# wait on a human and must not be killed by a scheduled run.
+# Scheduled runs share one group per cron with cancel-in-progress,
+# so a stale run of the same slot is superseded instead of piling
+# up alongside its successor, while a different slot (delayed
+# housekeeping vs the slot backup) can never cancel it mid-backup
+# (2026-12-25 reinspection B1). Manual dispatches get a per-run
+# group and are never cancelled by this — several operations (e.g.
+# register-google-play) wait on a human and must not be killed by a
+# scheduled run.
 concurrency:
-  group: ${{ github.event_name == 'schedule' && 'operations-scheduled' || format('operations-manual-{0}', github.run_id) }}
+  group: ${{ github.event_name == 'schedule' && format('operations-scheduled-{0}', github.event.schedule) || format('operations-manual-{0}', github.run_id) }}
   cancel-in-progress: true
 
 jobs:
@@ -148,6 +157,7 @@ jobs:
         always() &&
         ((github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream' && inputs.slot != 'external-2300-jst') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'provider-health') ||
+        (github.event_name == 'schedule' && github.event.schedule == '17 16 * * 0') ||
         (((github.event_name == 'schedule' && github.event.schedule == '0 14 * * *') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream' && inputs.slot == 'external-2300-jst')) &&
         needs.check-slot-guard.outputs.proceed == 'true'))
@@ -838,6 +848,7 @@ jobs:
       ${{
         always() &&
         ((github.event_name == 'schedule' && github.event.schedule == '37 15 * * *') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'tool-manifest') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream' && inputs.slot != 'external-2300-jst') ||
         (((github.event_name == 'schedule' && github.event.schedule == '0 14 * * *') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream' && inputs.slot == 'external-2300-jst')) &&
@@ -1020,10 +1031,14 @@ jobs:
     if: >-
       ${{
         always() &&
-        (github.event_name == 'workflow_dispatch' && inputs.task == 'provider-health')
+        ((github.event_name == 'workflow_dispatch' && inputs.task == 'provider-health') ||
+        (github.event_name == 'schedule' && github.event.schedule == '17 16 * * 0'))
       }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # Observed 23m37s/23m43s against the old 30-minute ceiling; a
+    # slow provider day must not turn the health check itself into
+    # a timeout that skips the issue open/close steps.
+    timeout-minutes: 45
     permissions:
       contents: read
       issues: write

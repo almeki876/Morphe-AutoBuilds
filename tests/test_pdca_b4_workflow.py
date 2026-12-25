@@ -45,7 +45,7 @@ class ScheduleTests(unittest.TestCase):
     def test_operations_daily_schedule_and_gates(self) -> None:
         doc = load_workflow("operations.yml")
         crons = [e["cron"] for e in on_block(doc)["schedule"]]
-        self.assertEqual(crons, ["0 14 * * *", "37 15 * * *"])  # 23:00 / 00:37 JST
+        self.assertEqual(crons, ["0 14 * * *", "37 15 * * *", "17 16 * * 0"])  # 23:00 / 00:37 JST
         gates = {
             "check-upstream": "0 14 * * *",
             "update-tool-manifest": "37 15 * * *",

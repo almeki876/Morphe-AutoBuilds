@@ -280,7 +280,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # test_reinspect_20261225) -- floor 3193 + 2 = 3195.
 # 2026-12-25 reinspection stale arch catalog links A-D4 (+2,
 # test_reinspect_20261225) -- floor 3195 + 2 = 3197.
-MINIMUM_DISCOVERED_TESTS = 3197
+# 2026-12-25 reinspection operations concurrency/dispatch B1/B3 (+4,
+# test_reinspect_20261225) -- floor 3197 + 4 = 3201.
+MINIMUM_DISCOVERED_TESTS = 3201
 
 
 def count_discovered(root: Path = ROOT) -> int:

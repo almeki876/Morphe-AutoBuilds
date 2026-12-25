@@ -30,7 +30,7 @@ class ApkVersionMonitorWorkflowTests(unittest.TestCase):
         # month-boundary skip.
         self.assertIn("cron: '0 14 * * *'", self.workflow)
         self.assertIn("cron: '37 15 * * *'", self.workflow)
-        self.assertEqual(self.workflow.count("    - cron:"), 2)
+        self.assertEqual(self.workflow.count("    - cron:"), 3)
         self.assertNotIn("cron: '17 3 */2", self.workflow)
 
     def test_cron_string_serves_trigger_and_job_gate_roles(self) -> None:
@@ -44,7 +44,7 @@ class ApkVersionMonitorWorkflowTests(unittest.TestCase):
         schedule = on_block["schedule"]
         self.assertEqual(
             [entry["cron"] for entry in schedule],
-            ["0 14 * * *", "37 15 * * *"],
+            ["0 14 * * *", "37 15 * * *", "17 16 * * 0"],
         )
         # The 23:00 JST check and the 00:37 JST housekeeping jobs
         # each carry their own cron in their `if:`.
@@ -55,7 +55,10 @@ class ApkVersionMonitorWorkflowTests(unittest.TestCase):
             "update-tool-manifest": "37 15 * * *",
             "verify-download-links": "37 15 * * *",
             "backup-repository": "37 15 * * *",
+            "provider-health": "17 16 * * 0",
         }
+        # cached-bundle-tags also serves the weekly provider-health
+        # slot, so it carries that cron in addition to its own.
         for job_name, cron in expected.items():
             job_if = doc["jobs"][job_name]["if"]
             self.assertIn(f"github.event.schedule == '{cron}'", job_if, job_name)

@@ -171,3 +171,31 @@ class StaleArchCatalogTests(unittest.TestCase):
         self.assertIn("example.invalid/j.apk", output)
         self.assertNotIn("example.invalid/a.apk", output)
         self.assertNotIn("example.invalid/m.apk", output)
+
+
+class OperationsWorkflowTests(unittest.TestCase):
+    """B1/B3: per-cron concurrency and dispatch/schedule coverage."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.operations = (
+            ROOT / ".github/workflows/operations.yml").read_text()
+        cls.configuration = (
+            ROOT / ".github/workflows/configuration-check.yml").read_text()
+
+    def test_scheduled_concurrency_is_per_cron(self):
+        self.assertIn("operations-scheduled-{0}", self.operations)
+        self.assertIn("github.event.schedule", self.operations)
+        self.assertNotIn("'operations-scheduled' ||", self.operations)
+
+    def test_tool_manifest_is_dispatchable_alone(self):
+        self.assertIn("- tool-manifest", self.operations)
+        self.assertIn("inputs.task == 'tool-manifest'", self.operations)
+
+    def test_configuration_check_is_dispatchable(self):
+        self.assertIn("workflow_dispatch:", self.configuration)
+
+    def test_provider_health_runs_weekly(self):
+        self.assertIn("- cron: '17 16 * * 0'", self.operations)
+        self.assertIn(
+            "github.event.schedule == '17 16 * * 0'", self.operations)
