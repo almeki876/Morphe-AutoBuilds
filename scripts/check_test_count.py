@@ -251,7 +251,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # tests/test_codeberg_source.py) -- floor 3121 + 12 = 3133.
 # 2026-12-24 closeout: morning-entree Any policy (+1), watch real
 # payload name (+2), scan-failure auto-close (+1) -- floor 3134 + 4.
-MINIMUM_DISCOVERED_TESTS = 3138
+# 2026-12-25 workflow curl retry gate (+1,
+# test_pdca_b4_scheduled_watch WorkflowShapeTests)
+# -- floor 3138 + 1 = 3139.
+MINIMUM_DISCOVERED_TESTS = 3139
 
 
 def count_discovered(root: Path = ROOT) -> int:

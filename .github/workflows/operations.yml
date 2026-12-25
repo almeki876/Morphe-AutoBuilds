@@ -1600,7 +1600,7 @@ jobs:
           ")
           test -n "$CLOUDFLARED_URL" && test -n "$CLOUDFLARED_SHA256" || { echo "::error::cloudflared entry missing from tools-manifest.json"; exit 1; }
           mkdir -p "$HOME/.local/bin"
-          curl -fsSL \
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 --retry-max-time 120 \
             "$CLOUDFLARED_URL" \
             -o "$HOME/.local/bin/cloudflared"
           echo "$CLOUDFLARED_SHA256  $HOME/.local/bin/cloudflared" | sha256sum -c -

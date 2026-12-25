@@ -37,7 +37,10 @@ on:
 # deliberately no checkout (workflow_run runs with a privileged
 # token; checking out code is unnecessary attack surface) -- the
 # script is fetched from this repository at the default-branch SHA
-# this workflow itself runs from, over plain HTTPS.
+# this workflow itself runs from, over plain HTTPS. The fetch
+# retries: on 2026-12-25 a raw.githubusercontent 429 killed the
+# alert job before the script ran and the failure alert was lost
+# silently (run 51655000960).
 permissions:
   issues: write
   actions: read
@@ -57,7 +60,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          curl -fsSL \
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 --retry-max-time 120 \
             "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/scripts/scheduled_run_watch.py" \
             -o /tmp/scheduled_run_watch.py
           python3 /tmp/scheduled_run_watch.py \
@@ -74,7 +77,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          curl -fsSL \
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 --retry-max-time 120 \
             "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/scripts/scheduled_run_watch.py" \
             -o /tmp/scheduled_run_watch.py
           python3 /tmp/scheduled_run_watch.py \

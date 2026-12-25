@@ -99,7 +99,7 @@ jobs:
             exit 1
           fi
           archive="/tmp/$ACTIONLINT_ASSET"
-          curl -fsSL -o "$archive" -- "$ACTIONLINT_URL"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 --retry-max-time 120 -o "$archive" -- "$ACTIONLINT_URL"
           echo "$ACTIONLINT_SHA256  $archive" | sha256sum -c -
           tar -xzf "$archive" -C /tmp actionlint
           /tmp/actionlint -version

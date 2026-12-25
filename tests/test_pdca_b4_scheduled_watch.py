@@ -265,6 +265,21 @@ class WorkflowShapeTests(unittest.TestCase):
         self.assertIn("actions: read", text)
         self.assertNotIn("contents: write", text)
 
+    def test_workflow_curl_fetches_retry_transient_errors(self):
+        # Run 51655000960 (2026-12-25): raw.githubusercontent
+        # answered 429, the single-shot curl exited 22, and the
+        # scheduled-failure alert was lost with no issue filed.
+        # Every curl fetch in every workflow must retry transient
+        # errors so a rate-limit blip cannot silently drop an
+        # alert (or a pinned-tool download).
+        workflows = ROOT / ".github" / "workflows"
+        offenders = []
+        for path in sorted(workflows.glob("*.yml")):
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if "curl -fsSL" in line and "--retry" not in line:
+                    offenders.append(f"{path.name}: {line.strip()}")
+        self.assertEqual(offenders, [])
+
 
 
 class RealPayloadNameTests(unittest.TestCase):
