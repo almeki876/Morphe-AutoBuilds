@@ -104,7 +104,10 @@ def get_package(app_name: str) -> str | None:
                     package = json.loads(
                         config_path.read_text(encoding="utf-8")
                     ).get("package")
-                except Exception:
+                except Exception as error:
+                    logging.warning(
+                        "unreadable provider config %s: %s",
+                        config_path, error)
                     continue
                 if package:
                     return package
@@ -114,7 +117,9 @@ def get_package(app_name: str) -> str | None:
             return json.loads(
                 metadata_path.read_text(encoding="utf-8")
             ).get("package")
-        except Exception:
+        except Exception as error:
+            logging.warning(
+                "unreadable app metadata %s: %s", metadata_path, error)
             return None
     return None
 

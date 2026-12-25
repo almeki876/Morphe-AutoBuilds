@@ -226,21 +226,57 @@ def load_outcomes(path: Path = HISTORY_FILE) -> dict[tuple[str, str], str]:
     return outcomes
 
 
-def load_exclusions(path: Path = EXCLUSIONS_FILE) -> set[tuple[str, str]]:
+def _exclusion_pairs(items) -> set[tuple[str, str]]:
+    # The committed root file carries one dummy record with empty
+    # app/source (HQ-H-18 schema fixture); that is "no exclusions",
+    # explicitly, never a withheld pair.
+    pairs = set()
+    for item in items:
+        pair = (str(item.get("app_name") or ""),
+                str(item.get("source") or ""))
+        if pair[0] and pair[1]:
+            pairs.add(pair)
+    return pairs
+
+
+def load_exclusions(
+    path: Path = EXCLUSIONS_FILE,
+    details_root: Path = DETAILS_ROOT,
+) -> set[tuple[str, str]]:
     """(app, source) pairs withheld by the VirusTotal gate (HQ-C-08).
 
-    Uses the gate's own lenient loader; a missing file means the gate
-    recorded no exclusions.  Withheld pairs must never render "OK".
+    Fail-closed (2026-12-25 reinspection D-02): a present but
+    unreadable/corrupt exclusions file raises instead of rendering
+    every leg "OK".  The root file alone is not the source of truth
+    -- it holds a dummy record -- so the release-details archive is
+    also read: a leg is withheld when its newest archived exclusion
+    is newer than its last published leg in the archive (a later
+    clean publish clears it).  Withheld pairs must never render
+    "OK".
     """
-    try:
-        from scripts import virustotal_gate
+    from scripts import virustotal_gate
 
-        return {
-            (str(item.get("app_name") or ""), str(item.get("source") or ""))
-            for item in virustotal_gate.load_exclusions(path)
-        }
-    except Exception:
-        return set()
+    pairs: set[tuple[str, str]] = set()
+    if path.is_file():
+        pairs |= _exclusion_pairs(
+            virustotal_gate.load_exclusions(path, strict=True))
+    if details_root.is_dir():
+        published = last_successful_releases(details_root)
+        newest_exclusion: dict[tuple[str, str], str] = {}
+        for entry in details_root.iterdir():
+            if not entry.is_dir() or not _TAG_RE.match(entry.name):
+                continue
+            archive_file = entry / "virustotal-exclusions.json"
+            if not archive_file.is_file():
+                continue
+            for pair in _exclusion_pairs(virustotal_gate.load_exclusions(
+                    archive_file, strict=True)):
+                if entry.name > newest_exclusion.get(pair, ""):
+                    newest_exclusion[pair] = entry.name
+        for pair, tag in newest_exclusion.items():
+            if tag > published.get(pair, ""):
+                pairs.add(pair)
+    return pairs
 
 
 def load_outcome_details(
@@ -486,6 +522,7 @@ def render(
     stale: bool = False,
     provider_info: dict[str, dict] | None = None,
     published: dict[tuple[str, str], str] | None = None,
+    provider_error: str = "",
 ) -> str:
     text = _TEXT[language]
     lines = [
@@ -545,6 +582,10 @@ def render(
             f"| {app_label(app)} | {SOURCE_LABELS.get(source, source)} "
             f"| {version_cell} | {release_cell} | {status_cell} |"
         )
+    if provider_error:
+        # D-03: a failed provider-info build must be visible on the
+        # page, not a silently missing section.
+        lines += ["", f"Provider order unavailable: {provider_error}", ""]
     if provider_info:
         # さき 15:29: the per-app provider order must be visible --
         # current order, last successful provider, and the success /
@@ -612,26 +653,32 @@ def render_files(
     published = published_versions(details_root)
     outcomes = load_outcomes(history_path)
     details = load_outcome_details(history_path)
-    exclusions = load_exclusions(exclusions_path)
+    exclusions = load_exclusions(exclusions_path, details_root)
     generated_at = _now_jst()
     stale = _is_stale(history_path)
+    provider_error = ""
     try:
         health = load_provider_health(health_path)
         provider_info = build_provider_info([app for app, _ in targets], health)
-    except Exception:
+    except Exception as error:  # surfaced on the page, not swallowed
+        print(f"::warning::provider order unavailable: {error}",
+              file=sys.stderr)
         provider_info = None
+        provider_error = str(error)
     return {
         EN_FILE.name: render(
             state, targets, releases, "en", outcomes,
             exclusions=exclusions, details=details,
             generated_at=generated_at, stale=stale,
             provider_info=provider_info, published=published,
+            provider_error=provider_error,
         ),
         JA_FILE.name: render(
             state, targets, releases, "ja", outcomes,
             exclusions=exclusions, details=details,
             generated_at=generated_at, stale=stale,
             provider_info=provider_info, published=published,
+            provider_error=provider_error,
         ),
     }
 

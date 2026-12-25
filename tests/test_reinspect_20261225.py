@@ -271,3 +271,70 @@ class SlotGuardSkipSuccessTests(unittest.TestCase):
         operations = (
             ROOT / ".github/workflows/operations.yml").read_text()
         self.assertIn("timeout-minutes: 115", operations)
+
+
+class WithheldStatusTests(unittest.TestCase):
+    """D-02/D-03: withheld legs show withheld; failures fail closed."""
+
+    def _archive(self, root: Path) -> Path:
+        details = root / "release-details"
+        published = (details / "2026.12.15.2220" / "apps"
+                     / "prime-video-android-tv" / "variants" / "ajstrick81")
+        published.mkdir(parents=True)
+        withheld = details / "2026.12.25.1630"
+        withheld.mkdir(parents=True)
+        (withheld / "virustotal-exclusions.json").write_text(json.dumps({
+            "version": 1, "release_tag": "2026.12.25.1630",
+            "exclusions": [{"app_name": "prime-video-android-tv",
+                            "source": "ajstrick81", "sha256": []}],
+        }))
+        return details
+
+    def test_archive_exclusion_newer_than_publish_is_withheld(self):
+        import tempfile
+
+        from scripts.generate_app_status_md import load_exclusions
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pairs = load_exclusions(root / "missing.json",
+                                    self._archive(root))
+        self.assertEqual(pairs, {("prime-video-android-tv", "ajstrick81")})
+
+    def test_later_clean_publish_clears_withheld(self):
+        import tempfile
+
+        from scripts.generate_app_status_md import load_exclusions
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            details = self._archive(root)
+            later = (details / "2026.12.26.0100" / "apps"
+                     / "prime-video-android-tv" / "variants" / "ajstrick81")
+            later.mkdir(parents=True)
+            pairs = load_exclusions(root / "missing.json", details)
+        self.assertEqual(pairs, set())
+
+    def test_corrupt_exclusions_file_raises_not_fail_open(self):
+        import tempfile
+
+        from scripts.generate_app_status_md import load_exclusions
+        from scripts.generate_direct_download_md import load_exclusion_pairs
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            corrupt = root / "virustotal_exclusions.json"
+            corrupt.write_text("{not json")
+            with self.assertRaises(Exception):
+                load_exclusions(corrupt, root / "no-details")
+            with self.assertRaises(Exception):
+                load_exclusion_pairs(corrupt)
+
+    def test_provider_error_is_rendered_not_swallowed(self):
+        from scripts import generate_app_status_md as status
+
+        rendered = status.render(
+            {}, [("youtube", "morphe")], {}, "en",
+            provider_error="health state corrupt")
+        self.assertIn("Provider order unavailable: health state corrupt",
+                      rendered)

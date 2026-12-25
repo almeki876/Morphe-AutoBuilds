@@ -227,16 +227,25 @@ def app_label(slug: str) -> str:
 
 
 def load_exclusion_pairs(path: Path) -> set[tuple[str, str]]:
-    """(app, source) pairs withheld by the VirusTotal gate, if recorded."""
-    try:
-        from scripts import virustotal_gate
+    """(app, source) pairs withheld by the VirusTotal gate, if recorded.
 
-        return {
-            (str(item.get("app_name") or ""), str(item.get("source") or ""))
-            for item in virustotal_gate.load_exclusions(path)
-        }
-    except Exception:
+    Fail-closed (2026-12-25 reinspection D-02): a present but
+    unreadable/corrupt exclusions file raises instead of silently
+    cataloguing withheld legs as downloadable.  A missing file means
+    no exclusions; the dummy empty-app record in the committed file
+    is explicitly "no exclusions".
+    """
+    if not path.is_file():
         return set()
+    from scripts import virustotal_gate
+
+    pairs = set()
+    for item in virustotal_gate.load_exclusions(path, strict=True):
+        pair = (str(item.get("app_name") or ""),
+                str(item.get("source") or ""))
+        if pair[0] and pair[1]:
+            pairs.add(pair)
+    return pairs
 
 
 def _asset_age(published_at: str, *, japanese: bool) -> str:

@@ -1104,7 +1104,8 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
                 for app, info in provider_info_by_app.items()
                 if info.get("basis")
             }
-    except Exception:
+    except Exception as error:  # visible, not silently dropped (D-03)
+        print(f"::warning::provider order unavailable: {error}")
         provider_info_by_app = {}
 
     variant_count = 0

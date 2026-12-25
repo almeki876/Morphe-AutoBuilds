@@ -286,7 +286,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # test_reinspect_20261225) -- floor 3201 + 3 = 3204.
 # 2026-12-25 refresh proof: status provider section dropped (+1,
 # test_reinspect_20261225) -- floor 3204 + 1 = 3205.
-MINIMUM_DISCOVERED_TESTS = 3205
+# 2026-12-25 code reinspection D-02/D-03 withheld fail-closed (+4,
+# test_reinspect_20261225) -- floor 3205 + 4 = 3209.
+MINIMUM_DISCOVERED_TESTS = 3209
 
 
 def count_discovered(root: Path = ROOT) -> int:
