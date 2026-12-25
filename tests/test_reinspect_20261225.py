@@ -199,3 +199,69 @@ class OperationsWorkflowTests(unittest.TestCase):
         self.assertIn("- cron: '17 16 * * 0'", self.operations)
         self.assertIn(
             "github.event.schedule == '17 16 * * 0'", self.operations)
+
+
+class SlotGuardSkipSuccessTests(unittest.TestCase):
+    """B2: a guard-skipped success must not count as slot success."""
+
+    def _claimant(self, run_id, created, conclusion, check=None):
+        run = {
+            "databaseId": run_id,
+            "createdAt": created,
+            "event": "schedule",
+            "status": "completed",
+            "conclusion": conclusion,
+            "displayTitle": (
+                "Repository Operations [schedule=0 14 * * *] [slot=]"),
+        }
+        if check is not None:
+            run["check_upstream_conclusion"] = check
+        return run
+
+    def test_skip_success_then_failure_lets_next_claimant_proceed(self):
+        from datetime import datetime
+
+        from scripts import check_slot_guard as guard
+
+        # X ran the check and failed; A waited on X, timed out and
+        # guard-skipped (run success, check job skipped); C arrives
+        # later and must proceed as the backup, not skip on A.
+        runs = [
+            self._claimant(100, "2026-12-22T14:00:00Z", "failure",
+                           check="failure"),
+            self._claimant(200, "2026-12-22T15:00:00Z", "success",
+                           check="skipped"),
+            self._claimant(300, "2026-12-22T21:53:00Z", "in_progress"),
+        ]
+        runs[2]["status"] = "in_progress"
+        runs[2]["conclusion"] = None
+        decision = guard.decide(
+            runs, 300, datetime.fromisoformat("2026-12-22T21:53:00+00:00"))
+        self.assertTrue(decision["proceed"])
+
+    def test_real_check_success_still_skips_duplicate(self):
+        from datetime import datetime
+
+        from scripts import check_slot_guard as guard
+
+        runs = [
+            self._claimant(100, "2026-12-22T14:00:00Z", "success",
+                           check="success"),
+            self._claimant(300, "2026-12-22T21:53:00Z", "in_progress"),
+        ]
+        runs[1]["status"] = "in_progress"
+        runs[1]["conclusion"] = None
+        decision = guard.decide(
+            runs, 300, datetime.fromisoformat("2026-12-22T21:53:00+00:00"))
+        self.assertFalse(decision["proceed"])
+        self.assertEqual(decision["action"], "skip-duplicate")
+
+    def test_wait_bound_covers_the_heavy_chain(self):
+        from scripts import check_slot_guard as guard
+
+        # tool-manifest 30m + check-upstream 45m sequential worst
+        # case must fit inside the wait bound.
+        self.assertGreaterEqual(guard.DEFAULT_MAX_WAIT_SECONDS, 90 * 60)
+        operations = (
+            ROOT / ".github/workflows/operations.yml").read_text()
+        self.assertIn("timeout-minutes: 115", operations)

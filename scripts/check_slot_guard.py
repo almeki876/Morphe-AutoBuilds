@@ -26,8 +26,15 @@ of the same occurrence (later claimants make their own decision
 when they reach the guard; guard jobs are serialized by their
 concurrency group):
 
-- an earlier claimant succeeded: skip the heavy chain
-  (``proceed=false``); the slot is done.
+- an earlier claimant succeeded *and actually ran the check*:
+  skip the heavy chain (``proceed=false``); the slot is done.  A
+  guard-skipped claimant also concludes ``success`` (its heavy jobs
+  were skipped), so run conclusion alone must never count as slot
+  success -- otherwise claimant A waiting on X, timing out and
+  skipping would block claimant C after X fails, and the slot
+  would never run (2026-12-25 reinspection B2).  ``fetch_runs``
+  therefore annotates success claimants with their Check Upstream
+  Updates job conclusion, and only that job succeeding counts.
 - an earlier claimant is still in progress: wait for it
   (polling the run list), then re-decide.  This is what makes
   the backup a real backup: if the external run fails, the
@@ -65,7 +72,12 @@ SLOT_UTC_HOUR = 14
 EARLY_TOLERANCE = timedelta(minutes=30)
 ACTIVE_STATUSES = frozenset({"in_progress"})
 DEFAULT_POLL_SECONDS = 60
-DEFAULT_MAX_WAIT_SECONDS = 70 * 60
+# The chain waited on is update-tool-manifest (30 min timeout) in
+# parallel with cached-bundle-tags, then check-upstream (45 min):
+# 75+ minutes worst case, so the old 70-minute bound could time out
+# on a healthy claimant.  100 minutes covers it with margin; the
+# guard job timeout in operations.yml is sized to match.
+DEFAULT_MAX_WAIT_SECONDS = 100 * 60
 
 
 def slot_occurrence(created: datetime) -> datetime:
@@ -124,17 +136,24 @@ def decide(runs: list[dict], self_id: int,
         "claimant_id": None,
     }
     for _created_at, run_id, run in earlier:
-        if str(run.get("conclusion") or "") == "success":
-            return {
-                **base,
-                "proceed": False,
-                "action": "skip-duplicate",
-                "claimant_id": run_id,
-                "reason": (
-                    f"run {run_id} already completed the "
-                    f"{occurrence.date().isoformat()} 23:00 JST slot"
-                ),
-            }
+        if str(run.get("conclusion") or "") != "success":
+            continue
+        # ``check_upstream_conclusion`` is set by fetch_runs for
+        # every success claimant; absent only in pure-decide unit
+        # fixtures, where the run conclusion is taken at face value.
+        check = run.get("check_upstream_conclusion")
+        if check is not None and str(check) != "success":
+            continue
+        return {
+            **base,
+            "proceed": False,
+            "action": "skip-duplicate",
+            "claimant_id": run_id,
+            "reason": (
+                f"run {run_id} already completed the "
+                f"{occurrence.date().isoformat()} 23:00 JST slot"
+            ),
+        }
     for _created_at, run_id, run in earlier:
         if str(run.get("status") or "") in ACTIVE_STATUSES:
             return {
@@ -221,15 +240,53 @@ def fetch_runs(repo: str, sleep=time.sleep) -> list[dict]:
                 timeout=120,
             )
             runs = json.loads(result.stdout or "[]")
-            return runs if isinstance(runs, list) else []
+            runs = runs if isinstance(runs, list) else []
+            _annotate_check_conclusions(runs, repo, sleep=sleep)
+            return runs
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired,
-                json.JSONDecodeError) as error:
+                json.JSONDecodeError, RuntimeError) as error:
             last_error = error
             if attempt < 2:
                 sleep(10)
     raise RuntimeError(
         f"could not list operations runs after 3 attempts: {last_error}"
     )
+
+
+def _annotate_check_conclusions(runs: list[dict], repo: str,
+                                sleep=time.sleep) -> None:
+    """Record each success claimant's check-upstream job conclusion.
+
+    Only success claimants need the extra call (usually one).  A
+    failure to read the jobs raises, so the guard fails visibly
+    instead of guessing whether the slot already ran.
+    """
+    for run in runs:
+        if not isinstance(run, dict):
+            continue
+        if str(run.get("conclusion") or "") != "success":
+            continue
+        if not watch.is_check_slot_claimant(run):
+            continue
+        run_id = _run_id(run)
+        if run_id is None:
+            continue
+        argv = ["gh", "run", "view", str(run_id), "--json", "jobs"]
+        if repo:
+            argv += ["--repo", repo]
+        result = subprocess.run(
+            argv, check=True, capture_output=True, text=True,
+            timeout=120,
+        )
+        payload = json.loads(result.stdout or "{}")
+        jobs = payload.get("jobs") if isinstance(payload, dict) else None
+        conclusion = ""
+        for job in jobs or []:
+            if isinstance(job, dict) and job.get("name") == (
+                    "Check Upstream Updates"):
+                conclusion = str(job.get("conclusion") or "")
+                break
+        run["check_upstream_conclusion"] = conclusion
 
 
 def main(argv: list[str] | None = None) -> int:

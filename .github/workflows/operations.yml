@@ -120,8 +120,8 @@ jobs:
       queue: max
     runs-on: ubuntu-24.04
     # Covers the guard's bounded wait for an active claimant
-    # (70 minutes) plus checkout and API retries.
-    timeout-minutes: 80
+    # (100 minutes) plus checkout and API retries.
+    timeout-minutes: 115
     permissions:
       actions: read
       contents: read
