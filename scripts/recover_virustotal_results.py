@@ -674,14 +674,26 @@ def _inconclusive_reason(
     operator could not tell a queued analysis from a rejected
     entry.  Every inconclusive state now names itself.
     """
+    # Submission history distinguishes a stuck reanalysis queue
+    # (times_submitted/last_submission_date frozen) from a
+    # re-upload that VT accepted (Prime Video, 2026-12-25).
+    diagnostic = (
+        f"size={attributes.get('size')!r}, "
+        f"times_submitted={attributes.get('times_submitted')!r}, "
+        f"last_submission_date={attributes.get('last_submission_date')!r}, "
+        f"last_analysis_date={attributes.get('last_analysis_date')!r}"
+    )
     stats = _stats(attributes)
     if not stats:
-        return "no last_analysis_stats in the file record yet"
+        return f"no last_analysis_stats in the file record yet ({diagnostic})"
     if sum(stats.values()) == 0:
-        return "analysis queued or running (stats all zero)"
+        return f"analysis queued or running (stats all zero; {diagnostic})"
     date = attributes.get("last_analysis_date")
     if _fresh_date(attributes, now=now, max_age=max_age) is None:
-        return f"last analysis date {date!r} is missing, stale, or invalid"
+        return (
+            f"last analysis date {date!r} is missing, stale, or "
+            f"invalid ({diagnostic})"
+        )
     return (
         "fresh stats present but the verdict is inconclusive "
         f"(unknown) or failed validation (stats={stats})"
@@ -824,6 +836,37 @@ def recover(
     reanalysis_next_at: dict[str, float] = {}
     not_found_attempts: dict[str, int] = {}
     analysis_ids: dict[str, str] = {}
+    # Cross-run recovery: analysis IDs + first-queued times persist
+    # in the report payload, so a later run polls the same analysis
+    # instead of re-POSTing /analyse into a stuck 409 queue with no
+    # ID (Prime Video, 2026-12-25).  Seeded only for hashes still
+    # missing; stale entries for settled hashes are dropped below.
+    pending_analyses = payload.get("pending_analyses")
+    if not isinstance(pending_analyses, dict):
+        pending_analyses = {}
+    for sha256, record in list(pending_analyses.items()):
+        if sha256 not in missing or not isinstance(record, dict):
+            pending_analyses.pop(sha256, None)
+            continue
+        seeded = record.get("analysis_id")
+        if isinstance(seeded, str) and seeded:
+            analysis_ids[sha256] = seeded
+            print(
+                f"VirusTotal recovery: resuming persisted analysis "
+                f"for {sha256[:12]}... (first queued "
+                f"{record.get('first_queued_at')!r}).",
+                flush=True,
+            )
+    payload["pending_analyses"] = pending_analyses
+
+    def persist_pending(sha256: str, analysis_id: str | None) -> None:
+        record = pending_analyses.get(sha256)
+        if not isinstance(record, dict):
+            record = {"first_queued_at": int(wall_clock())}
+            pending_analyses[sha256] = record
+        if analysis_id:
+            record["analysis_id"] = analysis_id
+        _write_report(payload, report_path, markdown_path, title)
     last_attributes: dict[str, dict[str, Any]] = {}
     last_reason: dict[str, str] = {}
     # Per-hash exclusion category for the gate/issue reason, so a
@@ -866,6 +909,7 @@ def recover(
         # Land and persist immediately: recovery results must
         # survive a later step timeout (P-30).
         nonlocal appended_total
+        pending_analyses.pop(sha256, None)
         appended_total += _append_recovered(
             payload, pending.pop(sha256), sha256, entry
         )
@@ -922,6 +966,7 @@ def recover(
             # every round; poll the file record and recheck only
             # after the queued interval.
             queued_hashes.add(sha256)
+            persist_pending(sha256, None)
             last_category[sha256] = (
                 "analysis-queued-409: VirusTotal already has a "
                 "fresh analysis queued for this hash "
@@ -937,6 +982,7 @@ def recover(
             return False
         reanalysis_attempts[sha256] = attempts + 1
         analysis_ids[sha256] = analysis_id
+        persist_pending(sha256, analysis_id)
         print(
             f"VirusTotal recovery: requested fresh analysis "
             f"for {sha256[:12]}... (attempt "

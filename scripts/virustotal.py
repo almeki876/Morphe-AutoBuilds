@@ -415,35 +415,24 @@ class VirusTotalClient:
             }
         return results
 
-    def _request_reanalysis(
-        self, report_url: str, path: Path
-    ) -> str | None:
-        """POST /analyse; return the analysis ID, or None on 409.
+    @staticmethod
+    def _record_diagnostic(attributes: dict) -> str:
+        """Submission-history fields, surfaced in every stale log.
 
-        409 AlreadyExistsError means a fresh analysis for this hash
-        is already queued (a sibling leg sharing the base APK, or
-        an earlier run).  That is progress, not a scan failure: the
-        caller polls the file record for the queued analysis.  The
-        VT error code/message is logged, never swallowed.
+        Prime Video Android TV (2026-12-25): reanalysis stayed
+        409-queued for 5+ hours with no fresh verdict, and the log
+        could not show whether VT had ever re-submitted the file.
+        size/times_submitted/last_submission_date distinguish a
+        stuck reanalysis queue from a completed re-upload.
         """
-        response = self.request(
-            "POST", f"{report_url}/analyse", expected=(200, 201, 409)
+        return (
+            f"size={attributes.get('size')!r}, "
+            f"times_submitted={attributes.get('times_submitted')!r}, "
+            f"last_submission_date="
+            f"{attributes.get('last_submission_date')!r}, "
+            f"last_analysis_date="
+            f"{attributes.get('last_analysis_date')!r}"
         )
-        if response.status_code == 409:
-            print(
-                f"::warning::VirusTotal reanalysis for {path.name} is "
-                f"already queued (HTTP 409, "
-                f"{self._key_ring.scrub(self._error_message(response))}); "
-                "polling the file record for its completion.",
-                flush=True,
-            )
-            return None
-        analysis_id = str(response.json().get("data", {}).get("id") or "")
-        if not analysis_id:
-            raise VirusTotalError(
-                f"VirusTotal did not return an analysis ID for {path.name}"
-            )
-        return analysis_id
 
     def lookup_hash(self, path: Path, sha256: str) -> HashLookup:
         with self._lookup_cache_lock:
@@ -470,9 +459,18 @@ class VirusTotalClient:
         attributes = response.json().get("data", {}).get("attributes", {})
         stats = self._stats(attributes)
         if not stats:
-            print(f"Requesting a fresh analysis for {path.name}...", flush=True)
-            analysis_id = self._request_reanalysis(report_url, path)
-            return HashLookup(sha256, analysis_id, {}, {}, "reanalyzed", None, True)
+            # No conclusive stats: re-upload the file itself
+            # (prepare_lookup).  POST /analyse can sit in VT's
+            # reanalysis queue indefinitely (409 AlreadyExistsError
+            # for 5+ hours, Prime Video 2026-12-25) and yields no
+            # analysis ID to poll; an upload returns one directly.
+            print(
+                f"VirusTotal record for {path.name} has no conclusive "
+                f"stats ({self._record_diagnostic(attributes)}); "
+                "re-uploading the file for a fresh analysis.",
+                flush=True,
+            )
+            return HashLookup(sha256, None, {}, {}, "reanalyzed", None, True)
 
         engines = self._engine_results(attributes, "last_analysis_results")
         last_analysis_date = self._strict_date(
@@ -495,14 +493,16 @@ class VirusTotalClient:
             print(
                 f"Existing VirusTotal result for {path.name} has no "
                 "analysis date or is older than "
-                f"{self.max_analysis_age_seconds / 86400:.0f} days; "
-                "requesting a fresh analysis.",
+                f"{self.max_analysis_age_seconds / 86400:.0f} days "
+                f"({self._record_diagnostic(attributes)}); "
+                "re-uploading the file for a fresh analysis "
+                "(POST /analyse queues can stall at 409 with no "
+                "analysis ID; an upload returns one).",
                 flush=True,
             )
-            analysis_id = self._request_reanalysis(report_url, path)
             return HashLookup(
                 sha256,
-                analysis_id,
+                None,
                 stats,
                 engines,
                 "reanalyzed",
@@ -520,8 +520,17 @@ class VirusTotalClient:
         )
 
     def prepare_lookup(self, path: Path, lookup: HashLookup) -> HashLookup:
-        """Start an upload when needed, but never poll for completion here."""
-        if lookup.method != "uploaded" or lookup.analysis_id is not None:
+        """Start an upload when needed, but never poll for completion here.
+
+        "reanalyzed" with no analysis ID means the recorded verdict
+        was stale/inconclusive: re-upload the file itself instead
+        of POST /analyse (see _lookup_hash_uncached).  Same-hash
+        legs share one lookup/upload via the lookup cache and the
+        caller's hash grouping.
+        """
+        if lookup.method not in ("uploaded", "reanalyzed"):
+            return lookup
+        if lookup.analysis_id is not None:
             return lookup
         return replace(lookup, analysis_id=self._start_upload(path))
 
@@ -676,7 +685,7 @@ class VirusTotalClient:
             print(
                 f"VirusTotal queued analysis for {filename}: "
                 f"not fresh/conclusive yet "
-                f"(last_analysis_date={date!r}, "
+                f"({self._record_diagnostic(attributes)}, "
                 f"completed_engines={completed}); waiting...",
                 flush=True,
             )

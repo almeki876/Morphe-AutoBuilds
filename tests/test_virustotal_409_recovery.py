@@ -41,14 +41,22 @@ ALREADY_EXISTS = {
 
 
 class LegClient409Tests(unittest.TestCase):
-    def test_409_polls_file_record_until_fresh_verdict(self):
+    def test_stale_verdict_reuploads_file_instead_of_analyse_post(self):
+        # 2026-12-25 PDCA: POST /analyse stayed 409-queued 5+ hours
+        # with no analysis ID.  A stale verdict now re-uploads the
+        # file itself; the upload returns an ID to poll.
         old_date = int(time.time()) - 97 * 86400
         client = FakeClient(
             [
                 clean_report(old_date),
-                FakeResponse(409, ALREADY_EXISTS),
-                clean_report(old_date),
-                clean_report(int(time.time())),
+                FakeResponse(200, {"data": {"id": "analysis-reupload"}}),
+                FakeResponse(200, {"data": {"attributes": {
+                    "status": "completed",
+                    "date": int(time.time()),
+                    "stats": {"malicious": 0, "suspicious": 0,
+                              "undetected": 66},
+                    "results": {},
+                }}}),
             ],
             max_analysis_age_days=90,
         )
@@ -59,9 +67,17 @@ class LegClient409Tests(unittest.TestCase):
             )
         self.assertEqual(result.verdict, "clean")
         self.assertTrue(result.reanalyzed)
+        self.assertEqual(result.analysis_id, "analysis-reupload")
         self.assertEqual(
-            [call[0] for call in client.calls],
-            ["GET", "POST", "GET", "GET"],
+            client.calls,
+            [
+                ("GET", f"https://www.virustotal.com/api/v3/files/{'a' * 64}"),
+                ("POST", "https://www.virustotal.com/api/v3/files"),
+                ("GET", "https://www.virustotal.com/api/v3/analyses/analysis-reupload"),
+            ],
+        )
+        self.assertFalse(
+            any(url.endswith("/analyse") for _m, url in client.calls)
         )
 
     def test_same_hash_lookup_is_deduped(self):
