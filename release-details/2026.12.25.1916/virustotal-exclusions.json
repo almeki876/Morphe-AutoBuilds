@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "release_tag": "2026.12.25.1916",
+  "exclusions": [
+    {
+      "app_name": "prime-video-android-tv",
+      "source": "ajstrick81",
+      "verdict": "unknown",
+      "reason": "No VirusTotal scan result was recorded for prime-video-android-tv-ajstrick81-armeabi-v7a.apk. Recovery: prime-video-android-tv-ajstrick81-armeabi-v7a.apk: stale-verdict: the recorded VirusTotal verdict is older than 90 days and the fresh analysis did not complete within the recovery budget.",
+      "base_files": [],
+      "final_files": [],
+      "malicious": 0,
+      "suspicious": 0,
+      "sha256": [],
+      "permalinks": [],
+      "failures": [],
+      "apk_files": [
+        "prime-video-android-tv-armeabi-v7a-ajstrick81-v6.24.7-v16.0.0.332-allAbis.apk"
+      ]
+    },
+    {
+      "app_name": "prime-video-android-tv",
+      "source": "ajstrick81-clone",
+      "verdict": "unknown",
+      "reason": "No VirusTotal scan result was recorded for prime-video-android-tv-ajstrick81-clone-armeabi-v7a.apk. Recovery: prime-video-android-tv-ajstrick81-clone-armeabi-v7a.apk: stale-verdict: the recorded VirusTotal verdict is older than 90 days and the fresh analysis did not complete within the recovery budget.",
+      "base_files": [],
+      "final_files": [],
+      "malicious": 0,
+      "suspicious": 0,
+      "sha256": [],
+      "permalinks": [],
+      "failures": [],
+      "apk_files": [
+        "prime-video-android-tv-armeabi-v7a-ajstrick81-clone-v6.24.7-v16.0.0.332-allAbis.apk"
+      ]
+    }
+  ]
+}

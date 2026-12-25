@@ -1,0 +1,59 @@
+app=netflix-ninja
+source=ajstrick81
+source_name=ajstrick81
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51764233154
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-25 10:17:04 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/ajstrick81/morphe-data (JAR-adjacent)
+2026-12-25 10:17:05 cli: INFO: Package name: com.netflix.ninja
+2026-12-25 10:17:05 cli: Form factor: TV
+2026-12-25 10:17:05 cli: Most common compatible versions:
+2026-12-25 10:17:05 cli: 	13.0.1 build 25028 (4 patches)
+2026-12-25 10:17:05 cli: 	13.2.2 build 27250 (4 patches)
+2026-12-25 10:17:05 cli: 	13.2.2 (4 patches)
+2026-12-25 10:17:05 cli: 
+2026-12-25 10:17:05 list-versions for com.netflix.ninja took 2.2s
+2026-12-25 10:17:05 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/ajstrick81/morphe-data (JAR-adjacent)', 'INFO: Package name: com.netflix.ninja', 'Form factor: TV', 'Most common compatible versions:', '\t13.0.1 build 25028 (4 patches)', '\t13.2.2 build 27250 (4 patches)', '\t13.2.2 (4 patches)']
+2026-12-25 10:17:05 CLI parsed compatible versions: ['27250 (13.2.2 build 27250)', '13.2.2', '25028 (13.0.1 build 25028)']
+2026-12-25 10:17:06 📦 Using pre-downloaded tools from tools/ajstrick81 (2 files)
+2026-12-25 10:17:06 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-25 10:17:07 cli: INFO: Package name: com.netflix.ninja
+2026-12-25 10:17:07 cli: Form factor: TV
+2026-12-25 10:17:07 cli: Most common compatible versions:
+2026-12-25 10:17:07 cli: 	13.0.1 build 25028 (4 patches)
+2026-12-25 10:17:07 cli: 	13.2.2 build 27250 (4 patches)
+2026-12-25 10:17:07 cli: 	13.2.2 (4 patches)
+2026-12-25 10:17:07 cli: 
+2026-12-25 10:17:07 list-versions for com.netflix.ninja took 1.5s
+2026-12-25 10:17:07 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.netflix.ninja', 'Form factor: TV', 'Most common compatible versions:', '\t13.0.1 build 25028 (4 patches)', '\t13.2.2 build 27250 (4 patches)', '\t13.2.2 (4 patches)']
+2026-12-25 10:17:07 CLI parsed compatible versions: ['27250 (13.2.2 build 27250)', '13.2.2', '25028 (13.0.1 build 25028)']
+2026-12-25 10:17:13 APKPure history metadata status=200 package=com.netflix.ninja
+2026-12-25 10:17:13 APKPure history metadata found 19 release row(s) for com.netflix.ninja
+2026-12-25 10:17:13 APKPure CMS archive found 14 release row(s) for com.netflix.ninja
+2026-12-25 10:17:14 Uptodown API byPackagename status=526 package=com.netflix.ninja
+2026-12-25 10:17:14 Uptodown API package search status=526 package=com.netflix.ninja
+2026-12-25 10:17:14 Uptodown exact current metadata status=200 package=com.netflix.ninja
+2026-12-25 10:17:15 Uptodown exact current metadata status=200 package=com.netflix.ninja
+2026-12-25 10:17:15 VirusTotal exact-hash metadata status=404 package=com.netflix.ninja
+2026-12-25 10:17:15 Uptodown exact current metadata status=200 package=com.netflix.ninja
+2026-12-25 10:17:15 Patch identity lookup via androidapksfree failed for netflix-ninja: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-25 10:17:25 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/netflix-inc/netflix-android-tv/netflix-android-tv-13-2-2-release/
+2026-12-25 10:17:26 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/netflix-inc/netflix-android-tv/
+2026-12-25 10:17:30 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.netflix.ninja+13.2.2
+2026-12-25 10:17:33 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=netflix-android-tv+13.2.2
+2026-12-25 10:17:34 🧩 Patch-compatible release identities for netflix-ninja: 27250 (13.2.2 build 27250), 13.2.2, 25028 (13.0.1 build 25028)
+2026-12-25 10:17:43 📦 APK cache hit (GitHub): com.netflix.ninja 13.0.1 build 25028 profile=apkmirror-armeabi-v7a-generic-v1
+2026-12-25 10:17:45 Observed signer certificate SHA-256 for cached-netflix-ninja-v13.0.1-build-25028.apk: 363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b
+2026-12-25 10:17:47 Japanese resources: present (aapt resource configuration)
+2026-12-25 10:17:48 🪪 Verified APK identity: package=com.netflix.ninja versionName=13.0.1 build 25028 versionCode=25028
+2026-12-25 10:17:48 🧾 Recorded base APK source: netflix-ninja 13.0.1 build 25028 -> GitHub Base APK Cache (restored from cache)
+2026-12-25 10:17:48 ⚡ Exact Base APK cache hit for netflix-ninja v13.0.1 build 25028; skipping Google Play, Tailscale, and mirror providers
+2026-12-25 10:17:49 Downloaded netflix-ninja v13.0.1 build 25028 from the provider chain into base-apk-input/netflix-ninja-ajstrick81-armeabi-v7a.apk
+EOF
+
+error_lines<<EOF
+2026-12-25 10:17:15 Patch identity lookup via androidapksfree failed for netflix-ninja: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+EOF

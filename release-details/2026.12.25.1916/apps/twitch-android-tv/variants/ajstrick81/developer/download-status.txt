@@ -1,0 +1,163 @@
+app=twitch-android-tv
+source=ajstrick81
+source_name=ajstrick81
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51764233154
+
+traceback_or_error_tail<<EOF
+2026-12-25 10:25:13 📥 apkeep payload progress: files=3 bytes=125605501
+2026-12-25 10:25:13 📥 apkeep payload progress: files=3 bytes=126719613
+2026-12-25 10:25:14 📥 apkeep payload progress: files=3 bytes=127653485
+2026-12-25 10:25:14 📥 apkeep payload progress: files=3 bytes=128652909
+2026-12-25 10:25:15 📥 apkeep payload progress: files=3 bytes=129619549
+2026-12-25 10:25:15 📥 apkeep payload progress: files=3 bytes=130471517
+2026-12-25 10:25:16 📥 apkeep payload progress: files=3 bytes=131683917
+2026-12-25 10:25:16 📥 apkeep payload progress: files=3 bytes=132781645
+2026-12-25 10:25:17 📥 apkeep payload progress: files=3 bytes=134125117
+2026-12-25 10:25:17 📥 apkeep payload progress: files=3 bytes=135271997
+2026-12-25 10:25:18 📥 apkeep payload progress: files=3 bytes=136418861
+2026-12-25 10:25:18 📥 apkeep payload progress: files=3 bytes=137614893
+2026-12-25 10:25:19 📥 apkeep payload progress: files=3 bytes=138728989
+2026-12-25 10:25:19 📥 apkeep payload progress: files=3 bytes=139564573
+2026-12-25 10:25:20 📥 apkeep payload progress: files=3 bytes=140662285
+2026-12-25 10:25:20 📥 apkeep payload progress: files=3 bytes=141678093
+2026-12-25 10:25:21 📥 apkeep payload progress: files=3 bytes=142956029
+2026-12-25 10:25:21 📥 apkeep payload progress: files=3 bytes=144119293
+2026-12-25 10:25:22 📥 apkeep payload progress: files=3 bytes=145397229
+2026-12-25 10:25:22 📥 apkeep payload progress: files=3 bytes=146691549
+2026-12-25 10:25:23 📥 apkeep payload progress: files=3 bytes=147789277
+2026-12-25 10:25:23 📥 apkeep payload progress: files=3 bytes=149067213
+2026-12-25 10:25:24 📥 apkeep payload progress: files=3 bytes=150263245
+2026-12-25 10:25:24 📥 apkeep payload progress: files=3 bytes=151639485
+2026-12-25 10:25:25 📥 apkeep payload progress: files=3 bytes=153048493
+2026-12-25 10:25:25 📥 apkeep payload progress: files=3 bytes=154228141
+2026-12-25 10:25:26 📥 apkeep payload progress: files=3 bytes=155276701
+2026-12-25 10:25:26 📥 apkeep payload progress: files=3 bytes=156439965
+2026-12-25 10:25:27 📥 apkeep payload progress: files=3 bytes=157881741
+2026-12-25 10:25:27 📥 apkeep payload progress: files=3 bytes=159176061
+2026-12-25 10:25:28 📥 apkeep payload progress: files=3 bytes=160159101
+2026-12-25 10:25:28 📥 apkeep payload progress: files=3 bytes=161469805
+2026-12-25 10:25:29 📥 apkeep payload progress: files=3 bytes=162600301
+2026-12-25 10:25:29 📥 apkeep payload progress: files=3 bytes=163894621
+2026-12-25 10:25:30 📥 apkeep payload progress: files=3 bytes=164894045
+2026-12-25 10:25:30 📥 apkeep payload progress: files=3 bytes=165614925
+2026-12-25 10:25:31 📥 apkeep payload progress: files=3 bytes=166745421
+2026-12-25 10:25:31 📥 apkeep payload progress: files=3 bytes=167843133
+2026-12-25 10:25:32 📥 apkeep payload progress: files=3 bytes=169088317
+2026-12-25 10:25:32 📥 apkeep payload progress: files=3 bytes=170464557
+2026-12-25 10:25:33 📥 apkeep payload progress: files=3 bytes=171021613
+2026-12-25 10:25:33 📥 apkeep payload progress: files=3 bytes=171742493
+2026-12-25 10:25:34 📥 apkeep payload progress: files=3 bytes=171988253
+2026-12-25 10:25:34 📥 apkeep payload progress: files=3 bytes=172496157
+2026-12-25 10:25:35 📥 apkeep payload progress: files=3 bytes=173282589
+2026-12-25 10:25:35 📥 apkeep payload progress: files=3 bytes=174101773
+2026-12-25 10:25:36 📥 apkeep payload progress: files=3 bytes=174953741
+2026-12-25 10:25:36 📥 apkeep payload progress: files=3 bytes=175723773
+2026-12-25 10:25:37 📥 apkeep payload progress: files=3 bytes=176428285
+2026-12-25 10:25:37 📥 apkeep payload progress: files=3 bytes=177165565
+2026-12-25 10:25:38 📥 apkeep payload progress: files=3 bytes=177919213
+2026-12-25 10:25:38 📥 apkeep payload progress: files=3 bytes=178787565
+2026-12-25 10:25:39 📥 apkeep payload progress: files=3 bytes=179623149
+2026-12-25 10:25:39 📥 apkeep payload progress: files=3 bytes=180573405
+2026-12-25 10:25:40 📥 apkeep payload progress: files=3 bytes=181441757
+2026-12-25 10:25:40 📥 apkeep payload progress: files=3 bytes=182424781
+2026-12-25 10:25:41 📥 apkeep payload progress: files=3 bytes=183211213
+2026-12-25 10:25:41 📥 apkeep payload progress: files=3 bytes=183866573
+2026-12-25 10:25:42 📥 apkeep payload progress: files=3 bytes=184734909
+2026-12-25 10:25:42 📥 apkeep payload progress: files=3 bytes=185636029
+2026-12-25 10:25:43 📥 apkeep payload progress: files=3 bytes=186553517
+2026-12-25 10:25:43 📥 apkeep payload progress: files=3 bytes=187651245
+2026-12-25 10:25:44 📥 apkeep payload progress: files=3 bytes=188585117
+2026-12-25 10:25:44 📥 apkeep payload progress: files=3 bytes=189486237
+2026-12-25 10:25:45 📥 apkeep payload progress: files=3 bytes=190436493
+2026-12-25 10:25:45 📥 apkeep payload progress: files=3 bytes=191206541
+2026-12-25 10:25:46 📥 apkeep payload progress: files=3 bytes=192058509
+2026-12-25 10:25:46 📥 apkeep payload progress: files=3 bytes=192828541
+2026-12-25 10:25:47 📥 apkeep payload progress: files=3 bytes=193762429
+2026-12-25 10:25:47 📥 apkeep payload progress: files=3 bytes=194548845
+2026-12-25 10:25:48 📥 apkeep payload progress: files=3 bytes=195564653
+2026-12-25 10:25:48 📥 apkeep payload progress: files=3 bytes=196301933
+2026-12-25 10:25:49 📥 apkeep payload progress: files=3 bytes=197153885
+2026-12-25 10:25:49 📥 apkeep payload progress: files=3 bytes=198202461
+2026-12-25 10:25:50 📥 apkeep payload progress: files=3 bytes=199038029
+2026-12-25 10:25:50 📥 apkeep payload progress: files=3 bytes=199419538
+2026-12-25 10:26:12 Observed signer certificate SHA-256 for tv.twitch.android.app-google-play.apks: 1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53
+2026-12-25 10:26:14 Japanese resources: present (aapt resource configuration)
+2026-12-25 10:26:14 ✅ apkeep Google Play manifest verified: package=tv.twitch.android.app versionName=32.5.0 versionCode=3205006
+2026-12-25 10:26:16 Observed signer certificate SHA-256 for tv.twitch.android.app-google-play.apks: 1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53
+2026-12-25 10:26:17 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-25 10:26:24    clone/patch/build finished in 7s
+2026-12-25 10:26:26 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-25 10:26:26 🔐 Retrying Google Play with a fresh local JP device profile: package=tv.twitch.android.app exact-versionCode=1100000018 (13.0.0.2)
+2026-12-25 10:27:07 ⚠️  Google Play rescue download failed for twitch-android-tv (1100000018 (13.0.0.2)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; playfetch-current-probe: APK version mismatch: expected 1100000018 (13.0.0.2), actual 3205006 (32.5.0); apkeep-current-probe: APK version mismatch: expected 1100000018 (13.0.0.2), actual 3205006 (32.5.0); fresh-profile-gplaydl: fresh-profile gplaydl exited non-zero: 2026-12-25 10:26:43 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2026-12-25 10:26:44 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=tv.twitch.android.app&ot=1&vc=1100000018&dtok=ADKrdrXZ8hhAq61y6-Ku66JXwLhQFCLFyXiQoUAdKZ8UreosIUgUpvPoRLpxJHmWOEAK5JKQxBTPntb1IIxPMxk57k8OMaauAlZAI41PRGwvpHEDklgkvf4 "HTTP/1.1 200 OK"
+2026-12-25 10:26:47 HTTP Request: POST http://127.0.0.1:51807/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-25 10:26:48 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=tv.twitch.android.app "HTTP/1.1 200 OK"
+2026-12-25 10:26:49 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2026-12-25 10:26:50 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=tv.twitch.android.app&ot=1&vc=1100000018&dtok=ADKrdrURkTPwRcc5CsQpzEoAbrGxKLA6yl-MGNfg4jJvHhf3P8cPo7Up6d5K6s8l0KZLvA0vxQjM5TwHGs4uVGV5E8fIG8Z7DC9dQrejNWLYP--pMp0Z2oQ "HTTP/1.1 200 OK"
+2026-12-25 10:26:52 HTTP Request: POST http://127.0.0.1:51807/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-25 10:26:53 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=tv.twitch.android.app "HTTP/1.1 200 OK"
+2026-12-25 10:26:54 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2026-12-25 10:26:55 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=tv.twitch.android.app&ot=1&vc=1100000018&dtok=ADKrdrVaQbbDTLmvokAm-EVi-9d7wEF5idWjyCweiKiuxNG-UgvRf0GDiwtPrOjzRWPaJMpvmRpkhGZtJTTQtBVEqds54duY47Go7PRPICHv2cFKmhUMa48 "HTTP/1.1 200 OK"
+2026-12-25 10:26:58 HTTP Request: POST http://127.0.0.1:51807/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-25 10:26:59 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=tv.twitch.android.app "HTTP/1.1 200 OK"
+2026-12-25 10:27:00 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2026-12-25 10:27:01 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=tv.twitch.android.app&ot=1&vc=1100000018&dtok=ADKrdrWVFEHYu3W0VsKVcK14--4FowFbFvANTARNEAOV0SMF9Cu3TDyuJ6guDw9SDPFUF7Cjt01BA_nR9AZsakRsJmL9eKRFVqhWx7arglL3N8AbmeEsnQU "HTTP/1.1 200 OK"
+2026-12-25 10:27:04 HTTP Request: POST http://127.0.0.1:51807/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-25 10:27:05 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=tv.twitch.android.app "HTTP/1.1 200 OK"
+2026-12-25 10:27:06 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2026-12-25 10:27:07 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=tv.twitch.android.app&ot=1&vc=1100000018&dtok=ADKrdrV_kY5tRg6VkBvE8AMZSbL56EkOmNYVXTDu2Pa1dIY75a9O7BYPENa5_HXuMB8_ZlJIc2lPDWYpdIZwDIO8zQwom2AzHW9zqrYJJlJ5edGXyUT8SGg "HTTP/1.1 200 OK"
+Google Play does not serve version 1100000018 of tv.twitch.android.app to the 
+current device profile.; trying next candidate or fallback downloaders
+2026-12-25 10:27:07 ⏭️  Circuit-open provider(s) skipped: fdroid, apkpure, uptodown, aptoide, apkcombo
+2026-12-25 10:27:07 🔍 apkmirror: trying compatible version 1100000018 (13.0.0.2) for twitch-android-tv
+2026-12-25 10:27:10 APKMirror release discovered from app page: https://www.apkmirror.com/apk/twitch-interactive-inc/twitch-android-tv/twitch-live-streaming-android-tv-13-0-0-2-release
+2026-12-25 10:27:14 APKMirror discovered versionCode 1100000018 for tv.twitch.android.app 13.0.0.2
+2026-12-25 10:27:14 APKMirror selected variant (score=105): https://www.apkmirror.com/apk/twitch-interactive-inc/twitch-android-tv/twitch-live-streaming-android-tv-13-0-0-2-release/twitch-live-streaming-android-tv-13-0-0-2-2-android-apk-download/ [13.0.0.2 BUNDLE 26 S 1100000018 August 11, 2025 arm64-v8a + armeabi-v7a Android 5.0+ 320dpi]
+2026-12-25 10:27:50 URL: https://eb5e7388c3df147b74dd2379b7cf8323.r2.cloudflarestorage.com/downloadprod/wp-content/uploads/2025/08/86/689a6a0e118e1/tv.twitch.android.app_13.0.0.2-1100000018_2arch_1dpi_24lang_fb696e0c77dafead708ead3bb0faae4a_apkmirror.com.apkm [56286526/56286526] -> "twitch-android-tv-apkmirror-13.0.0.2.apk" [1]
+2026-12-25 10:28:00 Observed signer certificate SHA-256 for twitch-android-tv-apkmirror-13.0.0.2.apk: 1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53
+2026-12-25 10:28:00 Japanese resources: present (aapt resource configuration)
+2026-12-25 10:28:01 📥 Staged integrity-checked APK cache candidate: tv.twitch.android.app 13.0.0.2 (apkmirror, profile=apkmirror-arm64-v8a-generic-v1)
+2026-12-25 10:28:01 🧾 Recorded base APK source: twitch-android-tv 13.0.0.2 -> APKMirror
+2026-12-25 10:28:01 ✅ apkmirror: downloaded twitch-android-tv v13.0.0.2 -> twitch-android-tv-apkmirror-13.0.0.2.apk
+2026-12-25 10:28:01 ⏱️  apkmirror: candidate 13.0.0.2 for twitch-android-tv succeeded in 53.8s
+2026-12-25 10:28:10 Observed signer certificate SHA-256 for twitch-android-tv-apkmirror-13.0.0.2.apk: 1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53
+2026-12-25 10:28:10 Japanese resources: present (aapt resource configuration)
+2026-12-25 10:28:10 🪪 Verified APK identity: package=tv.twitch.android.app versionName=13.0.0.2 versionCode=1100000018
+2026-12-25 10:28:11 Downloaded twitch-android-tv v13.0.0.2 from the provider chain into base-apk-input/twitch-android-tv-ajstrick81-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-25 10:17:26 ⚠️  Fast gplaydl failed for tv.twitch.android.app: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurat
+2026-12-25 10:19:11 ⚠️  Google Play rescue download failed for twitch-android-tv (1100000018 (13.0.0.2)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configu
+2026-12-25 10:19:26 ⚠️  apkmirror: compatible version 13.0.0.2 failed for twitch-android-tv after 15.8s: ValueError: provider returned no download link
+2026-12-25 10:19:26 ❌ apkmirror: exhausted 1 compatible version candidate(s) for twitch-android-tv in 15.8s
+2026-12-25 10:19:27 ⚠️  fdroid: compatible version 13.0.0.2 failed for twitch-android-tv after 0.3s: ValueError: fdroid: version '1100000018 (13.0.0.2)' not found for twitch-android-tv (tv.twitch.android.app)
+2026-12-25 10:19:27 ❌ fdroid: exhausted 1 compatible version candidate(s) for twitch-android-tv in 0.3s
+2026-12-25 10:19:27 ⚠️  apkpure: compatible version 13.0.0.2 failed for twitch-android-tv after 0.6s: AbiVariantUnavailableError: APKPure has no arm64-v8a variant of 1100000018 (13.0.0.2) for twitch-android-tv; matching release row(s) provide: armeabi-v7a
+2026-12-25 10:19:27 ❌ apkpure: exhausted 1 compatible version candidate(s) for twitch-android-tv in 0.6s
+2026-12-25 10:19:37 ⚠️  uptodown: compatible version 13.0.0.2 failed for twitch-android-tv after 10.0s: ValueError: provider returned no download link
+2026-12-25 10:19:37 ❌ uptodown: exhausted 1 compatible version candidate(s) for twitch-android-tv in 10.0s
+2026-12-25 10:19:38 aptoide: exact versionCode API lookup failed for tv.twitch.android.app 1100000018 (13.0.0.2): HTTP Error 404:
+2026-12-25 10:19:38 aptoide: public frontend lookup failed package=tv.twitch.android.app locale=en: interactive bot protection returned HTTP 403 for https://twitch-android-tv.en.aptoide.com/versions
+2026-12-25 10:19:38 aptoide: public frontend lookup failed package=tv.twitch.android.app locale=en: interactive bot protection already detected for twitch-android-tv.en.aptoide.com
+2026-12-25 10:19:38 aptoide: public frontend lookup failed package=tv.twitch.android.app locale=en: interactive bot protection already detected for twitch-android-tv.en.aptoide.com
+2026-12-25 10:19:38 aptoide: public frontend lookup failed package=tv.twitch.android.app locale=en: interactive bot protection already detected for twitch-android-tv.en.aptoide.com
+2026-12-25 10:19:38 ⚠️  aptoide: compatible version 13.0.0.2 failed for twitch-android-tv after 1.0s: HTTPError: HTTP Error 404: 
+2026-12-25 10:19:38 ❌ aptoide: exhausted 1 compatible version candidate(s) for twitch-android-tv in 1.0s
+2026-12-25 10:19:39 ⚠️  apkcombo: compatible version 13.0.0.2 failed for twitch-android-tv after 0.8s: ValueError: apkcombo: version '1100000018 (13.0.0.2)' not found for twitch-android-tv
+2026-12-25 10:19:39 ❌ apkcombo: exhausted 1 compatible version candidate(s) for twitch-android-tv in 0.8s
+  apk20 failed: [apk20] No versions found for: tv.twitch.android.app
+  fdroid failed: [fdroid] Package not found: tv.twitch.android.app
+2026-12-25 10:19:46 ⚠️  justapk fallback failed for twitch-android-tv: downloaded APK provides ABIs ['armeabi-v7a'], not the requested arm64-v8a: tv.twitch.android.app-13.0.0.2-merged.apk
+2026-12-25 10:19:46 ⚠️  apkeep fallback failed for twitch-android-tv: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'tv.twitch.android.app@13.0.0.2', '.']' returned non-zero exit status 1.
+2026-12-25 10:19:46 ⚠️  fdroid-archive fallback failed for twitch-android-tv: tv.twitch.android.app is not present in the F-Droid Archive index
+2026-12-25 10:20:31 ⚠️  browser fallback failed for twitch-android-tv: browser discovery failed: browser-apkmirror: no APKMirror release page found for twitch-android-tv 1100000018 (13.0.0.2); browser-uptodown: rendered Uptodown lookup failed: twitch.en: BrowserFallbackError: interactive browser challenge persisted at https://twitch.en.uptodown.com/android/download/1226374652; twitch.id: requested version not present after bounded history expansion; twitch.jp: exact history navigation fell back 
+2026-12-25 10:20:31 ❌ download_error_code=APK_DOWNLOAD_FAILED
+Traceback (most recent call last):
+RuntimeError: all APK fallbacks failed for twitch-android-tv: provider errors: apkmirror: exhausted 1 compatible version candidate(s) in 15.8s: 13.0.0.2 (15.8s): ValueError: provider returned no download link; fdroid: exhausted 1 compatible version candidate(s) in 0.3s: 13.0.0.2 (0.3s): ValueError: fdroid: version '1100000018 (13.0.0.2)' not found for twitch-android-tv (tv.twitch.android.app); apkpure: exhausted 1 compatible version candidate(s) in 0.6s: 13.0.0.2 (0.6s): AbiVariantUnavailableErr
+current device profile.; justapk: OSError: downloaded APK provides ABIs ['armeabi-v7a'], not the requested arm64-v8a: tv.twitch.android.app-13.0.0.2-merged.apk; apkeep: CalledProcessError: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'tv.twitch.android.app@13.0.0.2', '.']' returned non-zero exit status 1.; fdroid-archive: ValueError: tv.twitch.android.app is not present in the F-Droid Archive index; browser: BrowserFallbackError: browser discovery fai
+2026-12-25 10:21:37 ⚠️  Fast gplaydl failed for tv.twitch.android.app: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurat
+2026-12-25 10:27:07 ⚠️  Google Play rescue download failed for twitch-android-tv (1100000018 (13.0.0.2)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configu
+EOF
