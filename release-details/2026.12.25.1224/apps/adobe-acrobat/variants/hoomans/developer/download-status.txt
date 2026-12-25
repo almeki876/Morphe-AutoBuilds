@@ -1,0 +1,38 @@
+app=adobe-acrobat
+source=hoomans
+source_name=arandomhooman
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51713282872
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-25 03:28:19 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hoomans/morphe-data (JAR-adjacent)
+2026-12-25 03:28:20 cli: INFO: Package name: com.adobe.reader
+2026-12-25 03:28:20 cli: Most common compatible versions:
+2026-12-25 03:28:20 cli: 	26.7.1.47181 (1 patch)
+2026-12-25 03:28:20 cli: 
+2026-12-25 03:28:20 list-versions for com.adobe.reader took 1.8s
+2026-12-25 03:28:20 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hoomans/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adobe.reader', 'Most common compatible versions:', '\t26.7.1.47181 (1 patch)']
+2026-12-25 03:28:20 CLI parsed compatible versions: ['26.7.1.47181']
+2026-12-25 03:28:22 📦 Using pre-downloaded tools from tools/hoomans (6 files)
+2026-12-25 03:28:23 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-25 03:28:24 cli: INFO: Package name: com.adobe.reader
+2026-12-25 03:28:24 cli: Most common compatible versions:
+2026-12-25 03:28:24 cli: 	26.7.1.47181 (1 patch)
+2026-12-25 03:28:24 cli: 
+2026-12-25 03:28:24 list-versions for com.adobe.reader took 1.2s
+2026-12-25 03:28:24 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adobe.reader', 'Most common compatible versions:', '\t26.7.1.47181 (1 patch)']
+2026-12-25 03:28:24 CLI parsed compatible versions: ['26.7.1.47181']
+2026-12-25 03:28:31 APKPure history metadata status=200 package=com.adobe.reader
+2026-12-25 03:28:31 APKPure history metadata found 20 release row(s) for com.adobe.reader
+2026-12-25 03:28:31 ✓ APKPure resolved patch-required Android identity 26.7.1.47181 -> 1931947181 (26.7.1.47181) via history API
+2026-12-25 03:28:31 🧩 Patch-compatible release identities for adobe-acrobat: 1931947181 (26.7.1.47181)
+2026-12-25 03:28:44 📦 APK cache hit (GitHub): com.adobe.reader 26.7.1.47181 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-25 03:28:47 Observed signer certificate SHA-256 for cached-adobe-acrobat-v26.7.1.47181.apks: b6dd0562256487fcd6c98cde137858ef50d9adb9f9cd2f1ca58c5357efdf0faf
+2026-12-25 03:28:48 Japanese resources: present (aapt resource configuration)
+2026-12-25 03:28:49 🪪 Verified APK identity: package=com.adobe.reader versionName=26.7.1.47181 versionCode=1931947181
+2026-12-25 03:28:50 🧾 Recorded base APK source: adobe-acrobat 26.7.1.47181 -> GitHub Base APK Cache (restored from cache)
+2026-12-25 03:28:50 ⚡ Exact Base APK cache hit for adobe-acrobat v26.7.1.47181; skipping Google Play, Tailscale, and mirror providers
+2026-12-25 03:28:51 Downloaded adobe-acrobat v26.7.1.47181 from the provider chain into base-apk-input/adobe-acrobat-hoomans-arm64-v8a.apks
+EOF

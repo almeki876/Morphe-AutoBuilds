@@ -1,0 +1,58 @@
+app=crunchyroll
+source=nekogryphou
+source_name=nekogryphou
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51713282872
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-25 03:26:55 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/nekogryphou/morphe-data (JAR-adjacent)
+2026-12-25 03:26:56 cli: INFO: Package name: com.crunchyroll.crunchyroid
+2026-12-25 03:26:56 cli: Most common compatible versions:
+2026-12-25 03:26:56 cli: 	3.125.0 (1 patch)
+2026-12-25 03:26:56 cli: 	3.112.2 (1 patch)
+2026-12-25 03:26:56 cli: 
+2026-12-25 03:26:56 list-versions for com.crunchyroll.crunchyroid took 2.5s
+2026-12-25 03:26:56 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/nekogryphou/morphe-data (JAR-adjacent)', 'INFO: Package name: com.crunchyroll.crunchyroid', 'Most common compatible versions:', '\t3.125.0 (1 patch)', '\t3.112.2 (1 patch)']
+2026-12-25 03:26:56 CLI parsed compatible versions: ['3.125.0', '3.112.2']
+2026-12-25 03:26:58 📦 Using pre-downloaded tools from tools/nekogryphou (5 files)
+2026-12-25 03:26:58 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-25 03:26:59 cli: INFO: Package name: com.crunchyroll.crunchyroid
+2026-12-25 03:26:59 cli: Most common compatible versions:
+2026-12-25 03:26:59 cli: 	3.125.0 (1 patch)
+2026-12-25 03:26:59 cli: 	3.112.2 (1 patch)
+2026-12-25 03:26:59 cli: 
+2026-12-25 03:26:59 list-versions for com.crunchyroll.crunchyroid took 0.9s
+2026-12-25 03:26:59 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.crunchyroll.crunchyroid', 'Most common compatible versions:', '\t3.125.0 (1 patch)', '\t3.112.2 (1 patch)']
+2026-12-25 03:26:59 CLI parsed compatible versions: ['3.125.0', '3.112.2']
+2026-12-25 03:27:05 APKPure history metadata status=200 package=com.crunchyroll.crunchyroid
+2026-12-25 03:27:05 APKPure history metadata found 20 release row(s) for com.crunchyroll.crunchyroid
+2026-12-25 03:27:06 APKPure CMS archive found 0 release row(s) for com.crunchyroll.crunchyroid
+2026-12-25 03:27:06 Uptodown API byPackagename status=526 package=com.crunchyroll.crunchyroid
+2026-12-25 03:27:06 Uptodown API package search status=526 package=com.crunchyroll.crunchyroid
+2026-12-25 03:27:08 Uptodown exact current metadata status=200 package=com.crunchyroll.crunchyroid
+2026-12-25 03:27:09 Uptodown exact current metadata status=200 package=com.crunchyroll.crunchyroid
+2026-12-25 03:27:09 Patch identity lookup via androidapksfree failed for crunchyroll: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-25 03:27:28 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/crunchyroll-llc-2/crunchyroll/
+2026-12-25 03:27:28 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/crunchyroll-llc-2/crunchyroll/crunchyroll-3-125-0-release/
+2026-12-25 03:27:32 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.crunchyroll.crunchyroid+3.125.0
+2026-12-25 03:27:35 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=crunchyroll+3.125.0
+2026-12-25 03:27:39 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/crunchyroll-llc-2/crunchyroll/crunchyroll-3-112-2-release/
+2026-12-25 03:27:42 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.crunchyroll.crunchyroid+3.112.2
+2026-12-25 03:27:46 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=crunchyroll+3.112.2
+2026-12-25 03:27:47 Patch identity lookup via apkcombo failed for crunchyroll: interactive bot protection returned HTTP 403 for https://apkcombo.com/com.crunchyroll.crunchyroid/com.crunchyroll.crunchyroid/old-versions/
+2026-12-25 03:27:47 🧩 Patch-compatible release identities for crunchyroll: 3.125.0, 3.112.2
+2026-12-25 03:28:02 📦 APK cache hit (GitHub): com.crunchyroll.crunchyroid 3.125.0 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-25 03:28:04 Observed signer certificate SHA-256 for cached-crunchyroll-v3.125.0.apks: 1c2dbdd136487d30a37ee0ee380e615e8a2341c0f2ac91165199e54b744c7ec7
+2026-12-25 03:28:06 ⚠️  Japanese resources: absent (recorded only; not gated): all nested APKs were inspected; no Japanese resources were found
+2026-12-25 03:28:06 🪪 Verified APK identity: package=com.crunchyroll.crunchyroid versionName=3.125.0 versionCode=1215
+2026-12-25 03:28:07 🧾 Recorded base APK source: crunchyroll 3.125.0 -> GitHub Base APK Cache (restored from cache)
+2026-12-25 03:28:07 ⚡ Exact Base APK cache hit for crunchyroll v3.125.0; skipping Google Play, Tailscale, and mirror providers
+2026-12-25 03:28:07 Downloaded crunchyroll v3.125.0 from the provider chain into base-apk-input/crunchyroll-nekogryphou-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-25 03:27:09 Patch identity lookup via androidapksfree failed for crunchyroll: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-25 03:27:47 Patch identity lookup via apkcombo failed for crunchyroll: interactive bot protection returned HTTP 403 for https://apkcombo.com/com.crunchyroll.crunchyroid/com.crunchyroll.crunchyroid/old-versions/
+EOF

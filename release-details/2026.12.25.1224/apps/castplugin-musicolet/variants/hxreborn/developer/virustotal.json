@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "castplugin-musicolet-hxreborn-arm64-v8a.apks",
+      "sha256": "90761c3354b5fb423c9db929de84ca06e8533237d482319058dcb263d3e1b60a",
+      "size": 747536,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 66,
+      "timeout": 0,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/90761c3354b5fb423c9db929de84ca06e8533237d482319058dcb263d3e1b60a/detection",
+      "last_analysis_date": 1796918935,
+      "reanalyzed": false
+    }
+  ]
+}
