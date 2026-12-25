@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-25 16:23 JST
+- Last updated: 2026-12-25 20:02 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -62,15 +62,15 @@ If you are unsure, use `arm64-v8a` when available, otherwise use `universal`.
 
 ### YouTube
 
-Release `2026.12.25.1547` (0 day(s) old)
+Release `2026.12.25.1916` (0 day(s) old)
 
-[YouTube (arm64-v8a) v21.23.492 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/youtube-arm64-v8a-morphe-v21.23.492.apk)
+[YouTube (arm64-v8a) v21.23.492 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/youtube-arm64-v8a-morphe-v21.23.492.apk)
 
 ### YouTube Music
 
-Release `2026.12.25.1547` (0 day(s) old)
+Release `2026.12.25.1916` (0 day(s) old)
 
-[YouTube Music (arm64-v8a) v9.15.51 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/youtube-music-arm64-v8a-morphe-v9.15.51.apk)
+[YouTube Music (arm64-v8a) v9.15.51 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/youtube-music-arm64-v8a-morphe-v9.15.51.apk)
 
 ## [Anddea](https://github.com/anddea/revanced-patches)
 
@@ -274,9 +274,9 @@ Release `2026.12.25.1224` (0 day(s) old)
 
 ### Tasker
 
-Release `2026.12.25.1547` (0 day(s) old)
+Release `2026.12.25.1916` (0 day(s) old)
 
-[Tasker (arm64-v8a) v6.6.18 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/tasker-arm64-v8a-heval-v6.6.18.apk)
+[Tasker (arm64-v8a) v6.6.18 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/tasker-arm64-v8a-heval-v6.6.18.apk)
 
 ## [V4n1X](https://github.com/V4n1X/morphe-patches)
 
@@ -426,9 +426,9 @@ Release `2026.12.25.1224` (0 day(s) old)
 
 ### Twitch (Android TV)
 
-Release `2026.12.25.1547` (0 day(s) old)
+Release `2026.12.25.1916` (0 day(s) old)
 
-[Twitch (Android TV) (arm64-v8a) v13.0.0.2 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/twitch-android-tv-arm64-v8a-ajstrick81-v13.0.0.2.apk)
+[Twitch (Android TV) (arm64-v8a) v13.0.0.2 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/twitch-android-tv-arm64-v8a-ajstrick81-v13.0.0.2.apk)
 
 ### Prime Video (Android TV)
 
@@ -438,15 +438,15 @@ Release `2026.12.15.2220` (9 day(s) old)
 
 ### Netflix
 
-Release `2026.12.25.1547` (0 day(s) old)
+Release `2026.12.25.1916` (0 day(s) old)
 
-[Netflix (arm64-v8a) v13.0.1.build.25028 · 2026-08-20 · old](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/netflix-ninja-arm64-v8a-ajstrick81-v13.0.1.build.25028.apk) · [Netflix (armeabi-v7a) v13.0.1-build-25028 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
+[Netflix (arm64-v8a) v13.0.1.build.25028 · 2026-08-20 · old](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026-08-20_23-55-JST/netflix-ninja-arm64-v8a-ajstrick81-v13.0.1.build.25028.apk) · [Netflix (armeabi-v7a) v13.0.1-build-25028 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
 
 ### Disney+
 
-Release `2026.12.25.1547` (0 day(s) old)
+Release `2026.12.25.1916` (0 day(s) old)
 
-[Disney+ (universal) v26.16.0+rc2-2026.09.08 · 2026-12-03](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/disney-plus-universal-ajstrick81-v26.16.0%2Brc2-2026.09.08.apk) · [Disney+ (arm64-v8a) v26.16.0-rc2-2026.09.08 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/disney-plus-arm64-v8a-ajstrick81-v26.16.0-rc2-2026.09.08.apk)
+[Disney+ (universal) v26.16.0+rc2-2026.09.08 · 2026-12-03](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/disney-plus-universal-ajstrick81-v26.16.0%2Brc2-2026.09.08.apk) · [Disney+ (arm64-v8a) v26.16.0-rc2-2026.09.08 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/disney-plus-arm64-v8a-ajstrick81-v26.16.0-rc2-2026.09.08.apk)
 
 ## [amfakh](https://github.com/amfakh/fakh-patches)
 
@@ -534,9 +534,9 @@ Release `2026.12.15.2220` (9 day(s) old)
 
 ### Gboard
 
-Release `2026.12.25.1547` (0 day(s) old)
+Release `2026.12.25.1916` (0 day(s) old)
 
-[Gboard (arm64-v8a) v18.8.3.1022711984-release-arm64-v8a · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk)
+[Gboard (arm64-v8a) v18.8.3.1022711984-release-arm64-v8a · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk)
 
 ## [ajstrick81 (Clone)](https://github.com/ajstrick81/morphe-androidtv-patches)
 
@@ -594,9 +594,9 @@ Release `2026.12.25.1547` (0 day(s) old)
 
 ### Bitwarden
 
-Release `2026.12.25.1224` (0 day(s) old)
+Release `2026.12.25.1916` (0 day(s) old)
 
-[Bitwarden (universal) v2026.10.1 · 2026-12-03](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/bitwarden-universal-zimza1abim-v2026.10.1.apk) · [Bitwarden (arm64-v8a) v2026.11.1 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1224/bitwarden-arm64-v8a-zimza1abim-v2026.11.1.apk)
+[Bitwarden (universal) v2026.10.1 · 2026-12-03](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/bitwarden-universal-zimza1abim-v2026.10.1.apk) · [Bitwarden (arm64-v8a) v2026.11.1 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/bitwarden-arm64-v8a-zimza1abim-v2026.11.1.apk)
 
 ## [venus](https://github.com/VenusIsJaded/Venus-Patches)
 
@@ -632,9 +632,9 @@ Release `2026.12.18.0403` (7 day(s) old)
 
 ### Yahoo! Transit
 
-Release `2026.12.25.1547` (0 day(s) old)
+Release `2026.12.25.1916` (0 day(s) old)
 
-[Yahoo! Transit (arm64-v8a) v8.5.8 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/yahoo-transit-arm64-v8a-ayufa-v8.5.8.apk)
+[Yahoo! Transit (arm64-v8a) v8.5.8 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/yahoo-transit-arm64-v8a-ayufa-v8.5.8.apk)
 
 ## [slick](https://github.com/3kh0/slick-morphe)
 

@@ -1,5 +1,5 @@
 {
-  "morphe": "v2.8.0-dev.5",
+  "morphe": "v2.8.0-dev.6",
   "morphe_cli": "v2.8.0",
   "rushiranpise": "v1.24.0",
   "rushiranpise-universal": "v1.0.3",
@@ -92,11 +92,11 @@
   "paresh": "v1.20.1",
   "apk_musicolet": "6.15 build553",
   "mwbra130": "v0.0.4",
-  "zimza1abim": "v0.7.4",
+  "zimza1abim": "v0.7.5",
   "venus": "v1.21.1",
   "dyno": "v1.6.0",
   "proteus": "v2.5.0",
-  "ayufa": "v2.2.0",
+  "ayufa": "v2.2.1",
   "slick": "v1.2.1",
   "haukist": "v1.1.0",
   "dieroboter": "v1.7.0",
@@ -121,9 +121,9 @@
   "amfakh": "v2.35.1",
   "morphe_toolchain_digests": {
     "cli_tag": "v2.8.0",
-    "patch_tag": "v2.8.0-dev.5",
+    "patch_tag": "v2.8.0-dev.6",
     "cli_sha256": "75553a93e8fe8e12032a0e0ce1129191a8acd6e8198362e43dc2611214e5ead0",
-    "patch_sha256": "010b9d89a659bd5152f8df218ce053dd6faba5601c9020c298b7799766491b6c"
+    "patch_sha256": "ab70d832f658aa31a617dbaa68dbeca04566e18109dc3177e2a35fe946ab42f3"
   },
   "rimixyz": "v1.15.0",
   "semicoloncolonel": "v1.5.0-dev.5",
