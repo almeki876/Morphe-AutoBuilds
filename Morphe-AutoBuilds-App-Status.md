@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-25 17:58 JST
+- Generated: 2026-12-25 17:59 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -101,3 +101,87 @@ Last built version and last successful release (date and time, JST) for every co
 | FFmpeg Media Encoder | shuhaibnc | `6.1.3_1` | 2026-12-25 13:07 | OK |
 | Video to MP3 | shuhaibnc | `2.2.7.1` | 2026-12-25 13:07 | OK |
 | XRecorder | hoodles | `2.5.1.1` | 2026-12-24 08:59 | Not yet built |
+
+## Provider order
+
+- **YouTube**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **YouTube Music**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **AdGuard**: Order: GitHub → APKMirror → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Prime Video**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Duolingo**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Nova Launcher**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Proton VPN**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Smart Launcher**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
+- **SoundCloud**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **WPS Office**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 2 / fail 0 / gate-rejected 0
+- **MEGA**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Proton Mail**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **ゆうちょ通帳**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 15 / fail 0 / gate-rejected 0
+- **ゆうちょ認証**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 15 / fail 0 / gate-rejected 0
+- **Crunchyroll**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Photomath**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 10 / fail 0 / gate-rejected 0
+- **Pixiv**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Adobe Photoshop Mix**: Order: Google Play → GitHub → F-Droid → APKMirror → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: APKPure / Basis: APKMirror ok 0 / fail 4 / gate-rejected 0; APKPure ok 4 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 2 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
+- **Amazon Shopping**: Order: Google Play → APKPure → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Google News**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Google Photos**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
+- **Google Recorder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 13 / fail 0 / gate-rejected 0
+- **Threads**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
+- **TikTok**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
+- **Tumblr**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Twitch**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 3 / fail 0 / gate-rejected 0
+- **Twitch (Android TV)**: Order: Google Play → APKMirror → GitHub → Softonic → F-Droid → APKPure → Uptodown → Aptoide → APKCombo / Last successful: APKMirror / Basis: APKCombo ok 0 / fail 2 / gate-rejected 0; APKMirror ok 2 / fail 2 / gate-rejected 0; APKPure ok 0 / fail 2 / gate-rejected 0; Aptoide ok 0 / fail 2 / gate-rejected 0; F-Droid ok 0 / fail 2 / gate-rejected 0; Google Play ok 0 / fail 0 / gate-rejected 0; Uptodown ok 0 / fail 2 / gate-rejected 0
+- **1.1.1.1**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Word**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Windscribe VPN**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 2 / fail 0 / gate-rejected 0
+- **Viber**: Order: Google Play → APKMirror → GitHub → F-Droid → Softonic → Aptoide → APKCombo → APKPure / Last successful: — / Basis: APKCombo ok 0 / fail 1 / gate-rejected 0; APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 0 / fail 2 / gate-rejected 0; Aptoide ok 0 / fail 1 / gate-rejected 0; Google Play ok 0 / fail 4 / gate-rejected 0
+- **GitHub**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Lightroom Mobile**: Order: Google Play → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Windy**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 2 / fail 0 / gate-rejected 0
+- **Xodo**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
+- **XRecorder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
+- **Alarmy**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **AliExpress**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Adobe Scan**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Adobe Acrobat**: Order: Google Play → Aptoide → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → APKCombo / Last successful: — / Basis: no history
+- **FolderSync**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **AccuBattery**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **KineStop**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **KineMaster**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Kahoot!**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **InShot**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **iLovePDF**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Gboard**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Prime Video (Android TV)**: Order: Google Play → GitHub → F-Droid → APKMirror → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: APKPure / Basis: APKMirror ok 0 / fail 2 / gate-rejected 0; APKPure ok 2 / fail 0 / gate-rejected 0; Google Play ok 0 / fail 4 / gate-rejected 0
+- **Poweramp**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Ninja VPN**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Netflix**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: APKMirror / Basis: APKCombo ok 0 / fail 1 / gate-rejected 0; APKMirror ok 1 / fail 1 / gate-rejected 0; APKPure ok 0 / fail 1 / gate-rejected 0; Aptoide ok 0 / fail 1 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0; Uptodown ok 0 / fail 1 / gate-rejected 0
+- **LINE**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Speedtest**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Sleep as Android**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **SD Maid SE**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Fing**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **File Manager**: Order: Google Play → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
+- **Excel**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Amazon Music**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Brave**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 10 / fail 0 / gate-rejected 0
+- **Brave Beta**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 1 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 1 / gate-rejected 0; Google Play ok 5 / fail 0 / gate-rejected 0
+- **Brave Nightly**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 7 / fail 0 / gate-rejected 0
+- **Call Recorder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **CamScanner**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Countdown Widget**: Order: Google Play → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Disney+**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: APKMirror / Basis: APKCombo ok 0 / fail 1 / gate-rejected 0; APKMirror ok 1 / fail 1 / gate-rejected 0; APKPure ok 0 / fail 1 / gate-rejected 0; Aptoide ok 0 / fail 1 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0; Uptodown ok 0 / fail 1 / gate-rejected 0
+- **Musicolet**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Bitwarden**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Discord**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → APKCombo / Last successful: — / Basis: no history
+- **ChatGPT**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Claude**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Yahoo! Transit**: Order: Google Play → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
+- **Slack**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
+- **SmartNews**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
+- **TimeTree**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 6 / fail 0 / gate-rejected 0
+- **Audio Editor**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Musicolet Cast Plugin**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Tasker**: Order: Google Play → GitHub → APKMirror → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid / Last successful: APKPure / Basis: APKMirror ok 0 / fail 8 / gate-rejected 0; APKPure ok 8 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 3 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
+- **FFmpeg Media Encoder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 0 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 1 / gate-rejected 0; Google Play ok 14 / fail 0 / gate-rejected 0
+- **Video to MP3**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
