@@ -151,6 +151,46 @@ class AppMetadataTests(unittest.TestCase):
             "provider-chain",
         )
 
+    def test_countdown_widget_has_uptodown_route(self) -> None:
+        # Issue #1711 (2026-12-25 provider-health 80/81): countdown-widget
+        # excludes APKMirror/APKPure and had no provider config at all, so
+        # its only attemptable module routes were the package-search
+        # fallbacks (F-Droid/Aptoide/APKCombo), none of which catalogue
+        # me.gira.widget.countdown. Uptodown does list it (3.2.0, matching
+        # the recorded APK version), but Uptodown is not an auto-config
+        # provider, so without a hand config it never entered the chain.
+        self.assertEqual(
+            providers.excluded_providers("countdown-widget"),
+            ("apkmirror", "apkpure"),
+        )
+        self.assertIn("uptodown", providers.download_priority("countdown-widget"))
+        config = providers.load_config("countdown-widget", "uptodown")
+        self.assertEqual(config["name"], "countdown-widget")
+        self.assertEqual(config["package"], "me.gira.widget.countdown")
+
+    def test_every_app_has_a_catalogued_provider_route(self) -> None:
+        # Mechanical sweep for the #1711 shape: an app whose only
+        # attemptable module providers are the package-search fallbacks
+        # (F-Droid/Aptoide/APKCombo) has no provider that actually
+        # catalogues it, so provider-health fails and a Play outage
+        # would leave no download route. Every patch-list app must keep
+        # at least one catalogued route (APKMirror/APKPure package
+        # search, or a hand-configured Uptodown/GitHub/Softonic listing).
+        catalogued = {"apkmirror", "apkpure", "uptodown", "github", "softonic"}
+        root = Path(__file__).resolve().parent.parent
+        config = json.loads(
+            (root / "my-patch-config.json").read_text(encoding="utf-8")
+        )
+        apps = list(
+            dict.fromkeys(item["app_name"] for item in config["patch_list"])
+        )
+        missing = [
+            app
+            for app in apps
+            if not catalogued.intersection(providers.download_priority(app))
+        ]
+        self.assertEqual(missing, [])
+
     def test_unknown_excluded_provider_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             metadata_dir = Path(directory)

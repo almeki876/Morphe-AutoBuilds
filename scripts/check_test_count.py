@@ -267,7 +267,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # App Status published version / provider-health cached bundle
 # (+23, test_prerelease_ordering_regressions)
 # -- floor 3148 + 23 = 3171.
-MINIMUM_DISCOVERED_TESTS = 3171
+# 2026-12-25 countdown-widget Uptodown route (#1711) (+2,
+# test_app_metadata) -- floor 3171 + 2 = 3173.
+MINIMUM_DISCOVERED_TESTS = 3173
 
 
 def count_discovered(root: Path = ROOT) -> int:
