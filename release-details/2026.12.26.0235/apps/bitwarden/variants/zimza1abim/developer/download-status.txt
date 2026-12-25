@@ -1,0 +1,62 @@
+app=bitwarden
+source=zimza1abim
+source_name=zimza1abim
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51822434997
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-25 17:36:17 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/zimza1abim/morphe-data (JAR-adjacent)
+2026-12-25 17:36:18 cli: INFO: Package name: com.x8bit.bitwarden
+2026-12-25 17:36:18 cli: Most common compatible versions:
+2026-12-25 17:36:18 cli: 	2026.10.1 (3 patches)
+2026-12-25 17:36:18 cli: 	2026.11.1 (3 patches)
+2026-12-25 17:36:18 cli: 	2026.12.0 (3 patches)
+2026-12-25 17:36:18 cli: 
+2026-12-25 17:36:18 list-versions for com.x8bit.bitwarden took 3.2s
+2026-12-25 17:36:18 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/zimza1abim/morphe-data (JAR-adjacent)', 'INFO: Package name: com.x8bit.bitwarden', 'Most common compatible versions:', '\t2026.10.1 (3 patches)', '\t2026.11.1 (3 patches)', '\t2026.12.0 (3 patches)']
+2026-12-25 17:36:18 CLI parsed compatible versions: ['2026.12.0', '2026.11.1', '2026.10.1']
+2026-12-25 17:36:19 📦 Using pre-downloaded tools from tools/zimza1abim (2 files)
+2026-12-25 17:36:20 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-25 17:36:21 cli: INFO: Package name: com.x8bit.bitwarden
+2026-12-25 17:36:21 cli: Most common compatible versions:
+2026-12-25 17:36:21 cli: 	2026.10.1 (3 patches)
+2026-12-25 17:36:21 cli: 	2026.11.1 (3 patches)
+2026-12-25 17:36:21 cli: 	2026.12.0 (3 patches)
+2026-12-25 17:36:21 cli: 
+2026-12-25 17:36:21 list-versions for com.x8bit.bitwarden took 1.5s
+2026-12-25 17:36:21 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.x8bit.bitwarden', 'Most common compatible versions:', '\t2026.10.1 (3 patches)', '\t2026.11.1 (3 patches)', '\t2026.12.0 (3 patches)']
+2026-12-25 17:36:21 CLI parsed compatible versions: ['2026.12.0', '2026.11.1', '2026.10.1']
+2026-12-25 17:36:28 APKPure history metadata status=200 package=com.x8bit.bitwarden
+2026-12-25 17:36:28 APKPure history metadata found 20 release row(s) for com.x8bit.bitwarden
+2026-12-25 17:36:28 ✓ APKPure resolved patch-required Android identity 2026.12.0 -> 22118 (2026.12.0) via history API
+2026-12-25 17:36:28 ✓ APKPure resolved patch-required Android identity 2026.11.1 -> 22056 (2026.11.1) via history API
+2026-12-25 17:36:28 ✓ APKPure resolved patch-required Android identity 2026.10.1 -> 21986 (2026.10.1) via history API
+2026-12-25 17:36:28 🧩 Patch-compatible release identities for bitwarden: 22118 (2026.12.0), 22056 (2026.11.1), 21986 (2026.10.1)
+2026-12-25 17:36:36 🧩 bitwarden: latest compatible 2026.12.0 is not cached but an older compatible version is; trying the bundle-specified latest through the providers first
+2026-12-25 17:36:36 versionCode resolution source for com.x8bit.bitwarden 2026.12.0: explicit-candidate
+2026-12-25 17:36:36 🔐 Trying fast gplaydl Google Play path: package=com.x8bit.bitwarden exact-versionCode=22118 (2026.12.0)
+2026-12-25 17:36:37 ⚠️  Fast gplaydl failed for com.x8bit.bitwarden: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-25 17:36:37 🔐 Downloading current release through playfetch Google Play: package=com.x8bit.bitwarden device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-25 17:36:38 📥 playfetch payload progress: files=1 bytes=2097136
+2026-12-25 17:36:38 📥 playfetch payload progress: files=1 bytes=10485680
+2026-12-25 17:36:39 📥 playfetch payload progress: files=2 bytes=28581947
+2026-12-25 17:36:39 📥 playfetch payload progress: files=2 bytes=49553307
+2026-12-25 17:36:40 📥 playfetch payload progress: files=4 bytes=52642860
+2026-12-25 17:36:40 📥 playfetch payload progress: files=5 bytes=53071947
+2026-12-25 17:36:48 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:36:48 ✅ playfetch Google Play hashes and manifest verified: package=com.x8bit.bitwarden versionName=2026.12.0 versionCode=22118 files=4
+2026-12-25 17:36:50 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:36:50 ✅ playfetch current Play release exactly matches requested candidate: package=com.x8bit.bitwarden versionName=2026.12.0 versionCode=22118
+2026-12-25 17:36:52 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:36:52 🪪 Verified APK identity: package=com.x8bit.bitwarden versionName=2026.12.0 versionCode=22118
+2026-12-25 17:36:53 📥 Staged integrity-checked APK cache candidate: com.x8bit.bitwarden 2026.12.0 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-25 17:36:53 🧾 Recorded base APK source: bitwarden 2026.12.0 -> aurora-google-play
+2026-12-25 17:36:53 ✅ Google Play selected as APK origin for bitwarden v2026.12.0
+2026-12-25 17:36:53 Downloaded bitwarden v2026.12.0 from the provider chain into base-apk-input/bitwarden-zimza1abim-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-25 17:36:37 ⚠️  Fast gplaydl failed for com.x8bit.bitwarden: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuratio
+EOF

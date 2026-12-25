@@ -1,0 +1,64 @@
+app=github
+source=amfakh
+source_name=amfakh
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51822434997
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-25 17:36:25 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/amfakh/morphe-data (JAR-adjacent)
+2026-12-25 17:36:27 cli: INFO: Package name: com.github.android
+2026-12-25 17:36:27 cli: Most common compatible versions:
+2026-12-25 17:36:27 cli: 	1.287.0 [versionCodes: ARM64_V8A=958, ARMEABI_V7A=958, X86_64=958, X86=958] (65 patches)
+2026-12-25 17:36:27 cli: 	1.288.0 [versionCodes: ARM64_V8A=959, ARMEABI_V7A=959, X86_64=959, X86=959] (65 patches)
+2026-12-25 17:36:27 cli: 	1.289.1 [versionCodes: ARM64_V8A=961, ARMEABI_V7A=961, X86_64=961, X86=961] (65 patches)
+2026-12-25 17:36:27 cli: 
+2026-12-25 17:36:27 list-versions for com.github.android took 5.6s
+2026-12-25 17:36:27 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/amfakh/morphe-data (JAR-adjacent)', 'INFO: Package name: com.github.android', 'Most common compatible versions:', '\t1.287.0 [versionCodes: ARM64_V8A=958, ARMEABI_V7A=958, X86_64=958, X86=958] (65 patches)', '\t1.288.0 [versionCodes: ARM64_V8A=959, ARMEABI_V7A=959, X86_64=959, X86=959] (65 patches)', '\t1.289.1 [versionCodes: ARM64_V8A=961, ARMEABI_V7A=961, X86_64=961, X86=961] (65 patches)']
+2026-12-25 17:36:27 CLI parsed compatible versions: ['961 (1.289.1)', '959 (1.288.0)', '958 (1.287.0)']
+2026-12-25 17:36:28 📦 Using pre-downloaded tools from tools/amfakh (2 files)
+2026-12-25 17:36:28 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-25 17:36:29 cli: INFO: Package name: com.github.android
+2026-12-25 17:36:29 cli: Most common compatible versions:
+2026-12-25 17:36:29 cli: 	1.287.0 [versionCodes: ARM64_V8A=958, ARMEABI_V7A=958, X86_64=958, X86=958] (65 patches)
+2026-12-25 17:36:29 cli: 	1.288.0 [versionCodes: ARM64_V8A=959, ARMEABI_V7A=959, X86_64=959, X86=959] (65 patches)
+2026-12-25 17:36:29 cli: 	1.289.1 [versionCodes: ARM64_V8A=961, ARMEABI_V7A=961, X86_64=961, X86=961] (65 patches)
+2026-12-25 17:36:29 cli: 
+2026-12-25 17:36:29 list-versions for com.github.android took 1.6s
+2026-12-25 17:36:29 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.github.android', 'Most common compatible versions:', '\t1.287.0 [versionCodes: ARM64_V8A=958, ARMEABI_V7A=958, X86_64=958, X86=958] (65 patches)', '\t1.288.0 [versionCodes: ARM64_V8A=959, ARMEABI_V7A=959, X86_64=959, X86=959] (65 patches)', '\t1.289.1 [versionCodes: ARM64_V8A=961, ARMEABI_V7A=961, X86_64=961, X86=961] (65 patches)']
+2026-12-25 17:36:29 CLI parsed compatible versions: ['961 (1.289.1)', '959 (1.288.0)', '958 (1.287.0)']
+2026-12-25 17:36:36 APKPure history metadata status=200 package=com.github.android
+2026-12-25 17:36:36 APKPure history metadata found 20 release row(s) for com.github.android
+2026-12-25 17:36:36 ✓ APKPure resolved patch-required Android identity 961 (1.289.1) -> 961 (1.289.1) via history API
+2026-12-25 17:36:36 ✓ APKPure resolved patch-required Android identity 959 (1.288.0) -> 959 (1.288.0) via history API
+2026-12-25 17:36:36 ✓ APKPure resolved patch-required Android identity 958 (1.287.0) -> 958 (1.287.0) via history API
+2026-12-25 17:36:36 🧩 Patch-compatible release identities for github: 961 (1.289.1), 959 (1.288.0), 958 (1.287.0)
+2026-12-25 17:36:44 🧩 github: latest compatible 1.289.1 is not cached but an older compatible version is; trying the bundle-specified latest through the providers first
+2026-12-25 17:36:44 versionCode resolution source for com.github.android 1.289.1: explicit-candidate
+2026-12-25 17:36:44 🔐 Trying fast gplaydl Google Play path: package=com.github.android exact-versionCode=961 (1.289.1)
+2026-12-25 17:36:45 ⚠️  Fast gplaydl failed for com.github.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-25 17:36:45 🔐 Downloading current release through playfetch Google Play: package=com.github.android device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-25 17:36:46 📥 playfetch payload progress: files=1 bytes=0
+2026-12-25 17:36:47 📥 playfetch payload progress: files=1 bytes=8388544
+2026-12-25 17:36:47 📥 playfetch payload progress: files=1 bytes=37748448
+2026-12-25 17:36:48 📥 playfetch payload progress: files=2 bytes=40791144
+2026-12-25 17:36:48 📥 playfetch payload progress: files=4 bytes=40873273
+2026-12-25 17:36:53 Observed signer certificate SHA-256 for com.github.android-google-play.apks: df08c9f2d809189d9d506497c15745a7395a41536efb433e3aee1aedbe11b261
+2026-12-25 17:36:55 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:36:55 ✅ playfetch Google Play hashes and manifest verified: package=com.github.android versionName=1.289.1 versionCode=961 files=3
+2026-12-25 17:36:56 Observed signer certificate SHA-256 for com.github.android-google-play.apks: df08c9f2d809189d9d506497c15745a7395a41536efb433e3aee1aedbe11b261
+2026-12-25 17:36:56 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:36:56 ✅ playfetch current Play release exactly matches requested candidate: package=com.github.android versionName=1.289.1 versionCode=961
+2026-12-25 17:36:57 Observed signer certificate SHA-256 for com.github.android-google-play.apks: df08c9f2d809189d9d506497c15745a7395a41536efb433e3aee1aedbe11b261
+2026-12-25 17:36:58 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:36:58 🪪 Verified APK identity: package=com.github.android versionName=1.289.1 versionCode=961
+2026-12-25 17:36:58 📥 Staged integrity-checked APK cache candidate: com.github.android 1.289.1 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-25 17:36:59 🧾 Recorded base APK source: github 1.289.1 -> aurora-google-play
+2026-12-25 17:36:59 ✅ Google Play selected as APK origin for github v1.289.1
+2026-12-25 17:36:59 Downloaded github v1.289.1 from the provider chain into base-apk-input/github-amfakh-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-25 17:36:45 ⚠️  Fast gplaydl failed for com.github.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration
+EOF

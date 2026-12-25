@@ -1,0 +1,62 @@
+app=speedtest
+source=bholey
+source_name=BholeyKaBhakt
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51822434997
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-25 17:36:15 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bholey/morphe-data (JAR-adjacent)
+2026-12-25 17:36:15 cli: INFO: Package name: org.zwanoo.android.speedtest
+2026-12-25 17:36:15 cli: Most common compatible versions:
+2026-12-25 17:36:15 cli: 	7.1.6 (3 patches)
+2026-12-25 17:36:15 cli: 	7.1.4 (3 patches)
+2026-12-25 17:36:15 cli: 
+2026-12-25 17:36:16 list-versions for org.zwanoo.android.speedtest took 2.9s
+2026-12-25 17:36:16 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bholey/morphe-data (JAR-adjacent)', 'INFO: Package name: org.zwanoo.android.speedtest', 'Most common compatible versions:', '\t7.1.6 (3 patches)', '\t7.1.4 (3 patches)']
+2026-12-25 17:36:16 CLI parsed compatible versions: ['7.1.6', '7.1.4']
+2026-12-25 17:36:16 📦 Using pre-downloaded tools from tools/bholey (2 files)
+2026-12-25 17:36:17 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-25 17:36:17 cli: INFO: Package name: org.zwanoo.android.speedtest
+2026-12-25 17:36:17 cli: Most common compatible versions:
+2026-12-25 17:36:17 cli: 	7.1.6 (3 patches)
+2026-12-25 17:36:17 cli: 	7.1.4 (3 patches)
+2026-12-25 17:36:17 cli: 
+2026-12-25 17:36:17 list-versions for org.zwanoo.android.speedtest took 0.9s
+2026-12-25 17:36:17 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: org.zwanoo.android.speedtest', 'Most common compatible versions:', '\t7.1.6 (3 patches)', '\t7.1.4 (3 patches)']
+2026-12-25 17:36:17 CLI parsed compatible versions: ['7.1.6', '7.1.4']
+2026-12-25 17:36:24 APKPure history metadata status=200 package=org.zwanoo.android.speedtest
+2026-12-25 17:36:24 APKPure history metadata found 20 release row(s) for org.zwanoo.android.speedtest
+2026-12-25 17:36:24 ✓ APKPure resolved patch-required Android identity 7.1.6 -> 267026 (7.1.6) via history API
+2026-12-25 17:36:24 ✓ APKPure resolved patch-required Android identity 7.1.4 -> 265370 (7.1.4) via history API
+2026-12-25 17:36:24 🧩 Patch-compatible release identities for speedtest: 267026 (7.1.6), 265370 (7.1.4)
+2026-12-25 17:36:32 🧩 speedtest: latest compatible 7.1.6 is not cached but an older compatible version is; trying the bundle-specified latest through the providers first
+2026-12-25 17:36:32 versionCode resolution source for org.zwanoo.android.speedtest 7.1.6: explicit-candidate
+2026-12-25 17:36:32 🔐 Trying fast gplaydl Google Play path: package=org.zwanoo.android.speedtest exact-versionCode=267026 (7.1.6)
+2026-12-25 17:36:33 ⚠️  Fast gplaydl failed for org.zwanoo.android.speedtest: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-25 17:36:33 🔐 Downloading current release through playfetch Google Play: package=org.zwanoo.android.speedtest device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-25 17:36:34 📥 playfetch payload progress: files=1 bytes=0
+2026-12-25 17:36:34 📥 playfetch payload progress: files=1 bytes=10485680
+2026-12-25 17:36:35 📥 playfetch payload progress: files=1 bytes=33554176
+2026-12-25 17:36:35 📥 playfetch payload progress: files=1 bytes=50331264
+2026-12-25 17:36:36 📥 playfetch payload progress: files=1 bytes=54525536
+2026-12-25 17:36:36 📥 playfetch payload progress: files=2 bytes=59357420
+2026-12-25 17:36:37 Observed signer certificate SHA-256 for org.zwanoo.android.speedtest-google-play.apk: 2033a8e5fd016f338d4a6e4f48c77e40545311298a07347217e0e8e72dd0edcb
+2026-12-25 17:36:38 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:36:38 ✅ playfetch Google Play hashes and manifest verified: package=org.zwanoo.android.speedtest versionName=7.1.6 versionCode=267026 files=1
+2026-12-25 17:36:38 Observed signer certificate SHA-256 for org.zwanoo.android.speedtest-google-play.apk: 2033a8e5fd016f338d4a6e4f48c77e40545311298a07347217e0e8e72dd0edcb
+2026-12-25 17:36:38 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:36:38 ✅ playfetch current Play release exactly matches requested candidate: package=org.zwanoo.android.speedtest versionName=7.1.6 versionCode=267026
+2026-12-25 17:36:39 Observed signer certificate SHA-256 for org.zwanoo.android.speedtest-google-play.apk: 2033a8e5fd016f338d4a6e4f48c77e40545311298a07347217e0e8e72dd0edcb
+2026-12-25 17:36:39 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:36:39 🪪 Verified APK identity: package=org.zwanoo.android.speedtest versionName=7.1.6 versionCode=267026
+2026-12-25 17:36:39 📥 Staged integrity-checked APK cache candidate: org.zwanoo.android.speedtest 7.1.6 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-25 17:36:39 🧾 Recorded base APK source: speedtest 7.1.6 -> aurora-google-play
+2026-12-25 17:36:39 ✅ Google Play selected as APK origin for speedtest v7.1.6
+2026-12-25 17:36:39 Downloaded speedtest v7.1.6 from the provider chain into base-apk-input/speedtest-bholey-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-25 17:36:33 ⚠️  Fast gplaydl failed for org.zwanoo.android.speedtest: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the con
+EOF

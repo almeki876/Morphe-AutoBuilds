@@ -1,0 +1,93 @@
+app=line
+source=andrewliang25
+source_name=andrewliang25
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51822434997
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-25 17:36:23 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/andrewliang25/morphe-data (JAR-adjacent)
+2026-12-25 17:36:24 cli: INFO: Package name: jp.naver.line.android
+2026-12-25 17:36:24 cli: Most common compatible versions:
+2026-12-25 17:36:24 cli: 	26.19.0 [versionCodes: ARM64_V8A=261900178, ARMEABI_V7A=261900178, X86_64=261900178, X86=261900178] (41 patches)
+2026-12-25 17:36:24 cli: 	26.19.2 [versionCodes: ARM64_V8A=261920183, ARMEABI_V7A=261920183, X86_64=261920183, X86=261920183] (41 patches)
+2026-12-25 17:36:24 cli: 	26.20.0 [versionCodes: ARM64_V8A=262000117, ARMEABI_V7A=262000117, X86_64=262000117, X86=262000117] (41 patches)
+2026-12-25 17:36:24 cli: 
+2026-12-25 17:36:24 list-versions for jp.naver.line.android took 3.3s
+2026-12-25 17:36:24 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/andrewliang25/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.naver.line.android', 'Most common compatible versions:', '\t26.19.0 [versionCodes: ARM64_V8A=261900178, ARMEABI_V7A=261900178, X86_64=261900178, X86=261900178] (41 patches)', '\t26.19.2 [versionCodes: ARM64_V8A=261920183, ARMEABI_V7A=261920183, X86_64=261920183, X86=261920183] (41 patches)', '\t26.20.0 [versionCodes: ARM64_V8A=262000117, ARMEABI_V7A=262000117, X86_64=262000117, X86=262000117] (41 patches)']
+2026-12-25 17:36:24 CLI parsed compatible versions: ['262000117 (26.20.0)', '261920183 (26.19.2)', '261900178 (26.19.0)']
+2026-12-25 17:36:25 📦 Using pre-downloaded tools from tools/andrewliang25 (2 files)
+2026-12-25 17:36:26 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-25 17:36:27 cli: INFO: Package name: jp.naver.line.android
+2026-12-25 17:36:27 cli: Most common compatible versions:
+2026-12-25 17:36:27 cli: 	26.19.0 [versionCodes: ARM64_V8A=261900178, ARMEABI_V7A=261900178, X86_64=261900178, X86=261900178] (41 patches)
+2026-12-25 17:36:27 cli: 	26.19.2 [versionCodes: ARM64_V8A=261920183, ARMEABI_V7A=261920183, X86_64=261920183, X86=261920183] (41 patches)
+2026-12-25 17:36:27 cli: 	26.20.0 [versionCodes: ARM64_V8A=262000117, ARMEABI_V7A=262000117, X86_64=262000117, X86=262000117] (41 patches)
+2026-12-25 17:36:27 cli: 
+2026-12-25 17:36:27 list-versions for jp.naver.line.android took 1.5s
+2026-12-25 17:36:27 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.naver.line.android', 'Most common compatible versions:', '\t26.19.0 [versionCodes: ARM64_V8A=261900178, ARMEABI_V7A=261900178, X86_64=261900178, X86=261900178] (41 patches)', '\t26.19.2 [versionCodes: ARM64_V8A=261920183, ARMEABI_V7A=261920183, X86_64=261920183, X86=261920183] (41 patches)', '\t26.20.0 [versionCodes: ARM64_V8A=262000117, ARMEABI_V7A=262000117, X86_64=262000117, X86=262000117] (41 patches)']
+2026-12-25 17:36:27 CLI parsed compatible versions: ['262000117 (26.20.0)', '261920183 (26.19.2)', '261900178 (26.19.0)']
+2026-12-25 17:36:35 APKPure history metadata status=200 package=jp.naver.line.android
+2026-12-25 17:36:35 APKPure history metadata found 20 release row(s) for jp.naver.line.android
+2026-12-25 17:36:36 APKPure CMS archive found 42 release row(s) for jp.naver.line.android
+2026-12-25 17:36:36 Uptodown API byPackagename status=526 package=jp.naver.line.android
+2026-12-25 17:36:36 Uptodown API package search status=526 package=jp.naver.line.android
+2026-12-25 17:36:37 ✓ Aptoide resolved patch-required Android identity 262000117 (26.20.0) -> 262000117 (26.20.0)
+2026-12-25 17:36:37 ✓ Aptoide resolved patch-required Android identity 261920183 (26.19.2) -> 261920183 (26.19.2)
+2026-12-25 17:36:37 ✓ Aptoide resolved patch-required Android identity 261900178 (26.19.0) -> 261900178 (26.19.0)
+2026-12-25 17:36:37 🧩 Patch-compatible release identities for line: 262000117 (26.20.0), 261920183 (26.19.2), 261900178 (26.19.0)
+2026-12-25 17:36:45 🧩 line: latest compatible 26.20.0 is not cached but an older compatible version is; trying the bundle-specified latest through the providers first
+2026-12-25 17:36:45 versionCode resolution source for jp.naver.line.android 26.20.0: explicit-candidate
+2026-12-25 17:36:45 🔐 Trying fast gplaydl Google Play path: package=jp.naver.line.android exact-versionCode=262000117 (26.20.0)
+2026-12-25 17:36:46 ⚠️  Fast gplaydl failed for jp.naver.line.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-25 17:36:46 🔐 Downloading current release through playfetch Google Play: package=jp.naver.line.android device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-25 17:36:47 📥 playfetch payload progress: files=1 bytes=0
+2026-12-25 17:36:48 📥 playfetch payload progress: files=1 bytes=2637808
+2026-12-25 17:36:48 📥 playfetch payload progress: files=1 bytes=6258656
+2026-12-25 17:36:49 📥 playfetch payload progress: files=1 bytes=10436544
+2026-12-25 17:36:49 📥 playfetch payload progress: files=1 bytes=14335904
+2026-12-25 17:36:50 📥 playfetch payload progress: files=1 bytes=19562352
+2026-12-25 17:36:50 📥 playfetch payload progress: files=1 bytes=23658320
+2026-12-25 17:36:51 📥 playfetch payload progress: files=1 bytes=29343536
+2026-12-25 17:36:51 📥 playfetch payload progress: files=1 bytes=35978992
+2026-12-25 17:36:52 📥 playfetch payload progress: files=1 bytes=44007104
+2026-12-25 17:36:52 📥 playfetch payload progress: files=1 bytes=52395648
+2026-12-25 17:36:53 📥 playfetch payload progress: files=1 bytes=60751424
+2026-12-25 17:36:53 📥 playfetch payload progress: files=1 bytes=67059216
+2026-12-25 17:36:54 📥 playfetch payload progress: files=1 bytes=75431376
+2026-12-25 17:36:54 📥 playfetch payload progress: files=1 bytes=83819920
+2026-12-25 17:36:55 📥 playfetch payload progress: files=1 bytes=92257616
+2026-12-25 17:36:55 📥 playfetch payload progress: files=1 bytes=100629776
+2026-12-25 17:36:56 📥 playfetch payload progress: files=1 bytes=109051072
+2026-12-25 17:36:56 📥 playfetch payload progress: files=1 bytes=115309728
+2026-12-25 17:36:57 📥 playfetch payload progress: files=1 bytes=121896032
+2026-12-25 17:36:57 📥 playfetch payload progress: files=1 bytes=130448416
+2026-12-25 17:36:58 📥 playfetch payload progress: files=1 bytes=138345456
+2026-12-25 17:36:58 📥 playfetch payload progress: files=1 bytes=146734000
+2026-12-25 17:36:59 📥 playfetch payload progress: files=1 bytes=155122544
+2026-12-25 17:36:59 📥 playfetch payload progress: files=1 bytes=159447872
+2026-12-25 17:37:00 📥 playfetch payload progress: files=2 bytes=178995487
+2026-12-25 17:37:00 📥 playfetch payload progress: files=2 bytes=204161119
+2026-12-25 17:37:01 📥 playfetch payload progress: files=2 bytes=239812431
+2026-12-25 17:37:01 📥 playfetch payload progress: files=3 bytes=264509663
+2026-12-25 17:37:02 📥 playfetch payload progress: files=3 bytes=267622607
+2026-12-25 17:37:02 📥 playfetch payload progress: files=4 bytes=267849705
+2026-12-25 17:37:33 Observed signer certificate SHA-256 for jp.naver.line.android-google-play.apks: e682fe0bcd60907dfed515e0b8a4de03aa1c281d111a07833986602b6098afd2, e6e8036e01234e919fbe9cf9ea5d210435cfc0542328641aa70a018f52f63cf8
+2026-12-25 17:37:37 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:37:37 ✅ playfetch Google Play hashes and manifest verified: package=jp.naver.line.android versionName=26.20.0 versionCode=262000117 files=3
+2026-12-25 17:37:40 Observed signer certificate SHA-256 for jp.naver.line.android-google-play.apks: e682fe0bcd60907dfed515e0b8a4de03aa1c281d111a07833986602b6098afd2, e6e8036e01234e919fbe9cf9ea5d210435cfc0542328641aa70a018f52f63cf8
+2026-12-25 17:37:44 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:37:44 ✅ playfetch current Play release exactly matches requested candidate: package=jp.naver.line.android versionName=26.20.0 versionCode=262000117
+2026-12-25 17:37:48 Observed signer certificate SHA-256 for jp.naver.line.android-google-play.apks: e682fe0bcd60907dfed515e0b8a4de03aa1c281d111a07833986602b6098afd2, e6e8036e01234e919fbe9cf9ea5d210435cfc0542328641aa70a018f52f63cf8
+2026-12-25 17:37:52 Japanese resources: present (aapt resource configuration)
+2026-12-25 17:37:53 🪪 Verified APK identity: package=jp.naver.line.android versionName=26.20.0 versionCode=262000117
+2026-12-25 17:37:56 📥 Staged integrity-checked APK cache candidate: jp.naver.line.android 26.20.0 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-25 17:37:58 🧾 Recorded base APK source: line 26.20.0 -> aurora-google-play
+2026-12-25 17:37:58 ✅ Google Play selected as APK origin for line v26.20.0
+2026-12-25 17:37:59 Downloaded line v26.20.0 from the provider chain into base-apk-input/line-andrewliang25-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-25 17:36:46 ⚠️  Fast gplaydl failed for jp.naver.line.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurat
+EOF
