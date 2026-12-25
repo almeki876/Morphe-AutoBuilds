@@ -171,7 +171,10 @@ class ActionlintPinTests(unittest.TestCase):
         self.assertIn("[0-9a-f]{64}", block)
         self.assertIn('parts.hostname != "github.com"', block)
         self.assertIn("while IFS='=' read -r key value", block)
-        self.assertIn('curl -fsSL -o "$archive" -- "$ACTIONLINT_URL"', block)
+        self.assertIn(
+            'curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 '
+            '--retry-max-time 120 -o "$archive" -- "$ACTIONLINT_URL"',
+            block)
 
     def _run_block(self, manifest: dict, archive_bytes: bytes | None):
         """Run the extracted install block in a temp dir.
