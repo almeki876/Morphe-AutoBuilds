@@ -793,7 +793,7 @@ def _write_crash_outputs(error: BaseException) -> None:
         "source_health_ok=false",
         "failed_sources=(source check)",
         f"source_failures={json.dumps(failures, separators=(',', ':'))}",
-        f"source_health_notes={json.dumps(health_notes, separators=(',', ':'))}",
+        "source_health_notes=[]",
         "invalid_source_files=[]",
         f"source_health_issue_title={SOURCE_HEALTH_ISSUE_TITLE}",
     ]
