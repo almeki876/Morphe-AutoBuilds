@@ -1,0 +1,123 @@
+app=youtube
+source=lavinhoque33
+source_name=lavinhoque33
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51815669635
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-25 16:43:22 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/lavinhoque33/morphe-data (JAR-adjacent)
+2026-12-25 16:43:23 cli: INFO: Package name: com.google.android.youtube
+2026-12-25 16:43:23 cli: Most common compatible versions:
+2026-12-25 16:43:23 cli: 	21.49.128 (120 patches)
+2026-12-25 16:43:23 cli: 	21.39.525 (119 patches)
+2026-12-25 16:43:23 cli: 	21.13.164 (119 patches)
+2026-12-25 16:43:23 cli: 	20.05.46 (119 patches)
+2026-12-25 16:43:23 cli: 
+2026-12-25 16:43:23 list-versions for com.google.android.youtube took 3.5s
+2026-12-25 16:43:23 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/lavinhoque33/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.youtube', 'Most common compatible versions:', '\t21.49.128 (120 patches)', '\t21.39.525 (119 patches)', '\t21.13.164 (119 patches)', '\t20.05.46 (119 patches)']
+2026-12-25 16:43:23 CLI parsed compatible versions: ['21.49.128', '21.39.525', '21.13.164', '20.05.46']
+2026-12-25 16:43:24 📦 Using pre-downloaded tools from tools/lavinhoque33 (2 files)
+2026-12-25 16:43:25 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-25 16:43:26 cli: INFO: Package name: com.google.android.youtube
+2026-12-25 16:43:26 cli: Most common compatible versions:
+2026-12-25 16:43:26 cli: 	21.49.128 (120 patches)
+2026-12-25 16:43:26 cli: 	21.39.525 (119 patches)
+2026-12-25 16:43:26 cli: 	21.13.164 (119 patches)
+2026-12-25 16:43:26 cli: 	20.05.46 (119 patches)
+2026-12-25 16:43:26 cli: 
+2026-12-25 16:43:26 list-versions for com.google.android.youtube took 1.5s
+2026-12-25 16:43:26 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.youtube', 'Most common compatible versions:', '\t21.49.128 (120 patches)', '\t21.39.525 (119 patches)', '\t21.13.164 (119 patches)', '\t20.05.46 (119 patches)']
+2026-12-25 16:43:26 CLI parsed compatible versions: ['21.49.128', '21.39.525', '21.13.164', '20.05.46']
+2026-12-25 16:43:33 APKPure history metadata status=200 package=com.google.android.youtube
+2026-12-25 16:43:33 APKPure history metadata found 20 release row(s) for com.google.android.youtube
+2026-12-25 16:43:35 APKPure CMS archive found 173 release row(s) for com.google.android.youtube
+2026-12-25 16:43:35 ✓ APKPure resolved patch-required Android identity 21.39.525 -> 1561299928 (21.39.525) via CMS archive
+2026-12-25 16:43:35 ✓ APKPure resolved patch-required Android identity 21.13.164 -> 1561063732 (21.13.164) via CMS archive
+2026-12-25 16:43:36 Uptodown API byPackagename status=526 package=com.google.android.youtube
+2026-12-25 16:43:36 Uptodown API package search status=526 package=com.google.android.youtube
+2026-12-25 16:43:39 Uptodown exact current metadata status=200 package=com.google.android.youtube
+2026-12-25 16:43:39 Uptodown exact current metadata status=200 package=com.google.android.youtube
+2026-12-25 16:43:39 Uptodown exact current metadata status=200 package=com.google.android.youtube
+2026-12-25 16:43:39 Uptodown exact current metadata status=200 package=com.google.android.youtube
+2026-12-25 16:43:40 Patch identity lookup via androidapksfree failed for youtube: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-25 16:43:49 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube/youtube-21-49-128-release/
+2026-12-25 16:43:50 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube/
+2026-12-25 16:43:54 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.youtube+21.49.128
+2026-12-25 16:43:57 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=youtube+21.49.128
+2026-12-25 16:44:00 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube/youtube-20-05-46-release/
+2026-12-25 16:44:04 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.youtube+20.05.46
+2026-12-25 16:44:07 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=youtube+20.05.46
+2026-12-25 16:44:08 ✓ Aptoide resolved patch-required Android identity 21.49.128 -> 1561319616 (21.49.128)
+2026-12-25 16:44:08 🧩 Patch-compatible release identities for youtube: 1561319616 (21.49.128), 1561299928 (21.39.525), 1561063732 (21.13.164), 20.05.46
+2026-12-25 16:44:16 🧩 youtube: latest compatible 21.49.128 is not cached but an older compatible version is; trying the bundle-specified latest through the providers first
+2026-12-25 16:44:16 versionCode resolution source for com.google.android.youtube 21.49.128: explicit-candidate
+2026-12-25 16:44:16 🔐 Trying fast gplaydl Google Play path: package=com.google.android.youtube exact-versionCode=1561319616 (21.49.128)
+2026-12-25 16:44:17 ⚠️  Fast gplaydl failed for com.google.android.youtube: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-25 16:44:17 🔐 Downloading current release through playfetch Google Play: package=com.google.android.youtube device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-25 16:44:18 📥 playfetch payload progress: files=1 bytes=0
+2026-12-25 16:44:19 📥 playfetch payload progress: files=1 bytes=21213184
+2026-12-25 16:44:19 📥 playfetch payload progress: files=1 bytes=60816944
+2026-12-25 16:44:20 📥 playfetch payload progress: files=2 bytes=85077705
+2026-12-25 16:44:20 📥 playfetch payload progress: files=2 bytes=114437609
+2026-12-25 16:44:21 📥 playfetch payload progress: files=2 bytes=145894649
+2026-12-25 16:44:21 📥 playfetch payload progress: files=4 bytes=148733031
+2026-12-25 16:44:22 📥 playfetch payload progress: files=5 bytes=149972855
+2026-12-25 16:44:33 Observed signer certificate SHA-256 for com.google.android.youtube-google-play.apks: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2026-12-25 16:44:35 Japanese resources: present (aapt resource configuration)
+2026-12-25 16:44:35 ✅ playfetch Google Play hashes and manifest verified: package=com.google.android.youtube versionName=21.51.370 versionCode=1561325216 files=4
+2026-12-25 16:44:37 Observed signer certificate SHA-256 for com.google.android.youtube-google-play.apks: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2026-12-25 16:44:37 ⚠️  playfetch current release did not satisfy exact 1561319616 (21.49.128) for com.google.android.youtube; trying apkeep
+2026-12-25 16:44:37 🔐 Downloading current release through apkeep Google Play: package=com.google.android.youtube device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-25 16:44:39 📥 apkeep payload progress: files=4 bytes=66207222
+2026-12-25 16:44:40 📥 apkeep payload progress: files=4 bytes=113905087
+2026-12-25 16:44:40 📥 apkeep payload progress: files=4 bytes=139070719
+2026-12-25 16:44:41 📥 apkeep payload progress: files=4 bytes=149969755
+2026-12-25 16:44:52 Observed signer certificate SHA-256 for com.google.android.youtube-google-play.apks: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2026-12-25 16:44:53 Japanese resources: present (aapt resource configuration)
+2026-12-25 16:44:53 ✅ apkeep Google Play manifest verified: package=com.google.android.youtube versionName=21.51.370 versionCode=1561325216
+2026-12-25 16:44:55 Observed signer certificate SHA-256 for com.google.android.youtube-google-play.apks: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2026-12-25 16:44:55 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-25 16:45:14    clone/patch/build finished in 18s
+2026-12-25 16:45:20    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 6s
+2026-12-25 16:45:22 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-25 16:45:22 🔐 Retrying Google Play with a fresh local JP device profile: package=com.google.android.youtube exact-versionCode=1561319616 (21.49.128)
+2026-12-25 16:45:25 📥 gplaydl payload progress: files=4 bytes=7304663
+2026-12-25 16:45:25 📥 gplaydl payload progress: files=5 bytes=17637758
+2026-12-25 16:45:26 📥 gplaydl payload progress: files=5 bytes=25797801
+2026-12-25 16:45:26 📥 gplaydl payload progress: files=5 bytes=35900784
+2026-12-25 16:45:27 📥 gplaydl payload progress: files=5 bytes=46404237
+2026-12-25 16:45:27 📥 gplaydl payload progress: files=5 bytes=54862346
+2026-12-25 16:45:28 📥 gplaydl payload progress: files=5 bytes=58602122
+2026-12-25 16:45:28 📥 gplaydl payload progress: files=5 bytes=64338529
+2026-12-25 16:45:29 📥 gplaydl payload progress: files=5 bytes=67437164
+2026-12-25 16:45:29 📥 gplaydl payload progress: files=5 bytes=80214285
+2026-12-25 16:45:30 📥 gplaydl payload progress: files=5 bytes=88235753
+2026-12-25 16:45:30 📥 gplaydl payload progress: files=5 bytes=101062726
+2026-12-25 16:45:31 📥 gplaydl payload progress: files=5 bytes=105324987
+2026-12-25 16:45:31 📥 gplaydl payload progress: files=5 bytes=118014732
+2026-12-25 16:45:32 📥 gplaydl payload progress: files=5 bytes=123125605
+2026-12-25 16:45:32 📥 gplaydl payload progress: files=5 bytes=131127450
+2026-12-25 16:45:33 📥 gplaydl payload progress: files=5 bytes=135613285
+2026-12-25 16:45:34 📥 gplaydl payload progress: files=5 bytes=135936730
+2026-12-25 16:45:34 📥 gplaydl payload progress: files=5 bytes=141404663
+2026-12-25 16:45:35 📥 gplaydl payload progress: files=5 bytes=144499253
+2026-12-25 16:45:35 📥 gplaydl payload progress: files=5 bytes=145967091
+2026-12-25 16:45:36 📥 gplaydl payload progress: files=5 bytes=147228156
+2026-12-25 16:45:36 📥 gplaydl payload progress: files=5 bytes=149820125
+2026-12-25 16:45:37 📥 gplaydl payload progress: files=5 bytes=152994038
+2026-12-25 16:45:37 gplaydl collected 5 APK file(s) for com.google.android.youtube: com.google.android.youtube-1561319616-config.arm64_v8a.apk, com.google.android.youtube-1561319616-config.en.apk, com.google.android.youtube-1561319616-config.ja.apk, com.google.android.youtube-1561319616-config.xxhdpi.apk, com.google.android.youtube-1561319616.apk
+2026-12-25 16:45:49 Observed signer certificate SHA-256 for com.google.android.youtube-google-play.apks: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2026-12-25 16:45:50 Japanese resources: present (aapt resource configuration)
+2026-12-25 16:45:51 🪪 Verified APK identity: package=com.google.android.youtube versionName=21.49.128 versionCode=1561319616
+2026-12-25 16:45:52 📥 Staged integrity-checked APK cache candidate: com.google.android.youtube 21.49.128 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-25 16:45:52 🧾 Recorded base APK source: youtube 21.49.128 -> aurora-google-play
+2026-12-25 16:45:52 ✅ Google Play selected as APK origin for youtube v21.49.128
+2026-12-25 16:45:53 Downloaded youtube v21.49.128 from the provider chain into base-apk-input/youtube-lavinhoque33-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-25 16:43:40 Patch identity lookup via androidapksfree failed for youtube: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-25 16:44:17 ⚠️  Fast gplaydl failed for com.google.android.youtube: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the confi
+EOF
