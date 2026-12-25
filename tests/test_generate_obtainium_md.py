@@ -117,7 +117,7 @@ class CatalogRenderTests(unittest.TestCase):
         _header, sections = parse_catalog(text)
         rookie = next(s for s in sections if "RookieEnough" in s["url"])
         self.assertNotIn("Amazon Shopping", [e["name"] for e in rookie["entries"]])
-        rushiranpise = next(s for s in sections if "rushiranpise" in s["url"])
+        rushiranpise = next(s for s in sections if "rushiforai" in s["url"])
         self.assertIn("Amazon Shopping", [e["name"] for e in rushiranpise["entries"]])
 
 

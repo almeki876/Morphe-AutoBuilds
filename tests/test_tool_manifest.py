@@ -45,7 +45,7 @@ class ManifestLoadingTests(unittest.TestCase):
         cli = pins["morphe-cli"]
         self.assertRegex(cli.version, r"^v\d+\.\d+\.\d+$")
         self.assertIn(cli.version.lstrip("v"), next(iter(cli.assets)))
-        self.assertTrue(pins["morphe-cli"].matches_repo("MorpheApp", "morphe-cli"))
+        self.assertTrue(pins["morphe-cli"].matches_repo("MorpheApp", "morphe-desktop"))
         for pin in pins.values():
             for asset in pin.assets.values():
                 self.assertEqual(len(asset.sha256), 64)
@@ -217,7 +217,7 @@ class ApplyToolManifestTests(unittest.TestCase):
         asset_name = next(iter(pin.assets))
         expected = {asset_name: ("sha256", "0" * 64)}
         error = download_all_tools.apply_tool_manifest(
-            expected, [asset_name], "MorpheApp", "morphe-cli"
+            expected, [asset_name], "MorpheApp", "morphe-desktop"
         )
         self.assertIsNone(error)
         self.assertEqual(
@@ -227,7 +227,7 @@ class ApplyToolManifestTests(unittest.TestCase):
 
     def test_unpinned_asset_from_pinned_repo_is_an_error(self) -> None:
         error = download_all_tools.apply_tool_manifest(
-            {}, ["surprise-new.jar"], "MorpheApp", "morphe-cli"
+            {}, ["surprise-new.jar"], "MorpheApp", "morphe-desktop"
         )
         self.assertIsNotNone(error)
         self.assertIn("not pinned", error)

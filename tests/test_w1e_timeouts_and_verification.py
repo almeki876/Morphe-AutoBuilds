@@ -173,7 +173,7 @@ class FallbackVerificationTests(unittest.TestCase):
             json.dumps(
                 [
                     {"user": "example", "repo": "unrelated"},
-                    {"user": "MorpheApp", "repo": "morphe-cli"},
+                    {"user": "MorpheApp", "repo": "morphe-desktop"},
                     {"user": "MorpheApp", "repo": "morphe-patches"},
                 ]
             ),
@@ -183,7 +183,7 @@ class FallbackVerificationTests(unittest.TestCase):
 
     def _prepare(self, state: Path, *, cli_bytes=CLI_BYTES, patch_bytes=PATCH_BYTES):
         def release(user: str, repo: str, tag: str) -> dict:
-            name = CLI_ASSET if repo == "morphe-cli" else PATCH_ASSET
+            name = CLI_ASSET if repo == "morphe-desktop" else PATCH_ASSET
             return {
                 "tag_name": tag,
                 "assets": [
