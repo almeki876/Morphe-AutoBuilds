@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
 
-- 生成日時: 2026-12-25 20:04 JST
+- 生成日時: 2026-12-25 22:15 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -62,8 +62,8 @@
 | Gboard | jasonwu1994 | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-25 19:16 | OK |
 | Gboard | jkennethcarino | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-25 19:16 | jasonwu1994版に統合 |
 | Gboard | Entree3k | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-25 19:16 | jasonwu1994版に統合 |
-| Prime Video (Android TV) | ajstrick81 | `6.24.7+v16.0.0.332-allAbis` | 2026-12-15 22:20 | 差し止め中（VirusTotal） |
-| Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.7+v16.0.0.332-allAbis` | 2026-12-15 22:20 | 差し止め中（VirusTotal） |
+| Prime Video (Android TV) | ajstrick81 | `6.24.7+v16.0.0.332-allAbis` | 2026-12-25 22:08 | OK |
+| Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.7+v16.0.0.332-allAbis` | 2026-12-25 22:08 | OK |
 | Poweramp | mwbra130 | `build-1031-bundle-play` | 2026-12-18 04:03 | OK |
 | Ninja VPN | rushiranpise | `1.4.7` | 2026-12-25 15:47 | OK |
 | Netflix | ajstrick81 | `13.0.1 build 25028` | 2026-12-25 19:16 | OK |
