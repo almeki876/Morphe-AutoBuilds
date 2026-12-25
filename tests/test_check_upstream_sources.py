@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 from unittest import mock
 
@@ -77,12 +78,14 @@ class CheckUpstreamSourcesTests(unittest.TestCase):
 class DetectionHealthTests(unittest.TestCase):
     """2026-12-25: registered/upstream mismatches must error, not pass."""
 
-    def _diagnostics(self, releases, selected, host="github", final_url=""):
+    def _diagnostics(self, releases, selected, host="github", final_url="",
+                     owner="owner", repo="repo", today=None):
         return check_upstream_sources._release_diagnostics(
             releases,
             host=host,
-            owner="owner",
-            repo="repo",
+            owner=owner,
+            repo=repo,
+            today=today,
             final_url=final_url,
             published_key="published_at",
             has_bundle=check_upstream_sources._github_release_has_patch_bundle,
@@ -102,6 +105,54 @@ class DetectionHealthTests(unittest.TestCase):
         self.assertEqual(len(reasons), 1)
         self.assertIn("v5.0.0", reasons[0])
         self.assertIn("reseam", reasons[0])
+
+    def _anddea_releases(self, tag="v5.0.0", assets=None):
+        return [
+            {"tag_name": tag, "published_at": "2026-12-24T00:00:00Z",
+             "assets": assets if assets is not None else
+             [{"name": "patches.json"}, {"name": "rvx-patches.reseam"}]},
+            {"tag_name": "v4.4.0-dev.9", "published_at": "2026-11-23T00:00:00Z",
+             "assets": [{"name": "patches-4.4.0-dev.9.rvp"}]},
+        ]
+
+    def test_anddea_reseam_interim_exception_until_deadline(self) -> None:
+        # Owner decision 2026-12-26: known v5 .reseam shape is
+        # decided-pending-Reseam until 2027-01-31, recorded as a
+        # note, not a failure (no wolf-boy alert every cycle).
+        reasons = self._diagnostics(
+            self._anddea_releases(), "v4.4.0-dev.9",
+            owner="anddea", repo="revanced-patches",
+            today=date(2027, 1, 31),
+        )
+        self.assertEqual(reasons, [])
+        notes = check_upstream_sources._LAST_RELEASE_NOTES
+        self.assertEqual(len(notes), 1)
+        self.assertIn("decided-pending-Reseam", notes[0])
+        self.assertIn("2027-01-31", notes[0])
+
+    def test_anddea_reseam_exception_expires_after_deadline(self) -> None:
+        reasons = self._diagnostics(
+            self._anddea_releases(), "v4.4.0-dev.9",
+            owner="anddea", repo="revanced-patches",
+            today=date(2027, 2, 1),
+        )
+        self.assertEqual(len(reasons), 1)
+        self.assertIn("EXPIRED", reasons[0])
+
+    def test_new_mismatch_still_alerts_during_exception(self) -> None:
+        # v6 line, v5 without .reseam, and another source with the
+        # same shape are all NEW mismatches: still failures.
+        for releases, owner, repo in (
+            (self._anddea_releases(tag="v6.0.0"), "anddea", "revanced-patches"),
+            (self._anddea_releases(assets=[{"name": "patches.zip"}]),
+             "anddea", "revanced-patches"),
+            (self._anddea_releases(), "other", "revanced-patches"),
+        ):
+            reasons = self._diagnostics(
+                releases, "v4.4.0-dev.9", owner=owner, repo=repo,
+                today=date(2026, 12, 26),
+            )
+            self.assertEqual(len(reasons), 1, (owner, repo, reasons))
 
     def test_channel_non_bundle_release_is_not_format_change(self) -> None:
         releases = [

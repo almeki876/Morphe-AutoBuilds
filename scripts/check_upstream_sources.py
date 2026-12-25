@@ -40,6 +40,15 @@ duplicate registered source names.  Safe auto-correction stays with
 the existing mechanisms (pin auto-follow, state persist); ambiguous
 identity changes surface as errors for a decision.
 
+Interim decided-pending exception (owner decision 2026-12-26):
+anddea/revanced-patches v5.x shipping only ``.reseam`` is the known
+Reseam format change, approved as a project (option A) with an
+interim exception until 2027-01-31.  Until that deadline this exact
+shape is recorded as a health note (decided-pending-Reseam), not a
+failure, so the alert does not cry wolf every cycle.  Any other
+mismatch -- a different source, a v6 line, v5 assets without
+``.reseam``, or the same shape after the deadline -- still fails.
+
 Crash contract (P-11 residual): a crash before the outputs are written
 (corrupt ``last-tags.json``, an unexpected exception) must not vanish
 behind ``continue-on-error``.  ``main()`` therefore writes failure
@@ -57,6 +66,7 @@ import os
 import re
 import sys
 import time
+from datetime import date
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlparse
@@ -73,6 +83,21 @@ STATE_FILE = ROOT / "last-tags.json"
 # Single tracking issue for source-check failures; the sync step in
 # close_resolved_build_issues.py uses the same title.
 SOURCE_HEALTH_ISSUE_TITLE = "[Source Check] Patch source update check is failing"
+
+# Interim exception registry: exact known format changes that the
+# owner has decided to handle as a project, with a hard deadline.
+# Entries match on owner/repo, major version, and required asset
+# suffix; anything outside that exact shape is a new mismatch.
+KNOWN_FORMAT_EXCEPTIONS = (
+    {
+        "owner": "anddea",
+        "repo": "revanced-patches",
+        "major": 5,
+        "asset_suffix": ".reseam",
+        "deadline": date(2027, 1, 31),
+        "label": "decided-pending-Reseam",
+    },
+)
 
 
 def _is_patch_asset_name(name: object) -> bool:
@@ -205,6 +230,44 @@ def _identity_mismatch(host: str, owner: str, repo: str, final_url: str) -> str:
     )
 
 
+def _known_format_exception(owner, repo, tag, asset_names, today=None):
+    """(state, note) for an exact known format-change shape.
+
+    state is "active" until the deadline, "expired" after it, and
+    "" when the shape does not match any registered exception.
+    """
+    match = re.match(r"v?(\d+)\.", str(tag or ""), re.IGNORECASE)
+    if not match:
+        return "", ""
+    for entry in KNOWN_FORMAT_EXCEPTIONS:
+        if (owner.casefold(), repo.casefold()) != (
+            entry["owner"], entry["repo"]
+        ):
+            continue
+        if int(match.group(1)) != entry["major"]:
+            continue
+        if not any(
+            name.casefold().endswith(entry["asset_suffix"])
+            for name in asset_names
+        ):
+            continue
+        note = (
+            f"upstream release {tag} is the known "
+            f"{entry['asset_suffix']} format change "
+            f"({entry['label']}, owner decision 2026-12-26); "
+            f"interim exception until {entry['deadline'].isoformat()}, "
+            "alert resumes after the deadline if Reseam support "
+            "has not shipped"
+        )
+        if (today or date.today()) <= entry["deadline"]:
+            return "active", note
+        return "expired", note + "; exception EXPIRED"
+    return "", ""
+
+
+_LAST_RELEASE_NOTES: list[str] = []
+
+
 def _release_diagnostics(
     releases: list[dict],
     *,
@@ -215,8 +278,11 @@ def _release_diagnostics(
     published_key: str,
     has_bundle,
     selected_tag: str,
+    today=None,
 ) -> list[str]:
     """Mismatch reasons between registered state and upstream reality."""
+    global _LAST_RELEASE_NOTES
+    _LAST_RELEASE_NOTES = []
     reasons = []
     mismatch = _identity_mismatch(host, owner, repo, final_url)
     if mismatch:
@@ -238,8 +304,19 @@ def _release_diagnostics(
             tag, release.get(published_key)
         ) <= _release_order_key(selected_tag, ""):
             continue
-        names = ", ".join(name for name in _asset_names(release, host) if name)
+        asset_names = _asset_names(release, host)
+        state, note = _known_format_exception(
+            owner, repo, tag, asset_names, today=today
+        )
+        if state == "active":
+            # Record once; keep scanning so a different, newer
+            # mismatch in the same release list still alerts.
+            if not _LAST_RELEASE_NOTES:
+                _LAST_RELEASE_NOTES.append(note)
+            continue
+        names = ", ".join(name for name in asset_names if name)
         reasons.append(
+            (note + "; " if state == "expired" else "") +
             f"upstream release {tag} is newer than the newest "
             f"patch-bundle release {selected_tag or '(none)'} but "
             "carries no accepted patch bundle asset "
@@ -471,11 +548,15 @@ def _cap_to_manifest_pin(source: dict, tag: str) -> str:
 # Mismatch reasons from the most recent resolve_source_tag call,
 # consumed by _run as named health failures.
 _LAST_SOURCE_DIAGNOSTICS: list[str] = []
+_LAST_SOURCE_NOTES: list[str] = []
 
 
 def resolve_source_tag(source: dict) -> str:
     global _LAST_SOURCE_DIAGNOSTICS, _LAST_RELEASE_DIAGNOSTICS
+    global _LAST_SOURCE_NOTES, _LAST_RELEASE_NOTES
     _LAST_RELEASE_DIAGNOSTICS = []
+    _LAST_RELEASE_NOTES = []
+    _LAST_SOURCE_NOTES = []
     if source["ref"] != "latest":
         # Explicit config pin: automatic detection is disabled by
         # decision, so upstream drift is not a mismatch.
@@ -488,6 +569,7 @@ def resolve_source_tag(source: dict) -> str:
     else:
         tag = latest_tag(source["owner"], source["repo"])
     diagnostics = list(_LAST_RELEASE_DIAGNOSTICS)
+    _LAST_SOURCE_NOTES = list(_LAST_RELEASE_NOTES)
     capped = _cap_to_manifest_pin(source, tag)
     if capped != tag:
         # Pin auto-tracking runs before this check in the same job
@@ -510,7 +592,7 @@ _OUTPUTS_WRITTEN = False
 
 
 def _run() -> int:
-    global _OUTPUTS_WRITTEN, _LAST_SOURCE_DIAGNOSTICS
+    global _OUTPUTS_WRITTEN, _LAST_SOURCE_DIAGNOSTICS, _LAST_SOURCE_NOTES
     try:
         state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -552,6 +634,7 @@ def _run() -> int:
         seen_names.add(source_spec["name"])
 
     updated_sources: list[str] = []
+    health_notes: list[dict] = []
     source_tags: dict[str, str] = {}
     for source_spec in sources:
         source = source_spec["name"]
@@ -568,6 +651,9 @@ def _run() -> int:
         for reason in _LAST_SOURCE_DIAGNOSTICS:
             print(f"ERROR: {source}: {reason}")
             failures.append({"source": source, "reason": reason})
+        for note in _LAST_SOURCE_NOTES:
+            print(f"INFO: {source}: {note}")
+            health_notes.append({"source": source, "note": note})
 
         previous = state.get(source, "")
         if source_spec["ref"] != "latest":
@@ -625,6 +711,7 @@ def _run() -> int:
         f"source_health_ok={str(health_ok).lower()}",
         f"failed_sources={','.join(failed_sources)}",
         f"source_failures={json.dumps(failures, separators=(',', ':'))}",
+        f"source_health_notes={json.dumps(health_notes, separators=(',', ':'))}",
         f"invalid_source_files={json.dumps(invalid_source_files, separators=(',', ':'))}",
         f"source_resolved_count={len(source_tags)}",
         f"source_health_issue_title={SOURCE_HEALTH_ISSUE_TITLE}",
@@ -637,7 +724,7 @@ def _run() -> int:
         print("\n".join(lines))
     _OUTPUTS_WRITTEN = True
 
-    _write_health_summary(failures, len(sources))
+    _write_health_summary(failures, len(sources), health_notes)
     if not health_ok:
         print(
             "::error::Patch source check failed for: "
@@ -648,7 +735,7 @@ def _run() -> int:
     return 0 if health_ok else 1
 
 
-def _write_health_summary(failures: list[dict], checked: int) -> None:
+def _write_health_summary(failures: list[dict], checked: int, notes: list[dict] | None = None) -> None:
     """Write the issue-ready health summary (best effort)."""
     runner_temp = os.environ.get("RUNNER_TEMP", "").strip()
     path = Path(
@@ -672,6 +759,11 @@ def _write_health_summary(failures: list[dict], checked: int) -> None:
             "## Patch source check",
             "",
             f"All {checked} patch sources resolved successfully.",
+        ]
+    if notes:
+        report += ["", "Recorded interim exceptions (not failures):", ""]
+        report += [
+            f"- **{note['source']}**: {note['note']}" for note in notes
         ]
     try:
         path.write_text("\n".join(report) + "\n", encoding="utf-8")
@@ -701,6 +793,7 @@ def _write_crash_outputs(error: BaseException) -> None:
         "source_health_ok=false",
         "failed_sources=(source check)",
         f"source_failures={json.dumps(failures, separators=(',', ':'))}",
+        f"source_health_notes={json.dumps(health_notes, separators=(',', ':'))}",
         "invalid_source_files=[]",
         f"source_health_issue_title={SOURCE_HEALTH_ISSUE_TITLE}",
     ]
