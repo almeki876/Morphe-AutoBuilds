@@ -69,7 +69,7 @@ Select **Repository Operations → Run workflow** and choose one task from the `
 | `rebuild-release-details` | Regenerates details for an existing Release from the transfer assets stored on that Release. Requires `release_tag` and `run_id`. |
 | `register-google-play` | Registers the Google account used by gplaydl. Requires `expected_email`. |
 
-Keep the full-build entry point separate from maintenance operations. The scheduled run performs four jobs together: `check-upstream`, the automatic pinned-tool version tracking (`update-tool-manifest`, not a selectable task), `verify-download-links`, and `backup-repository` (the cache/code backup described below). Repository checks that are not part of the build (Repository Validation on push/PR, Dependabot, and the weekly maintenance reminders) run after midnight Japan time where they are scheduled. Every other task runs only when dispatched manually; use manual diagnostic or account-registration tasks only when needed.
+Keep the full-build entry point separate from maintenance operations. Two scheduled slots run each day (Japan time): the 23:00 slot runs `check-upstream` together with the automatic pinned-tool version tracking (`update-tool-manifest`, not a selectable task), and the 00:37 slot runs `verify-download-links`, `backup-repository` (the cache/code backup described below), and the pinned-tool tracking again. Repository checks that are not part of the build (Repository Validation on push/PR, Dependabot, and the weekly maintenance reminders) run after midnight Japan time where they are scheduled. Every other task runs only when dispatched manually; use manual diagnostic or account-registration tasks only when needed.
 
 ## Asset transfer via draft releases
 
@@ -233,7 +233,7 @@ Without `--download-dir`, the script checks only the first bytes from the resolv
 
 ## Scheduled updates and saved state
 
-The `check-upstream` task in `Repository Operations` checks patch sources and APK updates every day at 23:00 Japan time (owner decision 2026-12-15; this replaced the former every-two-days schedule, whose day-of-month cron also wobbled at month boundaries). It dispatches `build.yml` only for changed targets, so a daily check does not mean a daily full build. The same scheduled run also performs the automatic pinned-tool version tracking and the download-link verification described above; every other operations task runs only when dispatched manually.
+The `check-upstream` task in `Repository Operations` checks patch sources and APK updates every day at 23:00 Japan time (owner decision 2026-12-15; this replaced the former every-two-days schedule, whose day-of-month cron also wobbled at month boundaries). It dispatches `build.yml` only for changed targets, so a daily check does not mean a daily full build. The automatic pinned-tool version tracking runs in the same 23:00 slot (and again in the 00:37 slot, which also runs the download-link verification and the backup described above); every other operations task runs only when dispatched manually.
 
 Successful build state is saved in `last-tags.json`. If another workflow pushes to `main` at the same time, the state-saving script reapplies only this run's changes to the latest `main` before pushing. It does not force-push.
 

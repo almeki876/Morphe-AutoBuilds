@@ -91,6 +91,21 @@ def _release_order_key(tag: object, published_at: object) -> tuple:
     return (plain, key is not None, key or ((0,), 0, 0), str(published_at or ""))
 
 
+def _is_older_than_recorded(current: str, previous: str) -> bool:
+    """True when the resolved tag is older than the recorded tag.
+
+    Both sides use the release order (plain tags above channel tags,
+    then version order) -- the same ordering selection uses.  A bare
+    version-key comparison ranked the recorded channel tag
+    ``test-212`` (components ``(212,)``) above the plain ``v1.72.5``
+    release selection had picked, so that update was suppressed as a
+    rollback every cycle (ajstrick81, 2026-12-25).
+    """
+    if not previous or current == previous:
+        return False
+    return _release_order_key(current, "") < _release_order_key(previous, "")
+
+
 def _github_release_has_patch_bundle(release: dict) -> bool:
     return any(
         _is_patch_asset_name(asset.get("name"))
@@ -172,7 +187,9 @@ def latest_gitlab_tag(owner: str, repo: str) -> str:
     releases = [
         release
         for release in releases
-        if release.get("released_at") and _gitlab_release_has_patch_bundle(release)
+        if release.get("released_at")
+        and not release.get("upcoming_release")
+        and _gitlab_release_has_patch_bundle(release)
     ]
     releases.sort(
         key=lambda release: _release_order_key(
@@ -281,8 +298,8 @@ def _cap_to_manifest_pin(source: dict, tag: str) -> str:
 
     paresh-patches is pinned in tools-manifest.json because GitLab
     publishes no asset digests (P-19): a newer upstream tag is only
-    adopted after the tool-manifest auto-follow verifies it by two
-    independent downloads and bumps the pin.  Resolving the source
+    adopted after the tool-manifest auto-follow records it on first
+    sight (owner decision 2026-12-17) and bumps the pin.  Resolving the source
     tag past the pin before that made the download gate refuse the
     unpinned bundle, left tools/paresh empty, and the bundle-cache
     completeness gate then failed the whole run -- including apps
@@ -374,13 +391,7 @@ def _run() -> int:
                 "source": source,
                 "reason": "no published release with a patch bundle found",
             })
-        elif (
-            previous
-            and current != previous
-            and version_name_order_key(current) is not None
-            and version_name_order_key(previous) is not None
-            and version_name_order_key(current) < version_name_order_key(previous)
-        ):
+        elif _is_older_than_recorded(current, previous):
             # PDCA P-37: a resolved tag older than the recorded one
             # (old-line hotfix, withdrawn release) is not an update.
             # Marking it UPDATED rebuilt the source every cycle while

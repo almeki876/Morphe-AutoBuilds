@@ -65,7 +65,7 @@ Actions画面では、通常ビルド、全アプリの手動ビルド、CI、�
 | `rebuild-release-details` | 公開済みReleaseに保存された転送用アセットを使って詳細を再生成します。`release_tag` と `run_id` が必要です。 |
 | `register-google-play` | gplaydl用Googleアカウントを登録します。`expected_email` が必要です。 |
 
-全アプリビルドは `Build All Apps` から実行し、保守・診断用の `Repository Operations` とは分けています。スケジュール実行では `check-upstream` に加えて、固定ツール版の自動追随（`update-tool-manifest`、選択式タスクではありません）、`verify-download-links`、`backup-repository`（後述のキャッシュ・コードのバックアップ）の4ジョブが一緒に動きます。ビルドに含まれないリポジトリのチェック（push/PR時のRepository Validation、Dependabot、週次の保守リマインダー）は、スケジュールがあるものは深夜0時台（日本時間）に行います。それ以外のタスクは手動実行のみで、診断やアカウント登録は必要な場合だけ実行してください。
+全アプリビルドは `Build All Apps` から実行し、保守・診断用の `Repository Operations` とは分けています。スケジュール実行は毎日2枠（日本時間）あります。23:00枠では `check-upstream` と固定ツール版の自動追随（`update-tool-manifest`、選択式タスクではありません）が動き、00:37枠では `verify-download-links`、`backup-repository`（後述のキャッシュ・コードのバックアップ）と固定ツール版の自動追随が動きます。ビルドに含まれないリポジトリのチェック（push/PR時のRepository Validation、Dependabot、週次の保守リマインダー）は、スケジュールがあるものは深夜0時台（日本時間）に行います。それ以外のタスクは手動実行のみで、診断やアカウント登録は必要な場合だけ実行してください。
 
 ## ドラフトReleaseによるアセット転送
 
@@ -227,7 +227,7 @@ python3 scripts/probe_apk_sources.py \
 
 ## 自動更新と状態保存
 
-`Repository Operations` の `check-upstream` が毎日23:00（日本時間）にpatch sourceとAPK更新を確認し、変更対象だけ `build.yml` をdispatchします（2026-12-15の決定。以前の隔日スケジュールは、日付指定cronの月境界の崩れも含めて置き換えられました）。毎日確認してもフルビルドが毎日走るわけではありません。同じスケジュール実行で固定ツール版の自動追随とダウンロードリンクの検証も行われます。それ以外の保守タスクは手動実行のみです。
+`Repository Operations` の `check-upstream` が毎日23:00（日本時間）にpatch sourceとAPK更新を確認し、変更対象だけ `build.yml` をdispatchします（2026-12-15の決定。以前の隔日スケジュールは、日付指定cronの月境界の崩れも含めて置き換えられました）。毎日確認してもフルビルドが毎日走るわけではありません。固定ツール版の自動追随は同じ23:00枠でも行われ、00:37枠でもダウンロードリンクの検証・バックアップと一緒に行われます。それ以外の保守タスクは手動実行のみです。
 
 成功したビルド状態は `last-tags.json` に保存します。mainへ別workflowが同時pushしてもnon-fast-forwardで失敗しにくいよう、state保存処理は最新mainへこのrunの変更だけを再適用してpushします。force pushは使用しません。
 

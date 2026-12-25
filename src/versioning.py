@@ -73,7 +73,13 @@ _LOG_PREFIXES = ("info:", "warning:", "error:", "usage:")
 
 
 _PRERELEASE_TOKEN_RE = re.compile(
-    r"[-+_.](alpha|beta|preview|pre|rc|dev)(\d*)(?![a-z])", re.IGNORECASE
+    # Consume the optional separator before the prerelease number
+    # (``-dev.10``, ``-rc.2``) as part of the token: leaving ``.10``
+    # behind made it an extra version component, so ``v1.1.0-dev.2``
+    # ordered *above* the ``v1.1.0`` stable release and stable
+    # releases after a dev line were never detected (2026-12-25).
+    r"[-+_.](alpha|beta|preview|pre|rc|dev)(?:[._]?(\d+))?(?![a-z])",
+    re.IGNORECASE,
 )
 _PRERELEASE_RANK = {"dev": 0, "alpha": 1, "beta": 2, "preview": 2, "pre": 2, "rc": 3}
 _ARCH_SUFFIX_RE = re.compile(

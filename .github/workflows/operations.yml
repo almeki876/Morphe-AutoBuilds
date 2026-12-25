@@ -147,6 +147,7 @@ jobs:
       ${{
         always() &&
         ((github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream' && inputs.slot != 'external-2300-jst') ||
+        (github.event_name == 'workflow_dispatch' && inputs.task == 'provider-health') ||
         (((github.event_name == 'schedule' && github.event.schedule == '0 14 * * *') ||
         (github.event_name == 'workflow_dispatch' && inputs.task == 'check-upstream' && inputs.slot == 'external-2300-jst')) &&
         needs.check-slot-guard.outputs.proceed == 'true'))
@@ -1009,8 +1010,16 @@ jobs:
 
   provider-health:
     name: Check Provider and Build Tool Health
+    # The draft patch-bundle cache is invisible to this job's
+    # contents:read token, so the cached-tag listing comes from the
+    # contents:write pre-job (same contract as check-upstream).
+    # always(): a failed listing must not skip the health check --
+    # it reaches download_all_tools as "unknown" and stays
+    # fail-closed there.
+    needs: cached-bundle-tags
     if: >-
       ${{
+        always() &&
         (github.event_name == 'workflow_dispatch' && inputs.task == 'provider-health')
       }}
     runs-on: ubuntu-24.04
@@ -1037,6 +1046,8 @@ jobs:
         id: tools
         continue-on-error: true
         env:
+          CACHED_BUNDLE_TAGS_JSON: ${{ needs.cached-bundle-tags.outputs.cached_bundle_tags_json }}
+          CACHED_BUNDLE_TAGS_KNOWN: ${{ needs.cached-bundle-tags.outputs.cached_bundle_tags_known }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/download_all_tools.py 2>&1 | tee build-tool-health.log
 

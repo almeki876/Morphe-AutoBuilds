@@ -66,6 +66,7 @@ if str(REPOSITORY_ROOT) not in sys.path:
 
 from src import tool_manifest
 from src.tool_manifest import ToolPin
+from src.versioning import version_name_order_key
 
 EXIT_CURRENT = 0
 EXIT_BUMPED = 3
@@ -87,8 +88,41 @@ class UpdateError(RuntimeError):
     """One tool's update could not be verified."""
 
 
-def _version_key(tag: str) -> tuple[int, ...]:
-    return tuple(int(part) for part in re.findall(r"\d+", tag))
+def _version_key(tag: str) -> tuple:
+    """Order a release tag: core, prerelease rank, prerelease number.
+
+    The old key was every digit run in the tag, so ``v1.21.0-dev.1``
+    keyed ``(1, 21, 0, 1)`` above the ``v1.21.0`` stable ``(1, 21,
+    0)``: once a pin followed a dev release it could never advance
+    to the same-core stable (2026-12-25).  Sharing
+    :func:`src.versioning.version_name_order_key` keeps the pin
+    order identical to check-upstream's release order: a same-core
+    stable advances a dev pin, and a next-core dev still ranks above
+    the current stable.
+    """
+    return version_name_order_key(tag) or ((0,), 0, 0)
+
+
+def _is_patch_asset_name(name: object) -> bool:
+    """Match the patch bundle formats check-upstream accepts."""
+    normalized = str(name or "").casefold()
+    return normalized.endswith((".mpp", ".rvp")) or (
+        normalized.endswith(".jar") and "patch" in normalized
+    )
+
+
+def _release_order_key(tag: object, published_at: object) -> tuple:
+    """Candidate order shared with check-upstream (P-37).
+
+    Plain version tags rank above channel-prefixed tags, version
+    order decides next, and publication time only breaks ties -- so
+    an old-line hotfix published later cannot hide a newer release,
+    and a channel line cannot outrank the plain line.
+    """
+    text = str(tag or "")
+    plain = re.match(r"v?\d", text, re.IGNORECASE) is not None
+    key = version_name_order_key(text)
+    return (plain, key is not None, key or ((0,), 0, 0), str(published_at or ""))
 
 
 def _candidate_asset_names(asset_name: str, old_tag: str, new_tag: str) -> list[str]:
@@ -183,15 +217,36 @@ def _evaluate_gitlab_tool(
             f"{pin.name}: GitLab API returned a non-list payload for {api}"
         )
         return outcome
+    # Same candidate selection as check-upstream: only releases
+    # carrying a patch bundle, never an upcoming release, plain
+    # tags above channel tags, version order before publication
+    # time.  Taking the newest by publication time alone let an
+    # old-line hotfix (or a channel line) hide the newest release.
     published = [
         release
         for release in releases
-        if isinstance(release, dict) and release.get("released_at")
+        if isinstance(release, dict)
+        and release.get("released_at")
+        and not release.get("upcoming_release")
+        and isinstance(release.get("assets"), dict)
+        and any(
+            _is_patch_asset_name(link.get("name"))
+            for link in release["assets"].get("links") or []
+            if isinstance(link, dict)
+        )
     ]
-    published.sort(key=lambda release: str(release["released_at"]), reverse=True)
+    published.sort(
+        key=lambda release: _release_order_key(
+            release.get("tag_name"), release.get("released_at")
+        ),
+        reverse=True,
+    )
     if not published:
         outcome.status = "failed"
-        outcome.ledger.append(f"{pin.name}: GitLab project has no published release")
+        outcome.ledger.append(
+            f"{pin.name}: GitLab project has no published release "
+            "with a patch bundle"
+        )
         return outcome
     release = published[0]
     latest_tag = str(release.get("tag_name") or "").strip()
@@ -330,17 +385,33 @@ def _evaluate_codeberg_tool(
             f"{pin.name}: Codeberg API returned a non-list payload for {api}"
         )
         return outcome
+    # Same candidate selection as check-upstream (see the GitLab
+    # path): patch-bundle releases only, plain tags above channel
+    # tags, version order before publication time.
     published = [
         release
         for release in releases
         if isinstance(release, dict)
         and release.get("published_at")
         and not release.get("draft")
+        and any(
+            _is_patch_asset_name(asset.get("name"))
+            for asset in release.get("assets") or []
+            if isinstance(asset, dict)
+        )
     ]
-    published.sort(key=lambda release: str(release["published_at"]), reverse=True)
+    published.sort(
+        key=lambda release: _release_order_key(
+            release.get("tag_name"), release.get("published_at")
+        ),
+        reverse=True,
+    )
     if not published:
         outcome.status = "failed"
-        outcome.ledger.append(f"{pin.name}: Codeberg project has no published release")
+        outcome.ledger.append(
+            f"{pin.name}: Codeberg project has no published release "
+            "with a patch bundle"
+        )
         return outcome
     release = published[0]
     latest_tag = str(release.get("tag_name") or "").strip()

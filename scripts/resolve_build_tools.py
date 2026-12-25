@@ -204,7 +204,7 @@ def resolve_all(environ: dict[str, str]) -> dict[str, str]:
         # supplies the newer upstream tag: the download gate refuses
         # the unpinned bundle and the completeness gate then fails
         # the whole run (2026-12-16 23:00 cycle).  The pin moves
-        # only after two-route verification (P-19).
+        # only after the pin auto-follow records it (P-19).
         pin = _load_tool_manifest().tool_for_repo(
             str(source.get("owner") or ""), str(source.get("repo") or "")
         )

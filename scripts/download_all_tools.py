@@ -608,6 +608,40 @@ def download_asset_gh(
     )
     return False
 
+def cached_bundle_tags_from_env() -> tuple[dict[str, str], bool]:
+    """``(cached tags by source, listing known)`` from the pre-job.
+
+    The patch-bundle cache is a draft release, invisible to a
+    contents:read token (provider-health).  A contents:write
+    pre-job lists the cached tags and hands them over as
+    ``CACHED_BUNDLE_TAGS_JSON`` / ``CACHED_BUNDLE_TAGS_KNOWN`` --
+    the same contract check-upstream already uses.  ``known`` is
+    False when the listing itself could not be made: an empty map
+    then means "unknown", never "no cached bundle exists".
+    """
+    raw = os.environ.get("CACHED_BUNDLE_TAGS_JSON", "").strip()
+    if not raw:
+        return {}, False
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError as error:
+        raise ValueError(
+            "CACHED_BUNDLE_TAGS_JSON must be valid JSON"
+        ) from error
+    if not isinstance(parsed, dict):
+        raise ValueError("CACHED_BUNDLE_TAGS_JSON must be a JSON object")
+    tags = {
+        str(name): str(tag).strip()
+        for name, tag in parsed.items()
+        if str(tag).strip()
+    }
+    known = (
+        os.environ.get("CACHED_BUNDLE_TAGS_KNOWN", "").strip().lower()
+        == "true"
+    )
+    return tags, known
+
+
 def main(argv: list[str] | None = None) -> int:
     # argv=None means "no arguments" for in-process callers/tests;
     # the CLI entry point passes sys.argv[1:] explicitly.
@@ -641,6 +675,7 @@ def main(argv: list[str] | None = None) -> int:
         raise ValueError("SOURCE_TAGS_JSON must be valid JSON") from error
     if not isinstance(source_tags, dict):
         raise ValueError("SOURCE_TAGS_JSON must be a JSON object")
+    cached_bundle_tags, cached_listing_known = cached_bundle_tags_from_env()
 
     for source_path in sorted(SOURCES_DIR.glob("*.json")):
         source_name = source_path.stem
@@ -686,6 +721,13 @@ def main(argv: list[str] | None = None) -> int:
         # the restored bundle is the fallback and must stay intact.
         wanted_filenames: set[str] = set()
         restored_from_cache = False
+        # Set when the upstream is unreachable and the draft cache
+        # cannot be restored from this job, but the pre-job listing
+        # proves a cached bundle exists: the source continues on
+        # the cached tag (provider-health semantics) and the
+        # patches-list fetch from the dead upstream is skipped --
+        # the cached bundle already carries it.
+        cached_tag_continued = False
         for repo_idx, repo_info in enumerate(repos_info[1:]):
             user = repo_info["user"]
             repo = repo_info["repo"]
@@ -791,6 +833,41 @@ def main(argv: list[str] | None = None) -> int:
                             repo,
                             actual_tag or tag,
                         )
+                    continue
+                # Provider-health: this job's token cannot see the
+                # draft cache, so a restore failure proves nothing.
+                # When the contents:write pre-job listing is known
+                # and holds a cached bundle for this source, the
+                # source is healthy on the cached tag -- the build
+                # job (contents:write) restores it for real.  An
+                # unknown listing, or a known listing with no cache
+                # for the source, stays fail-closed.
+                cached_tag = (
+                    cached_bundle_tags.get(name, "")
+                    if cached_listing_known and not is_cli_repo
+                    else ""
+                )
+                if (
+                    cached_tag
+                    and cached_tag.casefold() not in {"latest", "unknown"}
+                    and (
+                        not env_tag
+                        or env_tag == "latest"
+                        or cached_tag == env_tag
+                    )
+                ):
+                    logging.warning(
+                        f"  ⚠️  Upstream {user}/{repo} unreachable "
+                        f"({e}) and the draft cache is not visible "
+                        f"from this job, but the cached-bundle "
+                        f"listing proves bundle {cached_tag} is "
+                        f"cached for {name}; continuing on the "
+                        "cached tag"
+                    )
+                    restored_from_cache = True
+                    cached_tag_continued = True
+                    matched_any = True
+                    resolved_patch_release = (user, repo, cached_tag)
                     continue
                 logging.error(f"  ❌ Could not fetch release for {user}/{repo}: {e}")
                 source_failed = True
@@ -1022,7 +1099,9 @@ def main(argv: list[str] | None = None) -> int:
                 break
 
         if not source_failed:
-            patches_list_file = PATCHES_LIST_FILES.get(name)
+            patches_list_file = (
+                None if cached_tag_continued else PATCHES_LIST_FILES.get(name)
+            )
             if patches_list_file:
                 if resolved_patch_release is None:
                     logging.error(

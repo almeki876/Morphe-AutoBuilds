@@ -50,13 +50,17 @@ class AppStatusTests(unittest.TestCase):
         self.assertEqual(releases["discord"], "2026.01.01.0000")
 
     def test_render_shows_version_source_and_date(self) -> None:
+        # The version cell is the published leg version, never the
+        # apk_<app> latest-resolvable anchor (2026-12-25).
         rendered = status.render(
             {"apk_youtube": "21.49.127"},
             [("youtube", "morphe"), ("discord", "semicoloncolonel")],
             {"youtube": "2026.02.01.1200"},
             "en",
+            published={("youtube", "morphe"): "21.23.492"},
         )
-        self.assertIn("| YouTube | Morphe | `21.49.127` | 2026-02-01 12:00 |", rendered)
+        self.assertIn("| YouTube | Morphe | `21.23.492` | 2026-02-01 12:00 |", rendered)
+        self.assertNotIn("21.49.127", rendered)
         self.assertIn("| Discord | semicoloncolonel | — | — |", rendered)
 
     def test_render_japanese_header(self) -> None:

@@ -263,7 +263,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-25 patch-bundle cache intra-tag prune (+5,
 # test_download_all_tools / test_patch_bundle_cache)
 # -- floor 3143 + 5 = 3148.
-MINIMUM_DISCOVERED_TESTS = 3148
+# 2026-12-25 prerelease ordering / channel tag / toolchain anchor /
+# App Status published version / provider-health cached bundle
+# (+23, test_prerelease_ordering_regressions)
+# -- floor 3148 + 23 = 3171.
+MINIMUM_DISCOVERED_TESTS = 3171
 
 
 def count_discovered(root: Path = ROOT) -> int:

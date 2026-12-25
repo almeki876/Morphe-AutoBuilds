@@ -3,9 +3,13 @@
 The pages answer, for every configured app/source target: which
 version was last built, and when it last shipped successfully.
 
-- Last built version comes from ``last-tags.json`` (the ``apk_<app>``
-  keys that save_successful_state advances only after a release is
-  published).
+- Last built version is the version actually published for that
+  app/source leg, read from the release-details archive (the
+  per-variant build report).  The ``apk_<app>`` keys in
+  ``last-tags.json`` are the latest *resolvable* APK version, which
+  is routinely newer than the patch-compatible version that was
+  built; printing them as the built version mislabelled 56 of 93
+  legs (2026-12-25).
 - The last successful release comes from the committed
   release-details archive: its per-release directories are named by
   their minute-granular tags (``YYYY.MM.DD.HHMM``, JST) and hold one
@@ -87,6 +91,70 @@ def last_successful_releases(
             if app_dir.is_dir() and app_dir.name not in latest:
                 latest[app_dir.name] = tag
     return latest
+
+
+def published_versions(
+    details_root: Path = DETAILS_ROOT,
+) -> dict[tuple[str, str], str]:
+    """Map (app, source) -> newest published version in the archive.
+
+    Each release directory holds ``apps/<app>/variants/<source>/``
+    with a developer build report naming the exact version that
+    shipped for that leg.  Newest release tag first; the first
+    version found per leg wins.
+    """
+    versions: dict[tuple[str, str], str] = {}
+    if not details_root.is_dir():
+        return versions
+    tags = sorted(
+        (
+            entry.name
+            for entry in details_root.iterdir()
+            if entry.is_dir() and _TAG_RE.match(entry.name)
+        ),
+        reverse=True,
+    )
+    for tag in tags:
+        apps_dir = details_root / tag / "apps"
+        if not apps_dir.is_dir():
+            continue
+        for app_dir in sorted(apps_dir.iterdir()):
+            variants_dir = app_dir / "variants"
+            if not app_dir.is_dir() or not variants_dir.is_dir():
+                continue
+            for variant_dir in sorted(variants_dir.iterdir()):
+                key = (app_dir.name, variant_dir.name)
+                if not variant_dir.is_dir() or key in versions:
+                    continue
+                version = ""
+                report_path = (
+                    variant_dir / "developer" / "build-report.json"
+                )
+                try:
+                    report = json.loads(
+                        report_path.read_text(encoding="utf-8")
+                    )
+                except (OSError, json.JSONDecodeError):
+                    report = None
+                if isinstance(report, dict):
+                    version = str(report.get("version") or "").strip()
+                if not version:
+                    try:
+                        readme = (variant_dir / "README.md").read_text(
+                            encoding="utf-8"
+                        )
+                    except OSError:
+                        readme = ""
+                    match = re.search(
+                        r"^- \*\*Version:\*\* `([^`]+)`",
+                        readme,
+                        re.MULTILINE,
+                    )
+                    if match:
+                        version = match.group(1).strip()
+                if version:
+                    versions[key] = version
+    return versions
 
 
 def load_outcomes(path: Path = HISTORY_FILE) -> dict[tuple[str, str], str]:
@@ -396,6 +464,7 @@ def render(
     generated_at: str = "",
     stale: bool = False,
     provider_info: dict[str, dict] | None = None,
+    published: dict[tuple[str, str], str] | None = None,
 ) -> str:
     text = _TEXT[language]
     lines = [
@@ -419,14 +488,15 @@ def render(
     ]
     withheld = exclusions or set()
     for app, source in targets:
-        # HQ-M-61: per-source version — prefer an explicit per-source
-        # state key or the deciding leg's own version; only fall back
-        # to the app-level recorded value when neither exists.
+        # The published version for this leg decides.  The
+        # app-level ``apk_<app>`` anchor is the latest resolvable
+        # APK version, not the built one, and must never be printed
+        # as the last built version (2026-12-25).
         detail = (details or {}).get((app, source)) or {}
         version = (
-            str(state.get(f"apk_{app}__{source}") or "").strip()
+            str((published or {}).get((app, source)) or "").strip()
+            or str(state.get(f"apk_{app}__{source}") or "").strip()
             or str(detail.get("version") or "").strip()
-            or str(state.get(f"apk_{app}") or "").strip()
         )
         version_cell = f"`{version}`" if version else "—"
         tag = releases.get(app)
@@ -506,6 +576,7 @@ def render_files(
     state = load_state(state_path)
     targets = configured_target_order()
     releases = last_successful_releases(details_root)
+    published = published_versions(details_root)
     outcomes = load_outcomes(history_path)
     details = load_outcome_details(history_path)
     exclusions = load_exclusions(exclusions_path)
@@ -521,13 +592,13 @@ def render_files(
             state, targets, releases, "en", outcomes,
             exclusions=exclusions, details=details,
             generated_at=generated_at, stale=stale,
-            provider_info=provider_info,
+            provider_info=provider_info, published=published,
         ),
         JA_FILE.name: render(
             state, targets, releases, "ja", outcomes,
             exclusions=exclusions, details=details,
             generated_at=generated_at, stale=stale,
-            provider_info=provider_info,
+            provider_info=provider_info, published=published,
         ),
     }
 

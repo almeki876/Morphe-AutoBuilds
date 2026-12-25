@@ -415,49 +415,86 @@ def parse_header(line):
             pdict[name] = value
     return key, pdict
 
+_FILE_VERSION_RE = re.compile(
+    r"(\d+(?:\.\d+)+(?:[-_.](?:dev|rc|alpha|beta|preview|pre)(?:[._]?\d+)?)?)",
+    re.IGNORECASE,
+)
+
+
+def _file_version_key(file: Path) -> tuple:
+    """Version order of a tool filename, for newest-file selection."""
+    from src.versioning import version_name_order_key
+
+    match = _FILE_VERSION_RE.search(file.name)
+    if not match:
+        return ((0,), 0, 0)
+    return version_name_order_key(match.group(1)) or ((0,), 0, 0)
+
+
 def find_file(files: list[Path], prefix: str = None, suffix: str = None, contains: str = None, exclude: list = None) -> Path | None:
-    """Find a file with various matching criteria"""
+    """Find a file with various matching criteria.
+
+    When several files match, the newest versioned one wins:
+    superseded tool files accumulate in the restored tools cache,
+    and returning the first match let an ancient jar shadow the
+    current one (2026-12-25).  Unversioned matches keep their
+    original order.
+    """
     if exclude is None:
         exclude = []
-    
-    for file in files:
-        # Skip excluded patterns
-        if any(excl.lower() in file.name.lower() for excl in exclude):
-            continue
-            
-        # Check all criteria
-        matches = True
-        
+
+    def matches(file: Path, apply_exclude: bool) -> bool:
+        if apply_exclude and any(
+            excl.lower() in file.name.lower() for excl in exclude
+        ):
+            return False
         if prefix and not file.name.startswith(prefix):
-            matches = False
-            
+            return False
         if suffix and not file.name.endswith(suffix):
-            matches = False
-            
+            return False
         if contains and contains.lower() not in file.name.lower():
-            matches = False
-            
-        if matches:
-            return file
-    
-    # If not found with exclude, try without exclude (for fallback)
-    if exclude:
-        for file in files:
-            matches = True
-            
-            if prefix and not file.name.startswith(prefix):
-                matches = False
-                
-            if suffix and not file.name.endswith(suffix):
-                matches = False
-                
-            if contains and contains.lower() not in file.name.lower():
-                matches = False
-                
-            if matches:
-                return file
-    
+            return False
+        return True
+
+    for apply_exclude in (True, False):
+        if not apply_exclude and not exclude:
+            break
+        candidates = [
+            file for file in files if matches(file, apply_exclude)
+        ]
+        if candidates:
+            return max(
+                enumerate(candidates),
+                key=lambda item: (_file_version_key(item[1]), -item[0]),
+            )[1]
     return None
+
+
+def find_morphe_cli(files: list[Path]) -> Path | None:
+    """The newest Morphe CLI jar among downloaded/cached tool files.
+
+    The CLI asset was renamed from ``morphe-cli-*.jar`` to
+    ``morphe-desktop-*.jar``; preferring the old name whenever one
+    survived in the tools cache ran an ancient CLI over the current
+    desktop jar (2026-12-25).  Both names compete on version order
+    alone, with dev builds used only when no stable jar exists.
+    """
+    candidates = [
+        file
+        for file in files
+        if file.suffix == ".jar"
+        and "morphe" in file.name.lower()
+        and "sources" not in file.name.lower()
+        and "javadoc" not in file.name.lower()
+    ]
+    stable = [file for file in candidates if "dev" not in file.name.lower()]
+    pool = stable or candidates
+    if not pool:
+        return None
+    return max(
+        enumerate(pool),
+        key=lambda item: (_file_version_key(item[1]), -item[0]),
+    )[1]
 
 
 def find_latest_patch_bundle(
@@ -472,15 +509,13 @@ def find_latest_patch_bundle(
         candidates = [file for file in files if file.suffix in suffixes]
     if not candidates:
         return None
+    # Shared prerelease semantics: ``-dev.10`` > ``-dev.2`` and a
+    # same-core stable bundle beats its dev builds.  The old
+    # core-only key left those ties to filename order.
+    return max(
+        candidates, key=lambda file: (_file_version_key(file), file.name)
+    )
 
-    def version_key(file: Path) -> tuple[list[int], str]:
-        version_match = re.search(
-            r"(?:^|[-_])v?(\d+(?:\.\d+)+)", file.stem, re.IGNORECASE
-        )
-        version = version_match.group(1) if version_match else "0"
-        return normalize_version(version), file.name
-
-    return max(candidates, key=version_key)
 
 def find_apksigner() -> str | None:
     """Locate apksigner in the pinned build-tools version only (RC7-02).

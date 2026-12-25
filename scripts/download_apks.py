@@ -26,8 +26,7 @@ def _find_tools(source: str) -> tuple[list[Path], Path, Path]:
     is_morphe = is_morphe or any(f.suffix == ".mpp" for f in files)
     is_morphe = is_morphe or "morphe" in source.lower() or "custom" in source.lower()
     cli = (
-        utils.find_file(files, contains="morphe-cli", suffix=".jar", exclude=["dev"])
-        or utils.find_file(files, contains="morphe", suffix=".jar")
+        utils.find_morphe_cli(files)
         if is_morphe
         else utils.find_file(files, contains="revanced-cli", suffix=".jar")
     )

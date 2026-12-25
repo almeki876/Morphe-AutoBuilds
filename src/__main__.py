@@ -2009,10 +2009,7 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
 
     # ── 3. Locate CLI and patch bundle ───────────────────────────────────────
     if is_morphe:
-        cli = (
-            utils.find_file(download_files, contains="morphe-cli", suffix=".jar", exclude=["dev"])
-            or utils.find_file(download_files, contains="morphe", suffix=".jar")
-        )
+        cli = utils.find_morphe_cli(download_files)
         bundle = utils.find_latest_patch_bundle(download_files, (".mpp",))
     else:
         cli = utils.find_file(download_files, contains="revanced-cli", suffix=".jar")

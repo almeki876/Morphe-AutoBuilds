@@ -69,10 +69,7 @@ def find_cli_and_bundle(tool_name: str):
         is_morphe = any(f.suffix == ".mpp" for f in files)
 
     if is_morphe:
-        cli = (
-            utils.find_file(files, contains="morphe-cli", suffix=".jar", exclude=["dev"])
-            or utils.find_file(files, contains="morphe", suffix=".jar")
-        )
+        cli = utils.find_morphe_cli(files)
         bundle = (
             utils.find_file(files, contains="patches", suffix=".mpp")
             or utils.find_file(files, suffix=".mpp")

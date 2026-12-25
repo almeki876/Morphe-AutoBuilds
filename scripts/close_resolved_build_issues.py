@@ -239,11 +239,13 @@ def _excluded_pairs(exclusions: list[dict] | None) -> set[tuple[str, str]]:
     }
 
 
-def _version_key(version: str) -> tuple[int, ...] | None:
-    parts = re.findall(r"\d+", version or "")
-    if not parts:
-        return None
-    return tuple(int(part) for part in parts)
+def _version_key(version: str) -> tuple | None:
+    # Shared order key: a prerelease number (``-dev.1`` / ``-rc0``)
+    # is not an extra version component, so a same-core stable
+    # success is never read as older than a prerelease failure.
+    from src.versioning import version_name_order_key
+
+    return version_name_order_key(version or "")
 
 
 def _body_field(body: str, label: str) -> str:

@@ -153,10 +153,26 @@ def _verification_error(
 
 
 def _tag_file(paths: list[Path]) -> Path | None:
-    for path in sorted(paths, key=lambda item: item.name):
-        if _TOOL_VERSION_RE.search(path.name):
-            return path
-    return None
+    """Newest versioned file, never the first name in sorted order.
+
+    Superseded jars/bundles accumulate in the tools directory (the
+    Actions tools cache is prefix-restored), so the oldest name
+    winning here pinned the recorded toolchain anchor to an ancient
+    pair forever (2026-12-25: CLI v2.6.3 / patches v2.6.0-dev.10
+    while upstream was at v2.8.x).  Version order decides, with the
+    shared prerelease semantics; the name only breaks exact ties.
+    """
+    from src.versioning import version_name_order_key
+
+    versioned = []
+    for path in paths:
+        match = _TOOL_VERSION_RE.search(path.name)
+        if match:
+            key = version_name_order_key(match.group(1)) or ((0,), 0, 0)
+            versioned.append((key, path.name, path))
+    if not versioned:
+        return None
+    return max(versioned, key=lambda item: (item[0], item[1]))[2]
 
 
 def _tag_from_files(paths: list[Path]) -> str:
