@@ -233,6 +233,154 @@ class PatchBundleCacheTests(unittest.TestCase):
             old_asset.delete_asset.assert_called_once()
 
 
+class IntraTagPruneTests(unittest.TestCase):
+    """Historical files inside a current tag must be pruned, but only
+    once the manifest describes exactly the local current set."""
+
+    def _run_update(self, tmp: str, *, verifiable: bool):
+        tools_dir = Path(tmp) / "tools"
+        source_dir = tools_dir / "morphe"
+        source_dir.mkdir(parents=True)
+        bundle = _zip_bytes({"patches.txt": b"current bundle"})
+        cli = _zip_bytes({"cli.txt": b"current cli"})
+        (source_dir / "patches-v2.mpp").write_bytes(bundle)
+        (source_dir / "morphe-desktop-2.8.0-all.jar").write_bytes(cli)
+
+        def asset(filename: str, data: bytes | None = None):
+            obj = mock.Mock()
+            obj.name = patch_bundle_cache.make_asset_name(
+                "morphe", "v2.0.0", filename
+            )
+            obj.size = len(data) if data else 1
+            obj.state = "uploaded"
+            obj.digest = (
+                "sha256:" + hashlib.sha256(data).hexdigest()
+                if data is not None and verifiable
+                else None
+            )
+            obj.url = None
+            obj.browser_download_url = None
+            obj.delete_asset = mock.Mock()
+            return obj
+
+        current_bundle = asset("patches-v2.mpp", bundle)
+        current_cli = asset("morphe-desktop-2.8.0-all.jar", cli)
+        stale_bundle = asset("patches-v1.mpp")
+        stale_cli = asset("morphe-desktop-2.6.3-all.jar")
+        manifest_asset = asset("cache-manifest.json")
+        fake_release = mock.Mock()
+        fake_release.tag_name = patch_bundle_cache.CACHE_TAG
+        fake_release.get_assets.return_value = [
+            current_bundle,
+            current_cli,
+            stale_bundle,
+            stale_cli,
+            manifest_asset,
+        ]
+        fake_repo = mock.Mock()
+        fake_repo.get_releases.return_value = [fake_release]
+        fake_gh = mock.Mock()
+        fake_gh.get_repo.return_value = fake_repo
+
+        uploads: dict[str, bytes] = {}
+
+        def fake_upload(release, path, asset_name):
+            uploads[asset_name] = Path(path).read_bytes()
+            return True
+
+        with (
+            mock.patch.object(update_patch_bundle_cache, "TOOLS_DIR", tools_dir),
+            mock.patch.object(
+                update_patch_bundle_cache, "_get_github", return_value=fake_gh
+            ),
+            mock.patch.object(
+                update_patch_bundle_cache,
+                "upload_with_retry",
+                side_effect=fake_upload,
+            ),
+            mock.patch.object(
+                update_patch_bundle_cache,
+                "configured_sources",
+                return_value=["morphe"],
+            ),
+            mock.patch.object(
+                update_patch_bundle_cache,
+                "FAILURES_FILE",
+                Path(tmp) / "cache-population-failures.json",
+            ),
+            mock.patch.dict(
+                "os.environ",
+                {
+                    "GITHUB_TOKEN": "test_token",
+                    "GITHUB_REPOSITORY": "owner/repo",
+                    "SOURCE_TAGS_JSON": json.dumps({"morphe": "v2.0.0"}),
+                },
+                clear=False,
+            ),
+        ):
+            result = update_patch_bundle_cache.main()
+        return result, uploads, stale_bundle, stale_cli, current_bundle
+
+    def test_intra_tag_stale_files_pruned_after_manifest_rewrite(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            result, uploads, stale_bundle, stale_cli, current = (
+                self._run_update(tmp, verifiable=True)
+            )
+        self.assertEqual(result, 0)
+        stale_bundle.delete_asset.assert_called_once()
+        stale_cli.delete_asset.assert_called_once()
+        current.delete_asset.assert_not_called()
+        manifest_name = patch_bundle_cache.make_asset_name(
+            "morphe", "v2.0.0", "cache-manifest.json"
+        )
+        manifest = json.loads(uploads[manifest_name].decode("utf-8"))
+        self.assertEqual(
+            sorted(entry["file"] for entry in manifest["files"]),
+            ["morphe-desktop-2.8.0-all.jar", "patches-v2.mpp"],
+        )
+        self.assertEqual(
+            manifest["required_files"],
+            ["morphe-desktop-2.8.0-all.jar", "patches-v2.mpp"],
+        )
+
+    def test_intra_tag_stale_files_kept_when_manifest_cannot_be_rewritten(
+        self,
+    ) -> None:
+        # Local files cannot be comparison-verified (no digest, no
+        # download URL), so the manifest must not be rewritten and
+        # the stale assets it still lists must not be deleted:
+        # restore would fail closed on the set mismatch.
+        with tempfile.TemporaryDirectory() as tmp:
+            result, uploads, stale_bundle, stale_cli, _current = (
+                self._run_update(tmp, verifiable=False)
+            )
+        self.assertEqual(result, 0)
+        stale_bundle.delete_asset.assert_not_called()
+        stale_cli.delete_asset.assert_not_called()
+        self.assertEqual(uploads, {})
+
+    def test_plan_intra_tag_prune_legacy_duplicate_needs_canonical(self) -> None:
+        canonical = patch_bundle_cache.make_asset_name(
+            "morphe", "v2.0.0", "patches-v2.mpp"
+        )
+        legacy = "morphe--v2.0.0--patches-v2.mpp"
+        entries = [(canonical, "v2.0.0", object()), (legacy, "v2.0.0", object())]
+        self.assertEqual(
+            update_patch_bundle_cache.plan_intra_tag_prune(
+                "morphe", entries, "v2.0.0", {"patches-v2.mpp"}
+            ),
+            [legacy],
+        )
+        # Sole legacy copy of a kept file is never pruned.
+        self.assertEqual(
+            update_patch_bundle_cache.plan_intra_tag_prune(
+                "morphe", [(legacy, "v2.0.0", object())],
+                "v2.0.0", {"patches-v2.mpp"},
+            ),
+            [],
+        )
+
+
 class RestoreViaGhRealismTests(unittest.TestCase):
     """RC-D E4: restore cases the pre-seeded test could not catch."""
 

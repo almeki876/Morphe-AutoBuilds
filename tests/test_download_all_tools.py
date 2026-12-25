@@ -140,6 +140,105 @@ class DownloadAllToolsTests(unittest.TestCase):
         )
         self.assertNotIn("refs/heads/dev", downloaded_urls[-1])
 
+    def test_prune_stale_tool_files_keeps_current_set_only(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            dest = Path(temp_dir)
+            for name in (
+                "morphe-desktop-2.8.0-all.jar",
+                "morphe-desktop-2.6.3-all.jar",
+                "patches-2.0.0.mpp",
+                "patches-1.0.0.mpp",
+                "patches-list.json",
+                "notes.txt",
+            ):
+                (dest / name).write_bytes(b"x")
+            removed = download_all_tools.prune_stale_tool_files(
+                dest, {"morphe-desktop-2.8.0-all.jar", "patches-2.0.0.mpp"}
+            )
+            self.assertEqual(
+                removed,
+                [
+                    "morphe-desktop-2.6.3-all.jar",
+                    "patches-1.0.0.mpp",
+                    "patches-list.json",
+                ],
+            )
+            self.assertEqual(
+                sorted(p.name for p in dest.iterdir()),
+                [
+                    "morphe-desktop-2.8.0-all.jar",
+                    "notes.txt",
+                    "patches-2.0.0.mpp",
+                ],
+            )
+            # No bundle in the wanted set: never prune.
+            self.assertEqual(
+                download_all_tools.prune_stale_tool_files(
+                    dest, {"morphe-desktop-2.8.0-all.jar"}
+                ),
+                [],
+            )
+            self.assertTrue((dest / "patches-2.0.0.mpp").exists())
+
+    def test_successful_download_prunes_historical_tool_files(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            sources_dir = root / "sources"
+            sources_dir.mkdir()
+            (sources_dir / "good.json").write_text(
+                json.dumps([
+                    {"name": "good"},
+                    {"user": "MorpheApp", "repo": "morphe-cli", "tag": "latest"},
+                    {"user": "good-user", "repo": "good-patches", "tag": "latest"},
+                ]),
+                encoding="utf-8",
+            )
+            tools_dir = root / "tools"
+            source_dir = tools_dir / "good"
+            source_dir.mkdir(parents=True)
+            # Historical accumulation restored from the Actions cache.
+            (source_dir / "morphe-desktop-2.6.3-all.jar").write_bytes(b"old")
+            (source_dir / "patches-0.9.0.mpp").write_bytes(b"old")
+
+            fake_src = types.ModuleType("src")
+            fake_src.tool_manifest = types.ModuleType("src.tool_manifest")
+            fake_src.tool_manifest.tool_for_repo = lambda user, repo: None
+            fake_src.utils = types.ModuleType("src.utils")
+            fake_src.utils.detect_github_release = lambda user, repo, tag, **kw: {
+                "tag_name": "v1.0.0",
+                "assets": [
+                    {
+                        "name": "cli.jar" if repo == "morphe-cli" else "patches.mpp",
+                        "browser_download_url": "https://example.com/x",
+                        "digest": _BUNDLE_DIGEST,
+                    }
+                ],
+            }
+            with (
+                mock.patch.dict(
+                    sys.modules,
+                    {"src": fake_src, "src.utils": fake_src.utils, "src.tool_manifest": fake_src.tool_manifest},
+                ),
+                mock.patch.dict(
+                    os.environ,
+                    {"SOURCE_TAGS_JSON": json.dumps({"good": "v1.0.0"})},
+                    clear=False,
+                ),
+                mock.patch.object(download_all_tools, "SOURCES_DIR", sources_dir),
+                mock.patch.object(download_all_tools, "TOOLS_DIR", tools_dir),
+                mock.patch.object(
+                    download_all_tools, "download_asset",
+                    mock.Mock(side_effect=_write_download),
+                ),
+                contextlib.chdir(root),
+            ):
+                result = download_all_tools.main()
+            self.assertEqual(result, 0)
+            self.assertEqual(
+                sorted(p.name for p in source_dir.iterdir()),
+                ["cli.jar", "patches.mpp"],
+            )
+
     def test_tagged_metadata_url_requires_a_resolved_release(self) -> None:
         with self.assertRaisesRegex(ValueError, "resolved patch bundle release tag"):
             download_all_tools.tagged_patches_list_url(

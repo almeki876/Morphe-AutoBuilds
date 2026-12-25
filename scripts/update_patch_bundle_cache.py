@@ -28,6 +28,7 @@ from src.patch_bundle_cache import (
     CACHE_TAG,
     _get_github,
     _is_safe_cache_filename,
+    _parse_manifest,
     find_cache_release,
     is_cacheable_tool_file,
     is_patch_bundle_file,
@@ -713,6 +714,53 @@ def plan_asset_cap_prune(existing_assets, effective_tags, cap):
     return [name for _stamp, name in candidates[:excess]]
 
 
+def plan_intra_tag_prune(
+    source: str,
+    source_assets: list[tuple[str, str, Any]],
+    tag: str,
+    keep_filenames: set[str],
+) -> list[str]:
+    """Asset names at ``tag`` that are not part of the current set.
+
+    Historical CLI jars / patch bundles accumulate inside one tag:
+    the producer uploads every cacheable file in ``tools/<source>/``
+    and the old-tag prune only deletes whole non-current tags, so a
+    source whose tag stops moving keeps every file it ever had
+    (measured 2026-12-25: 358 of 493 draft assets, 8.84 GB, are
+    non-current files inside current tags).  The asset-count cap
+    cannot shed them either — cap candidates are non-current tags
+    only, and every source already sits at exactly one tag.
+
+    A filename in ``keep_filenames`` (the verified local set) and
+    the manifest itself are kept.  A legacy raw-named duplicate of a
+    kept filename is pruned only when the canonical encoded asset
+    for that filename is also present, so the sole copy of a kept
+    file is never deleted.  Callers must only execute this plan
+    after the tag's manifest describes exactly ``keep_filenames``:
+    restore verifies the downloaded set against the manifest
+    fail-closed, so deleting a manifest-listed file (or leaving an
+    unlisted one) makes the bundle unrestorable until healed.
+    """
+    present_names = {asset_name for asset_name, _tag, _obj in source_assets}
+    doomed: list[str] = []
+    for asset_name, asset_tag, _obj in source_assets:
+        if asset_tag != tag:
+            continue
+        parsed = parse_asset_name(asset_name)
+        if not parsed:
+            continue
+        filename = parsed[2]
+        if filename == MANIFEST_FILENAME:
+            continue
+        if filename not in keep_filenames:
+            doomed.append(asset_name)
+        elif asset_name != make_asset_name(source, tag, filename) and (
+            make_asset_name(source, tag, filename) in present_names
+        ):
+            doomed.append(asset_name)
+    return doomed
+
+
 def main() -> int:
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     repository = os.environ.get("GITHUB_REPOSITORY", "").strip()
@@ -965,6 +1013,38 @@ def main() -> int:
                 except Exception as e:
                     logging.warning("Failed to prune %s: %s", asset_name, e)
 
+    # Intra-tag stale files: assets at the current tag that are not
+    # in the local current set (historical jars/bundles carried in
+    # tools/<source>/ by the Actions cache; download_all_tools now
+    # prunes that directory to the wanted set, so they show up here
+    # as extras).  They can only be deleted once the tag's manifest
+    # describes exactly the local set — restore is fail-closed on
+    # any set mismatch — so candidate sources are forced into the
+    # manifest rewrite below and pruned after it succeeds.  The
+    # completeness guard mirrors the old-tag prune: without a
+    # complete local bundle present at the tag, nothing is deleted.
+    intra_tag_candidates: dict[str, tuple[str, set[str]]] = {}
+    for source_name, source_assets in assets_by_source.items():
+        tag = _effective_tag(source_name)
+        if not tag or tag.casefold() == "latest":
+            continue
+        local_names = _local_cacheable_filenames(source_name)
+        if not local_names or not any(
+            is_patch_bundle_file(name) for name in local_names
+        ):
+            continue
+        present_at_tag = {
+            parsed[2]
+            for asset_name, asset_tag, _obj in source_assets
+            if asset_tag == tag
+            for parsed in [parse_asset_name(asset_name)]
+            if parsed
+        }
+        if not local_names.issubset(present_at_tag):
+            continue
+        if plan_intra_tag_prune(source_name, source_assets, tag, local_names):
+            intra_tag_candidates[source_name] = (tag, local_names)
+
     # Integrity manifests (S-07): for every source whose files changed
     # this run, record the sha256 of the full local file set at its tag
     # so a later restore can verify downloaded bytes instead of
@@ -973,6 +1053,11 @@ def main() -> int:
     # cached but which has no manifest asset yet must get one too —
     # otherwise its bundle would become unrestorable forever.
     manifest_sources = set(uploaded_files)
+    # A manifest that still lists intra-tag stale files must be
+    # rewritten to the local set before those files can be pruned,
+    # even when nothing was uploaded this run.
+    manifest_sources.update(intra_tag_candidates)
+    manifest_uploaded: set[str] = set()
     if TOOLS_DIR.is_dir():
         for source_dir in sorted(TOOLS_DIR.iterdir()):
             if not source_dir.is_dir():
@@ -1070,12 +1155,80 @@ def main() -> int:
                     logging.warning("Failed to replace manifest %s: %s", manifest_asset, e)
                     continue
             if upload_with_retry(release, manifest_path, manifest_asset):
+                manifest_uploaded.add(source_name)
                 logging.info("  ⬆️  Uploaded cache manifest: %s", manifest_asset)
                 # R7-B-03: the completeness gate below reads
                 # assets_by_source, so a manifest uploaded this run
                 # must be recorded here — otherwise the gate would
                 # report the tag manifest-less right after healing it.
                 assets_by_source[source_name].append((manifest_asset, tag, None))
+
+    # Execute the intra-tag prune only where the manifest now
+    # describes exactly the local set: either it was rewritten above,
+    # or the existing manifest already does (a previous run rewrote
+    # it but a delete failed — this is the self-heal).  In every
+    # other case (manifest rewrite skipped because a local file
+    # could not be comparison-verified, manifest unreadable, set
+    # divergence) the stale assets stay: deleting a manifest-listed
+    # file would make the bundle unrestorable, while keeping them
+    # only costs space.  A failed delete after a manifest rewrite
+    # leaves extras the next run retries the same way; restore
+    # stays fail-closed in between, never installs wrong bytes.
+    for source_name, (tag, local_names) in sorted(
+        intra_tag_candidates.items()
+    ):
+        if source_name not in manifest_uploaded:
+            manifest_asset = existing_assets.get(
+                make_asset_name(source_name, tag, MANIFEST_FILENAME)
+            )
+            raw = (
+                _download_asset_bytes(manifest_asset, token)
+                if manifest_asset is not None
+                else None
+            )
+            parsed = (
+                _parse_manifest(raw, source_name, tag)
+                if raw is not None
+                else None
+            )
+            if parsed is None or set(parsed) != local_names:
+                logging.warning(
+                    "  ⚠️  Keeping intra-tag stale assets for %s@%s: "
+                    "manifest does not describe exactly the local set",
+                    source_name,
+                    tag,
+                )
+                continue
+        doomed = plan_intra_tag_prune(
+            source_name, assets_by_source[source_name], tag, local_names
+        )
+        objects = {
+            asset_name: asset_obj
+            for asset_name, _tag, asset_obj in assets_by_source[source_name]
+        }
+        for asset_name in doomed:
+            asset_obj = objects.get(asset_name)
+            if asset_obj is None:
+                logging.warning(
+                    "  ⚠️  Cannot prune intra-tag stale asset %s: "
+                    "no asset object this run",
+                    asset_name,
+                )
+                continue
+            try:
+                asset_obj.delete_asset()
+                pruned_names.add(asset_name)
+                existing_assets.pop(asset_name, None)
+                logging.info(
+                    "  🗑️  Pruned intra-tag stale cached file: %s",
+                    asset_name,
+                )
+            except Exception as e:
+                logging.warning(
+                    "Failed to prune intra-tag stale asset %s: %s",
+                    asset_name,
+                    e,
+                )
 
     # R7-B-03 legacy backfill: manifest-less tags whose bytes never
     # appear locally (dead upstream) get a FIRST-RUN TRUST manifest

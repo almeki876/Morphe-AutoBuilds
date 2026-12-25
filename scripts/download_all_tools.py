@@ -385,6 +385,62 @@ def verify_pinned_cache(tools_dir: pathlib.Path = TOOLS_DIR) -> list[str]:
     return errors
 
 
+def _is_cacheable_tool_filename(name: str) -> bool:
+    """Mirror src.patch_bundle_cache.is_cacheable_tool_file.
+
+    Kept local so this script's transport helpers stay importable
+    without the src package (see main()).
+    """
+    norm = name.casefold()
+    if norm.endswith((".mpp", ".rvp")) or norm == "patches-list.json":
+        return True
+    return norm.endswith(".jar") and not (
+        "sources" in norm or "javadoc" in norm
+    )
+
+
+def prune_stale_tool_files(
+    dest_dir: pathlib.Path, wanted_names: set[str]
+) -> list[str]:
+    """Delete cacheable tool files that are not in the current set.
+
+    The tools directory is restored from the Actions cache, so every
+    historical CLI jar / patch bundle a source ever used accumulates
+    there, is re-uploaded into the draft bundle cache under each new
+    tag, and is listed in that tag's integrity manifest — measured
+    2026-12-25: 493 draft assets / 11.37 GB for 44 sources whose
+    current set is ~135 assets / 2.53 GB.  Downstream selection only
+    ever picks the newest bundle and one CLI jar, so the historical
+    files are dead weight (and an arbitrary-order CLI pick hazard).
+
+    Only cacheable tool files are touched, and only when the wanted
+    set is non-empty and contains a patch bundle, so a partial or
+    mis-resolved download can never empty a source directory.
+    Returns the removed filenames.
+    """
+    if not wanted_names or not any(
+        name.casefold().endswith((".mpp", ".rvp"))
+        or (name.casefold().endswith(".jar") and "patch" in name.casefold())
+        for name in wanted_names
+    ):
+        return []
+    removed: list[str] = []
+    for path in sorted(dest_dir.iterdir()):
+        if (
+            path.is_file()
+            and path.name not in wanted_names
+            and _is_cacheable_tool_filename(path.name)
+        ):
+            path.unlink()
+            removed.append(path.name)
+    if removed:
+        logging.info(
+            f"  🧹 Pruned {len(removed)} stale tool file(s) from "
+            f"{dest_dir}: {', '.join(removed)}"
+        )
+    return removed
+
+
 def _is_permanent_github_error(message: str) -> bool:
     """Return whether retrying the same GitHub credential cannot help."""
     normalized = message.lower()
@@ -621,6 +677,15 @@ def main(argv: list[str] | None = None) -> int:
         source_failed = False
         source_failure_reasons = []
         resolved_patch_release: tuple[str, str, str] | None = None
+        # Filenames the current releases actually want in dest_dir.
+        # On success the directory is pruned to exactly this set so
+        # historical jars/bundles restored from the Actions tools
+        # cache do not accumulate (see prune_stale_tool_files).  A
+        # draft-cache restore fallback leaves the wanted set unknown
+        # for that repo, so pruning is disabled for the source then:
+        # the restored bundle is the fallback and must stay intact.
+        wanted_filenames: set[str] = set()
+        restored_from_cache = False
         for repo_idx, repo_info in enumerate(repos_info[1:]):
             user = repo_info["user"]
             repo = repo_info["repo"]
@@ -682,6 +747,7 @@ def main(argv: list[str] | None = None) -> int:
                 from src import patch_bundle_cache
                 restored = patch_bundle_cache.restore_cached_bundle(name, dest_dir)
                 if restored:
+                    restored_from_cache = True
                     logging.info(f"  ✅ Restored from draft release cache for {name}: {restored}")
                     matched_any = True
                     if not is_cli_repo:
@@ -762,6 +828,10 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 if is_wanted:
                     wanted_assets.append(asset)
+
+            wanted_filenames.update(
+                str(asset["name"]) for asset in wanted_assets
+            )
 
             # Integrity: when the release publishes a checksum for an asset
             # (sidecar file, aggregate checksum file, or the GitHub API
@@ -983,6 +1053,7 @@ def main(argv: list[str] | None = None) -> int:
                         source_failed = True
                         source_failure_reasons.append("failed to download patches-list.json")
                     else:
+                        wanted_filenames.add("patches-list.json")
                         try:
                             json.loads(dest_file.read_text(encoding="utf-8"))
                         except (OSError, json.JSONDecodeError) as error:
@@ -1005,6 +1076,8 @@ def main(argv: list[str] | None = None) -> int:
             # Clean up incomplete directory
             shutil.rmtree(dest_dir, ignore_errors=True)
         else:
+            if not restored_from_cache:
+                prune_stale_tool_files(dest_dir, wanted_filenames)
             # Record the tag that was actually resolved for the patch
             # repo, not the requested selector (M-13).
             succeeded_sources[name] = (
