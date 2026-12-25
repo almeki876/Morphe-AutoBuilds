@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-26 01:58 JST
+- Last updated: 2026-12-26 02:25 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -220,23 +220,23 @@ Release `2026.12.25.1547` (0 day(s) old)
 
 ### Prime Video
 
-Release `2026.12.25.2310` (0 day(s) old)
+Release `2026.12.26.0215` (0 day(s) old)
 
-[Prime Video (arm64-v8a) v3.0.483.2247 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2310/prime-video-arm64-v8a-semicoloncolonel-v3.0.483.2247.apk)
+[Prime Video (arm64-v8a) v3.0.485.4147 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0215/prime-video-arm64-v8a-semicoloncolonel-v3.0.485.4147.apk)
 
 ## [hxreborn](https://github.com/hxreborn/morphe-patches)
 
 ### Duolingo
 
-Release `2026.12.25.2310` (0 day(s) old)
+Release `2026.12.26.0215` (0 day(s) old)
 
-[Duolingo (arm64-v8a) v6.108.3 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2310/duolingo-arm64-v8a-hxreborn-v6.108.3.apk)
+[Duolingo (arm64-v8a) v6.109.5 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0215/duolingo-arm64-v8a-hxreborn-v6.109.5.apk)
 
 ### Proton Mail
 
-Release `2026.12.25.2310` (0 day(s) old)
+Release `2026.12.26.0215` (0 day(s) old)
 
-[Proton Mail (arm64-v8a) v7.12.13 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2310/proton-mail-arm64-v8a-hxreborn-v7.12.13.apk)
+[Proton Mail (arm64-v8a) v7.12.14 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0215/proton-mail-arm64-v8a-hxreborn-v7.12.14.apk)
 
 ### Musicolet
 
@@ -338,9 +338,9 @@ Release `2026.12.25.2310` (0 day(s) old)
 
 ### Google Photos
 
-Release `2026.12.25.2310` (0 day(s) old)
+Release `2026.12.26.0215` (0 day(s) old)
 
-[Google Photos (arm64-v8a) v7.92.0.977185651 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2310/google-photos-arm64-v8a-rookie-v7.92.0.977185651.apk)
+[Google Photos (arm64-v8a) v8.2.1.1030128190 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0215/google-photos-arm64-v8a-rookie-v8.2.1.1030128190.apk)
 
 ### Google Recorder
 

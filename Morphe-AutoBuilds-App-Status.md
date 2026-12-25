@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-26 01:59 JST
+- Generated: 2026-12-26 02:25 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -15,15 +15,15 @@ Last built version and last successful release (date and time, JST) for every co
 | YouTube Music | Anddea | `9.15.51` | 2026-12-22 12:23 | OK |
 | YouTube Music | lavinhoque33 | `9.50.51` | 2026-12-26 01:42 | OK |
 | AdGuard | rushiranpise | `4.14.68` | 2026-12-25 15:47 | OK |
-| Prime Video | semicoloncolonel | `3.0.483.2247` | 2026-12-25 23:10 | OK |
-| Duolingo | hxreborn | `6.108.3` | 2026-12-25 23:10 | OK |
+| Prime Video | semicoloncolonel | `3.0.485.4147` | 2026-12-26 02:15 | OK |
+| Duolingo | hxreborn | `6.109.5` | 2026-12-26 02:15 | OK |
 | Nova Launcher | Entree3k | `88600 (8.8.6)` | 2026-12-23 05:27 | OK |
 | Proton VPN | rushiranpise | `5.19.78.0` | 2026-12-25 15:47 | OK |
 | Smart Launcher | heval99 | `6.6 build 031` | 2026-12-25 12:24 | OK |
 | SoundCloud | V4n1X | `2026.11.20-release` | 2026-12-22 07:18 | OK |
 | WPS Office | ginDoki19 | `26.12.1` | 2026-12-25 12:24 | OK |
 | MEGA | rushiranpise | `16.12(262370820)(dcdf0a7f27)` | 2026-12-25 15:47 | OK |
-| Proton Mail | hxreborn | `7.12.13` | 2026-12-25 23:10 | OK |
+| Proton Mail | hxreborn | `7.12.14` | 2026-12-26 02:15 | OK |
 | ゆうちょ通帳 | rushiranpise universal | `24.0.0` | 2026-12-25 13:07 | OK |
 | ゆうちょ認証 | rushiranpise universal | `18.0.0` | 2026-12-25 13:07 | OK |
 | Crunchyroll | NekoGryphou | `3.125.0` | 2026-12-25 13:07 | OK |
@@ -32,7 +32,7 @@ Last built version and last successful release (date and time, JST) for every co
 | Adobe Photoshop Mix | RookieEnough | `2.6.3` | 2026-12-25 23:10 | OK |
 | Amazon Shopping | rushiranpise | `32.19.0.100` | 2026-12-25 15:47 | OK |
 | Google News | docbt | `5.163.0.947799485` | 2026-12-15 22:20 | OK |
-| Google Photos | RookieEnough | `7.92.0.977185651` | 2026-12-25 23:10 | OK |
+| Google Photos | RookieEnough | `8.2.1.1030128190` | 2026-12-26 02:15 | OK |
 | Google Recorder | RookieEnough | `4.2.20261122.1036639304` | 2026-12-25 23:10 | OK |
 | Threads | durgesh0505 | `434.0.0.41.74` | 2026-12-15 22:20 | OK |
 | TikTok | icysymmetra | `48.1.3` | 2026-12-25 13:07 | OK |
@@ -107,15 +107,15 @@ Last built version and last successful release (date and time, JST) for every co
 - **YouTube**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: APKCombo ok 0 / fail 1 / gate-rejected 0; APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 0 / fail 1 / gate-rejected 0; Aptoide ok 0 / fail 1 / gate-rejected 0; F-Droid ok 0 / fail 1 / gate-rejected 0; Google Play ok 1 / fail 1 / gate-rejected 0; Uptodown ok 0 / fail 1 / gate-rejected 0
 - **YouTube Music**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 2 / fail 0 / gate-rejected 1
 - **AdGuard**: Order: GitHub → APKMirror → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
-- **Prime Video**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
-- **Duolingo**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Prime Video**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
+- **Duolingo**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Nova Launcher**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Proton VPN**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Smart Launcher**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **SoundCloud**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **WPS Office**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 2 / fail 0 / gate-rejected 0
 - **MEGA**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
-- **Proton Mail**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Proton Mail**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **ゆうちょ通帳**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 15 / fail 0 / gate-rejected 0
 - **ゆうちょ認証**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 15 / fail 0 / gate-rejected 0
 - **Crunchyroll**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
@@ -124,13 +124,13 @@ Last built version and last successful release (date and time, JST) for every co
 - **Adobe Photoshop Mix**: Order: Google Play → GitHub → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid → APKMirror / Last successful: APKPure / Basis: APKMirror ok 0 / fail 5 / gate-rejected 0; APKPure ok 4 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 3 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
 - **Amazon Shopping**: Order: Google Play → APKPure → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Google News**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
-- **Google Photos**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
+- **Google Photos**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: APKPure / Basis: APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 1 / fail 0 / gate-rejected 0; Google Play ok 1 / fail 0 / gate-rejected 0
 - **Google Recorder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 14 / fail 0 / gate-rejected 0
 - **Threads**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **TikTok**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Tumblr**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Twitch**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 3 / fail 0 / gate-rejected 0
-- **Twitch (Android TV)**: Order: Google Play → APKMirror → GitHub → Softonic → F-Droid → APKPure → Uptodown → Aptoide → APKCombo / Last successful: APKMirror / Basis: APKCombo ok 0 / fail 3 / gate-rejected 0; APKMirror ok 3 / fail 3 / gate-rejected 0; APKPure ok 0 / fail 3 / gate-rejected 0; Aptoide ok 0 / fail 3 / gate-rejected 0; F-Droid ok 0 / fail 3 / gate-rejected 0; Google Play ok 0 / fail 0 / gate-rejected 0; Uptodown ok 0 / fail 3 / gate-rejected 0
+- **Twitch (Android TV)**: Order: Google Play → APKMirror → GitHub → Softonic → APKPure → F-Droid → Uptodown → Aptoide → APKCombo / Last successful: APKMirror / Basis: APKCombo ok 0 / fail 3 / gate-rejected 0; APKMirror ok 3 / fail 3 / gate-rejected 0; APKPure ok 0 / fail 3 / gate-rejected 0; Aptoide ok 0 / fail 3 / gate-rejected 0; F-Droid ok 0 / fail 3 / gate-rejected 0; Google Play ok 0 / fail 0 / gate-rejected 0; Uptodown ok 0 / fail 3 / gate-rejected 0
 - **1.1.1.1**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Word**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Windscribe VPN**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 2 / fail 0 / gate-rejected 0
