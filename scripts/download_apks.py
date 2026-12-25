@@ -340,10 +340,17 @@ def _request_japan_first_handoff(app_name: str) -> None:
         )
     if not _japan_handoff_enabled(app_name) or _tailscale_fallback_active():
         return
-    raise RuntimeError(
+    handoff = RuntimeError(
         f"{app_name} is configured for japan-first egress; requesting the workflow "
         "Tailscale retry before Google Play/provider network access"
     )
+    # The hybrid latest-first wrapper must not treat this as a
+    # latest-version failure: no provider round has run yet, so
+    # falling back to an older cached version here would publish
+    # the old version and suppress the workflow Japan stage that
+    # exists to fetch the latest one.
+    handoff.japan_handoff = True  # type: ignore[attr-defined]
+    raise handoff
 
 
 def _final_tailscale_provider_retry_enabled(app_name: str) -> bool:
@@ -718,43 +725,208 @@ def _download_browser_candidate(
     )
 
 
+def _warn_below_compatible_maximum(
+    app_name: str, version: str, latest: VersionCandidate
+) -> None:
+    """Make a below-maximum publication loud, never silent.
+
+    The marker tail is machine-readable: record_download_status.py
+    copies it into the per-leg download-status artifact, so the
+    published-below-maximum fact survives outside the job log.
+    """
+    logging.warning(
+        "⚠️ published below compatible maximum: %s < %s for %s "
+        "(cache-first hybrid fallback; the bundle-specified latest "
+        "compatible version could not be fetched) "
+        "below_compatible_maximum=%s compatible_maximum=%s",
+        version,
+        latest.canonical,
+        app_name,
+        version,
+        latest.canonical,
+    )
+
+
+def _is_below_compatible_maximum(
+    version: str, latest: VersionCandidate
+) -> bool:
+    return not latest.name_matches(version) and version != (latest.code or "")
+
+
 def _download(
     app_name: str,
     source: str,
     arch: str,
     *,
     skip_play: bool = False,
+    _scope_candidates: list[VersionCandidate] | None = None,
+    _resolved: tuple[str, Path, Path, list[VersionCandidate]] | None = None,
+    _allow_hybrid: bool = True,
 ) -> tuple[Path, str]:
-    package = providers.configured_package(app_name)
-    if not package:
-        raise RuntimeError(f"No package ID configured for {app_name}")
-    # PDCA P-03 migration: drop phantom failure history recorded
-    # for providers that were never attempted, before any ordering
-    # or circuit decision reads it.  The refreshed state is saved
-    # by flush_outcomes and merged by the persist job.
-    try:
-        providers.prune_phantom_health()
-    except Exception as error:
-        logging.warning(
-            "⚠️  Provider health phantom prune failed for %s: %s",
-            app_name,
-            error,
+    if _resolved is not None:
+        package, cli, bundle, candidates = _resolved
+    else:
+        package = providers.configured_package(app_name)
+        if not package:
+            raise RuntimeError(f"No package ID configured for {app_name}")
+        # PDCA P-03 migration: drop phantom failure history recorded
+        # for providers that were never attempted, before any ordering
+        # or circuit decision reads it.  The refreshed state is saved
+        # by flush_outcomes and merged by the persist job.
+        try:
+            providers.prune_phantom_health()
+        except Exception as error:
+            logging.warning(
+                "⚠️  Provider health phantom prune failed for %s: %s",
+                app_name,
+                error,
+            )
+        _, cli, bundle = _find_tools(source)
+        patch_candidates = utils.get_supported_version_candidates(package, str(cli), str(bundle))
+        candidates = providers.resolve_patch_candidates(app_name, package, patch_candidates)
+        if patch_candidates:
+            logging.info(
+                "🧩 Patch-compatible release identities for %s: %s",
+                app_name,
+                ", ".join(candidate.describe() for candidate in candidates),
+            )
+    if _scope_candidates is not None:
+        candidates = _scope_candidates
+    elif _allow_hybrid and len(candidates) > 1:
+        # Cache-first hybrid (owner decision 2026-12-26): in
+        # principle fetch what the bundle specifies -- the latest
+        # compatible version first, through the providers.  An
+        # older cached version may only win after that round has
+        # actually failed, and then only with a loud warning.
+        # Previously the cache restore below walked every
+        # candidate before any provider ran, so "latest uncached,
+        # older cached" published the older version forever and
+        # silently (13 legs, 2026-12-25).
+        latest, older = candidates[0], candidates[1:]
+        resolved = (package, cli, bundle, candidates)
+        if not skip_play:
+            restored_latest = _restore_cached_candidate(
+                app_name, package, arch, [latest]
+            )
+            if restored_latest is not None:
+                return restored_latest
+        older_cached = any(
+            candidate.canonical
+            and apk_cache.has_cached(
+                package, candidate.canonical, app_name, arch=arch
+            )
+            for candidate in older
         )
-    _, cli, bundle = _find_tools(source)
-    patch_candidates = utils.get_supported_version_candidates(package, str(cli), str(bundle))
-    candidates = providers.resolve_patch_candidates(app_name, package, patch_candidates)
-    if patch_candidates:
-        logging.info(
-            "🧩 Patch-compatible release identities for %s: %s",
-            app_name,
-            ", ".join(candidate.describe() for candidate in candidates),
-        )
+        if older_cached:
+            logging.info(
+                "🧩 %s: latest compatible %s is not cached but an older "
+                "compatible version is; trying the bundle-specified "
+                "latest through the providers first",
+                app_name,
+                latest.canonical,
+            )
+            try:
+                result = _download(
+                    app_name,
+                    source,
+                    arch,
+                    skip_play=skip_play,
+                    _scope_candidates=[latest],
+                    _resolved=resolved,
+                    _allow_hybrid=False,
+                )
+                # A configured pin/fallback inside a platform can
+                # still return an older version from a latest-only
+                # round; that publication is below the maximum and
+                # must be warned about, never silent.
+                if _is_below_compatible_maximum(result[1], latest):
+                    _warn_below_compatible_maximum(
+                        app_name, result[1], latest
+                    )
+                return result
+            except Exception as error:
+                if getattr(error, "japan_handoff", False):
+                    raise
+                logging.warning(
+                    "⚠️ %s: fetching latest compatible %s failed (%s: %s); "
+                    "falling back to the older cached version",
+                    app_name,
+                    latest.canonical,
+                    type(error).__name__,
+                    error,
+                )
+            restored_old = _restore_cached_candidate(
+                app_name, package, arch, older
+            )
+            if restored_old is not None:
+                _warn_below_compatible_maximum(
+                    app_name, restored_old[1], latest
+                )
+                return restored_old
+            logging.warning(
+                "⚠️ %s: older cached version could not be restored; "
+                "continuing with the remaining compatible candidates",
+                app_name,
+            )
+            result = _download(
+                app_name,
+                source,
+                arch,
+                skip_play=skip_play,
+                _scope_candidates=older,
+                _resolved=resolved,
+                _allow_hybrid=False,
+            )
+            if _is_below_compatible_maximum(result[1], latest):
+                _warn_below_compatible_maximum(app_name, result[1], latest)
+            return result
+        # No older cache to fall back to: the normal round already
+        # walks candidates newest-first.  Delegate once so a
+        # below-maximum outcome is still warned about, not silent.
+        try:
+            result = _download(
+                app_name,
+                source,
+                arch,
+                skip_play=skip_play,
+                _scope_candidates=candidates,
+                _resolved=resolved,
+                _allow_hybrid=False,
+            )
+        except Exception as error:
+            if getattr(error, "japan_handoff", False):
+                raise
+            # has_cached is name-only over a listing that can fail
+            # transiently; if the full round failed, recheck the
+            # older cache directly before giving up the leg, so a
+            # false negative at the start cannot lose the fallback
+            # the hybrid promises.  Still warned, never silent.
+            restored_old = _restore_cached_candidate(
+                app_name, package, arch, older
+            )
+            if restored_old is None:
+                raise
+            _warn_below_compatible_maximum(
+                app_name, restored_old[1], latest
+            )
+            return restored_old
+        if _is_below_compatible_maximum(result[1], latest):
+            _warn_below_compatible_maximum(app_name, result[1], latest)
+        return result
 
     # Cache is authoritative only after package/version identity validation and
     # is therefore safe to check before any external APK origin. This is the
     # fastest path for repeated builds and avoids needless Play/Tailscale work.
+    # Only the first candidate in scope may win from cache here: an
+    # older cache hit at this point is exactly the silent
+    # cache-first old-version path the hybrid abolishes (it would
+    # also fire on a has_cached false negative).  The older-cache
+    # fallback lives in the hybrid wrapper, after the latest round
+    # fails, with a warning.
     if not skip_play:
-        restored = _restore_cached_candidate(app_name, package, arch, candidates)
+        restored = _restore_cached_candidate(
+            app_name, package, arch, candidates[:1]
+        )
         if restored is not None:
             return restored
 
@@ -1281,7 +1453,19 @@ def _download(
         try:
             _enable_unique_japan_exit_node()
             os.environ["MORPHE_TAILSCALE_PROVIDER_RETRY"] = "1"
-            return _download(app_name, source, arch, skip_play=True)
+            # Preserve the candidate scope: a latest-only hybrid
+            # round must retry the latest version through Tailscale,
+            # not restore an older cached version and call it the
+            # retry's success.
+            return _download(
+                app_name,
+                source,
+                arch,
+                skip_play=True,
+                _scope_candidates=candidates,
+                _resolved=(package, cli, bundle, candidates),
+                _allow_hybrid=False,
+            )
         except Exception as error:
             logging.warning(
                 "⚠️  Final Tailscale provider retry failed for %s: %s",

@@ -1141,6 +1141,63 @@ def _manifest_code_matches(path: Path, version_code: str) -> bool:
         return False
 
 
+def has_cached(
+    package: str,
+    version: str,
+    app_name: str,
+    *,
+    arch: str | None = None,
+) -> bool:
+    """Name-only cache existence check; downloads no bytes.
+
+    The cache-first hybrid (2026-12-26) must know whether an older
+    compatible version is cached before it spends a provider round
+    on the bundle-specified latest version, without restoring (and
+    recording provenance for) the older bytes it may never publish.
+    This mirrors restore()'s name-level usability rules (prefix,
+    identity, arch profile, recorded rejections) over the local
+    staging dir and the memoized remote listing.  A True here is
+    not a guarantee restore() will succeed -- the bytes still pass
+    every integrity and identity gate there -- and a False on a
+    listing failure simply keeps the caller on its normal path.
+    """
+    if not _enabled() or not package or not version:
+        return False
+    prefixes = _asset_prefixes(package, version)
+    rejected = set(load_rejections())
+    if CACHE_DIR.exists():
+        for prefix in prefixes:
+            for candidate in CACHE_DIR.glob(f"{prefix}*"):
+                if candidate.is_file() and _name_usable(
+                    candidate.name,
+                    arch=arch,
+                    rejected=rejected,
+                    package=package,
+                    app_name=app_name,
+                ):
+                    return True
+    repository = os.getenv("BASE_APK_CACHE_REPOSITORY") or os.getenv(
+        "GITHUB_REPOSITORY"
+    )
+    token = os.getenv("GITHUB_TOKEN")
+    if not token or not repository:
+        return False
+    listing = _remote_assets(repository, CACHE_TAG, token)
+    if not listing:
+        return False
+    return any(
+        any(name.startswith(prefix) for prefix in prefixes)
+        and _name_usable(
+            name,
+            arch=arch,
+            rejected=rejected,
+            package=package,
+            app_name=app_name,
+        )
+        for name, _url in listing
+    )
+
+
 def restore(
     package: str,
     version: str,

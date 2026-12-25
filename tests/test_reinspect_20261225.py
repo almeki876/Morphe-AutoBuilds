@@ -110,7 +110,7 @@ class AppStatusPerLegDateTests(unittest.TestCase):
 
 
 class StaleArchCatalogTests(unittest.TestCase):
-    """A-D4: stale secondary-arch links are labelled, gboard's go."""
+    """A-D4 + 2026-12-26: stale secondary-arch links are dropped."""
 
     def _render(self, releases, targets):
         import tempfile
@@ -126,7 +126,7 @@ class StaleArchCatalogTests(unittest.TestCase):
             ]}))
             return render(releases, source_root=root, config_path=config)
 
-    def test_old_arch_link_carries_version_date_and_old_marker(self):
+    def test_old_arch_link_is_dropped_not_labelled(self):
         output = self._render(
             [
                 {"tag_name": "2026.12.25.1547",
@@ -145,7 +145,8 @@ class StaleArchCatalogTests(unittest.TestCase):
             [("photomath", "rushiranpise")],
         )
         self.assertIn("v8.48.0 · 2026-12-25]", output)
-        self.assertIn("v8.47.1 · 2026-07-23 · old]", output)
+        self.assertNotIn("v8.47.1", output)
+        self.assertNotIn("example.invalid/old.apk", output)
 
     def test_gboard_superseded_legs_leave_the_catalog(self):
         output = self._render(

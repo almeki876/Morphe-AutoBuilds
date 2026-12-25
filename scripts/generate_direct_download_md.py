@@ -430,18 +430,23 @@ def render(
             # W3-05: the link text names the app, not just the arch --
             # a bare [arm64-v8a] is meaningless out of context (search
             # results, screen readers, copied links).  A-D4: it also
-            # carries the asset's own version and release date, and an
-            # arch build far older than the leg's newest is marked
-            # old, so a months-old secondary-arch APK is never picked
-            # silently as if current.
+            # carries the asset's own version and release date.
+            # Owner decision 2026-12-26: an arch build far older
+            # than the leg's newest (>30 days) is dropped from the
+            # catalog entirely, all of them -- the previous
+            # "old/旧版" label still offered months-old secondary-
+            # arch APKs (universal/arm64 builds no longer produced)
+            # next to the current one.  The leg's newest asset is
+            # never stale against itself, so a leg with no current
+            # sibling keeps its only link.
             links = []
             for item in assets:
+                if _is_stale_arch(item, newest_item):
+                    continue
                 label = f"{app_label(app)} ({item.arch}) v{item.version}"
                 date = _asset_date(item.release_published_at)
                 if date:
                     label += f" · {date}"
-                if _is_stale_arch(item, newest_item):
-                    label += " · 旧版" if japanese else " · old"
                 links.append(f"[{label}]({item.url})")
             lines.extend([" · ".join(links), ""])
 

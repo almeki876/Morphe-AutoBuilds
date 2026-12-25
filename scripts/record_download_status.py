@@ -15,6 +15,9 @@ ERROR_LINE_MARKERS = ("❌", "error", "exception", "traceback", "failed", "fatal
 _VERSION_RE = re.compile(r"compatible version\s+([^\s]+)")
 _FINAL_ERROR_RE = re.compile(r"^(?:ERROR|FATAL|SEVERE)[:\s]+(.+)$")
 _CODE_MARKER_RE = re.compile(r"download_error_code=([A-Z][A-Z0-9_]*)")
+_BELOW_MAXIMUM_RE = re.compile(
+    r"below_compatible_maximum=([^\s]+) compatible_maximum=([^\s]+)"
+)
 _CATEGORY_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 
 
@@ -94,6 +97,34 @@ def failure_category(path: Path) -> str:
     return "APK_DOWNLOAD_FAILED"
 
 
+def below_compatible_maximum_fields(path: Path) -> dict[str, str]:
+    """Published-below-maximum note from the download log marker.
+
+    download_apks.py logs a machine-readable marker when the
+    cache-first hybrid falls back to an older cached version (or a
+    round otherwise publishes below the bundle-specified latest
+    compatible version).  Copying it into the status artifact keeps
+    that fact visible after the job log is gone; the last marker
+    wins because later stages supersede earlier attempts.
+    """
+    if not path.is_file():
+        return {}
+    matches = _BELOW_MAXIMUM_RE.findall(
+        path.read_text(encoding="utf-8", errors="replace")
+    )
+    if not matches:
+        return {}
+    published, maximum = matches[-1]
+    return {
+        "below_compatible_maximum": published,
+        "compatible_maximum": maximum,
+        "note": (
+            f"published below compatible maximum: {published} < {maximum} "
+            "(cache-first hybrid fallback)"
+        ),
+    }
+
+
 def tail_text(path: Path, lines: int) -> str:
     if not path.is_file():
         return "Download step did not start."
@@ -130,6 +161,10 @@ def main() -> int:
     if status == "failure":
         for key, value in failure_fields(Path("download.log")).items():
             fields.append(f"{key}={value}")
+    for key, value in below_compatible_maximum_fields(
+        Path("download.log")
+    ).items():
+        fields.append(f"{key}={value}")
     fields.extend([
         "",
         "traceback_or_error_tail<<EOF",

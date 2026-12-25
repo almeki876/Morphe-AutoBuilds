@@ -297,7 +297,12 @@ ROOT = Path(__file__).resolve().parents[1]
 # -- floor 3211 + 8 = 3219.
 # 2026-12-26 housekeeping external-trigger guard (+17,
 # test_housekeeping_slot_guard) -- floor 3219 + 17 = 3236.
-MINIMUM_DISCOVERED_TESTS = 3236
+# 2026-12-26 cache-first hybrid (all legs) + old-arch catalog
+# drop (+11, test_cache_hybrid_20261226) plus +8 discovered
+# drift from concurrent 2026-12-26 landings (reseam index etc.)
+# that arrived without a floor bump
+# -- floor 3236 + 11 + 8 = 3255.
+MINIMUM_DISCOVERED_TESTS = 3255
 
 
 def count_discovered(root: Path = ROOT) -> int:

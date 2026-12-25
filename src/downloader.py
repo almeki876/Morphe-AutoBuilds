@@ -1562,7 +1562,9 @@ def download_platform(
         candidate_codes: list[str] = []
         chain_timeout = _effective_chain_timeout()
         chain_start = time.monotonic()
-        for candidate in candidates[:candidate_limit]:
+        for candidate_index, candidate in enumerate(
+            candidates[:candidate_limit]
+        ):
             candidate_key = (candidate.name, candidate.code)
             if candidate_key in attempted:
                 continue
@@ -1575,7 +1577,16 @@ def download_platform(
                 app_name,
             )
 
-            if cache_enabled:
+            # Cache-first hybrid (2026-12-26, all apps): only the
+            # first candidate -- the bundle-specified latest in
+            # this scope -- may win from cache inside a platform
+            # walk.  An older cache hit here would pre-empt every
+            # later platform's attempt at the latest version; the
+            # older-cache fallback is owned by
+            # download_apks._download after the full latest round
+            # fails, with a below-maximum warning.  Older
+            # candidates remain fetchable in this walk.
+            if cache_enabled and candidate_index == 0:
                 cached = _restore_cached(
                     version, candidate, explicit_version=explicit_candidates
                 )
