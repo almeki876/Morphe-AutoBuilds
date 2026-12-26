@@ -1,0 +1,94 @@
+app=youtube
+source=revanced-anddea
+source_name=Anddea
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51929947114
+apk=youtube-arm64-v8a-revanced-anddea-v21.13.164.apk
+
+traceback_or_error_tail<<EOF
+[2m2026-12-26T09:55:27.375952Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.layout.theme.themePatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.layout.theme.themePatch
+[2m2026-12-26T09:55:27.376001Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.formfactor.changeFormFactorPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.formfactor.changeFormFactorPatch
+[2m2026-12-26T09:55:27.410223Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.formfactor.changeFormFactorPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.formfactor.changeFormFactorPatch
+[2m2026-12-26T09:55:27.410268Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.utils.returnyoutubedislike.returnYouTubeDislikePatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.utils.returnyoutubedislike.returnYouTubeDislikePatch
+[2m2026-12-26T09:55:27.414988Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.utils.returnyoutubedislike.returnYouTubeDislikePatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.utils.returnyoutubedislike.returnYouTubeDislikePatch
+[2m2026-12-26T09:55:27.415026Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.player.overlaybuttons.overlayButtonsPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.player.overlaybuttons.overlayButtonsPatch
+[2m2026-12-26T09:55:27.614340Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.player.overlaybuttons.overlayButtonsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.player.overlaybuttons.overlayButtonsPatch
+[2m2026-12-26T09:55:27.614395Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.shorts.components.shortsComponentPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.shorts.components.shortsComponentPatch
+[2m2026-12-26T09:55:27.664567Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.shorts.components.shortsComponentPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.shorts.components.shortsComponentPatch
+[2m2026-12-26T09:55:27.664617Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.player.action.actionButtonsPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.player.action.actionButtonsPatch
+[2m2026-12-26T09:55:27.667124Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.player.action.actionButtonsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.player.action.actionButtonsPatch
+[2m2026-12-26T09:55:27.667159Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.player.descriptions.descriptionComponentsPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.player.descriptions.descriptionComponentsPatch
+[2m2026-12-26T09:55:27.693533Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.player.descriptions.descriptionComponentsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.player.descriptions.descriptionComponentsPatch
+[2m2026-12-26T09:55:27.814388Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.utils.gms.gmsCoreSupportPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.utils.gms.gmsCoreSupportPatch
+[2m2026-12-26T09:55:27.907965Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.utils.gms.gmsCoreSupportPatch[1m}[0m[2m:[0m Routed 166 Play services constants through the app's provider choice [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.utils.gms.gmsCoreSupportPatch
+[2m2026-12-26T09:55:27.908047Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.swipe.controls.swipeControlsPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.swipe.controls.swipeControlsPatch
+[2m2026-12-26T09:55:27.944015Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.swipe.controls.swipeControlsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.swipe.controls.swipeControlsPatch
+[2m2026-12-26T09:55:27.944062Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.video.playback.videoPlaybackPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.video.playback.videoPlaybackPatch
+[2m2026-12-26T09:55:28.260469Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.video.playback.videoPlaybackPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.video.playback.videoPlaybackPatch
+[2m2026-12-26T09:55:28.260513Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.autocaptions.autoCaptionsPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.autocaptions.autoCaptionsPatch
+[2m2026-12-26T09:55:28.264879Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.autocaptions.autoCaptionsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.autocaptions.autoCaptionsPatch
+[2m2026-12-26T09:55:28.264987Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.layout.glassmenus.glassMenusPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.layout.glassmenus.glassMenusPatch
+[2m2026-12-26T09:55:28.483473Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.layout.glassmenus.glassMenusPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.layout.glassmenus.glassMenusPatch
+[2m2026-12-26T09:55:28.483702Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.video.voiceovertranslation.voiceOverTranslationPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.video.voiceovertranslation.voiceOverTranslationPatch
+[2m2026-12-26T09:55:28.486113Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.video.voiceovertranslation.voiceOverTranslationPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.video.voiceovertranslation.voiceOverTranslationPatch
+[2m2026-12-26T09:55:28.486139Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.layout.livering.openChannelOfLiveAvatarPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.layout.livering.openChannelOfLiveAvatarPatch
+[2m2026-12-26T09:55:28.489490Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.layout.livering.openChannelOfLiveAvatarPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.layout.livering.openChannelOfLiveAvatarPatch
+[2m2026-12-26T09:55:28.489510Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.video.gemini.geminiPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.video.gemini.geminiPatch
+[2m2026-12-26T09:55:28.493534Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.video.gemini.geminiPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.video.gemini.geminiPatch
+[2m2026-12-26T09:55:28.493567Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.downloads.downloadActionsPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.downloads.downloadActionsPatch
+[2m2026-12-26T09:55:28.682275Z[0m [33m WARN[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.downloads.downloadActionsPatch[1m}[0m[2m:[0m "Downloads button in You tab" is not supported in this version. Use YouTube 21.39.525. [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.downloads.downloadActionsPatch
+[2m2026-12-26T09:55:28.682398Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.downloads.downloadActionsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.downloads.downloadActionsPatch
+[2m2026-12-26T09:55:28.682501Z[0m [33m WARN[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.autocaptions.stableCaptionBlocksPatch[1m}[0m[2m:[0m Stable caption blocks requires YouTube 21.15+ [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.autocaptions.stableCaptionBlocksPatch
+[2m2026-12-26T09:55:28.682518Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.player.fullscreen.fullscreenVideoScalePatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.player.fullscreen.fullscreenVideoScalePatch
+[2m2026-12-26T09:55:28.688920Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.player.fullscreen.fullscreenVideoScalePatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.player.fullscreen.fullscreenVideoScalePatch
+[2m2026-12-26T09:55:28.688955Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.feedactions.feedVideoActionsPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.feedactions.feedVideoActionsPatch
+[2m2026-12-26T09:55:28.689616Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.feedactions.feedVideoActionsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.feedactions.feedVideoActionsPatch
+[2m2026-12-26T09:55:28.689637Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.pictureinpicture.pictureinPictureButtonPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.pictureinpicture.pictureinPictureButtonPatch
+[2m2026-12-26T09:55:28.690047Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.postimages.postImageDownloadPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.postimages.postImageDownloadPatch
+[2m2026-12-26T09:55:28.690471Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.postimages.postImageDownloadPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.postimages.postImageDownloadPatch
+[2m2026-12-26T09:55:28.690490Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.savetowatchlater.saveToWatchLaterButtonPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.savetowatchlater.saveToWatchLaterButtonPatch
+[2m2026-12-26T09:55:28.690567Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.autocaptions.captionsPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.autocaptions.captionsPatch
+[2m2026-12-26T09:55:28.690660Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.autocaptions.captionsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.general.autocaptions.captionsPatch
+[2m2026-12-26T09:55:28.690803Z[0m [32m INFO[0m [1mafter_dependents[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.pictureinpicture.pictureinPictureButtonPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.pictureinpicture.pictureinPictureButtonPatch
+[2m2026-12-26T09:55:28.690839Z[0m [32m INFO[0m [1mafter_dependents[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.reload.reloadVideoPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.reload.reloadVideoPatch
+[2m2026-12-26T09:55:28.690857Z[0m [32m INFO[0m [1mafter_dependents[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.savetowatchlater.saveToWatchLaterButtonPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.interaction.savetowatchlater.saveToWatchLaterButtonPatch
+[2m2026-12-26T09:55:28.694314Z[0m [32m INFO[0m [1mafter_dependents[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.layout.visual.visualPreferencesIconsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.layout.visual.visualPreferencesIconsPatch
+[2m2026-12-26T09:55:29.128849Z[0m [32m INFO[0m [1mafter_dependents[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.utils.gms.gmsCoreSupportPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.youtube.utils.gms.gmsCoreSupportPatch
+[2m2026-12-26T09:55:29.504078Z[0m [32m INFO[0m patch application finished
+[2m2026-12-26T09:55:29.560589Z[0m [32m INFO[0m phase started [3mphase[0m[2m=[0m"write_unsigned_artifacts"
+[2m2026-12-26T09:55:29.599534Z[0m [32m INFO[0m [1mwrite_files[0m[2m:[0m serializing APK output [3mdex_entry_count[0m[2m=[0m17 [3mdex_rewrite_count[0m[2m=[0m19 [3mstrip_signatures[0m[2m=[0mtrue
+[2m2026-12-26T09:55:30.228680Z[0m [32m INFO[0m phase started [3mphase[0m[2m=[0m"load_signing_key"
+[2m2026-12-26T09:55:30.232203Z[0m [32m INFO[0m phase started [3mphase[0m[2m=[0m"sign_artifacts"
+[2m2026-12-26T09:55:30.259512Z[0m [32m INFO[0m patched APK written [3mpath[0m[2m=[0m/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/youtube-arm64-v8a-patch-v21.13.164.apk
+[2m2026-12-26T09:55:30.329367Z[0m [32m INFO[0m patch run finished [3mapplied[0m[2m=[0m94 [3mdependencies[0m[2m=[0m131 [3mskipped[0m[2m=[0m0 [3munmountable[0m[2m=[0m0 [3mfailed[0m[2m=[0m0
+[2m2026-12-26T09:55:30.329389Z[0m [32m INFO[0m patched output ready [3mpath[0m[2m=[0m/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/youtube-arm64-v8a-patch-v21.13.164.apk
+2026-12-26 09:55:30 Validated patched APK: 129612135 bytes (ABIs: arm64-v8a)
+2026-12-26 09:55:34 Normalized patched APK ZIP headers
+2026-12-26 09:55:35 Japanese resources: present (aapt resource configuration)
+2026-12-26 09:55:35 patched output identity mismatch: verified bill.youtube 21.13.164 (2147483647)
+2026-12-26 09:55:35 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 09:55:35 [SIZE] patched: 127595055 bytes (youtube-arm64-v8a-patch-v21.13.164.apk)
+2026-12-26 09:55:35 versionCode floor for bill.youtube: 2147483647 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 09:55:41 Japanese resources: present (aapt resource configuration)
+2026-12-26 09:55:41 signed output identity mismatch: verified bill.youtube 21.13.164 (2147483647)
+2026-12-26 09:55:41 [SIZE] signed: 128742303 bytes (youtube-arm64-v8a-revanced-anddea-v21.13.164.apk)
+✅ APK built: youtube-arm64-v8a-revanced-anddea-v21.13.164.apk
+✅ Built arm64-v8a: youtube-arm64-v8a-revanced-anddea-v21.13.164.apk
+
+🎯 1 APK(s) built for 'youtube':
+   📱 youtube-arm64-v8a-revanced-anddea-v21.13.164.apk
+EOF
+
+error_lines<<EOF
+[2m2026-12-26T09:55:30.329367Z[0m [32m INFO[0m patch run finished [3mapplied[0m[2m=[0m94 [3mdependencies[0m[2m=[0m131 [3mskipped[0m[2m=[0m0 [3munmountable[0m[2m=[0m0 [3mfailed[0m[2m=[0m0
+EOF
