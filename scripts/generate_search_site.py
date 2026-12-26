@@ -166,12 +166,13 @@ def refresh_patch_records(cat: dict) -> None:
         records.append({"tag": tag, "slug": slug, "variant": variant, "report": report})
     slug_alias = {"photoshop-mix": "adobe-photoshop-mix", "lightroom": "lightroom-mobile",
                   "nova": "nova-launcher", "disney-plus": "disney-android-tv",
-                  "netflix-ninja": "netflix-android-tv"}
+                  "netflix-ninja": "netflix-android-tv",
+                  "castplugin-musicolet": "cast-plug-in-for-musicolet"}
     # release-details variant dirs are source ids; seed bundle ids
     # sometimes carry the upstream display name instead.
     variant_alias = {"revanced-anddea": "anddea", "jason": "jasonwu1994",
                      "slick": "slick-morphe", "heval": "heval99",
-                     "venus": "venusisjaded"}
+                     "venus": "venusisjaded", "rookie": "rookieenough"}
     bundles = {b["id"]: b for b in cat["bundles"]}
     for leg in cat["legs"]:
         bundle = bundles.get(leg["bundle"], {})

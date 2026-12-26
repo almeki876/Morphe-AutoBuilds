@@ -42,7 +42,11 @@ if str(ROOT) not in sys.path:
 
 from scripts import check_dispatch_quota  # noqa: E402
 
-FULL_RUN_LEGS = 138  # 141 - 3 skipped legs (paid/oversize) 2026-12-26
+# All configured legs, including the 3 paid/oversize legs skipped
+# with recorded reasons (2026-12-26).  The Obtainium bulk catalog
+# lists every leg; a full build only builds the unskipped ones.
+TOTAL_LEGS = 141
+FULL_RUN_LEGS = TOTAL_LEGS - 3
 
 
 def _load_dispatch_coverage():

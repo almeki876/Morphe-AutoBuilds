@@ -1625,6 +1625,49 @@ class ResumeReportsExclusionsTests(unittest.TestCase):
                 stack.enter_context(patch)
             create_release.create_release("t", "o/r")
 
+    def test_resume_snapshot_replaces_empty_tag_placeholder(self) -> None:
+        # 2026-12-27: a tracked empty-tag virustotal_exclusions.json
+        # in the fresh workspace was copied into the persist
+        # snapshot, suppressed recovery from the published release,
+        # and the persist job's strict load then stranded every
+        # source's state (run 51959119358 attempt 2).  A snapshot
+        # copy that does not name this release must be replaced by
+        # the release's own exclusions asset.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            snapshot = root / "persist-inputs"
+            snapshot.mkdir()
+            placeholder = {"version": 1, "release_tag": "", "exclusions": []}
+            (snapshot / "virustotal_exclusions.json").write_text(
+                json.dumps(placeholder), encoding="utf-8"
+            )
+
+            def fake_download(_tag, _repo, _name, dest):
+                Path(dest).write_text(
+                    json.dumps(self.EXCLUSIONS_PAYLOAD), encoding="utf-8"
+                )
+
+            with (
+                mock.patch.object(
+                    create_release, "snapshot_persist_inputs",
+                    return_value=snapshot,
+                ),
+                mock.patch.object(
+                    create_release.draft_release, "download_asset",
+                    side_effect=fake_download,
+                ),
+            ):
+                create_release._resume_snapshot_persist_inputs("t", "o/r")
+            recovered = json.loads(
+                (snapshot / "virustotal_exclusions.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual(recovered["release_tag"], "t")
+            self.assertEqual(
+                recovered["exclusions"][0]["app_name"], "youtube"
+            )
+
     def test_resume_reports_recovered_exclusions(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

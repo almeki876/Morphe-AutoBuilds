@@ -201,13 +201,14 @@ class RefreshObtainiumCatalogTests(unittest.TestCase):
             imported = json.loads(
                 (Path(tmp) / "obtainium-apps.json").read_text(encoding="utf-8")
             )
-            # One bulk-import entry per full-run leg. Deriving the
-            # expectation from FULL_RUN_LEGS makes a stale constant
-            # fail here instead of after the push (2026-12-26: the
-            # 46 winner legs took the full run 95 -> 141 and this
-            # assert still expected 95).
+            # One bulk-import entry per configured leg, including
+            # the paid/oversize legs a full build skips (so this is
+            # TOTAL_LEGS, not FULL_RUN_LEGS; conflating them failed
+            # 141 != 138 on 2026-12-26).  Deriving the expectation
+            # from the constant makes a stale constant fail here
+            # instead of after the push.
             self.assertEqual(
-                len(imported["apps"]), dispatch_build.FULL_RUN_LEGS
+                len(imported["apps"]), dispatch_build.TOTAL_LEGS
             )
             self.assertTrue((Path(tmp) / "obtainium").is_dir())
 

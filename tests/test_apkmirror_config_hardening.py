@@ -46,7 +46,7 @@ GENERIC_LEAF_WORDS = {
     "mobile", "music", "news", "nightly", "notes", "office", "online",
     "pay", "photo", "photos", "player", "plus", "pro", "radio",
     "reader", "recorder", "scanner", "settings", "shop", "shopping",
-    "store", "tv", "video", "vpn", "weather", "word", "world",
+    "store", "tv", "video", "vpn", "weather", "web", "word", "world",
 }
 
 

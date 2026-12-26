@@ -654,6 +654,17 @@ def _verify_published_apk_digests(
             )
 
 
+def _exclusions_name_tag(path: Path, tag: str) -> bool:
+    """Whether ``path`` is a readable exclusions file for ``tag``."""
+    if not path.is_file():
+        return False
+    try:
+        virustotal_gate.load_exclusions(path, expected_tag=tag, strict=True)
+    except Exception:  # noqa: BLE001 - any defect means "not this release"
+        return False
+    return True
+
+
 def _resume_snapshot_persist_inputs(tag: str, repository: str) -> None:
     """Assemble the persist snapshot for a resumed run (audit M-2).
 
@@ -670,17 +681,29 @@ def _resume_snapshot_persist_inputs(tag: str, repository: str) -> None:
     """
     snapshot = snapshot_persist_inputs()
     exclusions_copy = snapshot / EXCLUSIONS_PATH.name
-    if not exclusions_copy.is_file():
+    # A stale/placeholder exclusions file in the fresh workspace
+    # (2026-12-27: a tracked empty-tag copy) must not suppress
+    # recovery: the snapshot copy is only trustworthy when it
+    # names this release.  Anything else is replaced by the
+    # published release's own exclusions asset, strictly checked
+    # before it lands so a bad download cannot poison the snapshot.
+    if not _exclusions_name_tag(exclusions_copy, tag):
         snapshot.mkdir(parents=True, exist_ok=True)
+        recovered = snapshot / f".{EXCLUSIONS_PATH.name}.recovered"
         try:
             draft_release.download_asset(
-                tag, repository, EXCLUSIONS_PATH.name, exclusions_copy
+                tag, repository, EXCLUSIONS_PATH.name, recovered
             )
+            virustotal_gate.load_exclusions(
+                recovered, expected_tag=tag, strict=True
+            )
+            recovered.replace(exclusions_copy)
             print(
                 "Recovered the exclusions file from the published "
                 "release into the persist snapshot."
             )
         except Exception as error:  # noqa: BLE001 - reported, not fatal here
+            recovered.unlink(missing_ok=True)
             print(
                 "::warning::Could not recover the exclusions file "
                 f"from release {tag}: {error}"
@@ -1061,7 +1084,9 @@ def resume_published_release(tag: str, repository: str) -> None:
     # in the persist snapshot, not the working directory, so make it
     # visible to _report_exclusions() first.
     snapshot_exclusions = PERSIST_INPUTS_DIR / EXCLUSIONS_PATH.name
-    if not EXCLUSIONS_PATH.is_file() and snapshot_exclusions.is_file():
+    if snapshot_exclusions.is_file() and not _exclusions_name_tag(
+        EXCLUSIONS_PATH, tag
+    ):
         shutil.copy2(snapshot_exclusions, EXCLUSIONS_PATH)
     # B-7: a reporting failure on resume surfaces (the caller has
     # already verified publication and records published=true
