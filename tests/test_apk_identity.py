@@ -38,11 +38,15 @@ class ApkIdentityTests(unittest.TestCase):
         # UNVERIFIED is recorded on the identity and logged as a
         # warning; it never rejects.
         read_identity_mock.return_value = ApkIdentity(
-            "com.example.app", "1.2.3", "123"
+            "com.example.app", "1.2.3", "123", app_label="Example"
         )
         with self.assertLogs(level="WARNING") as logs:
             result = validate_identity(Path("app.apk"), "com.example.app")
         self.assertEqual(result.version_name, "1.2.3")
+        # The badging label must survive validation: fixed-label
+        # gates compare against it (dropping it failed every
+        # Gboard leg in build 51931972316, 2026-12-26).
+        self.assertEqual(result.app_label, "Example")
         self.assertEqual(result.japanese_resources, "unverified")
         self.assertIn("Japanese resources: unverified", "\n".join(logs.output))
 
@@ -60,6 +64,46 @@ class ApkIdentityTests(unittest.TestCase):
             "application-label-ja:'PixelBoard'\n"
         )
         self.assertEqual(identity.app_label, "PixelBoard")
+        # Badging variants carrying the same label when the plain
+        # application-label: line is absent or empty. A label no
+        # line carries stays empty (never a verified blank).
+        package_line = (
+            "package: name='com.akshaykadam.pixelboard' "
+            "versionCode='1' versionName='18.8.3'\n"
+        )
+        variants = {
+            "locale only": "application-label-ja:'PixelBoard'\n",
+            "empty default, locale value": (
+                "application-label:''\n"
+                "application-label-en:'PixelBoard'\n"
+            ),
+            "japanese preferred over other locales": (
+                "application-label-fr:'Autre'\n"
+                "application-label-ja:'PixelBoard'\n"
+            ),
+            "application summary line": (
+                "application: label='PixelBoard' icon='res/icon.png'\n"
+            ),
+            "no label anywhere": "uses-permission: name='x'\n",
+            "empty everywhere": (
+                "application-label:''\n"
+                "application: label='' icon='res/icon.png'\n"
+            ),
+        }
+        expected_labels = {
+            "locale only": "PixelBoard",
+            "empty default, locale value": "PixelBoard",
+            "japanese preferred over other locales": "PixelBoard",
+            "application summary line": "PixelBoard",
+            "no label anywhere": "",
+            "empty everywhere": "",
+        }
+        for name, badging in variants.items():
+            with self.subTest(variant=name):
+                self.assertEqual(
+                    parse_badging(package_line + badging).app_label,
+                    expected_labels[name],
+                )
         authorities = apk_identity.parse_provider_authorities(
             'A: android:authorities(0x01010018)='
             '"com.akshaykadam.pixelboard.fileprovider;'

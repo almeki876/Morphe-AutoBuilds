@@ -727,6 +727,16 @@ def record_signer_observation(
 _PACKAGE_LINE_RE = re.compile(r"^package:[^\n]*", re.MULTILINE)
 _SPLIT_TOKEN_RE = re.compile(r"\bsplit='([^']+)'")
 _APP_LABEL_RE = re.compile(r"^application-label:'([^']*)'", re.MULTILINE)
+# Badging variants that carry the same manifest label when the plain
+# ``application-label:`` line is absent or empty: locale-qualified
+# label lines (a label defined only in locale resource configs has no
+# default-config line) and the ``application: label=`` summary line.
+_APP_LABEL_LOCALE_RE = re.compile(
+    r"^application-label-([A-Za-z0-9_-]+):'([^']*)'", re.MULTILINE
+)
+_APPLICATION_LABEL_RE = re.compile(
+    r"^application:[^\n]*\blabel='([^']*)'", re.MULTILINE
+)
 _AUTHORITY_RE = re.compile(
     r'android:authorities\([^)]*\)="([^"]*)"'
 )
@@ -858,14 +868,43 @@ def parse_badging(output: str) -> ApkIdentity:
         split_match = _SPLIT_TOKEN_RE.search(line.group(0))
         if split_match:
             split_name = split_match.group(1).strip() or None
-    label_match = _APP_LABEL_RE.search(output)
     return ApkIdentity(
         package_name=match.group("package").strip(),
         version_name=match.group("name").strip(),
         version_code=code,
         split_name=split_name,
-        app_label=label_match.group(1).strip() if label_match else "",
+        app_label=_parse_app_label(output),
     )
+
+
+def _parse_app_label(output: str) -> str:
+    """Manifest app label from aapt badging output.
+
+    The plain ``application-label:`` line is authoritative when it
+    carries a value. When it is absent or empty, the same label is
+    read from the locale-qualified lines (Japanese first, then
+    English, then any locale) and finally from the
+    ``application: label=`` summary line. Empty still means "not
+    reported" -- a label no badging line carries stays empty and
+    fails any fixed-label comparison, never passes it.
+    """
+    label_match = _APP_LABEL_RE.search(output)
+    if label_match and label_match.group(1).strip():
+        return label_match.group(1).strip()
+    locale_labels = {
+        locale.casefold(): value.strip()
+        for locale, value in _APP_LABEL_LOCALE_RE.findall(output)
+        if value.strip()
+    }
+    for preferred in ("ja", "en"):
+        if preferred in locale_labels:
+            return locale_labels[preferred]
+    if locale_labels:
+        return next(iter(locale_labels.values()))
+    summary_match = _APPLICATION_LABEL_RE.search(output)
+    if summary_match:
+        return summary_match.group(1).strip()
+    return ""
 
 
 def _read_plain_apk_identity(path: Path, aapt: str) -> ApkIdentity:
@@ -1175,9 +1214,6 @@ def validate_identity(
     carry Japanese), so the inspection never rejects.
     """
     signer_sha256: tuple[str, ...] = ()
-    # aapt application-label, when the badging output carries one.
-    # Empty means "not reported", never a verified blank label.
-    app_label: str = ""
     if expected_signing_cert_sha256:
         signer_sha256 = verify_signing_cert(path, expected_signing_cert_sha256)
     elif require_signer:
@@ -1268,4 +1304,9 @@ def validate_identity(
         inspection.detail,
         identity.split_name,
         signer_sha256,
+        # The badging label must survive validation: fixed-label
+        # gates (the Gboard side-by-side legs) compare against it,
+        # and dropping it here made every such comparison read the
+        # empty default and fail (2026-12-26, build 51931972316).
+        identity.app_label,
     )
