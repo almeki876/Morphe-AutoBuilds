@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "release_tag": "2026.12.26.2035",
+  "exclusions": [
+    {
+      "app_name": "swift-backup",
+      "source": "okish",
+      "verdict": "malicious",
+      "reason": "VirusTotal did not return a passing verdict for the base APK (verdict: malicious).",
+      "base_files": [
+        "swift-backup-okish-arm64-v8a.apk"
+      ],
+      "final_files": [],
+      "malicious": 1,
+      "suspicious": 0,
+      "sha256": [
+        "f73db4caacdb273f0b68341969cf0b64d192acb7ee01133f58e28d11715d9099"
+      ],
+      "permalinks": [
+        "https://www.virustotal.com/gui/file/f73db4caacdb273f0b68341969cf0b64d192acb7ee01133f58e28d11715d9099/detection"
+      ],
+      "failures": [],
+      "apk_files": [
+        "swift-backup-arm64-v8a-okish-v5.1.1.apk"
+      ]
+    }
+  ]
+}

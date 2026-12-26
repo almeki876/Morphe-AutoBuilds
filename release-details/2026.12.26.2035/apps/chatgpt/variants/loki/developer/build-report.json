@@ -1,0 +1,70 @@
+{
+  "app_name": "chatgpt",
+  "source": "loki",
+  "patch_source": "loki",
+  "source_name": "loki",
+  "version": "1.2026.349",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 5,
+  "applied_patches": [
+    "Export chats as Markdown (ChatGPT)",
+    "Hide ads (ChatGPT)",
+    "Hide upgrade prompts (ChatGPT)",
+    "Remove screenshot detection (ChatGPT)",
+    "Remove telemetry (ChatGPT)"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Hide follow-up suggestions",
+      "reason": "[runtime-skipped] ChatGPT"
+    },
+    {
+      "name": "Temporary chats by default",
+      "reason": "[runtime-skipped] ChatGPT"
+    },
+    {
+      "name": "Copy answers as plain text",
+      "reason": "[runtime-skipped] ChatGPT"
+    },
+    {
+      "name": "Open links in your browser",
+      "reason": "[runtime-skipped] ChatGPT"
+    },
+    {
+      "name": "GmsCore support",
+      "reason": "[runtime-skipped] ChatGPT"
+    },
+    {
+      "name": "Disable Play Store updates",
+      "reason": "[runtime-skipped] ChatGPT"
+    },
+    {
+      "name": "Change package name",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Remove ads and trackers",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "chatgpt-arm64-v8a-loki-v1.2026.349.apk"
+  ],
+  "output_package": "com.openai.chatgpt",
+  "output_version_code": 2634921
+}

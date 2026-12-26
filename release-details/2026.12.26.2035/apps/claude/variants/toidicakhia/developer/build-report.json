@@ -1,0 +1,78 @@
+{
+  "app_name": "claude",
+  "source": "toidicakhia",
+  "patch_source": "toidicakhia",
+  "source_name": "toidicakhia",
+  "version": "1.261224.19",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 1,
+  "applied_patches": [
+    "Spoof Firebase signing certificate"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Enable internal settings",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Bypass TLS exposure check",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Force OkHttp engine",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Trust user certificates",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Allow screenshots",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Bypass forced updates",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable Play prompts",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable Play Store auto-updates",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "MicroG-RE support",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable telemetry",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Fake clean Sift device signals",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "claude-arm64-v8a-toidicakhia-v1.261224.19.apk"
+  ],
+  "output_package": "com.anthropic.claude",
+  "output_version_code": 26122419
+}

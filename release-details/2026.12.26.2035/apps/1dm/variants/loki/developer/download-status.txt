@@ -1,0 +1,57 @@
+app=1dm
+source=loki
+source_name=loki
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:48:32 📦 Using pre-downloaded tools from tools/loki (2 files)
+2026-12-26 11:48:35 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:48:36 cli: INFO: Package name: idm.internet.download.manager
+2026-12-26 11:48:36 cli: Most common compatible versions:
+2026-12-26 11:48:36 cli: 	20.0 (2 patches)
+2026-12-26 11:48:36 cli: 	21.0 (2 patches)
+2026-12-26 11:48:36 cli: 
+2026-12-26 11:48:36 list-versions for idm.internet.download.manager took 3.9s
+2026-12-26 11:48:36 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: idm.internet.download.manager', 'Most common compatible versions:', '\t20.0 (2 patches)', '\t21.0 (2 patches)']
+2026-12-26 11:48:36 CLI parsed compatible versions: ['21.0', '20.0']
+2026-12-26 11:48:43 APKPure history metadata status=200 package=idm.internet.download.manager
+2026-12-26 11:48:43 APKPure history metadata found 20 release row(s) for idm.internet.download.manager
+2026-12-26 11:48:43 ✓ APKPure resolved patch-required Android identity 21.0 -> 30271 (21.0) via history API
+2026-12-26 11:48:43 ✓ APKPure resolved patch-required Android identity 20.0 -> 30257 (20.0) via history API
+2026-12-26 11:48:43 🧩 Patch-compatible release identities for 1dm: 30271 (21.0), 30257 (20.0)
+2026-12-26 11:48:51 versionCode resolution source for idm.internet.download.manager 21.0: explicit-candidate
+2026-12-26 11:48:51 🔐 Trying fast gplaydl Google Play path: package=idm.internet.download.manager exact-versionCode=30271 (21.0)
+2026-12-26 11:48:52 ⚠️  Fast gplaydl failed for idm.internet.download.manager: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:48:52 🔐 Downloading current release through playfetch Google Play: package=idm.internet.download.manager device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:48:54 📥 playfetch payload progress: files=1 bytes=65536
+2026-12-26 11:48:54 📥 playfetch payload progress: files=1 bytes=14679952
+2026-12-26 11:48:55 📥 playfetch payload progress: files=1 bytes=37748448
+2026-12-26 11:48:55 📥 playfetch payload progress: files=1 bytes=68222464
+2026-12-26 11:48:56 📥 playfetch payload progress: files=2 bytes=91132504
+2026-12-26 11:48:56 📥 playfetch payload progress: files=2 bytes=92066392
+2026-12-26 11:48:57 📥 playfetch payload progress: files=2 bytes=109941208
+2026-12-26 11:48:57 📥 playfetch payload progress: files=3 bytes=136223372
+2026-12-26 11:48:58 📥 playfetch payload progress: files=3 bytes=136469132
+2026-12-26 11:48:58 📥 playfetch payload progress: files=4 bytes=137012234
+2026-12-26 11:49:16 Observed signer certificate SHA-256 for idm.internet.download.manager-google-play.apks: 9f48b6b2741fe7e4f78ea7375f469e99086c07f45a6c7f38407f0483d2451ce7
+2026-12-26 11:49:16 SIGNER_FIRST_OBSERVATION app=1dm provider=google-play signer=9f48b6b2741fe7e4f78ea7375f469e99086c07f45a6c7f38407f0483d2451ce7 date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:49:19 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:49:19 ✅ playfetch Google Play hashes and manifest verified: package=idm.internet.download.manager versionName=21.0 versionCode=30271 files=3
+2026-12-26 11:49:20 Observed signer certificate SHA-256 for idm.internet.download.manager-google-play.apks: 9f48b6b2741fe7e4f78ea7375f469e99086c07f45a6c7f38407f0483d2451ce7
+2026-12-26 11:49:22 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:49:22 ✅ playfetch current Play release exactly matches requested candidate: package=idm.internet.download.manager versionName=21.0 versionCode=30271
+2026-12-26 11:49:25 Observed signer certificate SHA-256 for idm.internet.download.manager-google-play.apks: 9f48b6b2741fe7e4f78ea7375f469e99086c07f45a6c7f38407f0483d2451ce7
+2026-12-26 11:49:27 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:49:28 🪪 Verified APK identity: package=idm.internet.download.manager versionName=21.0 versionCode=30271
+2026-12-26 11:49:29 📥 Staged integrity-checked APK cache candidate: idm.internet.download.manager 21.0 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:49:31 🧾 Recorded base APK source: 1dm 21.0 -> aurora-google-play
+2026-12-26 11:49:31 ✅ Google Play selected as APK origin for 1dm v21.0
+2026-12-26 11:49:31 Downloaded 1dm v21.0 from the provider chain into base-apk-input/1dm-loki-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:48:52 ⚠️  Fast gplaydl failed for idm.internet.download.manager: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the co
+EOF

@@ -1,0 +1,47 @@
+app=adguard
+source=heval
+source_name=heval
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:54:22 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)
+2026-12-26 11:54:23 cli: INFO: Package name: com.adguard.android
+2026-12-26 11:54:23 cli: Most common compatible versions:
+2026-12-26 11:54:23 cli: 	4.16.3 [versionCodes: ARM64_V8A=42423001, ARMEABI_V7A=42423001, X86_64=42423001, X86=42423001] (6 patches)
+2026-12-26 11:54:23 cli: 
+2026-12-26 11:54:23 list-versions for com.adguard.android took 4.3s
+2026-12-26 11:54:23 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adguard.android', 'Most common compatible versions:', '\t4.16.3 [versionCodes: ARM64_V8A=42423001, ARMEABI_V7A=42423001, X86_64=42423001, X86=42423001] (6 patches)']
+2026-12-26 11:54:23 CLI parsed compatible versions: ['42423001 (4.16.3)']
+2026-12-26 11:54:24 📦 Using pre-downloaded tools from tools/heval (2 files)
+2026-12-26 11:54:25 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:54:26 cli: INFO: Package name: com.adguard.android
+2026-12-26 11:54:26 cli: Most common compatible versions:
+2026-12-26 11:54:26 cli: 	4.16.3 [versionCodes: ARM64_V8A=42423001, ARMEABI_V7A=42423001, X86_64=42423001, X86=42423001] (6 patches)
+2026-12-26 11:54:26 cli: 
+2026-12-26 11:54:26 list-versions for com.adguard.android took 1.6s
+2026-12-26 11:54:26 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adguard.android', 'Most common compatible versions:', '\t4.16.3 [versionCodes: ARM64_V8A=42423001, ARMEABI_V7A=42423001, X86_64=42423001, X86=42423001] (6 patches)']
+2026-12-26 11:54:26 CLI parsed compatible versions: ['42423001 (4.16.3)']
+2026-12-26 11:54:34 APKPure history metadata status=200 package=com.adguard.android
+2026-12-26 11:54:34 APKPure history metadata found 20 release row(s) for com.adguard.android
+2026-12-26 11:54:34 APKPure CMS archive found 36 release row(s) for com.adguard.android
+2026-12-26 11:54:35 Uptodown API byPackagename status=526 package=com.adguard.android
+2026-12-26 11:54:35 Uptodown API package search status=526 package=com.adguard.android
+2026-12-26 11:54:37 Uptodown exact current metadata status=200 package=com.adguard.android
+2026-12-26 11:54:38 🧩 Patch-compatible release identities for adguard: 42423001 (4.16.3)
+2026-12-26 11:54:45 🔍 github: trying compatible version 42423001 (4.16.3) for adguard
+2026-12-26 11:54:51 Fetched latest release: v4.16.3
+2026-12-26 11:54:51 github: matched asset 'adguard-4.16.3.apk' for adguard v4.16.3
+2026-12-26 11:54:53 URL: https://release-assets.githubusercontent.com/github-production-release-asset/41300071/53eddfb7-48cc-4c72-9904-5c4e976e1891 [81271391/81271391] -> "adguard-github-4.16.3.apk" [1]
+2026-12-26 11:54:54 Observed signer certificate SHA-256 for adguard-github-4.16.3.apk: bdcc3c69c26d4627773ae6d7e7e5b2c89e94ed8dc02261525ff80ac4c9412db7
+2026-12-26 11:54:55 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:54:56 🧾 Recorded base APK source: adguard 4.16.3 -> GitHub (AdguardTeam/AdguardForAndroid)
+2026-12-26 11:54:56 ✅ github: downloaded adguard v4.16.3 -> adguard-github-4.16.3.apk
+2026-12-26 11:54:56 ⏱️  github: candidate 4.16.3 for adguard succeeded in 10.5s
+2026-12-26 11:54:56 Observed signer certificate SHA-256 for adguard-github-4.16.3.apk: bdcc3c69c26d4627773ae6d7e7e5b2c89e94ed8dc02261525ff80ac4c9412db7
+2026-12-26 11:54:57 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:54:57 🪪 Verified APK identity: package=com.adguard.android versionName=4.16.3 versionCode=42423001
+2026-12-26 11:54:57 Downloaded adguard v4.16.3 from the provider chain into base-apk-input/adguard-heval-arm64-v8a.apk
+EOF

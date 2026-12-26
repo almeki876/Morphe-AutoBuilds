@@ -1,0 +1,54 @@
+app=shazam
+source=heval
+source_name=heval
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:54:50 📦 Using pre-downloaded tools from tools/heval (2 files)
+2026-12-26 11:54:51 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:54:53 cli: INFO: Package name: com.shazam.android
+2026-12-26 11:54:53 cli: Most common compatible versions:
+2026-12-26 11:54:53 cli: 	17.3.0-261203 [versionCodes: ARM64_V8A=1700300, ARMEABI_V7A=1700300, X86_64=1700300, X86=1700300] (5 patches)
+2026-12-26 11:54:53 cli: 
+2026-12-26 11:54:53 list-versions for com.shazam.android took 2.3s
+2026-12-26 11:54:53 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.shazam.android', 'Most common compatible versions:', '\t17.3.0-261203 [versionCodes: ARM64_V8A=1700300, ARMEABI_V7A=1700300, X86_64=1700300, X86=1700300] (5 patches)']
+2026-12-26 11:54:53 CLI parsed compatible versions: ['1700300 (17.3.0-261203)']
+2026-12-26 11:54:59 APKPure history metadata status=200 package=com.shazam.android
+2026-12-26 11:54:59 APKPure history metadata found 20 release row(s) for com.shazam.android
+2026-12-26 11:54:59 ✓ APKPure resolved patch-required Android identity 1700300 (17.3.0-261203) -> 1700300 (17.3.0-261203) via history API
+2026-12-26 11:54:59 🧩 Patch-compatible release identities for shazam: 1700300 (17.3.0-261203)
+2026-12-26 11:55:06 versionCode resolution source for com.shazam.android 17.3.0-261203: explicit-candidate
+2026-12-26 11:55:06 🔐 Trying fast gplaydl Google Play path: package=com.shazam.android exact-versionCode=1700300 (17.3.0-261203)
+2026-12-26 11:55:07 ⚠️  Fast gplaydl failed for com.shazam.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:55:07 🔐 Downloading current release through playfetch Google Play: package=com.shazam.android device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:55:08 📥 playfetch payload progress: files=1 bytes=0
+2026-12-26 11:55:09 📥 playfetch payload progress: files=1 bytes=131072
+2026-12-26 11:55:09 📥 playfetch payload progress: files=1 bytes=6291408
+2026-12-26 11:55:10 📥 playfetch payload progress: files=1 bytes=7225296
+2026-12-26 11:55:10 📥 playfetch payload progress: files=2 bytes=23396134
+2026-12-26 11:55:11 📥 playfetch payload progress: files=2 bytes=26640150
+2026-12-26 11:55:11 📥 playfetch payload progress: files=3 bytes=43438817
+2026-12-26 11:55:12 📥 playfetch payload progress: files=4 bytes=43545523
+2026-12-26 11:55:12 📥 playfetch payload progress: files=5 bytes=44018230
+2026-12-26 11:55:17 Observed signer certificate SHA-256 for com.shazam.android-google-play.apks: bffeb14903fbc92fffe6404a3654098a3f85c81a3513afd5dceac121cd678d1c
+2026-12-26 11:55:17 SIGNER_FIRST_OBSERVATION app=shazam provider=google-play signer=bffeb14903fbc92fffe6404a3654098a3f85c81a3513afd5dceac121cd678d1c date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:55:17 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:55:17 ✅ playfetch Google Play hashes and manifest verified: package=com.shazam.android versionName=17.3.0-261203 versionCode=1700300 files=4
+2026-12-26 11:55:18 Observed signer certificate SHA-256 for com.shazam.android-google-play.apks: bffeb14903fbc92fffe6404a3654098a3f85c81a3513afd5dceac121cd678d1c
+2026-12-26 11:55:19 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:55:19 ✅ playfetch current Play release exactly matches requested candidate: package=com.shazam.android versionName=17.3.0-261203 versionCode=1700300
+2026-12-26 11:55:20 Observed signer certificate SHA-256 for com.shazam.android-google-play.apks: bffeb14903fbc92fffe6404a3654098a3f85c81a3513afd5dceac121cd678d1c
+2026-12-26 11:55:21 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:55:21 🪪 Verified APK identity: package=com.shazam.android versionName=17.3.0-261203 versionCode=1700300
+2026-12-26 11:55:21 📥 Staged integrity-checked APK cache candidate: com.shazam.android 17.3.0-261203 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:55:22 🧾 Recorded base APK source: shazam 17.3.0-261203 -> aurora-google-play
+2026-12-26 11:55:22 ✅ Google Play selected as APK origin for shazam v17.3.0-261203
+2026-12-26 11:55:22 Downloaded shazam v17.3.0-261203 from the provider chain into base-apk-input/shazam-heval-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:55:07 ⚠️  Fast gplaydl failed for com.shazam.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration
+EOF

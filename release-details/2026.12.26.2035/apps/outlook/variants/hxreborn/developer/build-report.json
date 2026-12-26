@@ -1,0 +1,60 @@
+{
+  "app_name": "outlook",
+  "source": "hxreborn",
+  "patch_source": "hxreborn",
+  "source_name": "hxreborn",
+  "version": "5.2647.1",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 11,
+  "applied_patches": [
+    "Add custom themes",
+    "Add unread shortcut",
+    "Fix sign-in",
+    "GmsCore support",
+    "Hide Copilot",
+    "Hide navigation buttons",
+    "Keep messages unread",
+    "Material 3 loading indicator",
+    "Open email templates",
+    "Remove inbox ads",
+    "Select multiple search results"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Override certificate pinning",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable Play Store updates",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Floating navigation bar",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Summarize messages with AI",
+      "reason": "[runtime-skipped] BYOK"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "outlook-arm64-v8a-hxreborn-v5.2647.1.apk"
+  ],
+  "output_package": "com.microsoft.office.outlook",
+  "output_version_code": 72647119
+}

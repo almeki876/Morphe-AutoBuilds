@@ -1,0 +1,41 @@
+{
+  "app_name": "shein",
+  "source": "onemorekyra",
+  "patch_source": "onemorekyra",
+  "source_name": "onemorekyra",
+  "version": "15.0.1",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 9,
+  "applied_patches": [
+    "Automatic coupons",
+    "Cleaner home screen",
+    "Customize home and profile",
+    "Daily rewards",
+    "Disable promo popups",
+    "Hide link-your-email banner",
+    "Hide promoted products",
+    "Hide reward and widget popups",
+    "In-app settings"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "shein-arm64-v8a-onemorekyra-v15.0.1.apk"
+  ],
+  "output_package": "com.zzkko",
+  "output_version_code": 2851
+}

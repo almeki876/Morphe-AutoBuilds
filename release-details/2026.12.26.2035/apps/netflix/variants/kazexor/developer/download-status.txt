@@ -1,0 +1,50 @@
+app=netflix
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:37:32 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2026-12-26 11:37:37 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:37:38 cli: INFO: Package name: com.netflix.mediaclient
+2026-12-26 11:37:38 cli: Most common compatible versions:
+2026-12-26 11:37:38 cli: 	9.96.1 build 16 74920 (47 patches)
+2026-12-26 11:37:38 cli: 
+2026-12-26 11:37:39 list-versions for com.netflix.mediaclient took 6.8s
+2026-12-26 11:37:39 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.netflix.mediaclient', 'Most common compatible versions:', '\t9.96.1 build 16 74920 (47 patches)']
+2026-12-26 11:37:39 CLI parsed compatible versions: ['9.96.1 build 16 74920']
+2026-12-26 11:37:46 APKPure history metadata status=200 package=com.netflix.mediaclient
+2026-12-26 11:37:46 APKPure history metadata found 20 release row(s) for com.netflix.mediaclient
+2026-12-26 11:37:46 ✓ APKPure resolved patch-required Android identity 9.96.1 build 16 74920 -> 74920 (9.96.1 build 16 74920) via history API
+2026-12-26 11:37:46 🧩 Patch-compatible release identities for netflix: 74920 (9.96.1 build 16 74920)
+2026-12-26 11:37:53 versionCode resolution source for com.netflix.mediaclient 9.96.1 build 16 74920: explicit-candidate
+2026-12-26 11:37:53 🔐 Trying fast gplaydl Google Play path: package=com.netflix.mediaclient exact-versionCode=74920 (9.96.1 build 16 74920)
+2026-12-26 11:37:54 ⚠️  Fast gplaydl failed for com.netflix.mediaclient: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:37:54 🔐 Downloading current release through playfetch Google Play: package=com.netflix.mediaclient device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:37:56 ⚠️  playfetch current release did not satisfy exact 74920 (9.96.1 build 16 74920) for com.netflix.mediaclient; trying apkeep
+2026-12-26 11:37:56 🔐 Downloading current release through apkeep Google Play: package=com.netflix.mediaclient device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 11:37:58 📥 apkeep payload progress: files=4 bytes=23744778
+2026-12-26 11:37:59 📥 apkeep payload progress: files=4 bytes=59769825
+2026-12-26 11:37:59 📥 apkeep payload progress: files=4 bytes=63941096
+2026-12-26 11:38:06 Observed signer certificate SHA-256 for com.netflix.mediaclient-google-play.apks: 363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b, 86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91
+2026-12-26 11:38:06 SIGNER_FIRST_OBSERVATION app=netflix provider=google-play signer=363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b,86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91 date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:38:08 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:38:08 ✅ apkeep Google Play manifest verified: package=com.netflix.mediaclient versionName=9.96.1 build 16 74920 versionCode=74920
+2026-12-26 11:38:09 Observed signer certificate SHA-256 for com.netflix.mediaclient-google-play.apks: 363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b, 86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91
+2026-12-26 11:38:10 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:38:10 ✅ apkeep current Play release exactly matches requested candidate: package=com.netflix.mediaclient versionName=9.96.1 build 16 74920 versionCode=74920
+2026-12-26 11:38:12 Observed signer certificate SHA-256 for com.netflix.mediaclient-google-play.apks: 363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b, 86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91
+2026-12-26 11:38:12 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:38:13 🪪 Verified APK identity: package=com.netflix.mediaclient versionName=9.96.1 build 16 74920 versionCode=74920
+2026-12-26 11:38:13 📥 Staged integrity-checked APK cache candidate: com.netflix.mediaclient 9.96.1 build 16 74920 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:38:14 🧾 Recorded base APK source: netflix 9.96.1 build 16 74920 -> aurora-google-play
+2026-12-26 11:38:14 ✅ Google Play selected as APK origin for netflix v9.96.1 build 16 74920
+2026-12-26 11:38:14 Downloaded netflix v9.96.1 build 16 74920 from the provider chain into base-apk-input/netflix-kazexor-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:37:54 ⚠️  Fast gplaydl failed for com.netflix.mediaclient: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configur
+EOF

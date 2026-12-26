@@ -1,0 +1,57 @@
+app=truth-social
+source=semicoloncolonel
+source_name=semicoloncolonel
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:47:04 📦 Using pre-downloaded tools from tools/semicoloncolonel (2 files)
+2026-12-26 11:47:07 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:47:08 cli: INFO: Package name: com.truthsocial.android.app
+2026-12-26 11:47:08 cli: Most common compatible versions:
+2026-12-26 11:47:09 cli: 	1.29.0 [versionCodes: ARM64_V8A=1282, ARMEABI_V7A=1282, X86_64=1282, X86=1282] (10 patches)
+2026-12-26 11:47:09 cli: 	1.29.1 [versionCodes: ARM64_V8A=1283, ARMEABI_V7A=1283, X86_64=1283, X86=1283] (10 patches)
+2026-12-26 11:47:09 cli: 	1.28.3 [versionCodes: ARM64_V8A=1279, ARMEABI_V7A=1279, X86_64=1279, X86=1279] (10 patches)
+2026-12-26 11:47:09 cli: 	1.28.4 [versionCodes: ARM64_V8A=1281, ARMEABI_V7A=1281, X86_64=1281, X86=1281] (10 patches)
+2026-12-26 11:47:09 cli: 
+2026-12-26 11:47:09 list-versions for com.truthsocial.android.app took 4.5s
+2026-12-26 11:47:09 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.truthsocial.android.app', 'Most common compatible versions:', '\t1.29.0 [versionCodes: ARM64_V8A=1282, ARMEABI_V7A=1282, X86_64=1282, X86=1282] (10 patches)', '\t1.29.1 [versionCodes: ARM64_V8A=1283, ARMEABI_V7A=1283, X86_64=1283, X86=1283] (10 patches)', '\t1.28.3 [versionCodes: ARM64_V8A=1279, ARMEABI_V7A=1279, X86_64=1279, X86=1279] (10 patches)', '\t1.28.4 [versionCodes: ARM64_V8A=1281, ARMEABI_V7A=1281, X86_64=1281, X86=1281] (10 patches)']
+2026-12-26 11:47:09 CLI parsed compatible versions: ['1283 (1.29.1)', '1282 (1.29.0)', '1281 (1.28.4)', '1279 (1.28.3)']
+2026-12-26 11:47:14 APKPure history metadata status=200 package=com.truthsocial.android.app
+2026-12-26 11:47:14 APKPure history metadata found 20 release row(s) for com.truthsocial.android.app
+2026-12-26 11:47:14 ✓ APKPure resolved patch-required Android identity 1283 (1.29.1) -> 1283 (1.29.1) via history API
+2026-12-26 11:47:14 ✓ APKPure resolved patch-required Android identity 1282 (1.29.0) -> 1282 (1.29.0) via history API
+2026-12-26 11:47:14 ✓ APKPure resolved patch-required Android identity 1281 (1.28.4) -> 1281 (1.28.4) via history API
+2026-12-26 11:47:14 ✓ APKPure resolved patch-required Android identity 1279 (1.28.3) -> 1279 (1.28.3) via history API
+2026-12-26 11:47:14 🧩 Patch-compatible release identities for truth-social: 1283 (1.29.1), 1282 (1.29.0), 1281 (1.28.4), 1279 (1.28.3)
+2026-12-26 11:47:20 versionCode resolution source for com.truthsocial.android.app 1.29.1: explicit-candidate
+2026-12-26 11:47:20 🔐 Trying fast gplaydl Google Play path: package=com.truthsocial.android.app exact-versionCode=1283 (1.29.1)
+2026-12-26 11:47:21 ⚠️  Fast gplaydl failed for com.truthsocial.android.app: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:47:21 🔐 Downloading current release through playfetch Google Play: package=com.truthsocial.android.app device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:47:22 📥 playfetch payload progress: files=1 bytes=2097136
+2026-12-26 11:47:23 📥 playfetch payload progress: files=1 bytes=10485680
+2026-12-26 11:47:23 📥 playfetch payload progress: files=1 bytes=34455296
+2026-12-26 11:47:24 📥 playfetch payload progress: files=2 bytes=57312528
+2026-12-26 11:47:24 📥 playfetch payload progress: files=3 bytes=81066751
+2026-12-26 11:47:26 📥 playfetch payload progress: files=5 bytes=81316458
+2026-12-26 11:47:34 Observed signer certificate SHA-256 for com.truthsocial.android.app-google-play.apks: aa76b99562402c60ede1b36dd2b6807fc9f280bf5884cbb167694c227d7171e7
+2026-12-26 11:47:34 SIGNER_FIRST_OBSERVATION app=truth-social provider=google-play signer=aa76b99562402c60ede1b36dd2b6807fc9f280bf5884cbb167694c227d7171e7 date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:47:35 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:47:35 ✅ playfetch Google Play hashes and manifest verified: package=com.truthsocial.android.app versionName=1.29.1 versionCode=1283 files=4
+2026-12-26 11:47:37 Observed signer certificate SHA-256 for com.truthsocial.android.app-google-play.apks: aa76b99562402c60ede1b36dd2b6807fc9f280bf5884cbb167694c227d7171e7
+2026-12-26 11:47:38 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:47:38 ✅ playfetch current Play release exactly matches requested candidate: package=com.truthsocial.android.app versionName=1.29.1 versionCode=1283
+2026-12-26 11:47:39 Observed signer certificate SHA-256 for com.truthsocial.android.app-google-play.apks: aa76b99562402c60ede1b36dd2b6807fc9f280bf5884cbb167694c227d7171e7
+2026-12-26 11:47:40 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:47:41 🪪 Verified APK identity: package=com.truthsocial.android.app versionName=1.29.1 versionCode=1283
+2026-12-26 11:47:41 📥 Staged integrity-checked APK cache candidate: com.truthsocial.android.app 1.29.1 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:47:42 🧾 Recorded base APK source: truth-social 1.29.1 -> aurora-google-play
+2026-12-26 11:47:42 ✅ Google Play selected as APK origin for truth-social v1.29.1
+2026-12-26 11:47:42 Downloaded truth-social v1.29.1 from the provider chain into base-apk-input/truth-social-semicoloncolonel-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:47:21 ⚠️  Fast gplaydl failed for com.truthsocial.android.app: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the conf
+EOF

@@ -1,0 +1,97 @@
+app=google-photos
+source=kazexor
+source_name=kazexor
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+apk=google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk
+
+traceback_or_error_tail<<EOF
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 6560 files can be decoded
+INFO: Applied: 120Hz gallery refresh & keep viewer awake
+INFO: Applied: AMOLED pure black dark theme
+INFO: Applied: Biometric & PBKDF2 PIN app lock
+INFO: Applied: Clean share, EXIF scrub, link sanitizer & profiles
+INFO: Applied: Customize bottom nav, floating dock & Story fonts
+INFO: Applied: DCIM Camera roll & per-folder backup control
+INFO: Applied: Hide AI & Gemini tools
+INFO: Applied: Hide Google One, storage & print store promos
+INFO: Applied: Hide Memories nags & top stories carousel
+INFO: Applied: Immich and WebDAV Configuration Preview
+INFO: Applied: Lift 200 MiB media cap to 10 GiB (4K)
+INFO: Applied: Live EXIF & camera info viewer HUD
+INFO: Applied: Local face clustering & private album filters
+INFO: Applied: Local, SD card & USB OTG media scanner
+INFO: Applied: MX-style edge brightness & volume viewer gestures
+INFO: Applied: Photos Aurora Settings Hub
+INFO: Applied: Photos Phenotype & Dynamic Flag Lab
+INFO: Applied: Photos zero-telemetry privacy shield
+INFO: Applied: Pro AI video boost, stabilization & relighting
+INFO: Applied: Proactive on-device AI & MDD prefetcher
+INFO: Applied: RAW retention & Locked Folder readiness
+INFO: Applied: Recents thumbnail & capture privacy shield
+INFO: Applied: Restore Creations & Made-for-You archive
+INFO: Applied: Safe Delete & Cloud-Sync 2-tap warning guard
+INFO: Applied: Smart 4K upload cap, grace window & power guard
+INFO: Applied: Spoof Pixel device profile
+INFO: Applied: Storage hygiene, cache & screenshot auto-expiry
+INFO: Applied: TV Cast 2-tap guard & double-back exit
+INFO: Applied: Timeline folder filter & filename EXIF date restorer
+INFO: Applied: Video speed, loop, autoplay & grid preview guard
+INFO: Applied: Viewer brightness, OLED night dimmer & Ultra HDR SDR
+INFO: Applied: GmsCore / MicroG-RE support
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 1294 unchanged extension classes to 1 DEX files
+INFO: Changed 463 of 75570 classes to mutable
+INFO: Writing 463 new classes to new DEX files
+INFO: Processing 463 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-google-photos-arm64-v8a/patching-1798287089873/patcher/patched/newDex
+INFO: Stripped 460 modified and 0 removed classes from 8 original DEX files
+INFO: Carried the baseline profile over to 10 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 11 of 6560 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 2673 of 2673 values in 10 files, 0 resource files and 0 configurations of patches for com.google.android.apps.photos
+INFO: Reusing 6405 unchanged archive entries, rebuilding 2 entries, dropping 3 entries, leaving out 11 replaced entries
+INFO: Resource APK scan: 200ms write: 400ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/google-photos-arm64-v8a-patch-v8.4.0.1038368332.apk
+INFO: Patching took 64.5 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-google-photos-arm64-v8a.json
+2026-12-26 12:12:36 Anddea custom icon proof skipped for google-photos-arm64-v8a-patch-v8.4.0.1038368332.apk (APP_NAME='google-photos', SOURCE='kazexor')
+2026-12-26 12:12:36 Validated patched APK: 75478259 bytes (ABIs: arm64-v8a)
+2026-12-26 12:12:43 Normalized patched APK ZIP headers
+2026-12-26 12:12:44 Anddea custom icon proof skipped for google-photos-arm64-v8a-patch-v8.4.0.1038368332.apk (APP_NAME='google-photos', SOURCE='kazexor')
+2026-12-26 12:12:44 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:12:44 patched output identity mismatch: verified com.google.android.apps.photos 8.4.0.1038368332 (52841733)
+2026-12-26 12:12:44 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 12:12:44 [SIZE] patched: 72908549 bytes (google-photos-arm64-v8a-patch-v8.4.0.1038368332.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 12:12:49 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:12:49 signed output identity mismatch: verified com.google.android.apps.photos 8.4.0.1038368332 (52841733)
+2026-12-26 12:12:49 [SIZE] signed: 73421236 bytes (google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk)
+✅ APK built: google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk
+✅ Built arm64-v8a: google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk
+
+🎯 1 APK(s) built for 'google-photos':
+   📱 google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk
+EOF
+
+error_lines<<EOF
+Description: Remove the Play install referrer permission and disable the referrer receiver, which ends install attribution. Check for startup errors after patching.
+Name: Artwork Cache Cleaner & Error 12001 Fix
+Description: Symlink-safe artwork cache cleaner preserving DRM & offline downloads, plus 1-tap Soft Reload for Error 12001.
+2026-12-26 12:11:27 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

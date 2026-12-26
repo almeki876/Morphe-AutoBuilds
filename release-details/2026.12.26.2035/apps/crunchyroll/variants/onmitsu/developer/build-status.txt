@@ -1,0 +1,94 @@
+app=crunchyroll
+source=onmitsu
+source_name=onmitsu
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+apk=crunchyroll-arm64-v8a-onmitsu-v3.132.2.apk
+
+traceback_or_error_tail<<EOF
+INFO: Skipping disabled: Hide maturity rating overlay (default)
+INFO: Skipping disabled: Seek interval (default)
+INFO: Skipping disabled: Up Next banner window (default)
+INFO: Skipping disabled: Proxy token requests (default)
+INFO: Skipping disabled: Hide Cast (default)
+INFO: Applying 22 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 5153 files can be decoded
+INFO: Executing patches
+INFO: Building instruction indexes for 58561 classes...
+INFO: Applied: 1080p download quality
+INFO: Applied: ASS subtitle style & margin override
+INFO: Applied: Allow screenshots
+INFO: Applied: Aspect mode cycle & persistence
+INFO: Applied: Auto-skip segments
+INFO: Applied: Disable background services
+INFO: Applied: Disable telemetry
+INFO: Applied: Fix offline playback loop
+INFO: Applied: Hide feed & show promos
+INFO: Applied: Keep downloads alive on screen off
+INFO: Applied: Keep screen awake
+INFO: Applied: Manual video quality
+INFO: Applied: Picture-in-Picture
+INFO: Applied: Playback speed
+INFO: Applied: Player gestures
+INFO: Applied: Remaining time toggle
+INFO: Applied: Screen & orientation lock
+INFO: Applied: Shrink bloated resources
+INFO: Applied: Skip animated splash
+INFO: Applied: Strip bloat assets
+INFO: Applied: Suppress bloat workers
+INFO: Applied: Suppress modals & prompts
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 1198 unchanged extension classes to 2 DEX files
+INFO: Changed 139 of 59766 classes to mutable
+INFO: Writing 139 new classes to new DEX files
+INFO: Processing 139 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-crunchyroll-arm64-v8a/patching-1798287151197/patcher/patched/newDex
+INFO: Stripped 132 modified and 0 removed classes from 5 original DEX files
+INFO: Carried the baseline profile over to 6 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 40 of 5153 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 0 of 0 values in 0 files, 39 resource files and 0 configurations of patches for com.crunchyroll.crunchyroid
+INFO: Reusing 5019 unchanged archive entries, rebuilding 41 entries, dropping 7 entries, leaving out 11 replaced entries
+INFO: Resource APK scan: 0s write: 400ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/crunchyroll-arm64-v8a-patch-v3.132.2.apk
+INFO: Patching took 7.1 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-crunchyroll-arm64-v8a.json
+2026-12-26 12:12:39 Anddea custom icon proof skipped for crunchyroll-arm64-v8a-patch-v3.132.2.apk (APP_NAME='crunchyroll', SOURCE='onmitsu')
+2026-12-26 12:12:39 Validated patched APK: 63980616 bytes (ABIs: arm64-v8a)
+2026-12-26 12:12:42 Normalized patched APK ZIP headers
+2026-12-26 12:12:43 Anddea custom icon proof skipped for crunchyroll-arm64-v8a-patch-v3.132.2.apk (APP_NAME='crunchyroll', SOURCE='onmitsu')
+2026-12-26 12:12:43 ⚠️  Japanese resources: absent (recorded only; not gated): aapt completed but no Japanese resource configuration was found
+2026-12-26 12:12:43 patched output identity mismatch: verified com.crunchyroll.crunchyroid 3.132.2 (1251)
+2026-12-26 12:12:43 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 12:12:43 [SIZE] patched: 62288457 bytes (crunchyroll-arm64-v8a-patch-v3.132.2.apk)
+2026-12-26 12:12:43 Patched APK is only 22.1% of the untouched patch input size (281820024 -> 62288457 bytes); review the patch output carefully
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 12:12:47 ⚠️  Japanese resources: absent (recorded only; not gated): aapt completed but no Japanese resource configuration was found
+2026-12-26 12:12:47 signed output identity mismatch: verified com.crunchyroll.crunchyroid 3.132.2 (1251)
+2026-12-26 12:12:47 [SIZE] signed: 62765727 bytes (crunchyroll-arm64-v8a-onmitsu-v3.132.2.apk)
+✅ APK built: crunchyroll-arm64-v8a-onmitsu-v3.132.2.apk
+✅ Built arm64-v8a: crunchyroll-arm64-v8a-onmitsu-v3.132.2.apk
+
+🎯 1 APK(s) built for 'crunchyroll':
+   📱 crunchyroll-arm64-v8a-onmitsu-v3.132.2.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 12:12:28 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

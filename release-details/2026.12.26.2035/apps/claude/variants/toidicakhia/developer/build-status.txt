@@ -1,0 +1,97 @@
+app=claude
+source=toidicakhia
+source_name=toidicakhia
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+apk=claude-arm64-v8a-toidicakhia-v1.261224.19.apk
+
+traceback_or_error_tail<<EOF
+
+Index: 301
+Name: Spoof device identifiers
+Description: Returns constant Android ID, Wi-Fi MAC, IMEI and empty cell tower identifiers to the app and its analytics requests.
+Enabled: true
+
+Index: 302
+Name: Spoof Firebase signing certificate
+Description: Uses the original signing-certificate SHA-1 for Firebase requests after repackaging, so Firebase registration and Google Sign-In keep working.
+Enabled: true
+
+Index: 303
+Name: Spoof purchase success
+Description: Reports a successful purchase to the WebView pay page without going through Google Play billing. The entitlement is verified by the app's server, so VIP access may not persist between launches.
+Enabled: true
+2026-12-26 12:13:21 enable_patches=[]  disable_patches=[]
+2026-12-26 12:13:22 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.8.0-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-claude-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-claude-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.16.4-dev.6.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/claude-arm64-v8a-patch-v1.261224.19.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apks
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-claude-arm64-v8a/patching-1798287204541/merge/tmp_5dd67fa9
+INFO: Found modules: 4
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=false
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-claude-arm64-v8a/patching-1798287204541/merge/.build-input-arm64-v8a-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for com.anthropic.claude v1.261224.19...
+INFO: Skipping disabled: Enable internal settings (default)
+INFO: Skipping disabled: Bypass TLS exposure check (default)
+INFO: Skipping disabled: Force OkHttp engine (default)
+INFO: Skipping disabled: Trust user certificates (default)
+INFO: Skipping disabled: Allow screenshots (default)
+INFO: Skipping disabled: Bypass forced updates (default)
+INFO: Skipping disabled: Disable Play prompts (default)
+INFO: Skipping disabled: Disable Play Store auto-updates (default)
+INFO: Skipping disabled: MicroG-RE support (default)
+INFO: Skipping disabled: Disable telemetry (default)
+INFO: Skipping disabled: Fake clean Sift device signals (default)
+INFO: Applying 1 patches...
+INFO: Deleting existing temporary files directory
+INFO: Executing patches
+INFO: Building instruction indexes for 76483 classes...
+INFO: Applied: Spoof Firebase signing certificate
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Changed 2 of 76483 classes to mutable
+INFO: Writing 2 new classes to new DEX files
+INFO: Processing 2 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-claude-arm64-v8a/patching-1798287204541/patcher/patched/newDex
+INFO: Stripped 2 modified and 0 removed classes from 2 original DEX files
+INFO: Carried the baseline profile over to 8 DEX files
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/claude-arm64-v8a-patch-v1.261224.19.apk
+INFO: Patching took 4.7 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-claude-arm64-v8a.json
+2026-12-26 12:13:30 Anddea custom icon proof skipped for claude-arm64-v8a-patch-v1.261224.19.apk (APP_NAME='claude', SOURCE='toidicakhia')
+2026-12-26 12:13:30 Validated patched APK: 51021008 bytes (ABIs: arm64-v8a)
+2026-12-26 12:13:34 Normalized patched APK ZIP headers
+2026-12-26 12:13:35 Anddea custom icon proof skipped for claude-arm64-v8a-patch-v1.261224.19.apk (APP_NAME='claude', SOURCE='toidicakhia')
+2026-12-26 12:13:36 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:13:36 patched output identity mismatch: verified com.anthropic.claude 1.261224.19 (26122419)
+2026-12-26 12:13:36 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 12:13:36 [SIZE] patched: 48198828 bytes (claude-arm64-v8a-patch-v1.261224.19.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 12:13:41 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:13:41 signed output identity mismatch: verified com.anthropic.claude 1.261224.19 (26122419)
+2026-12-26 12:13:41 [SIZE] signed: 48399279 bytes (claude-arm64-v8a-toidicakhia-v1.261224.19.apk)
+✅ APK built: claude-arm64-v8a-toidicakhia-v1.261224.19.apk
+✅ Built arm64-v8a: claude-arm64-v8a-toidicakhia-v1.261224.19.apk
+
+🎯 1 APK(s) built for 'claude':
+   📱 claude-arm64-v8a-toidicakhia-v1.261224.19.apk
+EOF
+
+error_lines<<EOF
+Description: Skips the Crashlytics block in the uncaught exception wrapper and no-ops the Zendesk support entry points.
+Description: Automatically dismisses premium upgrade sheets, popup dialogs such as event popups, and error popovers. Server-side entitlements are unchanged.
+Description: Bypasses OkHttp certificate pinning, trusts user-installed certificates and auto-proceeds on WebView SSL errors for TLS inspection.
+2026-12-26 12:13:22 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

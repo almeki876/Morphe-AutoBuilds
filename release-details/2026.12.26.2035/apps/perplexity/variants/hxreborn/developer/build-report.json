@@ -1,0 +1,57 @@
+{
+  "app_name": "perplexity",
+  "source": "hxreborn",
+  "patch_source": "hxreborn",
+  "source_name": "hxreborn",
+  "version": "2.107.0",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 4,
+  "applied_patches": [
+    "AMOLED dark theme",
+    "Disable tracking",
+    "Hide assistant promotions",
+    "Hide upgrade promotions"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Override certificate pinning",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable Play Store updates",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide search mode and model buttons",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide voice buttons",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "GmsCore support",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "perplexity-arm64-v8a-hxreborn-v2.107.0.apk"
+  ],
+  "output_package": "ai.perplexity.app.android",
+  "output_version_code": 260688
+}

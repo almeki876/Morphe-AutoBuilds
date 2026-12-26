@@ -1,0 +1,44 @@
+{
+  "app_name": "spotify",
+  "source": "spicetify",
+  "patch_source": "spicetify",
+  "source_name": "spicetify",
+  "version": "9.2.4.2644",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 7,
+  "applied_patches": [
+    "Clean sharing links",
+    "Hide Home and Browse ads",
+    "Hide Premium tab",
+    "Hide player ad cards",
+    "Pin shortcuts on Home",
+    "Spicetify extensions",
+    "Theme colors"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Local files from a server",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "spotify-arm64-v8a-spicetify-v9.2.4.2644.apk"
+  ],
+  "output_package": "com.spotify.music",
+  "output_version_code": 148916300
+}

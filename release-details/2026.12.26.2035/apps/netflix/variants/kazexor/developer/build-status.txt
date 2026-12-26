@@ -1,0 +1,98 @@
+app=netflix
+source=kazexor
+source_name=kazexor
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+apk=netflix-arm64-v8a-kazexor-v9.96.1-build-16-74920.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: Default Fill-Screen Video Zoom
+INFO: Applied: Disable Player Pause Timeout
+INFO: Applied: Disable Trailer & Episode Autoplay
+INFO: Applied: Fail-Closed Biometric & PIN Lock
+INFO: Applied: Headphone Disconnect Auto-Pause
+INFO: Applied: Hide Cluttered Player Buttons
+INFO: Applied: Hide Household Verification Prompts
+INFO: Applied: Hide Netflix Games Rows
+INFO: Applied: Hide Pause-Screen Ads
+INFO: Applied: Hide Play Store Rating Prompts
+INFO: Applied: Keep Screen Awake, Brightness & Controls Timeout
+INFO: Applied: MX Brightness/Volume Swipes, Seek & Touch Lock
+INFO: Applied: Mask Device IDs, VPN & Bluetooth
+INFO: Applied: Mute Browse & Home Trailers
+INFO: Applied: Netflix A/B Experiments & Flag Lab
+INFO: Applied: Netflix Aurora Settings Hub
+INFO: Applied: Per-app SOCKS5 / HTTP proxy
+INFO: Applied: Persistent 3.0x Playback Speed
+INFO: Applied: Player Orientation & System Rotation Lock
+INFO: Applied: Player Toolbox, A-B Loop, Bookmarks & Downloads
+INFO: Applied: Preferred Audio & Clean Non-SDH Subs
+INFO: Applied: Remove Unwanted Bottom Nav Tabs
+INFO: Applied: Sanitize Shared Tracking Links
+INFO: Applied: Skip 'Are You Still Watching?'
+INFO: Applied: Skip Startup Splash & Tudum
+INFO: Applied: Smart Auto-Skip Intros & Recaps
+INFO: Applied: Split-Screen, Double-Back Exit & Watchlist Notes
+INFO: Applied: True-Black OLED Cinema Theme
+INFO: Applied: Uncapped Cellular Streaming Bitrate
+INFO: Applied: Unlock Regional Catalog Languages
+INFO: Applied: Watch-Time Binge Guard & Sparkline
+INFO: Applied: Zero-Telemetry & Analytics Blocker
+INFO: Applied: libkxguard.so Native Launch Guard
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 1113 unchanged extension classes to 1 DEX files
+INFO: Changed 184 of 81560 classes to mutable
+INFO: Writing 184 new classes to new DEX files
+INFO: Processing 184 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-netflix-arm64-v8a/patching-1798287083038/patcher/patched/newDex
+INFO: Stripped 176 modified and 0 removed classes from 6 original DEX files
+INFO: Carried the baseline profile over to 7 DEX files
+INFO: Compiling modified resources
+INFO: extractNativeLibs changed to true, restaging native libraries
+INFO: Decoded 2 of 6844 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 5 of 3954 values in 1 files, 0 resource files and 0 configurations of patches for com.netflix.mediaclient
+INFO: Reusing 6765 unchanged archive entries, rebuilding 2 entries, dropping 12 entries, leaving out 12 replaced entries
+INFO: Resource APK scan: 100ms write: 600ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/netflix-arm64-v8a-patch-v9.96.1-build-16-74920.apk
+INFO: Patching took 18.2 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-netflix-arm64-v8a.json
+2026-12-26 12:11:42 Anddea custom icon proof skipped for netflix-arm64-v8a-patch-v9.96.1-build-16-74920.apk (APP_NAME='netflix', SOURCE='kazexor')
+2026-12-26 12:11:42 Validated patched APK: 67646897 bytes (ABIs: arm64-v8a)
+2026-12-26 12:11:45 Normalized patched APK ZIP headers
+2026-12-26 12:11:45 Anddea custom icon proof skipped for netflix-arm64-v8a-patch-v9.96.1-build-16-74920.apk (APP_NAME='netflix', SOURCE='kazexor')
+2026-12-26 12:11:45 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:11:45 patched output identity mismatch: verified com.netflix.mediaclient 9.96.1 build 16 74920 (74920)
+2026-12-26 12:11:45 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 12:11:45 [SIZE] patched: 65517433 bytes (netflix-arm64-v8a-patch-v9.96.1-build-16-74920.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 12:11:49 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:11:49 signed output identity mismatch: verified com.netflix.mediaclient 9.96.1 build 16 74920 (74920)
+2026-12-26 12:11:49 [SIZE] signed: 66111144 bytes (netflix-arm64-v8a-kazexor-v9.96.1-build-16-74920.apk)
+✅ APK built: netflix-arm64-v8a-kazexor-v9.96.1-build-16-74920.apk
+✅ Built arm64-v8a: netflix-arm64-v8a-kazexor-v9.96.1-build-16-74920.apk
+
+🎯 1 APK(s) built for 'netflix':
+   📱 netflix-arm64-v8a-kazexor-v9.96.1-build-16-74920.apk
+EOF
+
+error_lines<<EOF
+Description: Remove the Play install referrer permission and disable the referrer receiver, which ends install attribution. Check for startup errors after patching.
+Name: Artwork Cache Cleaner & Error 12001 Fix
+Description: Symlink-safe artwork cache cleaner preserving DRM & offline downloads, plus 1-tap Soft Reload for Error 12001.
+2026-12-26 12:11:21 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+INFO: Applied: Artwork Cache Cleaner & Error 12001 Fix
+EOF

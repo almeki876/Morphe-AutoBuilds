@@ -1,0 +1,81 @@
+app=spotify
+source=spicetify
+source_name=spicetify
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:37:26 📦 Using pre-downloaded tools from tools/spicetify (2 files)
+2026-12-26 11:37:28 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:37:29 cli: INFO: Package name: com.spotify.music
+2026-12-26 11:37:29 cli: Most common compatible versions:
+2026-12-26 11:37:29 cli: 	9.2.4.2644 [versionCodes: ARM64_V8A=148916300] (7 patches)
+2026-12-26 11:37:29 cli: 
+2026-12-26 11:37:29 list-versions for com.spotify.music took 3.4s
+2026-12-26 11:37:29 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.spotify.music', 'Most common compatible versions:', '\t9.2.4.2644 [versionCodes: ARM64_V8A=148916300] (7 patches)']
+2026-12-26 11:37:29 CLI parsed compatible versions: ['148916300 (9.2.4.2644)']
+2026-12-26 11:37:39 APKPure history metadata status=200 package=com.spotify.music
+2026-12-26 11:37:39 APKPure history metadata found 20 release row(s) for com.spotify.music
+2026-12-26 11:37:40 APKPure CMS archive found 65 release row(s) for com.spotify.music
+2026-12-26 11:37:41 Uptodown API byPackagename status=526 package=com.spotify.music
+2026-12-26 11:37:41 Uptodown API package search status=526 package=com.spotify.music
+2026-12-26 11:37:42 🧩 Patch-compatible release identities for spotify: 148916300 (9.2.4.2644)
+2026-12-26 11:37:50 🪪 Google Play resolved versionCode 148916300 from CLI [versionCodes: ...] for com.spotify.music 9.2.4.2644
+2026-12-26 11:37:50 versionCode resolution source for com.spotify.music 9.2.4.2644: patch-cli-metadata
+2026-12-26 11:37:50 🔐 Trying fast gplaydl Google Play path: package=com.spotify.music exact-versionCode=148916300 (9.2.4.2644)
+2026-12-26 11:37:51 ⚠️  Fast gplaydl failed for com.spotify.music: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:37:51 🔐 Downloading current release through playfetch Google Play: package=com.spotify.music device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:37:53 📥 playfetch payload progress: files=1 bytes=0
+2026-12-26 11:37:53 📥 playfetch payload progress: files=1 bytes=4194272
+2026-12-26 11:37:54 📥 playfetch payload progress: files=1 bytes=39845584
+2026-12-26 11:37:54 📥 playfetch payload progress: files=1 bytes=67239424
+2026-12-26 11:37:55 📥 playfetch payload progress: files=2 bytes=100049126
+2026-12-26 11:37:55 📥 playfetch payload progress: files=2 bytes=100507878
+2026-12-26 11:37:56 📥 playfetch payload progress: files=2 bytes=116826214
+2026-12-26 11:37:56 📥 playfetch payload progress: files=3 bytes=135325210
+2026-12-26 11:37:57 📥 playfetch payload progress: files=3 bytes=135751194
+2026-12-26 11:37:57 📥 playfetch payload progress: files=4 bytes=136722355
+2026-12-26 11:37:58 📥 playfetch payload progress: files=5 bytes=137168954
+2026-12-26 11:38:16 Observed signer certificate SHA-256 for com.spotify.music-google-play.apks: 6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd
+2026-12-26 11:38:16 SIGNER_FIRST_OBSERVATION app=spotify provider=google-play signer=6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:38:18 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:38:18 ✅ playfetch Google Play hashes and manifest verified: package=com.spotify.music versionName=9.2.10.3040 versionCode=149705504 files=4
+2026-12-26 11:38:21 Observed signer certificate SHA-256 for com.spotify.music-google-play.apks: 6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd
+2026-12-26 11:38:21 ⚠️  playfetch current release did not satisfy exact 148916300 (9.2.4.2644) for com.spotify.music; trying apkeep
+2026-12-26 11:38:21 🔐 Downloading current release through apkeep Google Play: package=com.spotify.music device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 11:38:24 📥 apkeep payload progress: files=4 bytes=475136
+2026-12-26 11:38:24 📥 apkeep payload progress: files=4 bytes=50754710
+2026-12-26 11:38:25 📥 apkeep payload progress: files=4 bytes=137165840
+2026-12-26 11:38:42 Observed signer certificate SHA-256 for com.spotify.music-google-play.apks: 6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd
+2026-12-26 11:38:44 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:38:44 ✅ apkeep Google Play manifest verified: package=com.spotify.music versionName=9.2.10.3040 versionCode=149705504
+2026-12-26 11:38:46 Observed signer certificate SHA-256 for com.spotify.music-google-play.apks: 6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd
+2026-12-26 11:38:47 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-26 11:39:14    clone/patch/build finished in 27s
+2026-12-26 11:39:18    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 5s
+2026-12-26 11:39:21 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-26 11:39:21 🔐 Retrying Google Play with a fresh local JP device profile: package=com.spotify.music exact-versionCode=148916300 (9.2.4.2644)
+2026-12-26 11:39:23 📥 gplaydl payload progress: files=4 bytes=4834285
+2026-12-26 11:39:24 📥 gplaydl payload progress: files=5 bytes=36425102
+2026-12-26 11:39:24 📥 gplaydl payload progress: files=5 bytes=56413019
+2026-12-26 11:39:25 📥 gplaydl payload progress: files=5 bytes=75731622
+2026-12-26 11:39:25 📥 gplaydl payload progress: files=5 bytes=88478098
+2026-12-26 11:39:26 📥 gplaydl payload progress: files=5 bytes=97806630
+2026-12-26 11:39:26 📥 gplaydl payload progress: files=5 bytes=113614033
+2026-12-26 11:39:27 📥 gplaydl payload progress: files=5 bytes=127920329
+2026-12-26 11:39:27 📥 gplaydl payload progress: files=5 bytes=139004080
+2026-12-26 11:39:28 gplaydl collected 5 APK file(s) for com.spotify.music: com.spotify.music-148916300-config.arm64_v8a.apk, com.spotify.music-148916300-config.en.apk, com.spotify.music-148916300-config.ja.apk, com.spotify.music-148916300-config.xxhdpi.apk, com.spotify.music-148916300.apk
+2026-12-26 11:39:46 Observed signer certificate SHA-256 for com.spotify.music-google-play.apks: 6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd
+2026-12-26 11:39:48 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:39:48 🪪 Verified APK identity: package=com.spotify.music versionName=9.2.4.2644 versionCode=148916300
+2026-12-26 11:39:50 📥 Staged integrity-checked APK cache candidate: com.spotify.music 9.2.4.2644 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:39:51 🧾 Recorded base APK source: spotify 9.2.4.2644 -> aurora-google-play
+2026-12-26 11:39:51 ✅ Google Play selected as APK origin for spotify v9.2.4.2644
+2026-12-26 11:39:51 Downloaded spotify v9.2.4.2644 from the provider chain into base-apk-input/spotify-spicetify-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:37:51 ⚠️  Fast gplaydl failed for com.spotify.music: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration:
+EOF

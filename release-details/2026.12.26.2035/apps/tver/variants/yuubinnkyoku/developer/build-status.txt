@@ -1,0 +1,94 @@
+app=tver
+source=yuubinnkyoku
+source_name=yuubinnkyoku
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+apk=tver-arm64-v8a-yuubinnkyoku-v7.8.0.apk
+
+traceback_or_error_tail<<EOF
+
+Index: 9
+Name: TVer: resolution quality picker (7.2.1/7.4.1) + 1080p phone ceiling (7.2.1-7.8.0)
+Description: Choose available video resolutions from a list (Auto, 1080p, 720p, etc.) where supported, and allow 1080p on phones for regular VOD.
+Enabled: false
+2026-12-26 12:13:57 enable_patches=[]  disable_patches=[]
+2026-12-26 12:13:57 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.8.0-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-tver-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-tver-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.2.0-dev.43.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tver-arm64-v8a-patch-v7.8.0.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/..build-input-arm64-v8a-bundle.apks
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-tver-arm64-v8a/patching-1798287239045/merge/tmp_42b41d00
+INFO: Found modules: 4
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=false
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-tver-arm64-v8a/patching-1798287239045/merge/..build-input-arm64-v8a-bundle-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for jp.hamitv.hamiand1 v7.8.0...
+INFO: Skipping "TVer: skip forced version gate (7.2.1/7.4.1)": incompatible with jp.hamitv.hamiand1 7.8.0
+INFO: Skipping "TVer: Nico comment overlay prototype (7.2.1/7.4.1)": incompatible with jp.hamitv.hamiand1 7.8.0
+INFO: Skipping disabled: TVer: resolution quality picker (7.2.1/7.4.1) + 1080p phone ceiling (7.2.1-7.8.0) (default)
+INFO: Applying 7 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding all resources
+INFO: Leaving 8 native library files in the input APK
+INFO: Sanitizing unpatched strings
+INFO: Escaping strings
+INFO: Executing patches
+INFO: Building instruction indexes for 38528 classes...
+INFO: Applied: TVer: Android system PiP (7.2.1/7.4.1/7.8.0)
+INFO: Applied: TVer: back gesture leaves fullscreen, not the player (7.2.1/7.4.1/7.8.0)
+INFO: Applied: TVer: keep live playback in background (7.2.1/7.4.1/7.8.0)
+INFO: Applied: TVer: live pre-roll and companion ad suppression (7.2.1/7.4.1/7.8.0)
+INFO: Applied: TVer: live resolution quality picker (7.2.1/7.4.1/7.8.0)
+INFO: Applied: TVer: live stream 1080p ceiling (7.2.1/7.4.1/7.8.0)
+INFO: Applied: TVer: suppress player ads (7.2.1/7.4.1/7.8.0)
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 1140 unchanged extension classes to 1 DEX files
+INFO: Changed 20 of 39668 classes to mutable
+INFO: Writing 20 new classes to new DEX files
+INFO: Processing 20 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-tver-arm64-v8a/patching-1798287239045/patcher/patched/newDex
+INFO: Stripped 20 modified and 0 removed classes from 3 original DEX files
+INFO: Carried the baseline profile over to 5 DEX files
+INFO: Compiling modified resources
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 3482 unchanged archive entries, rebuilding 2 entries, dropping 0 entries, leaving out 6 replaced entries
+INFO: Resource APK scan: 100ms write: 100ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tver-arm64-v8a-patch-v7.8.0.apk
+INFO: Patching took 3.9 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-tver-arm64-v8a.json
+2026-12-26 12:14:03 Anddea custom icon proof skipped for tver-arm64-v8a-patch-v7.8.0.apk (APP_NAME='tver', SOURCE='yuubinnkyoku')
+2026-12-26 12:14:03 Validated patched APK: 45870491 bytes (ABIs: arm64-v8a)
+2026-12-26 12:14:05 Normalized patched APK ZIP headers
+2026-12-26 12:14:05 Anddea custom icon proof skipped for tver-arm64-v8a-patch-v7.8.0.apk (APP_NAME='tver', SOURCE='yuubinnkyoku')
+2026-12-26 12:14:05 ⚠️  Japanese resources: absent (recorded only; not gated): aapt completed but no Japanese resource configuration was found
+2026-12-26 12:14:05 patched output identity mismatch: verified jp.hamitv.hamiand1 7.8.0 (561)
+2026-12-26 12:14:05 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 12:14:05 [SIZE] patched: 44448292 bytes (tver-arm64-v8a-patch-v7.8.0.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 12:14:07 ⚠️  Japanese resources: absent (recorded only; not gated): aapt completed but no Japanese resource configuration was found
+2026-12-26 12:14:07 signed output identity mismatch: verified jp.hamitv.hamiand1 7.8.0 (561)
+2026-12-26 12:14:07 [SIZE] signed: 44768187 bytes (tver-arm64-v8a-yuubinnkyoku-v7.8.0.apk)
+✅ APK built: tver-arm64-v8a-yuubinnkyoku-v7.8.0.apk
+✅ Built arm64-v8a: tver-arm64-v8a-yuubinnkyoku-v7.8.0.apk
+
+🎯 1 APK(s) built for 'tver':
+   📱 tver-arm64-v8a-yuubinnkyoku-v7.8.0.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 12:13:57 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

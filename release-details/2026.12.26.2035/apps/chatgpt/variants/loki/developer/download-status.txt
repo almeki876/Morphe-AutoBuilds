@@ -1,0 +1,59 @@
+app=chatgpt
+source=loki
+source_name=loki
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:44:17 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/loki/morphe-data (JAR-adjacent)
+2026-12-26 11:44:18 cli: INFO: Package name: com.openai.chatgpt
+2026-12-26 11:44:18 cli: Most common compatible versions:
+2026-12-26 11:44:18 cli: 	1.2026.342 (5 patches)
+2026-12-26 11:44:18 cli: 	1.2026.349 (5 patches)
+2026-12-26 11:44:18 cli: 
+2026-12-26 11:44:18 list-versions for com.openai.chatgpt took 3.3s
+2026-12-26 11:44:18 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/loki/morphe-data (JAR-adjacent)', 'INFO: Package name: com.openai.chatgpt', 'Most common compatible versions:', '\t1.2026.342 (5 patches)', '\t1.2026.349 (5 patches)']
+2026-12-26 11:44:18 CLI parsed compatible versions: ['1.2026.349', '1.2026.342']
+2026-12-26 11:44:19 📦 Using pre-downloaded tools from tools/loki (2 files)
+2026-12-26 11:44:19 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:44:20 cli: INFO: Package name: com.openai.chatgpt
+2026-12-26 11:44:20 cli: Most common compatible versions:
+2026-12-26 11:44:20 cli: 	1.2026.342 (5 patches)
+2026-12-26 11:44:20 cli: 	1.2026.349 (5 patches)
+2026-12-26 11:44:20 cli: 
+2026-12-26 11:44:20 list-versions for com.openai.chatgpt took 1.3s
+2026-12-26 11:44:20 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.openai.chatgpt', 'Most common compatible versions:', '\t1.2026.342 (5 patches)', '\t1.2026.349 (5 patches)']
+2026-12-26 11:44:20 CLI parsed compatible versions: ['1.2026.349', '1.2026.342']
+2026-12-26 11:44:27 APKPure history metadata status=200 package=com.openai.chatgpt
+2026-12-26 11:44:27 APKPure history metadata found 20 release row(s) for com.openai.chatgpt
+2026-12-26 11:44:27 ✓ APKPure resolved patch-required Android identity 1.2026.349 -> 2634921 (1.2026.349) via history API
+2026-12-26 11:44:27 ✓ APKPure resolved patch-required Android identity 1.2026.342 -> 2634224 (1.2026.342) via history API
+2026-12-26 11:44:27 🧩 Patch-compatible release identities for chatgpt: 2634921 (1.2026.349), 2634224 (1.2026.342)
+2026-12-26 11:44:36 versionCode resolution source for com.openai.chatgpt 1.2026.349: explicit-candidate
+2026-12-26 11:44:36 🔐 Trying fast gplaydl Google Play path: package=com.openai.chatgpt exact-versionCode=2634921 (1.2026.349)
+2026-12-26 11:44:37 ⚠️  Fast gplaydl failed for com.openai.chatgpt: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:44:37 🔐 Downloading current release through playfetch Google Play: package=com.openai.chatgpt device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:44:38 📥 playfetch payload progress: files=1 bytes=2097136
+2026-12-26 11:44:38 📥 playfetch payload progress: files=1 bytes=14679952
+2026-12-26 11:44:39 📥 playfetch payload progress: files=1 bytes=44662448
+2026-12-26 11:44:39 📥 playfetch payload progress: files=1 bytes=68124160
+2026-12-26 11:44:40 📥 playfetch payload progress: files=1 bytes=98565392
+2026-12-26 11:44:40 📥 playfetch payload progress: files=2 bytes=128847962
+2026-12-26 11:44:41 📥 playfetch payload progress: files=5 bytes=134216557
+2026-12-26 11:44:56 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:44:56 ✅ playfetch Google Play hashes and manifest verified: package=com.openai.chatgpt versionName=1.2026.349 versionCode=2634921 files=4
+2026-12-26 11:44:59 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:44:59 ✅ playfetch current Play release exactly matches requested candidate: package=com.openai.chatgpt versionName=1.2026.349 versionCode=2634921
+2026-12-26 11:45:04 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:45:04 🪪 Verified APK identity: package=com.openai.chatgpt versionName=1.2026.349 versionCode=2634921
+2026-12-26 11:45:06 📥 Staged integrity-checked APK cache candidate: com.openai.chatgpt 1.2026.349 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:45:07 🧾 Recorded base APK source: chatgpt 1.2026.349 -> aurora-google-play
+2026-12-26 11:45:07 ✅ Google Play selected as APK origin for chatgpt v1.2026.349
+2026-12-26 11:45:08 Downloaded chatgpt v1.2026.349 from the provider chain into base-apk-input/chatgpt-loki-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:44:37 ⚠️  Fast gplaydl failed for com.openai.chatgpt: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration
+EOF

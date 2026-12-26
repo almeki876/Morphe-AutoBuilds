@@ -1,0 +1,77 @@
+{
+  "app_name": "google-photos",
+  "source": "kazexor",
+  "patch_source": "kazexor",
+  "source_name": "kazexor",
+  "version": "8.4.0.1038368332",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 32,
+  "applied_patches": [
+    "120Hz gallery refresh & keep viewer awake",
+    "AMOLED pure black dark theme",
+    "Biometric & PBKDF2 PIN app lock",
+    "Clean share, EXIF scrub, link sanitizer & profiles",
+    "Customize bottom nav, floating dock & Story fonts",
+    "DCIM Camera roll & per-folder backup control",
+    "Hide AI & Gemini tools",
+    "Hide Google One, storage & print store promos",
+    "Hide Memories nags & top stories carousel",
+    "Immich and WebDAV Configuration Preview",
+    "Lift 200 MiB media cap to 10 GiB (4K)",
+    "Live EXIF & camera info viewer HUD",
+    "Local face clustering & private album filters",
+    "Local, SD card & USB OTG media scanner",
+    "MX-style edge brightness & volume viewer gestures",
+    "Photos Aurora Settings Hub",
+    "Photos Phenotype & Dynamic Flag Lab",
+    "Photos zero-telemetry privacy shield",
+    "Pro AI video boost, stabilization & relighting",
+    "Proactive on-device AI & MDD prefetcher",
+    "RAW retention & Locked Folder readiness",
+    "Recents thumbnail & capture privacy shield",
+    "Restore Creations & Made-for-You archive",
+    "Safe Delete & Cloud-Sync 2-tap warning guard",
+    "Smart 4K upload cap, grace window & power guard",
+    "Spoof Pixel device profile",
+    "Storage hygiene, cache & screenshot auto-expiry",
+    "TV Cast 2-tap guard & double-back exit",
+    "Timeline folder filter & filename EXIF date restorer",
+    "Video speed, loop, autoplay & grid preview guard",
+    "Viewer brightness, OLED night dimmer & Ultra HDR SDR",
+    "GmsCore / MicroG-RE support"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Custom app name & launcher icons",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Install beside stock Photos",
+      "reason": "[runtime-skipped] Clone"
+    },
+    {
+      "name": "Photos Play Store update shield",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk"
+  ],
+  "output_package": "com.google.android.apps.photos",
+  "output_version_code": 52841733
+}

@@ -1,0 +1,85 @@
+app=macrodroid
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:56:34 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-26 11:56:37 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:56:39 cli: INFO: Package name: com.arlosoft.macrodroid
+2026-12-26 11:56:39 cli: Most common compatible versions:
+2026-12-26 11:56:39 cli: 	5.66.9 [versionCodes: ARM64_V8A=896600011, ARMEABI_V7A=896600011, X86_64=896600011, X86=896600011] (1 patch)
+2026-12-26 11:56:39 cli: 
+2026-12-26 11:56:39 list-versions for com.arlosoft.macrodroid took 4.7s
+2026-12-26 11:56:39 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.arlosoft.macrodroid', 'Most common compatible versions:', '\t5.66.9 [versionCodes: ARM64_V8A=896600011, ARMEABI_V7A=896600011, X86_64=896600011, X86=896600011] (1 patch)']
+2026-12-26 11:56:39 CLI parsed compatible versions: ['896600011 (5.66.9)']
+2026-12-26 11:56:46 APKPure history metadata status=200 package=com.arlosoft.macrodroid
+2026-12-26 11:56:46 APKPure history metadata found 20 release row(s) for com.arlosoft.macrodroid
+2026-12-26 11:56:46 ✓ APKPure resolved patch-required Android identity 896600011 (5.66.9) -> 896600011 (5.66.9) via history API
+2026-12-26 11:56:46 🧩 Patch-compatible release identities for macrodroid: 896600011 (5.66.9)
+2026-12-26 11:56:53 versionCode resolution source for com.arlosoft.macrodroid 5.66.9: explicit-candidate
+2026-12-26 11:56:53 🔐 Trying fast gplaydl Google Play path: package=com.arlosoft.macrodroid exact-versionCode=896600011 (5.66.9)
+2026-12-26 11:56:54 ⚠️  Fast gplaydl failed for com.arlosoft.macrodroid: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:56:54 🔐 Downloading current release through playfetch Google Play: package=com.arlosoft.macrodroid device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:56:55 📥 playfetch payload progress: files=1 bytes=0
+2026-12-26 11:56:55 📥 playfetch payload progress: files=1 bytes=6291408
+2026-12-26 11:56:57 📥 playfetch payload progress: files=1 bytes=25165632
+2026-12-26 11:56:58 📥 playfetch payload progress: files=1 bytes=54525536
+2026-12-26 11:56:58 📥 playfetch payload progress: files=1 bytes=77594032
+2026-12-26 11:56:59 📥 playfetch payload progress: files=2 bytes=99668812
+2026-12-26 11:56:59 Observed signer certificate SHA-256 for com.arlosoft.macrodroid-google-play.apk: b40e273464148c85227ce46ba360096bf405dd93d70c14668a83d205e59ffdb1
+2026-12-26 11:56:59 SIGNER_FIRST_OBSERVATION app=macrodroid provider=google-play signer=b40e273464148c85227ce46ba360096bf405dd93d70c14668a83d205e59ffdb1 date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:57:01 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:57:01 ✅ playfetch Google Play hashes and manifest verified: package=com.arlosoft.macrodroid versionName=6.3.6 versionCode=903000007 files=1
+2026-12-26 11:57:02 Observed signer certificate SHA-256 for com.arlosoft.macrodroid-google-play.apk: b40e273464148c85227ce46ba360096bf405dd93d70c14668a83d205e59ffdb1
+2026-12-26 11:57:02 ⚠️  playfetch current release did not satisfy exact 896600011 (5.66.9) for com.arlosoft.macrodroid; trying apkeep
+2026-12-26 11:57:02 🔐 Downloading current release through apkeep Google Play: package=com.arlosoft.macrodroid device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 11:57:03 📥 apkeep payload progress: files=1 bytes=38846176
+2026-12-26 11:57:04 📥 apkeep payload progress: files=1 bytes=99667427
+2026-12-26 11:57:04 Observed signer certificate SHA-256 for com.arlosoft.macrodroid-google-play.apk: b40e273464148c85227ce46ba360096bf405dd93d70c14668a83d205e59ffdb1
+2026-12-26 11:57:06 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:57:06 ✅ apkeep Google Play manifest verified: package=com.arlosoft.macrodroid versionName=6.3.6 versionCode=903000007
+2026-12-26 11:57:06 Observed signer certificate SHA-256 for com.arlosoft.macrodroid-google-play.apk: b40e273464148c85227ce46ba360096bf405dd93d70c14668a83d205e59ffdb1
+2026-12-26 11:57:06 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-26 11:57:26    clone/patch/build finished in 20s
+2026-12-26 11:57:33    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 6s
+2026-12-26 11:57:35 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-26 11:57:35 🔐 Retrying Google Play with a fresh local JP device profile: package=com.arlosoft.macrodroid exact-versionCode=896600011 (5.66.9)
+2026-12-26 11:57:38 📥 gplaydl payload progress: files=1 bytes=2062452
+2026-12-26 11:57:38 📥 gplaydl payload progress: files=1 bytes=4673608
+2026-12-26 11:57:39 📥 gplaydl payload progress: files=1 bytes=7814020
+2026-12-26 11:57:39 📥 gplaydl payload progress: files=1 bytes=10587278
+2026-12-26 11:57:40 📥 gplaydl payload progress: files=1 bytes=13281780
+2026-12-26 11:57:40 📥 gplaydl payload progress: files=1 bytes=16939564
+2026-12-26 11:57:41 📥 gplaydl payload progress: files=1 bytes=19057664
+2026-12-26 11:57:41 📥 gplaydl payload progress: files=1 bytes=23318729
+2026-12-26 11:57:42 📥 gplaydl payload progress: files=1 bytes=26460398
+2026-12-26 11:57:42 📥 gplaydl payload progress: files=1 bytes=29726228
+2026-12-26 11:57:43 📥 gplaydl payload progress: files=1 bytes=33959213
+2026-12-26 11:57:43 📥 gplaydl payload progress: files=1 bytes=34896379
+2026-12-26 11:57:44 📥 gplaydl payload progress: files=1 bytes=43229384
+2026-12-26 11:57:44 📥 gplaydl payload progress: files=1 bytes=52998629
+2026-12-26 11:57:45 📥 gplaydl payload progress: files=1 bytes=58442870
+2026-12-26 11:57:45 📥 gplaydl payload progress: files=1 bytes=61990604
+2026-12-26 11:57:46 📥 gplaydl payload progress: files=1 bytes=64752829
+2026-12-26 11:57:46 📥 gplaydl payload progress: files=1 bytes=68466243
+2026-12-26 11:57:47 📥 gplaydl payload progress: files=1 bytes=73185514
+2026-12-26 11:57:47 📥 gplaydl payload progress: files=1 bytes=76499446
+2026-12-26 11:57:48 📥 gplaydl payload progress: files=1 bytes=87371878
+2026-12-26 11:57:48 📥 gplaydl payload progress: files=1 bytes=99787605
+2026-12-26 11:57:49 gplaydl collected 1 APK file(s) for com.arlosoft.macrodroid: com.arlosoft.macrodroid-896600011.apk
+2026-12-26 11:57:51 Observed signer certificate SHA-256 for com.arlosoft.macrodroid-google-play.apk: b40e273464148c85227ce46ba360096bf405dd93d70c14668a83d205e59ffdb1
+2026-12-26 11:57:52 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:57:52 🪪 Verified APK identity: package=com.arlosoft.macrodroid versionName=5.66.9 versionCode=896600011
+2026-12-26 11:57:53 📥 Staged integrity-checked APK cache candidate: com.arlosoft.macrodroid 5.66.9 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:57:55 🧾 Recorded base APK source: macrodroid 5.66.9 -> aurora-google-play
+2026-12-26 11:57:55 ✅ Google Play selected as APK origin for macrodroid v5.66.9
+2026-12-26 11:57:55 Downloaded macrodroid v5.66.9 from the provider chain into base-apk-input/macrodroid-rushiranpise-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 11:56:54 ⚠️  Fast gplaydl failed for com.arlosoft.macrodroid: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configur
+EOF

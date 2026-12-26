@@ -1,0 +1,66 @@
+app=google-translate
+source=bearinmindcat
+source_name=bearinmindcat
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:55:12 📦 Using pre-downloaded tools from tools/bearinmindcat (2 files)
+2026-12-26 11:55:14 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:55:16 cli: INFO: Package name: com.google.android.apps.translate
+2026-12-26 11:55:16 cli: Most common compatible versions:
+2026-12-26 11:55:16 cli: 	10.44.66.1019099605.2-release (3 patches)
+2026-12-26 11:55:16 cli: 
+2026-12-26 11:55:16 list-versions for com.google.android.apps.translate took 4.4s
+2026-12-26 11:55:16 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.translate', 'Most common compatible versions:', '\t10.44.66.1019099605.2-release (3 patches)']
+2026-12-26 11:55:16 CLI parsed compatible versions: ['10.44.66.1019099605.2-release']
+2026-12-26 11:55:24 APKPure history metadata status=200 package=com.google.android.apps.translate
+2026-12-26 11:55:24 APKPure history metadata found 20 release row(s) for com.google.android.apps.translate
+2026-12-26 11:55:24 ✓ APKPure resolved patch-required Android identity 10.44.66.1019099605.2-release -> 701136002 (10.44.66.1019099605.2-release) via history API
+2026-12-26 11:55:24 🧩 Patch-compatible release identities for google-translate: 701136002 (10.44.66.1019099605.2-release)
+2026-12-26 11:55:32 versionCode resolution source for com.google.android.apps.translate 10.44.66.1019099605.2-release: explicit-candidate
+2026-12-26 11:55:32 🔐 Trying fast gplaydl Google Play path: package=com.google.android.apps.translate exact-versionCode=701136002 (10.44.66.1019099605.2-release)
+2026-12-26 11:55:33 ⚠️  Fast gplaydl failed for com.google.android.apps.translate: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:55:33 🔐 Downloading current release through playfetch Google Play: package=com.google.android.apps.translate device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:55:34 📥 playfetch payload progress: files=1 bytes=0
+2026-12-26 11:55:35 📥 playfetch payload progress: files=1 bytes=33554176
+2026-12-26 11:55:35 📥 playfetch payload progress: files=2 bytes=57100748
+2026-12-26 11:55:36 Observed signer certificate SHA-256 for com.google.android.apps.translate-google-play.apk: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a
+2026-12-26 11:55:36 SIGNER_FIRST_OBSERVATION app=google-translate provider=google-play signer=3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:55:37 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:55:37 ✅ playfetch Google Play hashes and manifest verified: package=com.google.android.apps.translate versionName=10.47.83.1045337667.6-release versionCode=701187882 files=1
+2026-12-26 11:55:37 Observed signer certificate SHA-256 for com.google.android.apps.translate-google-play.apk: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a
+2026-12-26 11:55:37 ⚠️  playfetch current release did not satisfy exact 701136002 (10.44.66.1019099605.2-release) for com.google.android.apps.translate; trying apkeep
+2026-12-26 11:55:37 🔐 Downloading current release through apkeep Google Play: package=com.google.android.apps.translate device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 11:55:39 📥 apkeep payload progress: files=1 bytes=25165632
+2026-12-26 11:55:39 📥 apkeep payload progress: files=1 bytes=57099348
+2026-12-26 11:55:40 Observed signer certificate SHA-256 for com.google.android.apps.translate-google-play.apk: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a
+2026-12-26 11:55:40 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:55:40 ✅ apkeep Google Play manifest verified: package=com.google.android.apps.translate versionName=10.47.83.1045337667.6-release versionCode=701187882
+2026-12-26 11:55:41 Observed signer certificate SHA-256 for com.google.android.apps.translate-google-play.apk: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a
+2026-12-26 11:55:41 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-26 11:56:07    clone/patch/build finished in 26s
+2026-12-26 11:56:15    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 7s
+2026-12-26 11:56:18 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-26 11:56:18 🔐 Retrying Google Play with a fresh local JP device profile: package=com.google.android.apps.translate exact-versionCode=701136002 (10.44.66.1019099605.2-release)
+2026-12-26 11:56:20 📥 gplaydl payload progress: files=1 bytes=2006849
+2026-12-26 11:56:21 📥 gplaydl payload progress: files=1 bytes=16536114
+2026-12-26 11:56:21 📥 gplaydl payload progress: files=1 bytes=21625495
+2026-12-26 11:56:22 📥 gplaydl payload progress: files=1 bytes=35347280
+2026-12-26 11:56:22 📥 gplaydl payload progress: files=1 bytes=55247178
+2026-12-26 11:56:23 📥 gplaydl payload progress: files=1 bytes=57000542
+2026-12-26 11:56:23 gplaydl collected 1 APK file(s) for com.google.android.apps.translate: com.google.android.apps.translate-701136002.apk
+2026-12-26 11:56:23 Observed signer certificate SHA-256 for com.google.android.apps.translate-google-play.apk: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a
+2026-12-26 11:56:24 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:56:24 🪪 Verified APK identity: package=com.google.android.apps.translate versionName=10.44.66.1019099605.2-release versionCode=701136002
+2026-12-26 11:56:24 📥 Staged integrity-checked APK cache candidate: com.google.android.apps.translate 10.44.66.1019099605.2-release (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:56:25 🧾 Recorded base APK source: google-translate 10.44.66.1019099605.2-release -> aurora-google-play
+2026-12-26 11:56:25 ✅ Google Play selected as APK origin for google-translate v10.44.66.1019099605.2-release
+2026-12-26 11:56:25 Downloaded google-translate v10.44.66.1019099605.2-release from the provider chain into base-apk-input/google-translate-bearinmindcat-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 11:55:33 ⚠️  Fast gplaydl failed for com.google.android.apps.translate: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix th
+EOF

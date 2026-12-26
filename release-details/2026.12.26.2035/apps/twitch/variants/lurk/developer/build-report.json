@@ -1,0 +1,150 @@
+{
+  "app_name": "twitch",
+  "source": "lurk",
+  "patch_source": "lurk",
+  "source_name": "lurk",
+  "version": "32.5.0",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 69,
+  "applied_patches": [
+    "App font",
+    "Audio button in picture-in-picture",
+    "Audio interruptions",
+    "Auto-claim Drops",
+    "Auto-claim channel points",
+    "Avoid stitched ads",
+    "Background audio",
+    "Black theme",
+    "Block client ads",
+    "Block display ads",
+    "Block update prompts",
+    "Chat appearance",
+    "Chat filters",
+    "Chat overlay",
+    "Chat timestamps",
+    "Clean share links",
+    "Compact chat",
+    "Compact stream info",
+    "Default playback speed",
+    "Disable analytics",
+    "Disable autoplay",
+    "Disable low latency",
+    "Don't save searches",
+    "Double tap to seek",
+    "Download clips",
+    "Emote and badge info",
+    "Fill screen",
+    "Fix notifications",
+    "Fix startup hangs",
+    "Fix web page errors",
+    "Force ExoPlayer",
+    "Force landscape",
+    "Google sign-in",
+    "Guest chat",
+    "Hide Home's tab row",
+    "Hide chat header and input",
+    "Hide content label",
+    "Hide cookie notice",
+    "Hide follow and notification buttons",
+    "Hide shared chat label",
+    "Hide streams",
+    "Highlight first-time chatters",
+    "Hold backspace",
+    "Hold for 2x speed",
+    "Keep Drops banner",
+    "Latency badge",
+    "Lurk icon",
+    "Mute live ads",
+    "Navigation bar",
+    "No automatic feed refresh",
+    "No automatic picture-in-picture",
+    "Player gestures",
+    "Refresh stream",
+    "Reload chat history",
+    "Remember playback speed",
+    "Remove tracking permissions",
+    "Show deleted messages",
+    "Show exact counts",
+    "Sleep timer",
+    "Startup tab",
+    "Stop raid redirects",
+    "Tablet layout",
+    "Tabletop mode",
+    "Third-party badges",
+    "Third-party emotes",
+    "Use native player",
+    "Use the camera cutout area",
+    "VOD chapters",
+    "Watch without signing in"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Playlist proxy",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Rename app",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide Clips",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Clone app",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide chat highlights",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide Home sections",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide mature content warning",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Default video quality",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show video stats",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide player buttons",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide Bits tipping",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide subscription upsells",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "twitch-arm64-v8a-lurk-v32.5.0.apk"
+  ],
+  "output_package": "tv.twitch.android.app",
+  "output_version_code": 1100000018
+}

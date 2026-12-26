@@ -1,0 +1,68 @@
+app=tiktok
+source=hushfeed
+source_name=hushfeed
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:37:22 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hushfeed/morphe-data (JAR-adjacent)
+2026-12-26 11:37:23 cli: INFO: Package name: com.zhiliaoapp.musically
+2026-12-26 11:37:23 cli: Most common compatible versions:
+2026-12-26 11:37:23 cli: 	48.3.3 [versionCodes: ARM64_V8A=2024803030, ARMEABI_V7A=2024803030, X86_64=2024803030, X86=2024803030] (150 patches)
+2026-12-26 11:37:23 cli: 
+2026-12-26 11:37:23 list-versions for com.zhiliaoapp.musically took 2.9s
+2026-12-26 11:37:23 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hushfeed/morphe-data (JAR-adjacent)', 'INFO: Package name: com.zhiliaoapp.musically', 'Most common compatible versions:', '\t48.3.3 [versionCodes: ARM64_V8A=2024803030, ARMEABI_V7A=2024803030, X86_64=2024803030, X86=2024803030] (150 patches)']
+2026-12-26 11:37:23 CLI parsed compatible versions: ['2024803030 (48.3.3)']
+2026-12-26 11:37:24 📦 Using pre-downloaded tools from tools/hushfeed (2 files)
+2026-12-26 11:37:24 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:37:25 cli: INFO: Package name: com.zhiliaoapp.musically
+2026-12-26 11:37:25 cli: Most common compatible versions:
+2026-12-26 11:37:25 cli: 	48.3.3 [versionCodes: ARM64_V8A=2024803030, ARMEABI_V7A=2024803030, X86_64=2024803030, X86=2024803030] (150 patches)
+2026-12-26 11:37:25 cli: 
+2026-12-26 11:37:25 list-versions for com.zhiliaoapp.musically took 1.4s
+2026-12-26 11:37:25 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.zhiliaoapp.musically', 'Most common compatible versions:', '\t48.3.3 [versionCodes: ARM64_V8A=2024803030, ARMEABI_V7A=2024803030, X86_64=2024803030, X86=2024803030] (150 patches)']
+2026-12-26 11:37:25 CLI parsed compatible versions: ['2024803030 (48.3.3)']
+2026-12-26 11:37:37 APKPure history metadata status=200 package=com.zhiliaoapp.musically
+2026-12-26 11:37:37 APKPure history metadata found 20 release row(s) for com.zhiliaoapp.musically
+2026-12-26 11:37:37 ✓ APKPure resolved patch-required Android identity 2024803030 (48.3.3) -> 2024803030 (48.3.3) via history API
+2026-12-26 11:37:37 🧩 Patch-compatible release identities for tiktok: 2024803030 (48.3.3)
+2026-12-26 11:37:45 versionCode resolution source for com.zhiliaoapp.musically 48.3.3: explicit-candidate
+2026-12-26 11:37:45 🔐 Trying fast gplaydl Google Play path: package=com.zhiliaoapp.musically exact-versionCode=2024803030 (48.3.3)
+2026-12-26 11:37:46 ⚠️  Fast gplaydl failed for com.zhiliaoapp.musically: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:37:46 🔐 Downloading current release through playfetch Google Play: package=com.zhiliaoapp.musically device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:37:47 📥 playfetch payload progress: files=1 bytes=25165632
+2026-12-26 11:37:48 📥 playfetch payload progress: files=1 bytes=64270336
+2026-12-26 11:37:48 📥 playfetch payload progress: files=1 bytes=96776192
+2026-12-26 11:37:49 📥 playfetch payload progress: files=1 bytes=138410976
+2026-12-26 11:37:49 📥 playfetch payload progress: files=2 bytes=164853015
+2026-12-26 11:37:50 📥 playfetch payload progress: files=2 bytes=201929719
+2026-12-26 11:37:50 📥 playfetch payload progress: files=4 bytes=210863003
+2026-12-26 11:37:51 📥 playfetch payload progress: files=5 bytes=230029697
+2026-12-26 11:37:51 📥 playfetch payload progress: files=5 bytes=267778145
+2026-12-26 11:37:52 📥 playfetch payload progress: files=5 bytes=301332321
+2026-12-26 11:37:52 📥 playfetch payload progress: files=5 bytes=343275041
+2026-12-26 11:37:53 📥 playfetch payload progress: files=5 bytes=379991313
+2026-12-26 11:37:53 📥 playfetch payload progress: files=5 bytes=424653761
+2026-12-26 11:37:54 📥 playfetch payload progress: files=5 bytes=467006065
+2026-12-26 11:37:54 📥 playfetch payload progress: files=9 bytes=471787204
+2026-12-26 11:37:55 📥 playfetch payload progress: files=10 bytes=471805973
+2026-12-26 11:38:45 Observed signer certificate SHA-256 for com.zhiliaoapp.musically-google-play.apks: 9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba
+2026-12-26 11:38:51 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:38:51 ✅ playfetch Google Play hashes and manifest verified: package=com.zhiliaoapp.musically versionName=48.3.3 versionCode=2024803030 files=9
+2026-12-26 11:38:57 Observed signer certificate SHA-256 for com.zhiliaoapp.musically-google-play.apks: 9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba
+2026-12-26 11:39:03 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:39:03 ✅ playfetch current Play release exactly matches requested candidate: package=com.zhiliaoapp.musically versionName=48.3.3 versionCode=2024803030
+2026-12-26 11:39:10 Observed signer certificate SHA-256 for com.zhiliaoapp.musically-google-play.apks: 9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba
+2026-12-26 11:39:15 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:39:17 🪪 Verified APK identity: package=com.zhiliaoapp.musically versionName=48.3.3 versionCode=2024803030
+2026-12-26 11:39:20 📥 Staged integrity-checked APK cache candidate: com.zhiliaoapp.musically 48.3.3 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:39:24 🧾 Recorded base APK source: tiktok 48.3.3 -> aurora-google-play
+2026-12-26 11:39:24 ✅ Google Play selected as APK origin for tiktok v48.3.3
+2026-12-26 11:39:26 Downloaded tiktok v48.3.3 from the provider chain into base-apk-input/tiktok-hushfeed-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:37:46 ⚠️  Fast gplaydl failed for com.zhiliaoapp.musically: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configu
+EOF

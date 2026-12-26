@@ -1,0 +1,55 @@
+app=kick
+source=lurk
+source_name=lurk
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:37:25 📦 Using pre-downloaded tools from tools/lurk (2 files)
+2026-12-26 11:37:28 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:37:29 cli: INFO: Package name: com.kick.mobile
+2026-12-26 11:37:29 cli: Most common compatible versions:
+2026-12-26 11:37:29 cli: 	40.35.11 (53 patches)
+2026-12-26 11:37:29 cli: 
+2026-12-26 11:37:29 list-versions for com.kick.mobile took 3.7s
+2026-12-26 11:37:29 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.kick.mobile', 'Most common compatible versions:', '\t40.35.11 (53 patches)']
+2026-12-26 11:37:29 CLI parsed compatible versions: ['40.35.11']
+2026-12-26 11:37:36 APKPure history metadata status=200 package=com.kick.mobile
+2026-12-26 11:37:36 APKPure history metadata found 20 release row(s) for com.kick.mobile
+2026-12-26 11:37:36 ✓ APKPure resolved patch-required Android identity 40.35.11 -> 60007012 (40.35.11) via history API
+2026-12-26 11:37:36 🧩 Patch-compatible release identities for kick: 60007012 (40.35.11)
+2026-12-26 11:37:43 versionCode resolution source for com.kick.mobile 40.35.11: explicit-candidate
+2026-12-26 11:37:43 🔐 Trying fast gplaydl Google Play path: package=com.kick.mobile exact-versionCode=60007012 (40.35.11)
+2026-12-26 11:37:44 ⚠️  Fast gplaydl failed for com.kick.mobile: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:37:44 🔐 Downloading current release through playfetch Google Play: package=com.kick.mobile device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:37:45 📥 playfetch payload progress: files=1 bytes=0
+2026-12-26 11:37:46 📥 playfetch payload progress: files=1 bytes=5717984
+2026-12-26 11:37:46 📥 playfetch payload progress: files=1 bytes=41942720
+2026-12-26 11:37:47 📥 playfetch payload progress: files=1 bytes=73399760
+2026-12-26 11:37:47 📥 playfetch payload progress: files=1 bytes=111148208
+2026-12-26 11:37:48 📥 playfetch payload progress: files=2 bytes=131718323
+2026-12-26 11:37:48 📥 playfetch payload progress: files=2 bytes=140237939
+2026-12-26 11:37:49 📥 playfetch payload progress: files=3 bytes=164039058
+2026-12-26 11:37:49 📥 playfetch payload progress: files=4 bytes=164096612
+2026-12-26 11:37:50 📥 playfetch payload progress: files=5 bytes=164371297
+2026-12-26 11:38:07 Observed signer certificate SHA-256 for com.kick.mobile-google-play.apks: b12320227268c9c37e190b493120a7f6ce83c0e9a761f9213df677b58d095b73
+2026-12-26 11:38:07 SIGNER_FIRST_OBSERVATION app=kick provider=google-play signer=b12320227268c9c37e190b493120a7f6ce83c0e9a761f9213df677b58d095b73 date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:38:09 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:38:09 ✅ playfetch Google Play hashes and manifest verified: package=com.kick.mobile versionName=40.35.11 versionCode=60007012 files=4
+2026-12-26 11:38:11 Observed signer certificate SHA-256 for com.kick.mobile-google-play.apks: b12320227268c9c37e190b493120a7f6ce83c0e9a761f9213df677b58d095b73
+2026-12-26 11:38:12 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:38:12 ✅ playfetch current Play release exactly matches requested candidate: package=com.kick.mobile versionName=40.35.11 versionCode=60007012
+2026-12-26 11:38:15 Observed signer certificate SHA-256 for com.kick.mobile-google-play.apks: b12320227268c9c37e190b493120a7f6ce83c0e9a761f9213df677b58d095b73
+2026-12-26 11:38:17 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:38:18 🪪 Verified APK identity: package=com.kick.mobile versionName=40.35.11 versionCode=60007012
+2026-12-26 11:38:19 📥 Staged integrity-checked APK cache candidate: com.kick.mobile 40.35.11 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:38:20 🧾 Recorded base APK source: kick 40.35.11 -> aurora-google-play
+2026-12-26 11:38:20 ✅ Google Play selected as APK origin for kick v40.35.11
+2026-12-26 11:38:21 Downloaded kick v40.35.11 from the provider chain into base-apk-input/kick-lurk-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:37:44 ⚠️  Fast gplaydl failed for com.kick.mobile: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: r
+EOF

@@ -1,0 +1,94 @@
+app=apple-music
+source=nich87
+source_name=nich87
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+apk=apple-music-arm64-v8a-nich87-v7.1.0.apk
+
+traceback_or_error_tail<<EOF
+INFO: Skipping disabled: Add a song to multiple playlists (default)
+INFO: Skipping disabled: Music recommendations (default)
+INFO: Skipping disabled: Playback history (default)
+INFO: Skipping disabled: Now Playing swipe gestures (default)
+INFO: Skipping disabled: Playback quality switch (default)
+INFO: Skipping disabled: Binaural playback (default)
+INFO: Skipping disabled: Fix playlist header metadata (default)
+INFO: Skipping disabled: Predictive back gesture (default)
+INFO: Skipping disabled: On-device pronunciation guides (default)
+INFO: Skipping disabled: Samsung Modes and Routines support (default)
+INFO: Skipping disabled: Local smart playlists (default)
+INFO: Skipping disabled: Song tempo and key (default)
+INFO: Skipping disabled: USB DAC bit-perfect output (default)
+INFO: Skipping disabled: On-device vocal separation (default)
+INFO: Applying 14 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 5592 files can be decoded
+INFO: Building instruction indexes for 46206 classes...
+INFO: Executing patches
+INFO: Applied: Audio quality signal path
+INFO: Applied: Custom font
+INFO: Applied: Fix Wear OS media controls
+INFO: Applied: Fix album artist navigation
+INFO: Applied: Fix search history download icon flicker
+INFO: Applied: LRCLIB lyrics
+INFO: Applied: Library import, export and downloads
+INFO: Applied: Liquid Glass bottom bar
+INFO: Applied: Local LRC lyrics
+INFO: Applied: Lyrics editor
+INFO: Applied: Mini-player previous button
+INFO: Applied: Repair Japanese library metadata
+INFO: Applied: Repair unavailable library tracks
+INFO: Applied: Tablet split-view Now Playing
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 3041 unchanged extension classes to 1 DEX files
+INFO: Changed 112 of 49254 classes to mutable
+INFO: Writing 112 new classes to new DEX files
+INFO: Processing 112 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-apple-music-arm64-v8a/patching-1798287096627/patcher/patched/newDex
+INFO: Stripped 105 modified and 0 removed classes from 4 original DEX files
+INFO: Carried the baseline profile over to 6 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 39 of 5592 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 3575 of 9133 values in 20 files, 46 resource files and 0 configurations of patches for com.apple.android.music
+INFO: Reusing 5311 unchanged archive entries, rebuilding 48 entries, dropping 0 entries, leaving out 7 replaced entries
+INFO: Resource APK scan: 200ms write: 300ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/apple-music-arm64-v8a-patch-v7.1.0.apk
+INFO: Patching took 7.3 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-apple-music-arm64-v8a.json
+2026-12-26 12:11:45 Anddea custom icon proof skipped for apple-music-arm64-v8a-patch-v7.1.0.apk (APP_NAME='apple-music', SOURCE='nich87')
+2026-12-26 12:11:45 Validated patched APK: 101676730 bytes (ABIs: arm64-v8a)
+2026-12-26 12:11:50 Normalized patched APK ZIP headers
+2026-12-26 12:11:51 Anddea custom icon proof skipped for apple-music-arm64-v8a-patch-v7.1.0.apk (APP_NAME='apple-music', SOURCE='nich87')
+2026-12-26 12:11:51 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:11:51 patched output identity mismatch: verified com.apple.android.music 7.1.0 (1635)
+2026-12-26 12:11:51 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 12:11:51 [SIZE] patched: 100007256 bytes (apple-music-arm64-v8a-patch-v7.1.0.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 12:11:55 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:11:55 signed output identity mismatch: verified com.apple.android.music 7.1.0 (1635)
+2026-12-26 12:11:55 [SIZE] signed: 100454702 bytes (apple-music-arm64-v8a-nich87-v7.1.0.apk)
+✅ APK built: apple-music-arm64-v8a-nich87-v7.1.0.apk
+✅ Built arm64-v8a: apple-music-arm64-v8a-nich87-v7.1.0.apk
+
+🎯 1 APK(s) built for 'apple-music':
+   📱 apple-music-arm64-v8a-nich87-v7.1.0.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 12:11:34 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

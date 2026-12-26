@@ -1,0 +1,66 @@
+{
+  "app_name": "grok",
+  "source": "grok-morphe",
+  "patch_source": "grok-morphe",
+  "source_name": "grok-morphe",
+  "version": "1.2.66-release.00",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 17,
+  "applied_patches": [
+    "Auto retry busy generations",
+    "Bypass license check",
+    "Compact Imagine prompt controls",
+    "Copy prompt",
+    "Disable telemetry",
+    "Download all (library)",
+    "Download all (post)",
+    "Download best video quality",
+    "Download file names",
+    "Download folders",
+    "Move post like and share to overflow menu",
+    "Move usage quota chip",
+    "Persistent media zoom",
+    "Retry moderated generations",
+    "Show Imagine tab",
+    "Unlock all image modes for single media",
+    "Video playback speed"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Hide upgrade prompts",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Ignore Team/Org Imagine lock",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Keep screen on",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Skip delete confirmation",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "grok-arm64-v8a-grok-morphe-v1.2.66-release.00.apk"
+  ],
+  "output_package": "ai.x.grok",
+  "output_version_code": 11266200
+}

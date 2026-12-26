@@ -1,0 +1,55 @@
+{
+  "app_name": "simeji",
+  "source": "ayufa",
+  "patch_source": "ayufa",
+  "source_name": "ayufa",
+  "version": "23.8",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 14,
+  "applied_patches": [
+    "AIアシスタントのアイコンを非表示",
+    "VIPを偽装",
+    "VIP案内画面をブロック",
+    "アプリ内設定画面を追加",
+    "カーソル移動パッド用リソース",
+    "コントロールパネルにカーソル移動を追加",
+    "プッシュポップアップを無効化",
+    "プロモーションを非表示",
+    "ポイント入口を非表示",
+    "レビュー依頼を無効化",
+    "変換エンジンの署名検証を回避",
+    "広告を非表示",
+    "解析レポートを無効化",
+    "解約時の引き止め画面をスキップ"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Disable Sentry telemetry",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "MicroG で Google ログイン",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "simeji-arm64-v8a-ayufa-v23.8.apk"
+  ],
+  "output_package": "com.adamrocker.android.input.simeji",
+  "output_version_code": 969
+}

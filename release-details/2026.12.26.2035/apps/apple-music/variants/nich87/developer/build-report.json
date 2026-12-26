@@ -1,0 +1,167 @@
+{
+  "app_name": "apple-music",
+  "source": "nich87",
+  "patch_source": "nich87",
+  "source_name": "nich87",
+  "version": "7.1.0",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 14,
+  "applied_patches": [
+    "Audio quality signal path",
+    "Custom font",
+    "Fix Wear OS media controls",
+    "Fix album artist navigation",
+    "Fix search history download icon flicker",
+    "LRCLIB lyrics",
+    "Library import, export and downloads",
+    "Liquid Glass bottom bar",
+    "Local LRC lyrics",
+    "Lyrics editor",
+    "Mini-player previous button",
+    "Repair Japanese library metadata",
+    "Repair unavailable library tracks",
+    "Tablet split-view Now Playing"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Android Auto full library lists",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Android Auto album and artist browsing",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Android Auto full playback queue",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Apple Music clone support",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Keep playing after closing",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Classic playlist collage artwork",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Classic Replay highlight reel",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Custom launcher icon",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Discord Rich Presence",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Immersive player",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Blur unfocused lyrics",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Keep playback controls visible in lyrics",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Lyrics frame rate limit",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Material You accent",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide bottom bar tabs",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Minimize bottom bar on scroll",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Add a song to multiple playlists",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Music recommendations",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Playback history",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Now Playing swipe gestures",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Playback quality switch",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Binaural playback",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Fix playlist header metadata",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Predictive back gesture",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "On-device pronunciation guides",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Samsung Modes and Routines support",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Local smart playlists",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Song tempo and key",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "USB DAC bit-perfect output",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "On-device vocal separation",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "apple-music-arm64-v8a-nich87-v7.1.0.apk"
+  ],
+  "output_package": "com.apple.android.music",
+  "output_version_code": 1635
+}

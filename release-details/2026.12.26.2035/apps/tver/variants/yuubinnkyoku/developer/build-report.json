@@ -1,0 +1,44 @@
+{
+  "app_name": "tver",
+  "source": "yuubinnkyoku",
+  "patch_source": "yuubinnkyoku",
+  "source_name": "yuubinnkyoku",
+  "version": "7.8.0",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 7,
+  "applied_patches": [
+    "TVer: Android system PiP (7.2.1/7.4.1/7.8.0)",
+    "TVer: back gesture leaves fullscreen, not the player (7.2.1/7.4.1/7.8.0)",
+    "TVer: keep live playback in background (7.2.1/7.4.1/7.8.0)",
+    "TVer: live pre-roll and companion ad suppression (7.2.1/7.4.1/7.8.0)",
+    "TVer: live resolution quality picker (7.2.1/7.4.1/7.8.0)",
+    "TVer: live stream 1080p ceiling (7.2.1/7.4.1/7.8.0)",
+    "TVer: suppress player ads (7.2.1/7.4.1/7.8.0)"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "TVer: resolution quality picker",
+      "reason": "[runtime-skipped] 7.2.1/7.4.1"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "tver-arm64-v8a-yuubinnkyoku-v7.8.0.apk"
+  ],
+  "output_package": "jp.hamitv.hamiand1",
+  "output_version_code": 561
+}

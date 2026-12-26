@@ -1,0 +1,97 @@
+app=twitch
+source=lurk
+source_name=lurk
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+apk=twitch-arm64-v8a-lurk-v32.5.0.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: Hide content label
+INFO: Applied: Hide cookie notice
+INFO: Applied: Hide follow and notification buttons
+INFO: Applied: Hide shared chat label
+INFO: Applied: Hide streams
+INFO: Applied: Highlight first-time chatters
+INFO: Applied: Hold backspace
+INFO: Applied: Hold for 2x speed
+INFO: Applied: Keep Drops banner
+INFO: Applied: Latency badge
+INFO: Applied: Lurk icon
+INFO: Applied: Mute live ads
+INFO: Applied: Navigation bar
+INFO: Applied: No automatic feed refresh
+INFO: Applied: No automatic picture-in-picture
+INFO: Applied: Player gestures
+INFO: Applied: Refresh stream
+INFO: Applied: Reload chat history
+INFO: Applied: Remember playback speed
+INFO: Applied: Remove tracking permissions
+INFO: Applied: Show deleted messages
+INFO: Applied: Show exact counts
+INFO: Applied: Sleep timer
+INFO: Applied: Startup tab
+INFO: Applied: Stop raid redirects
+INFO: Applied: Tablet layout
+INFO: Applied: Tabletop mode
+INFO: Applied: Third-party badges
+INFO: Applied: Third-party emotes
+INFO: Applied: Use native player
+INFO: Applied: Use the camera cutout area
+INFO: Applied: VOD chapters
+INFO: Applied: Watch without signing in
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 513 unchanged extension classes to 1 DEX files
+INFO: Changed 319 of 60307 classes to mutable
+INFO: Writing 319 new classes to new DEX files
+INFO: Processing 319 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-twitch-arm64-v8a/patching-1798287085051/patcher/patched/newDex
+INFO: Stripped 304 modified and 0 removed classes from 6 original DEX files
+INFO: Carried the baseline profile over to 7 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 4 of 6449 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 0 of 0 values in 0 files, 9 resource files and 0 configurations of patches for tv.twitch.android.app
+INFO: Reusing 6225 unchanged archive entries, rebuilding 11 entries, dropping 1 entries, leaving out 8 replaced entries
+INFO: Resource APK scan: 200ms write: 1.2s
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/twitch-arm64-v8a-patch-v32.5.0.apk
+INFO: Patching took 13.0 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-twitch-arm64-v8a.json
+2026-12-26 12:11:39 Anddea custom icon proof skipped for twitch-arm64-v8a-patch-v32.5.0.apk (APP_NAME='twitch', SOURCE='lurk')
+2026-12-26 12:11:39 Validated patched APK: 173769368 bytes (ABIs: arm64-v8a)
+2026-12-26 12:11:43 Normalized patched APK ZIP headers
+2026-12-26 12:11:44 Anddea custom icon proof skipped for twitch-arm64-v8a-patch-v32.5.0.apk (APP_NAME='twitch', SOURCE='lurk')
+2026-12-26 12:11:45 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:11:45 patched output identity mismatch: verified tv.twitch.android.app 32.5.0 (3205006)
+2026-12-26 12:11:45 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 12:11:45 [SIZE] patched: 171263986 bytes (twitch-arm64-v8a-patch-v32.5.0.apk)
+2026-12-26 12:11:49 versionCode floor for tv.twitch.android.app: 1100000018 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 12:11:54 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:11:54 signed output identity mismatch: verified tv.twitch.android.app 32.5.0 (1100000018)
+2026-12-26 12:11:54 [SIZE] signed: 172186463 bytes (twitch-arm64-v8a-lurk-v32.5.0.apk)
+✅ APK built: twitch-arm64-v8a-lurk-v32.5.0.apk
+✅ Built arm64-v8a: twitch-arm64-v8a-lurk-v32.5.0.apk
+
+🎯 1 APK(s) built for 'twitch':
+   📱 twitch-arm64-v8a-lurk-v32.5.0.apk
+EOF
+
+error_lines<<EOF
+Description: Tap the error screen to retry a failed stream or resume a video at the same spot.
+Name: Fix web page errors
+2026-12-26 12:11:22 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+INFO: Applied: Fix web page errors
+EOF

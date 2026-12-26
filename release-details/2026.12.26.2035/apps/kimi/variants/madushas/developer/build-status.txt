@@ -1,0 +1,97 @@
+app=kimi
+source=madushas
+source_name=madushas
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+apk=kimi-arm64-v8a-madushas-v3.2.5.apk
+
+traceback_or_error_tail<<EOF
+INFO: Skipping disabled: Spoof install source (default)
+INFO: Skipping disabled: Spoof app signature (default)
+INFO: Skipping disabled: Override certificate pinning (default)
+INFO: Skipping disabled: Remove privacy-sensitive permissions (default)
+INFO: Skipping disabled: Disable root checks (RootBeer) (default)
+INFO: Applying 10 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 2680 files can be decoded
+INFO: Executing patches
+INFO: Building instruction indexes for 31978 classes...
+[morphe] [killPairIpFull] callerMethods=0 cleared=0 skipped=0
+[morphe] killPairIpFull PairIP call sites: no candidates found — target may be absent in this build
+INFO: Applied: Bypass PairIP license check
+INFO: Applied: Disable trackers
+INFO: Applied: Enable debug panels
+Dec 26, 2026 12:14:30 PM app.template.patches.shared.cert.CertExtractorKt populateFromEncoded
+INFO: Cert: source=input-apk-signing-block SHA-1=6EA0C94DE82E3D793F07BFFCD099AA3D35544A8B
+Dec 26, 2026 12:14:30 PM app.template.patches.shared.cert.CertExtractorKt extractApkCertificatePatch$lambda$0$8
+INFO: Cert auto-extracted from input APK signing block (preferred scheme)
+[morphe] GmsCore identity: using current Phase AI certificate SHA-1
+[morphe] GmsCore extension: checkGmsCore target onCreate owner Lcom/moonshot/kimichat/MainActivity;
+[morphe] ServiceCheckFingerprint: optional anchor not found — skipped
+[morphe] GooglePlayUtilityFingerprint: optional anchor not found — skipped
+[morphe] IsGooglePlayServicesAvailableFingerprint: optional anchor not found — skipped
+[morphe] GmsCore extension: getGmsCoreVendorGroupId() patched → "app.revanced"
+[morphe] GmsCore extension: getOriginalPackageName() patched → "com.moonshot.kimichat"
+[morphe] GmsCore extension: checkGmsCore() and PhaseAiMicrogPermissions injected into Activity.onCreate().
+INFO: Applied: Google Sign-In support
+INFO: Applied: Morphe settings
+INFO: Applied: Morphe settings entry
+INFO: Applied: Show gated models (UI only)
+INFO: Applied: Strip ad identifiers
+INFO: Applied: Suppress premium promotions
+INFO: Applied: Unlock AB features (UI only)
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 1689 unchanged extension classes to 1 DEX files
+INFO: Changed 70 of 33672 classes to mutable
+INFO: Writing 70 new classes to new DEX files
+INFO: Processing 70 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-kimi-arm64-v8a/patching-1798287267703/patcher/patched/newDex
+INFO: Stripped 65 modified and 0 removed classes from 4 original DEX files
+INFO: Carried the baseline profile over to 4 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 0 of 2680 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 2616 unchanged archive entries, rebuilding 2 entries, dropping 0 entries, leaving out 9 replaced entries
+INFO: Resource APK scan: 100ms write: 1s
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/kimi-arm64-v8a-patch-v3.2.5.apk
+INFO: Patching took 4.9 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-kimi-arm64-v8a.json
+2026-12-26 12:14:33 Anddea custom icon proof skipped for kimi-arm64-v8a-patch-v3.2.5.apk (APP_NAME='kimi', SOURCE='madushas')
+2026-12-26 12:14:33 Validated patched APK: 67247651 bytes (ABIs: arm64-v8a)
+2026-12-26 12:14:35 Normalized patched APK ZIP headers
+2026-12-26 12:14:35 Anddea custom icon proof skipped for kimi-arm64-v8a-patch-v3.2.5.apk (APP_NAME='kimi', SOURCE='madushas')
+2026-12-26 12:14:35 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:14:35 patched output identity mismatch: verified com.moonshot.kimichat 3.2.5 (397)
+2026-12-26 12:14:35 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 12:14:35 [SIZE] patched: 65684544 bytes (kimi-arm64-v8a-patch-v3.2.5.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 12:14:38 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:14:38 signed output identity mismatch: verified com.moonshot.kimichat 3.2.5 (397)
+2026-12-26 12:14:38 [SIZE] signed: 66095148 bytes (kimi-arm64-v8a-madushas-v3.2.5.apk)
+✅ APK built: kimi-arm64-v8a-madushas-v3.2.5.apk
+✅ Built arm64-v8a: kimi-arm64-v8a-madushas-v3.2.5.apk
+
+🎯 1 APK(s) built for 'kimi':
+   📱 kimi-arm64-v8a-madushas-v3.2.5.apk
+EOF
+
+error_lines<<EOF
+Description: Replaces the IMSI lookup with the public getSimOperator() call so the pre-login flow passes on Android 11+ where re-signed builds lost carrier privileges ('App Error: NO IMSI'). Falls back to Dialog's 41305 on SIM-less devices.
+Description: Makes NativeUtils.setAppToken() return the stock app's certificate hash instead of the patched build's, so the server-side device/app integrity verdict ('App Error: NO IMSI') is not tripped by the re-signed APK.
+Useful when an app blocks features or shows errors because it detects it was not installed from the Play Store.
+2026-12-26 12:14:26 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

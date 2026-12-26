@@ -1,0 +1,44 @@
+{
+  "app_name": "google-translate",
+  "source": "bearinmindcat",
+  "patch_source": "bearinmindcat",
+  "source_name": "bearinmindcat",
+  "version": "10.44.66.1019099605.2-release",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 3,
+  "applied_patches": [
+    "Hide AI",
+    "Remove sign-in prompts",
+    "Remove telemetry"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Black theme",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Add microG-RE support",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "google-translate-arm64-v8a-bearinmindcat-v10.44.66.1019099605.2-release.apk"
+  ],
+  "output_package": "com.google.android.apps.translate",
+  "output_version_code": 701136002
+}

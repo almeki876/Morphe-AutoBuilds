@@ -1,0 +1,87 @@
+{
+  "app_name": "crunchyroll",
+  "source": "onmitsu",
+  "patch_source": "onmitsu",
+  "source_name": "onmitsu",
+  "version": "3.132.2",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 22,
+  "applied_patches": [
+    "1080p download quality",
+    "ASS subtitle style & margin override",
+    "Allow screenshots",
+    "Aspect mode cycle & persistence",
+    "Auto-skip segments",
+    "Disable background services",
+    "Disable telemetry",
+    "Fix offline playback loop",
+    "Hide feed & show promos",
+    "Keep downloads alive on screen off",
+    "Keep screen awake",
+    "Manual video quality",
+    "Picture-in-Picture",
+    "Playback speed",
+    "Player gestures",
+    "Remaining time toggle",
+    "Screen & orientation lock",
+    "Shrink bloated resources",
+    "Skip animated splash",
+    "Strip bloat assets",
+    "Suppress bloat workers",
+    "Suppress modals & prompts"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "AniList sync",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Controls auto-hide timeout",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Player preference defaults",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide maturity rating overlay",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Seek interval",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Up Next banner window",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Proxy token requests",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide Cast",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "crunchyroll-arm64-v8a-onmitsu-v3.132.2.apk"
+  ],
+  "output_package": "com.crunchyroll.crunchyroid",
+  "output_version_code": 1251
+}

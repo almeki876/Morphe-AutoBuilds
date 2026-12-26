@@ -1,0 +1,155 @@
+app=tver
+source=yuubinnkyoku
+source_name=yuubinnkyoku
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+b2:PlayAPIError, lv:not-purchased, wD:not-supported).; trying next candidate or fallback downloaders
+2026-12-26 11:49:42 Uptodown API byPackagename status=526 package=jp.hamitv.hamiand1
+2026-12-26 11:49:42 Uptodown API package search status=526 package=jp.hamitv.hamiand1
+2026-12-26 11:49:42 APKCombo identity lookup failed for jp.hamitv.hamiand1: HTTP Error 410: 
+2026-12-26 11:49:43 APKPure history metadata status=200 package=jp.hamitv.hamiand1
+2026-12-26 11:49:43 APKPure history metadata found 20 release row(s) for jp.hamitv.hamiand1
+2026-12-26 11:49:43 APKPure CMS archive found 20 release row(s) for jp.hamitv.hamiand1
+2026-12-26 11:49:43 Google Play versionCode lookup via androidapksfree failed for jp.hamitv.hamiand1 7.2.1: interactive bot protection already detected for androidapksfree.com
+2026-12-26 11:49:44 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+  Authenticated with profile: Google Pixel 9a
+2026-12-26 11:49:44 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:45 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:45 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:45 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:45 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:46 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:46 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:46 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:47 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:47 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:47 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:47 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:48 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:48 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:48 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:49 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:49 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:49 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:49 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:50 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:50 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:51 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:51 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:51 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:51 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:52 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:52 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:52 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:52 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:53 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:53 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:53 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:54 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:54 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:54 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:55 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:55 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:55 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:49:55 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:55 Google Play current identities for jp.hamitv.hamiand1 did not exactly match the patch request: 7.8.2 (567)
+2026-12-26 11:49:55 🪪 could not dynamically resolve Android versionCode for jp.hamitv.hamiand1 7.2.1; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 7.2.1); apkpure: no-code (returned 7.2.1); uptodown: no-code (returned 7.2.1); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned 7.2.1); aptoide: no-code (returned 7.2.1); apkcombo: no-code (returned 7.2.1); google-play-metadata: no-code (no current identity)
+2026-12-26 11:49:55 ⚠️  Could not dynamically resolve versionCode for jp.hamitv.hamiand1 7.2.1: could not dynamically resolve Android versionCode for jp.hamitv.hamiand1 7.2.1; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 7.2.1); apkpure: no-code (returned 7.2.1); uptodown: no-code (returned 7.2.1); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned 7.2.1); aptoide: no-code (returned 7.2.1); apkcombo: no-code (returned 7.2.1); google-play-metadata: no-code (no current identity); attempting Google Play current release probe with identity verification
+2026-12-26 11:49:55 ⚠️  No versionCode available for jp.hamitv.hamiand1 candidate 7.2.1: dynamic versionCode resolution failed (see warning above). Google Play cannot be asked for this exact version; every Play path below fetches the current release only and relies on manifest identity verification to reject a mismatch.
+2026-12-26 11:49:56 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+  Authenticated with profile: Google Pixel 9a
+2026-12-26 11:49:56 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:49:56 ⚠️  Fast gplaydl failed for jp.hamitv.hamiand1: current Google Play release 567 (7.8.2) does not match requested 7.2.1; skipping current-release probe; trying playfetch
+2026-12-26 11:49:56 ⚠️  Skipping playfetch/apkeep current-release probes for jp.hamitv.hamiand1: current Google Play release 567 (7.8.2) does not match requested 7.2.1; skipping current-release probe
+2026-12-26 11:49:56 🔐 Retrying Google Play with a fresh local JP device profile: package=jp.hamitv.hamiand1 current release (candidate 7.2.1 has no versionCode; Google Play cannot be asked for this exact version)
+2026-12-26 11:50:14 ⚠️  Google Play rescue download failed for tver (7.2.1): RuntimeError: all Google Play download paths failed. gplaydl: current Google Play release 567 (7.8.2) does not match requested 7.2.1; skipping current-release probe; playfetch-current-probe: current Google Play release 567 (7.8.2) does not match requested 7.2.1; skipping current-release probe; apkeep-current-probe: current Google Play release 567 (7.8.2) does not match requested 7.2.1; skipping current-release probe; fresh-profile-gplaydl: fresh-profile gplaydl exited non-zero: 2026-12-26 11:50:11 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-26 11:50:11 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=jp.hamitv.hamiand1&ot=1&vc=567 "HTTP/1.1 200 OK"
+2026-12-26 11:50:12 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:50:12 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:50:12 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-26 11:50:12 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=jp.hamitv.hamiand1&ot=1&vc=567 "HTTP/1.1 200 OK"
+2026-12-26 11:50:13 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:50:13 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:50:13 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:50:13 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+2026-12-26 11:50:13 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-26 11:50:13 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=jp.hamitv.hamiand1&ot=1&vc=567 "HTTP/1.1 200 OK"
+2026-12-26 11:50:14 HTTP Request: POST http://127.0.0.1:34609/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:50:14 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.hamitv.hamiand1 "HTTP/1.1 200 OK"
+The account could not acquire jp.hamitv.hamiand1 with any fresh priority device 
+profile (Pv:not-purchased, D2:not-purchased, eV:not-purchased, iq:not-purchased,
+Fj:not-purchased, HE:not-purchased, VP:not-purchased, Hb:not-purchased, 
+p6:not-purchased, B1:not-purchased, 1Z:not-purchased, 7M:not-supported, 
+8r:not-purchased, F-:not-purchased, L8:not-purchased, Yc:not-purchased, 
+b2:no-version, lv:not-purchased, wD:no-version).; trying next candidate or fallback downloaders
+2026-12-26 11:50:14 🛟 apkmirror: derived fallback config for tver from package jp.hamitv.hamiand1
+2026-12-26 11:50:14 🔍 apkmirror: trying compatible version 561 (7.8.0) for tver
+2026-12-26 11:50:15 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=jp.hamitv.hamiand1+7.8.0
+2026-12-26 11:50:19 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=tver+7.8.0
+2026-12-26 11:50:19 APKMirror release not found for tver 7.8.0
+2026-12-26 11:50:19 ⚠️  apkmirror: compatible version 7.8.0 failed for tver after 4.6s: ValueError: provider returned no download link
+2026-12-26 11:50:19 🔍 apkmirror: trying compatible version 545 (7.4.1) for tver
+2026-12-26 11:50:22 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=jp.hamitv.hamiand1+7.4.1
+2026-12-26 11:50:26 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=tver+7.4.1
+2026-12-26 11:50:26 APKMirror release not found for tver 7.4.1
+2026-12-26 11:50:26 ⚠️  apkmirror: compatible version 7.4.1 failed for tver after 7.4s: ValueError: provider returned no download link
+2026-12-26 11:50:26 🔍 apkmirror: trying compatible version 7.2.1 for tver
+2026-12-26 11:50:29 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=tver+7.2.1
+2026-12-26 11:50:29 APKMirror release not found for tver 7.2.1
+2026-12-26 11:50:30 ⚠️  apkmirror: compatible version 7.2.1 failed for tver after 3.3s: ValueError: provider returned no download link
+2026-12-26 11:50:30 ❌ apkmirror: exhausted 3 compatible version candidate(s) for tver in 15.3s
+2026-12-26 11:50:30 🛟 fdroid: derived fallback config for tver from package jp.hamitv.hamiand1
+2026-12-26 11:50:30 🔍 fdroid: trying compatible version 561 (7.8.0) for tver
+2026-12-26 11:50:30 ⚠️  fdroid: compatible version 7.8.0 failed for tver after 0.3s: ValueError: fdroid: version '561 (7.8.0)' not found for tver (jp.hamitv.hamiand1)
+2026-12-26 11:50:30 🔍 fdroid: trying compatible version 545 (7.4.1) for tver
+2026-12-26 11:50:30 ⚠️  fdroid: compatible version 7.4.1 failed for tver after 0.3s: ValueError: fdroid: version '545 (7.4.1)' not found for tver (jp.hamitv.hamiand1)
+2026-12-26 11:50:30 🔍 fdroid: trying compatible version 7.2.1 for tver
+2026-12-26 11:50:30 ⚠️  fdroid: compatible version 7.2.1 failed for tver after 0.3s: ValueError: fdroid: version '7.2.1' not found for tver (jp.hamitv.hamiand1)
+2026-12-26 11:50:30 ❌ fdroid: exhausted 3 compatible version candidate(s) for tver in 1.0s
+2026-12-26 11:50:30 🛟 apkpure: derived fallback config for tver from package jp.hamitv.hamiand1
+2026-12-26 11:50:30 🔍 apkpure: trying compatible version 561 (7.8.0) for tver
+2026-12-26 11:50:31 APKPure history metadata status=200 package=jp.hamitv.hamiand1
+2026-12-26 11:50:31 APKPure history metadata found 20 release row(s) for jp.hamitv.hamiand1
+2026-12-26 11:50:31 APKPure history API matched 561 (7.8.0) for tver
+2026-12-26 11:50:33 URL: https://data.winudf.com/XAPK/anAuaGFtaXR2LmhhbWlhbmQxXzU2MV9mNTU1Y2UxNg [64652435/64652435] -> "tver-apkpure-7.8.0.apk" [1]
+2026-12-26 11:50:34 Observed signer certificate SHA-256 for tver-apkpure-7.8.0.apk: 1a3e325f68ded242ed7393b0179bd73a9e865fbb87460a4e244b630636344cc1
+2026-12-26 11:50:34 SIGNER_FIRST_OBSERVATION app=tver provider=apkpure signer=1a3e325f68ded242ed7393b0179bd73a9e865fbb87460a4e244b630636344cc1 date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:50:35 ⚠️  Japanese resources: absent (recorded only; not gated): all nested APKs were inspected; no Japanese resources were found
+2026-12-26 11:50:35 📥 Staged integrity-checked APK cache candidate: jp.hamitv.hamiand1 7.8.0 (apkpure, profile=apkpure-arm64-v8a-generic-v1)
+2026-12-26 11:50:36 🧾 Recorded base APK source: tver 7.8.0 -> APKPure
+2026-12-26 11:50:36 ✅ apkpure: downloaded tver v7.8.0 -> tver-apkpure-7.8.0.apk
+2026-12-26 11:50:36 ⏱️  apkpure: candidate 7.8.0 for tver succeeded in 5.2s
+2026-12-26 11:50:37 Observed signer certificate SHA-256 for tver-apkpure-7.8.0.apk: 1a3e325f68ded242ed7393b0179bd73a9e865fbb87460a4e244b630636344cc1
+2026-12-26 11:50:37 ⚠️  Japanese resources: absent (recorded only; not gated): all nested APKs were inspected; no Japanese resources were found
+2026-12-26 11:50:37 🪪 Verified APK identity: package=jp.hamitv.hamiand1 versionName=7.8.0 versionCode=561
+2026-12-26 11:50:37 Downloaded tver v7.8.0 from the provider chain into base-apk-input/tver-yuubinnkyoku-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 11:48:14 Patch identity lookup via androidapksfree failed for tver: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-26 11:48:24 APKCombo identity lookup failed for jp.hamitv.hamiand1: HTTP Error 410: 
+2026-12-26 11:48:32 ⚠️  Fast gplaydl failed for jp.hamitv.hamiand1: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration
+2026-12-26 11:49:23 ⚠️  Google Play rescue download failed for tver (561 (7.8.0)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passe
+b2:PlayAPIError, lv:not-purchased, wD:not-supported).; trying next candidate or fallback downloaders
+2026-12-26 11:49:23 ⚠️  Fast gplaydl failed for jp.hamitv.hamiand1: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration
+2026-12-26 11:49:42 ⚠️  Google Play rescue download failed for tver (545 (7.4.1)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passe
+b2:PlayAPIError, lv:not-purchased, wD:not-supported).; trying next candidate or fallback downloaders
+2026-12-26 11:49:42 APKCombo identity lookup failed for jp.hamitv.hamiand1: HTTP Error 410: 
+2026-12-26 11:49:43 Google Play versionCode lookup via androidapksfree failed for jp.hamitv.hamiand1 7.2.1: interactive bot protection already detected for androidapksfree.com
+2026-12-26 11:49:55 🪪 could not dynamically resolve Android versionCode for jp.hamitv.hamiand1 7.2.1; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 7.2.1); apkpure: no-code (returned 7.2.1); uptodown: no-code (returned 7.2.1); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned 7.2.1); aptoide: no-code (returned 7.2.1); apkcombo: no-cod
+2026-12-26 11:49:55 ⚠️  Could not dynamically resolve versionCode for jp.hamitv.hamiand1 7.2.1: could not dynamically resolve Android versionCode for jp.hamitv.hamiand1 7.2.1; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 7.2.1); apkpure: no-code (returned 7.2.1); uptodown: no-code (returned 7.2.1); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-
+2026-12-26 11:49:55 ⚠️  No versionCode available for jp.hamitv.hamiand1 candidate 7.2.1: dynamic versionCode resolution failed (see warning above). Google Play cannot be asked for this exact version; every Play path below fetches the current release only and relies on manifest identity verification to reject a mismatch.
+2026-12-26 11:49:56 ⚠️  Fast gplaydl failed for jp.hamitv.hamiand1: current Google Play release 567 (7.8.2) does not match requested 7.2.1; skipping current-release probe; trying playfetch
+2026-12-26 11:50:14 ⚠️  Google Play rescue download failed for tver (7.2.1): RuntimeError: all Google Play download paths failed. gplaydl: current Google Play release 567 (7.8.2) does not match requested 7.2.1; skipping current-release probe; playfetch-current-probe: current Google Play release 567 (7.8.2) does not match requested 7.2.1; skipping current-release probe; apkeep-current-probe: current Google Play release 567 (7.8.2) does not match requested 7.2.1; skipping current-release probe; fr
+2026-12-26 11:50:19 ⚠️  apkmirror: compatible version 7.8.0 failed for tver after 4.6s: ValueError: provider returned no download link
+2026-12-26 11:50:26 ⚠️  apkmirror: compatible version 7.4.1 failed for tver after 7.4s: ValueError: provider returned no download link
+2026-12-26 11:50:30 ⚠️  apkmirror: compatible version 7.2.1 failed for tver after 3.3s: ValueError: provider returned no download link
+2026-12-26 11:50:30 ❌ apkmirror: exhausted 3 compatible version candidate(s) for tver in 15.3s
+2026-12-26 11:50:30 ⚠️  fdroid: compatible version 7.8.0 failed for tver after 0.3s: ValueError: fdroid: version '561 (7.8.0)' not found for tver (jp.hamitv.hamiand1)
+2026-12-26 11:50:30 ⚠️  fdroid: compatible version 7.4.1 failed for tver after 0.3s: ValueError: fdroid: version '545 (7.4.1)' not found for tver (jp.hamitv.hamiand1)
+2026-12-26 11:50:30 ⚠️  fdroid: compatible version 7.2.1 failed for tver after 0.3s: ValueError: fdroid: version '7.2.1' not found for tver (jp.hamitv.hamiand1)
+2026-12-26 11:50:30 ❌ fdroid: exhausted 3 compatible version candidate(s) for tver in 1.0s
+EOF

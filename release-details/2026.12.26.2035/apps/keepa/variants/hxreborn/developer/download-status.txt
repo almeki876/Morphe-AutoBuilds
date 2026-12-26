@@ -1,0 +1,59 @@
+app=keepa
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:55:39 📦 Using pre-downloaded tools from tools/hxreborn (2 files)
+2026-12-26 11:55:40 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:55:42 cli: INFO: Package name: com.keepa.mobile
+2026-12-26 11:55:42 cli: Most common compatible versions:
+2026-12-26 11:55:42 cli: 	6.9.0 [versionCodes: ARM64_V8A=60320, ARMEABI_V7A=60320, X86_64=60320, X86=60320] (6 patches)
+2026-12-26 11:55:42 cli: 	6.9.1 [versionCodes: ARM64_V8A=64339, ARMEABI_V7A=64339, X86_64=64339, X86=64339] (6 patches)
+2026-12-26 11:55:42 cli: 
+2026-12-26 11:55:42 list-versions for com.keepa.mobile took 2.8s
+2026-12-26 11:55:42 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.keepa.mobile', 'Most common compatible versions:', '\t6.9.0 [versionCodes: ARM64_V8A=60320, ARMEABI_V7A=60320, X86_64=60320, X86=60320] (6 patches)', '\t6.9.1 [versionCodes: ARM64_V8A=64339, ARMEABI_V7A=64339, X86_64=64339, X86=64339] (6 patches)']
+2026-12-26 11:55:42 CLI parsed compatible versions: ['64339 (6.9.1)', '60320 (6.9.0)']
+2026-12-26 11:55:48 APKPure history metadata status=200 package=com.keepa.mobile
+2026-12-26 11:55:48 APKPure history metadata found 20 release row(s) for com.keepa.mobile
+2026-12-26 11:55:48 ✓ APKPure resolved patch-required Android identity 64339 (6.9.1) -> 64339 (6.9.1) via history API
+2026-12-26 11:55:48 ✓ APKPure resolved patch-required Android identity 60320 (6.9.0) -> 60320 (6.9.0) via history API
+2026-12-26 11:55:48 🧩 Patch-compatible release identities for keepa: 64339 (6.9.1), 60320 (6.9.0)
+2026-12-26 11:55:56 versionCode resolution source for com.keepa.mobile 6.9.1: explicit-candidate
+2026-12-26 11:55:56 🔐 Trying fast gplaydl Google Play path: package=com.keepa.mobile exact-versionCode=64339 (6.9.1)
+2026-12-26 11:55:57 ⚠️  Fast gplaydl failed for com.keepa.mobile: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:55:57 🔐 Downloading current release through playfetch Google Play: package=com.keepa.mobile device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:55:58 📥 playfetch payload progress: files=1 bytes=0
+2026-12-26 11:55:58 📥 playfetch payload progress: files=1 bytes=8011728
+2026-12-26 11:55:59 📥 playfetch payload progress: files=1 bytes=15433616
+2026-12-26 11:55:59 📥 playfetch payload progress: files=1 bytes=23019360
+2026-12-26 11:56:00 📥 playfetch payload progress: files=2 bytes=28371770
+2026-12-26 11:56:00 📥 playfetch payload progress: files=2 bytes=32123674
+2026-12-26 11:56:01 📥 playfetch payload progress: files=2 bytes=35711738
+2026-12-26 11:56:01 📥 playfetch payload progress: files=2 bytes=40954586
+2026-12-26 11:56:02 📥 playfetch payload progress: files=2 bytes=47295146
+2026-12-26 11:56:02 📥 playfetch payload progress: files=2 bytes=53586554
+2026-12-26 11:56:03 📥 playfetch payload progress: files=4 bytes=56188951
+2026-12-26 11:56:03 📥 playfetch payload progress: files=6 bytes=56400960
+2026-12-26 11:56:10 Observed signer certificate SHA-256 for com.keepa.mobile-google-play.apks: 43329e3a67415def40f307e5a7b3343498db9a821f436785d0a5487c636b9bcd
+2026-12-26 11:56:10 SIGNER_FIRST_OBSERVATION app=keepa provider=google-play signer=43329e3a67415def40f307e5a7b3343498db9a821f436785d0a5487c636b9bcd date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:56:11 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:56:11 ✅ playfetch Google Play hashes and manifest verified: package=com.keepa.mobile versionName=6.9.1 versionCode=64339 files=5
+2026-12-26 11:56:13 Observed signer certificate SHA-256 for com.keepa.mobile-google-play.apks: 43329e3a67415def40f307e5a7b3343498db9a821f436785d0a5487c636b9bcd
+2026-12-26 11:56:14 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:56:14 ✅ playfetch current Play release exactly matches requested candidate: package=com.keepa.mobile versionName=6.9.1 versionCode=64339
+2026-12-26 11:56:16 Observed signer certificate SHA-256 for com.keepa.mobile-google-play.apks: 43329e3a67415def40f307e5a7b3343498db9a821f436785d0a5487c636b9bcd
+2026-12-26 11:56:16 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:56:17 🪪 Verified APK identity: package=com.keepa.mobile versionName=6.9.1 versionCode=64339
+2026-12-26 11:56:17 📥 Staged integrity-checked APK cache candidate: com.keepa.mobile 6.9.1 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:56:17 🧾 Recorded base APK source: keepa 6.9.1 -> aurora-google-play
+2026-12-26 11:56:17 ✅ Google Play selected as APK origin for keepa v6.9.1
+2026-12-26 11:56:18 Downloaded keepa v6.9.1 from the provider chain into base-apk-input/keepa-hxreborn-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:55:57 ⚠️  Fast gplaydl failed for com.keepa.mobile: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: 
+EOF

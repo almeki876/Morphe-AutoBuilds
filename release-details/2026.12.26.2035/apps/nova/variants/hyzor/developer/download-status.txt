@@ -1,0 +1,76 @@
+app=nova
+source=hyzor
+source_name=hyzor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:46:32 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hyzor/morphe-data (JAR-adjacent)
+2026-12-26 11:46:33 cli: INFO: Package name: com.teslacoilsw.launcher
+2026-12-26 11:46:33 cli: Most common compatible versions:
+2026-12-26 11:46:33 cli: 	90800 (9.0.8) [versionCodes: ARM64_V8A=90800, ARMEABI_V7A=90800, X86_64=90800, X86=90800] (3 patches)
+2026-12-26 11:46:33 cli: 
+2026-12-26 11:46:33 list-versions for com.teslacoilsw.launcher took 1.3s
+2026-12-26 11:46:33 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hyzor/morphe-data (JAR-adjacent)', 'INFO: Package name: com.teslacoilsw.launcher', 'Most common compatible versions:', '\t90800 (9.0.8) [versionCodes: ARM64_V8A=90800, ARMEABI_V7A=90800, X86_64=90800, X86=90800] (3 patches)']
+2026-12-26 11:46:33 CLI parsed compatible versions: ['90800 (9.0.8)']
+2026-12-26 11:46:33 📦 Using pre-downloaded tools from tools/hyzor (2 files)
+2026-12-26 11:46:34 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:46:34 cli: INFO: Package name: com.teslacoilsw.launcher
+2026-12-26 11:46:34 cli: Most common compatible versions:
+2026-12-26 11:46:34 cli: 	90800 (9.0.8) [versionCodes: ARM64_V8A=90800, ARMEABI_V7A=90800, X86_64=90800, X86=90800] (3 patches)
+2026-12-26 11:46:34 cli: 
+2026-12-26 11:46:34 list-versions for com.teslacoilsw.launcher took 1.0s
+2026-12-26 11:46:34 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.teslacoilsw.launcher', 'Most common compatible versions:', '\t90800 (9.0.8) [versionCodes: ARM64_V8A=90800, ARMEABI_V7A=90800, X86_64=90800, X86=90800] (3 patches)']
+2026-12-26 11:46:34 CLI parsed compatible versions: ['90800 (9.0.8)']
+2026-12-26 11:46:40 APKPure history metadata status=200 package=com.teslacoilsw.launcher
+2026-12-26 11:46:40 APKPure history metadata found 20 release row(s) for com.teslacoilsw.launcher
+2026-12-26 11:46:40 ✓ APKPure resolved patch-required Android identity 90800 (9.0.8) -> 90800 (90800 (9.0.8)) via history API
+2026-12-26 11:46:40 🧩 Patch-compatible release identities for nova: 90800 (90800 (9.0.8))
+2026-12-26 11:46:47 versionCode resolution source for com.teslacoilsw.launcher 90800 (9.0.8): explicit-candidate
+2026-12-26 11:46:47 🔐 Trying fast gplaydl Google Play path: package=com.teslacoilsw.launcher exact-versionCode=90800 (90800 (9.0.8))
+2026-12-26 11:46:47 ⚠️  Fast gplaydl failed for com.teslacoilsw.launcher: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:46:47 🔐 Downloading current release through playfetch Google Play: package=com.teslacoilsw.launcher device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:46:48 📥 playfetch payload progress: files=1 bytes=10485680
+2026-12-26 11:46:49 📥 playfetch payload progress: files=1 bytes=37748448
+2026-12-26 11:46:49 📥 playfetch payload progress: files=1 bytes=56278624
+2026-12-26 11:46:50 📥 playfetch payload progress: files=2 bytes=60572950
+2026-12-26 11:46:50 Observed signer certificate SHA-256 for com.teslacoilsw.launcher-google-play.apk: 47f8423082f390616c1809262aa6df3a11449a7bd05800cedc3da6774bd4ee9b
+2026-12-26 11:46:52 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:46:52 ✅ playfetch Google Play hashes and manifest verified: package=com.teslacoilsw.launcher versionName=90900 (9.0.9) versionCode=90900 files=1
+2026-12-26 11:46:52 Observed signer certificate SHA-256 for com.teslacoilsw.launcher-google-play.apk: 47f8423082f390616c1809262aa6df3a11449a7bd05800cedc3da6774bd4ee9b
+2026-12-26 11:46:52 ⚠️  playfetch current release did not satisfy exact 90800 (90800 (9.0.8)) for com.teslacoilsw.launcher; trying apkeep
+2026-12-26 11:46:52 🔐 Downloading current release through apkeep Google Play: package=com.teslacoilsw.launcher device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 11:46:54 📥 apkeep payload progress: files=1 bytes=53972992
+2026-12-26 11:46:54 📥 apkeep payload progress: files=1 bytes=60571559
+2026-12-26 11:46:55 Observed signer certificate SHA-256 for com.teslacoilsw.launcher-google-play.apk: 47f8423082f390616c1809262aa6df3a11449a7bd05800cedc3da6774bd4ee9b
+2026-12-26 11:46:56 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:46:56 ✅ apkeep Google Play manifest verified: package=com.teslacoilsw.launcher versionName=90900 (9.0.9) versionCode=90900
+2026-12-26 11:46:56 Observed signer certificate SHA-256 for com.teslacoilsw.launcher-google-play.apk: 47f8423082f390616c1809262aa6df3a11449a7bd05800cedc3da6774bd4ee9b
+2026-12-26 11:46:56 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-26 11:47:16    clone/patch/build finished in 20s
+2026-12-26 11:47:22    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 6s
+2026-12-26 11:47:24 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-26 11:47:24 🔐 Retrying Google Play with a fresh local JP device profile: package=com.teslacoilsw.launcher exact-versionCode=90800 (90800 (9.0.8))
+2026-12-26 11:47:26 📥 gplaydl payload progress: files=1 bytes=4045788
+2026-12-26 11:47:27 📥 gplaydl payload progress: files=1 bytes=7400658
+2026-12-26 11:47:27 📥 gplaydl payload progress: files=1 bytes=12840880
+2026-12-26 11:47:28 📥 gplaydl payload progress: files=1 bytes=17535986
+2026-12-26 11:47:28 📥 gplaydl payload progress: files=1 bytes=23592335
+2026-12-26 11:47:29 📥 gplaydl payload progress: files=1 bytes=32599919
+2026-12-26 11:47:29 📥 gplaydl payload progress: files=1 bytes=41755083
+2026-12-26 11:47:30 📥 gplaydl payload progress: files=1 bytes=50266514
+2026-12-26 11:47:30 gplaydl collected 1 APK file(s) for com.teslacoilsw.launcher: com.teslacoilsw.launcher-90800.apk
+2026-12-26 11:47:30 Observed signer certificate SHA-256 for com.teslacoilsw.launcher-google-play.apk: 47f8423082f390616c1809262aa6df3a11449a7bd05800cedc3da6774bd4ee9b
+2026-12-26 11:47:31 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:47:31 🪪 Verified APK identity: package=com.teslacoilsw.launcher versionName=90800 (9.0.8) versionCode=90800
+2026-12-26 11:47:31 📥 Staged integrity-checked APK cache candidate: com.teslacoilsw.launcher 90800 (9.0.8) (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:47:32 🧾 Recorded base APK source: nova 90800 (9.0.8) -> aurora-google-play
+2026-12-26 11:47:32 ✅ Google Play selected as APK origin for nova v90800 (9.0.8)
+2026-12-26 11:47:32 Downloaded nova v90800 (9.0.8) from the provider chain into base-apk-input/nova-hyzor-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 11:46:47 ⚠️  Fast gplaydl failed for com.teslacoilsw.launcher: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configu
+EOF

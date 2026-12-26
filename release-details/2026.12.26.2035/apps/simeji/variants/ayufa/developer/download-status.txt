@@ -1,0 +1,99 @@
+app=simeji
+source=ayufa
+source_name=ayufa
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:46:53 📦 Using pre-downloaded tools from tools/ayufa (2 files)
+2026-12-26 11:46:56 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:46:56 cli: INFO: Package name: com.adamrocker.android.input.simeji
+2026-12-26 11:46:56 cli: Most common compatible versions:
+2026-12-26 11:46:56 cli: 	23.8 (14 patches)
+2026-12-26 11:46:56 cli: 
+2026-12-26 11:46:56 list-versions for com.adamrocker.android.input.simeji took 3.4s
+2026-12-26 11:46:56 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adamrocker.android.input.simeji', 'Most common compatible versions:', '\t23.8 (14 patches)']
+2026-12-26 11:46:56 CLI parsed compatible versions: ['23.8']
+2026-12-26 11:47:04 APKPure history metadata status=200 package=com.adamrocker.android.input.simeji
+2026-12-26 11:47:04 APKPure history metadata found 20 release row(s) for com.adamrocker.android.input.simeji
+2026-12-26 11:47:04 ✓ APKPure resolved patch-required Android identity 23.8 -> 969 (23.8) via history API
+2026-12-26 11:47:04 🧩 Patch-compatible release identities for simeji: 969 (23.8)
+2026-12-26 11:47:11 versionCode resolution source for com.adamrocker.android.input.simeji 23.8: explicit-candidate
+2026-12-26 11:47:11 🔐 Trying fast gplaydl Google Play path: package=com.adamrocker.android.input.simeji exact-versionCode=969 (23.8)
+2026-12-26 11:47:12 ⚠️  Fast gplaydl failed for com.adamrocker.android.input.simeji: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:47:12 🔐 Downloading current release through playfetch Google Play: package=com.adamrocker.android.input.simeji device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:47:13 📥 playfetch payload progress: files=1 bytes=2883568
+2026-12-26 11:47:14 📥 playfetch payload progress: files=1 bytes=9371584
+2026-12-26 11:47:14 📥 playfetch payload progress: files=1 bytes=15925136
+2026-12-26 11:47:15 📥 playfetch payload progress: files=1 bytes=23052128
+2026-12-26 11:47:15 📥 playfetch payload progress: files=1 bytes=29425440
+2026-12-26 11:47:16 📥 playfetch payload progress: files=1 bytes=39583456
+2026-12-26 11:47:16 📥 playfetch payload progress: files=1 bytes=46071472
+2026-12-26 11:47:17 📥 playfetch payload progress: files=1 bytes=55557728
+2026-12-26 11:47:17 📥 playfetch payload progress: files=1 bytes=64994848
+2026-12-26 11:47:18 📥 playfetch payload progress: files=1 bytes=75480528
+2026-12-26 11:47:18 📥 playfetch payload progress: files=1 bytes=83836304
+2026-12-26 11:47:19 📥 playfetch payload progress: files=1 bytes=92470592
+2026-12-26 11:47:19 📥 playfetch payload progress: files=2 bytes=97769115
+2026-12-26 11:47:20 📥 playfetch payload progress: files=3 bytes=104259214
+2026-12-26 11:47:20 📥 playfetch payload progress: files=4 bytes=105071196
+2026-12-26 11:47:27 Observed signer certificate SHA-256 for com.adamrocker.android.input.simeji-google-play.apks: 4e5a78c0450316e38afab3ecb6bac9932c095f2b34360c40129857b78657e24f
+2026-12-26 11:47:27 SIGNER_FIRST_OBSERVATION app=simeji provider=google-play signer=4e5a78c0450316e38afab3ecb6bac9932c095f2b34360c40129857b78657e24f date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:47:28 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:47:28 ✅ playfetch Google Play hashes and manifest verified: package=com.adamrocker.android.input.simeji versionName=23.9.1 versionCode=971 files=3
+2026-12-26 11:47:30 Observed signer certificate SHA-256 for com.adamrocker.android.input.simeji-google-play.apks: 4e5a78c0450316e38afab3ecb6bac9932c095f2b34360c40129857b78657e24f
+2026-12-26 11:47:31 ⚠️  playfetch current release did not satisfy exact 969 (23.8) for com.adamrocker.android.input.simeji; trying apkeep
+2026-12-26 11:47:31 🔐 Downloading current release through apkeep Google Play: package=com.adamrocker.android.input.simeji device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 11:47:33 📥 apkeep payload progress: files=3 bytes=35641500
+2026-12-26 11:47:33 📥 apkeep payload progress: files=3 bytes=102576167
+2026-12-26 11:47:34 📥 apkeep payload progress: files=3 bytes=105068586
+2026-12-26 11:47:40 Observed signer certificate SHA-256 for com.adamrocker.android.input.simeji-google-play.apks: 4e5a78c0450316e38afab3ecb6bac9932c095f2b34360c40129857b78657e24f
+2026-12-26 11:47:41 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:47:41 ✅ apkeep Google Play manifest verified: package=com.adamrocker.android.input.simeji versionName=23.9.1 versionCode=971
+2026-12-26 11:47:43 Observed signer certificate SHA-256 for com.adamrocker.android.input.simeji-google-play.apks: 4e5a78c0450316e38afab3ecb6bac9932c095f2b34360c40129857b78657e24f
+2026-12-26 11:47:43 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-26 11:48:03    clone/patch/build finished in 19s
+2026-12-26 11:48:07    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 3s
+2026-12-26 11:48:11 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-26 11:48:11 🔐 Retrying Google Play with a fresh local JP device profile: package=com.adamrocker.android.input.simeji exact-versionCode=969 (23.8)
+2026-12-26 11:48:13 📥 gplaydl payload progress: files=1 bytes=0
+2026-12-26 11:48:13 📥 gplaydl payload progress: files=3 bytes=6795179
+2026-12-26 11:48:14 📥 gplaydl payload progress: files=3 bytes=13293834
+2026-12-26 11:48:14 📥 gplaydl payload progress: files=3 bytes=15632391
+2026-12-26 11:48:15 📥 gplaydl payload progress: files=3 bytes=17728903
+2026-12-26 11:48:15 📥 gplaydl payload progress: files=3 bytes=20087484
+2026-12-26 11:48:16 📥 gplaydl payload progress: files=3 bytes=24018444
+2026-12-26 11:48:17 📥 gplaydl payload progress: files=3 bytes=26120151
+2026-12-26 11:48:17 📥 gplaydl payload progress: files=3 bytes=29199408
+2026-12-26 11:48:18 📥 gplaydl payload progress: files=3 bytes=32413289
+2026-12-26 11:48:18 📥 gplaydl payload progress: files=3 bytes=34314823
+2026-12-26 11:48:19 📥 gplaydl payload progress: files=3 bytes=36607965
+2026-12-26 11:48:19 📥 gplaydl payload progress: files=3 bytes=39955006
+2026-12-26 11:48:20 📥 gplaydl payload progress: files=3 bytes=42638690
+2026-12-26 11:48:20 📥 gplaydl payload progress: files=3 bytes=47978223
+2026-12-26 11:48:21 📥 gplaydl payload progress: files=3 bytes=58483827
+2026-12-26 11:48:21 📥 gplaydl payload progress: files=3 bytes=63612492
+2026-12-26 11:48:22 📥 gplaydl payload progress: files=3 bytes=72080685
+2026-12-26 11:48:22 📥 gplaydl payload progress: files=3 bytes=74734526
+2026-12-26 11:48:23 📥 gplaydl payload progress: files=3 bytes=81021919
+2026-12-26 11:48:23 📥 gplaydl payload progress: files=3 bytes=83161426
+2026-12-26 11:48:24 📥 gplaydl payload progress: files=3 bytes=87571501
+2026-12-26 11:48:24 📥 gplaydl payload progress: files=3 bytes=89694962
+2026-12-26 11:48:25 📥 gplaydl payload progress: files=3 bytes=93986541
+2026-12-26 11:48:25 📥 gplaydl payload progress: files=3 bytes=96162469
+2026-12-26 11:48:26 📥 gplaydl payload progress: files=3 bytes=103342817
+2026-12-26 11:48:26 gplaydl collected 3 APK file(s) for com.adamrocker.android.input.simeji: com.adamrocker.android.input.simeji-969-config.arm64_v8a.apk, com.adamrocker.android.input.simeji-969-config.xxhdpi.apk, com.adamrocker.android.input.simeji-969.apk
+2026-12-26 11:48:32 Observed signer certificate SHA-256 for com.adamrocker.android.input.simeji-google-play.apks: 4e5a78c0450316e38afab3ecb6bac9932c095f2b34360c40129857b78657e24f
+2026-12-26 11:48:33 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:48:33 🪪 Verified APK identity: package=com.adamrocker.android.input.simeji versionName=23.8 versionCode=969
+2026-12-26 11:48:34 📥 Staged integrity-checked APK cache candidate: com.adamrocker.android.input.simeji 23.8 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:48:34 🧾 Recorded base APK source: simeji 23.8 -> aurora-google-play
+2026-12-26 11:48:34 ✅ Google Play selected as APK origin for simeji v23.8
+2026-12-26 11:48:35 Downloaded simeji v23.8 from the provider chain into base-apk-input/simeji-ayufa-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:47:12 ⚠️  Fast gplaydl failed for com.adamrocker.android.input.simeji: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix 
+EOF

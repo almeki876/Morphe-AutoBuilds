@@ -1,0 +1,122 @@
+{
+  "app_name": "obsidian",
+  "source": "patchlab",
+  "patch_source": "patchlab",
+  "source_name": "patchlab",
+  "version": "1.16.2",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 45,
+  "applied_patches": [
+    "AI assistant panel",
+    "AI auto-linking",
+    "AI document extraction",
+    "AI voice transcription",
+    "Advanced WebView controls",
+    "Advanced backup manager",
+    "Advanced mobile layout",
+    "Advanced plugin manager",
+    "Background sync engine",
+    "Biometric vault lock",
+    "Custom AI endpoint — PatchLab AI Gateway",
+    "Custom AMOLED theme",
+    "Custom navigation bar",
+    "Custom sync provider",
+    "Custom vault location",
+    "Encrypted cloud backup",
+    "Enhanced share menu",
+    "Extended quick settings",
+    "Floating quick note",
+    "GitHub vault sync",
+    "Google Drive sync",
+    "Hide commercial promotions",
+    "Live activities",
+    "Local AI support",
+    "Local version history",
+    "MCP client integration",
+    "MCP vault server",
+    "Obsidian agent",
+    "Offline web clipper",
+    "OneDrive sync",
+    "PatchLab Obsidian core",
+    "PatchLab settings",
+    "Plugin performance monitor",
+    "Private vault mode",
+    "S3 storage sync",
+    "Self-hosted publish",
+    "Self-hosted sync",
+    "Semantic vault search",
+    "Smart attachment manager",
+    "Smart conflict resolution",
+    "Startup optimizer",
+    "Universal capture",
+    "Vault RAG engine",
+    "Vault health monitor",
+    "WebDAV sync"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "AI workflow builder",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "External display mode",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Android intent automation",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Local REST API",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Advanced OCR",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Multi-instance support",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Floating vault windows",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Force tablet layout",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Advanced plugin permissions",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Encrypted local vault",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Peer-to-peer sync",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "obsidian-arm64-v8a-patchlab-v1.16.2.apk"
+  ],
+  "output_package": "md.obsidian",
+  "output_version_code": 438
+}

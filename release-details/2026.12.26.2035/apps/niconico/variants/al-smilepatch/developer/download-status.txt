@@ -1,0 +1,154 @@
+app=niconico
+source=al-smilepatch
+source_name=al-smilepatch
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+2026-12-26 11:47:41 ⚠️  playfetch current release did not satisfy exact 486 (9.21.0) for jp.nicovideo.android; trying apkeep
+2026-12-26 11:47:41 🔐 Downloading current release through apkeep Google Play: package=jp.nicovideo.android device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 11:47:42 🔐 Retrying Google Play with a fresh local JP device profile: package=jp.nicovideo.android exact-versionCode=486 (9.21.0)
+2026-12-26 11:48:00 ⚠️  Google Play rescue download failed for niconico (486 (9.21.0)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; playfetch-current-probe: playfetch Google Play download failed: error: play purchase: HTTP 400: XVサーバーからの情報の取得中にエラーが発生しました。DF-DFERH-01
+
+hint: the metadata was readable but acquisition was refused, which is what a
+  storefront mismatch looks like: the title is published to a region this
+  request is not in. `info` works across storefronts; `pull` does not.
+    - check the storefront line in `info` -- that is the region you are in
+    - a Google account with no payment method on file takes its storefront
+      from the requesting IP, so an exit node in the right country changes it
+    - an account that does have a payment profile is fixed to its billing
+      country and no proxy will move it
+  -locale does not help here; it sets the language of the answer, not the
+  catalogue being asked.; apkeep-current-probe: apkeep Google Play fallback produced no usable APKs: Downloading jp.nicovideo.android from Google Play...; fresh-profile-gplaydl: fresh-profile gplaydl exited non-zero: 2026-12-26 11:47:57 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-26 11:47:57 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=jp.nicovideo.android&ot=1&vc=486 "HTTP/1.1 200 OK"
+2026-12-26 11:47:58 HTTP Request: POST http://127.0.0.1:39449/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:47:58 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.nicovideo.android "HTTP/1.1 200 OK"
+2026-12-26 11:47:58 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-26 11:47:58 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=jp.nicovideo.android&ot=1&vc=486 "HTTP/1.1 400 Bad Request"
+2026-12-26 11:47:59 HTTP Request: POST http://127.0.0.1:39449/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:47:59 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.nicovideo.android "HTTP/1.1 200 OK"
+2026-12-26 11:47:59 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-26 11:47:59 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=jp.nicovideo.android&ot=1&vc=486 "HTTP/1.1 200 OK"
+2026-12-26 11:47:59 HTTP Request: POST http://127.0.0.1:39449/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:47:59 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.nicovideo.android "HTTP/1.1 200 OK"
+2026-12-26 11:48:00 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-26 11:48:00 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=jp.nicovideo.android&ot=1&vc=486 "HTTP/1.1 200 OK"
+The account could not acquire jp.nicovideo.android with any fresh priority 
+device profile (Pv:not-purchased, D2:not-purchased, eV:not-purchased, 
+iq:not-purchased, Fj:not-purchased, HE:not-purchased, VP:not-purchased, 
+Hb:not-purchased, p6:not-purchased, B1:not-purchased, 1Z:not-purchased, 
+7M:not-supported, 8r:not-purchased, F-:not-purchased, L8:not-purchased, 
+Yc:not-purchased, b2:PlayAPIError, lv:not-purchased, wD:not-supported).; trying next candidate or fallback downloaders
+2026-12-26 11:48:00 versionCode resolution source for jp.nicovideo.android 9.20.0: explicit-candidate
+2026-12-26 11:48:00 ⚠️  Fast gplaydl failed for jp.nicovideo.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:48:00 🔐 Downloading current release through playfetch Google Play: package=jp.nicovideo.android device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:48:01 ⚠️  playfetch current release did not satisfy exact 485 (9.20.0) for jp.nicovideo.android; trying apkeep
+2026-12-26 11:48:01 🔐 Downloading current release through apkeep Google Play: package=jp.nicovideo.android device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 11:48:02 🔐 Retrying Google Play with a fresh local JP device profile: package=jp.nicovideo.android exact-versionCode=485 (9.20.0)
+2026-12-26 11:48:21 ⚠️  Google Play rescue download failed for niconico (485 (9.20.0)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; playfetch-current-probe: playfetch Google Play download failed: error: play purchase: HTTP 400: XVサーバーからの情報の取得中にエラーが発生しました。DF-DFERH-01
+
+hint: the metadata was readable but acquisition was refused, which is what a
+  storefront mismatch looks like: the title is published to a region this
+  request is not in. `info` works across storefronts; `pull` does not.
+    - check the storefront line in `info` -- that is the region you are in
+    - a Google account with no payment method on file takes its storefront
+      from the requesting IP, so an exit node in the right country changes it
+    - an account that does have a payment profile is fixed to its billing
+      country and no proxy will move it
+  -locale does not help here; it sets the language of the answer, not the
+  catalogue being asked.; apkeep-current-probe: apkeep Google Play fallback produced no usable APKs: Downloading jp.nicovideo.android from Google Play...; fresh-profile-gplaydl: fresh-profile gplaydl exited non-zero: 2026-12-26 11:48:18 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-26 11:48:18 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=jp.nicovideo.android&ot=1&vc=485 "HTTP/1.1 200 OK"
+2026-12-26 11:48:18 HTTP Request: POST http://127.0.0.1:39449/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:48:18 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.nicovideo.android "HTTP/1.1 200 OK"
+2026-12-26 11:48:18 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-26 11:48:19 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=jp.nicovideo.android&ot=1&vc=485 "HTTP/1.1 400 Bad Request"
+2026-12-26 11:48:19 HTTP Request: POST http://127.0.0.1:39449/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:48:19 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.nicovideo.android "HTTP/1.1 200 OK"
+2026-12-26 11:48:19 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-26 11:48:19 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=jp.nicovideo.android&ot=1&vc=485 "HTTP/1.1 200 OK"
+2026-12-26 11:48:20 HTTP Request: POST http://127.0.0.1:39449/api/auth?email=*** "HTTP/1.1 200 OK"
+2026-12-26 11:48:20 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=jp.nicovideo.android "HTTP/1.1 200 OK"
+2026-12-26 11:48:20 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 400 Bad Request"
+2026-12-26 11:48:20 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=jp.nicovideo.android&ot=1&vc=485 "HTTP/1.1 200 OK"
+The account could not acquire jp.nicovideo.android with any fresh priority 
+device profile (Pv:not-purchased, D2:not-purchased, eV:not-purchased, 
+iq:not-purchased, Fj:not-purchased, HE:not-purchased, VP:not-purchased, 
+Hb:not-purchased, p6:not-purchased, B1:not-purchased, 1Z:not-purchased, 
+7M:not-supported, 8r:not-purchased, F-:not-purchased, L8:not-purchased, 
+Yc:not-purchased, b2:PlayAPIError, lv:not-purchased, wD:not-supported).; trying next candidate or fallback downloaders
+2026-12-26 11:48:21 🛟 apkmirror: derived fallback config for niconico from package jp.nicovideo.android
+2026-12-26 11:48:21 🔍 apkmirror: trying compatible version 488 (9.22.1) for niconico
+2026-12-26 11:48:24 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=jp.nicovideo.android+9.22.1
+2026-12-26 11:48:26 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=niconico+9.22.1
+2026-12-26 11:48:26 APKMirror release not found for niconico 9.22.1
+2026-12-26 11:48:26 ⚠️  apkmirror: compatible version 9.22.1 failed for niconico after 4.8s: ValueError: provider returned no download link
+2026-12-26 11:48:26 🔍 apkmirror: trying compatible version 487 (9.22.0) for niconico
+2026-12-26 11:48:29 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=jp.nicovideo.android+9.22.0
+2026-12-26 11:48:32 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=niconico+9.22.0
+2026-12-26 11:48:32 APKMirror release not found for niconico 9.22.0
+2026-12-26 11:48:32 ⚠️  apkmirror: compatible version 9.22.0 failed for niconico after 6.8s: ValueError: provider returned no download link
+2026-12-26 11:48:32 🔍 apkmirror: trying compatible version 486 (9.21.0) for niconico
+2026-12-26 11:48:36 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=jp.nicovideo.android+9.21.0
+2026-12-26 11:48:40 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=niconico+9.21.0
+2026-12-26 11:48:40 APKMirror release not found for niconico 9.21.0
+2026-12-26 11:48:40 ⚠️  apkmirror: compatible version 9.21.0 failed for niconico after 7.3s: ValueError: provider returned no download link
+2026-12-26 11:48:40 🔍 apkmirror: trying compatible version 485 (9.20.0) for niconico
+2026-12-26 11:48:43 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=jp.nicovideo.android+9.20.0
+2026-12-26 11:48:47 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=niconico+9.20.0
+2026-12-26 11:48:47 APKMirror release not found for niconico 9.20.0
+2026-12-26 11:48:47 ⚠️  apkmirror: compatible version 9.20.0 failed for niconico after 7.0s: ValueError: provider returned no download link
+2026-12-26 11:48:47 ❌ apkmirror: exhausted 4 compatible version candidate(s) for niconico in 25.8s
+2026-12-26 11:48:47 🛟 fdroid: derived fallback config for niconico from package jp.nicovideo.android
+2026-12-26 11:48:47 🔍 fdroid: trying compatible version 488 (9.22.1) for niconico
+2026-12-26 11:48:47 ⚠️  fdroid: compatible version 9.22.1 failed for niconico after 0.3s: ValueError: fdroid: version '488 (9.22.1)' not found for niconico (jp.nicovideo.android)
+2026-12-26 11:48:47 🔍 fdroid: trying compatible version 487 (9.22.0) for niconico
+2026-12-26 11:48:47 ⚠️  fdroid: compatible version 9.22.0 failed for niconico after 0.3s: ValueError: fdroid: version '487 (9.22.0)' not found for niconico (jp.nicovideo.android)
+2026-12-26 11:48:47 🔍 fdroid: trying compatible version 486 (9.21.0) for niconico
+2026-12-26 11:48:48 ⚠️  fdroid: compatible version 9.21.0 failed for niconico after 0.3s: ValueError: fdroid: version '486 (9.21.0)' not found for niconico (jp.nicovideo.android)
+2026-12-26 11:48:48 🔍 fdroid: trying compatible version 485 (9.20.0) for niconico
+2026-12-26 11:48:48 ⚠️  fdroid: compatible version 9.20.0 failed for niconico after 0.3s: ValueError: fdroid: version '485 (9.20.0)' not found for niconico (jp.nicovideo.android)
+2026-12-26 11:48:48 ❌ fdroid: exhausted 4 compatible version candidate(s) for niconico in 1.3s
+2026-12-26 11:48:48 🛟 apkpure: derived fallback config for niconico from package jp.nicovideo.android
+2026-12-26 11:48:48 🔍 apkpure: trying compatible version 488 (9.22.1) for niconico
+2026-12-26 11:48:49 APKPure history metadata status=200 package=jp.nicovideo.android
+2026-12-26 11:48:49 APKPure history metadata found 20 release row(s) for jp.nicovideo.android
+2026-12-26 11:48:49 APKPure history API matched 488 (9.22.1) for niconico
+2026-12-26 11:48:50 URL: https://data.winudf.com/XAPK/anAubmljb3ZpZGVvLmFuZHJvaWRfNDg4XzU1ZTMyMjU5 [70099756/70099756] -> "niconico-apkpure-9.22.1.apk" [1]
+2026-12-26 11:48:56 Observed signer certificate SHA-256 for niconico-apkpure-9.22.1.apk: 3539778e94bb31d6ed0e6b067149339436ffd89c3f932ec8760994536dc7720d, 47e3154e4210ddd9d2e6abcc353cf49cdfb8d2734b32970dc41e97468853cfae
+2026-12-26 11:48:56 SIGNER_FIRST_OBSERVATION app=niconico provider=apkpure signer=3539778e94bb31d6ed0e6b067149339436ffd89c3f932ec8760994536dc7720d,47e3154e4210ddd9d2e6abcc353cf49cdfb8d2734b32970dc41e97468853cfae date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:48:57 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:48:57 📥 Staged integrity-checked APK cache candidate: jp.nicovideo.android 9.22.1 (apkpure, profile=apkpure-arm64-v8a-generic-v1)
+2026-12-26 11:48:58 🧾 Recorded base APK source: niconico 9.22.1 -> APKPure
+2026-12-26 11:48:58 ✅ apkpure: downloaded niconico v9.22.1 -> niconico-apkpure-9.22.1.apk
+2026-12-26 11:48:58 ⏱️  apkpure: candidate 9.22.1 for niconico succeeded in 10.1s
+2026-12-26 11:49:03 Observed signer certificate SHA-256 for niconico-apkpure-9.22.1.apk: 3539778e94bb31d6ed0e6b067149339436ffd89c3f932ec8760994536dc7720d, 47e3154e4210ddd9d2e6abcc353cf49cdfb8d2734b32970dc41e97468853cfae
+2026-12-26 11:49:04 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:49:04 🪪 Verified APK identity: package=jp.nicovideo.android versionName=9.22.1 versionCode=488
+2026-12-26 11:49:04 Downloaded niconico v9.22.1 from the provider chain into base-apk-input/niconico-al-smilepatch-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 11:46:27 ⚠️  Fast gplaydl failed for jp.nicovideo.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurati
+2026-12-26 11:47:19 ⚠️  Google Play rescue download failed for niconico (488 (9.22.1)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow 
+Yc:not-purchased, b2:PlayAPIError, lv:not-purchased, wD:not-supported).; trying next candidate or fallback downloaders
+2026-12-26 11:47:19 ⚠️  Fast gplaydl failed for jp.nicovideo.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurati
+2026-12-26 11:47:40 ⚠️  Google Play rescue download failed for niconico (487 (9.22.0)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow 
+Yc:not-purchased, b2:PlayAPIError, lv:not-purchased, wD:not-supported).; trying next candidate or fallback downloaders
+2026-12-26 11:47:40 ⚠️  Fast gplaydl failed for jp.nicovideo.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurati
+2026-12-26 11:48:00 ⚠️  Google Play rescue download failed for niconico (486 (9.21.0)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow 
+Yc:not-purchased, b2:PlayAPIError, lv:not-purchased, wD:not-supported).; trying next candidate or fallback downloaders
+2026-12-26 11:48:00 ⚠️  Fast gplaydl failed for jp.nicovideo.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurati
+2026-12-26 11:48:21 ⚠️  Google Play rescue download failed for niconico (485 (9.20.0)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow 
+Yc:not-purchased, b2:PlayAPIError, lv:not-purchased, wD:not-supported).; trying next candidate or fallback downloaders
+2026-12-26 11:48:26 ⚠️  apkmirror: compatible version 9.22.1 failed for niconico after 4.8s: ValueError: provider returned no download link
+2026-12-26 11:48:32 ⚠️  apkmirror: compatible version 9.22.0 failed for niconico after 6.8s: ValueError: provider returned no download link
+2026-12-26 11:48:40 ⚠️  apkmirror: compatible version 9.21.0 failed for niconico after 7.3s: ValueError: provider returned no download link
+2026-12-26 11:48:47 ⚠️  apkmirror: compatible version 9.20.0 failed for niconico after 7.0s: ValueError: provider returned no download link
+2026-12-26 11:48:47 ❌ apkmirror: exhausted 4 compatible version candidate(s) for niconico in 25.8s
+2026-12-26 11:48:47 ⚠️  fdroid: compatible version 9.22.1 failed for niconico after 0.3s: ValueError: fdroid: version '488 (9.22.1)' not found for niconico (jp.nicovideo.android)
+2026-12-26 11:48:47 ⚠️  fdroid: compatible version 9.22.0 failed for niconico after 0.3s: ValueError: fdroid: version '487 (9.22.0)' not found for niconico (jp.nicovideo.android)
+2026-12-26 11:48:48 ⚠️  fdroid: compatible version 9.21.0 failed for niconico after 0.3s: ValueError: fdroid: version '486 (9.21.0)' not found for niconico (jp.nicovideo.android)
+2026-12-26 11:48:48 ⚠️  fdroid: compatible version 9.20.0 failed for niconico after 0.3s: ValueError: fdroid: version '485 (9.20.0)' not found for niconico (jp.nicovideo.android)
+2026-12-26 11:48:48 ❌ fdroid: exhausted 4 compatible version candidate(s) for niconico in 1.3s
+EOF

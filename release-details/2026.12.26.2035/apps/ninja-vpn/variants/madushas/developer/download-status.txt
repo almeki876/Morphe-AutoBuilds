@@ -1,0 +1,76 @@
+app=ninja-vpn
+source=madushas
+source_name=madushas
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:51:44 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/madushas/morphe-data (JAR-adjacent)
+2026-12-26 11:51:45 cli: INFO: Package name: app.ninjavpn.android
+2026-12-26 11:51:45 cli: Most common compatible versions:
+2026-12-26 11:51:45 cli: 	1.4.8 [versionCodes: ARM64_V8A=45] (8 patches)
+2026-12-26 11:51:45 cli: 
+2026-12-26 11:51:45 list-versions for app.ninjavpn.android took 4.4s
+2026-12-26 11:51:45 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/madushas/morphe-data (JAR-adjacent)', 'INFO: Package name: app.ninjavpn.android', 'Most common compatible versions:', '\t1.4.8 [versionCodes: ARM64_V8A=45] (8 patches)']
+2026-12-26 11:51:45 CLI parsed compatible versions: ['45 (1.4.8)']
+2026-12-26 11:51:46 📦 Using pre-downloaded tools from tools/madushas (2 files)
+2026-12-26 11:51:46 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:51:47 cli: INFO: Package name: app.ninjavpn.android
+2026-12-26 11:51:47 cli: Most common compatible versions:
+2026-12-26 11:51:47 cli: 	1.4.8 [versionCodes: ARM64_V8A=45] (8 patches)
+2026-12-26 11:51:47 cli: 
+2026-12-26 11:51:47 list-versions for app.ninjavpn.android took 1.2s
+2026-12-26 11:51:47 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: app.ninjavpn.android', 'Most common compatible versions:', '\t1.4.8 [versionCodes: ARM64_V8A=45] (8 patches)']
+2026-12-26 11:51:47 CLI parsed compatible versions: ['45 (1.4.8)']
+2026-12-26 11:51:52 APKPure history metadata status=200 package=app.ninjavpn.android
+2026-12-26 11:51:52 APKPure history metadata found 20 release row(s) for app.ninjavpn.android
+2026-12-26 11:51:52 ✓ APKPure resolved patch-required Android identity 45 (1.4.8) -> 45 (1.4.8) via history API
+2026-12-26 11:51:52 🧩 Patch-compatible release identities for ninja-vpn: 45 (1.4.8)
+2026-12-26 11:51:59 versionCode resolution source for app.ninjavpn.android 1.4.8: explicit-candidate
+2026-12-26 11:51:59 🔐 Trying fast gplaydl Google Play path: package=app.ninjavpn.android exact-versionCode=45 (1.4.8)
+2026-12-26 11:51:59 ⚠️  Fast gplaydl failed for app.ninjavpn.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:51:59 🔐 Downloading current release through playfetch Google Play: package=app.ninjavpn.android device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:52:04 📥 playfetch payload progress: files=2 bytes=10930556
+2026-12-26 11:52:05 📥 playfetch payload progress: files=2 bytes=15583580
+2026-12-26 11:52:05 📥 playfetch payload progress: files=2 bytes=21350716
+2026-12-26 11:52:06 📥 playfetch payload progress: files=2 bytes=26724620
+2026-12-26 11:52:06 📥 playfetch payload progress: files=2 bytes=31967452
+2026-12-26 11:52:07 📥 playfetch payload progress: files=2 bytes=38127804
+2026-12-26 11:52:07 📥 playfetch payload progress: files=2 bytes=44157068
+2026-12-26 11:52:08 📥 playfetch payload progress: files=4 bytes=45329498
+2026-12-26 11:52:08 📥 playfetch payload progress: files=5 bytes=45395063
+2026-12-26 11:52:15 Observed signer certificate SHA-256 for app.ninjavpn.android-google-play.apks: 55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2
+2026-12-26 11:52:15 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:52:15 ✅ playfetch Google Play hashes and manifest verified: package=app.ninjavpn.android versionName=1.4.14 versionCode=51 files=4
+2026-12-26 11:52:16 Observed signer certificate SHA-256 for app.ninjavpn.android-google-play.apks: 55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2
+2026-12-26 11:52:17 ⚠️  playfetch current release did not satisfy exact 45 (1.4.8) for app.ninjavpn.android; trying apkeep
+2026-12-26 11:52:17 🔐 Downloading current release through apkeep Google Play: package=app.ninjavpn.android device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 11:52:22 📥 apkeep payload progress: files=4 bytes=45391952
+2026-12-26 11:52:28 Observed signer certificate SHA-256 for app.ninjavpn.android-google-play.apks: 55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2
+2026-12-26 11:52:28 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:52:28 ✅ apkeep Google Play manifest verified: package=app.ninjavpn.android versionName=1.4.14 versionCode=51
+2026-12-26 11:52:29 Observed signer certificate SHA-256 for app.ninjavpn.android-google-play.apks: 55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2
+2026-12-26 11:52:30 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-26 11:52:47    clone/patch/build finished in 17s
+2026-12-26 11:52:51    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 3s
+2026-12-26 11:52:55 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-26 11:52:55 🔐 Retrying Google Play with a fresh local JP device profile: package=app.ninjavpn.android exact-versionCode=45 (1.4.8)
+2026-12-26 11:52:57 📥 gplaydl payload progress: files=5 bytes=11784855
+2026-12-26 11:52:57 📥 gplaydl payload progress: files=6 bytes=26595041
+2026-12-26 11:52:58 📥 gplaydl payload progress: files=6 bytes=36842414
+2026-12-26 11:52:58 📥 gplaydl payload progress: files=6 bytes=45453576
+2026-12-26 11:52:58 gplaydl collected 6 APK file(s) for app.ninjavpn.android: app.ninjavpn.android-45-config.arm64_v8a.apk, app.ninjavpn.android-45-config.en.apk, app.ninjavpn.android-45-config.es.apk, app.ninjavpn.android-45-config.ja.apk, app.ninjavpn.android-45-config.xxhdpi.apk, app.ninjavpn.android-45.apk
+2026-12-26 11:53:05 Observed signer certificate SHA-256 for app.ninjavpn.android-google-play.apks: 55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2
+2026-12-26 11:53:05 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:53:05 🪪 Verified APK identity: package=app.ninjavpn.android versionName=1.4.8 versionCode=45
+2026-12-26 11:53:06 📥 Staged integrity-checked APK cache candidate: app.ninjavpn.android 1.4.8 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:53:06 🧾 Recorded base APK source: ninja-vpn 1.4.8 -> aurora-google-play
+2026-12-26 11:53:06 ✅ Google Play selected as APK origin for ninja-vpn v1.4.8
+2026-12-26 11:53:06 Downloaded ninja-vpn v1.4.8 from the provider chain into base-apk-input/ninja-vpn-madushas-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:51:59 ⚠️  Fast gplaydl failed for app.ninjavpn.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurati
+EOF

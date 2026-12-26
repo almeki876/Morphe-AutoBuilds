@@ -1,0 +1,63 @@
+app=crunchyroll
+source=onmitsu
+source_name=onmitsu
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:41:51 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/onmitsu/morphe-data (JAR-adjacent)
+2026-12-26 11:41:53 cli: INFO: Package name: com.crunchyroll.crunchyroid
+2026-12-26 11:41:53 cli: Most common compatible versions:
+2026-12-26 11:41:53 cli: 	3.132.2 (22 patches)
+2026-12-26 11:41:53 cli: 
+2026-12-26 11:41:53 list-versions for com.crunchyroll.crunchyroid took 3.8s
+2026-12-26 11:41:53 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/onmitsu/morphe-data (JAR-adjacent)', 'INFO: Package name: com.crunchyroll.crunchyroid', 'Most common compatible versions:', '\t3.132.2 (22 patches)']
+2026-12-26 11:41:53 CLI parsed compatible versions: ['3.132.2']
+2026-12-26 11:41:54 📦 Using pre-downloaded tools from tools/onmitsu (2 files)
+2026-12-26 11:41:54 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:41:55 cli: INFO: Package name: com.crunchyroll.crunchyroid
+2026-12-26 11:41:55 cli: Most common compatible versions:
+2026-12-26 11:41:55 cli: 	3.132.2 (22 patches)
+2026-12-26 11:41:55 cli: 
+2026-12-26 11:41:55 list-versions for com.crunchyroll.crunchyroid took 1.5s
+2026-12-26 11:41:55 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.crunchyroll.crunchyroid', 'Most common compatible versions:', '\t3.132.2 (22 patches)']
+2026-12-26 11:41:55 CLI parsed compatible versions: ['3.132.2']
+2026-12-26 11:42:02 APKPure history metadata status=200 package=com.crunchyroll.crunchyroid
+2026-12-26 11:42:02 APKPure history metadata found 20 release row(s) for com.crunchyroll.crunchyroid
+2026-12-26 11:42:02 ✓ APKPure resolved patch-required Android identity 3.132.2 -> 1251 (3.132.2) via history API
+2026-12-26 11:42:02 🧩 Patch-compatible release identities for crunchyroll: 1251 (3.132.2)
+2026-12-26 11:42:09 versionCode resolution source for com.crunchyroll.crunchyroid 3.132.2: explicit-candidate
+2026-12-26 11:42:09 🔐 Trying fast gplaydl Google Play path: package=com.crunchyroll.crunchyroid exact-versionCode=1251 (3.132.2)
+2026-12-26 11:42:10 ⚠️  Fast gplaydl failed for com.crunchyroll.crunchyroid: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:42:10 🔐 Downloading current release through playfetch Google Play: package=com.crunchyroll.crunchyroid device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:42:11 📥 playfetch payload progress: files=1 bytes=12599200
+2026-12-26 11:42:12 📥 playfetch payload progress: files=1 bytes=50331264
+2026-12-26 11:42:12 📥 playfetch payload progress: files=1 bytes=79773088
+2026-12-26 11:42:13 📥 playfetch payload progress: files=1 bytes=117439616
+2026-12-26 11:42:13 📥 playfetch payload progress: files=1 bytes=157285200
+2026-12-26 11:42:14 📥 playfetch payload progress: files=1 bytes=190839376
+2026-12-26 11:42:14 📥 playfetch payload progress: files=1 bytes=213907872
+2026-12-26 11:42:15 📥 playfetch payload progress: files=1 bytes=241170640
+2026-12-26 11:42:15 📥 playfetch payload progress: files=1 bytes=274724816
+2026-12-26 11:42:16 📥 playfetch payload progress: files=2 bytes=303441243
+2026-12-26 11:42:16 📥 playfetch payload progress: files=4 bytes=316131534
+2026-12-26 11:42:31 Observed signer certificate SHA-256 for com.crunchyroll.crunchyroid-google-play.apks: 1c2dbdd136487d30a37ee0ee380e615e8a2341c0f2ac91165199e54b744c7ec7
+2026-12-26 11:42:34 ⚠️  Japanese resources: absent (recorded only; not gated): all nested APKs were inspected; no Japanese resources were found
+2026-12-26 11:42:34 ✅ playfetch Google Play hashes and manifest verified: package=com.crunchyroll.crunchyroid versionName=3.132.2 versionCode=1251 files=3
+2026-12-26 11:42:36 Observed signer certificate SHA-256 for com.crunchyroll.crunchyroid-google-play.apks: 1c2dbdd136487d30a37ee0ee380e615e8a2341c0f2ac91165199e54b744c7ec7
+2026-12-26 11:42:38 ⚠️  Japanese resources: absent (recorded only; not gated): all nested APKs were inspected; no Japanese resources were found
+2026-12-26 11:42:38 ✅ playfetch current Play release exactly matches requested candidate: package=com.crunchyroll.crunchyroid versionName=3.132.2 versionCode=1251
+2026-12-26 11:42:41 Observed signer certificate SHA-256 for com.crunchyroll.crunchyroid-google-play.apks: 1c2dbdd136487d30a37ee0ee380e615e8a2341c0f2ac91165199e54b744c7ec7
+2026-12-26 11:42:42 ⚠️  Japanese resources: absent (recorded only; not gated): all nested APKs were inspected; no Japanese resources were found
+2026-12-26 11:42:43 🪪 Verified APK identity: package=com.crunchyroll.crunchyroid versionName=3.132.2 versionCode=1251
+2026-12-26 11:42:45 📥 Staged integrity-checked APK cache candidate: com.crunchyroll.crunchyroid 3.132.2 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:42:46 🧾 Recorded base APK source: crunchyroll 3.132.2 -> aurora-google-play
+2026-12-26 11:42:46 ✅ Google Play selected as APK origin for crunchyroll v3.132.2
+2026-12-26 11:42:47 Downloaded crunchyroll v3.132.2 from the provider chain into base-apk-input/crunchyroll-onmitsu-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:42:10 ⚠️  Fast gplaydl failed for com.crunchyroll.crunchyroid: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the conf
+EOF

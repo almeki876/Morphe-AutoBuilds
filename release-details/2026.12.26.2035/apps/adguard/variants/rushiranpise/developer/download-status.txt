@@ -1,0 +1,38 @@
+app=adguard
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:37:18 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-26 11:37:19 cli: INFO: Package name: com.adguard.android
+2026-12-26 11:37:19 cli: Most common compatible versions:
+2026-12-26 11:37:19 cli: 	4.14.68 [versionCodes: ARM64_V8A=10330100, ARMEABI_V7A=10330100, X86_64=10330100, X86=10330100] (1 patch)
+2026-12-26 11:37:19 cli: 
+2026-12-26 11:37:20 list-versions for com.adguard.android took 4.4s
+2026-12-26 11:37:20 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adguard.android', 'Most common compatible versions:', '\t4.14.68 [versionCodes: ARM64_V8A=10330100, ARMEABI_V7A=10330100, X86_64=10330100, X86=10330100] (1 patch)']
+2026-12-26 11:37:20 CLI parsed compatible versions: ['10330100 (4.14.68)']
+2026-12-26 11:37:20 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-26 11:37:21 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:37:21 cli: INFO: Package name: com.adguard.android
+2026-12-26 11:37:21 cli: Most common compatible versions:
+2026-12-26 11:37:21 cli: 	4.14.68 [versionCodes: ARM64_V8A=10330100, ARMEABI_V7A=10330100, X86_64=10330100, X86=10330100] (1 patch)
+2026-12-26 11:37:21 cli: 
+2026-12-26 11:37:21 list-versions for com.adguard.android took 1.2s
+2026-12-26 11:37:21 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adguard.android', 'Most common compatible versions:', '\t4.14.68 [versionCodes: ARM64_V8A=10330100, ARMEABI_V7A=10330100, X86_64=10330100, X86=10330100] (1 patch)']
+2026-12-26 11:37:21 CLI parsed compatible versions: ['10330100 (4.14.68)']
+2026-12-26 11:37:42 APKPure history metadata status=200 package=com.adguard.android
+2026-12-26 11:37:42 APKPure history metadata found 20 release row(s) for com.adguard.android
+2026-12-26 11:37:42 ✓ APKPure resolved patch-required Android identity 10330100 (4.14.68) -> 10330100 (4.14.68) via history API
+2026-12-26 11:37:42 🧩 Patch-compatible release identities for adguard: 10330100 (4.14.68)
+2026-12-26 11:37:52 📦 APK cache hit (GitHub): com.adguard.android 4.14.68 profile=apkpure-arm64-v8a-generic-v1
+2026-12-26 11:37:53 Observed signer certificate SHA-256 for cached-adguard-v4.14.68.apk: bdcc3c69c26d4627773ae6d7e7e5b2c89e94ed8dc02261525ff80ac4c9412db7
+2026-12-26 11:37:53 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:37:53 🪪 Verified APK identity: package=com.adguard.android versionName=4.14.68 versionCode=10330100
+2026-12-26 11:37:54 🧾 Recorded base APK source: adguard 4.14.68 -> GitHub Base APK Cache (restored from cache)
+2026-12-26 11:37:54 ⚡ Exact Base APK cache hit for adguard v4.14.68; skipping Google Play, Tailscale, and mirror providers
+2026-12-26 11:37:54 Downloaded adguard v4.14.68 from the provider chain into base-apk-input/adguard-rushiranpise-arm64-v8a.apk
+EOF

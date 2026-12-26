@@ -1,0 +1,83 @@
+app=perplexity
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:53:11 📦 Using pre-downloaded tools from tools/hxreborn (2 files)
+2026-12-26 11:53:14 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:53:16 cli: INFO: Package name: ai.perplexity.app.android
+2026-12-26 11:53:16 cli: Most common compatible versions:
+2026-12-26 11:53:16 cli: 	2.106.1 [versionCodes: ARM64_V8A=260683, ARMEABI_V7A=260683, X86_64=260683, X86=260683] (4 patches)
+2026-12-26 11:53:16 cli: 	2.107.0 [versionCodes: ARM64_V8A=260688, ARMEABI_V7A=260688, X86_64=260688, X86=260688] (4 patches)
+2026-12-26 11:53:16 cli: 
+2026-12-26 11:53:16 list-versions for ai.perplexity.app.android took 4.9s
+2026-12-26 11:53:16 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: ai.perplexity.app.android', 'Most common compatible versions:', '\t2.106.1 [versionCodes: ARM64_V8A=260683, ARMEABI_V7A=260683, X86_64=260683, X86=260683] (4 patches)', '\t2.107.0 [versionCodes: ARM64_V8A=260688, ARMEABI_V7A=260688, X86_64=260688, X86=260688] (4 patches)']
+2026-12-26 11:53:16 CLI parsed compatible versions: ['260688 (2.107.0)', '260683 (2.106.1)']
+2026-12-26 11:53:23 APKPure history metadata status=200 package=ai.perplexity.app.android
+2026-12-26 11:53:23 APKPure history metadata found 20 release row(s) for ai.perplexity.app.android
+2026-12-26 11:53:23 ✓ APKPure resolved patch-required Android identity 260688 (2.107.0) -> 260688 (2.107.0) via history API
+2026-12-26 11:53:23 ✓ APKPure resolved patch-required Android identity 260683 (2.106.1) -> 260683 (2.106.1) via history API
+2026-12-26 11:53:23 🧩 Patch-compatible release identities for perplexity: 260688 (2.107.0), 260683 (2.106.1)
+2026-12-26 11:53:31 versionCode resolution source for ai.perplexity.app.android 2.107.0: explicit-candidate
+2026-12-26 11:53:31 🔐 Trying fast gplaydl Google Play path: package=ai.perplexity.app.android exact-versionCode=260688 (2.107.0)
+2026-12-26 11:53:32 ⚠️  Fast gplaydl failed for ai.perplexity.app.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:53:32 🔐 Downloading current release through playfetch Google Play: package=ai.perplexity.app.android device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:53:33 📥 playfetch payload progress: files=1 bytes=12582816
+2026-12-26 11:53:34 📥 playfetch payload progress: files=1 bytes=48234128
+2026-12-26 11:53:34 📥 playfetch payload progress: files=1 bytes=82525584
+2026-12-26 11:53:35 📥 playfetch payload progress: files=1 bytes=112508080
+2026-12-26 11:53:35 📥 playfetch payload progress: files=2 bytes=134489104
+2026-12-26 11:53:36 📥 playfetch payload progress: files=2 bytes=176399056
+2026-12-26 11:53:36 📥 playfetch payload progress: files=3 bytes=203225277
+2026-12-26 11:53:37 📥 playfetch payload progress: files=4 bytes=203310530
+2026-12-26 11:53:57 Observed signer certificate SHA-256 for ai.perplexity.app.android-google-play.apks: b5c7a5c959b1626fb0e77bc5b72e8c394ab5c2671702a8ddf10b9bdbb0bf6d18
+2026-12-26 11:53:57 SIGNER_FIRST_OBSERVATION app=perplexity provider=google-play signer=b5c7a5c959b1626fb0e77bc5b72e8c394ab5c2671702a8ddf10b9bdbb0bf6d18 date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:54:01 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:54:01 ✅ playfetch Google Play hashes and manifest verified: package=ai.perplexity.app.android versionName=2.109.2 versionCode=260697 files=3
+2026-12-26 11:54:03 Observed signer certificate SHA-256 for ai.perplexity.app.android-google-play.apks: b5c7a5c959b1626fb0e77bc5b72e8c394ab5c2671702a8ddf10b9bdbb0bf6d18
+2026-12-26 11:54:04 ⚠️  playfetch current release did not satisfy exact 260688 (2.107.0) for ai.perplexity.app.android; trying apkeep
+2026-12-26 11:54:04 🔐 Downloading current release through apkeep Google Play: package=ai.perplexity.app.android device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 11:54:06 📥 apkeep payload progress: files=3 bytes=140817803
+2026-12-26 11:54:07 📥 apkeep payload progress: files=3 bytes=203307963
+2026-12-26 11:54:27 Observed signer certificate SHA-256 for ai.perplexity.app.android-google-play.apks: b5c7a5c959b1626fb0e77bc5b72e8c394ab5c2671702a8ddf10b9bdbb0bf6d18
+2026-12-26 11:54:30 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:54:30 ✅ apkeep Google Play manifest verified: package=ai.perplexity.app.android versionName=2.109.2 versionCode=260697
+2026-12-26 11:54:32 Observed signer certificate SHA-256 for ai.perplexity.app.android-google-play.apks: b5c7a5c959b1626fb0e77bc5b72e8c394ab5c2671702a8ddf10b9bdbb0bf6d18
+2026-12-26 11:54:33 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-26 11:54:59    clone/patch/build finished in 25s
+2026-12-26 11:55:07    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 7s
+2026-12-26 11:55:10 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-26 11:55:10 🔐 Retrying Google Play with a fresh local JP device profile: package=ai.perplexity.app.android exact-versionCode=260688 (2.107.0)
+2026-12-26 11:55:12 📥 gplaydl payload progress: files=3 bytes=14418563
+2026-12-26 11:55:13 📥 gplaydl payload progress: files=3 bytes=30354727
+2026-12-26 11:55:13 📥 gplaydl payload progress: files=3 bytes=44658657
+2026-12-26 11:55:14 📥 gplaydl payload progress: files=3 bytes=54713717
+2026-12-26 11:55:14 📥 gplaydl payload progress: files=3 bytes=70569949
+2026-12-26 11:55:15 📥 gplaydl payload progress: files=3 bytes=85916971
+2026-12-26 11:55:15 📥 gplaydl payload progress: files=3 bytes=97886910
+2026-12-26 11:55:16 📥 gplaydl payload progress: files=3 bytes=105461433
+2026-12-26 11:55:16 📥 gplaydl payload progress: files=3 bytes=114509005
+2026-12-26 11:55:17 📥 gplaydl payload progress: files=3 bytes=123398591
+2026-12-26 11:55:17 📥 gplaydl payload progress: files=3 bytes=131859285
+2026-12-26 11:55:18 📥 gplaydl payload progress: files=3 bytes=136463256
+2026-12-26 11:55:18 📥 gplaydl payload progress: files=3 bytes=142702981
+2026-12-26 11:55:19 📥 gplaydl payload progress: files=3 bytes=147105179
+2026-12-26 11:55:19 📥 gplaydl payload progress: files=3 bytes=157985696
+2026-12-26 11:55:20 📥 gplaydl payload progress: files=3 bytes=169662253
+2026-12-26 11:55:20 gplaydl collected 3 APK file(s) for ai.perplexity.app.android: ai.perplexity.app.android-260688-config.arm64_v8a.apk, ai.perplexity.app.android-260688-config.xxhdpi.apk, ai.perplexity.app.android-260688.apk
+2026-12-26 11:55:38 Observed signer certificate SHA-256 for ai.perplexity.app.android-google-play.apks: b5c7a5c959b1626fb0e77bc5b72e8c394ab5c2671702a8ddf10b9bdbb0bf6d18
+2026-12-26 11:55:41 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:55:42 🪪 Verified APK identity: package=ai.perplexity.app.android versionName=2.107.0 versionCode=260688
+2026-12-26 11:55:43 📥 Staged integrity-checked APK cache candidate: ai.perplexity.app.android 2.107.0 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:55:45 🧾 Recorded base APK source: perplexity 2.107.0 -> aurora-google-play
+2026-12-26 11:55:45 ✅ Google Play selected as APK origin for perplexity v2.107.0
+2026-12-26 11:55:46 Downloaded perplexity v2.107.0 from the provider chain into base-apk-input/perplexity-hxreborn-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:53:32 ⚠️  Fast gplaydl failed for ai.perplexity.app.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the config
+EOF

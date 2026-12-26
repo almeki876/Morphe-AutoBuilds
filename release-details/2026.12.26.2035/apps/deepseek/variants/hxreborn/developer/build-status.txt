@@ -1,0 +1,99 @@
+app=deepseek
+source=hxreborn
+source_name=hxreborn
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+apk=deepseek-arm64-v8a-hxreborn-v2.10.4.apk
+
+traceback_or_error_tail<<EOF
+INFO: Skipping disabled: Show Expert and Vision models (default)
+INFO: Skipping disabled: Swipe up to start a new chat (default)
+INFO: Skipping disabled: Lift edit and regenerate limits (default)
+INFO: Skipping disabled: Swipe to open settings (default)
+INFO: Skipping disabled: Show chat statistics (default)
+INFO: Skipping disabled: Animated reply text wave (default)
+INFO: Skipping disabled: Voice input timing and bitrate (default)
+INFO: Skipping disabled: Spinning home whale logo (default)
+INFO: Skipping disabled: Custom assistant avatar (default)
+INFO: Skipping disabled: Switch between saved accounts (default)
+INFO: Skipping disabled: Export chat database backup (default)
+INFO: Skipping disabled: Clear old cached images (default)
+INFO: Skipping disabled: Custom home greeting (default)
+INFO: Skipping disabled: Show standard home greeting (default)
+INFO: Skipping disabled: Choose launcher icon (default)
+INFO: Skipping disabled: Open patches from sign-in (default)
+INFO: Skipping disabled: Pause patches after a crash (default)
+INFO: Skipping disabled: Disable root checks (default)
+INFO: Skipping disabled: AMOLED dark theme (default)
+INFO: Skipping disabled: Custom accent color (default)
+INFO: Skipping disabled: Chat wallpaper (default)
+INFO: Applying 6 patches...
+INFO: Deleting existing temporary files directory
+INFO: Executing patches
+INFO: Building instruction indexes for 16297 classes...
+INFO: Extracting raw resources on request
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 640 files can be decoded
+INFO: Applied: Disable tracking
+INFO: Applied: Disable update prompts
+INFO: Applied: GmsCore support
+INFO: Applied: Keep chats out of model training
+INFO: Applied: Remove model switch suggestions
+INFO: Applied: Show copy button on code in reasoning
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 367 unchanged extension classes to 15 DEX files
+INFO: Changed 47 of 16674 classes to mutable
+INFO: Writing 47 new classes to new DEX files
+INFO: Processing 47 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-deepseek-arm64-v8a/patching-1798287141835/patcher/patched/newDex
+INFO: Stripped 37 modified and 0 removed classes from 3 original DEX files
+INFO: Carried the baseline profile over to 3 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 0 of 640 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 428 of 428 values in 3 files, 58 resource files and 0 configurations of patches for com.deepseek.chat
+INFO: Reusing 628 unchanged archive entries, rebuilding 60 entries, dropping 0 entries, leaving out 6 replaced entries
+INFO: Resource APK scan: 100ms write: 300ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/deepseek-arm64-v8a-patch-v2.10.4.apk
+INFO: Patching took 3.8 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-deepseek-arm64-v8a.json
+2026-12-26 12:12:26 Anddea custom icon proof skipped for deepseek-arm64-v8a-patch-v2.10.4.apk (APP_NAME='deepseek', SOURCE='hxreborn')
+2026-12-26 12:12:26 Validated patched APK: 20167286 bytes (ABIs: arm64-v8a)
+2026-12-26 12:12:27 Normalized patched APK ZIP headers
+2026-12-26 12:12:28 Anddea custom icon proof skipped for deepseek-arm64-v8a-patch-v2.10.4.apk (APP_NAME='deepseek', SOURCE='hxreborn')
+2026-12-26 12:12:28 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:12:28 patched output identity mismatch: verified com.deepseek.chat 2.10.4 (310)
+2026-12-26 12:12:28 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 12:12:28 [SIZE] patched: 19531327 bytes (deepseek-arm64-v8a-patch-v2.10.4.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 12:12:30 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:12:30 signed output identity mismatch: verified com.deepseek.chat 2.10.4 (310)
+2026-12-26 12:12:30 [SIZE] signed: 19598228 bytes (deepseek-arm64-v8a-hxreborn-v2.10.4.apk)
+✅ APK built: deepseek-arm64-v8a-hxreborn-v2.10.4.apk
+✅ Built arm64-v8a: deepseek-arm64-v8a-hxreborn-v2.10.4.apk
+
+🎯 1 APK(s) built for 'deepseek':
+   📱 deepseek-arm64-v8a-hxreborn-v2.10.4.apk
+EOF
+
+error_lines<<EOF
+Description: Stores the local encryption key in the TEE instead of StrongBox. Prevents the Encryption error on devices whose StrongBox rejects the key.
+Description: Stops Sentry error reporting and session replay, Datadog logs and traces, Firebase Analytics and Mapbox telemetry from collecting usage data.
+Description: Stops crash and error reports from reaching Sentry.
+Name: Explain Google Drive errors
+Description: Shows how to fix Google Drive backup and restore errors when GmsCore support is not applied.
+2026-12-26 12:12:20 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

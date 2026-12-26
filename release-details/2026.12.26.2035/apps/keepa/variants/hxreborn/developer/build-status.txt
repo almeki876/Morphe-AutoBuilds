@@ -1,0 +1,99 @@
+app=keepa
+source=hxreborn
+source_name=hxreborn
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+apk=keepa-arm64-v8a-hxreborn-v6.9.1.apk
+
+traceback_or_error_tail<<EOF
+Enabled: true
+
+Index: 917
+Name: Unlock Pro
+Description: Unlocks Pro features and removes ads.
+Enabled: true
+2026-12-26 12:15:11 enable_patches=[]  disable_patches=[]
+2026-12-26 12:15:12 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.8.0-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-keepa-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-keepa-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.112.0.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/keepa-arm64-v8a-patch-v6.9.1.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apks
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-keepa-arm64-v8a/patching-1798287313494/merge/tmp_5dd67fa9
+INFO: Found modules: 5
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=false
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-keepa-arm64-v8a/patching-1798287313494/merge/.build-input-arm64-v8a-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for com.keepa.mobile v6.9.1...
+INFO: Skipping disabled: Override certificate pinning (default)
+INFO: Skipping disabled: Disable Play Store updates (default)
+INFO: Applying 6 patches...
+INFO: Deleting existing temporary files directory
+INFO: Executing patches
+INFO: Building instruction indexes for 20239 classes...
+INFO: Extracting raw resources on request
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 913 files can be decoded
+INFO: Applied: AMOLED dark theme
+INFO: Applied: Disable tracking
+INFO: Applied: Show offer counts
+INFO: Applied: Unlock price increase tracking
+INFO: Applied: Multiple accounts
+INFO: Applied: Amazon wishlist sync
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 395 unchanged extension classes to 12 DEX files
+INFO: Changed 11 of 20642 classes to mutable
+INFO: Writing 11 new classes to new DEX files
+INFO: Processing 11 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-keepa-arm64-v8a/patching-1798287313494/patcher/patched/newDex
+INFO: Stripped 3 modified and 0 removed classes from 2 original DEX files
+INFO: Carried the baseline profile over to 1 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 19 of 913 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 1712 of 1712 values in 8 files, 7 resource files and 0 configurations of patches for com.keepa.mobile
+INFO: Reusing 856 unchanged archive entries, rebuilding 9 entries, dropping 10 entries, leaving out 8 replaced entries
+INFO: Resource APK scan: 100ms write: 200ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/keepa-arm64-v8a-patch-v6.9.1.apk
+INFO: Patching took 4.6 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-keepa-arm64-v8a.json
+2026-12-26 12:15:18 Anddea custom icon proof skipped for keepa-arm64-v8a-patch-v6.9.1.apk (APP_NAME='keepa', SOURCE='hxreborn')
+2026-12-26 12:15:18 Validated patched APK: 44530645 bytes (ABIs: arm64-v8a)
+2026-12-26 12:15:19 Normalized patched APK ZIP headers
+2026-12-26 12:15:20 Anddea custom icon proof skipped for keepa-arm64-v8a-patch-v6.9.1.apk (APP_NAME='keepa', SOURCE='hxreborn')
+2026-12-26 12:15:20 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:15:20 patched output identity mismatch: verified com.keepa.mobile 6.9.1 (64339)
+2026-12-26 12:15:20 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 12:15:20 [SIZE] patched: 43352004 bytes (keepa-arm64-v8a-patch-v6.9.1.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 12:15:22 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:15:22 signed output identity mismatch: verified com.keepa.mobile 6.9.1 (64339)
+2026-12-26 12:15:22 [SIZE] signed: 43470663 bytes (keepa-arm64-v8a-hxreborn-v6.9.1.apk)
+✅ APK built: keepa-arm64-v8a-hxreborn-v6.9.1.apk
+✅ Built arm64-v8a: keepa-arm64-v8a-hxreborn-v6.9.1.apk
+
+🎯 1 APK(s) built for 'keepa':
+   📱 keepa-arm64-v8a-hxreborn-v6.9.1.apk
+EOF
+
+error_lines<<EOF
+Description: Stores the local encryption key in the TEE instead of StrongBox. Prevents the Encryption error on devices whose StrongBox rejects the key.
+Description: Stops Sentry error reporting and session replay, Datadog logs and traces, Firebase Analytics and Mapbox telemetry from collecting usage data.
+Description: Stops crash and error reports from reaching Sentry.
+Name: Explain Google Drive errors
+Description: Shows how to fix Google Drive backup and restore errors when GmsCore support is not applied.
+2026-12-26 12:15:12 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

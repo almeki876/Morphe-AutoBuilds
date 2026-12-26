@@ -1,0 +1,63 @@
+app=deepseek
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:41:24 📦 Using pre-downloaded tools from tools/hxreborn (2 files)
+2026-12-26 11:41:26 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:41:28 cli: INFO: Package name: com.deepseek.chat
+2026-12-26 11:41:28 cli: Most common compatible versions:
+2026-12-26 11:41:28 cli: 	2.10.4 [versionCodes: ARM64_V8A=310, ARMEABI_V7A=310, X86_64=310, X86=310] (5 patches)
+2026-12-26 11:41:28 cli: 
+2026-12-26 11:41:28 list-versions for com.deepseek.chat took 4.2s
+2026-12-26 11:41:28 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.deepseek.chat', 'Most common compatible versions:', '\t2.10.4 [versionCodes: ARM64_V8A=310, ARMEABI_V7A=310, X86_64=310, X86=310] (5 patches)']
+2026-12-26 11:41:28 CLI parsed compatible versions: ['310 (2.10.4)']
+2026-12-26 11:41:34 APKPure history metadata status=200 package=com.deepseek.chat
+2026-12-26 11:41:34 APKPure history metadata found 20 release row(s) for com.deepseek.chat
+2026-12-26 11:41:34 ✓ APKPure resolved patch-required Android identity 310 (2.10.4) -> 310 (2.10.4) via history API
+2026-12-26 11:41:34 🧩 Patch-compatible release identities for deepseek: 310 (2.10.4)
+2026-12-26 11:41:41 versionCode resolution source for com.deepseek.chat 2.10.4: explicit-candidate
+2026-12-26 11:41:41 🔐 Trying fast gplaydl Google Play path: package=com.deepseek.chat exact-versionCode=310 (2.10.4)
+2026-12-26 11:41:42 ⚠️  Fast gplaydl failed for com.deepseek.chat: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:41:42 🔐 Downloading current release through playfetch Google Play: package=com.deepseek.chat device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:41:43 📥 playfetch payload progress: files=1 bytes=0
+2026-12-26 11:41:44 📥 playfetch payload progress: files=2 bytes=17919903
+2026-12-26 11:41:44 📥 playfetch payload progress: files=3 bytes=27063551
+2026-12-26 11:41:45 📥 playfetch payload progress: files=5 bytes=27283587
+2026-12-26 11:41:49 Observed signer certificate SHA-256 for com.deepseek.chat-google-play.apks: 1eecc46fdc2173437d70140f163aaa97941d41b04d91da3eb689aec4f339abeb, c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa
+2026-12-26 11:41:49 SIGNER_FIRST_OBSERVATION app=deepseek provider=google-play signer=1eecc46fdc2173437d70140f163aaa97941d41b04d91da3eb689aec4f339abeb,c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:41:50 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:41:50 ✅ playfetch Google Play hashes and manifest verified: package=com.deepseek.chat versionName=2.11.1 versionCode=314 files=4
+2026-12-26 11:41:52 Observed signer certificate SHA-256 for com.deepseek.chat-google-play.apks: 1eecc46fdc2173437d70140f163aaa97941d41b04d91da3eb689aec4f339abeb, c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa
+2026-12-26 11:41:52 ⚠️  playfetch current release did not satisfy exact 310 (2.10.4) for com.deepseek.chat; trying apkeep
+2026-12-26 11:41:52 🔐 Downloading current release through apkeep Google Play: package=com.deepseek.chat device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 11:41:54 📥 apkeep payload progress: files=4 bytes=16486134
+2026-12-26 11:41:54 📥 apkeep payload progress: files=4 bytes=27280485
+2026-12-26 11:41:58 Observed signer certificate SHA-256 for com.deepseek.chat-google-play.apks: 1eecc46fdc2173437d70140f163aaa97941d41b04d91da3eb689aec4f339abeb, c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa
+2026-12-26 11:41:58 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:41:58 ✅ apkeep Google Play manifest verified: package=com.deepseek.chat versionName=2.11.1 versionCode=314
+2026-12-26 11:41:59 Observed signer certificate SHA-256 for com.deepseek.chat-google-play.apks: 1eecc46fdc2173437d70140f163aaa97941d41b04d91da3eb689aec4f339abeb, c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa
+2026-12-26 11:41:59 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-26 11:42:24    clone/patch/build finished in 24s
+2026-12-26 11:42:30    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 7s
+2026-12-26 11:42:33 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-26 11:42:33 🔐 Retrying Google Play with a fresh local JP device profile: package=com.deepseek.chat exact-versionCode=310 (2.10.4)
+2026-12-26 11:42:35 📥 gplaydl payload progress: files=2 bytes=15231974
+2026-12-26 11:42:35 📥 gplaydl payload progress: files=4 bytes=27473019
+2026-12-26 11:42:35 gplaydl collected 4 APK file(s) for com.deepseek.chat: com.deepseek.chat-310-config.arm64_v8a.apk, com.deepseek.chat-310-config.ja.apk, com.deepseek.chat-310-config.xxhdpi.apk, com.deepseek.chat-310.apk
+2026-12-26 11:42:39 Observed signer certificate SHA-256 for com.deepseek.chat-google-play.apks: 1eecc46fdc2173437d70140f163aaa97941d41b04d91da3eb689aec4f339abeb, c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa
+2026-12-26 11:42:39 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:42:39 🪪 Verified APK identity: package=com.deepseek.chat versionName=2.10.4 versionCode=310
+2026-12-26 11:42:39 📥 Staged integrity-checked APK cache candidate: com.deepseek.chat 2.10.4 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:42:40 🧾 Recorded base APK source: deepseek 2.10.4 -> aurora-google-play
+2026-12-26 11:42:40 ✅ Google Play selected as APK origin for deepseek v2.10.4
+2026-12-26 11:42:40 Downloaded deepseek v2.10.4 from the provider chain into base-apk-input/deepseek-hxreborn-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:41:42 ⚠️  Fast gplaydl failed for com.deepseek.chat: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration:
+EOF

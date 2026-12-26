@@ -1,0 +1,81 @@
+{
+  "app_name": "ninja-vpn",
+  "source": "madushas",
+  "patch_source": "madushas",
+  "source_name": "madushas",
+  "version": "1.4.8",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 8,
+  "applied_patches": [
+    "Debloat manifest",
+    "Disable prompts",
+    "Disable trackers",
+    "Hide Pro servers",
+    "Morphe settings",
+    "Remove ads",
+    "Server favourites & hidden",
+    "Subscription UI only (cosmetic)"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Disable PairIP license check",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Provide Original app certificate",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Spoof Widevine / DRM level",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Fix Firebase after re-signing",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "GmsCore support",
+      "reason": "[runtime-skipped] MicroG"
+    },
+    {
+      "name": "Spoof install source",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Spoof app signature",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Override certificate pinning",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Remove privacy-sensitive permissions",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable root checks",
+      "reason": "[runtime-skipped] RootBeer"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "ninja-vpn-arm64-v8a-madushas-v1.4.8.apk"
+  ],
+  "output_package": "app.ninjavpn.android",
+  "output_version_code": 45
+}

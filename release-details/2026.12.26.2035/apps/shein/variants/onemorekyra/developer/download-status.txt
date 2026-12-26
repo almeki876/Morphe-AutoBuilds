@@ -1,0 +1,71 @@
+app=shein
+source=onemorekyra
+source_name=onemorekyra
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:53:17 📦 Using pre-downloaded tools from tools/onemorekyra (2 files)
+2026-12-26 11:53:19 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:53:20 cli: INFO: Package name: com.zzkko
+2026-12-26 11:53:20 cli: Most common compatible versions:
+2026-12-26 11:53:20 cli: 	15.0.1 (9 patches)
+2026-12-26 11:53:20 cli: 
+2026-12-26 11:53:20 list-versions for com.zzkko took 3.1s
+2026-12-26 11:53:20 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.zzkko', 'Most common compatible versions:', '\t15.0.1 (9 patches)']
+2026-12-26 11:53:20 CLI parsed compatible versions: ['15.0.1']
+2026-12-26 11:53:27 APKPure history metadata status=200 package=com.zzkko
+2026-12-26 11:53:27 APKPure history metadata found 20 release row(s) for com.zzkko
+2026-12-26 11:53:27 APKPure CMS archive found 35 release row(s) for com.zzkko
+2026-12-26 11:53:27 ✓ APKPure resolved patch-required Android identity 15.0.1 -> 2851 (15.0.1) via CMS archive
+2026-12-26 11:53:27 🧩 Patch-compatible release identities for shein: 2851 (15.0.1)
+2026-12-26 11:53:35 versionCode resolution source for com.zzkko 15.0.1: explicit-candidate
+2026-12-26 11:53:35 🔐 Trying fast gplaydl Google Play path: package=com.zzkko exact-versionCode=2851 (15.0.1)
+2026-12-26 11:53:36 ⚠️  Fast gplaydl failed for com.zzkko: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:53:36 🔐 Downloading current release through playfetch Google Play: package=com.zzkko device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:53:37 📥 playfetch payload progress: files=1 bytes=0
+2026-12-26 11:53:38 📥 playfetch payload progress: files=1 bytes=18874224
+2026-12-26 11:53:38 📥 playfetch payload progress: files=1 bytes=60390976
+2026-12-26 11:53:39 📥 playfetch payload progress: files=2 bytes=82892049
+2026-12-26 11:53:39 📥 playfetch payload progress: files=4 bytes=93629997
+2026-12-26 11:53:52 Observed signer certificate SHA-256 for com.zzkko-google-play.apks: be886afbc7a9a11de152974fbb028c8a7bb83a456253602a18c713c93fe7e520
+2026-12-26 11:53:52 SIGNER_FIRST_OBSERVATION app=shein provider=google-play signer=be886afbc7a9a11de152974fbb028c8a7bb83a456253602a18c713c93fe7e520 date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:53:55 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:53:55 ✅ playfetch Google Play hashes and manifest verified: package=com.zzkko versionName=15.8.6 versionCode=3005 files=3
+2026-12-26 11:53:56 Observed signer certificate SHA-256 for com.zzkko-google-play.apks: be886afbc7a9a11de152974fbb028c8a7bb83a456253602a18c713c93fe7e520
+2026-12-26 11:53:57 ⚠️  playfetch current release did not satisfy exact 2851 (15.0.1) for com.zzkko; trying apkeep
+2026-12-26 11:53:57 🔐 Downloading current release through apkeep Google Play: package=com.zzkko device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 11:53:58 📥 apkeep payload progress: files=3 bytes=37457507
+2026-12-26 11:53:59 📥 apkeep payload progress: files=3 bytes=93627444
+2026-12-26 11:54:11 Observed signer certificate SHA-256 for com.zzkko-google-play.apks: be886afbc7a9a11de152974fbb028c8a7bb83a456253602a18c713c93fe7e520
+2026-12-26 11:54:14 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:54:14 ✅ apkeep Google Play manifest verified: package=com.zzkko versionName=15.8.6 versionCode=3005
+2026-12-26 11:54:15 Observed signer certificate SHA-256 for com.zzkko-google-play.apks: be886afbc7a9a11de152974fbb028c8a7bb83a456253602a18c713c93fe7e520
+2026-12-26 11:54:15 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-26 11:54:37    clone/patch/build finished in 22s
+2026-12-26 11:54:44    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 6s
+2026-12-26 11:54:46 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-26 11:54:46 🔐 Retrying Google Play with a fresh local JP device profile: package=com.zzkko exact-versionCode=2851 (15.0.1)
+2026-12-26 11:54:48 📥 gplaydl payload progress: files=3 bytes=6352075
+2026-12-26 11:54:49 📥 gplaydl payload progress: files=3 bytes=27449616
+2026-12-26 11:54:49 📥 gplaydl payload progress: files=3 bytes=37724332
+2026-12-26 11:54:50 📥 gplaydl payload progress: files=3 bytes=42441398
+2026-12-26 11:54:50 📥 gplaydl payload progress: files=3 bytes=54043070
+2026-12-26 11:54:51 📥 gplaydl payload progress: files=3 bytes=67301482
+2026-12-26 11:54:51 📥 gplaydl payload progress: files=3 bytes=80528203
+2026-12-26 11:54:52 📥 gplaydl payload progress: files=3 bytes=101034872
+2026-12-26 11:54:52 gplaydl collected 3 APK file(s) for com.zzkko: com.zzkko-2851-config.arm64_v8a.apk, com.zzkko-2851-config.xxhdpi.apk, com.zzkko-2851.apk
+2026-12-26 11:55:06 Observed signer certificate SHA-256 for com.zzkko-google-play.apks: be886afbc7a9a11de152974fbb028c8a7bb83a456253602a18c713c93fe7e520
+2026-12-26 11:55:09 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:55:09 🪪 Verified APK identity: package=com.zzkko versionName=15.0.1 versionCode=2851
+2026-12-26 11:55:10 📥 Staged integrity-checked APK cache candidate: com.zzkko 15.0.1 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:55:12 🧾 Recorded base APK source: shein 15.0.1 -> aurora-google-play
+2026-12-26 11:55:12 ✅ Google Play selected as APK origin for shein v15.0.1
+2026-12-26 11:55:13 Downloaded shein v15.0.1 from the provider chain into base-apk-input/shein-onemorekyra-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:53:36 ⚠️  Fast gplaydl failed for com.zzkko: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: registe
+EOF

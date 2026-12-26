@@ -1,0 +1,57 @@
+app=soundcloud
+source=2kshoka
+source_name=2kshoka
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:43:17 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/2kshoka/morphe-data (JAR-adjacent)
+2026-12-26 11:43:17 cli: INFO: Package name: com.soundcloud.android
+2026-12-26 11:43:17 cli: Most common compatible versions:
+2026-12-26 11:43:17 cli: 	2026.12.04-release [versionCodes: ARM64_V8A=384070, ARMEABI_V7A=384070, X86_64=384070, X86=384070] (12 patches)
+2026-12-26 11:43:17 cli: 
+2026-12-26 11:43:17 list-versions for com.soundcloud.android took 2.2s
+2026-12-26 11:43:17 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/2kshoka/morphe-data (JAR-adjacent)', 'INFO: Package name: com.soundcloud.android', 'Most common compatible versions:', '\t2026.12.04-release [versionCodes: ARM64_V8A=384070, ARMEABI_V7A=384070, X86_64=384070, X86=384070] (12 patches)']
+2026-12-26 11:43:17 CLI parsed compatible versions: ['384070 (2026.12.04-release)']
+2026-12-26 11:43:18 📦 Using pre-downloaded tools from tools/2kshoka (2 files)
+2026-12-26 11:43:18 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:43:19 cli: INFO: Package name: com.soundcloud.android
+2026-12-26 11:43:19 cli: Most common compatible versions:
+2026-12-26 11:43:19 cli: 	2026.12.04-release [versionCodes: ARM64_V8A=384070, ARMEABI_V7A=384070, X86_64=384070, X86=384070] (12 patches)
+2026-12-26 11:43:19 cli: 
+2026-12-26 11:43:19 list-versions for com.soundcloud.android took 1.0s
+2026-12-26 11:43:19 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.soundcloud.android', 'Most common compatible versions:', '\t2026.12.04-release [versionCodes: ARM64_V8A=384070, ARMEABI_V7A=384070, X86_64=384070, X86=384070] (12 patches)']
+2026-12-26 11:43:19 CLI parsed compatible versions: ['384070 (2026.12.04-release)']
+2026-12-26 11:43:24 APKPure history metadata status=200 package=com.soundcloud.android
+2026-12-26 11:43:24 APKPure history metadata found 20 release row(s) for com.soundcloud.android
+2026-12-26 11:43:24 ✓ APKPure resolved patch-required Android identity 384070 (2026.12.04-release) -> 384070 (2026.12.04-release) via history API
+2026-12-26 11:43:24 🧩 Patch-compatible release identities for soundcloud: 384070 (2026.12.04-release)
+2026-12-26 11:43:31 versionCode resolution source for com.soundcloud.android 2026.12.04-release: explicit-candidate
+2026-12-26 11:43:31 🔐 Trying fast gplaydl Google Play path: package=com.soundcloud.android exact-versionCode=384070 (2026.12.04-release)
+2026-12-26 11:43:32 ⚠️  Fast gplaydl failed for com.soundcloud.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:43:32 🔐 Downloading current release through playfetch Google Play: package=com.soundcloud.android device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:43:33 📥 playfetch payload progress: files=1 bytes=4194272
+2026-12-26 11:43:33 📥 playfetch payload progress: files=1 bytes=37748448
+2026-12-26 11:43:34 📥 playfetch payload progress: files=1 bytes=69205488
+2026-12-26 11:43:34 📥 playfetch payload progress: files=2 bytes=92619598
+2026-12-26 11:43:35 📥 playfetch payload progress: files=3 bytes=98086385
+2026-12-26 11:43:44 Observed signer certificate SHA-256 for com.soundcloud.android-google-play.apks: aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2
+2026-12-26 11:43:46 ⚠️  Japanese resources: absent (recorded only; not gated): all nested APKs were inspected; no Japanese resources were found
+2026-12-26 11:43:46 ✅ playfetch Google Play hashes and manifest verified: package=com.soundcloud.android versionName=2026.12.04-release versionCode=384070 files=2
+2026-12-26 11:43:46 Observed signer certificate SHA-256 for com.soundcloud.android-google-play.apks: aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2
+2026-12-26 11:43:48 ⚠️  Japanese resources: absent (recorded only; not gated): all nested APKs were inspected; no Japanese resources were found
+2026-12-26 11:43:48 ✅ playfetch current Play release exactly matches requested candidate: package=com.soundcloud.android versionName=2026.12.04-release versionCode=384070
+2026-12-26 11:43:49 Observed signer certificate SHA-256 for com.soundcloud.android-google-play.apks: aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2
+2026-12-26 11:43:50 ⚠️  Japanese resources: absent (recorded only; not gated): all nested APKs were inspected; no Japanese resources were found
+2026-12-26 11:43:50 🪪 Verified APK identity: package=com.soundcloud.android versionName=2026.12.04-release versionCode=384070
+2026-12-26 11:43:51 📥 Staged integrity-checked APK cache candidate: com.soundcloud.android 2026.12.04-release (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:43:52 🧾 Recorded base APK source: soundcloud 2026.12.04-release -> aurora-google-play
+2026-12-26 11:43:52 ✅ Google Play selected as APK origin for soundcloud v2026.12.04-release
+2026-12-26 11:43:52 Downloaded soundcloud v2026.12.04-release from the provider chain into base-apk-input/soundcloud-2kshoka-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:43:32 ⚠️  Fast gplaydl failed for com.soundcloud.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configura
+EOF

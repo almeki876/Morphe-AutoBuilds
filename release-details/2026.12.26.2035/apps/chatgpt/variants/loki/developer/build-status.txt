@@ -1,0 +1,94 @@
+app=chatgpt
+source=loki
+source_name=loki
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+apk=chatgpt-arm64-v8a-loki-v1.2026.349.apk
+
+traceback_or_error_tail<<EOF
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=false
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-chatgpt-arm64-v8a/patching-1798287180227/merge/.build-input-arm64-v8a-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for com.openai.chatgpt v1.2026.349...
+INFO: Skipping disabled: Hide follow-up suggestions (ChatGPT) (default)
+INFO: Skipping disabled: Temporary chats by default (ChatGPT) (default)
+INFO: Skipping disabled: Copy answers as plain text (ChatGPT) (default)
+INFO: Skipping disabled: Open links in your browser (ChatGPT) (default)
+INFO: Skipping disabled: GmsCore support (ChatGPT) (default)
+INFO: Skipping disabled: Disable Play Store updates (ChatGPT) (default)
+INFO: Skipping disabled: Change package name (default)
+INFO: Skipping disabled: Remove ads and trackers (default)
+INFO: Applying 5 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 5443 files can be decoded
+INFO: Building instruction indexes for 101001 classes...
+INFO: Executing patches
+chatgpt link: Lfi81;->T action=Lb981; length=6 search=false
+chatgpt link: Lfi81;->T action=Lna81; length=6 search=true
+INFO: Applied: Export chats as Markdown (ChatGPT)
+chatgpt composables: hidden: SearchAdsOverlayContent, AdHeader, HorizontalAdCardSurface, SearchAdsContent, AdFollowUpQuestion, AdCard, AdDisclosureBadge
+INFO: Applied: Hide ads (ChatGPT)
+chatgpt composables: hidden: SettingsUpgradeBanner, DotsUpgradeDialog, ImageGenInlineUpsellFooter, CollegePlanPromotion, LibraryUpgradeBanner
+INFO: Applied: Hide upgrade prompts (ChatGPT)
+Dec 26, 2026 12:13:10 PM app.chatgpt.patches.privacy.RemoveScreenshotDetectionPatchKt removeScreenshotDetectionPatch$lambda$0$0
+INFO: Remove screenshot detection (ChatGPT): 1 registration(s) removed
+INFO: Applied: Remove screenshot detection (ChatGPT)
+Dec 26, 2026 12:13:11 PM app.chatgpt.patches.telemetry.RemoveTelemetryPatchKt removeTelemetryPatch$lambda$0$0
+INFO: Remove telemetry (ChatGPT): 12 addresses redirected
+INFO: Applied: Remove telemetry (ChatGPT)
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 1534 unchanged extension classes to 1 DEX files
+INFO: Changed 30 of 102537 classes to mutable
+INFO: Writing 30 new classes to new DEX files
+INFO: Processing 30 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-chatgpt-arm64-v8a/patching-1798287180227/patcher/patched/newDex
+INFO: Stripped 28 modified and 0 removed classes from 8 original DEX files
+INFO: Carried the baseline profile over to 12 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 2 of 5443 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 535 of 21206 values in 2 files, 2 resource files and 0 configurations of patches for com.openai.chatgpt
+INFO: Reusing 5394 unchanged archive entries, rebuilding 4 entries, dropping 0 entries, leaving out 13 replaced entries
+INFO: Resource APK scan: 200ms write: 800ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/chatgpt-arm64-v8a-patch-v1.2026.349.apk
+INFO: Patching took 14.9 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-chatgpt-arm64-v8a.json
+2026-12-26 12:13:16 Anddea custom icon proof skipped for chatgpt-arm64-v8a-patch-v1.2026.349.apk (APP_NAME='chatgpt', SOURCE='loki')
+2026-12-26 12:13:16 Validated patched APK: 90439924 bytes (ABIs: arm64-v8a)
+2026-12-26 12:13:22 Normalized patched APK ZIP headers
+2026-12-26 12:13:23 Anddea custom icon proof skipped for chatgpt-arm64-v8a-patch-v1.2026.349.apk (APP_NAME='chatgpt', SOURCE='loki')
+2026-12-26 12:13:23 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:13:23 patched output identity mismatch: verified com.openai.chatgpt 1.2026.349 (2634921)
+2026-12-26 12:13:23 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 12:13:23 [SIZE] patched: 86785447 bytes (chatgpt-arm64-v8a-patch-v1.2026.349.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 12:13:28 Japanese resources: present (aapt resource configuration)
+2026-12-26 12:13:28 signed output identity mismatch: verified com.openai.chatgpt 1.2026.349 (2634921)
+2026-12-26 12:13:28 [SIZE] signed: 87371602 bytes (chatgpt-arm64-v8a-loki-v1.2026.349.apk)
+✅ APK built: chatgpt-arm64-v8a-loki-v1.2026.349.apk
+✅ Built arm64-v8a: chatgpt-arm64-v8a-loki-v1.2026.349.apk
+
+🎯 1 APK(s) built for 'chatgpt':
+   📱 chatgpt-arm64-v8a-loki-v1.2026.349.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 12:12:57 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

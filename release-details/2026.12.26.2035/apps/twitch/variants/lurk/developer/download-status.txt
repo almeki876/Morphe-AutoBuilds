@@ -1,0 +1,64 @@
+app=twitch
+source=lurk
+source_name=lurk
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:37:25 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/lurk/morphe-data (JAR-adjacent)
+2026-12-26 11:37:26 cli: INFO: Package name: tv.twitch.android.app
+2026-12-26 11:37:26 cli: Most common compatible versions:
+2026-12-26 11:37:26 cli: 	32.5.0 (69 patches)
+2026-12-26 11:37:26 cli: 
+2026-12-26 11:37:26 list-versions for tv.twitch.android.app took 3.3s
+2026-12-26 11:37:26 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/lurk/morphe-data (JAR-adjacent)', 'INFO: Package name: tv.twitch.android.app', 'Most common compatible versions:', '\t32.5.0 (69 patches)']
+2026-12-26 11:37:26 CLI parsed compatible versions: ['32.5.0']
+2026-12-26 11:37:27 📦 Using pre-downloaded tools from tools/lurk (2 files)
+2026-12-26 11:37:28 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:37:28 cli: INFO: Package name: tv.twitch.android.app
+2026-12-26 11:37:28 cli: Most common compatible versions:
+2026-12-26 11:37:28 cli: 	32.5.0 (69 patches)
+2026-12-26 11:37:28 cli: 
+2026-12-26 11:37:28 list-versions for tv.twitch.android.app took 1.2s
+2026-12-26 11:37:28 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: tv.twitch.android.app', 'Most common compatible versions:', '\t32.5.0 (69 patches)']
+2026-12-26 11:37:28 CLI parsed compatible versions: ['32.5.0']
+2026-12-26 11:37:39 APKPure history metadata status=200 package=tv.twitch.android.app
+2026-12-26 11:37:39 APKPure history metadata found 20 release row(s) for tv.twitch.android.app
+2026-12-26 11:37:39 ✓ APKPure resolved patch-required Android identity 32.5.0 -> 3205006 (32.5.0) via history API
+2026-12-26 11:37:39 🧩 Patch-compatible release identities for twitch: 3205006 (32.5.0)
+2026-12-26 11:37:47 versionCode resolution source for tv.twitch.android.app 32.5.0: explicit-candidate
+2026-12-26 11:37:47 🔐 Trying fast gplaydl Google Play path: package=tv.twitch.android.app exact-versionCode=3205006 (32.5.0)
+2026-12-26 11:37:48 ⚠️  Fast gplaydl failed for tv.twitch.android.app: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:37:48 🔐 Downloading current release through playfetch Google Play: package=tv.twitch.android.app device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:37:49 📥 playfetch payload progress: files=1 bytes=0
+2026-12-26 11:37:49 📥 playfetch payload progress: files=1 bytes=1441792
+2026-12-26 11:37:50 📥 playfetch payload progress: files=1 bytes=30441248
+2026-12-26 11:37:50 📥 playfetch payload progress: files=1 bytes=56622672
+2026-12-26 11:37:51 📥 playfetch payload progress: files=1 bytes=85982576
+2026-12-26 11:37:51 📥 playfetch payload progress: files=1 bytes=113245344
+2026-12-26 11:37:52 📥 playfetch payload progress: files=2 bytes=132828757
+2026-12-26 11:37:52 📥 playfetch payload progress: files=2 bytes=137432629
+2026-12-26 11:37:53 📥 playfetch payload progress: files=2 bytes=164220277
+2026-12-26 11:37:53 📥 playfetch payload progress: files=2 bytes=189451429
+2026-12-26 11:37:54 📥 playfetch payload progress: files=3 bytes=190835871
+2026-12-26 11:37:54 📥 playfetch payload progress: files=4 bytes=199422090
+2026-12-26 11:38:13 Observed signer certificate SHA-256 for tv.twitch.android.app-google-play.apks: 1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53
+2026-12-26 11:38:15 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:38:15 ✅ playfetch Google Play hashes and manifest verified: package=tv.twitch.android.app versionName=32.5.0 versionCode=3205006 files=3
+2026-12-26 11:38:17 Observed signer certificate SHA-256 for tv.twitch.android.app-google-play.apks: 1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53
+2026-12-26 11:38:19 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:38:19 ✅ playfetch current Play release exactly matches requested candidate: package=tv.twitch.android.app versionName=32.5.0 versionCode=3205006
+2026-12-26 11:38:21 Observed signer certificate SHA-256 for tv.twitch.android.app-google-play.apks: 1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53
+2026-12-26 11:38:23 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:38:24 🪪 Verified APK identity: package=tv.twitch.android.app versionName=32.5.0 versionCode=3205006
+2026-12-26 11:38:26 📥 Staged integrity-checked APK cache candidate: tv.twitch.android.app 32.5.0 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:38:27 🧾 Recorded base APK source: twitch 32.5.0 -> aurora-google-play
+2026-12-26 11:38:27 ✅ Google Play selected as APK origin for twitch v32.5.0
+2026-12-26 11:38:28 Downloaded twitch v32.5.0 from the provider chain into base-apk-input/twitch-lurk-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:37:48 ⚠️  Fast gplaydl failed for tv.twitch.android.app: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurat
+EOF

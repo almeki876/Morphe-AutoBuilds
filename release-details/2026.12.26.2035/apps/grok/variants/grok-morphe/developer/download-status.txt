@@ -1,0 +1,75 @@
+app=grok
+source=grok-morphe
+source_name=grok-morphe
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:42:43 📦 Using pre-downloaded tools from tools/grok-morphe (2 files)
+2026-12-26 11:42:46 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:42:47 cli: INFO: Package name: ai.x.grok
+2026-12-26 11:42:47 cli: Most common compatible versions:
+2026-12-26 11:42:47 cli: 	1.2.66-release.00 [versionCodes: ARM64_V8A=11266200, ARMEABI_V7A=11266200, X86_64=11266200, X86=11266200] (17 patches)
+2026-12-26 11:42:47 cli: 
+2026-12-26 11:42:47 list-versions for ai.x.grok took 4.1s
+2026-12-26 11:42:47 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: ai.x.grok', 'Most common compatible versions:', '\t1.2.66-release.00 [versionCodes: ARM64_V8A=11266200, ARMEABI_V7A=11266200, X86_64=11266200, X86=11266200] (17 patches)']
+2026-12-26 11:42:47 CLI parsed compatible versions: ['11266200 (1.2.66-release.00)']
+2026-12-26 11:42:54 APKPure history metadata status=200 package=ai.x.grok
+2026-12-26 11:42:54 APKPure history metadata found 20 release row(s) for ai.x.grok
+2026-12-26 11:42:54 ✓ APKPure resolved patch-required Android identity 11266200 (1.2.66-release.00) -> 11266200 (1.2.66-release.00) via history API
+2026-12-26 11:42:54 🧩 Patch-compatible release identities for grok: 11266200 (1.2.66-release.00)
+2026-12-26 11:43:02 versionCode resolution source for ai.x.grok 1.2.66-release.00: explicit-candidate
+2026-12-26 11:43:02 🔐 Trying fast gplaydl Google Play path: package=ai.x.grok exact-versionCode=11266200 (1.2.66-release.00)
+2026-12-26 11:43:03 ⚠️  Fast gplaydl failed for ai.x.grok: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:43:03 🔐 Downloading current release through playfetch Google Play: package=ai.x.grok device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:43:04 📥 playfetch payload progress: files=1 bytes=23068496
+2026-12-26 11:43:05 📥 playfetch payload progress: files=1 bytes=52428400
+2026-12-26 11:43:05 📥 playfetch payload progress: files=3 bytes=65994399
+2026-12-26 11:43:06 📥 playfetch payload progress: files=5 bytes=67537613
+2026-12-26 11:43:12 Observed signer certificate SHA-256 for ai.x.grok-google-play.apks: 521bf5ce7c981faba4ebd86d23f778885537cad021bc107d8915d005e99f4a12
+2026-12-26 11:43:12 SIGNER_FIRST_OBSERVATION app=grok provider=google-play signer=521bf5ce7c981faba4ebd86d23f778885537cad021bc107d8915d005e99f4a12 date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:43:14 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:43:14 ✅ playfetch Google Play hashes and manifest verified: package=ai.x.grok versionName=1.2.67-release.01 versionCode=11267201 files=4
+2026-12-26 11:43:15 Observed signer certificate SHA-256 for ai.x.grok-google-play.apks: 521bf5ce7c981faba4ebd86d23f778885537cad021bc107d8915d005e99f4a12
+2026-12-26 11:43:15 ⚠️  playfetch current release did not satisfy exact 11266200 (1.2.66-release.00) for ai.x.grok; trying apkeep
+2026-12-26 11:43:15 🔐 Downloading current release through apkeep Google Play: package=ai.x.grok device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 11:43:17 📥 apkeep payload progress: files=4 bytes=67534513
+2026-12-26 11:43:24 Observed signer certificate SHA-256 for ai.x.grok-google-play.apks: 521bf5ce7c981faba4ebd86d23f778885537cad021bc107d8915d005e99f4a12
+2026-12-26 11:43:25 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:43:25 ✅ apkeep Google Play manifest verified: package=ai.x.grok versionName=1.2.67-release.01 versionCode=11267201
+2026-12-26 11:43:26 Observed signer certificate SHA-256 for ai.x.grok-google-play.apks: 521bf5ce7c981faba4ebd86d23f778885537cad021bc107d8915d005e99f4a12
+2026-12-26 11:43:26 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-26 11:43:50    clone/patch/build finished in 24s
+2026-12-26 11:43:58    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 7s
+2026-12-26 11:44:01 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-26 11:44:01 🔐 Retrying Google Play with a fresh local JP device profile: package=ai.x.grok exact-versionCode=11266200 (1.2.66-release.00)
+2026-12-26 11:44:03 📥 gplaydl payload progress: files=1 bytes=2103287
+2026-12-26 11:44:03 📥 gplaydl payload progress: files=5 bytes=11572684
+2026-12-26 11:44:04 📥 gplaydl payload progress: files=5 bytes=16358649
+2026-12-26 11:44:04 📥 gplaydl payload progress: files=5 bytes=21008256
+2026-12-26 11:44:05 📥 gplaydl payload progress: files=5 bytes=25365533
+2026-12-26 11:44:05 📥 gplaydl payload progress: files=5 bytes=26988579
+2026-12-26 11:44:06 📥 gplaydl payload progress: files=5 bytes=30753500
+2026-12-26 11:44:06 📥 gplaydl payload progress: files=5 bytes=34795836
+2026-12-26 11:44:07 📥 gplaydl payload progress: files=5 bytes=36313081
+2026-12-26 11:44:07 📥 gplaydl payload progress: files=5 bytes=39707147
+2026-12-26 11:44:08 📥 gplaydl payload progress: files=5 bytes=45304329
+2026-12-26 11:44:08 📥 gplaydl payload progress: files=5 bytes=51107010
+2026-12-26 11:44:09 📥 gplaydl payload progress: files=5 bytes=60536401
+2026-12-26 11:44:09 📥 gplaydl payload progress: files=5 bytes=63256315
+2026-12-26 11:44:10 📥 gplaydl payload progress: files=5 bytes=65383943
+2026-12-26 11:44:10 gplaydl collected 5 APK file(s) for ai.x.grok: ai.x.grok-11266200-config.arm64_v8a.apk, ai.x.grok-11266200-config.en.apk, ai.x.grok-11266200-config.ja.apk, ai.x.grok-11266200-config.xxhdpi.apk, ai.x.grok-11266200.apk
+2026-12-26 11:44:17 Observed signer certificate SHA-256 for ai.x.grok-google-play.apks: 521bf5ce7c981faba4ebd86d23f778885537cad021bc107d8915d005e99f4a12
+2026-12-26 11:44:18 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:44:18 🪪 Verified APK identity: package=ai.x.grok versionName=1.2.66-release.00 versionCode=11266200
+2026-12-26 11:44:19 📥 Staged integrity-checked APK cache candidate: ai.x.grok 1.2.66-release.00 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:44:19 🧾 Recorded base APK source: grok 1.2.66-release.00 -> aurora-google-play
+2026-12-26 11:44:19 ✅ Google Play selected as APK origin for grok v1.2.66-release.00
+2026-12-26 11:44:19 Downloaded grok v1.2.66-release.00 from the provider chain into base-apk-input/grok-grok-morphe-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:43:03 ⚠️  Fast gplaydl failed for ai.x.grok: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: registe
+EOF

@@ -1,0 +1,71 @@
+{
+  "app_name": "truth-social",
+  "source": "semicoloncolonel",
+  "patch_source": "semicoloncolonel",
+  "source_name": "semicoloncolonel",
+  "version": "1.29.1",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 10,
+  "applied_patches": [
+    "Block Truth Social analytics & tracking",
+    "Disable AI",
+    "Disable forced updates",
+    "Disable update and review prompts",
+    "Fix pictures shown as videos",
+    "Hide Truth+",
+    "Hide crypto and prediction markets",
+    "Hide rating prompt",
+    "Save videos",
+    "Skip ads"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Hide device identifiers",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Route traffic through a proxy",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show poll results",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show sensitive media",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide marketing pop-ups",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Spoof signature",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Reject cookie consent",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "truth-social-arm64-v8a-semicoloncolonel-v1.29.1.apk"
+  ],
+  "output_package": "com.truthsocial.android.app",
+  "output_version_code": 1283
+}

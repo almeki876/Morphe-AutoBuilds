@@ -1,0 +1,47 @@
+app=claude
+source=toidicakhia
+source_name=toidicakhia
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:44:31 📦 Using pre-downloaded tools from tools/toidicakhia (2 files)
+2026-12-26 11:44:35 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:44:36 cli: INFO: Package name: com.anthropic.claude
+2026-12-26 11:44:36 cli: Most common compatible versions:
+2026-12-26 11:44:36 cli: 	1.261224.19 [versionCodes: ARM64_V8A=26122419, ARMEABI_V7A=26122419, X86_64=26122419, X86=26122419] (1 patch)
+2026-12-26 11:44:36 cli: 
+2026-12-26 11:44:36 list-versions for com.anthropic.claude took 4.7s
+2026-12-26 11:44:36 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.anthropic.claude', 'Most common compatible versions:', '\t1.261224.19 [versionCodes: ARM64_V8A=26122419, ARMEABI_V7A=26122419, X86_64=26122419, X86=26122419] (1 patch)']
+2026-12-26 11:44:36 CLI parsed compatible versions: ['26122419 (1.261224.19)']
+2026-12-26 11:44:44 APKPure history metadata status=200 package=com.anthropic.claude
+2026-12-26 11:44:44 APKPure history metadata found 20 release row(s) for com.anthropic.claude
+2026-12-26 11:44:44 ✓ APKPure resolved patch-required Android identity 26122419 (1.261224.19) -> 26122419 (1.261224.19) via history API
+2026-12-26 11:44:44 🧩 Patch-compatible release identities for claude: 26122419 (1.261224.19)
+2026-12-26 11:44:51 versionCode resolution source for com.anthropic.claude 1.261224.19: explicit-candidate
+2026-12-26 11:44:51 🔐 Trying fast gplaydl Google Play path: package=com.anthropic.claude exact-versionCode=26122419 (1.261224.19)
+2026-12-26 11:44:52 ⚠️  Fast gplaydl failed for com.anthropic.claude: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:44:52 🔐 Downloading current release through playfetch Google Play: package=com.anthropic.claude device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:44:53 📥 playfetch payload progress: files=1 bytes=0
+2026-12-26 11:44:54 📥 playfetch payload progress: files=1 bytes=12582816
+2026-12-26 11:44:54 📥 playfetch payload progress: files=1 bytes=48234128
+2026-12-26 11:44:55 📥 playfetch payload progress: files=2 bytes=74445058
+2026-12-26 11:44:55 📥 playfetch payload progress: files=3 bytes=84317362
+2026-12-26 11:44:56 📥 playfetch payload progress: files=5 bytes=85197121
+2026-12-26 11:45:08 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:45:08 ✅ playfetch Google Play hashes and manifest verified: package=com.anthropic.claude versionName=1.261224.19 versionCode=26122419 files=4
+2026-12-26 11:45:12 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:45:12 ✅ playfetch current Play release exactly matches requested candidate: package=com.anthropic.claude versionName=1.261224.19 versionCode=26122419
+2026-12-26 11:45:17 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:45:17 🪪 Verified APK identity: package=com.anthropic.claude versionName=1.261224.19 versionCode=26122419
+2026-12-26 11:45:18 📥 Staged integrity-checked APK cache candidate: com.anthropic.claude 1.261224.19 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:45:21 🧾 Recorded base APK source: claude 1.261224.19 -> aurora-google-play
+2026-12-26 11:45:21 ✅ Google Play selected as APK origin for claude v1.261224.19
+2026-12-26 11:45:21 Downloaded claude v1.261224.19 from the provider chain into base-apk-input/claude-toidicakhia-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:44:52 ⚠️  Fast gplaydl failed for com.anthropic.claude: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurati
+EOF

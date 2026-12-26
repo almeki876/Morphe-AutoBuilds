@@ -1,0 +1,50 @@
+app=obsidian
+source=patchlab
+source_name=patchlab
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:37:18 📦 Using pre-downloaded tools from tools/patchlab (2 files)
+2026-12-26 11:37:20 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:37:22 cli: INFO: Package name: md.obsidian
+2026-12-26 11:37:22 cli: Most common compatible versions:
+2026-12-26 11:37:22 cli: 	1.16.2 [versionCodes: ARM64_V8A=438, ARMEABI_V7A=438, X86_64=438, X86=438] (45 patches)
+2026-12-26 11:37:22 cli: 	1.15.1 [versionCodes: ARM64_V8A=404, ARMEABI_V7A=404, X86_64=404, X86=404] (45 patches)
+2026-12-26 11:37:22 cli: 
+2026-12-26 11:37:22 list-versions for md.obsidian took 3.9s
+2026-12-26 11:37:22 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: md.obsidian', 'Most common compatible versions:', '\t1.16.2 [versionCodes: ARM64_V8A=438, ARMEABI_V7A=438, X86_64=438, X86=438] (45 patches)', '\t1.15.1 [versionCodes: ARM64_V8A=404, ARMEABI_V7A=404, X86_64=404, X86=404] (45 patches)']
+2026-12-26 11:37:22 CLI parsed compatible versions: ['438 (1.16.2)', '404 (1.15.1)']
+2026-12-26 11:37:31 APKPure history metadata status=200 package=md.obsidian
+2026-12-26 11:37:31 APKPure history metadata found 20 release row(s) for md.obsidian
+2026-12-26 11:37:31 ✓ APKPure resolved patch-required Android identity 438 (1.16.2) -> 438 (1.16.2) via history API
+2026-12-26 11:37:31 ✓ APKPure resolved patch-required Android identity 404 (1.15.1) -> 404 (1.15.1) via history API
+2026-12-26 11:37:31 🧩 Patch-compatible release identities for obsidian: 438 (1.16.2), 404 (1.15.1)
+2026-12-26 11:37:38 versionCode resolution source for md.obsidian 1.16.2: explicit-candidate
+2026-12-26 11:37:38 🔐 Trying fast gplaydl Google Play path: package=md.obsidian exact-versionCode=438 (1.16.2)
+2026-12-26 11:37:39 ⚠️  Fast gplaydl failed for md.obsidian: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:37:39 🔐 Downloading current release through playfetch Google Play: package=md.obsidian device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:37:40 📥 playfetch payload progress: files=1 bytes=0
+2026-12-26 11:37:40 📥 playfetch payload progress: files=3 bytes=18836754
+2026-12-26 11:37:41 📥 playfetch payload progress: files=5 bytes=18947946
+2026-12-26 11:37:44 Observed signer certificate SHA-256 for md.obsidian-google-play.apks: f6eec988e36eed4e9165b5b4bf2083ec1b1cf26611fabb01db4d4aa75735d999
+2026-12-26 11:37:44 SIGNER_FIRST_OBSERVATION app=obsidian provider=google-play signer=f6eec988e36eed4e9165b5b4bf2083ec1b1cf26611fabb01db4d4aa75735d999 date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:37:45 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:37:45 ✅ playfetch Google Play hashes and manifest verified: package=md.obsidian versionName=1.16.2 versionCode=438 files=4
+2026-12-26 11:37:46 Observed signer certificate SHA-256 for md.obsidian-google-play.apks: f6eec988e36eed4e9165b5b4bf2083ec1b1cf26611fabb01db4d4aa75735d999
+2026-12-26 11:37:46 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:37:46 ✅ playfetch current Play release exactly matches requested candidate: package=md.obsidian versionName=1.16.2 versionCode=438
+2026-12-26 11:37:48 Observed signer certificate SHA-256 for md.obsidian-google-play.apks: f6eec988e36eed4e9165b5b4bf2083ec1b1cf26611fabb01db4d4aa75735d999
+2026-12-26 11:37:48 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:37:48 🪪 Verified APK identity: package=md.obsidian versionName=1.16.2 versionCode=438
+2026-12-26 11:37:48 📥 Staged integrity-checked APK cache candidate: md.obsidian 1.16.2 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:37:49 🧾 Recorded base APK source: obsidian 1.16.2 -> aurora-google-play
+2026-12-26 11:37:49 ✅ Google Play selected as APK origin for obsidian v1.16.2
+2026-12-26 11:37:49 Downloaded obsidian v1.16.2 from the provider chain into base-apk-input/obsidian-patchlab-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:37:39 ⚠️  Fast gplaydl failed for md.obsidian: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: regis
+EOF

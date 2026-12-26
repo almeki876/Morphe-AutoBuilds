@@ -1,0 +1,63 @@
+app=apple-music
+source=nich87
+source_name=nich87
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:37:28 📦 Using pre-downloaded tools from tools/nich87 (2 files)
+2026-12-26 11:37:31 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:37:32 cli: INFO: Package name: com.apple.android.music
+2026-12-26 11:37:32 cli: Most common compatible versions:
+2026-12-26 11:37:32 cli: 	7.1.0 [versionCodes: ARM64_V8A=1635, ARMEABI_V7A=1635, X86_64=1635, X86=1635] (14 patches)
+2026-12-26 11:37:32 cli: 	7.1.0-beta [versionCodes: ARM64_V8A=1629, ARMEABI_V7A=1629, X86_64=1629, X86=1629] (14 patches)
+2026-12-26 11:37:32 cli: 	7.0.3 [versionCodes: ARM64_V8A=1626, ARMEABI_V7A=1626, X86_64=1626, X86=1626] (13 patches)
+2026-12-26 11:37:32 cli: 	7.0.2 [versionCodes: ARM64_V8A=1624, ARMEABI_V7A=1624, X86_64=1624, X86=1624] (13 patches)
+2026-12-26 11:37:32 cli: 	7.0.1 [versionCodes: ARM64_V8A=1622, ARMEABI_V7A=1622, X86_64=1622, X86=1622] (13 patches)
+2026-12-26 11:37:32 cli: 	7.0.0 [versionCodes: ARM64_V8A=1614, ARMEABI_V7A=1614, X86_64=1614, X86=1614] (13 patches)
+2026-12-26 11:37:32 cli: 
+2026-12-26 11:37:32 list-versions for com.apple.android.music took 4.0s
+2026-12-26 11:37:32 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.apple.android.music', 'Most common compatible versions:', '\t7.1.0 [versionCodes: ARM64_V8A=1635, ARMEABI_V7A=1635, X86_64=1635, X86=1635] (14 patches)', '\t7.1.0-beta [versionCodes: ARM64_V8A=1629, ARMEABI_V7A=1629, X86_64=1629, X86=1629] (14 patches)', '\t7.0.3 [versionCodes: ARM64_V8A=1626, ARMEABI_V7A=1626, X86_64=1626, X86=1626] (13 patches)', '\t7.0.2 [versionCodes: ARM64_V8A=1624, ARMEABI_V7A=1624, X86_64=1624, X86=1624] (13 patches)', '\t7.0.1 [versionCodes: ARM64_V8A=1622, ARMEABI_V7A=1622, X86_64=1622, X86=1622] (13 patches)', '\t7.0.0 [versionCodes: ARM64_V8A=1614, ARMEABI_V7A=1614, X86_64=1614, X86=1614] (13 patches)']
+2026-12-26 11:37:32 CLI parsed compatible versions: ['1635 (7.1.0)', '1629 (7.1.0-beta)', '1626 (7.0.3)', '1624 (7.0.2)', '1622 (7.0.1)', '1614 (7.0.0)']
+2026-12-26 11:37:42 APKPure history metadata status=200 package=com.apple.android.music
+2026-12-26 11:37:42 APKPure history metadata found 20 release row(s) for com.apple.android.music
+2026-12-26 11:37:42 ✓ APKPure resolved patch-required Android identity 1635 (7.1.0) -> 1635 (7.1.0) via history API
+2026-12-26 11:37:42 ✓ APKPure resolved patch-required Android identity 1626 (7.0.3) -> 1626 (7.0.3) via history API
+2026-12-26 11:37:42 ✓ APKPure resolved patch-required Android identity 1624 (7.0.2) -> 1624 (7.0.2) via history API
+2026-12-26 11:37:42 ✓ APKPure resolved patch-required Android identity 1622 (7.0.1) -> 1622 (7.0.1) via history API
+2026-12-26 11:37:42 ✓ APKPure resolved patch-required Android identity 1614 (7.0.0) -> 1614 (7.0.0) via history API
+2026-12-26 11:37:43 APKPure CMS archive found 47 release row(s) for com.apple.android.music
+2026-12-26 11:37:43 Uptodown API byPackagename status=526 package=com.apple.android.music
+2026-12-26 11:37:43 Uptodown API package search status=526 package=com.apple.android.music
+2026-12-26 11:37:45 🧩 Patch-compatible release identities for apple-music: 1635 (7.1.0), 1629 (7.1.0-beta), 1626 (7.0.3), 1624 (7.0.2), 1622 (7.0.1), 1614 (7.0.0)
+2026-12-26 11:37:52 versionCode resolution source for com.apple.android.music 7.1.0: explicit-candidate
+2026-12-26 11:37:52 🔐 Trying fast gplaydl Google Play path: package=com.apple.android.music exact-versionCode=1635 (7.1.0)
+2026-12-26 11:37:53 ⚠️  Fast gplaydl failed for com.apple.android.music: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 11:37:53 🔐 Downloading current release through playfetch Google Play: package=com.apple.android.music device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 11:37:54 ⚠️  playfetch current release did not satisfy exact 1635 (7.1.0) for com.apple.android.music; trying apkeep
+2026-12-26 11:37:54 🔐 Downloading current release through apkeep Google Play: package=com.apple.android.music device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 11:37:56 📥 apkeep payload progress: files=3 bytes=38200955
+2026-12-26 11:37:57 📥 apkeep payload progress: files=3 bytes=82773291
+2026-12-26 11:37:57 📥 apkeep payload progress: files=3 bytes=117881716
+2026-12-26 11:37:58 📥 apkeep payload progress: files=3 bytes=119518434
+2026-12-26 11:38:09 Observed signer certificate SHA-256 for com.apple.android.music-google-play.apks: 771d8674d3d9837c9edf11b11873443998f19105abcecab425ed9b8e6fefff9b, 88ba590ec2e1ea33c4458daf59489faee2cef297a9b4071e18cf82ef531100aa
+2026-12-26 11:38:09 SIGNER_FIRST_OBSERVATION app=apple-music provider=google-play signer=771d8674d3d9837c9edf11b11873443998f19105abcecab425ed9b8e6fefff9b,88ba590ec2e1ea33c4458daf59489faee2cef297a9b4071e18cf82ef531100aa date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 11:38:11 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:38:11 ✅ apkeep Google Play manifest verified: package=com.apple.android.music versionName=7.1.0 versionCode=1635
+2026-12-26 11:38:13 Observed signer certificate SHA-256 for com.apple.android.music-google-play.apks: 771d8674d3d9837c9edf11b11873443998f19105abcecab425ed9b8e6fefff9b, 88ba590ec2e1ea33c4458daf59489faee2cef297a9b4071e18cf82ef531100aa
+2026-12-26 11:38:14 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:38:14 ✅ apkeep current Play release exactly matches requested candidate: package=com.apple.android.music versionName=7.1.0 versionCode=1635
+2026-12-26 11:38:16 Observed signer certificate SHA-256 for com.apple.android.music-google-play.apks: 771d8674d3d9837c9edf11b11873443998f19105abcecab425ed9b8e6fefff9b, 88ba590ec2e1ea33c4458daf59489faee2cef297a9b4071e18cf82ef531100aa
+2026-12-26 11:38:18 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:38:18 🪪 Verified APK identity: package=com.apple.android.music versionName=7.1.0 versionCode=1635
+2026-12-26 11:38:19 📥 Staged integrity-checked APK cache candidate: com.apple.android.music 7.1.0 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 11:38:21 🧾 Recorded base APK source: apple-music 7.1.0 -> aurora-google-play
+2026-12-26 11:38:21 ✅ Google Play selected as APK origin for apple-music v7.1.0
+2026-12-26 11:38:21 Downloaded apple-music v7.1.0 from the provider chain into base-apk-input/apple-music-nich87-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:37:53 ⚠️  Fast gplaydl failed for com.apple.android.music: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configur
+EOF

@@ -1,0 +1,35 @@
+{
+  "app_name": "nova",
+  "source": "hyzor",
+  "patch_source": "hyzor",
+  "source_name": "hyzor",
+  "version": "90800 (9.0.8)",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 3,
+  "applied_patches": [
+    "Disable telemetry",
+    "Enable Prime",
+    "Remove internet & tracking permissions"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "nova-arm64-v8a-hyzor-v90800-9.0.8.apk"
+  ],
+  "output_package": "com.teslacoilsw.launcher",
+  "output_version_code": 90800
+}
