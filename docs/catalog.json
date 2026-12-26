@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-26T22:04:22+09:00",
+ "generatedAt": "2026-12-26T22:44:34+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -1719,7 +1719,7 @@
    "url": "https://github.com/Akshayykadam/PixelBoard",
    "repo": "Akshayykadam/PixelBoard",
    "author": "Akshayykadam",
-   "stars": 2260,
+   "stars": 2259,
    "description": "Unlock Google 11's Gemini \"Rambler\" Natural Voice Dictation & AI Writing Tools on ANY Android phone. No root required.",
    "avatar": "https://avatars.githubusercontent.com/u/97009989?u=039f7c737c4d2a97a201052e6a448a9caabc3abb&v=4&s=128",
    "accent": "#31375c",
@@ -2111,7 +2111,7 @@
    "url": "https://github.com/SysAdminDoc/HushTelegram",
    "repo": "SysAdminDoc/HushTelegram",
    "author": "SysAdminDoc",
-   "stars": 255,
+   "stars": 256,
    "description": "",
    "avatar": null,
    "accent": null,
@@ -2125,7 +2125,7 @@
    "url": "https://github.com/hxreborn/morphe-patches",
    "repo": "hxreborn/morphe-patches",
    "author": "hxreborn",
-   "stars": 932,
+   "stars": 933,
    "description": "🧩 Android patches for Viber, BeReal, MovieBox, Proton Mail, Proton VPN, TeraBox and more. AMOLED themes, ad removal and premium unlocks for 200+ apps with Morphe.",
    "avatar": "https://avatars.githubusercontent.com/u/32096750?u=bf4c96a47acdd191b477547787010f0bf310c017&v=4&s=128",
    "accent": "#b0beb3",
@@ -5576,27 +5576,1422 @@
   {
    "app": "discord",
    "bundle": "bettercord",
-   "version": null,
-   "updatedAt": null,
-   "status": "Not yet built",
-   "downloads": [],
-   "patches": [],
-   "excludedPatches": [],
-   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.71ad169fed0b455f306c6681%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Discord%20%28bettercord%29%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ediscord-.%2A-bettercord-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+   "version": "359.24 - Stable",
+   "updatedAt": "2026-12-26T22:37:12+09:00",
+   "status": "OK",
+   "downloads": [
+    {
+     "arch": "arm64-v8a",
+     "label": "arm64-v8a",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2229/discord-arm64-v8a-bettercord-v359.24---Stable.apk",
+     "releaseTag": "2026.12.26.2229",
+     "isOld": false
+    }
+   ],
+   "patches": [
+    {
+     "name": "AI DM draft reply",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Account & server creation dates",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Account switcher",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Alert when you're removed",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Always expand profile bios",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Animation speed & smoothness",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Anonymous file names",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Auto-mute new servers",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Banners in Do Not Disturb",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Bettercord button on profile bar",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Bettercord settings",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Bring back Tenor GIFs",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Browse & save server emojis",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Built-in image editor",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Call connect & join vibration",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Chat & channel exporter",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Clean tracking links",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Clean username display",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Clone emojis and stickers",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Compress big files",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Confirm leaving group DMs",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Copy Spotify track & cover art",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Copy bot & webhook embeds",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Copy code blocks",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Copy profile bios",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Copy profile info & connections",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Custom & local add-ons",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Custom Rich Presence",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Custom idle time",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Custom in-app branding",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Custom status presets",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Custom themes",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Custom wallpapers",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Detailed message reactors",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Direct friend invite links",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Disable advertising identifiers",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Disable analytics",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Disable crash reporting",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Disable install attribution",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Disable telemetry and touch logging",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Discord Achievements",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Discord timestamp builder",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Double-tap to reply",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Download voice messages",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Edit servers locally",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Enhanced Developer Mode",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Exact message timestamps",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Expand the message bar",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Favourite any image or video",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Fix link previews",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Fix unknown mentions",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Full typing usernames",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Full-screen chat in landscape",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Hide Nitro and Shop upsells",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Hide typing indicator",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "HypeSquad house",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Icon packs",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Invite link inspector",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Jump to first message",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Keep deleted messages",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Keep media playing",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Keep screen awake in calls",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Live character counter",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Live voice call timer",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Load full-quality images",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Local friend nicknames",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Local keyword highlights",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Local message bookmarks",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Message reminders",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Mutual group DMs",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Pause invites",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Performance & Speed Booster",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Permissions viewer",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Persistent message drafts",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Personal note badges",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Pin DMs to top",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Pinned favorite channels",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Pitch-black AMOLED theme",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Prevent AFK voice disconnect",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Prevent voice note cancel",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Preview Discord message links",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Quest rewards claim badge",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Quick privacy toggles",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Quick reply snippets",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Quick text macros & timestamps",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Quick text transforms",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Read all button",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Recent channels & DMs switcher",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Reply without pinging",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Reveal masked links",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Role info and member viewer",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Save avatars and server icons",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Save emojis & stickers",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Scheduled quiet hours",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Selective copy and quote",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Send Nitro stickers and emojis as links",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Send long messages",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Server info",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Server member & online count",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Share message as quote",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Show device indicators",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Show file sizes when attaching",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Show hidden channels",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Show me your name",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Show owner and mod tags",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Show timeout duration",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Spoiler & spam word filter",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Startup & memory profiler",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Tap mentions to open profiles",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Translate messages",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Translate outgoing messages",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Unlock 1080p/60fps streaming",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Unlock Discord experiments",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Unlock Nitro themes",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Unlock app icons",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Unlock soundboard sounds",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Unread & mentions inbox",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "User activity notifications",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "User local timezones",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "View raw data",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Voice call sleep timer",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Voice channel join & leave alerts",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Voice channel options",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Voice channel status editor",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Voice volume boost (up to 400%)",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    },
+    {
+     "name": "Disable Play Store updates",
+     "source": "bettercord",
+     "sourceUrl": "https://github.com/Kevz-ozz/Bettercord-Patches",
+     "sourceTag": "v0.0.14",
+     "sourceTagUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+     "description": null
+    }
+   ],
+   "excludedPatches": [
+    {
+     "name": "Custom branding",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Always trust links and files",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Skip pin confirmation",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Leave group DMs silently",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Edit without \"",
+     "reason": "[runtime-skipped] edited"
+    },
+    {
+     "name": "Delete without a trace",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Edit messages on this phone",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Fast delete channels",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Platform & device spoof",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Preview servers without joining",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Confirm before calling",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Send silent messages",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Bypass NSFW and spoiler gates",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Hide profile cosmetics",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Reduce chat animations",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Always open links externally",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Unlock Spotify free features",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Bypass client slowmode lock",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Hide system messages",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Skip block/ignore confirmation",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Skip server onboarding",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Freeze animated stickers",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Confirm before reacting",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Clean chat input buttons",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Quote & forward anywhere",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Unfriend & request guard",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Reverse image search",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Open Spotify links in app",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Clean channel names",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Send audio as voice messages",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Fake deafen",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Skip delete confirmation",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Pastel name colors",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "User and server reviews",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Use your phone's font",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Use your phone's emojis",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Remove anything",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Message highlights",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Complete badges automatically",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Material You colors",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Hide blocked or ignored messages",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Bulk delete messages",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Listen along",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Auto-mute / deafen on voice join",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Force Krisp fullband noise cancellation",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Auto-spoiler media uploads",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Keep Bluetooth audio clear in calls",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Built-in link shortener",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Confirm before sending stickers",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Confirm before joining servers",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Disable swipe-to-reply",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Disable auto-emoji conversion",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Better message menu",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Better media viewer",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Better chat composer",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Better user profile card",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Better voice control bar",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Better channel menu",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Better server menu",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Better settings quick jump",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Force mobile notifications",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Voice-message speed pill",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Voice changer preset",
+     "reason": "[runtime-skipped] Beta"
+    },
+    {
+     "name": "Undo Send delay",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Strip JPEG EXIF metadata",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "App biometric lock",
+     "reason": "[runtime-skipped] Beta"
+    },
+    {
+     "name": "Dynamic status pill",
+     "reason": "[runtime-skipped] Beta"
+    },
+    {
+     "name": "Request Inspector",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Storage Manager",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Auto-retry failed sends",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "1-tap edit last message",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Channel Summaries",
+     "reason": "[runtime-skipped] Unlock"
+    },
+    {
+     "name": "Lossless image upload V2",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Soundmoji & soundpacks",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Always Super Reactions UX",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Media & Voice experiments",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Scam & phishing link warnings",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Pre-send secret & token guard",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Strip hidden zero-width chars",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Offline chat micro-tools",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Tone indicators helper",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Collapse long messages",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Better message forwards",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Better device sessions",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Show pronouns helper",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Better poll details",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Typing indicator spoofer",
+     "reason": "[runtime-skipped] Risk"
+    },
+    {
+     "name": "Always online keeper",
+     "reason": "[runtime-skipped] Risk"
+    },
+    {
+     "name": "Rule-based auto-react",
+     "reason": "[runtime-skipped] Risk"
+    },
+    {
+     "name": "Complete Quests automatically",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Bettercord Phoenix Runtime & Hub",
+     "reason": "[runtime-skipped] Lab"
+    },
+    {
+     "name": "Stay on classic Discord",
+     "reason": "[runtime-skipped-default] default"
+    }
+   ],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.71ad169fed0b455f306c6681%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Discord%20%28bettercord%29%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ediscord-.%2A-bettercord-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D",
+   "appliedPatchCount": 126,
+   "outputPackage": "com.discord",
+   "patchRecordTag": "2026.12.26.2229",
+   "patchRecordExact": true,
+   "patchRecordStatus": "exact",
+   "bundleVersion": "v0.0.14",
+   "bundleReleaseUrl": "https://github.com/Kevz-ozz/Bettercord-Patches/releases/tag/v0.0.14",
+   "releaseTag": "2026.12.26.2229",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2229"
   },
   {
    "app": "discord",
    "bundle": "venusisjaded",
    "version": "351.11 - Stable",
-   "updatedAt": "2026-12-15T23:23:49+09:00",
+   "updatedAt": "2026-12-26T22:37:12+09:00",
    "status": "OK",
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.c4852a1013c0a26877953e%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22Discord%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ediscord-.%2A-venus-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.2220/discord-arm64-v8a-venus-v351.11---Stable.apk",
-     "releaseTag": "2026.12.15.2220",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2229/discord-arm64-v8a-venus-v351.11---Stable.apk",
+     "releaseTag": "2026.12.26.2229",
      "isOld": false
     },
     {
@@ -5611,8 +7006,8 @@
    "supportedVersion": "351.11 - Stable",
    "bundleUpdatedAt": "2026-11-03T18:10:11+09:00",
    "availablePatchCount": 79,
-   "releaseTag": "2026.12.15.2220",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.15.2220",
+   "releaseTag": "2026.12.26.2229",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2229",
    "patches": [
     {
      "name": "Account switcher",
@@ -6249,7 +7644,7 @@
    "outputPackage": "com.discord",
    "bundleVersion": "v1.21.1",
    "bundleReleaseUrl": "https://github.com/VenusIsJaded/Venus-Patches/releases/tag/v1.21.1",
-   "patchRecordTag": "2026.12.15.2220",
+   "patchRecordTag": "2026.12.26.2229",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
   },
@@ -7668,13 +9063,87 @@
   {
    "app": "gemini",
    "bundle": "gemini-microg",
-   "version": null,
-   "updatedAt": null,
-   "status": "Not yet built",
-   "downloads": [],
-   "patches": [],
+   "version": "1.0.1029085851",
+   "updatedAt": "2026-12-26T22:37:12+09:00",
+   "status": "OK",
+   "downloads": [
+    {
+     "arch": "arm64-v8a",
+     "label": "arm64-v8a",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2229/gemini-arm64-v8a-gemini-microg-v1.0.1029085851.apk",
+     "releaseTag": "2026.12.26.2229",
+     "isOld": false
+    }
+   ],
+   "patches": [
+    {
+     "name": "Gemini Redirect to Cloned Google App",
+     "source": "gemini-microg",
+     "sourceUrl": "https://github.com/ryuya0124/gemini-microg-patches",
+     "sourceTag": "v0.3.35",
+     "sourceTagUrl": "https://github.com/ryuya0124/gemini-microg-patches/releases/tag/v0.3.35",
+     "description": null
+    },
+    {
+     "name": "Gemini Standalone Support",
+     "source": "gemini-microg",
+     "sourceUrl": "https://github.com/ryuya0124/gemini-microg-patches",
+     "sourceTag": "v0.3.35",
+     "sourceTagUrl": "https://github.com/ryuya0124/gemini-microg-patches/releases/tag/v0.3.35",
+     "description": null
+    },
+    {
+     "name": "Gemini launcher icon",
+     "source": "gemini-microg",
+     "sourceUrl": "https://github.com/ryuya0124/gemini-microg-patches",
+     "sourceTag": "v0.3.35",
+     "sourceTagUrl": "https://github.com/ryuya0124/gemini-microg-patches/releases/tag/v0.3.35",
+     "description": null
+    },
+    {
+     "name": "MicroG Provider",
+     "source": "gemini-microg",
+     "sourceUrl": "https://github.com/ryuya0124/gemini-microg-patches",
+     "sourceTag": "v0.3.35",
+     "sourceTagUrl": "https://github.com/ryuya0124/gemini-microg-patches/releases/tag/v0.3.35",
+     "description": null
+    },
+    {
+     "name": "Gemini launcher name",
+     "source": "gemini-microg",
+     "sourceUrl": "https://github.com/ryuya0124/gemini-microg-patches",
+     "sourceTag": "v0.3.35",
+     "sourceTagUrl": "https://github.com/ryuya0124/gemini-microg-patches/releases/tag/v0.3.35",
+     "description": null
+    },
+    {
+     "name": "Compatible Play Store Update Blocking",
+     "source": "gemini-microg",
+     "sourceUrl": "https://github.com/ryuya0124/gemini-microg-patches",
+     "sourceTag": "v0.3.35",
+     "sourceTagUrl": "https://github.com/ryuya0124/gemini-microg-patches/releases/tag/v0.3.35",
+     "description": null
+    },
+    {
+     "name": "Automatic Clone Setup",
+     "source": "gemini-microg",
+     "sourceUrl": "https://github.com/ryuya0124/gemini-microg-patches",
+     "sourceTag": "v0.3.35",
+     "sourceTagUrl": "https://github.com/ryuya0124/gemini-microg-patches/releases/tag/v0.3.35",
+     "description": null
+    }
+   ],
    "excludedPatches": [],
-   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.76c150d4b4114601fd52fc91%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Gemini%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egemini-.%2A-gemini%5C%5C%5C%5C-microg-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.76c150d4b4114601fd52fc91%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Gemini%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egemini-.%2A-gemini%5C%5C%5C%5C-microg-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D",
+   "appliedPatchCount": 7,
+   "outputPackage": "com.google.android.apps.bard.morphe",
+   "patchRecordTag": "2026.12.26.2229",
+   "patchRecordExact": true,
+   "patchRecordStatus": "exact",
+   "bundleVersion": "v0.3.35",
+   "bundleReleaseUrl": "https://github.com/ryuya0124/gemini-microg-patches/releases/tag/v0.3.35",
+   "releaseTag": "2026.12.26.2229",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2229"
   },
   {
    "app": "github",
@@ -7999,24 +9468,414 @@
   {
    "app": "google-docs",
    "bundle": "jofslash",
-   "version": null,
-   "updatedAt": null,
-   "status": "Not yet built",
-   "downloads": [],
-   "patches": [],
-   "excludedPatches": [],
-   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.69c6cd2067ae6d876849c5a8%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Google%20Docs%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egoogle%5C%5C%5C%5C-docs-.%2A-jofslash-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+   "version": "2.26.492.0.all.alldpi",
+   "updatedAt": "2026-12-26T22:37:12+09:00",
+   "status": "OK",
+   "downloads": [
+    {
+     "arch": "arm64-v8a",
+     "label": "arm64-v8a",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2229/google-docs-arm64-v8a-jofslash-v2.26.492.0.all.alldpi.apk",
+     "releaseTag": "2026.12.26.2229",
+     "isOld": false
+    }
+   ],
+   "patches": [
+    {
+     "name": "GmsCore support",
+     "source": "jofslash",
+     "sourceUrl": "https://github.com/JoFSlash/morphe-patches",
+     "sourceTag": "v1.17.1",
+     "sourceTagUrl": "https://github.com/JoFSlash/morphe-patches/releases/tag/v1.17.1",
+     "description": null
+    },
+    {
+     "name": "Hide Get more storage",
+     "source": "jofslash",
+     "sourceUrl": "https://github.com/JoFSlash/morphe-patches",
+     "sourceTag": "v1.17.1",
+     "sourceTagUrl": "https://github.com/JoFSlash/morphe-patches/releases/tag/v1.17.1",
+     "description": null
+    },
+    {
+     "name": "Hide Google One banners",
+     "source": "jofslash",
+     "sourceUrl": "https://github.com/JoFSlash/morphe-patches",
+     "sourceTag": "v1.17.1",
+     "sourceTagUrl": "https://github.com/JoFSlash/morphe-patches/releases/tag/v1.17.1",
+     "description": null
+    },
+    {
+     "name": "Hide promos",
+     "source": "jofslash",
+     "sourceUrl": "https://github.com/JoFSlash/morphe-patches",
+     "sourceTag": "v1.17.1",
+     "sourceTagUrl": "https://github.com/JoFSlash/morphe-patches/releases/tag/v1.17.1",
+     "description": null
+    },
+    {
+     "name": "Start tab",
+     "source": "jofslash",
+     "sourceUrl": "https://github.com/JoFSlash/morphe-patches",
+     "sourceTag": "v1.17.1",
+     "sourceTagUrl": "https://github.com/JoFSlash/morphe-patches/releases/tag/v1.17.1",
+     "description": null
+    }
+   ],
+   "excludedPatches": [
+    {
+     "name": "Hide Gemini",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Hide scan button",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Hide tabs",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "App lock",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Remove unneeded permissions",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Black theme",
+     "reason": "[runtime-skipped-default] default"
+    }
+   ],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.69c6cd2067ae6d876849c5a8%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Google%20Docs%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egoogle%5C%5C%5C%5C-docs-.%2A-jofslash-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D",
+   "appliedPatchCount": 5,
+   "outputPackage": "app.morphe.android.apps.docs",
+   "patchRecordTag": "2026.12.26.2229",
+   "patchRecordExact": true,
+   "patchRecordStatus": "exact",
+   "bundleVersion": "v1.17.1",
+   "bundleReleaseUrl": "https://github.com/JoFSlash/morphe-patches/releases/tag/v1.17.1",
+   "releaseTag": "2026.12.26.2229",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2229"
   },
   {
    "app": "google-maps",
    "bundle": "bearinmindcat",
-   "version": null,
-   "updatedAt": null,
-   "status": "Not yet built",
-   "downloads": [],
-   "patches": [],
-   "excludedPatches": [],
-   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.29bffbee259feada4e9c08a1%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Google%20Maps%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egoogle%5C%5C%5C%5C-maps-.%2A-bearinmindcat-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+   "version": "26.44.06.1006895251",
+   "updatedAt": "2026-12-26T22:37:12+09:00",
+   "status": "OK",
+   "downloads": [
+    {
+     "arch": "arm64-v8a",
+     "label": "arm64-v8a",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2229/google-maps-arm64-v8a-bearinmindcat-v26.44.06.1006895251.apk",
+     "releaseTag": "2026.12.26.2229",
+     "isOld": false
+    }
+   ],
+   "patches": [
+    {
+     "name": "120 refresh rate",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Account sheet cleanup",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Any media app",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Avoid Flock cameras",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Better offline maps",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Black theme",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Blue pin",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Bypass Play Services checks",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Change app name",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Change package name",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Customization screen",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Don't duck media for voice guidance",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Flock cameras",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Follow playing media",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Hide ads and clutter",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Hide reviews",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Legacy icon",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Light map",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Location provider toggle",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Map region",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Media panel can be closed",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Offline saved places",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Proxy",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Rectangle shapes",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Remove permissions",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Remove sign-in prompts",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Remove telemetry",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Review counts in navigation search",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Speed cameras",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Speeding chime",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Trim account menu",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Waze alerts",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "WhatsApp button",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Zoom controls in navigation",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    },
+    {
+     "name": "Power saving mode",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+     "description": null
+    }
+   ],
+   "excludedPatches": [
+    {
+     "name": "Add microG-RE support",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Add original microG support",
+     "reason": "[runtime-skipped-default] default"
+    }
+   ],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.29bffbee259feada4e9c08a1%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Google%20Maps%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egoogle%5C%5C%5C%5C-maps-.%2A-bearinmindcat-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D",
+   "appliedPatchCount": 35,
+   "outputPackage": "org.ungoogled.android.apps.maps",
+   "patchRecordTag": "2026.12.26.2229",
+   "patchRecordExact": true,
+   "patchRecordStatus": "exact",
+   "bundleVersion": "v2.10.7",
+   "bundleReleaseUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
+   "releaseTag": "2026.12.26.2229",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2229"
   },
   {
    "app": "google-news",
@@ -8502,24 +10361,24 @@
      "name": "Hide AI",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": null,
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
      "description": null
     },
     {
      "name": "Remove sign-in prompts",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": null,
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
      "description": null
     },
     {
      "name": "Remove telemetry",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": null,
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.10.7",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
      "description": null
     }
    ],
@@ -8539,6 +10398,8 @@
    "patchRecordTag": "2026.12.26.2035",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
+   "bundleVersion": "v2.10.7",
+   "bundleReleaseUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.7",
    "releaseTag": "2026.12.26.2035",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2035"
   },
@@ -10332,13 +12193,79 @@
   {
    "app": "meta-ai",
    "bundle": "muse-patches",
-   "version": null,
-   "updatedAt": null,
-   "status": "Not yet built",
-   "downloads": [],
-   "patches": [],
+   "version": "21.0.0.28.138",
+   "updatedAt": "2026-12-26T22:37:12+09:00",
+   "status": "OK",
+   "downloads": [
+    {
+     "arch": "arm64-v8a",
+     "label": "arm64-v8a",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2229/meta-ai-arm64-v8a-muse-patches-v21.0.0.28.138.apk",
+     "releaseTag": "2026.12.26.2229",
+     "isOld": false
+    }
+   ],
+   "patches": [
+    {
+     "name": "Copy crash log",
+     "source": "muse-patches",
+     "sourceUrl": "https://github.com/luvztroy/muse-patches",
+     "sourceTag": "v1.3.10",
+     "sourceTagUrl": "https://github.com/luvztroy/muse-patches/releases/tag/v1.3.10",
+     "description": null
+    },
+    {
+     "name": "Debug settings long-press",
+     "source": "muse-patches",
+     "sourceUrl": "https://github.com/luvztroy/muse-patches",
+     "sourceTag": "v1.3.10",
+     "sourceTagUrl": "https://github.com/luvztroy/muse-patches/releases/tag/v1.3.10",
+     "description": null
+    },
+    {
+     "name": "Enable MC Debug",
+     "source": "muse-patches",
+     "sourceUrl": "https://github.com/luvztroy/muse-patches",
+     "sourceTag": "v1.3.10",
+     "sourceTagUrl": "https://github.com/luvztroy/muse-patches/releases/tag/v1.3.10",
+     "description": null
+    },
+    {
+     "name": "Import/export Mobile Config overrides",
+     "source": "muse-patches",
+     "sourceUrl": "https://github.com/luvztroy/muse-patches",
+     "sourceTag": "v1.3.10",
+     "sourceTagUrl": "https://github.com/luvztroy/muse-patches/releases/tag/v1.3.10",
+     "description": null
+    },
+    {
+     "name": "Local trust",
+     "source": "muse-patches",
+     "sourceUrl": "https://github.com/luvztroy/muse-patches",
+     "sourceTag": "v1.3.10",
+     "sourceTagUrl": "https://github.com/luvztroy/muse-patches/releases/tag/v1.3.10",
+     "description": null
+    },
+    {
+     "name": "Side-by-side clone",
+     "source": "muse-patches",
+     "sourceUrl": "https://github.com/luvztroy/muse-patches",
+     "sourceTag": "v1.3.10",
+     "sourceTagUrl": "https://github.com/luvztroy/muse-patches/releases/tag/v1.3.10",
+     "description": null
+    }
+   ],
    "excludedPatches": [],
-   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.53327625c0f61f2451af5701%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Meta%20AI%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Emeta%5C%5C%5C%5C-ai-.%2A-muse%5C%5C%5C%5C-patches-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.53327625c0f61f2451af5701%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Meta%20AI%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Emeta%5C%5C%5C%5C-ai-.%2A-muse%5C%5C%5C%5C-patches-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D",
+   "appliedPatchCount": 6,
+   "outputPackage": "com.facebook.aura.mcdebug",
+   "patchRecordTag": "2026.12.26.2229",
+   "patchRecordExact": true,
+   "patchRecordStatus": "exact",
+   "bundleVersion": "v1.3.10",
+   "bundleReleaseUrl": "https://github.com/luvztroy/muse-patches/releases/tag/v1.3.10",
+   "releaseTag": "2026.12.26.2229",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2229"
   },
   {
    "app": "mi-fitness",
