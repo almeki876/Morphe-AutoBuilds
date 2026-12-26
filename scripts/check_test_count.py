@@ -304,7 +304,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # -- floor 3236 + 11 + 8 = 3255.
 # 2026-12-26 Mi Fitness multi-source (+2, test_gboard_multi
 # MiFitnessMultiSourceTests) -- floor 3255 + 2 = 3257.
-MINIMUM_DISCOVERED_TESTS = 3257
+# 2026-12-26 Mi Fitness Obtainium combined-button regression (+1)
+# -- floor 3257 + 1 = 3258.
+MINIMUM_DISCOVERED_TESTS = 3258
 
 
 def count_discovered(root: Path = ROOT) -> int:

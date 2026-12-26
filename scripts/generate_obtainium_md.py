@@ -490,6 +490,11 @@ def render(
     for app, source in targets:
         if (app, source) in present:
             continue
+        if (app, source) in covered_by:
+            # Covered by the main target's combined button, even when
+            # that button is itself newly added in this render (Mi
+            # Fitness callMeBeyonder + d3vv3, 2026-12-26).
+            continue
         if template_payload is None:
             raise ValueError("cannot derive a button without an existing template entry")
         filt = apk_filter(app, source, apps_for_source[source], sources_for_app[app])

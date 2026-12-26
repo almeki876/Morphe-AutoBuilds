@@ -72,6 +72,25 @@ class CatalogRenderTests(unittest.TestCase):
             text,
         )
 
+    def test_new_combined_target_gains_one_button_not_two(self):
+        """A newly added combined target must not also gain a separate
+        button for its covered extra source (Mi Fitness, 2026-12-26)."""
+        text = (ROOT / "Morphe-AutoBuilds-Obtainium.md").read_text(encoding="utf-8")
+        stripped = re.sub(
+            r"### Mi Fitness \(callMeBeyonder \+ d3vv3\)\n\n<a href=\"[^\"]+\">.*?</a>\n",
+            "",
+            text,
+            flags=re.DOTALL,
+        )
+        rendered = render(
+            stripped,
+            config_path=ROOT / "my-patch-config.json",
+            source_root=ROOT / "sources",
+        )
+        self.assertEqual(rendered.count("### Mi Fitness"), 1)
+        self.assertIn("### Mi Fitness (callMeBeyonder + d3vv3)", rendered)
+        self.assertNotIn("### Mi Fitness (d3vv3)", rendered)
+
     def test_clone_button_follows_base_button(self):
         text = (ROOT / "Morphe-AutoBuilds-Obtainium.md").read_text(encoding="utf-8")
         _header, sections = parse_catalog(text)
