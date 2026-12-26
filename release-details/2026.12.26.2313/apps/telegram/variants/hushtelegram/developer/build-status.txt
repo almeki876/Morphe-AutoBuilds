@@ -1,0 +1,94 @@
+app=telegram
+source=hushtelegram
+source_name=hushtelegram
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51959119358
+apk=telegram-arm64-v8a-hushtelegram-v13.4.6.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: Hide sponsored proxy channel
+INFO: Applied: Hide time on stickers
+INFO: Applied: Hide translate bar
+INFO: Applied: Holiday look all year
+INFO: Applied: HushTelegram settings
+INFO: Applied: Ignore mentions in muted chats
+INFO: Applied: Keep captions with their photos
+INFO: Applied: Keep deleted messages
+INFO: Applied: Keep videos muted on volume keys
+INFO: Applied: Lyrics and song dates
+INFO: Applied: Message times with seconds
+INFO: Applied: My messages
+INFO: Applied: Never send an uncropped photo
+INFO: Applied: Open links externally
+INFO: Applied: Play voice messages one at a time
+INFO: Applied: Proxy in the chat list menu
+INFO: Applied: Quiet contacts nag
+INFO: Applied: Repair Firebase push registration
+INFO: Applied: Reveal spoilers
+INFO: Applied: Save downloaded files
+INFO: Applied: Show user and chat IDs
+INFO: Applied: Silence people outside your contacts
+INFO: Applied: Start the camera on the rear lens
+INFO: Applied: Suppress screenshot notification
+INFO: Applied: Swipe back on profiles
+INFO: Applied: Test server sign-in
+INFO: Applied: Text direction
+INFO: Applied: Translate with an outside service
+INFO: Applied: Turn off haptic feedback
+INFO: Applied: Turn off reaction effects
+INFO: Applied: UnifiedPush notifications
+INFO: Applied: Use normal paste
+INFO: Applied: Voice messages in the music player
+INFO: Applied: Use system font
+INFO: Applied: Strip link tracking
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 1762 unchanged extension classes to 2 DEX files
+INFO: Changed 1661 of 24332 classes to mutable
+INFO: Writing 1661 new classes to new DEX files
+INFO: Processing 1661 classes in parallel (4 threads)
+INFO: Wrote 4 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-telegram-arm64-v8a/patching-1798296070054/patcher/patched/newDex
+INFO: Stripped 1476 modified and 0 removed classes from 3 original DEX files
+INFO: Carried the baseline profile over to 6 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 0 of 7384 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 7365 unchanged archive entries, rebuilding 2 entries, dropping 0 entries, leaving out 8 replaced entries
+INFO: Resource APK scan: 100ms write: 1s
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/telegram-arm64-v8a-patch-v13.4.6.apk
+INFO: Patching took 48.1 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-telegram-arm64-v8a.json
+2026-12-26 14:41:59 Anddea custom icon proof skipped for telegram-arm64-v8a-patch-v13.4.6.apk (APP_NAME='telegram', SOURCE='hushtelegram')
+2026-12-26 14:41:59 Validated patched APK: 107745175 bytes (ABIs: arm64-v8a, armeabi-v7a, x86, x86_64)
+2026-12-26 14:42:05 Removed 12 non-target native libraries
+2026-12-26 14:42:06 Anddea custom icon proof skipped for telegram-arm64-v8a-patch-v13.4.6.apk (APP_NAME='telegram', SOURCE='hushtelegram')
+2026-12-26 14:42:06 ⚠️  Japanese resources: absent (recorded only; not gated): aapt completed but no Japanese resource configuration was found
+2026-12-26 14:42:06 patched output identity mismatch: verified org.telegram.messenger.web 13.4.6 (74219)
+2026-12-26 14:42:06 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 14:42:06 [SIZE] patched: 53269511 bytes (telegram-arm64-v8a-patch-v13.4.6.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 14:42:10 ⚠️  Japanese resources: absent (recorded only; not gated): aapt completed but no Japanese resource configuration was found
+2026-12-26 14:42:10 signed output identity mismatch: verified org.telegram.messenger.web 13.4.6 (74219)
+2026-12-26 14:42:10 [SIZE] signed: 53888282 bytes (telegram-arm64-v8a-hushtelegram-v13.4.6.apk)
+✅ APK built: telegram-arm64-v8a-hushtelegram-v13.4.6.apk
+✅ Built arm64-v8a: telegram-arm64-v8a-hushtelegram-v13.4.6.apk
+
+🎯 1 APK(s) built for 'telegram':
+   📱 telegram-arm64-v8a-hushtelegram-v13.4.6.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 14:41:08 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

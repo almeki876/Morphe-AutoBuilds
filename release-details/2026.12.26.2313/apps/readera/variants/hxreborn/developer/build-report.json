@@ -1,0 +1,80 @@
+{
+  "app_name": "readera",
+  "source": "hxreborn",
+  "patch_source": "hxreborn",
+  "source_name": "hxreborn",
+  "version": "26.11.06+2360",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 31,
+  "applied_patches": [
+    "Accent color",
+    "App theme",
+    "Background listening",
+    "Clock and battery page indicators",
+    "Colored quotes",
+    "Copy with source",
+    "Custom fonts",
+    "Dictionary section",
+    "Dictionary word colors",
+    "Full book descriptions",
+    "Library full screen",
+    "Library view modes",
+    "Lock screen on Read chapter aloud",
+    "Material 3 controls",
+    "More sleep timer choices",
+    "Omit words and symbols",
+    "Page counter in long chapters",
+    "Page thumbnails",
+    "Quotes and notes section",
+    "Read aloud from selection",
+    "Read aloud notification controls",
+    "Read chapter aloud",
+    "Read footnotes aloud",
+    "Remove nags",
+    "Search bookmarks and quotes",
+    "Search selection in book",
+    "Skip headers and footers",
+    "Speech pitch slider",
+    "Speech rate slider",
+    "Spoken sentence highlight color",
+    "Stop Read aloud at book end"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Override certificate pinning",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable Play Store updates",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Pause Read aloud for short sounds",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Import log-named text files",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "readera-arm64-v8a-hxreborn-v26.11.06-2360.apk"
+  ],
+  "output_package": "org.readera",
+  "output_version_code": 2360
+}

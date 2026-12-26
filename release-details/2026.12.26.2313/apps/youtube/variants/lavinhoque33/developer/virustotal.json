@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "youtube-lavinhoque33-arm64-v8a.apks",
+      "sha256": "ed089b9aa53112614d7cd20b07e450cbda5fe0334e3f9e1469b38dba190df486",
+      "size": 73730125,
+      "analysis_id": "ODZmMmM2YjZmMjI0Njk2MzVkMDVlYWFiYWIwODljZjQ6MTc5ODIxNzE3Ng==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 62,
+      "timeout": 4,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/ed089b9aa53112614d7cd20b07e450cbda5fe0334e3f9e1469b38dba190df486/detection",
+      "last_analysis_date": 1798217176,
+      "reanalyzed": false
+    }
+  ]
+}

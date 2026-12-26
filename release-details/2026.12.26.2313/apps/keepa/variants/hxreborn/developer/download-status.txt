@@ -1,0 +1,33 @@
+app=keepa
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51959119358
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 14:18:40 📦 Using pre-downloaded tools from tools/hxreborn (2 files)
+2026-12-26 14:18:41 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 14:18:43 cli: INFO: Package name: com.keepa.mobile
+2026-12-26 14:18:43 cli: Most common compatible versions:
+2026-12-26 14:18:43 cli: 	6.9.0 [versionCodes: ARM64_V8A=60320, ARMEABI_V7A=60320, X86_64=60320, X86=60320] (6 patches)
+2026-12-26 14:18:43 cli: 	6.9.1 [versionCodes: ARM64_V8A=64339, ARMEABI_V7A=64339, X86_64=64339, X86=64339] (6 patches)
+2026-12-26 14:18:43 cli: 
+2026-12-26 14:18:43 list-versions for com.keepa.mobile took 2.6s
+2026-12-26 14:18:43 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.keepa.mobile', 'Most common compatible versions:', '\t6.9.0 [versionCodes: ARM64_V8A=60320, ARMEABI_V7A=60320, X86_64=60320, X86=60320] (6 patches)', '\t6.9.1 [versionCodes: ARM64_V8A=64339, ARMEABI_V7A=64339, X86_64=64339, X86=64339] (6 patches)']
+2026-12-26 14:18:43 CLI parsed compatible versions: ['64339 (6.9.1)', '60320 (6.9.0)']
+2026-12-26 14:18:49 APKPure history metadata status=200 package=com.keepa.mobile
+2026-12-26 14:18:49 APKPure history metadata found 20 release row(s) for com.keepa.mobile
+2026-12-26 14:18:49 ✓ APKPure resolved patch-required Android identity 64339 (6.9.1) -> 64339 (6.9.1) via history API
+2026-12-26 14:18:49 ✓ APKPure resolved patch-required Android identity 60320 (6.9.0) -> 60320 (6.9.0) via history API
+2026-12-26 14:18:49 🧩 Patch-compatible release identities for keepa: 64339 (6.9.1), 60320 (6.9.0)
+2026-12-26 14:18:59 📦 APK cache hit (GitHub): com.keepa.mobile 6.9.1 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-26 14:19:01 Observed signer certificate SHA-256 for cached-keepa-v6.9.1.apks: 43329e3a67415def40f307e5a7b3343498db9a821f436785d0a5487c636b9bcd
+2026-12-26 14:19:01 SIGNER_FIRST_OBSERVATION app=keepa provider=unknown signer=43329e3a67415def40f307e5a7b3343498db9a821f436785d0a5487c636b9bcd date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 14:19:02 Japanese resources: present (aapt resource configuration)
+2026-12-26 14:19:02 🪪 Verified APK identity: package=com.keepa.mobile versionName=6.9.1 versionCode=64339
+2026-12-26 14:19:02 🧾 Recorded base APK source: keepa 6.9.1 -> GitHub Base APK Cache (restored from cache)
+2026-12-26 14:19:02 ⚡ Exact Base APK cache hit for keepa v6.9.1; skipping Google Play, Tailscale, and mirror providers
+2026-12-26 14:19:03 Downloaded keepa v6.9.1 from the provider chain into base-apk-input/keepa-hxreborn-arm64-v8a.apks
+EOF

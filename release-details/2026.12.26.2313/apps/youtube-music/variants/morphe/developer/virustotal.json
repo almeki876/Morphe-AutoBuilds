@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "youtube-music-morphe-arm64-v8a.apks",
+      "sha256": "8cec9f3ec203ac16a316bb6b8aea6a5f2b6ffd06b793e1f966ad753016b187bf",
+      "size": 37401352,
+      "analysis_id": "NDg4YjgwMWQ1MjEwMDkxMWI1YjI2N2Q2MGM5ZWQ3ODA6MTc5ODIxNzE2MA==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 54,
+      "timeout": 10,
+      "failure": 1,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/8cec9f3ec203ac16a316bb6b8aea6a5f2b6ffd06b793e1f966ad753016b187bf/detection",
+      "last_analysis_date": 1798217160,
+      "reanalyzed": false
+    }
+  ]
+}

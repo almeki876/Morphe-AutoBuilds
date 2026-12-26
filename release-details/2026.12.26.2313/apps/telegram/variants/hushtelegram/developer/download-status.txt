@@ -1,0 +1,167 @@
+app=telegram
+source=hushtelegram
+source_name=hushtelegram
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51959119358
+
+traceback_or_error_tail<<EOF
+  69.4/69.6 MB (99%)
+  69.5/69.6 MB (99%)
+  69.6/69.6 MB (99%)
+  69.6/69.6 MB (100%)
+2026-12-26 14:19:10 Observed signer certificate SHA-256 for org.telegram.messenger.web-13.4.6.apk: 49c1522548ebacd46ce322b6fd47f6092bb745d0f88082145caf35e14dcc38e1
+2026-12-26 14:19:10 SIGNER_FIRST_OBSERVATION app=telegram provider=unknown signer=49c1522548ebacd46ce322b6fd47f6092bb745d0f88082145caf35e14dcc38e1 date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 14:19:10 ⚠️  justapk fallback returned a mismatched APK for telegram: APK version mismatch: expected 74219 (13.4.6), actual 70319 (12.10.0)
+Email: *** Token (or AUTH Token): Could not log in to Google Play.  Please check your credentials and try again later. Invalid payload.
+2026-12-26 14:19:11 ⚠️  apkeep fallback failed for telegram: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'org.telegram.messenger.web@13.4.6', '.']' returned non-zero exit status 1.
+2026-12-26 14:19:11 ⚠️  fdroid-archive fallback failed for telegram: org.telegram.messenger.web is not present in the F-Droid Archive index
+2026-12-26 14:19:11 🌐 browser fallback: rendering Uptodown history for telegram via https://telegram.en.uptodown.com/android/versions
+2026-12-26 14:19:13 🌐 browser fallback: rendering Uptodown history for telegram via https://telegram.id.uptodown.com/android/versions
+2026-12-26 14:19:15 🌐 browser fallback: rendering Uptodown history for telegram via https://telegram.jp.uptodown.com/android/versions
+2026-12-26 14:19:16 🌐 browser fallback: rendering Uptodown history for telegram via https://telegram.cn.uptodown.com/android/versions
+2026-12-26 14:19:17 🌐 browser fallback: rendering Uptodown history for telegram via https://org-telegram-messenger-web.en.uptodown.com/android/versions
+2026-12-26 14:19:20 🌐 browser fallback: rendering Uptodown history for telegram via https://org-telegram-messenger-web.id.uptodown.com/android/versions
+2026-12-26 14:19:23 🌐 browser fallback: rendering Uptodown history for telegram via https://org-telegram-messenger-web.jp.uptodown.com/android/versions
+2026-12-26 14:19:25 🌐 browser fallback: rendering Uptodown history for telegram via https://org-telegram-messenger-web.cn.uptodown.com/android/versions
+2026-12-26 14:19:28 🌐 browser fallback: rendering Uptodown history for telegram via https://telegram-android.en.uptodown.com/android/versions
+2026-12-26 14:19:31 🌐 browser fallback: rendering Uptodown history for telegram via https://telegram-android.id.uptodown.com/android/versions
+2026-12-26 14:19:33 🌐 browser fallback: rendering Uptodown history for telegram via https://telegram-android.jp.uptodown.com/android/versions
+2026-12-26 14:19:36 🌐 browser fallback: rendering Uptodown history for telegram via https://telegram-android.cn.uptodown.com/android/versions
+2026-12-26 14:19:40 ⚠️  browser fallback failed for telegram: browser discovery failed: browser-uptodown: rendered Uptodown lookup failed: telegram.en: exact history navigation fell back to current download page; telegram.id: exact history navigation fell back to current download page; telegram.jp: exact history navigation fell back to current download page; telegram.cn: exact history navigation fell back to current download page; org-telegram-messenger-web.en: requested version not present after bounded history expansion; org-telegram-messenger-web.id: re
+2026-12-26 14:19:40 ❌ download_error_code=APK_DOWNLOAD_FAILED
+Traceback (most recent call last):
+  File "/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/scripts/download_apks.py", line 1648, in <module>
+    main()
+  File "/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/scripts/download_apks.py", line 1570, in main
+    input_apk, version = _download(app_name, source, arch)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/scripts/download_apks.py", line 1490, in _download
+    raise failure
+RuntimeError: all APK fallbacks failed for telegram: provider errors: apkmirror: exhausted 1 compatible version candidate(s) in 17.9s: 13.4.6 (17.9s): ValueError: provider returned no download link; fdroid: exhausted 1 compatible version candidate(s) in 0.3s: 13.4.6 (0.3s): ValueError: fdroid: version '74219 (13.4.6)' not found for telegram (org.telegram.messenger.web); uptodown: exhausted 1 compatible version candidate(s) in 8.7s: 13.4.6 (8.7s): ValueError: provider returned no download link; apkpure: exhausted 1 compatible version candidate(s) in 2.2s: 13.4.6 (2.2s): ValueError: provider returned no download link; aptoide: exhausted 1 compatible version candidate(s) in 0.6s: 13.4.6 (0.6s): HTTPError: HTTP Error 404: ; apkcombo: exhausted 1 compatible version candidate(s) in 0.5s: 13.4.6 (0.5s): HTTPError: HTTP Error 410: ; identity errors: aurora-google-play: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; playfetch-current-probe: playfetch Google Play download failed: error: play details: HTTP 404: no such package on this account's storefront (check the spelling, or the title may not be published in this region); apkeep-current-probe: apkeep Google Play fallback produced no usable APKs: Downloading org.telegram.messenger.web from Google Play...; fresh-profile-gplaydl: fresh-profile gplaydl exited non-zero: 2026-12-26 14:18:31 HTTP Request: POST http://127.0.0.1:51531/api/auth?email=*** "HTTP/1.1 200 OK"
+  Authenticated with profile: Google Pixel 9a
+2026-12-26 14:18:31 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=org.telegram.messenger.web "HTTP/1.1 404 Not Found"
+App not found: org.telegram.messenger.web; justapk: APK version mismatch: expected 74219 (13.4.6), actual 70319 (12.10.0); justapk: APK version mismatch: expected 74219 (13.4.6), actual 70319 (12.10.0); apkeep: CalledProcessError: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'org.telegram.messenger.web@13.4.6', '.']' returned non-zero exit status 1.; fdroid-archive: ValueError: org.telegram.messenger.web is not present in the F-Droid Archive index; browser: BrowserFallbackError: browser discovery failed: browser-uptodown: rendered Uptodown lookup failed: telegram.en: exact history navigation fell back to current download page; telegram.id: exact history navigation fell back to current download page; telegram.jp: exact history navigation fell back to current download page; telegram.cn: exact history navigation fell back to current download page; org-telegram-messenger-web.en: requested version not present after bounded history expansion; org-telegram-messenger-web.id: re
+===== Japan fallback download =====
+2026-12-26 14:19:52 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hushtelegram/morphe-data (JAR-adjacent)
+2026-12-26 14:19:53 cli: INFO: Package name: org.telegram.messenger.web
+2026-12-26 14:19:53 cli: Most common compatible versions:
+2026-12-26 14:19:53 cli: 	13.4.6 [versionCodes: ARM64_V8A=74219] (77 patches)
+2026-12-26 14:19:53 cli: 
+2026-12-26 14:19:53 list-versions for org.telegram.messenger.web took 1.6s
+2026-12-26 14:19:53 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hushtelegram/morphe-data (JAR-adjacent)', 'INFO: Package name: org.telegram.messenger.web', 'Most common compatible versions:', '\t13.4.6 [versionCodes: ARM64_V8A=74219] (77 patches)']
+2026-12-26 14:19:53 CLI parsed compatible versions: ['74219 (13.4.6)']
+2026-12-26 14:19:54 📦 Using pre-downloaded tools from tools/hushtelegram (2 files)
+2026-12-26 14:19:55 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 14:19:55 cli: INFO: Package name: org.telegram.messenger.web
+2026-12-26 14:19:55 cli: Most common compatible versions:
+2026-12-26 14:19:55 cli: 	13.4.6 [versionCodes: ARM64_V8A=74219] (77 patches)
+2026-12-26 14:19:55 cli: 
+2026-12-26 14:19:55 list-versions for org.telegram.messenger.web took 1.5s
+2026-12-26 14:19:55 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: org.telegram.messenger.web', 'Most common compatible versions:', '\t13.4.6 [versionCodes: ARM64_V8A=74219] (77 patches)']
+2026-12-26 14:19:55 CLI parsed compatible versions: ['74219 (13.4.6)']
+2026-12-26 14:20:39 APKPure history metadata status=200 package=org.telegram.messenger.web
+2026-12-26 14:20:39 APKPure history metadata found 20 release row(s) for org.telegram.messenger.web
+2026-12-26 14:20:42 APKPure CMS archive found 107 release row(s) for org.telegram.messenger.web
+2026-12-26 14:20:44 Uptodown API byPackagename status=526 package=org.telegram.messenger.web
+2026-12-26 14:20:44 Uptodown API package search status=526 package=org.telegram.messenger.web
+2026-12-26 14:21:03 Uptodown exact current metadata status=200 package=org.telegram.messenger.web
+2026-12-26 14:21:05 VirusTotal exact-hash metadata status=200 package=org.telegram.messenger.web
+2026-12-26 14:21:10 VirusTotal bundled-file metadata status=200 package=org.telegram.messenger.web
+2026-12-26 14:21:10 ✓ Resolved patch-required Android identity 74219 (13.4.6) -> 74219 (13.4.6)
+2026-12-26 14:21:10 🧩 Patch-compatible release identities for telegram: 74219 (13.4.6)
+2026-12-26 14:21:10 versionCode resolution source for org.telegram.messenger.web 13.4.6: explicit-candidate
+2026-12-26 14:21:10 🔐 Trying fast gplaydl Google Play path: package=org.telegram.messenger.web exact-versionCode=74219 (13.4.6)
+2026-12-26 14:21:12 ⚠️  Fast gplaydl failed for org.telegram.messenger.web: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 14:21:12 🔐 Downloading current release through playfetch Google Play: package=org.telegram.messenger.web device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 14:21:16 ⚠️  playfetch current release did not satisfy exact 74219 (13.4.6) for org.telegram.messenger.web; trying apkeep
+2026-12-26 14:21:16 🔐 Downloading current release through apkeep Google Play: package=org.telegram.messenger.web device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 14:21:20 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-26 14:21:26    clone/patch/build finished in 6s
+2026-12-26 14:21:29 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-26 14:21:29 🔐 Retrying Google Play with a fresh local JP device profile: package=org.telegram.messenger.web exact-versionCode=74219 (13.4.6)
+2026-12-26 14:21:34 ⚠️  Google Play rescue download failed for telegram (74219 (13.4.6)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; playfetch-current-probe: playfetch Google Play download failed: error: play details: HTTP 404: no such package on this account's storefront (check the spelling, or the title may not be published in this region); apkeep-current-probe: apkeep Google Play fallback produced no usable APKs: Downloading org.telegram.messenger.web from Google Play...; fresh-profile-gplaydl: fresh-profile gplaydl exited non-zero: 2026-12-26 14:21:32 HTTP Request: POST http://127.0.0.1:56263/api/auth?email=*** "HTTP/1.1 200 OK"
+  Authenticated with profile: Google Pixel 9a
+2026-12-26 14:21:34 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=org.telegram.messenger.web "HTTP/1.1 404 Not Found"
+App not found: org.telegram.messenger.web; trying next candidate or fallback downloaders
+2026-12-26 14:21:34 ⚠️  All providers are circuit-open (uptodown, apkmirror, fdroid, apkpure, aptoide, apkcombo); attempting the full chain anyway.
+2026-12-26 14:21:34 🔍 uptodown: trying compatible version 74219 (13.4.6) for telegram
+2026-12-26 14:21:36 Uptodown API byPackagename status=526 package=org.telegram.messenger.web
+2026-12-26 14:21:36 Uptodown API package search status=526 package=org.telegram.messenger.web
+2026-12-26 14:21:38 Uptodown All variants page status=200 for telegram via https://telegram.en.uptodown.com/android
+2026-12-26 14:21:38 Uptodown All variants metadata unavailable for telegram (https://telegram.en.uptodown.com/android): data_code=True data_version=False
+2026-12-26 14:21:41 Uptodown All variants page status=200 for telegram via https://telegram.br.uptodown.com/android
+2026-12-26 14:21:41 Uptodown All variants metadata unavailable for telegram (https://telegram.br.uptodown.com/android): data_code=True data_version=False
+2026-12-26 14:21:46 Uptodown All variants page status=200 for telegram via https://telegram.de.uptodown.com/android
+2026-12-26 14:21:46 Uptodown All variants metadata unavailable for telegram (https://telegram.de.uptodown.com/android): data_code=True data_version=False
+2026-12-26 14:21:51 Uptodown All variants page status=200 for telegram via https://telegram.uptodown.com/android
+2026-12-26 14:21:51 Uptodown All variants metadata unavailable for telegram (https://telegram.uptodown.com/android): data_code=True data_version=False
+2026-12-26 14:21:52 Uptodown history page status=200 for telegram via https://telegram.en.uptodown.com/android
+2026-12-26 14:21:52 Uptodown history found 20 version cards for telegram via https://telegram.en.uptodown.com/android
+2026-12-26 14:21:57 Uptodown history page status=200 for telegram via https://telegram.br.uptodown.com/android
+2026-12-26 14:21:57 Uptodown history found 20 version cards for telegram via https://telegram.br.uptodown.com/android
+2026-12-26 14:22:01 Uptodown history page status=200 for telegram via https://telegram.de.uptodown.com/android
+2026-12-26 14:22:01 Uptodown history found 20 version cards for telegram via https://telegram.de.uptodown.com/android
+2026-12-26 14:22:06 Uptodown history page status=200 for telegram via https://telegram.uptodown.com/android
+2026-12-26 14:22:06 Uptodown history found 20 version cards for telegram via https://telegram.uptodown.com/android
+2026-12-26 14:22:09 Uptodown API byPackagename status=526 package=org.telegram.messenger.web
+2026-12-26 14:22:09 Uptodown API package search status=526 package=org.telegram.messenger.web
+2026-12-26 14:22:09 Uptodown API could not resolve app id for org.telegram.messenger.web
+2026-12-26 14:22:09 Searching 22 possible Uptodown names for telegram v13.4.6
+2026-12-26 14:24:17 Version 13.4.6 not found for telegram
+2026-12-26 14:24:30 ⚠️  uptodown: compatible version 13.4.6 failed for telegram after 176.5s: ValueError: provider returned no download link
+2026-12-26 14:24:30 ❌ uptodown: exhausted 1 compatible version candidate(s) for telegram in 176.5s
+2026-12-26 14:24:30 🔍 apkmirror: trying compatible version 74219 (13.4.6) for telegram
+2026-12-26 14:24:33 APKMirror release resolved directly: https://www.apkmirror.com/apk/telegram-fz-llc/telegram-web-version/telegram-web-version-13-4-6-release/
+2026-12-26 14:24:33 APKMirror discovered versionCode 74219 for org.telegram.messenger.web 13.4.6
+2026-12-26 14:24:33 APKMirror selected variant (score=100): https://www.apkmirror.com/apk/telegram-fz-llc/telegram-web-version/telegram-web-version-13-4-6-release/telegram-web-version-13-4-6-android-apk-download/ [13.4.6 APK 74219 December 7, 2026 universal Android 6.0+ nodpi]
+2026-12-26 14:26:29 URL: https://eb5e7388c3df147b74dd2379b7cf8323.r2.cloudflarestorage.com/downloadprod/wp-content/uploads/2026/12/84/6b16a53bb60cf/org.telegram.messenger.web_13.4.6-74219_minAPI23%28arm64-v8a%2Carmeabi-v7a%2Cx86%2Cx86_64%29%28nodpi%29_apkmirror.com.apk [98112194/98112194] -> "telegram-apkmirror-13.4.6.apk" [1]
+2026-12-26 14:26:33 Observed signer certificate SHA-256 for telegram-apkmirror-13.4.6.apk: 49c1522548ebacd46ce322b6fd47f6092bb745d0f88082145caf35e14dcc38e1
+2026-12-26 14:26:33 ⚠️  Japanese resources: absent (recorded only; not gated): aapt completed but no Japanese resource configuration was found
+2026-12-26 14:26:34 📥 Staged integrity-checked APK cache candidate: org.telegram.messenger.web 13.4.6 (apkmirror, profile=apkmirror-arm64-v8a-generic-v1)
+2026-12-26 14:26:34 🧾 Recorded base APK source: telegram 13.4.6 -> APKMirror
+2026-12-26 14:26:34 ✅ apkmirror: downloaded telegram v13.4.6 -> telegram-apkmirror-13.4.6.apk
+2026-12-26 14:26:35 ⏱️  apkmirror: candidate 13.4.6 for telegram succeeded in 124.3s
+2026-12-26 14:26:36 Observed signer certificate SHA-256 for telegram-apkmirror-13.4.6.apk: 49c1522548ebacd46ce322b6fd47f6092bb745d0f88082145caf35e14dcc38e1
+2026-12-26 14:26:36 ⚠️  Japanese resources: absent (recorded only; not gated): aapt completed but no Japanese resource configuration was found
+2026-12-26 14:26:37 🪪 Verified APK identity: package=org.telegram.messenger.web versionName=13.4.6 versionCode=74219
+2026-12-26 14:26:37 Downloaded telegram v13.4.6 from the provider chain into base-apk-input/telegram-hushtelegram-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 14:17:56 ⚠️  Fast gplaydl failed for org.telegram.messenger.web: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the confi
+2026-12-26 14:18:32 ⚠️  Google Play rescue download failed for telegram (74219 (13.4.6)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflo
+2026-12-26 14:18:50 ⚠️  apkmirror: compatible version 13.4.6 failed for telegram after 17.9s: ValueError: provider returned no download link
+2026-12-26 14:18:50 ❌ apkmirror: exhausted 1 compatible version candidate(s) for telegram in 17.9s
+2026-12-26 14:18:50 ⚠️  fdroid: compatible version 13.4.6 failed for telegram after 0.3s: ValueError: fdroid: version '74219 (13.4.6)' not found for telegram (org.telegram.messenger.web)
+2026-12-26 14:18:50 ❌ fdroid: exhausted 1 compatible version candidate(s) for telegram in 0.3s
+2026-12-26 14:18:59 ⚠️  uptodown: compatible version 13.4.6 failed for telegram after 8.7s: ValueError: provider returned no download link
+2026-12-26 14:18:59 ❌ uptodown: exhausted 1 compatible version candidate(s) for telegram in 8.7s
+2026-12-26 14:19:01 APKPure direct endpoints failed for telegram 74219 (13.4.6): APK: interactive bot protection returned HTTP 403 for https://apkpure.com/telegram-messenger-1/org.telegram.messenger.web/versions; XAPK: interactive bot protection already detected for d.apkpure.net
+2026-12-26 14:19:01 Failed to fetch download link for telegram v74219: interactive bot protection already detected for apkpure.com
+2026-12-26 14:19:01 Failed to fetch download link for telegram v13.4.6: interactive bot protection already detected for apkpure.com
+2026-12-26 14:19:01 ⚠️  apkpure: compatible version 13.4.6 failed for telegram after 2.2s: ValueError: provider returned no download link
+2026-12-26 14:19:01 ❌ apkpure: exhausted 1 compatible version candidate(s) for telegram in 2.2s
+2026-12-26 14:19:01 aptoide: exact versionCode API lookup failed for org.telegram.messenger.web 74219 (13.4.6): HTTP Error 404:
+2026-12-26 14:19:02 aptoide: public frontend lookup failed package=org.telegram.messenger.web locale=en: interactive bot protection returned HTTP 403 for https://telegram.en.aptoide.com/versions
+2026-12-26 14:19:02 aptoide: public frontend lookup failed package=org.telegram.messenger.web locale=en: interactive bot protection already detected for telegram.en.aptoide.com
+2026-12-26 14:19:02 aptoide: public frontend lookup failed package=org.telegram.messenger.web locale=en: interactive bot protection already detected for telegram.en.aptoide.com
+2026-12-26 14:19:02 aptoide: public frontend lookup failed package=org.telegram.messenger.web locale=en: interactive bot protection already detected for telegram.en.aptoide.com
+2026-12-26 14:19:02 ⚠️  aptoide: compatible version 13.4.6 failed for telegram after 0.6s: HTTPError: HTTP Error 404: 
+2026-12-26 14:19:02 ❌ aptoide: exhausted 1 compatible version candidate(s) for telegram in 0.6s
+2026-12-26 14:19:02 ⚠️  apkcombo: compatible version 13.4.6 failed for telegram after 0.5s: HTTPError: HTTP Error 410: 
+2026-12-26 14:19:02 ❌ apkcombo: exhausted 1 compatible version candidate(s) for telegram in 0.5s
+  apk20 failed: [apk20] Package not found: org.telegram.messenger.web
+  fdroid failed: [fdroid] Package not found: org.telegram.messenger.web
+2026-12-26 14:19:11 ⚠️  apkeep fallback failed for telegram: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'org.telegram.messenger.web@13.4.6', '.']' returned non-zero exit status 1.
+2026-12-26 14:19:11 ⚠️  fdroid-archive fallback failed for telegram: org.telegram.messenger.web is not present in the F-Droid Archive index
+2026-12-26 14:19:40 ⚠️  browser fallback failed for telegram: browser discovery failed: browser-uptodown: rendered Uptodown lookup failed: telegram.en: exact history navigation fell back to current download page; telegram.id: exact history navigation fell back to current download page; telegram.jp: exact history navigation fell back to current download page; telegram.cn: exact history navigation fell back to current download page; org-telegram-messenger-web.en: requested version not present afte
+2026-12-26 14:19:40 ❌ download_error_code=APK_DOWNLOAD_FAILED
+Traceback (most recent call last):
+RuntimeError: all APK fallbacks failed for telegram: provider errors: apkmirror: exhausted 1 compatible version candidate(s) in 17.9s: 13.4.6 (17.9s): ValueError: provider returned no download link; fdroid: exhausted 1 compatible version candidate(s) in 0.3s: 13.4.6 (0.3s): ValueError: fdroid: version '74219 (13.4.6)' not found for telegram (org.telegram.messenger.web); uptodown: exhausted 1 compatible version candidate(s) in 8.7s: 13.4.6 (8.7s): ValueError: provider returned no download link; a
+App not found: org.telegram.messenger.web; justapk: APK version mismatch: expected 74219 (13.4.6), actual 70319 (12.10.0); justapk: APK version mismatch: expected 74219 (13.4.6), actual 70319 (12.10.0); apkeep: CalledProcessError: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'org.telegram.messenger.web@13.4.6', '.']' returned non-zero exit status 1.; fdroid-archive: ValueError: org.telegram.messenger.web is not present in the F-Droid Archive index; br
+2026-12-26 14:21:12 ⚠️  Fast gplaydl failed for org.telegram.messenger.web: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the confi
+2026-12-26 14:21:34 ⚠️  Google Play rescue download failed for telegram (74219 (13.4.6)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflo
+2026-12-26 14:24:30 ⚠️  uptodown: compatible version 13.4.6 failed for telegram after 176.5s: ValueError: provider returned no download link
+2026-12-26 14:24:30 ❌ uptodown: exhausted 1 compatible version candidate(s) for telegram in 176.5s
+EOF

@@ -1,0 +1,183 @@
+{
+  "app_name": "deepseek",
+  "source": "hxreborn",
+  "patch_source": "hxreborn",
+  "source_name": "hxreborn",
+  "version": "2.10.4",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 6,
+  "applied_patches": [
+    "Disable tracking",
+    "Disable update prompts",
+    "GmsCore support",
+    "Keep chats out of model training",
+    "Remove model switch suggestions",
+    "Show copy button on code in reasoning"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Override certificate pinning",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable Play Store updates",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Remove attachment prompt suggestions",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Lift attachment limits",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Continue paused replies automatically",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Finish replies in the background",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Text, math and search defaults",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Custom user message color",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show message details",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Save chat as Markdown file",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Custom instructions",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Emoji rain on keywords",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Attach long pasted text as a file",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Copy reply as Markdown",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Copy reply reasoning",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show Expert and Vision models",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Swipe up to start a new chat",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Lift edit and regenerate limits",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Swipe to open settings",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show chat statistics",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Animated reply text wave",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Voice input timing and bitrate",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Spinning home whale logo",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Custom assistant avatar",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Switch between saved accounts",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Export chat database backup",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Clear old cached images",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Custom home greeting",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show standard home greeting",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Choose launcher icon",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Open patches from sign-in",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Pause patches after a crash",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable root checks",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "AMOLED dark theme",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Custom accent color",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Chat wallpaper",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "deepseek-arm64-v8a-hxreborn-v2.10.4.apk"
+  ],
+  "output_package": "com.deepseek.chat",
+  "output_version_code": 310
+}

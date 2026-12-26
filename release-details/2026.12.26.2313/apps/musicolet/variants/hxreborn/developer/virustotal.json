@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "musicolet-hxreborn-arm64-v8a.apks",
+      "sha256": "d571ad7d3d2c49f845115c957435376c1a4073051a5b77a41a7ee89bf954aaa9",
+      "size": 11098348,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 64,
+      "timeout": 1,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/d571ad7d3d2c49f845115c957435376c1a4073051a5b77a41a7ee89bf954aaa9/detection",
+      "last_analysis_date": 1796925381,
+      "reanalyzed": false
+    }
+  ]
+}

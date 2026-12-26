@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "deepseek-hxreborn-arm64-v8a.apks",
+      "sha256": "c58d2892f51c2ab3b359a6aea4c56030e80213b3334db061068f686fac7303bf",
+      "size": 18717990,
+      "analysis_id": "N2UzYWFhNTZjNmRmYTc1ZWM1ZmEyMzVjY2I0YmVhOGQ6MTc5ODI4NTM3NA==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 65,
+      "timeout": 1,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/c58d2892f51c2ab3b359a6aea4c56030e80213b3334db061068f686fac7303bf/detection",
+      "last_analysis_date": 1798285374,
+      "reanalyzed": false
+    }
+  ]
+}
