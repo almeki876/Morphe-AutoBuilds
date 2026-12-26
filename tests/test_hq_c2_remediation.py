@@ -33,9 +33,24 @@ class TestC2(unittest.TestCase):
     def test_m19_dict_merge_per_key(self):
         # exercise via _merge_concurrent_state if signature allows; fallback direct logic check
         self.assertTrue(hasattr(sss, "_merge_concurrent_state"))
-    def test_h18_committed_exclusions_is_json_schema(self):
-        data=json.loads((Path(__file__).parent.parent/"virustotal_exclusions.json").read_text())
-        self.assertIn("exclusions", data); self.assertEqual(data["exclusions"][0]["sha256"], ["a"*64]); self.assertEqual(data["exclusions"][0]["base_files"], ["app.apk"])
+    def test_h18_exclusions_file_is_runtime_artifact_not_committed(self):
+        root=Path(__file__).parent.parent
+        # virustotal_exclusions.json is a per-release runtime artifact,
+        # gitignored since 6d3a4b5: the committed empty-tag placeholder
+        # suppressed recovery from the published release and stranded
+        # persist (run 51959119358 attempt 2). It must stay uncommitted;
+        # when a run has produced it, its schema must still hold.
+        self.assertIn("virustotal_exclusions.json", (root/".gitignore").read_text().splitlines())
+        path=root/"virustotal_exclusions.json"
+        if not path.exists(): return
+        data=json.loads(path.read_text())
+        self.assertIsInstance(data.get("exclusions"), list)
+        for entry in data["exclusions"]:
+            self.assertIsInstance(entry, dict)
+            for digest in entry.get("sha256") or []:
+                self.assertEqual(len(digest), 64)
+                self.assertTrue(all(c in "0123456789abcdef" for c in digest))
+            if "base_files" in entry: self.assertIsInstance(entry["base_files"], list)
     def test_m18_first_run_trust_manifest_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             f=make_apk(d, "a.mpp")
