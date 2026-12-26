@@ -1426,6 +1426,13 @@ def _git_command(args: tuple[str, ...]) -> list[str]:
 
 
 def _is_git_auth_error(output: str) -> bool:
+    # A bare HTTP 403 is NOT proof of a permanent credential failure:
+    # run 51959119358 (2026-12-26) had fetch succeed and sibling jobs
+    # push to main minutes before/after, yet this job's push got a
+    # one-off 403 and the whole state advance (incl. panta v1.10.2)
+    # was stranded because "403" aborted the retry loop.  Transient
+    # 403s must go through the bounded retry loop; only markers that
+    # prove the credential itself is missing/invalid abort at once.
     lowered = output.lower()
     return any(
         marker in lowered
@@ -1434,7 +1441,6 @@ def _is_git_auth_error(output: str) -> bool:
             "authentication failed",
             "invalid username or password",
             "permission to ",
-            "403",
         )
     )
 
@@ -1536,9 +1542,12 @@ def _publish_success_outputs_to_main(
                 f"authentication failed: {last_error}"
             )
         if attempt < attempts:
-            delay = min(8, 2 ** (attempt - 1))
+            # Backoff also covers transient push 403s (run
+            # 51959119358); a non-fast-forward loser recovers on the
+            # first retry from fresh origin/main either way.
+            delay = min(30, 2 ** attempt)
             print(
-                "main advanced during successful-state publication; retrying from "
+                "successful-state publication did not land; retrying from "
                 f"fresh origin/main in {delay}s (attempt {attempt}/{attempts})."
             )
             time.sleep(delay)

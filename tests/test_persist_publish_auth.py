@@ -65,6 +65,21 @@ class PersistPublishAuthTest(unittest.TestCase):
             module._is_git_auth_error("! [rejected] HEAD -> main (non-fast-forward)")
         )
 
+    def test_bare_403_is_transient_not_permanent_auth_failure(self):
+        # Run 51959119358 (2026-12-26): fetch with the same token
+        # succeeded and sibling jobs pushed to main minutes
+        # before/after, but this job's push returned a one-off 403.
+        # Classifying it permanent stranded the whole state advance
+        # (panta v1.10.2 stayed unrecorded); it must be retried.
+        module = _load()
+        self.assertFalse(
+            module._is_git_auth_error(
+                "fatal: unable to access "
+                "'https://github.com/almeki876/Morphe-AutoBuilds/': "
+                "The requested URL returned error: 403"
+            )
+        )
+
     def test_new_key_is_not_a_concurrent_change(self):
         module = _load()
         out = io.StringIO()
