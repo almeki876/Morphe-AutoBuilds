@@ -15,8 +15,7 @@ Morphe AutoBuilds automatically builds Android APKs with community-made patches 
 Choose the option that best fits how you update apps:
 
 - **[Latest Release](https://github.com/almeki876/Morphe-AutoBuilds/releases/latest)** — APKs produced by the latest release run
-- **[Direct APK links](./Morphe-AutoBuilds-Direct-Download.md)** ([日本語](./Morphe-AutoBuilds-Direct-Download.ja.md)) — the newest known APK for each app, grouped by patch source, app, and architecture
-- **[Obtainium / ObtainX links](./Morphe-AutoBuilds-Obtainium.md)** ([日本語ガイド](./Morphe-AutoBuilds-Obtainium.ja.md)) — links for registering supported app/source combinations in an update manager
+- **[Search & download](https://almeki876.github.io/Morphe-AutoBuilds/)** — search every app and patch source, register in Obtainium / ObtainX, or download APKs directly
 - **[Obtainium bulk import](./obtainium-apps.json)** — one file that registers every combination at once in Obtainium or ObtainX; per-source files are in [obtainium/](./obtainium/)
 - **[Per-app status](./Morphe-AutoBuilds-App-Status.md)** ([日本語](./Morphe-AutoBuilds-App-Status.ja.md)) — last built version and last successful release for every app/source combination
 
@@ -35,7 +34,7 @@ If you are unsure, use `arm64-v8a` when available, otherwise use `universal`.
 
 The same app may be available from more than one patch source, such as Morphe, Anddea, or rushiranpise. Features and behavior can differ between sources.
 
-See the [Direct APK links](./Morphe-AutoBuilds-Direct-Download.md) for the combinations that are currently distributed.
+See the [search page](https://almeki876.github.io/Morphe-AutoBuilds/) for the combinations that are currently distributed.
 
 ## Safety
 

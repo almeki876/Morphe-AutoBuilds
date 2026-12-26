@@ -15,8 +15,7 @@ Morphe AutoBuilds は、Android アプリへコミュニティ製パッチを適
 用途に合わせて次の方法を利用できます。
 
 - **[最新リリース](https://github.com/almeki876/Morphe-AutoBuilds/releases/latest)** — その回に作成された APK をまとめて確認
-- **[APK直リンク一覧](./Morphe-AutoBuilds-Direct-Download.ja.md)** ([English](./Morphe-AutoBuilds-Direct-Download.md)) — アプリ・パッチソース・アーキテクチャごとの最新版へ直接アクセス
-- **[Obtainium / ObtainX 用リンク一覧](./Morphe-AutoBuilds-Obtainium.md)** ([日本語ガイド](./Morphe-AutoBuilds-Obtainium.ja.md)) — 対応アプリを更新管理アプリへ登録
+- **[検索・ダウンロード](https://almeki876.github.io/Morphe-AutoBuilds/)** — アプリとパッチソースを検索し、Obtainium / ObtainX への登録やAPKの直接ダウンロードができます
 - **[Obtainium 一括インポート](./obtainium-apps.json)** — 全組み合わせを Obtainium / ObtainX へ一度に登録するファイル。ソース別ファイルは [obtainium/](./obtainium/) にあります
 - **[アプリの状態](./Morphe-AutoBuilds-App-Status.ja.md)** ([English](./Morphe-AutoBuilds-App-Status.md)) — アプリ・パッチソースごとの最終ビルドのバージョンと最終成功リリース
 
@@ -37,7 +36,7 @@ Morphe AutoBuilds は、Android アプリへコミュニティ製パッチを適
 
 同じアプリでも、Morphe、Anddea、rushiranpise など異なるパッチ提供元の APK が存在する場合があります。適用される機能や挙動はパッチソースごとに異なります。
 
-実際に配布中の組み合わせは [APK直リンク一覧](./Morphe-AutoBuilds-Direct-Download.ja.md) を確認してください。
+実際に配布中の組み合わせは [検索ページ](https://almeki876.github.io/Morphe-AutoBuilds/) を確認してください。
 
 ## 安全性について
 
