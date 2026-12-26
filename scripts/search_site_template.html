@@ -11,7 +11,11 @@ header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--
 header .wrap{display:flex;align-items:center;gap:10px;height:60px}
 .logo{font-weight:800;font-size:20px}.logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .pill{font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:3px 10px}
-header nav{margin-left:auto;display:flex;gap:14px;font-size:14px;color:var(--muted)}
+header nav{margin-left:auto;display:flex;gap:6px;align-items:center;color:var(--muted)}
+.logo{color:inherit;text-decoration:none;white-space:nowrap}
+.navIcon{width:44px;height:44px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;color:inherit;text-decoration:none;flex:0 0 44px}
+.navIcon:hover{background:var(--card);color:var(--text)}
+.navIcon svg{width:22px;height:22px}
 .hero{padding:34px 0 8px}
 h1{font-size:clamp(28px,6vw,44px);margin:0 0 18px;line-height:1.2}
 h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -54,7 +58,7 @@ select,#dir{padding:10px 12px;border-radius:99px;border:1px solid var(--border);
 .actions a{display:inline-flex;align-items:center;gap:7px}
 .actions svg{width:16px;height:16px;flex:0 0 16px}
 footer{color:var(--muted);font-size:12.5px;line-height:1.8;padding:0 0 36px}
-@media(max-width:560px){.grid{grid-template-columns:1fr}header nav span{display:none}.hero{padding-top:22px}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.pill{display:none}.logo{font-size:17px}header .wrap{gap:6px;padding:0 10px}.hero{padding-top:22px}}
 .extIcon{width:13px;height:13px;vertical-align:-1px;margin-left:4px;opacity:.55}
 .leg .b a{color:inherit;text-decoration:none}.leg .b a:hover{text-decoration:underline}
 .unrel{font-size:12px;background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 9px;font-weight:700}
@@ -70,8 +74,8 @@ footer{color:var(--muted);font-size:12.5px;line-height:1.8;padding:0 0 36px}
 .patchSheet a{color:inherit}
 .patchCountLink{color:#0d9488;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;font:inherit}
 </style></head><body>
-<header><div class="wrap"><div class="logo"><b>M</b>orphe-AutoBuilds</div><span class="pill">パッチ</span>
-<nav><a href="https://github.com/almeki876/Morphe-AutoBuilds/issues/new" target="_blank" rel="noopener" id="navRequest" style="color:inherit;text-decoration:none">アプリ追加をリクエスト</a><a href="#" id="langToggle" style="color:inherit;text-decoration:none">EN</a><a href="#" id="navCredits" style="color:inherit;text-decoration:none">謝辞</a></nav></div></header>
+<header><div class="wrap"><a class="logo" href="https://github.com/almeki876/Morphe-AutoBuilds" target="_blank" rel="noopener" aria-label="GitHubリポジトリ"><b>M</b>orphe-AutoBuilds</a><span class="pill">パッチ</span>
+<nav><a class="navIcon" href="https://github.com/almeki876/Morphe-AutoBuilds/issues/new?template=app-request.yml" target="_blank" rel="noopener" id="navRequest" aria-label="アプリ追加をリクエスト" title="アプリ追加をリクエスト"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg></a><a class="navIcon" href="#" id="langToggle" aria-label="言語切替" title="言語切替"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14a8.2 8.2 0 0 1-.38-2c0-.67.13-1.34.38-2h3.38a16.5 16.5 0 0 0 0 4H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.08 16zm2.52-8H5.08a7.99 7.99 0 0 1 4.33-3.56A15.65 15.65 0 0 0 7.6 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zm2.34-4.96H9.66a14.5 14.5 0 0 1 0-4h4.68a14.5 14.5 0 0 1 0 4zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14a16.5 16.5 0 0 0 0-4h3.38c.25.66.38 1.33.38 2s-.13 1.34-.38 2h-3.38z"/></svg></a><a class="navIcon" href="#" id="navCredits" aria-label="謝辞" title="謝辞"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></a></nav></div></header>
 <div class="wrap">
 <section class="hero"><h1><span class="grad" id="heroApp">あらゆるアプリ</span> のパッチを探す</h1>
 <div class="search"><span>⌕</span><input type="search" id="q" placeholder="アプリまたはパッチを検索" autocomplete="off"></div>
@@ -83,12 +87,12 @@ footer{color:var(--muted);font-size:12.5px;line-height:1.8;padding:0 0 36px}
 <option value="new">最近更新された順</option>
 <option value="old">更新が古い順</option>
 <option value="bundles">バンドル数が多い順</option>
-<option value="name">名前順（50音順）</option>
+<option value="name" selected>名前順（50音順）</option>
 <option value="popular">人気順</option>
 <option value="category">カテゴリ順</option>
 <option value="version">バージョン順</option>
 </select>
-<button id="dir">降順</button>
+<button id="dir">昇順</button>
 <select id="category"><option value="">すべてのカテゴリ</option></select>
 <select id="filter"><option value="all">すべて</option><option value="tv">Android TVのみ</option><option value="recent">最近更新のみ</option></select>
 </div>
@@ -126,7 +130,7 @@ const CATALOG=__DATA__;
 const LANG=(()=>{const p=new URLSearchParams(location.search).get('lang');if(p==='en'||p==='ja')return p;const ls=navigator.languages||[navigator.language||'ja'];for(const l of ls){if(l.toLowerCase().startsWith('ja'))return'ja';if(l.toLowerCase().startsWith('en'))return'en'}return'ja'})();
 document.documentElement.lang=LANG;
 const T={
- ja:{hero:'の パッチを探す',heroApps:['Instagram','YouTube','Discord','LINE','あらゆるアプリ'],
+ ja:{hero:'の パッチを探す',heroApps:['YouTube','Discord','LINE','あらゆるアプリ'],
   searchApp:'アプリまたはパッチを検索',searchBundle:'バンドルまたはパッチを検索',
   apps:'アプリ',bundles:'バンドル',combos:'個の組み合わせ',appUnit:'個のアプリ',bundleUnit:'個のバンドル',
   patchUnit:'個のパッチ',bundleCount:'個のバンドル',appCount:'アプリ',
@@ -134,7 +138,7 @@ const T={
   asc:'昇順',desc:'降順',allCat:'すべてのカテゴリ',all:'すべて',tvOnly:'Android TVのみ',recentOnly:'最近更新のみ',
   obtainium:'Obtainiumに登録',repo:'元のリポジトリ',updated:'更新',supported:'パッチが対応する最新の版',lastUpdate:'最終更新',
   rel:['たった今','時間前','昨日','日前','か月前','年前'],credits:'謝辞',prototype:'試作品',none:'該当なし',unreleased:'まだリリースされていません',applied:'実際に適用されたパッチ',noRecord:'パッチ記録なし'},
- en:{hero:' patches',heroApps:['Instagram','YouTube','Discord','LINE','Every app'],
+ en:{hero:' patches',heroApps:['YouTube','Discord','LINE','Every app'],
   searchApp:'Search apps or patches',searchBundle:'Search bundles or patches',
   apps:'Apps',bundles:'Bundles',combos:'combinations',appUnit:'apps',bundleUnit:'bundles',
   patchUnit:'patches',bundleCount:'bundles',appCount:'apps',
@@ -168,10 +172,10 @@ document.querySelector('h1').childNodes[1].textContent=LANG==='en'?'':' のパ�
 if(LANG==='en')document.querySelector('h1').insertAdjacentHTML('afterbegin','Find ');
 $('q').placeholder=T.searchApp;
 $('tabApp').textContent=T.apps;$('tabBundle').textContent=T.bundles;
-$('navCredits').textContent=T.credits;$('navRequest').textContent=LANG==='en'?'Request an app':'アプリ追加をリクエスト';
+$('navCredits').setAttribute('aria-label',T.credits);$('navCredits').title=T.credits;$('navRequest').setAttribute('aria-label',LANG==='en'?'Request an app':'アプリ追加をリクエスト');$('navRequest').title=LANG==='en'?'Request an app':'アプリ追加をリクエスト';document.querySelector('.logo').setAttribute('aria-label',LANG==='en'?'GitHub repository':'GitHubリポジトリ');
 document.title=LANG==='en'?'Morphe-AutoBuilds Patch Search':'Morphe-AutoBuilds パッチ検索';
 document.querySelector('.pill').textContent=LANG==='en'?'Patches':'パッチ';
-$('langToggle').textContent=LANG==='en'?'日本語':'EN';
+$('langToggle').setAttribute('aria-label',LANG==='en'?'日本語に切替':'Switch to English');$('langToggle').title=LANG==='en'?'日本語':'English';
 $('langToggle').onclick=e=>{e.preventDefault();const u=new URL(location.href);u.searchParams.set('lang',LANG==='en'?'ja':'en');location.href=u};
 for(const o of $('sort').options)o.textContent=T.sorts[o.value]||o.textContent;
 $('category').options[0].textContent=T.allCat;
@@ -268,7 +272,7 @@ function openDrawer(id){
   latest:items.map(e=>e.date||'').sort().pop()||''};
  const e=g.items[0];
  const head=view==='app'
-  ?`<div class="dhead">${iconHtml(e.icon,e.app,e.accent)}<div><div class="dname">${esc(e.app)}</div><div class="dpkg">${LANG==='en'?'Original package: ':'元のパッケージ名: '}${esc(e.package||'')}</div></div></div>
+  ?`<div class="dhead">${iconHtml(e.icon,e.app,e.accent)}<div><div class="dname">${esc(e.app)}</div><div class="dpkg">${esc(e.package||'')}</div></div></div>
     <div class="stats"><div class="stat"><b>${g.bundles}</b><span>${T.bundles}</span></div><div class="stat"><b>${g.patches}</b><span>${T.patchUnit}</span></div><div class="stat"><b>${rel(g.latest)}</b><span>${T.lastUpdate}</span></div></div>`
   :`<div class="dhead">${iconHtml(e.avatar,cap(e.bundle),e.accent)}<div><div class="dname">${esc(cap(e.bundle))}</div><div class="dpkg">${esc(e.author||'')}${e.stars!=null?' ・ ★ '+e.stars:''}</div></div></div>
     <div class="stats"><div class="stat"><b>${g.items.length}</b><span>${T.apps}</span></div><div class="stat"><b>${g.patches}</b><span>${T.patchUnit}</span></div><div class="stat"><b>${rel(g.latest)}</b><span>${T.lastUpdate}</span></div></div>`;

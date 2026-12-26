@@ -40,6 +40,7 @@ The Actions page keeps the main build, a one-click full build, validation, and m
 | `Repository Operations` (`operations.yml`) | Runs scheduled maintenance or a selected manual maintenance task. |
 | `Scheduled Run Watch` (`scheduled-run-watch.yml`) | Alerts when a scheduled operations/build run fails or a daily slot never runs; closes its issues on recovery. |
 | `Dependabot Auto-merge and Maintenance Reminders` (`dependabot-automerge.yml`) | Auto-merges eligible Dependabot PRs and files weekly maintenance reminders. |
+| `Search Site` (`search-site.yml`) | Regenerates the GitHub Pages search site (`docs/`) daily at 23:30 JST and on relevant pushes; commits only when validation passes. |
 
 Use `Build All Apps` when you want to rebuild everything; it does not share the maintenance task selector. A full build also starts automatically when the commit message subject of a commit pushed to `main` starts with the standalone marker `[BuildAllApps]`; a mere mention of `BuildAllApps` never starts one. A `[skip ci]` in the push message vetoes that trigger; the build workflow's own commits already carry `[skip ci]`, so they never start a full build.
 

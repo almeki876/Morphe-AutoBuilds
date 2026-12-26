@@ -282,6 +282,35 @@ def refresh_downloads(cat: dict, token: str | None, network: bool = True) -> Non
 
 def validate(cat: dict) -> tuple[list[str], list[str]]:
     errs, warns = [], []
+    # リンク整合の機械検査: 捏造タグ・Obtainiumフィルタ不一致を止める
+    for leg in cat["legs"]:
+        for d in leg.get("downloads", []):
+            m = re.search(r"/releases/download/([^/]+)/([^/]+)$", d.get("url", ""))
+            if not m:
+                errs.append(f"download URL形式不正: {leg['app']}x{leg['bundle']} {d.get('url')}")
+            elif d.get("releaseTag") and m.group(1) != d["releaseTag"]:
+                errs.append(f"downloadタグ不一致: {leg['app']}x{leg['bundle']} {m.group(1)} != {d['releaseTag']}")
+        if leg.get("releaseUrl") and leg.get("releaseTag"):
+            if not leg["releaseUrl"].endswith("/releases/tag/" + leg["releaseTag"]):
+                errs.append(f"releaseUrl不一致: {leg['app']}x{leg['bundle']}")
+        if leg.get("bundleReleaseUrl") and leg.get("bundleVersion"):
+            if not leg["bundleReleaseUrl"].endswith("/" + leg["bundleVersion"]):
+                errs.append(f"bundleReleaseUrl不一致: {leg['app']}x{leg['bundle']}")
+        if leg.get("obtainium") and leg.get("downloads"):
+            try:
+                payload = json.loads(urllib.parse.unquote(
+                    leg["obtainium"].split("obtainium://app/", 1)[1]))
+                filt = json.loads(payload["additionalSettings"]).get("apkFilterRegEx")
+            except Exception:
+                filt = None
+            if filt:
+                names = [d["url"].rsplit("/", 1)[1] for d in leg["downloads"]]
+                try:
+                    if not any(re.search(filt, n) for n in names):
+                        errs.append(f"Obtainiumフィルタ不一致: {leg['app']}x{leg['bundle']} {filt} vs {names}")
+                except re.error:
+                    errs.append(f"Obtainiumフィルタ正規表現不正: {leg['app']}x{leg['bundle']}")
+
     app_ids = [a["id"] for a in cat["apps"]]
     bundle_ids = [b["id"] for b in cat["bundles"]]
     for name, ids in (("app", app_ids), ("bundle", bundle_ids)):
@@ -449,6 +478,34 @@ def main() -> int:
     for cls in set(re.findall(r"querySelector\('\.([A-Za-z0-9_-]+)'\)", template_text)):
         if f'class="{cls}"' not in template_text and f" {cls}" not in template_text:
             print(f"ERROR DOM class missing: {cls}", file=sys.stderr)
+            return 1
+    # 表示規則の機械検査（再発防止）
+    for bad in ("元のパッケージ名", "Original package:"):
+        if bad in template_text:
+            print(f"ERROR package label present: {bad}", file=sys.stderr)
+            return 1
+    if '<option value="name" selected>' not in template_text:
+        print("ERROR default sort is not name", file=sys.stderr)
+        return 1
+    if template_text.count('class="navIcon"') != 3:
+        print("ERROR navIcon count != 3", file=sys.stderr)
+        return 1
+    for bad in ("$('navCredits').textContent", "$('navRequest').textContent",
+                "$('langToggle').textContent", "Instagram"):
+        if bad in template_text:
+            print(f"ERROR template regression: {bad}", file=sys.stderr)
+            return 1
+    if '<button id="dir">昇順</button>' not in template_text:
+        print("ERROR dir initial label is not 昇順", file=sys.stderr)
+        return 1
+    if "issues/new?template=app-request.yml" not in template_text:
+        print("ERROR app-request template link missing", file=sys.stderr)
+        return 1
+    for need in ('class="logo" href="https://github.com/almeki876/Morphe-AutoBuilds"',
+                 'id="navRequest" aria-label=', 'id="langToggle" aria-label=',
+                 'id="navCredits" aria-label=', 'class="navIcon"'):
+        if need not in template_text:
+            print(f"ERROR header icon/link missing: {need}", file=sys.stderr)
             return 1
     if args.check:
         return 0

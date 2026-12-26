@@ -90,6 +90,7 @@ KNOWN_TOP_LEVEL = frozenset(
         "apps",
         "arch-config.json",
         "build-metadata",
+        "docs",  # GitHub Pages search site (generated, committed)
         "keystore",
         "last-tags.json",
         "my-patch-config.json",

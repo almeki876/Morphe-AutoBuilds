@@ -34,6 +34,7 @@ Actions画面では、通常ビルド、全アプリの手動ビルド、CI、�
 | `Repository Operations` (`operations.yml`) | 定期メンテナンス、または選択した保守作業を実行します。 |
 | `Scheduled Run Watch` (`scheduled-run-watch.yml`) | 定期実行の失敗や日次枠の未実行を通知し、回復時にIssueを閉じます。 |
 | `Dependabot Auto-merge and Maintenance Reminders` (`dependabot-automerge.yml`) | 条件を満たすDependabot PRの自動マージと週次の保守リマインダーを行います。 |
+| `Search Site` (`search-site.yml`) | GitHub Pages検索サイト（`docs/`）を毎日23:30 JSTと関係ファイルのpush時に再生成します。検査が通った場合のみコミットします。 |
 
 全アプリをビルドするときは `Build All Apps` を実行してください。保守作業の選択メニューには統合していません。なお、`main` へのコミットのメッセージの件名が独立したマーカー `[BuildAllApps]` で始まる場合に限り、全アプリビルドが自動で起動します。`BuildAllApps` への言及だけでは起動しません。メッセージに `[skip ci]` が含まれている場合は、この自動起動は行われません。ビルドWorkflow自身のコミットにはすでに `[skip ci]` が付いているため、全アプリビルドが起動することはありません。
 

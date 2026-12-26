@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-26T17:18:53+09:00",
+ "generatedAt": "2026-12-26T17:31:44+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -1382,7 +1382,7 @@
    "avatar": "https://gitlab.com/uploads/-/system/user/avatar/31475302/avatar.png?v=1798245374&width=128",
    "accent": "#9e8063",
    "host": "gitlab",
-   "starsSource": "gitlab API (direct)",
+   "starsSource": "Awesome Morphe public data (snapshot)",
    "starsUpdatedAt": "2026-12-26"
   },
   {
@@ -1531,7 +1531,7 @@
    "url": "https://github.com/MorpheApp/morphe-patches",
    "repo": "MorpheApp/morphe-patches",
    "author": "MorpheApp",
-   "stars": 5859,
+   "stars": 5860,
    "description": "Morphe Patches",
    "avatar": "https://avatars.githubusercontent.com/u/246280111?v=4&s=128",
    "accent": "#53a6c2",
@@ -1592,7 +1592,7 @@
    "avatar": "https://gitlab.com/uploads/-/system/user/avatar/10208861/avatar.png?v=1793673301&width=128",
    "accent": "#acada4",
    "host": "gitlab",
-   "starsSource": "gitlab API (direct)",
+   "starsSource": "Awesome Morphe public data (snapshot)",
    "starsUpdatedAt": "2026-12-26"
   },
   {

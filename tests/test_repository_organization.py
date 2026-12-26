@@ -30,6 +30,7 @@ class RepositoryOrganizationTests(unittest.TestCase):
         "operations.yml": "Repository Operations",
         "scheduled-run-watch.yml": "Scheduled Run Watch",
         "dependabot-automerge.yml": "Dependabot Auto-merge and Maintenance Reminders",
+        "search-site.yml": "Search Site",
     }
 
     # Workflows that run Python and must use the shared setup action.

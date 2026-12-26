@@ -1,0 +1,30 @@
+name: App request / アプリ追加リクエスト
+description: Request a new app or patch source / アプリやパッチソースの追加をリクエスト
+title: "[App request] "
+labels:
+  - enhancement
+body:
+  - type: input
+    id: app_name
+    attributes:
+      label: App name / アプリ名
+    validations:
+      required: true
+  - type: input
+    id: package
+    attributes:
+      label: Package name / パッケージ名
+      placeholder: com.example.app
+  - type: input
+    id: play_url
+    attributes:
+      label: Google Play URL
+  - type: input
+    id: patch_source
+    attributes:
+      label: Patch source (if known) / パッチソース（分かれば）
+      placeholder: https://github.com/owner/repo
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes / 補足
