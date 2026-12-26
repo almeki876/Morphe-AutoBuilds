@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install Pillow (icon embedding)
-        run: pip install --quiet Pillow==11.0.0
+        run: pip install --quiet Pillow==12.0.0
       - name: Generate and validate search site
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
