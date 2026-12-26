@@ -68,6 +68,9 @@ class ApkIdentity:
     # Empty means "not checked", never "unsigned" -- an unsigned file
     # is rejected by those checks before an identity is returned.
     signer_sha256: tuple[str, ...] = ()
+    # aapt application-label, when the badging output carries one.
+    # Empty means "not reported", never a verified blank label.
+    app_label: str = ""
 
 
 # Android build-tools version every signing/verification tool must
@@ -723,6 +726,10 @@ def record_signer_observation(
 
 _PACKAGE_LINE_RE = re.compile(r"^package:[^\n]*", re.MULTILINE)
 _SPLIT_TOKEN_RE = re.compile(r"\bsplit='([^']+)'")
+_APP_LABEL_RE = re.compile(r"^application-label:'([^']*)'", re.MULTILINE)
+_AUTHORITY_RE = re.compile(
+    r'android:authorities\([^)]*\)="([^"]*)"'
+)
 
 # Split-name segments used by the required-split completeness check
 # (W1-04): a requiredSplitTypes token such as ``base__abi`` is satisfied
@@ -851,11 +858,13 @@ def parse_badging(output: str) -> ApkIdentity:
         split_match = _SPLIT_TOKEN_RE.search(line.group(0))
         if split_match:
             split_name = split_match.group(1).strip() or None
+    label_match = _APP_LABEL_RE.search(output)
     return ApkIdentity(
         package_name=match.group("package").strip(),
         version_name=match.group("name").strip(),
         version_code=code,
         split_name=split_name,
+        app_label=label_match.group(1).strip() if label_match else "",
     )
 
 
@@ -882,6 +891,55 @@ def _read_plain_apk_identity(path: Path, aapt: str) -> ApkIdentity:
             raise ApkIdentityError(f"aapt could not read APK identity for {path}: {diagnostics[:300]}", code="APK_IDENTITY_UNREADABLE")
         raise
     return identity
+
+
+def parse_provider_authorities(xmltree_output: str) -> tuple[str, ...]:
+    """Provider authorities from ``aapt dump xmltree`` output.
+
+    Android refuses to install two packages declaring the same
+    provider authority, so side-by-side legs must prove their
+    authorities were renamed with the package, not left stock.
+    """
+    authorities: list[str] = []
+    for match in _AUTHORITY_RE.finditer(xmltree_output):
+        for authority in match.group(1).split(";"):
+            authority = authority.strip()
+            if authority and authority not in authorities:
+                authorities.append(authority)
+    return tuple(authorities)
+
+
+def read_provider_authorities(path: Path) -> tuple[str, ...]:
+    """Read provider authorities from a plain APK's manifest."""
+    aapt = find_aapt()
+    if not aapt:
+        raise ApkIdentityError(
+            "Android build-tools aapt/aapt2 was not found; "
+            "cannot verify provider authorities",
+            code="APK_IDENTITY_UNREADABLE",
+        )
+    try:
+        result = subprocess.run(
+            [aapt, "dump", "xmltree", str(path), "AndroidManifest.xml"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+            timeout=120,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise ApkIdentityError(
+            f"aapt could not read manifest of {path}: {error}",
+            code="APK_IDENTITY_UNREADABLE",
+        ) from error
+    if result.returncode != 0:
+        diagnostics = (result.stderr or result.stdout or "unknown error").strip()
+        raise ApkIdentityError(
+            f"aapt could not read manifest of {path}: {diagnostics[:300]}",
+            code="APK_IDENTITY_UNREADABLE",
+        )
+    return parse_provider_authorities(result.stdout)
 
 
 def _nested_apk_priority(name: str) -> tuple[int, str]:
@@ -1117,6 +1175,9 @@ def validate_identity(
     carry Japanese), so the inspection never rejects.
     """
     signer_sha256: tuple[str, ...] = ()
+    # aapt application-label, when the badging output carries one.
+    # Empty means "not reported", never a verified blank label.
+    app_label: str = ""
     if expected_signing_cert_sha256:
         signer_sha256 = verify_signing_cert(path, expected_signing_cert_sha256)
     elif require_signer:

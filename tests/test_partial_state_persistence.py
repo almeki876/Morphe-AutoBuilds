@@ -30,12 +30,12 @@ class PartialStatePersistenceTests(unittest.TestCase):
             _write(root, "youtube", "morphe", "success")
             self.assertEqual(state.build_outcomes(root), (set(), set()))
 
-    def test_gboard_failure_keeps_all_three_sources_pending(self) -> None:
+    def test_gboard_failure_keeps_all_integrated_sources_pending(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _write(root, "gboard", "jason", "failure")
             sources, _ = state.build_outcomes(root)
-        self.assertEqual(sources, {"jason", "adobo", "morning-entree"})
+        self.assertEqual(sources, {"jason", "adobo", "morning-entree", "rambler-enhancements", "gboard-tweaks", "encarnian"})
 
     def test_missing_directory_means_no_failures(self) -> None:
         self.assertEqual(state.build_outcomes(Path("/nonexistent-dir")), (set(), set()))
@@ -54,7 +54,7 @@ class PartialStatePersistenceTests(unittest.TestCase):
             root = Path(tmp)
             _write(root, "gboard", "jason", "success")
             sources, apps = state.successful_builds(root)
-        self.assertEqual(sources, {"jason", "adobo", "morning-entree"})
+        self.assertEqual(sources, {"jason", "adobo", "morning-entree", "rambler-enhancements", "gboard-tweaks", "encarnian"})
         self.assertEqual(apps, {"gboard"})
 
     def test_only_successfully_built_sources_advance_to_resolved_tag(self) -> None:

@@ -1,10 +1,11 @@
 """Validate release-detail inputs before public indexing.
 
 Most apps are single-source and can be represented directly from their actual
-build report. Gboard is intentionally different: one successful APK must include
-Jason plus the conflict-reviewed Adobo and Morning-Entree additions. This check
-prevents a release-details page from claiming the three-source integration when
-a supplemental patch silently disappeared.
+build report. Gboard ships four side-by-side legs. The Jason leg is an
+integrated build (Jason plus conflict-reviewed supplemental additions);
+PixelBoard, Panta and GboardSamsung are separate legs. This check prevents
+a release-details page from claiming a leg when a required or supplemental
+patch silently disappeared, or when two legs collapse to one package name.
 """
 
 from __future__ import annotations
@@ -17,7 +18,19 @@ from pathlib import Path
 BUILD_ROOT = Path(os.getenv("BUILD_RESULT_ROOT", "details-input/build"))
 PATCH_CONFIG = Path(os.getenv("PATCH_CONFIG_PATH", "my-patch-config.json"))
 
-GBOARD_EXTRA_SOURCES = ("adobo", "morning-entree")
+GBOARD_EXTRA_SOURCES = (
+    "adobo",
+    "morning-entree",
+    "rambler-enhancements",
+    "gboard-tweaks",
+    "encarnian",
+)
+GBOARD_LEG_PACKAGES = {
+    "jason": "dev.jason.com.google.android.inputmethod.latin",
+    "pixelboard": "com.akshaykadam.pixelboard",
+    "panta": "dev.mozkey.panta.gboard",
+    "gboard-samsung": "gboardsamsung.com.google.android.inputmethod.latin",
+}
 CONFLICT_SUPPRESSED = {
     "adobo": {
         "Enable OCR feature",
@@ -25,6 +38,12 @@ CONFLICT_SUPPRESSED = {
         "Enable key shape selection",
     },
     "morning-entree": {"Change package name"},
+    "rambler-enhancements": {"App Name & ID"},
+    "gboard-tweaks": {"KeyShortcut"},
+    "encarnian": {
+        "Encarnian Frosted Glass",
+        "Rounded Keyboard Panel + Toolbar Clearance",
+    },
 }
 
 
@@ -44,27 +63,34 @@ def _reports() -> list[dict]:
     return reports
 
 
-def _gboard_expected() -> dict[str, set[str]]:
+def _gboard_config() -> dict[str, dict]:
     payload = _json(PATCH_CONFIG)
     if not isinstance(payload, dict):
         raise RuntimeError("my-patch-config.json is unavailable")
+    result: dict[str, dict] = {}
+    for item in payload.get("patch_list") or []:
+        if isinstance(item, dict) and item.get("app_name") == "gboard":
+            result[str(item.get("source"))] = item
+    return result
+
+
+def _names(entry: dict, field: str) -> set[str]:
+    return {
+        str(name)
+        for name in (entry.get(field) or [])
+        if str(name).strip()
+    }
+
+
+def _gboard_expected(config: dict[str, dict]) -> dict[str, set[str]]:
     result: dict[str, set[str]] = {}
-    entries = payload.get("patch_list") or []
     for source in GBOARD_EXTRA_SOURCES:
-        configured: set[str] | None = None
-        for item in entries:
-            if not isinstance(item, dict):
-                continue
-            if item.get("app_name") == "gboard" and item.get("source") == source:
-                configured = {
-                    str(name)
-                    for name in (item.get("force_enable") or [])
-                    if str(name).strip()
-                }
-                break
-        if configured is None:
+        entry = config.get(source)
+        if entry is None:
             raise RuntimeError(f"Gboard config is missing supplemental source {source}")
-        result[source] = configured - CONFLICT_SUPPRESSED.get(source, set())
+        result[source] = _names(entry, "force_enable") - CONFLICT_SUPPRESSED.get(
+            source, set()
+        )
     return result
 
 
@@ -81,36 +107,52 @@ def validate() -> None:
     ]
     if not gboard_reports:
         return
-    if len(gboard_reports) != 1:
-        raise RuntimeError(
-            f"Expected one integrated Gboard report, found {len(gboard_reports)}"
-        )
 
-    report = gboard_reports[0]
-    if report.get("source") != "jason":
-        raise RuntimeError(
-            "Integrated Gboard build must use Jason as the primary matrix source"
-        )
+    config = _gboard_config()
+    seen: set[str] = set()
+    packages: set[str] = set()
+    for report in gboard_reports:
+        source = str(report.get("source"))
+        if source in seen:
+            raise RuntimeError(f"Duplicate successful Gboard report for {source}")
+        seen.add(source)
+        expected_package = GBOARD_LEG_PACKAGES.get(source)
+        if expected_package is None:
+            raise RuntimeError(
+                f"Successful Gboard report uses non-leg source {source}; "
+                "supplemental sources ship inside the Jason leg"
+            )
+        output_package = str(report.get("output_package") or "")
+        if output_package != expected_package:
+            raise RuntimeError(
+                f"Gboard {source} output package {output_package!r} "
+                f"!= fixed leg package {expected_package!r}"
+            )
+        if output_package in packages:
+            raise RuntimeError(f"Gboard legs share output package {output_package}")
+        packages.add(output_package)
 
-    applied = {str(name) for name in (report.get("applied_patches") or [])}
-    expected = _gboard_expected()
-    missing: list[str] = []
-    for source, names in expected.items():
-        for name in sorted(names):
-            if name not in applied:
-                missing.append(f"{source}: {name}")
-
-    if missing:
-        raise RuntimeError(
-            "Gboard three-source verification failed; supplemental patch(es) "
-            "were not reported as Applied: " + ", ".join(missing)
-        )
+        applied = {str(name) for name in (report.get("applied_patches") or [])}
+        entry = config.get(source)
+        if entry is None:
+            raise RuntimeError(f"Gboard config is missing leg source {source}")
+        missing = sorted(_names(entry, "required") - applied)
+        if source == "jason":
+            for extra_source, names in _gboard_expected(config).items():
+                missing.extend(
+                    f"{extra_source}: {name}"
+                    for name in sorted(names - applied)
+                )
+        if missing:
+            raise RuntimeError(
+                f"Gboard {source} verification failed; patch(es) "
+                "were not reported as Applied: " + ", ".join(missing)
+            )
 
     print(
-        "Gboard three-source verification passed: "
-        + "; ".join(
-            f"{source}={','.join(sorted(names)) or '(none)'}"
-            for source, names in expected.items()
+        "Gboard leg verification passed: "
+        + ", ".join(
+            f"{source}={GBOARD_LEG_PACKAGES[source]}" for source in sorted(seen)
         )
     )
 

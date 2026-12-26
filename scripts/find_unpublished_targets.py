@@ -14,8 +14,10 @@ built successfully, so it is handed to the normal build dispatch.
 A target is only picked up when it is genuinely new: the app has no recorded
 successful build (``apk_<app>`` in ``last-tags.json``), or the app is already in
 the catalog under a different source (it was moved or gained a source). Apps
-that were built but never appear in the catalog on purpose - Gboard's chained
-three-source build is the known case - are therefore left alone.
+that were built but never appear in the catalog on purpose - the supplemental
+sources inside Gboard's integrated Jason leg and Mi Fitness's combined leg
+are the known cases - are therefore left alone once the primary leg's APK
+is published. New standalone legs of the same app are still detected.
 
 Safety rails: if the catalog is missing, unreadable or lists nothing, or if too
 many targets look unpublished (a truncated catalog would otherwise trigger a
@@ -44,6 +46,17 @@ ASSET_RE = re.compile(
 LINK_RE = re.compile(r"/releases/download/[^/\s)]+/([^/\s)]+\.apk)")
 
 MAX_AUTO_TARGETS = 12
+
+# Supplemental config entries ship inside another leg's APK, so the
+# catalog only ever lists the primary source for them.
+INTEGRATED_TARGETS = {
+    ("gboard", "adobo"): ("gboard", "jason"),
+    ("gboard", "morning-entree"): ("gboard", "jason"),
+    ("gboard", "rambler-enhancements"): ("gboard", "jason"),
+    ("gboard", "gboard-tweaks"): ("gboard", "jason"),
+    ("gboard", "encarnian"): ("gboard", "jason"),
+    ("mi-fitness", "d3vv3"): ("mi-fitness", "callmebeyonder"),
+}
 
 
 def is_enabled(item: dict) -> bool:
@@ -81,7 +94,11 @@ def find_unpublished(
     published_apps = {app for app, _ in published}
     missing: list[tuple[str, str]] = []
     for app, source in configured_targets(patch_list):
-        if (app.casefold(), source.casefold()) in published:
+        pair = (app.casefold(), source.casefold())
+        if pair in published:
+            continue
+        primary = INTEGRATED_TARGETS.get(pair)
+        if primary is not None and primary in published:
             continue
         never_built = not state.get(f"apk_{app}")
         moved_or_extended = app.casefold() in published_apps

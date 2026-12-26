@@ -221,11 +221,15 @@ def _declared_output_identity(
         # option): <stock>.morphe observed live 2026-12-11 (front split
         # run 48649207823, Build threads with durgesh0505).
         packages.add(package + ".morphe")
-    if source == "jason" and package == "com.google.android.inputmethod.latin":
-        # Jason's Gboard bundle renames by default (Package Rename
-        # patch, no configured option): dev.jason.<stock> observed
-        # live 2026-12-10 (front split run 48554285434).
-        packages.add("dev.jason." + package)
+    if package == "com.google.android.inputmethod.latin":
+        # Four Gboard legs install side by side; each leg's renamed
+        # package is fixed (src.gboard_multi.GBOARD_LEG_IDENTITIES)
+        # and re-checked exactly in _verify_output_identity.
+        from src.gboard_multi import GBOARD_LEG_IDENTITIES
+
+        identity = GBOARD_LEG_IDENTITIES.get(source)
+        if identity is not None:
+            packages.add(identity[0])
     # Bundle-default renames / versionCode rewrites observed live
     # 2026-12-11 (back split run 48601618381): each declaration is
     # scoped to the exact source + package that produced it.
@@ -2583,6 +2587,54 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
                 "APK_VALIDATION_FAILED",
                 f"{stage}: version-code floor registry unreadable: {error}",
             ) from error
+        if app_name == "gboard":
+            from src.gboard_multi import GBOARD_LEG_IDENTITIES
+
+            expected = GBOARD_LEG_IDENTITIES.get(source)
+            if expected is None:
+                raise BuildFailure(
+                    "APK_PACKAGE_MISMATCH",
+                    f"{stage}: Gboard source {source} is not a side-by-side leg",
+                )
+            expected_package, expected_label = expected
+            if verified.package_name != expected_package:
+                raise BuildFailure(
+                    "APK_PACKAGE_MISMATCH",
+                    f"{stage}: Gboard {source} package "
+                    f"{verified.package_name!r} != fixed {expected_package!r}",
+                )
+            if verified.app_label != expected_label:
+                raise BuildFailure(
+                    "APK_PACKAGE_MISMATCH",
+                    f"{stage}: Gboard {source} app label "
+                    f"{verified.app_label!r} != fixed {expected_label!r}",
+                )
+            try:
+                authorities = apk_identity.read_provider_authorities(apk_path)
+            except apk_identity.ApkIdentityError as error:
+                raise BuildFailure(
+                    _failure_from(error).category, f"{stage}: {error}"
+                ) from error
+            foreign = [
+                authority
+                for authority in authorities
+                if authority != expected_package
+                and not authority.startswith(expected_package + ".")
+            ]
+            if foreign:
+                raise BuildFailure(
+                    "APK_PACKAGE_MISMATCH",
+                    f"{stage}: Gboard {source} provider authorities not "
+                    f"renamed with the package: {', '.join(foreign)}",
+                )
+            logging.info(
+                "%s: Gboard %s identity %s / %s, %d provider authorities",
+                stage,
+                source,
+                verified.package_name,
+                verified.app_label,
+                len(authorities),
+            )
         logging.info(
             "%s: verified %s %s (%s)",
             stage,

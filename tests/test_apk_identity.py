@@ -52,6 +52,29 @@ class ApkIdentityTests(unittest.TestCase):
         )
         self.assertEqual(identity, ApkIdentity("com.example.app", "1.2.3", "123"))
 
+    def test_parse_badging_app_label_and_provider_authorities(self) -> None:
+        identity = parse_badging(
+            "package: name='com.akshaykadam.pixelboard' versionCode='1' "
+            "versionName='18.8.3'\n"
+            "application-label:'PixelBoard'\n"
+            "application-label-ja:'PixelBoard'\n"
+        )
+        self.assertEqual(identity.app_label, "PixelBoard")
+        authorities = apk_identity.parse_provider_authorities(
+            'A: android:authorities(0x01010018)='
+            '"com.akshaykadam.pixelboard.fileprovider;'
+            'com.akshaykadam.pixelboard.search" (Raw: "...")\n'
+            'A: android:authorities(0x01010018)='
+            '"com.akshaykadam.pixelboard.fileprovider" (Raw: "...")\n'
+        )
+        self.assertEqual(
+            authorities,
+            (
+                "com.akshaykadam.pixelboard.fileprovider",
+                "com.akshaykadam.pixelboard.search",
+            ),
+        )
+
     @mock.patch("src.apk_identity._read_plain_apk_identity")
     @mock.patch("src.apk_identity.find_aapt", return_value="aapt")
     def test_reads_base_apk_first_from_split_container(self, find_aapt: mock.Mock, read_plain: mock.Mock) -> None:

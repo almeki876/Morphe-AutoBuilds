@@ -19,6 +19,7 @@ class ValidateReleaseDetailsTests(unittest.TestCase):
                     "source": "jason",
                     "status": "success",
                     "applied_patches": applied,
+                    "output_package": "dev.jason.com.google.android.inputmethod.latin",
                 }
             ),
             encoding="utf-8",
@@ -28,6 +29,11 @@ class ValidateReleaseDetailsTests(unittest.TestCase):
             json.dumps(
                 {
                     "patch_list": [
+                        {
+                            "app_name": "gboard",
+                            "source": "jason",
+                            "required": [],
+                        },
                         {
                             "app_name": "gboard",
                             "source": "adobo",
@@ -45,6 +51,21 @@ class ValidateReleaseDetailsTests(unittest.TestCase):
                                 "Change package name",
                             ],
                         },
+                        {
+                            "app_name": "gboard",
+                            "source": "rambler-enhancements",
+                            "force_enable": ["Rambler Productivity Tools"],
+                        },
+                        {
+                            "app_name": "gboard",
+                            "source": "gboard-tweaks",
+                            "force_enable": ["SwipeSelection"],
+                        },
+                        {
+                            "app_name": "gboard",
+                            "source": "encarnian",
+                            "force_enable": ["Modern Keypress Haptics"],
+                        },
                     ]
                 }
             ),
@@ -52,7 +73,7 @@ class ValidateReleaseDetailsTests(unittest.TestCase):
         )
         return build, config
 
-    def test_gboard_three_source_result_passes_when_supplemental_patches_are_applied(self) -> None:
+    def test_gboard_integrated_result_passes_when_supplemental_patches_are_applied(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             build, config = self._write_inputs(
@@ -62,6 +83,9 @@ class ValidateReleaseDetailsTests(unittest.TestCase):
                     "Enable Undo feature",
                     "Always incognito mode",
                     "Block tracking and analytics",
+                    "Rambler Productivity Tools",
+                    "SwipeSelection",
+                    "Modern Keypress Haptics",
                 ],
             )
             with (
@@ -70,7 +94,7 @@ class ValidateReleaseDetailsTests(unittest.TestCase):
             ):
                 validator.validate()
 
-    def test_gboard_three_source_result_fails_when_supplemental_patch_is_missing(self) -> None:
+    def test_gboard_integrated_result_fails_when_supplemental_patch_is_missing(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             build, config = self._write_inputs(
@@ -89,6 +113,49 @@ class ValidateReleaseDetailsTests(unittest.TestCase):
                     RuntimeError, "Block tracking and analytics"
                 ):
                     validator.validate()
+
+
+    def test_four_gboard_legs_require_distinct_fixed_packages(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build, config = self._write_inputs(
+                root,
+                [
+                    "Enable Undo feature",
+                    "Always incognito mode",
+                    "Block tracking and analytics",
+                    "Rambler Productivity Tools",
+                    "SwipeSelection",
+                    "Modern Keypress Haptics",
+                ],
+            )
+            payload = json.loads(config.read_text(encoding="utf-8"))
+            for source in ("pixelboard", "panta", "gboard-samsung"):
+                payload["patch_list"].append(
+                    {
+                        "app_name": "gboard",
+                        "source": source,
+                        "required": ["Package Rename"],
+                    }
+                )
+                (build / f"gboard-{source}.json").write_text(
+                    json.dumps(
+                        {
+                            "app_name": "gboard",
+                            "source": source,
+                            "status": "success",
+                            "applied_patches": ["Package Rename"],
+                            "output_package": validator.GBOARD_LEG_PACKAGES[source],
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+            config.write_text(json.dumps(payload), encoding="utf-8")
+            with (
+                mock.patch.object(validator, "BUILD_ROOT", build),
+                mock.patch.object(validator, "PATCH_CONFIG", config),
+            ):
+                validator.validate()
 
 
 if __name__ == "__main__":

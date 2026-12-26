@@ -79,6 +79,9 @@ def load_state(path: Path = STATE_FILE) -> dict:
 INTEGRATED_LEGS = {
     ("gboard", "adobo"): ("gboard", "jason"),
     ("gboard", "morning-entree"): ("gboard", "jason"),
+    ("gboard", "rambler-enhancements"): ("gboard", "jason"),
+    ("gboard", "gboard-tweaks"): ("gboard", "jason"),
+    ("gboard", "encarnian"): ("gboard", "jason"),
     ("mi-fitness", "d3vv3"): ("mi-fitness", "callmebeyonder"),
 }
 

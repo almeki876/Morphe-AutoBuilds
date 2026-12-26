@@ -27,6 +27,12 @@ source_labels = {
     'jason': 'jasonwu1994',
     'adobo': 'jkennethcarino',
     'morning-entree': 'Entree3k',
+    'rambler-enhancements': 'abotmaker',
+    'gboard-tweaks': 'leverageinventions',
+    'encarnian': 'encarnian',
+    'pixelboard': 'Akshayykadam',
+    'panta': 'nanbeimerco',
+    'gboard-samsung': 'vortexnode',
     'bholey': 'BholeyKaBhakt',
     'paresh': 'Paresh-Maheshwari',
     'dh6k': 'dh6k',
@@ -35,8 +41,14 @@ source_labels = {
     'd3vv3': 'd3vv3',
 }
 
-GBOARD_SOURCES = ('jason', 'adobo', 'morning-entree')
-GBOARD_SOURCE_LABEL = 'jasonwu1994 + jkennethcarino + Entree3k'
+GBOARD_SOURCES = (
+    'jason', 'adobo', 'morning-entree', 'rambler-enhancements',
+    'gboard-tweaks', 'encarnian',
+)
+GBOARD_SOURCE_LABEL = (
+    'jasonwu1994 + jkennethcarino + Entree3k + abotmaker + '
+    'leverageinventions + encarnian'
+)
 # One leg, several patch sources (integrated build). Primary source is
 # the matrix identity; any group source update rebuilds the same APK.
 MULTI_SOURCE_GROUPS = {

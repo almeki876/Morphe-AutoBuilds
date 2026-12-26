@@ -88,6 +88,7 @@ class ReleaseDetailsTests(unittest.TestCase):
                     "Always incognito mode",
                 ],
                 "required_patches_satisfied": True,
+                "output_package": "dev.jason.com.google.android.inputmethod.latin",
             }
             (build / "gboard-jason.json").write_text(
                 json.dumps(report), encoding="utf-8"
@@ -138,6 +139,7 @@ class ReleaseDetailsTests(unittest.TestCase):
                 json.dumps(
                     {
                         "patch_list": [
+                            {"app_name": "gboard", "source": "jason"},
                             {
                                 "app_name": "gboard",
                                 "source": "adobo",
@@ -148,6 +150,9 @@ class ReleaseDetailsTests(unittest.TestCase):
                                 "source": "morning-entree",
                                 "force_enable": ["Always incognito mode"],
                             },
+                            {"app_name": "gboard", "source": "rambler-enhancements", "force_enable": []},
+                            {"app_name": "gboard", "source": "gboard-tweaks", "force_enable": []},
+                            {"app_name": "gboard", "source": "encarnian", "force_enable": []},
                         ]
                     }
                 ),
@@ -192,7 +197,7 @@ class ReleaseDetailsTests(unittest.TestCase):
 
             self.assertIn("収録アプリ数:** 1", release_index)
             self.assertIn("ビルド構成数:** 1", release_index)
-            self.assertIn("Jason + Adobo + Morning-Entree", release_index)
+            self.assertIn("Jason + Adobo + Morning-Entree + Rambler Enhancements", release_index)
             self.assertIn("variants/jason/README.md", app_index)
             self.assertIn("開発者向け診断・ログ", variant_index)
             self.assertIn("Enable Undo feature", patches)
@@ -296,6 +301,7 @@ class CleanRebuildTests(unittest.TestCase):
             "applying_count": 1,
             "applied_patches": ["Some Jason patch"],
             "required_patches_satisfied": True,
+            "output_package": "dev.jason.com.google.android.inputmethod.latin",
         }
         (build / "gboard-jason.json").write_text(
             json.dumps(report), encoding="utf-8"
@@ -329,12 +335,16 @@ class CleanRebuildTests(unittest.TestCase):
             json.dumps(
                 {
                     "patch_list": [
+                        {"app_name": "gboard", "source": "jason"},
                         {"app_name": "gboard", "source": "adobo", "force_enable": []},
                         {
                             "app_name": "gboard",
                             "source": "morning-entree",
                             "force_enable": [],
                         },
+                        {"app_name": "gboard", "source": "rambler-enhancements", "force_enable": []},
+                        {"app_name": "gboard", "source": "gboard-tweaks", "force_enable": []},
+                        {"app_name": "gboard", "source": "encarnian", "force_enable": []},
                     ]
                 }
             ),

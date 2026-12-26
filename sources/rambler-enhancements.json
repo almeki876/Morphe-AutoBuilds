@@ -1,0 +1,15 @@
+[
+    {
+        "name": "rambler-enhancements"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "abotmaker",
+        "repo": "gboard-rambler-enhancements",
+        "tag": "latest"
+    }
+]

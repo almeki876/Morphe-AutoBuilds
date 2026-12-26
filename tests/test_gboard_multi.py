@@ -53,7 +53,23 @@ class GboardMultiSourceTests(unittest.TestCase):
             gboard_multi._effective_selection("morning-entree"),
             # "Always incognito mode" was removed from force_enable: the
             # patch fails on Gboard 18.8.3 (upstream Morning-Entree lag).
-            {"Block tracking and analytics"},
+            {
+                "Block tracking and analytics",
+                "Disable telemetry & federated learning",
+                "Remove promotional banners",
+            },
+        )
+        self.assertNotIn(
+            "App Name & ID",
+            gboard_multi._effective_selection("rambler-enhancements"),
+        )
+        self.assertEqual(
+            gboard_multi._effective_selection("gboard-tweaks"),
+            {"SwipeSelection", "Favemoji"},
+        )
+        self.assertNotIn(
+            "Encarnian Frosted Glass",
+            gboard_multi._effective_selection("encarnian"),
         )
 
     def test_restrict_bundle_disables_everything_except_requested(self):
@@ -72,7 +88,7 @@ class GboardMultiSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "no longer exist"):
             gboard_multi._restrict_bundle(entry, {"Removed"}, "example")
 
-    def test_patch_command_loads_three_bundles_without_global_exclusive(self):
+    def test_patch_command_loads_six_bundles_without_global_exclusive(self):
         command = [
             "java", "-Xmx6g", "-jar", "morphe.jar", "patch",
             "--force", "--continue-on-error",
@@ -98,7 +114,7 @@ class GboardMultiSourceTests(unittest.TestCase):
         normalized = [value.replace("\\", "/") for value in rewritten]
         self.assertIn("tools/adobo/adobo.mpp", normalized)
         self.assertIn("tools/morning-entree/morning-entree.mpp", normalized)
-        self.assertEqual(rewritten.count("-p"), 3)
+        self.assertEqual(rewritten.count("-p"), 6)
         options_index = rewritten.index("--options-file")
         self.assertEqual(
             rewritten[options_index + 1].replace("\\", "/"),
@@ -113,8 +129,38 @@ class GboardMultiSourceTests(unittest.TestCase):
         self.assertEqual(gboard_items[0]["source"], "jason")
         self.assertEqual(
             gboard_items[0]["patch_sources"],
-            ["jason", "adobo", "morning-entree"],
+            [
+                "jason", "adobo", "morning-entree",
+                "rambler-enhancements", "gboard-tweaks", "encarnian",
+            ],
         )
+
+    def test_gboard_app_update_builds_four_legs(self):
+        matrix = self._prepare_matrix(UPDATED_APPS="gboard")
+        gboard_items = [item for item in matrix if item.get("app_name") == "gboard"]
+        self.assertEqual(
+            [item["source"] for item in gboard_items],
+            ["pixelboard", "panta", "gboard-samsung", "jason"],
+        )
+        integrated = gboard_items[-1]
+        self.assertEqual(len(integrated["patch_sources"]), 6)
+
+    def test_leg_identities_are_distinct_and_fixed(self):
+        identities = gboard_multi.GBOARD_LEG_IDENTITIES
+        self.assertEqual(
+            set(identities), {"jason", "pixelboard", "panta", "gboard-samsung"}
+        )
+        self.assertEqual(len({package for package, _ in identities.values()}), 4)
+        self.assertEqual(len({label for _, label in identities.values()}), 4)
+        entry = {"patches": {"Package Rename": {"enabled": False, "options": {}}}}
+        gboard_multi._pin_jason_identity(entry)
+        rename = entry["patches"]["Package Rename"]
+        self.assertTrue(rename["enabled"])
+        self.assertEqual(
+            rename["options"]["package_name"],
+            "dev.jason.com.google.android.inputmethod.latin",
+        )
+        self.assertEqual(rename["options"]["app_display_name"], "GboardWu")
 
     def test_apk_update_builds_only_that_app(self):
         matrix = self._prepare_matrix(UPDATED_APPS="amazon-shopping")

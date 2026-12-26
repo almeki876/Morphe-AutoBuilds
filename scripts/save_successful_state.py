@@ -708,8 +708,11 @@ def _write_state(state: dict, path: Path = STATE_FILE) -> None:
 
 
 # Gboard is one chained build identified by its "jason" matrix entry; a failure
-# there must keep all three patch sources pending (see prepare_matrix.py).
-GBOARD_SOURCES = ("jason", "adobo", "morning-entree")
+# there must keep all integrated patch sources pending (see prepare_matrix.py).
+GBOARD_SOURCES = (
+    "jason", "adobo", "morning-entree", "rambler-enhancements",
+    "gboard-tweaks", "encarnian",
+)
 MULTI_SOURCE_GROUPS = (GBOARD_SOURCES, ("callmebeyonder", "d3vv3"))
 _FAILED_STATUSES = {"failure", "cancelled", "skipped"}
 

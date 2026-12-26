@@ -190,7 +190,7 @@ class HqM47Tests(unittest.TestCase):
         self.assertEqual(len(gboard), 1)
         self.assertEqual(gboard[0]["source"], "jason")
         self.assertEqual(
-            gboard[0]["patch_sources"], ["jason", "adobo", "morning-entree"]
+            gboard[0]["patch_sources"], ["jason", "adobo", "morning-entree", "rambler-enhancements", "gboard-tweaks", "encarnian"]
         )
 
     def test_resolved_sources_filtering_parity(self):
@@ -216,7 +216,7 @@ class HqM47Tests(unittest.TestCase):
         included = published.partition("## VirusTotal (app verdicts)")[0]
         self.assertEqual(included.count("Gboard"), 1)
         self.assertIn(
-            "jasonwu1994 + jkennethcarino + Entree3k", published
+            "jasonwu1994 + jkennethcarino + Entree3k + abotmaker", published
         )
 
 

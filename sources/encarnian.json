@@ -1,0 +1,15 @@
+[
+    {
+        "name": "encarnian"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "encarnian",
+        "repo": "gboard-enc-patches",
+        "tag": "latest"
+    }
+]

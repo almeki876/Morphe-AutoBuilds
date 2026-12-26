@@ -1,0 +1,15 @@
+[
+    {
+        "name": "pixelboard"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "Akshayykadam",
+        "repo": "PixelBoard",
+        "tag": "latest"
+    }
+]

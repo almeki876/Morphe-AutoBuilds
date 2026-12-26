@@ -2,7 +2,7 @@
   "_comment": [
     "Patch selection policy:",
     "- YouTube / YouTube Music may keep explicit options/force_enable overrides.",
-    "- Gboard is a multi-source exception; adobo and Morning-Entree keep explicit selections to avoid conflicts.",
+    "- Gboard ships four side-by-side legs: the Jason integrated build (Jason defaults plus explicit unique additions from adobo, Morning-Entree, Rambler Enhancements, GboardTweaks and Encarnian), PixelBoard, Panta and GboardSamsung. Supplemental and small-bundle legs keep explicit selections to avoid conflicts and ineffective options.",
     "- Yuucho is an app-specific exception and keeps Hide ADB status explicitly enabled.",
     "- Prime Video (Android TV) is released in two builds from the same upstream: the default ajstrick81 build and the ajstrick81-clone build, which force-enables Clone Prime Video so it installs side-by-side with the non-removable system app (issue #1555).",
     "- All other apps follow the current upstream bundle defaults; GitHub explicitly enables its supported Pitch black (AMOLED) theme patch.",
@@ -622,7 +622,138 @@
       "disable": [],
       "force_enable": [
         "Block tracking and analytics",
-        "Change package name"
+        "Change package name",
+        "Disable telemetry & federated learning",
+        "Remove promotional banners"
+      ]
+    },
+    {
+      "app_name": "gboard",
+      "source": "rambler-enhancements",
+      "disable": [],
+      "force_enable": [
+        "Rambler AI Write & Saved Prompts",
+        "Rambler App Context",
+        "Rambler Contact Names",
+        "Rambler Cursor-Aware Editing",
+        "Rambler Custom Instructions",
+        "Rambler Personal Dictionary",
+        "Rambler Productivity Tools",
+        "Rambler Waveform Animation"
+      ],
+      "required": [
+        "Rambler AI Write & Saved Prompts",
+        "Rambler App Context",
+        "Rambler Contact Names",
+        "Rambler Cursor-Aware Editing",
+        "Rambler Custom Instructions",
+        "Rambler Personal Dictionary",
+        "Rambler Productivity Tools",
+        "Rambler Waveform Animation"
+      ]
+    },
+    {
+      "app_name": "gboard",
+      "source": "gboard-tweaks",
+      "disable": [],
+      "force_enable": [
+        "SwipeSelection",
+        "Favemoji"
+      ],
+      "required": [
+        "SwipeSelection",
+        "Favemoji"
+      ]
+    },
+    {
+      "app_name": "gboard",
+      "source": "encarnian",
+      "disable": [],
+      "force_enable": [
+        "Backspace Repeat Haptic Feedback",
+        "Custom Keyboard Colors",
+        "Disable One-Handed Mode on Long-Press Enter",
+        "Enter Key Tasker Event",
+        "Glide Trail Customization",
+        "Modern Keypress Haptics"
+      ],
+      "required": [
+        "Backspace Repeat Haptic Feedback",
+        "Custom Keyboard Colors",
+        "Disable One-Handed Mode on Long-Press Enter",
+        "Enter Key Tasker Event",
+        "Glide Trail Customization",
+        "Modern Keypress Haptics"
+      ]
+    },
+    {
+      "app_name": "gboard",
+      "source": "pixelboard",
+      "options": [
+        {
+          "patch": "Package Rename",
+          "key": "app_display_name",
+          "value": "PixelBoard"
+        }
+      ],
+      "disable": [],
+      "force_enable": [
+        "AI Writing Tools",
+        "Advanced Voice Typing",
+        "Package Rename"
+      ],
+      "required": [
+        "AI Writing Tools",
+        "Advanced Voice Typing",
+        "Package Rename"
+      ]
+    },
+    {
+      "app_name": "gboard",
+      "source": "panta",
+      "options": [
+        {
+          "patch": "Package Rename",
+          "key": "app_display_name",
+          "value": "Panta"
+        }
+      ],
+      "disable": [],
+      "force_enable": [
+        "AI Writing Tools",
+        "Advanced Voice Typing",
+        "Mozkey Japanese Engine",
+        "Package Rename",
+        "Panta Branding",
+        "Panta Science Theme"
+      ],
+      "required": [
+        "AI Writing Tools",
+        "Advanced Voice Typing",
+        "Mozkey Japanese Engine",
+        "Package Rename",
+        "Panta Branding",
+        "Panta Science Theme"
+      ]
+    },
+    {
+      "app_name": "gboard",
+      "source": "gboard-samsung",
+      "options": [
+        {
+          "patch": "Package Rename",
+          "key": "package_name",
+          "value": "gboardsamsung.com.google.android.inputmethod.latin"
+        },
+        {
+          "patch": "Package Rename",
+          "key": "app_display_name",
+          "value": "GboardSamsung"
+        }
+      ],
+      "disable": [],
+      "required": [
+        "Package Rename"
       ]
     },
     {

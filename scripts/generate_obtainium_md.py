@@ -109,6 +109,9 @@ NAME_OVERRIDES = {
     ("prime-video-android-tv", "ajstrick81"): "Prime Video (Android TV)",
     ("prime-video-android-tv", "ajstrick81-clone"): "Prime Video (Android TV) (Clone)",
     ("gboard", "jason"): "Gboard (Jason + Adobo + Morning-Entree)",
+    ("gboard", "pixelboard"): "PixelBoard",
+    ("gboard", "panta"): "Panta",
+    ("gboard", "gboard-samsung"): "GboardSamsung",
     ("mi-fitness", "callmebeyonder"): "Mi Fitness (callMeBeyonder + d3vv3)",
     ("github", "amfakh"): "GitHub",
     ("soundcloud", "v4n1x"): "SoundCloud",
@@ -120,7 +123,13 @@ NAME_OVERRIDES = {
 
 # Targets covered by another target's single combined button.
 COMBINED_TARGETS = {
-    ("gboard", "jason"): [("gboard", "adobo"), ("gboard", "morning-entree")],
+    ("gboard", "jason"): [
+        ("gboard", "adobo"),
+        ("gboard", "morning-entree"),
+        ("gboard", "rambler-enhancements"),
+        ("gboard", "gboard-tweaks"),
+        ("gboard", "encarnian"),
+    ],
     ("mi-fitness", "callmebeyonder"): [("mi-fitness", "d3vv3")],
 }
 

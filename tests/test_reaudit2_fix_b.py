@@ -43,12 +43,18 @@ class CacheUpdateModelTest(unittest.TestCase):
         # uploads + up to 184 prune deletes.
         self.assertEqual(breakdown["base_apk_cache_update"], 480)
         # Patch-bundle update: 1 listing walk at the cap (8) +
-        # 43 sources x 3 uploads (bundle files + manifest).
-        self.assertEqual(breakdown["patch_bundle_cache_update"], 137)
+        # every configured source x 3 uploads (bundle + manifest).
+        # The source count is read from sources/ by the model, so
+        # adding a source updates the estimate instead of staling it.
+        self.assertEqual(
+            breakdown["patch_bundle_cache_update"],
+            8 + quota.PATCH_SOURCES * 3,
+        )
         # Tripwire polls: 6 h cap / 120 s cadence.
         self.assertEqual(breakdown["tripwire_poll"], 180)
-        self.assertEqual(sum(breakdown.values()), 2856)
-        self.assertEqual(quota.estimate_run_calls(92), 2856)
+        self.assertEqual(
+            sum(breakdown.values()), quota.estimate_run_calls(92)
+        )
 
     def test_cache_update_terms_scale_with_candidates(self):
         small = quota.estimate_breakdown(10)
@@ -62,7 +68,12 @@ class WindowModelTest(unittest.TestCase):
     def test_first_window_is_phase_estimate_not_total(self):
         # Download + build phases and everything before them;
         # upload/tail/base-cache-update spend from later windows.
-        self.assertEqual(quota.first_window_calls(92), 1373)
+        # 1,373 was the value at 43 sources; each added source adds
+        # its upstream check and cache-update uploads to the window.
+        self.assertEqual(
+            quota.first_window_calls(92),
+            1373 + (quota.PATCH_SOURCES - 43) * 3,
+        )
         self.assertLess(
             quota.first_window_calls(92), quota.estimate_run_calls(92)
         )
@@ -70,7 +81,10 @@ class WindowModelTest(unittest.TestCase):
     def test_full_build_not_refused_at_1500_of_5000(self):
         # Reaudit2 M-1 false-stop: required was the whole-run
         # total (2,059) and deferred this dispatch.
-        self.assertEqual(quota.required_headroom(92, 5000), 1373)
+        self.assertEqual(
+            quota.required_headroom(92, 5000),
+            1373 + (quota.PATCH_SOURCES - 43) * 3,
+        )
         self.assertEqual(
             quota.main(
                 ["--legs", "92", "--remaining", "1500", "--limit", "5000"]

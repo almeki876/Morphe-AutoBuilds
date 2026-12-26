@@ -47,8 +47,8 @@ of being waved at:
   the model.)
 - patch-bundle cache restore in build legs: listing + download
   ~ 2/leg.
-- fixed uncounted: upstream source checks (43 sources), issue
-  listing/close/report surfaces and state persistence ~ 93.
+- fixed uncounted: upstream source checks (one per sources/*.json),
+  issue listing/close/report surfaces and state persistence.
 
 PDCA reaudit2 (P-15) found the cache UPDATE jobs still outside
 the model, and they are candidate-proportional, not fixed:
@@ -119,6 +119,7 @@ import json
 import math
 import subprocess
 import sys
+from pathlib import Path
 
 # Per-leg and tail costs; see the module docstring for derivation.
 DOWNLOAD_LEG_CALLS = 5
@@ -143,17 +144,20 @@ PATCH_BUNDLE_RESTORE_CALLS = 2
 # capped at 800 by cache policy (P-22), so 8 pages bound it.
 CACHE_ASSETS_ESTIMATE = 800
 CACHE_LISTING_FIXED_CALLS = 2  # releases list + release lookup
-# Fixed uncounted spend: 43 upstream source checks + issue/state
-# surfaces (~50).
-UNCOUNTED_FIXED_CALLS = 93
+# Fixed uncounted spend: one upstream check per configured source
+# plus issue/state surfaces (~50). Counted from sources/ so adding a
+# source cannot silently stale the estimate.
+PATCH_SOURCES = len(
+    list((Path(__file__).resolve().parent.parent / "sources").glob("*.json"))
+)
+UNCOUNTED_FIXED_CALLS = PATCH_SOURCES + 50
 # Cache-update spend (PDCA reaudit2, P-15).  Base-APK candidates
 # are the APK plus its origin sidecar; each is uploaded once and
 # can force one prune delete at the asset cap.  Patch-bundle
-# updates are per configured source (43 under sources/): bundle
+# updates are per configured source (sources/*.json): bundle
 # files + integrity manifest uploads in the all-changed worst
 # case.  Tripwire polls every 120 s up to its 6 h cap.
 CACHE_UPDATE_CANDIDATES_PER_LEG = 2
-PATCH_SOURCES = 43
 PATCH_UPDATE_CALLS_PER_SOURCE = 3
 TRIPWIRE_POLL_CALLS = 180  # 6 h / 120 s
 TRIPWIRE_FIRST_WINDOW_POLLS = 30  # 1 h / 120 s

@@ -1,0 +1,15 @@
+[
+    {
+        "name": "gboard-samsung"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "vortexnode",
+        "repo": "GboardSamsung",
+        "tag": "latest"
+    }
+]

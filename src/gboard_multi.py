@@ -1,7 +1,9 @@
 """Morphe multi-source patch integration (one leg, several bundles).
 
-Gboard combines Jason's bundle with selected patches from Adobo and
-Morning-Entree on the same APK. Mi Fitness combines callMeBeyonder and
+Gboard's Jason leg combines Jason's bundle with selected unique patches
+from Adobo, Morning-Entree, Rambler Enhancements, GboardTweaks and
+Encarnian on the same APK. PixelBoard, Panta and GboardSamsung are
+separate side-by-side legs and never enter this adapter. Mi Fitness combines callMeBeyonder and
 d3vv3 in one leg (user order 2026-12-26; conflict check: 9 patches,
 distinct names/targets, no overlap). Normal apps continue to use a
 single upstream bundle and its current defaults.
@@ -9,7 +11,7 @@ single upstream bundle and its current defaults.
 The adapter works at the Morphe command boundary so the existing APK download,
 validation, reporting and signing pipeline stays unchanged. It asks the
 *actual cached bundles* to generate an options file, keeps Jason's current
-upstream defaults, and turns the two supplemental bundles into explicit
+upstream defaults, and turns the supplemental bundles into explicit
 allowlists from my-patch-config.json. Known semantic duplicates are suppressed
 in favor of Jason's implementation so the original requested intent remains in
 configuration without double-patching the same Gboard feature.
@@ -28,7 +30,13 @@ from typing import Callable, Sequence
 
 GBOARD_PACKAGE = "com.google.android.inputmethod.latin"
 PRIMARY_SOURCE = "jason"
-EXTRA_SOURCES = ("adobo", "morning-entree")
+EXTRA_SOURCES = (
+    "adobo",
+    "morning-entree",
+    "rambler-enhancements",
+    "gboard-tweaks",
+    "encarnian",
+)
 
 # Jason's current defaults already provide these same user-facing functions.
 # Applying a second implementation from another bundle risks patching the same
@@ -42,6 +50,29 @@ CONFLICT_SUPPRESSED = {
     "morning-entree": {
         "Change package name",             # Jason: Package Rename
     },
+    "rambler-enhancements": {
+        "App Name & ID",                   # Jason: Package Rename
+    },
+    "gboard-tweaks": {
+        "KeyShortcut",                     # Jason: Long-Press Editing Shortcuts
+    },
+    "encarnian": {
+        "Encarnian Frosted Glass",         # Jason: Frosted Glass
+        "Rounded Keyboard Panel + Toolbar Clearance",  # Jason: Rounded Keyboard Panel
+    },
+}
+
+# The four Gboard legs install side by side, so each leg's output
+# identity is fixed here / in my-patch-config.json and re-checked on
+# the finished APK (src.__main__._verify_output_identity).
+GBOARD_LEG_IDENTITIES = {
+    "jason": ("dev.jason.com.google.android.inputmethod.latin", "GboardWu"),
+    "pixelboard": ("com.akshaykadam.pixelboard", "PixelBoard"),
+    "panta": ("dev.mozkey.panta.gboard", "Panta"),
+    "gboard-samsung": (
+        "gboardsamsung.com.google.android.inputmethod.latin",
+        "GboardSamsung",
+    ),
 }
 
 # app -> (primary source, extra sources, restrict primary to force_enable)
@@ -134,6 +165,30 @@ def _restrict_bundle(entry: dict, requested: set[str], source: str) -> None:
         value["enabled"] = True
 
 
+def _pin_jason_identity(primary_entry: dict) -> None:
+    """Fix the Jason leg package/app name in the generated options.
+
+    Jason's defaults already rename to dev.jason.* / GboardWu, but the
+    four-leg side-by-side contract must not drift if upstream changes
+    a default: set both options explicitly and fail if the patch or
+    its options disappear.
+    """
+    patches = primary_entry.get("patches")
+    if not isinstance(patches, dict):
+        raise RuntimeError("Invalid Morphe options JSON for jason: patches missing")
+    rename = patches.get("Package Rename")
+    if not isinstance(rename, dict):
+        raise RuntimeError("Jason Package Rename patch no longer exists")
+    package, app_name = GBOARD_LEG_IDENTITIES["jason"]
+    rename["enabled"] = True
+    options = rename.get("options")
+    if not isinstance(options, dict):
+        options = {}
+        rename["options"] = options
+    options["package_name"] = package
+    options["app_display_name"] = app_name
+
+
 def _create_options_file(
     command: Sequence[str],
     primary_bundle: Path,
@@ -212,6 +267,8 @@ def _create_options_file(
     for source in extra_sources:
         entry = _bundle_entry(options, extra_bundles[source])
         _restrict_bundle(entry, _effective_selection(source, app), source)
+    if app == "gboard":
+        _pin_jason_identity(primary_entry)
 
     options_path.write_text(
         json.dumps(options, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

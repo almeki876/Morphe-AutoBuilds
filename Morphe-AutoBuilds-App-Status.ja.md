@@ -62,6 +62,12 @@
 | Gboard | jasonwu1994 | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | OK |
 | Gboard | jkennethcarino | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | jasonwu1994版に統合 |
 | Gboard | Entree3k | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | jasonwu1994版に統合 |
+| Gboard | abotmaker | — | — | 未ビルド |
+| Gboard | leverageinventions | — | — | 未ビルド |
+| Gboard | encarnian | — | — | 未ビルド |
+| Gboard | Akshayykadam | — | — | 未ビルド |
+| Gboard | nanbeimerco | — | — | 未ビルド |
+| Gboard | vortexnode | — | — | 未ビルド |
 | Prime Video (Android TV) | ajstrick81 | `6.24.7+v16.0.0.332-allAbis` | 2026-12-25 22:08 | OK |
 | Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.7+v16.0.0.332-allAbis` | 2026-12-25 22:08 | OK |
 | Poweramp | mwbra130 | `build-1031-bundle-play` | 2026-12-18 04:03 | OK |

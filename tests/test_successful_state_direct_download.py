@@ -201,9 +201,11 @@ class RefreshObtainiumCatalogTests(unittest.TestCase):
             imported = json.loads(
                 (Path(tmp) / "obtainium-apps.json").read_text(encoding="utf-8")
             )
-            # 92 = previous 91 plus the single combined Mi Fitness
-            # (callMeBeyonder + d3vv3) entry added 2026-12-26.
-            self.assertEqual(len(imported["apps"]), 92)
+            # 95 = 92 after the combined Mi Fitness entry, plus the
+            # three new standalone Gboard legs (PixelBoard, Panta,
+            # GboardSamsung) added 2026-12-26. The Jason-integrated
+            # leg keeps its existing single entry.
+            self.assertEqual(len(imported["apps"]), 95)
             self.assertTrue((Path(tmp) / "obtainium").is_dir())
 
 

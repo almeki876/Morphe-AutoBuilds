@@ -62,6 +62,12 @@ Last built version and last successful release (date and time, JST) for every co
 | Gboard | jasonwu1994 | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | OK |
 | Gboard | jkennethcarino | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
 | Gboard | Entree3k | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
+| Gboard | abotmaker | — | — | Not yet built |
+| Gboard | leverageinventions | — | — | Not yet built |
+| Gboard | encarnian | — | — | Not yet built |
+| Gboard | Akshayykadam | — | — | Not yet built |
+| Gboard | nanbeimerco | — | — | Not yet built |
+| Gboard | vortexnode | — | — | Not yet built |
 | Prime Video (Android TV) | ajstrick81 | `6.24.7+v16.0.0.332-allAbis` | 2026-12-25 22:08 | OK |
 | Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.7+v16.0.0.332-allAbis` | 2026-12-25 22:08 | OK |
 | Poweramp | mwbra130 | `build-1031-bundle-play` | 2026-12-18 04:03 | OK |

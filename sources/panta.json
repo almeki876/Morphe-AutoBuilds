@@ -1,0 +1,15 @@
+[
+    {
+        "name": "panta"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "nanbeimerco",
+        "repo": "Panta-Morphe",
+        "tag": "latest"
+    }
+]

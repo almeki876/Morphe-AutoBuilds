@@ -1,0 +1,15 @@
+[
+    {
+        "name": "gboard-tweaks"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "leverageinventions",
+        "repo": "GboardTweaks",
+        "tag": "latest"
+    }
+]

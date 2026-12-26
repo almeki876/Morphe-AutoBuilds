@@ -64,6 +64,12 @@ SOURCE_LABELS = {
     "jason": "jasonwu1994",
     "adobo": "jkennethcarino",
     "morning-entree": "Entree3k",
+    "rambler-enhancements": "abotmaker",
+    "gboard-tweaks": "leverageinventions",
+    "encarnian": "encarnian",
+    "pixelboard": "Akshayykadam",
+    "panta": "nanbeimerco",
+    "gboard-samsung": "vortexnode",
     "bholey": "BholeyKaBhakt",
     "paresh": "Paresh-Maheshwari",
     "dh6k": "dh6k",
@@ -283,8 +289,14 @@ def _source_url(source: str) -> str:
     return f"https://github.com/{user}/{repo}"
 
 
-GBOARD_SOURCES = ("jason", "adobo", "morning-entree")
-GBOARD_SOURCE_LABEL = "jasonwu1994 + jkennethcarino + Entree3k"
+GBOARD_SOURCES = (
+    "jason", "adobo", "morning-entree", "rambler-enhancements",
+    "gboard-tweaks", "encarnian",
+)
+GBOARD_SOURCE_LABEL = (
+    "jasonwu1994 + jkennethcarino + Entree3k + abotmaker + "
+    "leverageinventions + encarnian"
+)
 MULTI_SOURCE_GROUPS = {
     "gboard": (GBOARD_SOURCES, GBOARD_SOURCE_LABEL),
     "mi-fitness": (("callmebeyonder", "d3vv3"), "callMeBeyonder + d3vv3"),

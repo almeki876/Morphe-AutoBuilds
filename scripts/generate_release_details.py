@@ -10,9 +10,9 @@ Hierarchy:
           -> build.md
           -> developer/README.md
 
-Gboard is the deliberate exception: its single ``jason`` matrix variant is an
-integrated Jason + Adobo + Morning-Entree build.  Other apps may legitimately
-have multiple source variants in the same Release, so they are never collapsed.
+Gboard ships four side-by-side legs. Its ``jason`` matrix variant is an
+integrated six-source build; PixelBoard, Panta and GboardSamsung are
+separate variants in the same Release and are never collapsed into it.
 """
 
 from __future__ import annotations
@@ -60,7 +60,10 @@ from scripts.virustotal_report import (
 )
 
 
-GBOARD_SOURCES = ("jason", "adobo", "morning-entree")
+GBOARD_SOURCES = (
+    "jason", "adobo", "morning-entree", "rambler-enhancements",
+    "gboard-tweaks", "encarnian",
+)
 GBOARD_CONFLICT_SUPPRESSED = {
     "adobo": {
         "Enable OCR feature",
@@ -68,6 +71,12 @@ GBOARD_CONFLICT_SUPPRESSED = {
         "Enable key shape selection",
     },
     "morning-entree": {"Change package name"},
+    "rambler-enhancements": {"App Name & ID"},
+    "gboard-tweaks": {"KeyShortcut"},
+    "encarnian": {
+        "Encarnian Frosted Glass",
+        "Rounded Keyboard Panel + Toolbar Clearance",
+    },
 }
 
 
@@ -113,7 +122,7 @@ def _label_source(source: str) -> str:
 
 def _source_display(app: str, source: str) -> str:
     if app == "gboard" and source == "jason":
-        return "Jason + Adobo + Morning-Entree (3-source integrated)"
+        return "Jason + Adobo + Morning-Entree + Rambler Enhancements + GboardTweaks + Encarnian (6-source integrated)"
     if app == "mi-fitness" and source == "callmebeyonder":
         return "callMeBeyonder + d3vv3 (2-source integrated)"
     return _label_source(source)
@@ -273,7 +282,10 @@ def _patch_source_for(
     patch: str,
     gboard_extra: dict[str, set[str]],
 ) -> str:
-    if app not in ("gboard", "mi-fitness"):
+    if (app, default_source) not in (
+        ("gboard", "jason"),
+        ("mi-fitness", "callmebeyonder"),
+    ):
         return default_source
     for source, names in gboard_extra.items():
         if patch in names:
@@ -551,15 +563,24 @@ def _render_build_page(app: str, report: dict, run_url: str) -> str:
                 "両ソースとも明示allowlistだけを有効化します。",
             ]
         )
-    if app == "gboard":
+    if app == "gboard" and source == "jason":
         lines.extend(
             [
                 "",
-                "## Gboard 3-source integration",
+                "## Gboard 6-source integration",
                 "",
-                "1つのAPKに **Jason + Adobo + Morning-Entree** の3ソースを統合しています。",
-                "補助2ソースは明示allowlistだけを有効化し、Jasonと重複する機能はJason側を優先して抑止します。",
+                "1つのAPKに **Jason + Adobo + Morning-Entree + Rambler Enhancements + GboardTweaks + Encarnian** の6ソースを統合しています。",
+                "補助5ソースは明示allowlistだけを有効化し、Jasonと重複する機能はJason側を優先して抑止します。",
                 "Release details公開前に、補助ソースの有効パッチが実際に `Applied:` と報告されたことも検証します。",
+            ]
+        )
+    if app == "gboard" and source == "panta":
+        lines.extend(
+            [
+                "",
+                "## Panta Japanese data",
+                "",
+                "Mozkey辞書（mozc.data、約19MB）と任意のZenzモデル（約74MB）はAPKに同梱されません。初回はPanta設定の「日本語入力」→「データ管理（辞書・AIモデル）」からGitHub Releases経由でダウンロード（SHA-256検証付き）するか、ローカルファイルを取り込んでください。辞書未導入時はGboard標準の日本語エンジンで動作します。",
             ]
         )
     if run_url:

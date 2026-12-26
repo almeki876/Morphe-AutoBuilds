@@ -43,7 +43,14 @@ JST = timezone(timedelta(hours=9), name="JST")
 # Config legs superseded by an integrated build leg: their last
 # standalone assets (2026-08) must not stay in the catalog next to
 # the current integrated APK (2026-12-25 reinspection A-D4).
-SUPERSEDED_TARGETS = {("gboard", "adobo"), ("gboard", "morning-entree"), ("mi-fitness", "d3vv3")}
+SUPERSEDED_TARGETS = {
+    ("gboard", "adobo"),
+    ("gboard", "morning-entree"),
+    ("gboard", "rambler-enhancements"),
+    ("gboard", "gboard-tweaks"),
+    ("gboard", "encarnian"),
+    ("mi-fitness", "d3vv3"),
+}
 
 ARCH_ORDER = {
     "universal": 0,
