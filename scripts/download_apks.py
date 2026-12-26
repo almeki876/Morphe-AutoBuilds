@@ -25,17 +25,22 @@ def _find_tools(source: str) -> tuple[list[Path], Path, Path]:
     is_morphe = any("morphe" in f.name.lower() and f.suffix == ".jar" for f in files)
     is_morphe = is_morphe or any(f.suffix == ".mpp" for f in files)
     is_morphe = is_morphe or "morphe" in source.lower() or "custom" in source.lower()
-    cli = (
-        utils.find_morphe_cli(files)
-        if is_morphe
-        else utils.find_file(files, contains="revanced-cli", suffix=".jar")
-    )
-    bundle = (
-        utils.find_latest_patch_bundle(files, (".mpp",))
-        if is_morphe
-        else utils.find_latest_patch_bundle(files, (".rvp", ".mpp"))
-        or utils.find_file(files, contains="patches", suffix=".jar")
-    )
+    reseam_bundle = utils.find_latest_patch_bundle(files, (".reseam",))
+    if reseam_bundle is not None:
+        cli = utils.find_file(files, prefix="reseam-")
+        bundle = reseam_bundle
+    else:
+        cli = (
+            utils.find_morphe_cli(files)
+            if is_morphe
+            else utils.find_file(files, contains="revanced-cli", suffix=".jar")
+        )
+        bundle = (
+            utils.find_latest_patch_bundle(files, (".mpp",))
+            if is_morphe
+            else utils.find_latest_patch_bundle(files, (".rvp", ".mpp"))
+            or utils.find_file(files, contains="patches", suffix=".jar")
+        )
     if not cli or not bundle:
         raise RuntimeError(f"Could not locate CLI/bundle for {source}: {files}")
     return files, cli, bundle

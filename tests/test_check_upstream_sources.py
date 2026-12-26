@@ -93,11 +93,11 @@ class DetectionHealthTests(unittest.TestCase):
         )
 
     def test_format_change_newer_plain_release_without_bundle(self) -> None:
-        # revanced-anddea shape: v5.0.0 ships only .reseam, the old
-        # bundle tag kept reporting UNCHANGED.
+        # A newer plain release with no accepted bundle asset
+        # (unknown future format) must not report UNCHANGED.
         releases = [
             {"tag_name": "v5.0.0", "published_at": "2026-12-24T00:00:00Z",
-             "assets": [{"name": "patches.json"}, {"name": "rvx-patches.reseam"}]},
+             "assets": [{"name": "patches.json"}, {"name": "rvx-patches.zip"}]},
             {"tag_name": "v4.4.0-dev.9", "published_at": "2026-11-23T00:00:00Z",
              "assets": [{"name": "patches-4.4.0-dev.9.rvp"}]},
         ]
@@ -115,44 +115,35 @@ class DetectionHealthTests(unittest.TestCase):
              "assets": [{"name": "patches-4.4.0-dev.9.rvp"}]},
         ]
 
-    def test_anddea_reseam_interim_exception_until_deadline(self) -> None:
-        # Owner decision 2026-12-26: known v5 .reseam shape is
-        # decided-pending-Reseam until 2027-01-31, recorded as a
-        # note, not a failure (no wolf-boy alert every cycle).
+    def test_anddea_reseam_release_is_accepted_no_exception(self) -> None:
+        # .reseam is a registered bundle kind: the v5 release
+        # resolves as the newest bundle release and produces no
+        # health failure and no exception note (no silent hold).
+        releases = self._anddea_releases()
+        selected = check_upstream_sources._select_tag(
+            releases, "published_at",
+            check_upstream_sources._github_release_has_patch_bundle,
+        )
+        self.assertEqual(selected, "v5.0.0")
         reasons = self._diagnostics(
-            self._anddea_releases(), "v4.4.0-dev.9",
+            releases, selected,
             owner="anddea", repo="revanced-patches",
-            today=date(2027, 1, 31),
         )
         self.assertEqual(reasons, [])
-        notes = check_upstream_sources._LAST_RELEASE_NOTES
-        self.assertEqual(len(notes), 1)
-        self.assertIn("decided-pending-Reseam", notes[0])
-        self.assertIn("2027-01-31", notes[0])
+        self.assertEqual(check_upstream_sources._LAST_RELEASE_NOTES, [])
 
-    def test_anddea_reseam_exception_expires_after_deadline(self) -> None:
-        reasons = self._diagnostics(
-            self._anddea_releases(), "v4.4.0-dev.9",
-            owner="anddea", repo="revanced-patches",
-            today=date(2027, 2, 1),
-        )
-        self.assertEqual(len(reasons), 1)
-        self.assertIn("EXPIRED", reasons[0])
-
-    def test_new_mismatch_still_alerts_during_exception(self) -> None:
-        # v6 line, v5 without .reseam, and another source with the
-        # same shape are all NEW mismatches: still failures.
-        for releases, owner, repo in (
-            (self._anddea_releases(tag="v6.0.0"), "anddea", "revanced-patches"),
-            (self._anddea_releases(assets=[{"name": "patches.zip"}]),
-             "anddea", "revanced-patches"),
-            (self._anddea_releases(), "other", "revanced-patches"),
-        ):
+    def test_newer_release_without_any_bundle_still_alerts(self) -> None:
+        # A future format change (no accepted bundle asset) is
+        # still a loud detection failure, for anddea and others.
+        for owner in ("anddea", "other"):
             reasons = self._diagnostics(
-                releases, "v4.4.0-dev.9", owner=owner, repo=repo,
-                today=date(2026, 12, 26),
+                self._anddea_releases(
+                    tag="v6.0.0", assets=[{"name": "patches.zip"}]
+                ),
+                "v5.0.0", owner=owner, repo="revanced-patches",
             )
-            self.assertEqual(len(reasons), 1, (owner, repo, reasons))
+            self.assertEqual(len(reasons), 1, (owner, reasons))
+            self.assertIn(".reseam", reasons[0])
 
     def test_channel_non_bundle_release_is_not_format_change(self) -> None:
         releases = [

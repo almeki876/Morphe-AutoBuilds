@@ -886,7 +886,7 @@ def download_required(source: str) -> tuple[list[Path], str]:
                     continue
                 # 拡張子だけで判定（CLIのファイル名は上流が自由に変更できる）。
                 # .mpp はMorphe系パッチ形式、.jar はCLI本体（sources/javadocは除く）。
-                if aname.endswith(".mpp") or (
+                if aname == "reseam-linux-x64" or aname.endswith(".mpp") or (
                     aname.endswith(".jar")
                     and "sources" not in aname.lower()
                     and "javadoc" not in aname.lower()

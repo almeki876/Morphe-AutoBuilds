@@ -29,7 +29,7 @@ class AnddeaBrandingConfigTests(unittest.TestCase):
             options[("Custom branding for YouTube", "customIcon")],
             "patch-assets/anddea/youtube/xisr_evergreen",
         )
-        self.assertNotIn(("Custom branding for YouTube", "appIcon"), options)
+        self.assertEqual(options[("Custom branding for YouTube", "appIcon")], "custom")
         self.assertFalse(any("Custom branding name for YouTube" == patch for patch, _ in options))
         self.assertFalse(any("Custom header for YouTube" == patch for patch, _ in options))
         self.assertFalse(any("Force player buttons background" == patch for patch, _ in options))
@@ -44,7 +44,7 @@ class AnddeaBrandingConfigTests(unittest.TestCase):
             options[("Custom branding for YouTube Music", "customIcon")],
             "patch-assets/anddea/youtube-music/xisr_yellow",
         )
-        self.assertNotIn(("Custom branding for YouTube Music", "appIcon"), options)
+        self.assertEqual(options[("Custom branding for YouTube Music", "appIcon")], "custom")
         self.assertFalse(any("Custom branding name for YouTube Music" == patch for patch, _ in options))
         self.assertFalse(any("Custom header for YouTube Music" == patch for patch, _ in options))
 

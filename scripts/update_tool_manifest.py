@@ -106,7 +106,7 @@ def _version_key(tag: str) -> tuple:
 def _is_patch_asset_name(name: object) -> bool:
     """Match the patch bundle formats check-upstream accepts."""
     normalized = str(name or "").casefold()
-    return normalized.endswith((".mpp", ".rvp")) or (
+    return normalized.endswith((".mpp", ".rvp", ".reseam")) or (
         normalized.endswith(".jar") and "patch" in normalized
     )
 

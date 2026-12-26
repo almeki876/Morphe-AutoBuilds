@@ -868,6 +868,41 @@ def get_supported_version_candidates(
     # CLI-kind detection lives in src/cli_compat.py (single source of truth);
     # imported locally to avoid a circular import (cli_compat itself uses
     # this module's run_process()).
+    if str(patches).endswith(".reseam"):
+        # Reseam: compatible versions come from the signed release
+        # index (patches.json beside the bundle), validated
+        # fail-closed against the pinned bundle signer.  No CLI
+        # list-versions call exists for this engine.
+        import json as _json
+
+        from src import reseam_index
+
+        index_path = Path(patches).parent / "patches.json"
+        try:
+            index = reseam_index.parse_index(
+                _json.loads(index_path.read_text(encoding="utf-8")),
+                expected_public_key=reseam_index.ANDDEA_BUNDLE_PUBLIC_KEY,
+            )
+        except Exception as error:
+            raise SupportedVersionLookupError(
+                f"Reseam patches.json beside {patches} is missing or "
+                f"rejected: {error}"
+            ) from error
+        release = reseam_index.latest_stable_release(index)
+        versions = reseam_index.compatible_versions(release, package_name)
+        if not versions:
+            raise SupportedVersionLookupError(
+                f"Reseam bundle declares no compatible version for "
+                f"{package_name}"
+            )
+        candidates = [VersionCandidate(name=v) for v in versions]
+        candidates.sort(key=candidate_order_key, reverse=True)
+        logging.info(
+            "Reseam compatible versions for %s: %s",
+            package_name,
+            [candidate.describe() for candidate in candidates],
+        )
+        return candidates
     from src import cli_compat
     kind = cli_compat.detect_cli_kind(Path(cli))
     is_morphe_cli = kind == cli_compat.MORPHE

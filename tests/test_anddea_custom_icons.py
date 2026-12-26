@@ -75,11 +75,10 @@ class AnddeaCustomIconTests(unittest.TestCase):
             "Custom header for YouTube Music",
         }
         self.assertFalse(any(option.get("patch") in retired_patches for option in all_options))
-        self.assertFalse(
-            any(
-                option.get("key") == "appIcon"
-                for option in all_options
-            )
+        # Reseam: appIcon=custom selects the custom icon folder.
+        self.assertEqual(
+            [o["value"] for o in all_options if o.get("key") == "appIcon"],
+            ["custom", "custom"],
         )
 
     def test_custom_icon_folders_match_anddea_copy_contract(self) -> None:

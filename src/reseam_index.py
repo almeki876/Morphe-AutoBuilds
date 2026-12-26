@@ -1,14 +1,13 @@
 """Reseam ``patches.json`` release-index parsing (project stage 2).
 
-Owner decision 2026-12-26: anddea Reseam support is an approved
-project, with an interim detection exception until 2027-01-31
-(see scripts/check_upstream_sources.py).  This module is the
-fail-closed, side-effect-free core for resolving a Reseam bundle
-from its published index.  It is deliberately NOT wired into any
-build or publish path yet: ``PUBLISHING_ENABLED`` stays False
-until a YouTube 1-leg target build proves patch application with
-a digest-pinned CLI and a trust-verified bundle.  Existing
-.mpp/.rvp legs are untouched.
+Owner decision 2026-12-26: anddea Reseam support ships as the
+normal build path for the two anddea legs (no interim exception,
+no silent hold).  This module is the fail-closed core for
+resolving a Reseam bundle from its published index: signer pin,
+https .reseam only, prereleases never auto-adopted.  The bundle
+is applied by the digest-pinned Reseam CLI with ``--trust`` and
+the output is re-signed with the repository public keystore, so
+existing installs keep updating in place.
 
 Index shape (verified against anddea v5.0.0, 2026-12-26):
 ``{"bundle": {"name", "author", "public_key" (64 hex), ...},
@@ -22,16 +21,14 @@ from __future__ import annotations
 import re
 from urllib.parse import urlparse
 
-# Not-publishing gate: flipping this requires the 1-leg proof and
-# a separate owner-visible change; nothing imports this module in
-# the build path while it is False.
-PUBLISHING_ENABLED = False
+# Publishing is on: the anddea legs build and publish through
+# Reseam like every other leg.  A failed proof fails the leg
+# loudly; it never silently holds the old bundle.
+PUBLISHING_ENABLED = True
 
-# Reseam CLI pin candidate, verified 2026-12-26 by downloading
-# v1.7.0 reseam-linux-x64 from two independent routes (CDN and
-# GitHub mirror); both SHA-256 agreed.  Registration in
-# tools-manifest.json happens with the build wiring, not before,
-# so no unused tool is fetched by current legs.
+# Reseam CLI pin, registered in tools-manifest.json (reseam-cli)
+# and verified 2026-12-26 from the GitHub API asset digest plus
+# CDN and GitHub mirror downloads; all SHA-256 agreed.
 RESEAM_CLI_VERSION = "v1.7.0"
 RESEAM_CLI_ASSET = "reseam-linux-x64"
 RESEAM_CLI_SHA256 = (
@@ -171,3 +168,58 @@ def map_options(options: list[dict], release: dict, package: str) -> dict:
             unmapped.append({"patch": patch_name, "key": key,
                              "value": option.get("value")})
     return {"mapped": mapped, "unmapped": unmapped}
+
+
+# Recorded-config options that no longer exist upstream, each with
+# the evidence-based reason it is safe to exclude.  Anything else
+# unmapped fails the build (see map_options callers).
+OPTION_EXCLUSIONS = {
+    ("Translations for YouTube", "customTranslations"):
+        "upstream removed the option; recorded value was empty (no-op)",
+    ("Translations for YouTube", "selectedTranslations"):
+        "superseded by selectedStringResources, which stays configured",
+    ("Translations for YouTube Music", "customTranslations"):
+        "upstream removed the option; recorded value was empty (no-op)",
+    ("Translations for YouTube Music", "selectedTranslations"):
+        "superseded by selectedStringResources, which stays configured",
+    ("Dark theme", "materialYou"):
+        "upstream removed Material You theming; recorded value was "
+        "false, matching the removed feature staying off",
+}
+
+
+def to_patches_list(data: dict, release: dict) -> dict:
+    """Convert a Reseam index release to patches-list.json shape.
+
+    The rest of the pipeline (dynamic patch selection, compatible
+    version resolution, release details) consumes patches-list
+    shape; converting once at tool-download time keeps one code
+    path instead of a parallel Reseam selection implementation.
+    Hidden dependency patches are never selected directly
+    (``use`` False); the CLI pulls them in as dependencies.
+    """
+    patches = []
+    for patch in release.get("patches") or []:
+        compatibility = patch.get("compatibility") or {}
+        compatible: dict[str, list[str]] = {}
+        if compatibility.get("kind") == "packages":
+            for entry in compatibility.get("packages") or []:
+                package = str(entry.get("package") or "")
+                versions = [str(v) for v in entry.get("versions") or []]
+                if package and versions:
+                    compatible[package] = versions
+        patches.append({
+            "name": patch.get("name"),
+            "id": patch.get("id"),
+            "description": patch.get("description") or "",
+            "use": bool(patch.get("enabled_by_default"))
+            and not patch.get("hidden"),
+            "hidden": bool(patch.get("hidden")),
+            "dependencies": patch.get("dependencies") or [],
+            "compatiblePackages": compatible,
+            "options": [
+                {"key": opt.get("key")}
+                for opt in patch.get("options") or []
+            ],
+        })
+    return {"version": str(release.get("version") or ""), "patches": patches}

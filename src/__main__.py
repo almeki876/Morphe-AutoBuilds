@@ -342,7 +342,7 @@ def _build_patch_flags(
       enable  → -i "Name"
       disable → -e "Name"
     """
-    if cli_ver in ("v5plus", "morphe"):
+    if cli_ver in ("v5plus", "morphe", "reseam"):
         enable_flag  = "-e"
         disable_flag = "-d"
     else:
@@ -1249,6 +1249,150 @@ def _patch_revanced(
     utils.run_process(cmd, stream=True, on_output=on_output)
 
 
+def _patch_reseam(
+    cli: Path,
+    bundle: Path,
+    input_apk: Path,
+    output_apk: Path,
+    enables: list[str],
+    disables: list[str],
+    patch_options: "list[PatchOption]",
+    app_name: str,
+    source: str,
+    on_output: Callable[[str], None] | None = None,
+) -> None:
+    """Patch using the Reseam CLI (anddea .reseam bundle).
+
+    Selection is explicit: ``--preset none`` plus one ``--enable``
+    per selected patch (full ``<bundle>/<id>`` reference, so a name
+    shared across apps can never select the wrong patch); config
+    disables stay disabled by omission and are also passed as
+    ``--disable``.  No ``--leave-out-failed``: any selected patch
+    failing exits nonzero and writes nothing (fail-closed).
+    Options are mapped through src.reseam_index (renames applied,
+    known removals excluded with a logged reason, anything else
+    unmapped fails the build).  The CLI signs its output with a
+    throwaway ECDSA key beside the output; that key is deleted
+    here and the pipeline re-signs with the repository public
+    keystore, so existing installs update in place.
+    """
+    from src import reseam_index
+
+    package = providers.configured_package(app_name)
+    index_path = bundle.parent / "patches.json"
+    if not index_path.is_file():
+        index_path = Path("tools") / source / "patches.json"
+    index = reseam_index.parse_index(
+        json.loads(index_path.read_text(encoding="utf-8")),
+        expected_public_key=reseam_index.ANDDEA_BUNDLE_PUBLIC_KEY,
+    )
+    release = reseam_index.latest_stable_release(index)
+    bundle_name = str((index.get("bundle") or {}).get("name") or "rvx-patches")
+
+    def _ref(name: str) -> str:
+        matches = [
+            patch for patch in release.get("patches") or []
+            if patch.get("name") == name
+            and (
+                (patch.get("compatibility") or {}).get("kind") == "universal"
+                or any(
+                    entry.get("package") == package
+                    for entry in (
+                        (patch.get("compatibility") or {}).get("packages")
+                        or []
+                    )
+                )
+            )
+        ]
+        if len(matches) != 1:
+            raise BuildFailure(
+                "PATCH_SELECTION_FAILED",
+                f"Reseam patch {name!r} resolves to {len(matches)} "
+                f"patches for {package}; refusing to guess",
+            )
+        return f"{bundle_name}/{matches[0]['id']}"
+
+    enable_names = [enables[i + 1] for i in range(0, len(enables), 2)]
+    disable_names = [disables[i + 1] for i in range(0, len(disables), 2)]
+    if not enable_names:
+        raise BuildFailure(
+            "PATCH_SELECTION_FAILED",
+            "Reseam selection is empty; refusing to ship an unpatched APK",
+        )
+
+    mapped = reseam_index.map_options(
+        [
+            {"patch": o.patch, "key": o.key, "value": o.value}
+            for o in patch_options
+        ],
+        release,
+        package,
+    )
+    option_flags: list[str] = []
+    for option in mapped["mapped"]:
+        value = option["value"]
+        if value is None:
+            continue
+        if option["key"] == "customIcon" and isinstance(value, str):
+            value = str(Path(value).resolve())
+        values = value if isinstance(value, list) else [value]
+        for item in values:
+            encoded = (
+                "true" if item is True else
+                "false" if item is False else str(item)
+            )
+            option_flags.extend([
+                "--option",
+                f"{option['patch']}.{option['key']}={encoded}",
+            ])
+    for option in mapped["unmapped"]:
+        reason = reseam_index.OPTION_EXCLUSIONS.get(
+            (option["patch"], option["key"])
+        )
+        if reason is None:
+            raise BuildFailure(
+                "PATCH_SELECTION_FAILED",
+                f"configured option {option['patch']}.{option['key']} "
+                "does not exist in the Reseam bundle and has no "
+                "recorded exclusion; refusing to drop it silently",
+            )
+        logging.warning(
+            "Reseam option excluded: %s.%s (%s)",
+            option["patch"], option["key"], reason,
+        )
+
+    cli.chmod(0o755)
+    cmd = [
+        str(cli.resolve()), "patch", str(input_apk.resolve()),
+        "--bundle", str(bundle.resolve()),
+        "--trust", reseam_index.ANDDEA_BUNDLE_PUBLIC_KEY,
+        "--preset", "none",
+        *[flag for name in enable_names
+          for flag in ("--enable", _ref(name))],
+        *[flag for name in disable_names
+          for flag in ("--disable", _ref(name))],
+        *option_flags,
+        "--output", str(output_apk.resolve()),
+    ]
+    logging.info(
+        "Reseam patching: %d enable(s), %d disable(s), %d option(s)",
+        len(enable_names), len(disable_names), len(option_flags) // 2,
+    )
+    logging.info("Running: %s", " ".join(cmd))
+    try:
+        utils.run_process(cmd, stream=True, on_output=on_output)
+    finally:
+        # Throwaway ECDSA signing key the CLI created beside the
+        # output; the pipeline re-signs with the public keystore.
+        for suffix in (".pk8", ".der"):
+            output_apk.with_suffix(suffix).unlink(missing_ok=True)
+    if on_output is not None:
+        # CLI contract: exit 0 without --leave-out-failed means
+        # every selected patch applied (a failure writes nothing).
+        for name in enable_names:
+            on_output(f"Applied: {name}")
+
+
 def _patch_legacy(
     cli: Path,
     bundle: Path,
@@ -2003,16 +2147,23 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
     # "morphe-cli" という文字列に依存すると上流のリポジトリ改名
     # （例: MorpheApp/morphe-cli → morphe-desktop）で誤判定するため、
     # .mpp拡張子の有無 → source名 の順でフォールバックする。
+    is_reseam = any(f.suffix == ".reseam" for f in download_files)
     is_morphe = any("morphe" in f.name.lower() and f.suffix == ".jar" for f in download_files)
     if not is_morphe:
         is_morphe = any(f.suffix == ".mpp" for f in download_files)
     if not is_morphe:
         is_morphe = "morphe" in source.lower() or "custom" in source.lower()
 
-    logging.info("🔍 Detected: %s patching system", "Morphe" if is_morphe else "ReVanced")
+    logging.info(
+        "🔍 Detected: %s patching system",
+        "Reseam" if is_reseam else "Morphe" if is_morphe else "ReVanced",
+    )
 
     # ── 3. Locate CLI and patch bundle ───────────────────────────────────────
-    if is_morphe:
+    if is_reseam:
+        cli = utils.find_file(download_files, prefix="reseam-")
+        bundle = utils.find_latest_patch_bundle(download_files, (".reseam",))
+    elif is_morphe:
         cli = utils.find_morphe_cli(download_files)
         bundle = utils.find_latest_patch_bundle(download_files, (".mpp",))
     else:
@@ -2058,7 +2209,13 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
     # Re-derive system type from actual files (bundle extension is authoritative)
     if bundle.suffix == ".mpp":
         is_morphe = True
-    cli_ver = "morphe" if is_morphe else _cli_version(cli)
+    if bundle.suffix == ".reseam":
+        is_reseam = True
+        is_morphe = False
+    cli_ver = (
+        "reseam" if is_reseam else "morphe" if is_morphe
+        else _cli_version(cli)
+    )
 
     # ── 4. Download input APK ────────────────────────────────────────────────
     input_apk: Path | None = None
@@ -2475,7 +2632,13 @@ def run_build(app_name: str, source: str, arch: str = "universal") -> str:
     scratch_dir.mkdir(parents=True)
 
     try:
-        if is_morphe:
+        if is_reseam:
+            _patch_reseam(
+                cli, bundle, input_apk, output_apk, enables, disables,
+                selected_options, app_name, source,
+                patch_failure_parser,
+            )
+        elif is_morphe:
             _patch_morphe(
                 cli, bundle, input_apk, output_apk, enables, disables,
                 option_flags, selected_options, patch_failure_parser,

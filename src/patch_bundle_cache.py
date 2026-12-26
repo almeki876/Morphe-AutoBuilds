@@ -76,9 +76,10 @@ def is_patch_bundle_file(name: str) -> bool:
     """Check if a filename is a patch bundle or patch metadata file."""
     norm = name.casefold()
     return (
-        norm.endswith((".mpp", ".rvp"))
+        norm.endswith((".mpp", ".rvp", ".reseam"))
         or (norm.endswith(".jar") and "patch" in norm)
-        or norm == "patches-list.json"
+        or norm in ("patches-list.json", "patches.json")
+        or norm.startswith("reseam-")
     )
 
 
@@ -246,10 +247,10 @@ def verify_tool_file_bytes(path: Path) -> bool:
         if not path.is_file() or path.stat().st_size <= 0:
             return False
         name = path.name.casefold()
-        if name == "patches-list.json":
+        if name in ("patches-list.json", "patches.json"):
             json.loads(path.read_text(encoding="utf-8"))
             return True
-        if name.endswith((".mpp", ".rvp", ".jar")):
+        if name.endswith((".mpp", ".rvp", ".reseam", ".jar")):
             if not zipfile.is_zipfile(path):
                 return False
             with zipfile.ZipFile(path) as archive:

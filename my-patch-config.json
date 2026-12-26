@@ -52,6 +52,11 @@
         },
         {
           "patch": "Custom branding for YouTube",
+          "key": "appIcon",
+          "value": "custom"
+        },
+        {
+          "patch": "Custom branding for YouTube",
           "key": "customIcon",
           "value": "patch-assets/anddea/youtube/xisr_evergreen"
         },
@@ -233,6 +238,11 @@
       "options": [
         {
           "patch": "Custom branding for YouTube Music",
+          "key": "appIcon",
+          "value": "custom"
+        },
+        {
+          "patch": "Custom branding for YouTube Music",
           "key": "customIcon",
           "value": "patch-assets/anddea/youtube-music/xisr_yellow"
         },
@@ -328,10 +338,6 @@
         }
       ],
       "disable": [
-        "Enable compact dialog",
-        "Hide handle",
-        "Enable smooth transition animation",
-        "Restore old comments popup panels",
         "Spoof app version"
       ],
       "force_enable": [

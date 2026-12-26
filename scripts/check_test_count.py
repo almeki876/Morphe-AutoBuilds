@@ -309,7 +309,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-26 Gboard four side-by-side legs (+4, test_gboard_multi,
 # test_validate_release_details, test_apk_identity)
 # -- floor 3258 + 4 = 3262.
-MINIMUM_DISCOVERED_TESTS = 3262
+# 2026-12-26 anddea Reseam wiring, exception removed (+3 net:
+# test_reseam_index conversion/exclusions/kind-isolation/command,
+# test_check_upstream_sources reseam-accepted) -- floor 3262 + 3 = 3265.
+MINIMUM_DISCOVERED_TESTS = 3265
 
 
 def count_discovered(root: Path = ROOT) -> int:

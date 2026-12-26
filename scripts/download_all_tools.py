@@ -26,7 +26,6 @@ logging.basicConfig(
 # The URL must always be built from the release tag of the bundle that was
 # actually resolved and fetched.
 PATCHES_LIST_FILES: dict[str, str] = {
-    "revanced-anddea": "patches-list.json",
     "rushiranpise-universal": "patches-list.json",
     # さき decision 2026-12-11: youtube/youtube-music Morphe selection
     # is dynamic from the bundle's own patches-list.json. The former
@@ -392,7 +391,9 @@ def _is_cacheable_tool_filename(name: str) -> bool:
     without the src package (see main()).
     """
     norm = name.casefold()
-    if norm.endswith((".mpp", ".rvp")) or norm == "patches-list.json":
+    if norm.endswith((".mpp", ".rvp", ".reseam")) or norm in (
+        "patches-list.json", "patches.json"
+    ) or norm.startswith("reseam-"):
         return True
     return norm.endswith(".jar") and not (
         "sources" in norm or "javadoc" in norm
@@ -419,7 +420,7 @@ def prune_stale_tool_files(
     Returns the removed filenames.
     """
     if not wanted_names or not any(
-        name.casefold().endswith((".mpp", ".rvp"))
+        name.casefold().endswith((".mpp", ".rvp", ".reseam"))
         or (name.casefold().endswith(".jar") and "patch" in name.casefold())
         for name in wanted_names
     ):
@@ -896,11 +897,17 @@ def main(argv: list[str] | None = None) -> int:
                     continue
 
                 if is_cli_repo:
-                    is_wanted = aname.endswith(".jar") and not (
-                        "sources" in aname.lower() or "javadoc" in aname.lower()
+                    is_wanted = (
+                        aname == "reseam-linux-x64"
+                        or (aname.endswith(".jar") and not (
+                            "sources" in aname.lower()
+                            or "javadoc" in aname.lower()
+                        ))
                     )
                 else:
-                    is_wanted = aname.endswith((".mpp", ".rvp")) or (
+                    is_wanted = aname.endswith(
+                        (".mpp", ".rvp", ".reseam")
+                    ) or aname == "patches.json" or (
                         aname.endswith(".jar") and "patch" in aname.lower()
                     )
                 if is_wanted:
@@ -1145,6 +1152,64 @@ def main(argv: list[str] | None = None) -> int:
                             source_failure_reasons.append(
                                 "patches-list.json is not valid JSON"
                             )
+
+        if not source_failed and any(
+            f.suffix == ".reseam" for f in dest_dir.iterdir() if f.is_file()
+        ):
+            # Reseam source: patches.json is the release index.
+            # Validate it fail-closed (pinned signer, https .reseam,
+            # latest stable == resolved tag) and convert it to the
+            # patches-list.json shape selection/versioning consume.
+            try:
+                from src import reseam_index
+
+                index = reseam_index.parse_index(
+                    json.loads(
+                        (dest_dir / "patches.json").read_text(
+                            encoding="utf-8"
+                        )
+                    ),
+                    expected_public_key=(
+                        reseam_index.ANDDEA_BUNDLE_PUBLIC_KEY
+                    ),
+                )
+                release = reseam_index.latest_stable_release(index)
+                resolved_tag = (
+                    resolved_patch_release[2]
+                    if resolved_patch_release is not None else ""
+                )
+                if resolved_tag.lstrip("v") != str(
+                    release.get("version") or ""
+                ).lstrip("v"):
+                    raise reseam_index.ReseamIndexError(
+                        f"patches.json latest stable "
+                        f"{release.get('version')!r} != resolved tag "
+                        f"{resolved_tag!r}"
+                    )
+                (dest_dir / "patches-list.json").write_text(
+                    json.dumps(
+                        reseam_index.to_patches_list(index, release)
+                    ),
+                    encoding="utf-8",
+                )
+                wanted_filenames.update(
+                    {"patches.json", "patches-list.json"}
+                )
+                cli_file = dest_dir / "reseam-linux-x64"
+                if cli_file.is_file():
+                    cli_file.chmod(0o755)
+                    wanted_filenames.add("reseam-linux-x64")
+                logging.info(
+                    "  🔒 Reseam index verified: %s, %d patches",
+                    release.get("version"),
+                    len(release.get("patches") or []),
+                )
+            except Exception as error:
+                logging.error(f"  ❌ Reseam index rejected: {error}")
+                source_failed = True
+                source_failure_reasons.append(
+                    f"Reseam index rejected: {error}"
+                )
 
         if source_failed:
             logging.warning(f"❌ Source '{name}' tools download failed. Excluding from active build.")

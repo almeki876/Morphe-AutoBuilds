@@ -1095,6 +1095,20 @@ def render(
         )
     )
 
+    if any(source == "revanced-anddea" for _app, source in pairs):
+        lines.extend([
+            "",
+            "> **Anddea legs moved to the Reseam patcher** "
+            "(upstream v5 bundles are `.reseam`). The signing key "
+            "is unchanged (re-signed with the same public keystore), "
+            "so RVA / RVA Music update in place; no reinstall is "
+            "needed. Settings backups: old `.txt` backups are still "
+            "accepted, new backups are `.json`.",
+            "> Anddea版はReseamパッチャーへ移行しました。署名鍵は"
+            "従来と同じため上書き更新できます（再インストール不要）。"
+            "設定バックアップは旧.txtも読み込め、新形式は.jsonです。",
+        ])
+
     # Per-app verdicts (E7-U5): one line per shipped variant, with a
     # link to that variant's virustotal.md once the details tree is
     # committed.  The reports are read from the workspace when present;

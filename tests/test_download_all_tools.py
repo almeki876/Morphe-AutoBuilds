@@ -15,9 +15,33 @@ _BUNDLE_BYTES = b"bundle-bytes"
 _BUNDLE_DIGEST = "sha256:" + hashlib.sha256(_BUNDLE_BYTES).hexdigest()
 
 
+def _patches_json_bytes() -> bytes:
+    from src import reseam_index
+
+    return json.dumps({
+        "bundle": {
+            "name": "rvx-patches", "author": "anddea",
+            "public_key": reseam_index.ANDDEA_BUNDLE_PUBLIC_KEY,
+        },
+        "releases": [{
+            "version": "5.0.0", "prerelease": False,
+            "download_url": "https://example.invalid/rvx-patches.reseam",
+            "patches": [],
+        }],
+    }).encode()
+
+
+_PATCHES_JSON_BYTES = _patches_json_bytes()
+_PATCHES_JSON_DIGEST = (
+    "sha256:" + hashlib.sha256(_PATCHES_JSON_BYTES).hexdigest()
+)
+
+
 def _write_download(url, dest, **kwargs):
     """Fake download_asset that actually writes the expected bytes."""
-    if Path(dest).name == "patches-list.json":
+    if Path(dest).name == "patches.json":
+        Path(dest).write_bytes(_PATCHES_JSON_BYTES)
+    elif Path(dest).name == "patches-list.json":
         # P-39: patches-list.json is JSON-validated after download.
         Path(dest).write_text("[]", encoding="utf-8")
     else:
@@ -26,8 +50,8 @@ def _write_download(url, dest, **kwargs):
 
 
 class DownloadAllToolsTests(unittest.TestCase):
-    def test_anddea_metadata_is_pinned_to_the_downloaded_bundle_tag(self) -> None:
-        pinned_tag = "v4.3.0-dev.1"
+    def test_anddea_reseam_index_is_converted_from_downloaded_release(self) -> None:
+        pinned_tag = "v5.0.0"
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             sources_dir = root / "sources"
@@ -37,8 +61,8 @@ class DownloadAllToolsTests(unittest.TestCase):
                     [
                         {"name": "revanced-anddea"},
                         {
-                            "user": "MorpheApp",
-                            "repo": "morphe-cli",
+                            "user": "Reseam",
+                            "repo": "reseam",
                             "tag": "latest",
                         },
                         {
@@ -68,7 +92,7 @@ class DownloadAllToolsTests(unittest.TestCase):
                         "tag_name": "v1.2.3",
                         "assets": [
                             {
-                                "name": "morphe-cli.jar",
+                                "name": "reseam-linux-x64",
                                 "browser_download_url": "https://example.invalid/cli",
                                 "digest": _BUNDLE_DIGEST,
                             }
@@ -78,13 +102,18 @@ class DownloadAllToolsTests(unittest.TestCase):
                         "tag_name": pinned_tag,
                         "assets": [
                             {
-                                "name": "revanced-patches.mpp",
+                                "name": "rvx-patches.reseam",
                                 "browser_download_url": "https://example.invalid/bundle",
                                 # W1-20: patch bundles require a published
                                 # strong digest now; the fixture carries
                                 # the API digest of the bytes the fake
                                 # download writes.
                                 "digest": _BUNDLE_DIGEST,
+                            },
+                            {
+                                "name": "patches.json",
+                                "browser_download_url": "https://example.invalid/index",
+                                "digest": _PATCHES_JSON_DIGEST,
                             }
                         ],
                     },
@@ -95,12 +124,15 @@ class DownloadAllToolsTests(unittest.TestCase):
             fake_src.tool_manifest.tool_for_repo = lambda user, repo: None
             fake_src.utils = types.ModuleType("src.utils")
             fake_src.utils.detect_github_release = detect_release
+            from src import reseam_index as _real_reseam_index
+
+            fake_src.reseam_index = _real_reseam_index
             download = mock.Mock(side_effect=_write_download)
 
             with (
                 mock.patch.dict(
                     sys.modules,
-                    {"src": fake_src, "src.utils": fake_src.utils, "src.tool_manifest": fake_src.tool_manifest},
+                    {"src": fake_src, "src.utils": fake_src.utils, "src.tool_manifest": fake_src.tool_manifest, "src.reseam_index": fake_src.reseam_index},
                 ),
                 mock.patch.dict(
                     os.environ,
@@ -127,18 +159,16 @@ class DownloadAllToolsTests(unittest.TestCase):
             detect_release.call_args_list,
             [
                 # CLI: GitHub "releases/latest" (stable only).
-                mock.call("MorpheApp", "morphe-cli", "latest", include_prereleases=False),
+                mock.call("Reseam", "reseam", "latest", include_prereleases=False),
                 # Patch bundles follow the newest release, pre-releases included.
                 mock.call("anddea", "revanced-patches", pinned_tag, include_prereleases=True),
             ],
         )
         downloaded_urls = [call.args[0] for call in download.call_args_list]
-        self.assertEqual(
-            downloaded_urls[-1],
-            "https://raw.githubusercontent.com/anddea/revanced-patches/"
-            f"refs/tags/{pinned_tag}/patches-list.json",
+        self.assertIn("https://example.invalid/index", downloaded_urls)
+        self.assertFalse(
+            any("raw.githubusercontent.com" in url for url in downloaded_urls)
         )
-        self.assertNotIn("refs/heads/dev", downloaded_urls[-1])
 
     def test_prune_stale_tool_files_keeps_current_set_only(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

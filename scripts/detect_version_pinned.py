@@ -68,7 +68,11 @@ def find_cli_and_bundle(tool_name: str):
     if not is_morphe:
         is_morphe = any(f.suffix == ".mpp" for f in files)
 
-    if is_morphe:
+    reseam_bundle = utils.find_file(files, suffix=".reseam")
+    if reseam_bundle is not None:
+        cli = utils.find_file(files, prefix="reseam-")
+        bundle = reseam_bundle
+    elif is_morphe:
         cli = utils.find_morphe_cli(files)
         bundle = (
             utils.find_file(files, contains="patches", suffix=".mpp")

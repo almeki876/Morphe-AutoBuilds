@@ -31,12 +31,13 @@ def _tool_files(source: str, tools_root: Path = Path("tools")) -> tuple[Path | N
     files = [path for path in root.iterdir() if path.is_file()]
     bundles = [
         path for path in files
-        if path.suffix.lower() in {".mpp", ".rvp"}
+        if path.suffix.lower() in {".mpp", ".rvp", ".reseam"}
         or (path.suffix.lower() == ".jar" and "patch" in path.name.lower())
     ]
     cli_candidates = [
         path for path in files
-        if path.suffix.lower() == ".jar" and "cli" in path.name.lower()
+        if (path.suffix.lower() == ".jar" and "cli" in path.name.lower())
+        or path.name.startswith("reseam-")
     ]
     if not cli_candidates:
         non_patch_jars = [
@@ -67,6 +68,8 @@ def _package_for_app(app_name: str, apps_root: Path = Path("apps")) -> str | Non
 
 def _list_versions_output(package: str, cli: Path, bundle: Path) -> str | None:
     """Ask the CLI so ``any``/``null`` are distinguishable from errors."""
+    if bundle.suffix.lower() == ".reseam":
+        return None
     try:
         from src import cli_compat, utils
 
