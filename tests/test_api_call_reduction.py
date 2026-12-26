@@ -16,7 +16,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from scripts import check_dispatch_quota, draft_release
+from scripts import check_dispatch_quota, dispatch_build, draft_release
 
 TAG = "2026.12.11.9999"
 REPO = "owner/repo"
@@ -289,16 +289,23 @@ class ApiReductionTests(unittest.TestCase):
             if line.strip().startswith("legs=$(python3 -c")
         ]
         self.assertEqual(len(legs_lines), 1)
+        # Full-run budget must track the real matrix size; deriving
+        # it from FULL_RUN_LEGS makes a stale workflow constant fail
+        # here instead of silently under-budgeting (2026-12-26:
+        # Gboard legs took the full run 92 -> 95).
+        full = str(dispatch_build.FULL_RUN_LEGS)
+        build = (ROOT / ".github/workflows/build.yml").read_text()
+        self.assertIn(f"print({full} if", build)
         cases = [
             # (UPDATED_APPS, UPDATED_SOURCES, expected legs)
             ("claude,tasker", "", "2"),
             ("claude", "", "1"),
             ("claude, tasker,", "", "2"),
-            ("", "", "92"),
+            ("", "", full),
             # A source update expands to an unknown leg count here,
             # so it is budgeted as a full run even with APK updates.
-            ("claude,tasker", "ajstrick81,rimixyz", "92"),
-            ("", "ajstrick81", "92"),
+            ("claude,tasker", "ajstrick81,rimixyz", full),
+            ("", "ajstrick81", full),
         ]
         for apps, sources, expected in cases:
             with self.subTest(apps=apps, sources=sources):

@@ -120,8 +120,15 @@ class RunnerControlEnvTests(unittest.TestCase):
             captured.update(kwargs)
             out = Path(command[command.index("--out") + 1])
             entries = [
-                {"meta": {"source": name}, "patches": {}}
-                for name in ("primary.mpp", "adobo.mpp", "morning.mpp")
+                {
+                    "meta": {"source": "primary.mpp"},
+                    # _pin_jason_identity requires the rename patch.
+                    "patches": {"Package Rename": {"enabled": True, "options": {}}},
+                },
+                *(
+                    {"meta": {"source": f"{source}.mpp"}, "patches": {}}
+                    for source in gboard_multi.EXTRA_SOURCES
+                ),
             ]
             out.write_text(json.dumps(entries), encoding="utf-8")
             return subprocess.CompletedProcess(command, 0, "", "")
@@ -137,9 +144,11 @@ class RunnerControlEnvTests(unittest.TestCase):
             gboard_multi._create_options_file(
                 ["java", "-jar", "cli.jar", "patch"],
                 Path("primary.mpp"),
+                # Derive from EXTRA_SOURCES so adding a supplemental
+                # source cannot stale this fixture (2026-12-26).
                 {
-                    "adobo": Path("adobo.mpp"),
-                    "morning-entree": Path("morning.mpp"),
+                    source: Path(f"{source}.mpp")
+                    for source in gboard_multi.EXTRA_SOURCES
                 },
             )
         env = captured.get("env") or {}
