@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-26 18:26 JST
+- Last updated: 2026-12-26 18:41 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -433,21 +433,21 @@ Release `2026.12.25.1916` (0 day(s) old)
 
 ### Prime Video (Android TV)
 
-Release `2026.12.25.2208` (0 day(s) old)
+Release `2026.12.26.1833` (0 day(s) old)
 
-[Prime Video (Android TV) (armeabi-v7a) v6.24.7-v16.0.0.332-allAbis · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2208/prime-video-android-tv-armeabi-v7a-ajstrick81-v6.24.7-v16.0.0.332-allAbis.apk)
+[Prime Video (Android TV) (armeabi-v7a) v6.24.7-v16.0.0.332-allAbis · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.1833/prime-video-android-tv-armeabi-v7a-ajstrick81-v6.24.7-v16.0.0.332-allAbis.apk)
 
 ### Netflix
 
-Release `2026.12.26.0235` (0 day(s) old)
+Release `2026.12.26.1833` (0 day(s) old)
 
-[Netflix (armeabi-v7a) v13.0.1-build-25028 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
+[Netflix (armeabi-v7a) v13.0.1-build-25028 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.1833/netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
 
 ### Disney+
 
-Release `2026.12.25.1916` (0 day(s) old)
+Release `2026.12.26.1833` (0 day(s) old)
 
-[Disney+ (universal) v26.16.0+rc2-2026.09.08 · 2026-12-03](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/disney-plus-universal-ajstrick81-v26.16.0%2Brc2-2026.09.08.apk) · [Disney+ (arm64-v8a) v26.16.0-rc2-2026.09.08 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/disney-plus-arm64-v8a-ajstrick81-v26.16.0-rc2-2026.09.08.apk)
+[Disney+ (universal) v26.16.0+rc2-2026.09.08 · 2026-12-03](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/disney-plus-universal-ajstrick81-v26.16.0%2Brc2-2026.09.08.apk) · [Disney+ (arm64-v8a) v26.16.0-rc2-2026.09.08 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.1833/disney-plus-arm64-v8a-ajstrick81-v26.16.0-rc2-2026.09.08.apk)
 
 ## [amfakh](https://github.com/amfakh/fakh-patches)
 
@@ -543,9 +543,9 @@ Release `2026.12.26.0054` (0 day(s) old)
 
 ### Prime Video (Android TV)
 
-Release `2026.12.25.2208` (0 day(s) old)
+Release `2026.12.26.1833` (0 day(s) old)
 
-[Prime Video (Android TV) (armeabi-v7a) v6.24.7-v16.0.0.332-allAbis · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.2208/prime-video-android-tv-armeabi-v7a-ajstrick81-clone-v6.24.7-v16.0.0.332-allAbis.apk)
+[Prime Video (Android TV) (armeabi-v7a) v6.24.7-v16.0.0.332-allAbis · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.1833/prime-video-android-tv-armeabi-v7a-ajstrick81-clone-v6.24.7-v16.0.0.332-allAbis.apk)
 
 ## [mwbra130](https://github.com/mwbra130/Retro-Bowl-College)
 

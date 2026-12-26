@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
 
-- 生成日時: 2026-12-26 18:27 JST
+- 生成日時: 2026-12-26 18:42 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -68,11 +68,11 @@
 | Gboard | Akshayykadam | — | — | 未ビルド |
 | Gboard | nanbeimerco | — | — | 未ビルド |
 | Gboard | vortexnode | — | — | 未ビルド |
-| Prime Video (Android TV) | ajstrick81 | `6.24.7+v16.0.0.332-allAbis` | 2026-12-25 22:08 | OK |
-| Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.7+v16.0.0.332-allAbis` | 2026-12-25 22:08 | OK |
+| Prime Video (Android TV) | ajstrick81 | `6.24.7+v16.0.0.332-allAbis` | 2026-12-26 18:33 | OK |
+| Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.7+v16.0.0.332-allAbis` | 2026-12-26 18:33 | OK |
 | Poweramp | mwbra130 | `build-1031-bundle-play` | 2026-12-18 04:03 | OK |
 | Ninja VPN | rushiranpise | `1.4.7` | 2026-12-25 15:47 | OK |
-| Netflix | ajstrick81 | `13.0.1 build 25028` | 2026-12-26 02:35 | OK |
+| Netflix | ajstrick81 | `13.0.1 build 25028` | 2026-12-26 18:33 | OK |
 | LINE | andrewliang25 | `26.20.0` | 2026-12-26 02:35 | OK |
 | Speedtest | BholeyKaBhakt | `7.1.6` | 2026-12-26 02:35 | OK |
 | Speedtest | rushiranpise | `7.1.2` | 2026-12-26 02:35 | OK |
@@ -88,7 +88,7 @@
 | Call Recorder | rushiranpise | `2.4.281` | 2026-12-25 15:47 | OK |
 | CamScanner | rushiranpise | `7.24.5.2608200000` | 2026-12-25 15:47 | OK |
 | Countdown Widget | rushiranpise | `3.2.0` | 2026-12-25 15:47 | OK |
-| Disney+ | ajstrick81 | `26.16.0+rc2-2026.09.08` | 2026-12-25 19:16 | OK |
+| Disney+ | ajstrick81 | `26.16.0+rc2-2026.09.08` | 2026-12-26 18:33 | OK |
 | Musicolet | hxreborn | `6.14.1 build540` | 2026-12-25 23:10 | OK |
 | Bitwarden | zimza1abim | `2026.12.0` | 2026-12-26 02:35 | OK |
 | Discord | venus | `351.11 - Stable` | 2026-12-15 22:20 | OK |
@@ -209,7 +209,7 @@
 - **Prime Video (Android TV)**: 順位: Google Play → GitHub → F-Droid → APKMirror → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗2・ゲート却下0; APKPure 成功2・失敗0・ゲート却下0; Google Play 成功0・失敗4・ゲート却下0
 - **Poweramp**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Ninja VPN**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Netflix**: 順位: Google Play → APKMirror → GitHub → F-Droid → Softonic → APKPure → Uptodown → Aptoide → APKCombo / 最後に成功: APKMirror / 根拠: APKCombo 成功0・失敗2・ゲート却下0; APKMirror 成功1・失敗2・ゲート却下0; APKPure 成功0・失敗2・ゲート却下0; Aptoide 成功0・失敗2・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0; Uptodown 成功0・失敗2・ゲート却下0
+- **Netflix**: 順位: Google Play → APKMirror → GitHub → F-Droid → Softonic → APKCombo → APKPure → Uptodown → Aptoide / 最後に成功: APKMirror / 根拠: APKCombo 成功0・失敗2・ゲート却下0; APKMirror 成功1・失敗3・ゲート却下0; APKPure 成功0・失敗3・ゲート却下0; Aptoide 成功0・失敗3・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0; Uptodown 成功0・失敗3・ゲート却下0
 - **LINE**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Speedtest**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Sleep as Android**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
