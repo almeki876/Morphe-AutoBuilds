@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from scripts import save_successful_state
+from scripts import dispatch_build, save_successful_state
 
 
 class SuccessfulStateDirectDownloadTests(unittest.TestCase):
@@ -201,11 +201,14 @@ class RefreshObtainiumCatalogTests(unittest.TestCase):
             imported = json.loads(
                 (Path(tmp) / "obtainium-apps.json").read_text(encoding="utf-8")
             )
-            # 95 = 92 after the combined Mi Fitness entry, plus the
-            # three new standalone Gboard legs (PixelBoard, Panta,
-            # GboardSamsung) added 2026-12-26. The Jason-integrated
-            # leg keeps its existing single entry.
-            self.assertEqual(len(imported["apps"]), 95)
+            # One bulk-import entry per full-run leg. Deriving the
+            # expectation from FULL_RUN_LEGS makes a stale constant
+            # fail here instead of after the push (2026-12-26: the
+            # 46 winner legs took the full run 95 -> 141 and this
+            # assert still expected 95).
+            self.assertEqual(
+                len(imported["apps"]), dispatch_build.FULL_RUN_LEGS
+            )
             self.assertTrue((Path(tmp) / "obtainium").is_dir())
 
 

@@ -7,6 +7,8 @@ a 92-leg fixture comparing the old per-step upload pattern with
 the aggregated one.
 """
 
+import contextlib
+import io
 import json
 import math
 import os
@@ -266,6 +268,21 @@ class ApiReductionTests(unittest.TestCase):
         # Small runs keep the old 500 floor.
         self.assertEqual(
             check_dispatch_quota.required_headroom(1, 5000), 500
+        )
+        # The --legs default is the full run; a stale default
+        # silently under-budgets a manual full dispatch
+        # (2026-12-26: default stayed 95 after the full run
+        # grew to 141).
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(
+                check_dispatch_quota.main(
+                    ["--remaining", "5000", "--limit", "5000"]
+                ),
+                0,
+            )
+        self.assertIn(
+            f"{dispatch_build.FULL_RUN_LEGS} leg(s)", out.getvalue()
         )
 
     def test_workflow_download_leg_single_upload_and_archive_gate(self) -> None:
