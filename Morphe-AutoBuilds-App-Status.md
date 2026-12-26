@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-26 16:23 JST
+- Generated: 2026-12-26 18:27 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -62,9 +62,9 @@ Last built version and last successful release (date and time, JST) for every co
 | Gboard | jasonwu1994 | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | OK |
 | Gboard | jkennethcarino | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
 | Gboard | Entree3k | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
-| Gboard | abotmaker | — | — | Not yet built |
-| Gboard | leverageinventions | — | — | Not yet built |
-| Gboard | encarnian | — | — | Not yet built |
+| Gboard | abotmaker | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
+| Gboard | leverageinventions | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
+| Gboard | encarnian | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
 | Gboard | Akshayykadam | — | — | Not yet built |
 | Gboard | nanbeimerco | — | — | Not yet built |
 | Gboard | vortexnode | — | — | Not yet built |
@@ -96,7 +96,7 @@ Last built version and last successful release (date and time, JST) for every co
 | ChatGPT | proteus | `1.2026.293` | 2026-12-18 04:03 | OK |
 | Claude | proteus | `1.261023.20` | 2026-12-18 04:03 | OK |
 | Yahoo! Transit | ayufa | `8.5.8` | 2026-12-25 19:16 | OK |
-| Slack | slick | `26.12.20.0` | 2026-12-15 22:20 | OK |
+| Slack | slick | `26.12.30.0` | 2026-12-26 18:21 | OK |
 | SmartNews | haukist | `26.10.30` | 2026-12-25 13:07 | OK |
 | File Manager | dieroboter | `3.8.7` | 2026-12-25 15:47 | OK |
 | Poweramp | arandomhooman | `build-1025-bundle-play` | 2026-12-25 12:24 | OK |
@@ -107,8 +107,54 @@ Last built version and last successful release (date and time, JST) for every co
 | FFmpeg Media Encoder | shuhaibnc | `6.1.3_1` | 2026-12-25 13:07 | OK |
 | Video to MP3 | shuhaibnc | `2.2.7.1` | 2026-12-25 13:07 | OK |
 | XRecorder | hoodles | `2.5.1.1` | 2026-12-24 08:59 | Not yet built |
-| Mi Fitness | callMeBeyonder | `3.60.0i` | 2026-12-26 16:14 | Not yet built |
+| Mi Fitness | callMeBeyonder | `3.60.0i` | 2026-12-26 16:14 | OK |
 | Mi Fitness | d3vv3 | `3.60.0i` | 2026-12-26 16:14 | Included in the callMeBeyonder build |
+| Discord | bettercord | — | — | Not yet built |
+| Twitch | lurk | — | — | Not yet built |
+| TikTok | hushfeed | — | — | Not yet built |
+| Google Maps | bearinmindcat | — | — | Not yet built |
+| Telegram | hushtelegram | — | — | Not yet built |
+| Google Photos | kazexor | — | — | Not yet built |
+| Kick | lurk | — | — | Not yet built |
+| Netflix | kazexor | — | — | Not yet built |
+| Obsidian | patchlab | — | — | Not yet built |
+| Spotify | spicetify | — | — | Not yet built |
+| Apple Music | nich87 | — | — | Not yet built |
+| Samsung Keyboard | heval99 | — | — | Not yet built |
+| Google Camera | euthopiar | — | — | Not yet built |
+| Deepseek | hxreborn | — | — | Not yet built |
+| Crunchyroll | onmitsu | — | — | Not yet built |
+| Readera | hxreborn | — | — | Not yet built |
+| Capcut | kazexor | — | — | Not yet built |
+| Grok | grok-morphe | — | — | Not yet built |
+| Swiftkey | swiftkey-gigaam | — | — | Not yet built |
+| SoundCloud | 2kshoka | — | — | Not yet built |
+| Samsung Internet | sbrowserx | — | — | Not yet built |
+| ChatGPT | loki | — | — | Not yet built |
+| Claude | toidicakhia | — | — | Not yet built |
+| Gmail | bearinmindcat | — | — | Not yet built |
+| Niconico | al-smilepatch | — | — | Not yet built |
+| Nova Launcher | hyzor | — | — | Not yet built |
+| Simeji | ayufa | — | — | Not yet built |
+| Truth Social | semicoloncolonel | — | — | Not yet built |
+| Outlook | hxreborn | — | — | Not yet built |
+| Tver | yuubinnkyoku | — | — | Not yet built |
+| 1dm | loki | — | — | Not yet built |
+| Swift Backup | okish | — | — | Not yet built |
+| Google Docs | jofslash | — | — | Not yet built |
+| Gemini | gemini-microg | — | — | Not yet built |
+| Gta San Andreas | gtasa-de | — | — | Not yet built |
+| Kimi | madushas | — | — | Not yet built |
+| Ninja VPN | madushas | — | — | Not yet built |
+| Perplexity | hxreborn | — | — | Not yet built |
+| Shein | onemorekyra | — | — | Not yet built |
+| Meta AI | muse-patches | — | — | Not yet built |
+| AdGuard | heval99 | — | — | Not yet built |
+| Minecraft | hajs110208 | — | — | Not yet built |
+| Shazam | heval99 | — | — | Not yet built |
+| Google Translate | bearinmindcat | — | — | Not yet built |
+| Keepa | hxreborn | — | — | Not yet built |
+| Macrodroid | rushiranpise | — | — | Not yet built |
 
 ## Provider order
 
@@ -185,7 +231,7 @@ Last built version and last successful release (date and time, JST) for every co
 - **ChatGPT**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Claude**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Yahoo! Transit**: Order: Google Play → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
-- **Slack**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
+- **Slack**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 3 / fail 0 / gate-rejected 0
 - **SmartNews**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **TimeTree**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 6 / fail 0 / gate-rejected 0
 - **Audio Editor**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
@@ -194,3 +240,38 @@ Last built version and last successful release (date and time, JST) for every co
 - **FFmpeg Media Encoder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 0 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 1 / gate-rejected 0; Google Play ok 14 / fail 0 / gate-rejected 0
 - **Video to MP3**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Mi Fitness**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
+- **Google Maps**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Telegram**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Kick**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Netflix**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Obsidian**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Spotify**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Apple Music**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Samsung Keyboard**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Google Camera**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Deepseek**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Readera**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Capcut**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Grok**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Swiftkey**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Samsung Internet**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Gmail**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Niconico**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Simeji**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Truth Social**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Outlook**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Tver**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **1dm**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Swift Backup**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Google Docs**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Gemini**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Gta San Andreas**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Kimi**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Perplexity**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Shein**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Meta AI**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Minecraft**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Shazam**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Google Translate**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Keepa**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Macrodroid**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
