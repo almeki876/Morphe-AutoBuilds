@@ -1,0 +1,96 @@
+app=mi-fitness
+source=callmebeyonder
+source_name=callMeBeyonder + d3vv3
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51913514551
+apk=mi-fitness-arm64-v8a-callmebeyonder-v3.60.0i.apk
+
+traceback_or_error_tail<<EOF
+2026-12-26 07:21:00 ⚠️  Could not confirm optional flag --result-file for 'morphe-desktop-2.8.0-all.jar patch'; omitting it
+2026-12-26 07:21:00 ⚠️  Could not confirm optional flag --temporary-files-path for 'morphe-desktop-2.8.0-all.jar patch'; omitting it
+2026-12-26 07:21:00 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.8.0-all.jar patch --continue-on-error -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.46.0.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/mi-fitness-arm64-v8a-patch-v3.60.0i.apk --exclusive -e Use app-local Xiaomi account (non-root login) -e Disable Crashlytics -e Remove analytics and telemetry -e Fix device connection (local core) -e Unlock membership (client-side) /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apks
+2026-12-26 07:21:00 mi-fitness multi-source: generating options from actual bundles
+2026-12-26 07:21:01 mi-fitness multi-source enabled: primary callmebeyonder + extras {'d3vv3': ['Enable calendar sync', 'Enable camera settings', 'Fix login', 'Force English locale']}
+2026-12-26 07:21:01 Gboard conflict suppression (adobo; Jason equivalent wins): ['Enable OCR feature', 'Enable access points menu redesign', 'Enable key shape selection']
+2026-12-26 07:21:01 Gboard conflict suppression (morning-entree; Jason equivalent wins): ['Change package name']
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/patching-1798269664269/merge/tmp_5dd67fa9
+INFO: Found modules: 4
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=false
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/patching-1798269664269/merge/.build-input-arm64-v8a-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 2 bundle(s)...
+INFO: Reading options from /tmp/tmpp43llc3d-mi-fitness-options.json
+INFO: Filtering patches for com.xiaomi.wearable v3.60.0i...
+INFO: Applying 9 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 10253 files can be decoded
+INFO: Executing patches
+INFO: Building instruction indexes for 109891 classes...
+INFO: Applied: Disable Crashlytics
+INFO: Applied: Enable calendar sync
+INFO: Applied: Enable camera settings
+INFO: Applied: Fix device connection (local core)
+INFO: Applied: Fix login
+INFO: Applied: Force English locale
+INFO: Applied: Remove analytics and telemetry
+INFO: Applied: Unlock membership (client-side)
+INFO: Applied: Use app-local Xiaomi account (non-root login)
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Changed 13 of 109891 classes to mutable
+INFO: Writing 13 new classes to new DEX files
+INFO: Processing 13 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/patching-1798269664269/patcher/patched/newDex
+INFO: Stripped 13 modified and 0 removed classes from 6 original DEX files
+INFO: Carried the baseline profile over to 12 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 0 of 10253 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 10291 unchanged archive entries, rebuilding 2 entries, dropping 0 entries, leaving out 17 replaced entries
+INFO: Resource APK scan: 100ms write: 1.4s
+INFO: Signing APK
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/mi-fitness-arm64-v8a-patch-v3.60.0i.apk
+INFO: Patching took 9.3 seconds
+2026-12-26 07:21:14 ⚠️  Could not confirm optional flag --result-file for 'morphe-desktop-2.8.0-all.jar patch'; omitting it
+2026-12-26 07:21:14 CLI wrote no result file; falling back to the streamed log for patch outcomes
+2026-12-26 07:21:15 Anddea custom icon proof skipped for mi-fitness-arm64-v8a-patch-v3.60.0i.apk (APP_NAME='mi-fitness', SOURCE='callmebeyonder')
+2026-12-26 07:21:15 Validated patched APK: 143717256 bytes (ABIs: arm64-v8a)
+2026-12-26 07:21:21 Normalized patched APK ZIP headers
+2026-12-26 07:21:22 Anddea custom icon proof skipped for mi-fitness-arm64-v8a-patch-v3.60.0i.apk (APP_NAME='mi-fitness', SOURCE='callmebeyonder')
+2026-12-26 07:21:22 Japanese resources: present (aapt resource configuration)
+2026-12-26 07:21:22 patched output identity mismatch: verified com.xiaomi.wearable 3.60.0i (360000)
+2026-12-26 07:21:22 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 07:21:22 [SIZE] patched: 138490183 bytes (mi-fitness-arm64-v8a-patch-v3.60.0i.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 07:21:28 Japanese resources: present (aapt resource configuration)
+2026-12-26 07:21:28 signed output identity mismatch: verified com.xiaomi.wearable 3.60.0i (360000)
+2026-12-26 07:21:28 [SIZE] signed: 140235788 bytes (mi-fitness-arm64-v8a-callmebeyonder-v3.60.0i.apk)
+✅ APK built: mi-fitness-arm64-v8a-callmebeyonder-v3.60.0i.apk
+✅ Built arm64-v8a: mi-fitness-arm64-v8a-callmebeyonder-v3.60.0i.apk
+
+🎯 1 APK(s) built for 'mi-fitness':
+   📱 mi-fitness-arm64-v8a-callmebeyonder-v3.60.0i.apk
+EOF
+
+error_lines<<EOF
+Description: Switches the app from the system Xiaomi account service to its bundled app-local Xiaomi account stack and login UI (Xiaomi ID/password, phone/OTP, SNS over HTTPS), because standard non-root re-signed builds are refused a system service token (ERROR_APP_PERMISSION_FORBIDDEN). Verified on device (3.60.0i) to restore the login token, profile nickname/avatar and cloud sync; requires signing in again once after patching. Local band sync and health data keep working. For standard non-root
+Description: Neutralises PairIP's Play licence verification, so a re-signed build does not open the Play Store listing, show a licence error, or shut down on launch.
+2026-12-26 07:21:00 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

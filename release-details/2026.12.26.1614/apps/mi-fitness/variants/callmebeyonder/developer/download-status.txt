@@ -1,0 +1,67 @@
+app=mi-fitness
+source=callmebeyonder
+source_name=callMeBeyonder + d3vv3
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51913514551
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 07:15:15 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/callmebeyonder/morphe-data (JAR-adjacent)
+2026-12-26 07:15:16 cli: INFO: Package name: com.xiaomi.wearable
+2026-12-26 07:15:16 cli: Most common compatible versions:
+2026-12-26 07:15:16 cli: 	3.60.0i [versionCodes: ARM64_V8A=360000, ARMEABI_V7A=360000, X86_64=360000, X86=360000] (5 patches)
+2026-12-26 07:15:16 cli: 
+2026-12-26 07:15:16 list-versions for com.xiaomi.wearable took 1.3s
+2026-12-26 07:15:16 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/callmebeyonder/morphe-data (JAR-adjacent)', 'INFO: Package name: com.xiaomi.wearable', 'Most common compatible versions:', '\t3.60.0i [versionCodes: ARM64_V8A=360000, ARMEABI_V7A=360000, X86_64=360000, X86=360000] (5 patches)']
+2026-12-26 07:15:16 CLI parsed compatible versions: ['360000 (3.60.0i)']
+2026-12-26 07:15:16 📦 Using pre-downloaded tools from tools/callmebeyonder (2 files)
+2026-12-26 07:15:17 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 07:15:17 cli: INFO: Package name: com.xiaomi.wearable
+2026-12-26 07:15:17 cli: Most common compatible versions:
+2026-12-26 07:15:17 cli: 	3.60.0i [versionCodes: ARM64_V8A=360000, ARMEABI_V7A=360000, X86_64=360000, X86=360000] (5 patches)
+2026-12-26 07:15:17 cli: 
+2026-12-26 07:15:17 list-versions for com.xiaomi.wearable took 1.1s
+2026-12-26 07:15:17 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.xiaomi.wearable', 'Most common compatible versions:', '\t3.60.0i [versionCodes: ARM64_V8A=360000, ARMEABI_V7A=360000, X86_64=360000, X86=360000] (5 patches)']
+2026-12-26 07:15:17 CLI parsed compatible versions: ['360000 (3.60.0i)']
+2026-12-26 07:15:25 APKPure history metadata status=200 package=com.xiaomi.wearable
+2026-12-26 07:15:25 APKPure history metadata found 20 release row(s) for com.xiaomi.wearable
+2026-12-26 07:15:25 ✓ APKPure resolved patch-required Android identity 360000 (3.60.0i) -> 360000 (3.60.0i) via history API
+2026-12-26 07:15:25 🧩 Patch-compatible release identities for mi-fitness: 360000 (3.60.0i)
+2026-12-26 07:15:33 versionCode resolution source for com.xiaomi.wearable 3.60.0i: explicit-candidate
+2026-12-26 07:15:33 🔐 Trying fast gplaydl Google Play path: package=com.xiaomi.wearable exact-versionCode=360000 (3.60.0i)
+2026-12-26 07:15:33 ⚠️  Fast gplaydl failed for com.xiaomi.wearable: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 07:15:33 🔐 Downloading current release through playfetch Google Play: package=com.xiaomi.wearable device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 07:15:34 📥 playfetch payload progress: files=1 bytes=0
+2026-12-26 07:15:35 📥 playfetch payload progress: files=1 bytes=10485680
+2026-12-26 07:15:35 📥 playfetch payload progress: files=1 bytes=44039856
+2026-12-26 07:15:36 📥 playfetch payload progress: files=1 bytes=69205488
+2026-12-26 07:15:36 📥 playfetch payload progress: files=1 bytes=92273984
+2026-12-26 07:15:37 📥 playfetch payload progress: files=1 bytes=119536752
+2026-12-26 07:15:37 📥 playfetch payload progress: files=2 bytes=142403764
+2026-12-26 07:15:38 📥 playfetch payload progress: files=2 bytes=150792308
+2026-12-26 07:15:38 📥 playfetch payload progress: files=2 bytes=164653076
+2026-12-26 07:15:39 📥 playfetch payload progress: files=2 bytes=184346484
+2026-12-26 07:15:39 📥 playfetch payload progress: files=2 bytes=208365748
+2026-12-26 07:15:40 📥 playfetch payload progress: files=3 bytes=208485549
+2026-12-26 07:15:40 📥 playfetch payload progress: files=4 bytes=209579590
+2026-12-26 07:15:41 📥 playfetch payload progress: files=5 bytes=210129933
+2026-12-26 07:15:57 Observed signer certificate SHA-256 for com.xiaomi.wearable-google-play.apks: 3fb18466b99ce7dcf5b85d4c326d88b04e076671a01259a143969905d54e0f1a, b031fe98a4dbb0d4d82661787f25de643182b378e9ef632d8adea75aab58f2d8
+2026-12-26 07:15:57 SIGNER_FIRST_OBSERVATION app=mi-fitness provider=google-play signer=3fb18466b99ce7dcf5b85d4c326d88b04e076671a01259a143969905d54e0f1a,b031fe98a4dbb0d4d82661787f25de643182b378e9ef632d8adea75aab58f2d8 date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 07:16:00 Japanese resources: present (aapt resource configuration)
+2026-12-26 07:16:00 ✅ playfetch Google Play hashes and manifest verified: package=com.xiaomi.wearable versionName=3.60.0i versionCode=360000 files=4
+2026-12-26 07:16:02 Observed signer certificate SHA-256 for com.xiaomi.wearable-google-play.apks: 3fb18466b99ce7dcf5b85d4c326d88b04e076671a01259a143969905d54e0f1a, b031fe98a4dbb0d4d82661787f25de643182b378e9ef632d8adea75aab58f2d8
+2026-12-26 07:16:03 Japanese resources: present (aapt resource configuration)
+2026-12-26 07:16:03 ✅ playfetch current Play release exactly matches requested candidate: package=com.xiaomi.wearable versionName=3.60.0i versionCode=360000
+2026-12-26 07:16:06 Observed signer certificate SHA-256 for com.xiaomi.wearable-google-play.apks: 3fb18466b99ce7dcf5b85d4c326d88b04e076671a01259a143969905d54e0f1a, b031fe98a4dbb0d4d82661787f25de643182b378e9ef632d8adea75aab58f2d8
+2026-12-26 07:16:08 Japanese resources: present (aapt resource configuration)
+2026-12-26 07:16:08 🪪 Verified APK identity: package=com.xiaomi.wearable versionName=3.60.0i versionCode=360000
+2026-12-26 07:16:10 📥 Staged integrity-checked APK cache candidate: com.xiaomi.wearable 3.60.0i (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 07:16:11 🧾 Recorded base APK source: mi-fitness 3.60.0i -> aurora-google-play
+2026-12-26 07:16:11 ✅ Google Play selected as APK origin for mi-fitness v3.60.0i
+2026-12-26 07:16:12 Downloaded mi-fitness v3.60.0i from the provider chain into base-apk-input/mi-fitness-callmebeyonder-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 07:15:33 ⚠️  Fast gplaydl failed for com.xiaomi.wearable: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuratio
+EOF
