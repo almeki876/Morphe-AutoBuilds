@@ -4,12 +4,12 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
 
-- 生成日時: 2026-12-26 18:42 JST
+- 生成日時: 2026-12-26 18:58 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
 | YouTube | Morphe | `21.23.492` | 2026-12-26 01:42 | OK |
-| YouTube | Anddea | `21.13.164` | 2026-12-15 22:20 | OK |
+| YouTube | Anddea | `21.13.164` | 2026-12-26 18:47 | OK |
 | YouTube | lavinhoque33 | `21.49.128` | 2026-12-26 01:42 | OK |
 | YouTube Music | Morphe | `9.35.54` | 2026-12-26 01:42 | OK |
 | YouTube Music | Anddea | `9.15.51` | 2026-12-22 12:23 | OK |
@@ -158,8 +158,8 @@
 
 ## 取得元の順位 (Provider order)
 
-- **YouTube**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: APKCombo 成功0・失敗1・ゲート却下0; APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功0・失敗1・ゲート却下0; Aptoide 成功0・失敗1・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功1・失敗1・ゲート却下0; Uptodown 成功0・失敗1・ゲート却下0
-- **YouTube Music**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功2・失敗0・ゲート却下1
+- **YouTube**: 順位: Google Play → APKMirror → GitHub → F-Droid → Softonic → APKCombo → APKPure → Uptodown → Aptoide / 最後に成功: Google Play / 根拠: APKCombo 成功0・失敗1・ゲート却下0; APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功0・失敗2・ゲート却下0; Aptoide 成功0・失敗2・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功1・失敗2・ゲート却下0; Uptodown 成功0・失敗2・ゲート却下0
+- **YouTube Music**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功3・失敗0・ゲート却下1
 - **AdGuard**: 順位: GitHub → APKMirror → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Prime Video**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Duolingo**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0

@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-26 18:41 JST
+- Last updated: 2026-12-26 18:57 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -77,9 +77,9 @@ Release `2026.12.26.0142` (0 day(s) old)
 
 ### YouTube
 
-Release `2026.12.15.2220` (10 day(s) old)
+Release `2026.12.26.1847` (0 day(s) old)
 
-[YouTube (arm64-v8a) v21.13.164 · 2026-12-15](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.2220/youtube-arm64-v8a-revanced-anddea-v21.13.164.apk)
+[YouTube (arm64-v8a) v21.13.164 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.1847/youtube-arm64-v8a-revanced-anddea-v21.13.164.apk)
 
 ### YouTube Music
 
