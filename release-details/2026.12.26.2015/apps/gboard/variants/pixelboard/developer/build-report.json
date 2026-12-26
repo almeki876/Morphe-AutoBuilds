@@ -1,0 +1,49 @@
+{
+  "app_name": "gboard",
+  "source": "pixelboard",
+  "patch_source": "pixelboard",
+  "source_name": "pixelboard",
+  "version": "18.8.3.1022711984-release-arm64-v8a",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [
+    "AI Writing Tools",
+    "Advanced Voice Typing",
+    "Package Rename"
+  ],
+  "requested_options": [
+    {
+      "patch": "Package Rename",
+      "key": "app_display_name",
+      "value": "PixelBoard"
+    }
+  ],
+  "applying_count": 3,
+  "applied_patches": [
+    "AI Writing Tools",
+    "Advanced Voice Typing",
+    "Package Rename"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [],
+  "failed_patches": [],
+  "required_patches": [
+    "AI Writing Tools",
+    "Advanced Voice Typing",
+    "Package Rename"
+  ],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "gboard-arm64-v8a-pixelboard-v18.8.3.1022711984-release-arm64-v8a.apk"
+  ],
+  "output_package": "com.akshaykadam.pixelboard",
+  "output_version_code": 176125038
+}

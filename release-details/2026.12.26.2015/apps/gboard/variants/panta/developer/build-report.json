@@ -1,0 +1,63 @@
+{
+  "app_name": "gboard",
+  "source": "panta",
+  "patch_source": "panta",
+  "source_name": "panta",
+  "version": "18.8.3.1022711984-release-arm64-v8a",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [
+    "AI Writing Tools",
+    "Advanced Voice Typing",
+    "Mozkey Japanese Engine",
+    "Package Rename",
+    "Panta Branding",
+    "Panta Science Theme"
+  ],
+  "requested_options": [
+    {
+      "patch": "Package Rename",
+      "key": "app_display_name",
+      "value": "Panta"
+    }
+  ],
+  "applying_count": 6,
+  "applied_patches": [
+    "AI Writing Tools",
+    "Advanced Voice Typing",
+    "Mozkey Japanese Engine",
+    "Panta Branding",
+    "Panta Science Theme",
+    "Package Rename"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Panta Offline Mode",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [
+    "AI Writing Tools",
+    "Advanced Voice Typing",
+    "Mozkey Japanese Engine",
+    "Package Rename",
+    "Panta Branding",
+    "Panta Science Theme"
+  ],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "gboard-arm64-v8a-panta-v18.8.3.1022711984-release-arm64-v8a.apk"
+  ],
+  "output_package": "dev.mozkey.panta.gboard",
+  "output_version_code": 176125038
+}

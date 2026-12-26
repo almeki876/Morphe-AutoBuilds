@@ -1,0 +1,94 @@
+app=gboard
+source=panta
+source_name=nanbeimerco
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51939136293
+apk=gboard-arm64-v8a-panta-v18.8.3.1022711984-release-arm64-v8a.apk
+
+traceback_or_error_tail<<EOF
+2026-12-26 11:18:47 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.8.0-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-gboard-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-gboard-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/Panta-Morphe-1.10.1.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/gboard-arm64-v8a-patch-v18.8.3.1022711984-release-arm64-v8a.apk --exclusive --options-file /tmp/tmpsgxj5jzd.json -e AI Writing Tools -e Advanced Voice Typing -e Mozkey Japanese Engine -e Package Rename -e Panta Branding -e Panta Science Theme /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apks
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-gboard-arm64-v8a/patching-1798283930198/merge/tmp_5dd67fa9
+INFO: Found modules: 3
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=false
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-gboard-arm64-v8a/patching-1798283930198/merge/.build-input-arm64-v8a-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Reading options from /tmp/tmpsgxj5jzd.json
+WARN: Options file is out of date for Panta-Morphe-1.10.1.mpp
+WARN:  "Package Rename" has new options: signing_certificate_sha256
+WARN:   Use --options-update parameter to sync, or use 'options-create' command to regenerate.
+INFO: Filtering patches for com.google.android.inputmethod.latin v18.8.3.1022711984-release-arm64-v8a...
+INFO: Skipping "Add Gboard Signature Bypass": incompatible with com.google.android.inputmethod.latin 18.8.3.1022711984-release-arm64-v8a
+INFO: Skipping disabled: Panta Offline Mode (default)
+INFO: Applying 6 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding all resources
+INFO: Leaving 19 native library files in the input APK
+INFO: Sanitizing unpatched strings
+INFO: Escaping strings
+INFO: Executing patches
+INFO: Building instruction indexes for 23325 classes...
+INFO: Applied: AI Writing Tools
+INFO: Applied: Advanced Voice Typing
+INFO: Applied: Mozkey Japanese Engine
+INFO: Applied: Panta Branding
+INFO: Applied: Panta Science Theme
+INFO: Applied: Package Rename
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Changed 102 of 25288 classes to mutable
+INFO: Writing 2063 new classes to new DEX files
+INFO: Processing 2063 classes in parallel (4 threads)
+INFO: Wrote 4 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-gboard-arm64-v8a/patching-1798283930198/patcher/patched/newDex
+INFO: Stripped 100 modified and 0 removed classes from 3 original DEX files
+INFO: Carried the baseline profile over to 5 DEX files
+INFO: Compiling modified resources
+INFO: extractNativeLibs changed to true, restaging native libraries
+INFO: Unescaping strings
+INFO: Post-processing package name change
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 3109 of 291038 values in 103 files, 29 resource files and 0 configurations of patches for com.google.android.inputmethod.latin
+INFO: Reusing 9263 unchanged archive entries, rebuilding 31 entries, dropping 15 entries, leaving out 6 replaced entries
+INFO: Resource APK scan: 3.3s write: 500ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/gboard-arm64-v8a-patch-v18.8.3.1022711984-release-arm64-v8a.apk
+INFO: Patching took 20.6 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-gboard-arm64-v8a.json
+2026-12-26 11:19:12 Anddea custom icon proof skipped for gboard-arm64-v8a-patch-v18.8.3.1022711984-release-arm64-v8a.apk (APP_NAME='gboard', SOURCE='panta')
+2026-12-26 11:19:12 Validated patched APK: 94644570 bytes (ABIs: arm64-v8a)
+2026-12-26 11:19:14 Normalized patched APK ZIP headers
+2026-12-26 11:19:15 Anddea custom icon proof skipped for gboard-arm64-v8a-patch-v18.8.3.1022711984-release-arm64-v8a.apk (APP_NAME='gboard', SOURCE='panta')
+2026-12-26 11:19:16 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:19:16 patched output identity mismatch: Gboard panta identity dev.mozkey.panta.gboard / Panta, 10 provider authorities
+2026-12-26 11:19:16 patched output identity mismatch: verified dev.mozkey.panta.gboard 18.8.3.1022711984-release-arm64-v8a (176125038)
+2026-12-26 11:19:16 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 11:19:16 [SIZE] patched: 93144810 bytes (gboard-arm64-v8a-patch-v18.8.3.1022711984-release-arm64-v8a.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 11:19:20 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:19:20 signed output identity mismatch: Gboard panta identity dev.mozkey.panta.gboard / Panta, 10 provider authorities
+2026-12-26 11:19:20 signed output identity mismatch: verified dev.mozkey.panta.gboard 18.8.3.1022711984-release-arm64-v8a (176125038)
+2026-12-26 11:19:20 [SIZE] signed: 94019013 bytes (gboard-arm64-v8a-panta-v18.8.3.1022711984-release-arm64-v8a.apk)
+✅ APK built: gboard-arm64-v8a-panta-v18.8.3.1022711984-release-arm64-v8a.apk
+✅ Built arm64-v8a: gboard-arm64-v8a-panta-v18.8.3.1022711984-release-arm64-v8a.apk
+
+🎯 1 APK(s) built for 'gboard':
+   📱 gboard-arm64-v8a-panta-v18.8.3.1022711984-release-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 11:18:47 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

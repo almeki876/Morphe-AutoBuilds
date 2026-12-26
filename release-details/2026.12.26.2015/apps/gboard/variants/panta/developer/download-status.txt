@@ -1,0 +1,89 @@
+app=gboard
+source=panta
+source_name=nanbeimerco
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51939136293
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 11:16:35 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/panta/morphe-data (JAR-adjacent)
+2026-12-26 11:16:36 cli: INFO: Package name: com.google.android.inputmethod.latin
+2026-12-26 11:16:36 cli: Most common compatible versions:
+2026-12-26 11:16:36 cli: 	18.0.3.954559732-release-arm64-v8a (7 patches)
+2026-12-26 11:16:36 cli: 	18.3.1.977415014-beta-arm64-v8a (7 patches)
+2026-12-26 11:16:36 cli: 	18.3.1.977415014-release-arm64-v8a (7 patches)
+2026-12-26 11:16:36 cli: 	18.4.1.985164140-release-arm64-v8a (7 patches)
+2026-12-26 11:16:36 cli: 	18.5.3.993608717-release-arm64-v8a (7 patches)
+2026-12-26 11:16:36 cli: 	18.6.3.1002251336-release-arm64-v8a (7 patches)
+2026-12-26 11:16:36 cli: 	18.6.10.1002251336-release-arm64-v8a (6 patches)
+2026-12-26 11:16:36 cli: 	18.8.3.1022711984-release-arm64-v8a (6 patches)
+2026-12-26 11:16:36 cli: 
+2026-12-26 11:16:36 list-versions for com.google.android.inputmethod.latin took 5.2s
+2026-12-26 11:16:36 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/panta/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.inputmethod.latin', 'Most common compatible versions:', '\t18.0.3.954559732-release-arm64-v8a (7 patches)', '\t18.3.1.977415014-beta-arm64-v8a (7 patches)', '\t18.3.1.977415014-release-arm64-v8a (7 patches)', '\t18.4.1.985164140-release-arm64-v8a (7 patches)', '\t18.5.3.993608717-release-arm64-v8a (7 patches)', '\t18.6.3.1002251336-release-arm64-v8a (7 patches)', '\t18.6.10.1002251336-release-arm64-v8a (6 patches)', '\t18.8.3.1022711984-release-arm64-v8a (6 patches)']
+2026-12-26 11:16:36 CLI parsed compatible versions: ['18.8.3.1022711984-release-arm64-v8a', '18.6.10.1002251336-release-arm64-v8a', '18.6.3.1002251336-release-arm64-v8a', '18.5.3.993608717-release-arm64-v8a', '18.4.1.985164140-release-arm64-v8a', '18.3.1.977415014-release-arm64-v8a', '18.3.1.977415014-beta-arm64-v8a', '18.0.3.954559732-release-arm64-v8a']
+2026-12-26 11:16:37 📦 Using pre-downloaded tools from tools/panta (3 files)
+2026-12-26 11:16:38 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 11:16:38 cli: INFO: Package name: com.google.android.inputmethod.latin
+2026-12-26 11:16:38 cli: Most common compatible versions:
+2026-12-26 11:16:38 cli: 	18.0.3.954559732-release-arm64-v8a (7 patches)
+2026-12-26 11:16:38 cli: 	18.3.1.977415014-beta-arm64-v8a (7 patches)
+2026-12-26 11:16:38 cli: 	18.3.1.977415014-release-arm64-v8a (7 patches)
+2026-12-26 11:16:38 cli: 	18.4.1.985164140-release-arm64-v8a (7 patches)
+2026-12-26 11:16:38 cli: 	18.5.3.993608717-release-arm64-v8a (7 patches)
+2026-12-26 11:16:38 cli: 	18.6.3.1002251336-release-arm64-v8a (7 patches)
+2026-12-26 11:16:38 cli: 	18.6.10.1002251336-release-arm64-v8a (6 patches)
+2026-12-26 11:16:38 cli: 	18.8.3.1022711984-release-arm64-v8a (6 patches)
+2026-12-26 11:16:38 cli: 
+2026-12-26 11:16:38 list-versions for com.google.android.inputmethod.latin took 1.2s
+2026-12-26 11:16:38 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.inputmethod.latin', 'Most common compatible versions:', '\t18.0.3.954559732-release-arm64-v8a (7 patches)', '\t18.3.1.977415014-beta-arm64-v8a (7 patches)', '\t18.3.1.977415014-release-arm64-v8a (7 patches)', '\t18.4.1.985164140-release-arm64-v8a (7 patches)', '\t18.5.3.993608717-release-arm64-v8a (7 patches)', '\t18.6.3.1002251336-release-arm64-v8a (7 patches)', '\t18.6.10.1002251336-release-arm64-v8a (6 patches)', '\t18.8.3.1022711984-release-arm64-v8a (6 patches)']
+2026-12-26 11:16:38 CLI parsed compatible versions: ['18.8.3.1022711984-release-arm64-v8a', '18.6.10.1002251336-release-arm64-v8a', '18.6.3.1002251336-release-arm64-v8a', '18.5.3.993608717-release-arm64-v8a', '18.4.1.985164140-release-arm64-v8a', '18.3.1.977415014-release-arm64-v8a', '18.3.1.977415014-beta-arm64-v8a', '18.0.3.954559732-release-arm64-v8a']
+2026-12-26 11:16:44 APKPure history metadata status=200 package=com.google.android.inputmethod.latin
+2026-12-26 11:16:44 APKPure history metadata found 20 release row(s) for com.google.android.inputmethod.latin
+2026-12-26 11:16:44 ✓ APKPure resolved patch-required Android identity 18.8.3.1022711984-release-arm64-v8a -> 176125038 (18.8.3.1022711984-release-arm64-v8a) via history API
+2026-12-26 11:16:44 ✓ APKPure resolved patch-required Android identity 18.6.10.1002251336-release-arm64-v8a -> 176072158 (18.6.10.1002251336-release-arm64-v8a) via history API
+2026-12-26 11:16:45 APKPure CMS archive found 53 release row(s) for com.google.android.inputmethod.latin
+2026-12-26 11:16:45 ✓ APKPure resolved patch-required Android identity 18.6.3.1002251336-release-arm64-v8a -> 176071766 (18.6.3.1002251336-release-arm64-v8a) via CMS archive
+2026-12-26 11:16:45 ✓ APKPure resolved patch-required Android identity 18.5.3.993608717-release-arm64-v8a -> 176049646 (18.5.3.993608717-release-arm64-v8a) via CMS archive
+2026-12-26 11:16:45 ✓ APKPure resolved patch-required Android identity 18.4.1.985164140-release-arm64-v8a -> 176027078 (18.4.1.985164140-release-arm64-v8a) via CMS archive
+2026-12-26 11:16:45 ✓ APKPure resolved patch-required Android identity 18.0.3.954559732-release-arm64-v8a -> 175940518 (18.0.3.954559732-release-arm64-v8a) via CMS archive
+2026-12-26 11:16:46 Uptodown API byPackagename status=526 package=com.google.android.inputmethod.latin
+2026-12-26 11:16:46 Uptodown API package search status=526 package=com.google.android.inputmethod.latin
+2026-12-26 11:16:47 Uptodown exact current metadata status=200 package=com.google.android.inputmethod.latin
+2026-12-26 11:16:47 Uptodown exact current metadata status=200 package=com.google.android.inputmethod.latin
+2026-12-26 11:16:47 Uptodown exact current metadata status=200 package=com.google.android.inputmethod.latin
+2026-12-26 11:16:47 Uptodown exact current metadata status=200 package=com.google.android.inputmethod.latin
+2026-12-26 11:16:47 Uptodown exact current metadata status=200 package=com.google.android.inputmethod.latin
+2026-12-26 11:16:47 Uptodown exact current metadata status=200 package=com.google.android.inputmethod.latin
+2026-12-26 11:16:47 Uptodown exact current metadata status=200 package=com.google.android.inputmethod.latin
+2026-12-26 11:16:47 Uptodown exact current metadata status=200 package=com.google.android.inputmethod.latin
+2026-12-26 11:16:48 Patch identity lookup via androidapksfree failed for gboard: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-26 11:16:51 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/google-inc/gboard/
+2026-12-26 11:16:52 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/gboard/gboard-18-3-1-977415014-release-arm64-v8a-release/
+2026-12-26 11:16:55 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/gboard/gboard-18-3-1-release/
+2026-12-26 11:16:59 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.inputmethod.latin+18.3.1.977415014-release-arm64-v8a
+2026-12-26 11:17:02 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=gboard+18.3.1.977415014-release-arm64-v8a
+2026-12-26 11:17:06 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/gboard/gboard-18-3-1-977415014-beta-arm64-v8a-release/
+2026-12-26 11:17:09 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.inputmethod.latin+18.3.1.977415014-beta-arm64-v8a
+2026-12-26 11:17:13 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=gboard+18.3.1.977415014-beta-arm64-v8a
+2026-12-26 11:17:14 ✓ Aptoide resolved patch-required Android identity 176125038 (18.8.3.1022711984-release-arm64-v8a) -> 176125038 (18.8.3.1022711984-release-arm64-v8a)
+2026-12-26 11:17:14 ✓ Aptoide resolved patch-required Android identity 176072158 (18.6.10.1002251336-release-arm64-v8a) -> 176072158 (18.6.10.1002251336-release-arm64-v8a)
+2026-12-26 11:17:14 ✓ Aptoide resolved patch-required Android identity 176071766 (18.6.3.1002251336-release-arm64-v8a) -> 176071766 (18.6.3.1002251336-release-arm64-v8a)
+2026-12-26 11:17:14 ✓ Aptoide resolved patch-required Android identity 176049646 (18.5.3.993608717-release-arm64-v8a) -> 176049646 (18.5.3.993608717-release-arm64-v8a)
+2026-12-26 11:17:14 ✓ Aptoide resolved patch-required Android identity 176027078 (18.4.1.985164140-release-arm64-v8a) -> 176027078 (18.4.1.985164140-release-arm64-v8a)
+2026-12-26 11:17:14 ✓ Aptoide resolved patch-required Android identity 18.3.1.977415014-beta-arm64-v8a -> 176004238 (18.3.1.977415014-beta-arm64-v8a)
+2026-12-26 11:17:14 ✓ Aptoide resolved patch-required Android identity 18.3.1.977415014-release-arm64-v8a -> 176004230 (18.3.1.977415014-release-arm64-v8a)
+2026-12-26 11:17:14 ✓ Aptoide resolved patch-required Android identity 175940518 (18.0.3.954559732-release-arm64-v8a) -> 175940518 (18.0.3.954559732-release-arm64-v8a)
+2026-12-26 11:17:14 🧩 Patch-compatible release identities for gboard: 176125038 (18.8.3.1022711984-release-arm64-v8a), 176072158 (18.6.10.1002251336-release-arm64-v8a), 176071766 (18.6.3.1002251336-release-arm64-v8a), 176049646 (18.5.3.993608717-release-arm64-v8a), 176027078 (18.4.1.985164140-release-arm64-v8a), 176004230 (18.3.1.977415014-release-arm64-v8a), 176004238 (18.3.1.977415014-beta-arm64-v8a), 175940518 (18.0.3.954559732-release-arm64-v8a)
+2026-12-26 11:17:22 📦 APK cache hit (GitHub): com.google.android.inputmethod.latin 18.8.3.1022711984-release-arm64-v8a profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-26 11:17:24 Observed signer certificate SHA-256 for cached-gboard-v18.8.3.1022711984-release-arm64-v8a.apks: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2026-12-26 11:17:30 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:17:30 🪪 Verified APK identity: package=com.google.android.inputmethod.latin versionName=18.8.3.1022711984-release-arm64-v8a versionCode=176125038
+2026-12-26 11:17:34 🧾 Recorded base APK source: gboard 18.8.3.1022711984-release-arm64-v8a -> GitHub Base APK Cache (restored from cache)
+2026-12-26 11:17:34 ⚡ Exact Base APK cache hit for gboard v18.8.3.1022711984-release-arm64-v8a; skipping Google Play, Tailscale, and mirror providers
+2026-12-26 11:17:34 Downloaded gboard v18.8.3.1022711984-release-arm64-v8a from the provider chain into base-apk-input/gboard-panta-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 11:16:48 Patch identity lookup via androidapksfree failed for gboard: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+EOF

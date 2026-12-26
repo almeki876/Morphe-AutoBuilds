@@ -1,0 +1,94 @@
+app=gboard
+source=jason
+source_name=jasonwu1994 + jkennethcarino + Entree3k + abotmaker + leverageinventions + encarnian
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51939136293
+apk=gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: Rambler Custom Instructions
+INFO: Applied: Rambler Personal Dictionary
+INFO: Applied: Rambler Productivity Tools
+INFO: Applied: Rambler Waveform Animation
+INFO: [Skipped] Promo banner "access_point_feature_promote_banner" not found.
+INFO: [Skipped] Promo banner "access_points_customization_banner" not found.
+INFO: [Skipped] Promo banner "agentic_dictation_promo_banner" not found.
+INFO: [Skipped] Promo banner "agentic_dictation_enable_promo_banner" not found.
+INFO: [Skipped] Promo banner "apostrophe_behavior_promo_banner" not found.
+INFO: [Skipped] Promo banner "auto_translate_banner" not found.
+INFO: Applied: Remove promotional banners
+INFO: Applied: Rounded Keyboard Panel
+INFO: Applied: Second Toolbar Row
+INFO: Applied: Settings Homepage Override
+INFO: Applied: Shift + Backspace Forward Delete
+INFO: Applied: Show All Emoji
+INFO: Applied: Simple Calculator
+INFO: Applied: Snippets & Scripts
+INFO: Applied: Swipe Down to Dismiss Keyboard
+INFO: Applied: SwipeSelection
+INFO: Applied: Toolbar Editing Buttons
+INFO: Applied: Top Toolbar Item Count
+INFO: Applied: Use Bluetooth Microphone
+INFO: Applied: Web Clipboard
+INFO: Applied: Zhuyin Bottom Row Key Sizes
+INFO: Applied: Zhuyin Quick Traditional/Simplified Toggle
+INFO: Applied: Zhuyin Slide Input
+INFO: Applied: Package Rename
+INFO: Applied: Favemoji
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 1063 unchanged extension classes to 3 DEX files
+INFO: Changed 160 of 28237 classes to mutable
+INFO: Writing 3993 new classes to new DEX files
+INFO: Processing 3993 classes in parallel (4 threads)
+INFO: Wrote 4 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data/tmp/patching-1798283928833/patcher/patched/newDex
+INFO: Stripped 144 modified and 0 removed classes from 3 original DEX files
+INFO: Carried the baseline profile over to 5 DEX files
+INFO: Compiling modified resources
+INFO: Unescaping strings
+INFO: Post-processing package name change
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 157 of 15970 values in 4 files, 30 resource files and 0 configurations of patches for com.google.android.inputmethod.latin
+INFO: Reusing 9293 unchanged archive entries, rebuilding 32 entries, dropping 0 entries, leaving out 6 replaced entries
+INFO: Resource APK scan: 2.9s write: 300ms
+INFO: Signing APK
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/gboard-arm64-v8a-patch-v18.8.3.1022711984-release-arm64-v8a.apk
+INFO: Patching took 24.9 seconds
+2026-12-26 11:19:14 ⚠️  Could not confirm optional flag --result-file for 'morphe-desktop-2.8.0-all.jar patch'; omitting it
+2026-12-26 11:19:14 CLI wrote no result file; falling back to the streamed log for patch outcomes
+2026-12-26 11:19:14 Anddea custom icon proof skipped for gboard-arm64-v8a-patch-v18.8.3.1022711984-release-arm64-v8a.apk (APP_NAME='gboard', SOURCE='jason')
+2026-12-26 11:19:15 Validated patched APK: 93683031 bytes (ABIs: arm64-v8a)
+2026-12-26 11:19:17 Normalized patched APK ZIP headers
+2026-12-26 11:19:17 Anddea custom icon proof skipped for gboard-arm64-v8a-patch-v18.8.3.1022711984-release-arm64-v8a.apk (APP_NAME='gboard', SOURCE='jason')
+2026-12-26 11:19:18 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:19:18 patched output identity mismatch: Gboard jason identity dev.jason.com.google.android.inputmethod.latin / GboardWu, 12 provider authorities
+2026-12-26 11:19:18 patched output identity mismatch: verified dev.jason.com.google.android.inputmethod.latin 18.8.3.1022711984-release-arm64-v8a (176125038)
+2026-12-26 11:19:18 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 11:19:18 [SIZE] patched: 92171097 bytes (gboard-arm64-v8a-patch-v18.8.3.1022711984-release-arm64-v8a.apk)
+2026-12-26 11:19:19 versionCode floor for dev.jason.com.google.android.inputmethod.latin: 176125038 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 11:19:23 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:19:23 signed output identity mismatch: Gboard jason identity dev.jason.com.google.android.inputmethod.latin / GboardWu, 12 provider authorities
+2026-12-26 11:19:23 signed output identity mismatch: verified dev.jason.com.google.android.inputmethod.latin 18.8.3.1022711984-release-arm64-v8a (176125038)
+2026-12-26 11:19:23 [SIZE] signed: 93048283 bytes (gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk)
+✅ APK built: gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk
+✅ Built arm64-v8a: gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk
+
+🎯 1 APK(s) built for 'gboard':
+   📱 gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 11:18:44 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

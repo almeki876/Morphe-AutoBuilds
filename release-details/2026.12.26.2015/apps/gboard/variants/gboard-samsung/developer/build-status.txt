@@ -1,0 +1,94 @@
+app=gboard
+source=gboard-samsung
+source_name=vortexnode
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51939136293
+apk=gboard-arm64-v8a-gboard-samsung-v18.8.3.1022711984-release-arm64-v8a.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: Developer options
+INFO: Applied: Dictionaries & Predictions
+INFO: Applied: Emoji Kitchen Browse
+INFO: Applied: Emojis, stickers & GIFs Tab Order
+INFO: Applied: Enable Inline Autofill Suggestions
+INFO: Applied: Enable OCR / Scan Text
+INFO: Applied: Enable split keyboard
+INFO: Applied: Floating Web Search
+INFO: Applied: Frosted Glass
+INFO: Applied: G Logo on Spacebar
+INFO: Applied: Grammar Checker
+INFO: Applied: Incognito Mode Toggle
+INFO: Applied: Inline Suggestions
+INFO: Applied: Key Press Visual Effects
+INFO: Applied: Key Shape Selection
+INFO: Applied: Keypress Vibration Intensity Control
+INFO: Applied: Liquid Glass Keys
+INFO: Applied: Long-Press Editing Shortcuts
+INFO: Applied: Rounded Keyboard Panel
+INFO: Applied: Samsung Spacebar Gestures
+INFO: Applied: Second Toolbar Row
+INFO: Applied: Settings Homepage Override
+INFO: Applied: Simple Calculator
+INFO: Applied: Smooth Suggestion Animations
+INFO: Applied: Swipe Down to Dismiss Keyboard
+INFO: Applied: Text Shortcuts
+INFO: Applied: Toolbar Editing Buttons
+INFO: Applied: Toolbar Round Chips
+INFO: Applied: Top Toolbar Item Count
+INFO: Applied: Use Bluetooth Microphone
+INFO: Applied: WhatsApp Enter Key
+INFO: Applied: Package Rename
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Changed 119 of 26141 classes to mutable
+INFO: Writing 2934 new classes to new DEX files
+INFO: Processing 2934 classes in parallel (4 threads)
+INFO: Wrote 4 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-gboard-arm64-v8a/patching-1798283935548/patcher/patched/newDex
+INFO: Stripped 118 modified and 0 removed classes from 3 original DEX files
+INFO: Carried the baseline profile over to 5 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 4841 of 9562 files on request
+INFO: Unescaping strings
+INFO: Post-processing package name change
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 122 of 9033 values in 2 files, 15 resource files and 0 configurations of patches for com.google.android.inputmethod.latin
+INFO: Reusing 9291 unchanged archive entries, rebuilding 17 entries, dropping 0 entries, leaving out 6 replaced entries
+INFO: Resource APK scan: 400ms write: 400ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/gboard-arm64-v8a-patch-v18.8.3.1022711984-release-arm64-v8a.apk
+INFO: Patching took 24.0 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-gboard-arm64-v8a.json
+2026-12-26 11:19:20 Anddea custom icon proof skipped for gboard-arm64-v8a-patch-v18.8.3.1022711984-release-arm64-v8a.apk (APP_NAME='gboard', SOURCE='gboard-samsung')
+2026-12-26 11:19:20 Validated patched APK: 91708322 bytes (ABIs: arm64-v8a)
+2026-12-26 11:19:23 Normalized patched APK ZIP headers
+2026-12-26 11:19:23 Anddea custom icon proof skipped for gboard-arm64-v8a-patch-v18.8.3.1022711984-release-arm64-v8a.apk (APP_NAME='gboard', SOURCE='gboard-samsung')
+2026-12-26 11:19:25 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:19:25 patched output identity mismatch: Gboard gboard-samsung identity gboardsamsung.com.google.android.inputmethod.latin / GboardSamsung, 11 provider authorities
+2026-12-26 11:19:25 patched output identity mismatch: verified gboardsamsung.com.google.android.inputmethod.latin 18.8.3.1022711984-release-arm64-v8a (176125038)
+2026-12-26 11:19:25 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 11:19:25 [SIZE] patched: 90540737 bytes (gboard-arm64-v8a-patch-v18.8.3.1022711984-release-arm64-v8a.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 11:19:31 Japanese resources: present (aapt resource configuration)
+2026-12-26 11:19:31 signed output identity mismatch: Gboard gboard-samsung identity gboardsamsung.com.google.android.inputmethod.latin / GboardSamsung, 11 provider authorities
+2026-12-26 11:19:31 signed output identity mismatch: verified gboardsamsung.com.google.android.inputmethod.latin 18.8.3.1022711984-release-arm64-v8a (176125038)
+2026-12-26 11:19:31 [SIZE] signed: 91417237 bytes (gboard-arm64-v8a-gboard-samsung-v18.8.3.1022711984-release-arm64-v8a.apk)
+✅ APK built: gboard-arm64-v8a-gboard-samsung-v18.8.3.1022711984-release-arm64-v8a.apk
+✅ Built arm64-v8a: gboard-arm64-v8a-gboard-samsung-v18.8.3.1022711984-release-arm64-v8a.apk
+
+🎯 1 APK(s) built for 'gboard':
+   📱 gboard-arm64-v8a-gboard-samsung-v18.8.3.1022711984-release-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 11:18:52 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF
