@@ -317,7 +317,13 @@
     "51929947114|youtube|revanced-anddea|apkpure|0|2026-12-26T09:51:54.869472+00:00": "2026-12-26T09:51:54.869472+00:00",
     "51929947114|youtube|revanced-anddea|aptoide|0|2026-12-26T09:52:17.412449+00:00": "2026-12-26T09:52:17.412449+00:00",
     "51929947114|youtube|revanced-anddea|google-play|0|2026-12-26T09:51:37.106370+00:00": "2026-12-26T09:51:37.106370+00:00",
-    "51929947114|youtube|revanced-anddea|uptodown|0|2026-12-26T09:52:16.284995+00:00": "2026-12-26T09:52:16.284995+00:00"
+    "51929947114|youtube|revanced-anddea|uptodown|0|2026-12-26T09:52:16.284995+00:00": "2026-12-26T09:52:16.284995+00:00",
+    "51933922110|youtube-music|revanced-anddea|google-play|1|2026-12-26T10:27:49.726062+00:00": "2026-12-26T10:27:49.726062+00:00",
+    "51933922110|youtube|revanced-anddea|apkcombo|0|2026-12-26T10:27:29.885579+00:00": "2026-12-26T10:27:29.885579+00:00",
+    "51933922110|youtube|revanced-anddea|apkpure|0|2026-12-26T10:27:47.913900+00:00": "2026-12-26T10:27:47.913900+00:00",
+    "51933922110|youtube|revanced-anddea|aptoide|0|2026-12-26T10:27:57.006005+00:00": "2026-12-26T10:27:57.006005+00:00",
+    "51933922110|youtube|revanced-anddea|google-play|0|2026-12-26T10:27:29.720955+00:00": "2026-12-26T10:27:29.720955+00:00",
+    "51933922110|youtube|revanced-anddea|uptodown|0|2026-12-26T10:27:56.404942+00:00": "2026-12-26T10:27:56.404942+00:00"
   },
   "apps": {
     "bitwarden": {
@@ -1663,7 +1669,7 @@
           "cache_hits": 0,
           "consecutive_failures": 1,
           "failure_causes": {
-            "bot_protection": 1,
+            "bot_protection": 2,
             "provider": 1
           },
           "failure_runs": [
@@ -1671,7 +1677,7 @@
           ],
           "failures": 1,
           "gate_rejections": 0,
-          "infra_failures": 1,
+          "infra_failures": 2,
           "last_failure_at": "2026-12-25T16:46:02.725889+00:00",
           "last_outcome_at": "2026-12-25T16:46:02.725889+00:00",
           "last_success_at": null,
@@ -1698,40 +1704,42 @@
         },
         "apkpure": {
           "cache_hits": 0,
-          "consecutive_failures": 2,
+          "consecutive_failures": 3,
           "failure_causes": {
-            "provider": 2
+            "provider": 3
           },
           "failure_runs": [
             "51815669635",
-            "51929947114"
+            "51929947114",
+            "51933922110"
           ],
-          "failures": 2,
+          "failures": 3,
           "gate_rejections": 0,
           "infra_failures": 0,
-          "last_failure_at": "2026-12-26T09:51:54.869472+00:00",
-          "last_outcome_at": "2026-12-26T09:51:54.869472+00:00",
+          "last_failure_at": "2026-12-26T10:27:47.913900+00:00",
+          "last_outcome_at": "2026-12-26T10:27:47.913900+00:00",
           "last_success_at": null,
-          "opened_at": null,
+          "opened_at": "2026-12-26T10:27:47.913900+00:00",
           "successes": 0
         },
         "aptoide": {
           "cache_hits": 0,
-          "consecutive_failures": 2,
+          "consecutive_failures": 3,
           "failure_causes": {
-            "provider": 2
+            "provider": 3
           },
           "failure_runs": [
             "51815669635",
-            "51929947114"
+            "51929947114",
+            "51933922110"
           ],
-          "failures": 2,
+          "failures": 3,
           "gate_rejections": 0,
           "infra_failures": 0,
-          "last_failure_at": "2026-12-26T09:52:17.412449+00:00",
-          "last_outcome_at": "2026-12-26T09:52:17.412449+00:00",
+          "last_failure_at": "2026-12-26T10:27:57.006005+00:00",
+          "last_outcome_at": "2026-12-26T10:27:57.006005+00:00",
           "last_success_at": null,
-          "opened_at": null,
+          "opened_at": "2026-12-26T10:27:57.006005+00:00",
           "successes": 0
         },
         "fdroid": {
@@ -1754,40 +1762,42 @@
         },
         "google-play": {
           "cache_hits": 0,
-          "consecutive_failures": 1,
+          "consecutive_failures": 2,
           "failure_causes": {
-            "provider": 2
+            "provider": 3
           },
           "failure_runs": [
             "51815669635",
-            "51929947114"
+            "51929947114",
+            "51933922110"
           ],
-          "failures": 2,
+          "failures": 3,
           "gate_rejections": 0,
           "infra_failures": 0,
-          "last_failure_at": "2026-12-26T09:51:37.106370+00:00",
-          "last_outcome_at": "2026-12-26T09:51:37.106370+00:00",
+          "last_failure_at": "2026-12-26T10:27:29.720955+00:00",
+          "last_outcome_at": "2026-12-26T10:27:29.720955+00:00",
           "last_success_at": "2026-12-25T16:45:52.919235+00:00",
           "opened_at": null,
           "successes": 1
         },
         "uptodown": {
           "cache_hits": 0,
-          "consecutive_failures": 2,
+          "consecutive_failures": 3,
           "failure_causes": {
-            "provider": 2
+            "provider": 3
           },
           "failure_runs": [
             "51815669635",
-            "51929947114"
+            "51929947114",
+            "51933922110"
           ],
-          "failures": 2,
+          "failures": 3,
           "gate_rejections": 0,
           "infra_failures": 0,
-          "last_failure_at": "2026-12-26T09:52:16.284995+00:00",
-          "last_outcome_at": "2026-12-26T09:52:16.284995+00:00",
+          "last_failure_at": "2026-12-26T10:27:56.404942+00:00",
+          "last_outcome_at": "2026-12-26T10:27:56.404942+00:00",
           "last_success_at": null,
-          "opened_at": null,
+          "opened_at": "2026-12-26T10:27:56.404942+00:00",
           "successes": 0
         }
       }
@@ -1803,10 +1813,10 @@
           "gate_rejections": 1,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-26T09:51:55.193812+00:00",
-          "last_success_at": "2026-12-26T09:51:55.193812+00:00",
+          "last_outcome_at": "2026-12-26T10:27:49.726062+00:00",
+          "last_success_at": "2026-12-26T10:27:49.726062+00:00",
           "opened_at": null,
-          "successes": 3
+          "successes": 4
         }
       }
     },
@@ -1874,27 +1884,27 @@
       "total_successes": 5
     },
     "apkpure": {
-      "consecutive_failures": 2,
+      "consecutive_failures": 3,
       "failure_apps": [
         "netflix-ninja",
         "youtube"
       ],
-      "last_failure_at": "2026-12-26T09:51:54.869472+00:00",
-      "last_outcome_at": "2026-12-26T09:51:54.869472+00:00",
-      "opened_at": null,
-      "total_failures": 11,
+      "last_failure_at": "2026-12-26T10:27:47.913900+00:00",
+      "last_outcome_at": "2026-12-26T10:27:47.913900+00:00",
+      "opened_at": "2026-12-26T10:27:47.913900+00:00",
+      "total_failures": 12,
       "total_successes": 16
     },
     "aptoide": {
-      "consecutive_failures": 2,
+      "consecutive_failures": 3,
       "failure_apps": [
         "netflix-ninja",
         "youtube"
       ],
-      "last_failure_at": "2026-12-26T09:52:17.412449+00:00",
-      "last_outcome_at": "2026-12-26T09:52:17.412449+00:00",
-      "opened_at": null,
-      "total_failures": 10,
+      "last_failure_at": "2026-12-26T10:27:57.006005+00:00",
+      "last_outcome_at": "2026-12-26T10:27:57.006005+00:00",
+      "opened_at": "2026-12-26T10:27:57.006005+00:00",
+      "total_failures": 11,
       "total_successes": 0
     },
     "fdroid": {
@@ -1926,22 +1936,22 @@
     "google-play": {
       "consecutive_failures": 0,
       "failure_apps": [],
-      "last_failure_at": "2026-12-26T09:51:37.106370+00:00",
-      "last_outcome_at": "2026-12-26T09:51:55.193812+00:00",
+      "last_failure_at": "2026-12-26T10:27:29.720955+00:00",
+      "last_outcome_at": "2026-12-26T10:27:49.726062+00:00",
       "opened_at": null,
-      "total_failures": 18,
-      "total_successes": 130
+      "total_failures": 19,
+      "total_successes": 131
     },
     "uptodown": {
-      "consecutive_failures": 2,
+      "consecutive_failures": 3,
       "failure_apps": [
         "netflix-ninja",
         "youtube"
       ],
-      "last_failure_at": "2026-12-26T09:52:16.284995+00:00",
-      "last_outcome_at": "2026-12-26T09:52:16.284995+00:00",
-      "opened_at": null,
-      "total_failures": 9,
+      "last_failure_at": "2026-12-26T10:27:56.404942+00:00",
+      "last_outcome_at": "2026-12-26T10:27:56.404942+00:00",
+      "opened_at": "2026-12-26T10:27:56.404942+00:00",
+      "total_failures": 10,
       "total_successes": 0
     }
   },

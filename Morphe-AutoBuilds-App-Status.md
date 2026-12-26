@@ -4,15 +4,15 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-26 18:58 JST
+- Generated: 2026-12-26 19:48 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
 | YouTube | Morphe | `21.23.492` | 2026-12-26 01:42 | OK |
-| YouTube | Anddea | `21.13.164` | 2026-12-26 18:47 | OK |
+| YouTube | Anddea | `21.13.164` | 2026-12-26 19:24 | OK |
 | YouTube | lavinhoque33 | `21.49.128` | 2026-12-26 01:42 | OK |
 | YouTube Music | Morphe | `9.35.54` | 2026-12-26 01:42 | OK |
-| YouTube Music | Anddea | `9.15.51` | 2026-12-22 12:23 | OK |
+| YouTube Music | Anddea | `9.45.51` | 2026-12-26 19:24 | OK |
 | YouTube Music | lavinhoque33 | `9.50.51` | 2026-12-26 01:42 | OK |
 | AdGuard | rushiranpise | `4.14.68` | 2026-12-25 15:47 | OK |
 | Prime Video | semicoloncolonel | `3.0.485.4147` | 2026-12-26 02:15 | OK |
@@ -65,9 +65,9 @@ Last built version and last successful release (date and time, JST) for every co
 | Gboard | abotmaker | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
 | Gboard | leverageinventions | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
 | Gboard | encarnian | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
-| Gboard | Akshayykadam | — | — | Not yet built |
-| Gboard | nanbeimerco | — | — | Not yet built |
-| Gboard | vortexnode | — | — | Not yet built |
+| Gboard | Akshayykadam | — | — | OK |
+| Gboard | nanbeimerco | — | — | OK |
+| Gboard | vortexnode | — | — | OK |
 | Prime Video (Android TV) | ajstrick81 | `6.24.7+v16.0.0.332-allAbis` | 2026-12-26 18:33 | OK |
 | Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.7+v16.0.0.332-allAbis` | 2026-12-26 18:33 | OK |
 | Poweramp | mwbra130 | `build-1031-bundle-play` | 2026-12-18 04:03 | OK |
@@ -158,8 +158,8 @@ Last built version and last successful release (date and time, JST) for every co
 
 ## Provider order
 
-- **YouTube**: Order: Google Play → APKMirror → GitHub → F-Droid → Softonic → APKCombo → APKPure → Uptodown → Aptoide / Last successful: Google Play / Basis: APKCombo ok 0 / fail 1 / gate-rejected 0; APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 0 / fail 2 / gate-rejected 0; Aptoide ok 0 / fail 2 / gate-rejected 0; F-Droid ok 0 / fail 1 / gate-rejected 0; Google Play ok 1 / fail 2 / gate-rejected 0; Uptodown ok 0 / fail 2 / gate-rejected 0
-- **YouTube Music**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 3 / fail 0 / gate-rejected 1
+- **YouTube**: Order: Google Play → APKMirror → GitHub → F-Droid → Softonic → APKCombo → APKPure → Uptodown → Aptoide / Last successful: Google Play / Basis: APKCombo ok 0 / fail 1 / gate-rejected 0; APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 0 / fail 3 / gate-rejected 0; Aptoide ok 0 / fail 3 / gate-rejected 0; F-Droid ok 0 / fail 1 / gate-rejected 0; Google Play ok 1 / fail 3 / gate-rejected 0; Uptodown ok 0 / fail 3 / gate-rejected 0
+- **YouTube Music**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 4 / fail 0 / gate-rejected 1
 - **AdGuard**: Order: GitHub → APKMirror → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Prime Video**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Duolingo**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
