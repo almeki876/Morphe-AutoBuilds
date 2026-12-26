@@ -338,7 +338,11 @@
         }
       ],
       "disable": [
-        "Spoof app version"
+        "Spoof app version",
+        "Enable compact dialog",
+        "Hide handle",
+        "Enable smooth transition animation",
+        "Restore old comments popup panels"
       ],
       "force_enable": [
         "Hide overlay filter",

@@ -46,9 +46,14 @@ class StaleCoordinatesTests(unittest.TestCase):
         for path in sorted((ROOT / "sources").glob("*.json")):
             entries = json.loads(path.read_text())
             cli = entries[1]
+            # anddea legs build through the Reseam CLI (user order
+            # 2026-12-26); every other source uses morphe-desktop.
+            expected = (("Reseam", "reseam")
+                        if path.name == "revanced-anddea.json"
+                        else ("MorpheApp", "morphe-desktop"))
             self.assertEqual(
                 (cli["user"], cli["repo"]),
-                ("MorpheApp", "morphe-desktop"),
+                expected,
                 path.name,
             )
         manifest = json.loads((ROOT / "tools-manifest.json").read_text())
