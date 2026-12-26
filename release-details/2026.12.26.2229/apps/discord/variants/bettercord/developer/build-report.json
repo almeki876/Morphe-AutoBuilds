@@ -1,0 +1,527 @@
+{
+  "app_name": "discord",
+  "source": "bettercord",
+  "patch_source": "bettercord",
+  "source_name": "bettercord",
+  "version": "359.24 - Stable",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 126,
+  "applied_patches": [
+    "AI DM draft reply",
+    "Account & server creation dates",
+    "Account switcher",
+    "Alert when you're removed",
+    "Always expand profile bios",
+    "Animation speed & smoothness",
+    "Anonymous file names",
+    "Auto-mute new servers",
+    "Banners in Do Not Disturb",
+    "Bettercord button on profile bar",
+    "Bettercord settings",
+    "Bring back Tenor GIFs",
+    "Browse & save server emojis",
+    "Built-in image editor",
+    "Call connect & join vibration",
+    "Chat & channel exporter",
+    "Clean tracking links",
+    "Clean username display",
+    "Clone emojis and stickers",
+    "Compress big files",
+    "Confirm leaving group DMs",
+    "Copy Spotify track & cover art",
+    "Copy bot & webhook embeds",
+    "Copy code blocks",
+    "Copy profile bios",
+    "Copy profile info & connections",
+    "Custom & local add-ons",
+    "Custom Rich Presence",
+    "Custom idle time",
+    "Custom in-app branding",
+    "Custom status presets",
+    "Custom themes",
+    "Custom wallpapers",
+    "Detailed message reactors",
+    "Direct friend invite links",
+    "Disable advertising identifiers",
+    "Disable analytics",
+    "Disable crash reporting",
+    "Disable install attribution",
+    "Disable telemetry and touch logging",
+    "Discord Achievements",
+    "Discord timestamp builder",
+    "Double-tap to reply",
+    "Download voice messages",
+    "Edit servers locally",
+    "Enhanced Developer Mode",
+    "Exact message timestamps",
+    "Expand the message bar",
+    "Favourite any image or video",
+    "Fix link previews",
+    "Fix unknown mentions",
+    "Full typing usernames",
+    "Full-screen chat in landscape",
+    "Hide Nitro and Shop upsells",
+    "Hide typing indicator",
+    "HypeSquad house",
+    "Icon packs",
+    "Invite link inspector",
+    "Jump to first message",
+    "Keep deleted messages",
+    "Keep media playing",
+    "Keep screen awake in calls",
+    "Live character counter",
+    "Live voice call timer",
+    "Load full-quality images",
+    "Local friend nicknames",
+    "Local keyword highlights",
+    "Local message bookmarks",
+    "Message reminders",
+    "Mutual group DMs",
+    "Pause invites",
+    "Performance & Speed Booster",
+    "Permissions viewer",
+    "Persistent message drafts",
+    "Personal note badges",
+    "Pin DMs to top",
+    "Pinned favorite channels",
+    "Pitch-black AMOLED theme",
+    "Prevent AFK voice disconnect",
+    "Prevent voice note cancel",
+    "Preview Discord message links",
+    "Quest rewards claim badge",
+    "Quick privacy toggles",
+    "Quick reply snippets",
+    "Quick text macros & timestamps",
+    "Quick text transforms",
+    "Read all button",
+    "Recent channels & DMs switcher",
+    "Reply without pinging",
+    "Reveal masked links",
+    "Role info and member viewer",
+    "Save avatars and server icons",
+    "Save emojis & stickers",
+    "Scheduled quiet hours",
+    "Selective copy and quote",
+    "Send Nitro stickers and emojis as links",
+    "Send long messages",
+    "Server info",
+    "Server member & online count",
+    "Share message as quote",
+    "Show device indicators",
+    "Show file sizes when attaching",
+    "Show hidden channels",
+    "Show me your name",
+    "Show owner and mod tags",
+    "Show timeout duration",
+    "Spoiler & spam word filter",
+    "Startup & memory profiler",
+    "Tap mentions to open profiles",
+    "Translate messages",
+    "Translate outgoing messages",
+    "Unlock 1080p/60fps streaming",
+    "Unlock Discord experiments",
+    "Unlock Nitro themes",
+    "Unlock app icons",
+    "Unlock soundboard sounds",
+    "Unread & mentions inbox",
+    "User activity notifications",
+    "User local timezones",
+    "View raw data",
+    "Voice call sleep timer",
+    "Voice channel join & leave alerts",
+    "Voice channel options",
+    "Voice channel status editor",
+    "Voice volume boost (up to 400%)",
+    "Disable Play Store updates"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Custom branding",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Always trust links and files",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Skip pin confirmation",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Leave group DMs silently",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Edit without \"",
+      "reason": "[runtime-skipped] edited"
+    },
+    {
+      "name": "Delete without a trace",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Edit messages on this phone",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Fast delete channels",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Platform & device spoof",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Preview servers without joining",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Confirm before calling",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Send silent messages",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Bypass NSFW and spoiler gates",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide profile cosmetics",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Reduce chat animations",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Always open links externally",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Unlock Spotify free features",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Bypass client slowmode lock",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide system messages",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Skip block/ignore confirmation",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Skip server onboarding",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Freeze animated stickers",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Confirm before reacting",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Clean chat input buttons",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Quote & forward anywhere",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Unfriend & request guard",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Reverse image search",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Open Spotify links in app",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Clean channel names",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Send audio as voice messages",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Fake deafen",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Skip delete confirmation",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Pastel name colors",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "User and server reviews",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Use your phone's font",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Use your phone's emojis",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Remove anything",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Message highlights",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Complete badges automatically",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Material You colors",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide blocked or ignored messages",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Bulk delete messages",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Listen along",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Auto-mute / deafen on voice join",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Force Krisp fullband noise cancellation",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Auto-spoiler media uploads",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Keep Bluetooth audio clear in calls",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Built-in link shortener",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Confirm before sending stickers",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Confirm before joining servers",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable swipe-to-reply",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable auto-emoji conversion",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Better message menu",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Better media viewer",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Better chat composer",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Better user profile card",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Better voice control bar",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Better channel menu",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Better server menu",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Better settings quick jump",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Force mobile notifications",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Voice-message speed pill",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Voice changer preset",
+      "reason": "[runtime-skipped] Beta"
+    },
+    {
+      "name": "Undo Send delay",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Strip JPEG EXIF metadata",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "App biometric lock",
+      "reason": "[runtime-skipped] Beta"
+    },
+    {
+      "name": "Dynamic status pill",
+      "reason": "[runtime-skipped] Beta"
+    },
+    {
+      "name": "Request Inspector",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Storage Manager",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Auto-retry failed sends",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "1-tap edit last message",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Channel Summaries",
+      "reason": "[runtime-skipped] Unlock"
+    },
+    {
+      "name": "Lossless image upload V2",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Soundmoji & soundpacks",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Always Super Reactions UX",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Media & Voice experiments",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Scam & phishing link warnings",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Pre-send secret & token guard",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Strip hidden zero-width chars",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Offline chat micro-tools",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Tone indicators helper",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Collapse long messages",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Better message forwards",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Better device sessions",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show pronouns helper",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Better poll details",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Typing indicator spoofer",
+      "reason": "[runtime-skipped] Risk"
+    },
+    {
+      "name": "Always online keeper",
+      "reason": "[runtime-skipped] Risk"
+    },
+    {
+      "name": "Rule-based auto-react",
+      "reason": "[runtime-skipped] Risk"
+    },
+    {
+      "name": "Complete Quests automatically",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Bettercord Phoenix Runtime & Hub",
+      "reason": "[runtime-skipped] Lab"
+    },
+    {
+      "name": "Stay on classic Discord",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "discord-arm64-v8a-bettercord-v359.24---Stable.apk"
+  ],
+  "output_package": "com.discord",
+  "output_version_code": 2147483647
+}

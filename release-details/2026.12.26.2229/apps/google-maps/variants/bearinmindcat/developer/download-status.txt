@@ -1,0 +1,72 @@
+app=google-maps
+source=bearinmindcat
+source_name=bearinmindcat
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51953970089
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 13:30:49 📦 Using pre-downloaded tools from tools/bearinmindcat (2 files)
+2026-12-26 13:30:51 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 13:30:53 cli: INFO: Package name: com.google.android.apps.maps
+2026-12-26 13:30:53 cli: Most common compatible versions:
+2026-12-26 13:30:53 cli: 	26.44.06.1006895251 (35 patches)
+2026-12-26 13:30:53 cli: 
+2026-12-26 13:30:53 list-versions for com.google.android.apps.maps took 4.2s
+2026-12-26 13:30:53 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.maps', 'Most common compatible versions:', '\t26.44.06.1006895251 (35 patches)']
+2026-12-26 13:30:53 CLI parsed compatible versions: ['26.44.06.1006895251']
+2026-12-26 13:31:01 APKPure history metadata status=200 package=com.google.android.apps.maps
+2026-12-26 13:31:01 APKPure history metadata found 20 release row(s) for com.google.android.apps.maps
+2026-12-26 13:31:01 ✓ APKPure resolved patch-required Android identity 26.44.06.1006895251 -> 1068856906 (26.44.06.1006895251) via history API
+2026-12-26 13:31:01 🧩 Patch-compatible release identities for google-maps: 1068856906 (26.44.06.1006895251)
+2026-12-26 13:31:09 versionCode resolution source for com.google.android.apps.maps 26.44.06.1006895251: explicit-candidate
+2026-12-26 13:31:09 🔐 Trying fast gplaydl Google Play path: package=com.google.android.apps.maps exact-versionCode=1068856906 (26.44.06.1006895251)
+2026-12-26 13:31:10 ⚠️  Fast gplaydl failed for com.google.android.apps.maps: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 13:31:10 🔐 Downloading current release through playfetch Google Play: package=com.google.android.apps.maps device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 13:31:11 📥 playfetch payload progress: files=1 bytes=4440032
+2026-12-26 13:31:11 📥 playfetch payload progress: files=1 bytes=37748448
+2026-12-26 13:31:12 📥 playfetch payload progress: files=1 bytes=71302624
+2026-12-26 13:31:12 📥 playfetch payload progress: files=2 bytes=86497152
+2026-12-26 13:31:13 📥 playfetch payload progress: files=2 bytes=116627104
+2026-12-26 13:31:13 📥 playfetch payload progress: files=5 bytes=122842437
+2026-12-26 13:31:28 Observed signer certificate SHA-256 for com.google.android.apps.maps-google-play.apks: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2026-12-26 13:31:28 SIGNER_FIRST_OBSERVATION app=google-maps provider=google-play signer=7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053,f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83 date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 13:31:30 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:31:30 ✅ playfetch Google Play hashes and manifest verified: package=com.google.android.apps.maps versionName=26.50.01.1037654286 versionCode=1068929364 files=4
+2026-12-26 13:31:32 Observed signer certificate SHA-256 for com.google.android.apps.maps-google-play.apks: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2026-12-26 13:31:33 ⚠️  playfetch current release did not satisfy exact 1068856906 (26.44.06.1006895251) for com.google.android.apps.maps; trying apkeep
+2026-12-26 13:31:33 🔐 Downloading current release through apkeep Google Play: package=com.google.android.apps.maps device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 13:31:35 📥 apkeep payload progress: files=4 bytes=22659644
+2026-12-26 13:31:36 📥 apkeep payload progress: files=4 bytes=55216364
+2026-12-26 13:31:36 📥 apkeep payload progress: files=4 bytes=69896316
+2026-12-26 13:31:37 📥 apkeep payload progress: files=4 bytes=80381996
+2026-12-26 13:31:37 📥 apkeep payload progress: files=4 bytes=95807420
+2026-12-26 13:31:38 📥 apkeep payload progress: files=4 bytes=107644764
+2026-12-26 13:31:38 📥 apkeep payload progress: files=4 bytes=122324716
+2026-12-26 13:31:39 📥 apkeep payload progress: files=4 bytes=122839292
+2026-12-26 13:31:53 Observed signer certificate SHA-256 for com.google.android.apps.maps-google-play.apks: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2026-12-26 13:31:55 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:31:55 ✅ apkeep Google Play manifest verified: package=com.google.android.apps.maps versionName=26.50.01.1037654286 versionCode=1068929364
+2026-12-26 13:31:57 Observed signer certificate SHA-256 for com.google.android.apps.maps-google-play.apks: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2026-12-26 13:31:58 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-26 13:32:24    clone/patch/build finished in 27s
+2026-12-26 13:32:29    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 5s
+2026-12-26 13:32:32 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-26 13:32:32 🔐 Retrying Google Play with a fresh local JP device profile: package=com.google.android.apps.maps exact-versionCode=1068856906 (26.44.06.1006895251)
+2026-12-26 13:32:34 📥 gplaydl payload progress: files=2 bytes=1738152
+2026-12-26 13:32:34 📥 gplaydl payload progress: files=5 bytes=65678348
+2026-12-26 13:32:35 📥 gplaydl payload progress: files=5 bytes=123726398
+2026-12-26 13:32:35 gplaydl collected 5 APK file(s) for com.google.android.apps.maps: com.google.android.apps.maps-1068856906-config.arm64_v8a.apk, com.google.android.apps.maps-1068856906-config.en.apk, com.google.android.apps.maps-1068856906-config.ja.apk, com.google.android.apps.maps-1068856906-config.xxhdpi.apk, com.google.android.apps.maps-1068856906.apk
+2026-12-26 13:32:51 Observed signer certificate SHA-256 for com.google.android.apps.maps-google-play.apks: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2026-12-26 13:32:52 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:32:53 🪪 Verified APK identity: package=com.google.android.apps.maps versionName=26.44.06.1006895251 versionCode=1068856906
+2026-12-26 13:32:54 📥 Staged integrity-checked APK cache candidate: com.google.android.apps.maps 26.44.06.1006895251 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 13:32:55 🧾 Recorded base APK source: google-maps 26.44.06.1006895251 -> aurora-google-play
+2026-12-26 13:32:55 ✅ Google Play selected as APK origin for google-maps v26.44.06.1006895251
+2026-12-26 13:32:56 Downloaded google-maps v26.44.06.1006895251 from the provider chain into base-apk-input/google-maps-bearinmindcat-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 13:31:10 ⚠️  Fast gplaydl failed for com.google.android.apps.maps: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the con
+EOF

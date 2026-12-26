@@ -1,0 +1,94 @@
+app=meta-ai
+source=muse-patches
+source_name=muse-patches
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51953970089
+apk=meta-ai-arm64-v8a-muse-patches-v21.0.0.28.138.apk
+
+traceback_or_error_tail<<EOF
+Description: Open Internal Settings by long-pressing the top-left menu button.
+Enabled: true
+
+Index: 5
+Name: Import/export Mobile Config overrides
+Description: Copy the app's mc_overrides.json file in and out.
+Enabled: true
+2026-12-26 13:33:52 enable_patches=[]  disable_patches=[]
+2026-12-26 13:33:53 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.8.0-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-meta-ai-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-meta-ai-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/muse-patches-1.3.10.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/meta-ai-arm64-v8a-patch-v21.0.0.28.138.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apk
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for com.facebook.aura v21.0.0.28.138...
+INFO: Applying 6 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 2224 files can be decoded
+INFO: Building instruction indexes for 51153 classes...
+INFO: Executing patches
+Crash clipboard installed in AuraApplication.attachBaseContext.
+INFO: Applied: Copy crash log
+Resolved trust targets: LX/7Gu;, LX/7Hx;, LX/7I6;, LX/7IK;, LX/7Iq;, LX/7Ir;, LX/8iB;, LX/BLy;
+Local trust applied; server checks unchanged.
+Updated account type and 49 labels.
+Changed 59 identity strings and 0 fields.
+Debug long-press added to the Side Panel menu; tap behavior remains delegated to the original callback.
+INFO: Applied: Debug settings long-press
+INFO: Applied: Enable MC Debug
+Mobile Config JSON import/export items added to the MC Debug menu.
+INFO: Applied: Import/export Mobile Config overrides
+INFO: Applied: Local trust
+INFO: Applied: Side-by-side clone
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 8 unchanged extension classes to 4 DEX files
+INFO: Changed 60 of 51161 classes to mutable
+INFO: Writing 60 new classes to new DEX files
+INFO: Processing 60 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-meta-ai-arm64-v8a/patching-1798292034040/patcher/patched/newDex
+INFO: Stripped 60 modified and 0 removed classes from 5 original DEX files
+INFO: Carried the baseline profile over to 6 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 68 of 2224 files on request
+INFO: Unescaping strings
+INFO: Post-processing package name change
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 51 of 256774 values in 51 files, 17 resource files and 0 configurations of patches for com.facebook.aura
+INFO: Reusing 2115 unchanged archive entries, rebuilding 19 entries, dropping 4 entries, leaving out 5 replaced entries
+INFO: Resource APK scan: 600ms write: 500ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/meta-ai-arm64-v8a-patch-v21.0.0.28.138.apk
+INFO: Patching took 9.7 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-meta-ai-arm64-v8a.json
+2026-12-26 13:34:04 Anddea custom icon proof skipped for meta-ai-arm64-v8a-patch-v21.0.0.28.138.apk (APP_NAME='meta-ai', SOURCE='muse-patches')
+2026-12-26 13:34:04 Validated patched APK: 69514403 bytes (ABIs: arm64-v8a)
+2026-12-26 13:34:06 Normalized patched APK ZIP headers
+2026-12-26 13:34:06 Anddea custom icon proof skipped for meta-ai-arm64-v8a-patch-v21.0.0.28.138.apk (APP_NAME='meta-ai', SOURCE='muse-patches')
+2026-12-26 13:34:07 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:34:07 patched output identity mismatch: verified com.facebook.aura.mcdebug 21.0.0.28.138 (1062601821)
+2026-12-26 13:34:07 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 13:34:07 [SIZE] patched: 67752012 bytes (meta-ai-arm64-v8a-patch-v21.0.0.28.138.apk)
+2026-12-26 13:34:09 Removed split-required manifest markers (isSplitRequired) so the single APK installs.
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 13:34:12 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:34:12 signed output identity mismatch: verified com.facebook.aura.mcdebug 21.0.0.28.138 (1062601821)
+2026-12-26 13:34:12 [SIZE] signed: 68341489 bytes (meta-ai-arm64-v8a-muse-patches-v21.0.0.28.138.apk)
+✅ APK built: meta-ai-arm64-v8a-muse-patches-v21.0.0.28.138.apk
+✅ Built arm64-v8a: meta-ai-arm64-v8a-muse-patches-v21.0.0.28.138.apk
+
+🎯 1 APK(s) built for 'meta-ai':
+   📱 meta-ai-arm64-v8a-muse-patches-v21.0.0.28.138.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 13:33:53 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

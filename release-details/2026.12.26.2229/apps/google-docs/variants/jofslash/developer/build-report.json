@@ -1,0 +1,62 @@
+{
+  "app_name": "google-docs",
+  "source": "jofslash",
+  "patch_source": "jofslash",
+  "source_name": "jofslash",
+  "version": "2.26.492.0.all.alldpi",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 5,
+  "applied_patches": [
+    "GmsCore support",
+    "Hide Get more storage",
+    "Hide Google One banners",
+    "Hide promos",
+    "Start tab"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Hide Gemini",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide scan button",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide tabs",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "App lock",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Remove unneeded permissions",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Black theme",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "google-docs-arm64-v8a-jofslash-v2.26.492.0.all.alldpi.apk"
+  ],
+  "output_package": "app.morphe.android.apps.docs",
+  "output_version_code": 214768759
+}

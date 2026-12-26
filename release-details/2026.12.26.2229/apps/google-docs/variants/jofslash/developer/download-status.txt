@@ -1,0 +1,68 @@
+app=google-docs
+source=jofslash
+source_name=jofslash
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51953970089
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 13:30:46 📦 Using pre-downloaded tools from tools/jofslash (2 files)
+2026-12-26 13:30:49 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 13:30:50 cli: INFO: Package name: com.google.android.apps.docs
+2026-12-26 13:30:50 cli: Most common compatible versions:
+2026-12-26 13:30:50 cli: 	2.26.492.0.all.alldpi (5 patches)
+2026-12-26 13:30:50 cli: 
+2026-12-26 13:30:50 list-versions for com.google.android.apps.docs took 4.6s
+2026-12-26 13:30:50 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.docs', 'Most common compatible versions:', '\t2.26.492.0.all.alldpi (5 patches)']
+2026-12-26 13:30:50 CLI parsed compatible versions: ['2.26.492.0.all.alldpi']
+2026-12-26 13:31:00 APKPure history metadata status=200 package=com.google.android.apps.docs
+2026-12-26 13:31:00 APKPure history metadata found 20 release row(s) for com.google.android.apps.docs
+2026-12-26 13:31:00 ✓ APKPure resolved patch-required Android identity 2.26.492.0.all.alldpi -> 214768759 (2.26.492.0.all.alldpi) via history API
+2026-12-26 13:31:00 🧩 Patch-compatible release identities for google-docs: 214768759 (2.26.492.0.all.alldpi)
+2026-12-26 13:31:07 versionCode resolution source for com.google.android.apps.docs 2.26.492.0.all.alldpi: explicit-candidate
+2026-12-26 13:31:07 🔐 Trying fast gplaydl Google Play path: package=com.google.android.apps.docs exact-versionCode=214768759 (2.26.492.0.all.alldpi)
+2026-12-26 13:31:08 ⚠️  Fast gplaydl failed for com.google.android.apps.docs: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 13:31:08 🔐 Downloading current release through playfetch Google Play: package=com.google.android.apps.docs device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 13:31:09 📥 playfetch payload progress: files=1 bytes=0
+2026-12-26 13:31:10 📥 playfetch payload progress: files=1 bytes=38911712
+2026-12-26 13:31:10 📥 playfetch payload progress: files=3 bytes=58390227
+2026-12-26 13:31:11 📥 playfetch payload progress: files=4 bytes=58902437
+2026-12-26 13:31:11 📥 playfetch payload progress: files=5 bytes=60722870
+2026-12-26 13:31:18 Observed signer certificate SHA-256 for com.google.android.apps.docs-google-play.apks: 1d4f2ef662f8d086abe035e9f5c3ad34700baa831f3e7e32edab303effb8f156, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2026-12-26 13:31:18 SIGNER_FIRST_OBSERVATION app=google-docs provider=google-play signer=1d4f2ef662f8d086abe035e9f5c3ad34700baa831f3e7e32edab303effb8f156,f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83 date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 13:31:20 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:31:20 ✅ playfetch Google Play hashes and manifest verified: package=com.google.android.apps.docs versionName=2.26.502.0.all.alldpi versionCode=214779431 files=4
+2026-12-26 13:31:22 Observed signer certificate SHA-256 for com.google.android.apps.docs-google-play.apks: 1d4f2ef662f8d086abe035e9f5c3ad34700baa831f3e7e32edab303effb8f156, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2026-12-26 13:31:22 ⚠️  playfetch current release did not satisfy exact 214768759 (2.26.492.0.all.alldpi) for com.google.android.apps.docs; trying apkeep
+2026-12-26 13:31:22 🔐 Downloading current release through apkeep Google Play: package=com.google.android.apps.docs device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 13:31:24 📥 apkeep payload progress: files=4 bytes=60719745
+2026-12-26 13:31:31 Observed signer certificate SHA-256 for com.google.android.apps.docs-google-play.apks: 1d4f2ef662f8d086abe035e9f5c3ad34700baa831f3e7e32edab303effb8f156, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2026-12-26 13:31:32 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:31:32 ✅ apkeep Google Play manifest verified: package=com.google.android.apps.docs versionName=2.26.502.0.all.alldpi versionCode=214779431
+2026-12-26 13:31:34 Observed signer certificate SHA-256 for com.google.android.apps.docs-google-play.apks: 1d4f2ef662f8d086abe035e9f5c3ad34700baa831f3e7e32edab303effb8f156, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2026-12-26 13:31:34 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-26 13:32:01    clone/patch/build finished in 26s
+2026-12-26 13:32:07    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 5s
+2026-12-26 13:32:10 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-26 13:32:10 🔐 Retrying Google Play with a fresh local JP device profile: package=com.google.android.apps.docs exact-versionCode=214768759 (2.26.492.0.all.alldpi)
+2026-12-26 13:32:12 📥 gplaydl payload progress: files=4 bytes=10137833
+2026-12-26 13:32:13 📥 gplaydl payload progress: files=5 bytes=20434069
+2026-12-26 13:32:13 📥 gplaydl payload progress: files=5 bytes=31238679
+2026-12-26 13:32:14 📥 gplaydl payload progress: files=5 bytes=41800621
+2026-12-26 13:32:14 📥 gplaydl payload progress: files=5 bytes=49161418
+2026-12-26 13:32:15 📥 gplaydl payload progress: files=5 bytes=53986887
+2026-12-26 13:32:15 📥 gplaydl payload progress: files=5 bytes=60916392
+2026-12-26 13:32:16 gplaydl collected 5 APK file(s) for com.google.android.apps.docs: com.google.android.apps.docs-214768759-config.arm64_v8a.apk, com.google.android.apps.docs-214768759-config.en.apk, com.google.android.apps.docs-214768759-config.ja.apk, com.google.android.apps.docs-214768759-config.xxhdpi.apk, com.google.android.apps.docs-214768759.apk
+2026-12-26 13:32:24 Observed signer certificate SHA-256 for com.google.android.apps.docs-google-play.apks: 1d4f2ef662f8d086abe035e9f5c3ad34700baa831f3e7e32edab303effb8f156, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2026-12-26 13:32:24 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:32:25 🪪 Verified APK identity: package=com.google.android.apps.docs versionName=2.26.492.0.all.alldpi versionCode=214768759
+2026-12-26 13:32:25 📥 Staged integrity-checked APK cache candidate: com.google.android.apps.docs 2.26.492.0.all.alldpi (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 13:32:26 🧾 Recorded base APK source: google-docs 2.26.492.0.all.alldpi -> aurora-google-play
+2026-12-26 13:32:26 ✅ Google Play selected as APK origin for google-docs v2.26.492.0.all.alldpi
+2026-12-26 13:32:26 Downloaded google-docs v2.26.492.0.all.alldpi from the provider chain into base-apk-input/google-docs-jofslash-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 13:31:08 ⚠️  Fast gplaydl failed for com.google.android.apps.docs: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the con
+EOF

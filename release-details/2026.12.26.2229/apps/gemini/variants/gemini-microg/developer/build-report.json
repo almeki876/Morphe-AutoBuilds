@@ -1,0 +1,39 @@
+{
+  "app_name": "gemini",
+  "source": "gemini-microg",
+  "patch_source": "gemini-microg",
+  "source_name": "gemini-microg",
+  "version": "1.0.1029085851",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 7,
+  "applied_patches": [
+    "Gemini Redirect to Cloned Google App",
+    "Gemini Standalone Support",
+    "Gemini launcher icon",
+    "MicroG Provider",
+    "Gemini launcher name",
+    "Compatible Play Store Update Blocking",
+    "Automatic Clone Setup"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "gemini-arm64-v8a-gemini-microg-v1.0.1029085851.apk"
+  ],
+  "output_package": "com.google.android.apps.bard.morphe",
+  "output_version_code": 361
+}

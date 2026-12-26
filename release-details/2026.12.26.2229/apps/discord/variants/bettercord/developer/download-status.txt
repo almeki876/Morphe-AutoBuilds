@@ -1,0 +1,61 @@
+app=discord
+source=bettercord
+source_name=bettercord
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51953970089
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 13:30:38 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bettercord/morphe-data (JAR-adjacent)
+2026-12-26 13:30:39 cli: INFO: Package name: com.discord
+2026-12-26 13:30:39 cli: Most common compatible versions:
+2026-12-26 13:30:39 cli: 	359.24 - Stable [versionCodes: ARM64_V8A=359024, ARMEABI_V7A=359024, X86_64=359024, X86=359024] (126 patches)
+2026-12-26 13:30:39 cli: 
+2026-12-26 13:30:39 list-versions for com.discord took 3.6s
+2026-12-26 13:30:39 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bettercord/morphe-data (JAR-adjacent)', 'INFO: Package name: com.discord', 'Most common compatible versions:', '\t359.24 - Stable [versionCodes: ARM64_V8A=359024, ARMEABI_V7A=359024, X86_64=359024, X86=359024] (126 patches)']
+2026-12-26 13:30:39 CLI parsed compatible versions: ['359024 (359.24 - Stable)']
+2026-12-26 13:30:40 📦 Using pre-downloaded tools from tools/bettercord (2 files)
+2026-12-26 13:30:40 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 13:30:41 cli: INFO: Package name: com.discord
+2026-12-26 13:30:41 cli: Most common compatible versions:
+2026-12-26 13:30:41 cli: 	359.24 - Stable [versionCodes: ARM64_V8A=359024, ARMEABI_V7A=359024, X86_64=359024, X86=359024] (126 patches)
+2026-12-26 13:30:41 cli: 
+2026-12-26 13:30:41 list-versions for com.discord took 1.0s
+2026-12-26 13:30:41 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.discord', 'Most common compatible versions:', '\t359.24 - Stable [versionCodes: ARM64_V8A=359024, ARMEABI_V7A=359024, X86_64=359024, X86=359024] (126 patches)']
+2026-12-26 13:30:41 CLI parsed compatible versions: ['359024 (359.24 - Stable)']
+2026-12-26 13:30:48 APKPure history metadata status=200 package=com.discord
+2026-12-26 13:30:48 APKPure history metadata found 20 release row(s) for com.discord
+2026-12-26 13:30:48 ✓ APKPure resolved patch-required Android identity 359024 (359.24 - Stable) -> 359024 (359.24 - Stable) via history API
+2026-12-26 13:30:48 🧩 Patch-compatible release identities for discord: 359024 (359.24 - Stable)
+2026-12-26 13:30:55 versionCode resolution source for com.discord 359.24 - Stable: explicit-candidate
+2026-12-26 13:30:55 🔐 Trying fast gplaydl Google Play path: package=com.discord exact-versionCode=359024 (359.24 - Stable)
+2026-12-26 13:30:56 ⚠️  Fast gplaydl failed for com.discord: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 13:30:56 🔐 Downloading current release through playfetch Google Play: package=com.discord device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 13:30:57 📥 playfetch payload progress: files=1 bytes=6291408
+2026-12-26 13:30:58 📥 playfetch payload progress: files=1 bytes=29163312
+2026-12-26 13:30:58 📥 playfetch payload progress: files=1 bytes=39845584
+2026-12-26 13:30:59 📥 playfetch payload progress: files=1 bytes=55934560
+2026-12-26 13:30:59 📥 playfetch payload progress: files=1 bytes=77594032
+2026-12-26 13:31:00 📥 playfetch payload progress: files=2 bytes=102340391
+2026-12-26 13:31:00 📥 playfetch payload progress: files=2 bytes=129603159
+2026-12-26 13:31:01 📥 playfetch payload progress: files=2 bytes=150574519
+2026-12-26 13:31:01 📥 playfetch payload progress: files=2 bytes=188322967
+2026-12-26 13:31:02 📥 playfetch payload progress: files=2 bytes=217682871
+2026-12-26 13:31:02 📥 playfetch payload progress: files=3 bytes=229578495
+2026-12-26 13:31:03 📥 playfetch payload progress: files=5 bytes=235004190
+2026-12-26 13:31:23 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:31:23 ✅ playfetch Google Play hashes and manifest verified: package=com.discord versionName=359.24 - Stable versionCode=359024 files=4
+2026-12-26 13:31:28 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:31:28 ✅ playfetch current Play release exactly matches requested candidate: package=com.discord versionName=359.24 - Stable versionCode=359024
+2026-12-26 13:31:33 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:31:34 🪪 Verified APK identity: package=com.discord versionName=359.24 - Stable versionCode=359024
+2026-12-26 13:31:36 📥 Staged integrity-checked APK cache candidate: com.discord 359.24 - Stable (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 13:31:38 🧾 Recorded base APK source: discord 359.24 - Stable -> aurora-google-play
+2026-12-26 13:31:38 ✅ Google Play selected as APK origin for discord v359.24 - Stable
+2026-12-26 13:31:39 Downloaded discord v359.24 - Stable from the provider chain into base-apk-input/discord-bettercord-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 13:30:56 ⚠️  Fast gplaydl failed for com.discord: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: regis
+EOF

@@ -1,0 +1,99 @@
+app=discord
+source=bettercord
+source_name=bettercord
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51953970089
+apk=discord-arm64-v8a-bettercord-v359.24---Stable.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: Role info and member viewer
+INFO: Applied: Save avatars and server icons
+INFO: Applied: Save emojis & stickers
+INFO: Applied: Scheduled quiet hours
+INFO: Applied: Selective copy and quote
+INFO: Applied: Send Nitro stickers and emojis as links
+INFO: Applied: Send long messages
+INFO: Applied: Server info
+INFO: Applied: Server member & online count
+INFO: Applied: Share message as quote
+INFO: Applied: Show device indicators
+INFO: Applied: Show file sizes when attaching
+INFO: Applied: Show hidden channels
+INFO: Applied: Show me your name
+INFO: Applied: Show owner and mod tags
+INFO: Applied: Show timeout duration
+INFO: Applied: Spoiler & spam word filter
+INFO: Applied: Startup & memory profiler
+INFO: Applied: Tap mentions to open profiles
+INFO: Applied: Translate messages
+INFO: Applied: Translate outgoing messages
+INFO: Applied: Unlock 1080p/60fps streaming
+INFO: Applied: Unlock Discord experiments
+INFO: Applied: Unlock Nitro themes
+INFO: Applied: Unlock app icons
+INFO: Applied: Unlock soundboard sounds
+INFO: Applied: Unread & mentions inbox
+INFO: Applied: User activity notifications
+INFO: Applied: User local timezones
+INFO: Applied: View raw data
+INFO: Applied: Voice call sleep timer
+INFO: Applied: Voice channel join & leave alerts
+INFO: Applied: Voice channel options
+INFO: Applied: Voice channel status editor
+INFO: Applied: Voice volume boost (up to 400%)
+INFO: Applied: Disable Play Store updates
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 1700 unchanged extension classes to 7 DEX files
+INFO: Changed 55 of 22433 classes to mutable
+INFO: Writing 55 new classes to new DEX files
+INFO: Processing 55 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-discord-arm64-v8a/patching-1798292037811/patcher/patched/newDex
+INFO: Stripped 55 modified and 0 removed classes from 2 original DEX files
+INFO: Carried the baseline profile over to 5 DEX files
+INFO: Compiling modified resources
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 11784 unchanged archive entries, rebuilding 2 entries, dropping 1 entries, leaving out 9 replaced entries
+INFO: Resource APK scan: 100ms write: 1.6s
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/discord-arm64-v8a-patch-v359.24---Stable.apk
+INFO: Patching took 9.9 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-discord-arm64-v8a.json
+2026-12-26 13:34:09 Anddea custom icon proof skipped for discord-arm64-v8a-patch-v359.24---Stable.apk (APP_NAME='discord', SOURCE='bettercord')
+2026-12-26 13:34:09 Validated patched APK: 237461181 bytes (ABIs: arm64-v8a)
+2026-12-26 13:34:13 Normalized patched APK ZIP headers
+2026-12-26 13:34:13 Anddea custom icon proof skipped for discord-arm64-v8a-patch-v359.24---Stable.apk (APP_NAME='discord', SOURCE='bettercord')
+2026-12-26 13:34:13 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:34:13 patched output identity mismatch: verified com.discord 359.24 - Stable (2147483647)
+2026-12-26 13:34:13 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 13:34:13 [SIZE] patched: 235643982 bytes (discord-arm64-v8a-patch-v359.24---Stable.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 13:34:19 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:34:19 signed output identity mismatch: verified com.discord 359.24 - Stable (2147483647)
+2026-12-26 13:34:19 [SIZE] signed: 237075355 bytes (discord-arm64-v8a-bettercord-v359.24---Stable.apk)
+✅ APK built: discord-arm64-v8a-bettercord-v359.24---Stable.apk
+✅ Built arm64-v8a: discord-arm64-v8a-bettercord-v359.24---Stable.apk
+
+🎯 1 APK(s) built for 'discord':
+   📱 discord-arm64-v8a-bettercord-v359.24---Stable.apk
+EOF
+
+error_lines<<EOF
+Description: In-app toggle starts OFF: Safe-Mode-guarded loader to import and run local .js add-ons inside Discord's runtime with error isolation.
+Description: Dedicated page showing redacted HTTP request counts, 4xx/5xx error counts, Copy JSON, and Clear controls.
+Name: Auto-retry failed sends
+Description: Automatically queues failed outgoing messages (offline, 429, 5xx) and retries with backoff.
+2026-12-26 13:33:56 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+INFO: Skipping disabled: Auto-retry failed sends (default)
+EOF

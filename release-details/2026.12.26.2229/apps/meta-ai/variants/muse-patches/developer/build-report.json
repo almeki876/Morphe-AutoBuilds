@@ -1,0 +1,38 @@
+{
+  "app_name": "meta-ai",
+  "source": "muse-patches",
+  "patch_source": "muse-patches",
+  "source_name": "muse-patches",
+  "version": "21.0.0.28.138",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 6,
+  "applied_patches": [
+    "Copy crash log",
+    "Debug settings long-press",
+    "Enable MC Debug",
+    "Import/export Mobile Config overrides",
+    "Local trust",
+    "Side-by-side clone"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "meta-ai-arm64-v8a-muse-patches-v21.0.0.28.138.apk"
+  ],
+  "output_package": "com.facebook.aura.mcdebug",
+  "output_version_code": 1062601821
+}

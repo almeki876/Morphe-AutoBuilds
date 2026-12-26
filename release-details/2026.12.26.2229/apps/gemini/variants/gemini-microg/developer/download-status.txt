@@ -1,0 +1,67 @@
+app=gemini
+source=gemini-microg
+source_name=gemini-microg
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51953970089
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 13:30:35 📦 Using pre-downloaded tools from tools/gemini-microg (2 files)
+2026-12-26 13:30:38 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 13:30:39 cli: INFO: Package name: com.google.android.apps.bard
+2026-12-26 13:30:39 cli: Most common compatible versions:
+2026-12-26 13:30:39 cli: 	1.0.995038376 [versionCodes: ARM64_V8A=345, ARMEABI_V7A=345, X86_64=345, X86=345] (7 patches)
+2026-12-26 13:30:39 cli: 	1.0.1009090390 [versionCodes: ARM64_V8A=353, ARMEABI_V7A=353, X86_64=353, X86=353] (7 patches)
+2026-12-26 13:30:39 cli: 	1.0.1029085851 [versionCodes: ARM64_V8A=361, ARMEABI_V7A=361, X86_64=361, X86=361] (7 patches)
+2026-12-26 13:30:39 cli: 	1.0.411.1041356000.0-release [versionCodes: ARM64_V8A=444, ARMEABI_V7A=444, X86_64=444, X86=444] (7 patches)
+2026-12-26 13:30:39 cli: 
+2026-12-26 13:30:39 list-versions for com.google.android.apps.bard took 3.6s
+2026-12-26 13:30:39 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.bard', 'Most common compatible versions:', '\t1.0.995038376 [versionCodes: ARM64_V8A=345, ARMEABI_V7A=345, X86_64=345, X86=345] (7 patches)', '\t1.0.1009090390 [versionCodes: ARM64_V8A=353, ARMEABI_V7A=353, X86_64=353, X86=353] (7 patches)', '\t1.0.1029085851 [versionCodes: ARM64_V8A=361, ARMEABI_V7A=361, X86_64=361, X86=361] (7 patches)', '\t1.0.411.1041356000.0-release [versionCodes: ARM64_V8A=444, ARMEABI_V7A=444, X86_64=444, X86=444] (7 patches)']
+2026-12-26 13:30:39 CLI parsed compatible versions: ['361 (1.0.1029085851)', '353 (1.0.1009090390)', '345 (1.0.995038376)', '444 (1.0.411.1041356000.0-release)']
+2026-12-26 13:30:47 APKPure history metadata status=200 package=com.google.android.apps.bard
+2026-12-26 13:30:47 APKPure history metadata found 20 release row(s) for com.google.android.apps.bard
+2026-12-26 13:30:47 ✓ APKPure resolved patch-required Android identity 361 (1.0.1029085851) -> 361 (1.0.1029085851) via history API
+2026-12-26 13:30:47 ✓ APKPure resolved patch-required Android identity 353 (1.0.1009090390) -> 353 (1.0.1009090390) via history API
+2026-12-26 13:30:47 ✓ APKPure resolved patch-required Android identity 345 (1.0.995038376) -> 345 (1.0.995038376) via history API
+2026-12-26 13:30:47 ✓ APKPure resolved patch-required Android identity 444 (1.0.411.1041356000.0-release) -> 444 (1.0.411.1041356000.0-release) via history API
+2026-12-26 13:30:47 🧩 Patch-compatible release identities for gemini: 361 (1.0.1029085851), 353 (1.0.1009090390), 345 (1.0.995038376), 444 (1.0.411.1041356000.0-release)
+2026-12-26 13:30:54 versionCode resolution source for com.google.android.apps.bard 1.0.1029085851: explicit-candidate
+2026-12-26 13:30:54 🔐 Trying fast gplaydl Google Play path: package=com.google.android.apps.bard exact-versionCode=361 (1.0.1029085851)
+2026-12-26 13:30:55 ⚠️  Fast gplaydl failed for com.google.android.apps.bard: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 13:30:55 🔐 Downloading current release through playfetch Google Play: package=com.google.android.apps.bard device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 13:30:56 📥 playfetch payload progress: files=2 bytes=5339279
+2026-12-26 13:30:57 📥 playfetch payload progress: files=6 bytes=5458931
+2026-12-26 13:30:57 📥 playfetch payload progress: files=7 bytes=5522795
+2026-12-26 13:30:59 Observed signer certificate SHA-256 for com.google.android.apps.bard-google-play.apks: 997c9c5d63e84a5024f308a615c4e4a87773a52073b0e1547a4d3b8b1081efa7
+2026-12-26 13:30:59 SIGNER_FIRST_OBSERVATION app=gemini provider=google-play signer=997c9c5d63e84a5024f308a615c4e4a87773a52073b0e1547a4d3b8b1081efa7 date=2026-12-26: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-26 13:31:00 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:31:00 ✅ playfetch Google Play hashes and manifest verified: package=com.google.android.apps.bard versionName=1.0.411.1041356000.0-release versionCode=444 files=6
+2026-12-26 13:31:02 Observed signer certificate SHA-256 for com.google.android.apps.bard-google-play.apks: 997c9c5d63e84a5024f308a615c4e4a87773a52073b0e1547a4d3b8b1081efa7
+2026-12-26 13:31:02 ⚠️  playfetch current release did not satisfy exact 361 (1.0.1029085851) for com.google.android.apps.bard; trying apkeep
+2026-12-26 13:31:02 🔐 Downloading current release through apkeep Google Play: package=com.google.android.apps.bard device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 13:31:04 📥 apkeep payload progress: files=6 bytes=5518547
+2026-12-26 13:31:06 Observed signer certificate SHA-256 for com.google.android.apps.bard-google-play.apks: 997c9c5d63e84a5024f308a615c4e4a87773a52073b0e1547a4d3b8b1081efa7
+2026-12-26 13:31:06 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:31:06 ✅ apkeep Google Play manifest verified: package=com.google.android.apps.bard versionName=1.0.411.1041356000.0-release versionCode=444
+2026-12-26 13:31:07 Observed signer certificate SHA-256 for com.google.android.apps.bard-google-play.apks: 997c9c5d63e84a5024f308a615c4e4a87773a52073b0e1547a4d3b8b1081efa7
+2026-12-26 13:31:07 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-26 13:31:29    clone/patch/build finished in 22s
+2026-12-26 13:31:33    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 4s
+2026-12-26 13:31:36 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-26 13:31:36 🔐 Retrying Google Play with a fresh local JP device profile: package=com.google.android.apps.bard exact-versionCode=361 (1.0.1029085851)
+2026-12-26 13:31:38 📥 gplaydl payload progress: files=4 bytes=5450473
+2026-12-26 13:31:38 📥 gplaydl payload progress: files=6 bytes=5538971
+2026-12-26 13:31:38 gplaydl collected 6 APK file(s) for com.google.android.apps.bard: com.google.android.apps.bard-361-config.arm64_v8a.apk, com.google.android.apps.bard-361-config.en.apk, com.google.android.apps.bard-361-config.es.apk, com.google.android.apps.bard-361-config.ja.apk, com.google.android.apps.bard-361-config.xxhdpi.apk, com.google.android.apps.bard-361.apk
+2026-12-26 13:31:40 Observed signer certificate SHA-256 for com.google.android.apps.bard-google-play.apks: 997c9c5d63e84a5024f308a615c4e4a87773a52073b0e1547a4d3b8b1081efa7
+2026-12-26 13:31:40 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:31:40 🪪 Verified APK identity: package=com.google.android.apps.bard versionName=1.0.1029085851 versionCode=361
+2026-12-26 13:31:40 📥 Staged integrity-checked APK cache candidate: com.google.android.apps.bard 1.0.1029085851 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 13:31:40 🧾 Recorded base APK source: gemini 1.0.1029085851 -> aurora-google-play
+2026-12-26 13:31:40 ✅ Google Play selected as APK origin for gemini v1.0.1029085851
+2026-12-26 13:31:40 Downloaded gemini v1.0.1029085851 from the provider chain into base-apk-input/gemini-gemini-microg-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 13:30:55 ⚠️  Fast gplaydl failed for com.google.android.apps.bard: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the con
+EOF

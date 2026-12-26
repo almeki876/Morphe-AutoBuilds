@@ -1,0 +1,94 @@
+app=google-maps
+source=bearinmindcat
+source_name=bearinmindcat
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51953970089
+apk=google-maps-arm64-v8a-bearinmindcat-v26.44.06.1006895251.apk
+
+traceback_or_error_tail<<EOF
+INFO: Shape/colour shims: 1386 call sites in 702 methods; avatars kept round: [Lbuns;, Lcom/google/android/libraries/onegoogle/account/disc/AvatarView;, Lcom/google/android/libraries/onegoogle/account/disc/SimpleAvatarView;, Lcvel;]
+INFO: Applied: Black theme
+INFO: Applied: Blue pin
+INFO: Applied: Bypass Play Services checks
+INFO: Applied: Change app name
+INFO: Applied: Change package name
+INFO: Applied: Customization screen
+INFO: Applied: Don't duck media for voice guidance
+INFO: Applied: Flock cameras
+INFO: Applied: Follow playing media
+INFO: Applied: Hide ads and clutter
+INFO: Applied: Hide reviews
+INFO: Applied: Legacy icon
+INFO: Applied: Light map
+INFO: Applied: Location provider toggle
+INFO: Applied: Map region
+INFO: Applied: Media panel can be closed
+INFO: Applied: Offline saved places
+INFO: Applied: Proxy
+Dec 26, 2026 1:34:26 PM org.ungoogled.patches.maps.ui.rectangle.RectangleShapesPatchKt rectangleShapesResourcePatch$lambda$0$0
+INFO: Rectangle shapes: 77 dimens, 76 styles, 111 drawables, 2 masks in 1 densities
+INFO: Applied: Rectangle shapes
+INFO: Applied: Remove permissions
+INFO: Applied: Remove sign-in prompts
+INFO: Applied: Remove telemetry
+INFO: Applied: Review counts in navigation search
+INFO: Applied: Speed cameras
+INFO: Applied: Speeding chime
+INFO: Applied: Trim account menu
+INFO: Applied: Waze alerts
+INFO: Applied: WhatsApp button
+INFO: Applied: Zoom controls in navigation
+INFO: Applied: Power saving mode
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 370 unchanged extension classes to 1 DEX files
+INFO: Changed 651 of 72964 classes to mutable
+INFO: Writing 651 new classes to new DEX files
+INFO: Processing 651 classes in parallel (4 threads)
+INFO: Wrote 2 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-google-maps-arm64-v8a/patching-1798292036058/patcher/patched/newDex
+INFO: Stripped 636 modified and 0 removed classes from 9 original DEX files
+INFO: Carried the baseline profile over to 12 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 2914 of 5453 files on request
+INFO: Unescaping strings
+INFO: Post-processing package name change
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 95 of 8689 values in 2 files, 435 resource files and 13 configurations of patches for com.google.android.apps.maps
+INFO: Reusing 5319 unchanged archive entries, rebuilding 437 entries, dropping 11 entries, leaving out 12 replaced entries
+INFO: Resource APK scan: 200ms write: 500ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/google-maps-arm64-v8a-patch-v26.44.06.1006895251.apk
+INFO: Patching took 35.0 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-google-maps-arm64-v8a.json
+2026-12-26 13:34:32 Anddea custom icon proof skipped for google-maps-arm64-v8a-patch-v26.44.06.1006895251.apk (APP_NAME='google-maps', SOURCE='bearinmindcat')
+2026-12-26 13:34:32 Validated patched APK: 90197765 bytes (ABIs: arm64-v8a)
+2026-12-26 13:34:36 Normalized patched APK ZIP headers
+2026-12-26 13:34:36 Anddea custom icon proof skipped for google-maps-arm64-v8a-patch-v26.44.06.1006895251.apk (APP_NAME='google-maps', SOURCE='bearinmindcat')
+2026-12-26 13:34:36 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:34:36 patched output identity mismatch: verified org.ungoogled.android.apps.maps 26.44.06.1006895251 (1068856906)
+2026-12-26 13:34:36 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 13:34:36 [SIZE] patched: 87273080 bytes (google-maps-arm64-v8a-patch-v26.44.06.1006895251.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 13:34:39 Japanese resources: present (aapt resource configuration)
+2026-12-26 13:34:39 signed output identity mismatch: verified org.ungoogled.android.apps.maps 26.44.06.1006895251 (1068856906)
+2026-12-26 13:34:39 [SIZE] signed: 87960152 bytes (google-maps-arm64-v8a-bearinmindcat-v26.44.06.1006895251.apk)
+✅ APK built: google-maps-arm64-v8a-bearinmindcat-v26.44.06.1006895251.apk
+✅ Built arm64-v8a: google-maps-arm64-v8a-bearinmindcat-v26.44.06.1006895251.apk
+
+🎯 1 APK(s) built for 'google-maps':
+   📱 google-maps-arm64-v8a-bearinmindcat-v26.44.06.1006895251.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 13:33:54 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

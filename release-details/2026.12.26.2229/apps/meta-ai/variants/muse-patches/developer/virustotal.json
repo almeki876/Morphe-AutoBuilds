@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "meta-ai-muse-patches-arm64-v8a.apk",
+      "sha256": "32fe905da64da8fc26ef75c7696b2f2b6a0056122c7c760c814451fb73ae47c4",
+      "size": 66202959,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 67,
+      "timeout": 0,
+      "failure": 0,
+      "unsupported": 7,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/32fe905da64da8fc26ef75c7696b2f2b6a0056122c7c760c814451fb73ae47c4/detection",
+      "last_analysis_date": 1798268087,
+      "reanalyzed": false
+    }
+  ]
+}

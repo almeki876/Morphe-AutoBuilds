@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "gemini-gemini-microg-arm64-v8a.apks",
+      "sha256": "73bce80801fe1720b18292bc300f6b88af1b6a6344d82447492c0e55b90c6679",
+      "size": 2720025,
+      "analysis_id": "ZWJlMTI5MDAwZGFhYWRhODMwMzI0MjE5MGFmZTIzZDQ6MTc5ODI4NTkyNQ==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 66,
+      "timeout": 0,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/73bce80801fe1720b18292bc300f6b88af1b6a6344d82447492c0e55b90c6679/detection",
+      "last_analysis_date": 1798285925,
+      "reanalyzed": false
+    }
+  ]
+}

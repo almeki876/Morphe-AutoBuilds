@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "google-docs-jofslash-arm64-v8a.apks",
+      "sha256": "7a7879c70d981ba84b9dafe64a914dc0f162d41027a91a62cb547eec12fc26cb",
+      "size": 28746343,
+      "analysis_id": "MmI0NDIwYzc4NzEyZGY2MmQwMjg1MzM0NGQ4NDE2ZDA6MTc5ODI4NTg3OQ==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 60,
+      "timeout": 5,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/7a7879c70d981ba84b9dafe64a914dc0f162d41027a91a62cb547eec12fc26cb/detection",
+      "last_analysis_date": 1798285879,
+      "reanalyzed": false
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "discord-bettercord-arm64-v8a.apks",
+      "sha256": "e53be5d4b6e1ff89b3744b97aa3e9f35afd5463a8f78e165c76040ef2bf1c3ea",
+      "size": 115977906,
+      "analysis_id": "N2MwOGRjNGFjYzdhMDZlZTY3MWM0MjFiMzlmYjBkMGE6MTc5ODI4NTE0Mw==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 51,
+      "timeout": 14,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/e53be5d4b6e1ff89b3744b97aa3e9f35afd5463a8f78e165c76040ef2bf1c3ea/detection",
+      "last_analysis_date": 1798285143,
+      "reanalyzed": false
+    }
+  ]
+}
