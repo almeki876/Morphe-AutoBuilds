@@ -42,7 +42,7 @@ if str(ROOT) not in sys.path:
 
 from scripts import check_dispatch_quota  # noqa: E402
 
-FULL_RUN_LEGS = 92
+FULL_RUN_LEGS = 95  # +3 standalone Gboard legs 2026-12-26
 
 
 def _load_dispatch_coverage():
