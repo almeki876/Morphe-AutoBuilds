@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-26 02:46 JST
+- Generated: 2026-12-26 16:23 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -62,9 +62,9 @@ Last built version and last successful release (date and time, JST) for every co
 | Gboard | jasonwu1994 | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | OK |
 | Gboard | jkennethcarino | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
 | Gboard | Entree3k | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
-| Gboard | abotmaker | — | — | Not yet built |
-| Gboard | leverageinventions | — | — | Not yet built |
-| Gboard | encarnian | — | — | Not yet built |
+| Gboard | abotmaker | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
+| Gboard | leverageinventions | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
+| Gboard | encarnian | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
 | Gboard | Akshayykadam | — | — | Not yet built |
 | Gboard | nanbeimerco | — | — | Not yet built |
 | Gboard | vortexnode | — | — | Not yet built |
@@ -107,6 +107,8 @@ Last built version and last successful release (date and time, JST) for every co
 | FFmpeg Media Encoder | shuhaibnc | `6.1.3_1` | 2026-12-25 13:07 | OK |
 | Video to MP3 | shuhaibnc | `2.2.7.1` | 2026-12-25 13:07 | OK |
 | XRecorder | hoodles | `2.5.1.1` | 2026-12-24 08:59 | Not yet built |
+| Mi Fitness | callMeBeyonder | `3.60.0i` | 2026-12-26 16:14 | Not yet built |
+| Mi Fitness | d3vv3 | `3.60.0i` | 2026-12-26 16:14 | Included in the callMeBeyonder build |
 
 ## Provider order
 
@@ -191,3 +193,4 @@ Last built version and last successful release (date and time, JST) for every co
 - **Tasker**: Order: Google Play → GitHub → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid → APKMirror / Last successful: APKPure / Basis: APKMirror ok 0 / fail 10 / gate-rejected 0; APKPure ok 8 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 3 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
 - **FFmpeg Media Encoder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 0 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 1 / gate-rejected 0; Google Play ok 14 / fail 0 / gate-rejected 0
 - **Video to MP3**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
+- **Mi Fitness**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
