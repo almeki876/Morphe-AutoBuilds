@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
 
-- 生成日時: 2026-12-26 20:22 JST
+- 生成日時: 2026-12-26 21:24 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -14,7 +14,7 @@
 | YouTube Music | Morphe | `9.35.54` | 2026-12-26 01:42 | OK |
 | YouTube Music | Anddea | `9.45.51` | 2026-12-26 19:24 | OK |
 | YouTube Music | lavinhoque33 | `9.50.51` | 2026-12-26 01:42 | OK |
-| AdGuard | rushiranpise | `4.14.68` | 2026-12-25 15:47 | OK |
+| AdGuard | rushiranpise | `4.14.68` | 2026-12-26 20:35 | OK |
 | Prime Video | semicoloncolonel | `3.0.485.4147` | 2026-12-26 02:15 | OK |
 | Duolingo | hxreborn | `6.109.5` | 2026-12-26 02:15 | OK |
 | Nova Launcher | Entree3k | `88600 (8.8.6)` | 2026-12-23 05:27 | OK |
@@ -110,80 +110,80 @@
 | Mi Fitness | callMeBeyonder | `3.60.0i` | 2026-12-26 16:14 | OK |
 | Mi Fitness | d3vv3 | `3.60.0i` | 2026-12-26 16:14 | callMeBeyonder版に統合 |
 | Discord | bettercord | — | — | 未ビルド |
-| Twitch | lurk | — | — | 未ビルド |
-| TikTok | hushfeed | — | — | 未ビルド |
+| Twitch | lurk | `32.5.0` | 2026-12-26 20:35 | 未ビルド |
+| TikTok | hushfeed | `48.3.3` | 2026-12-26 20:35 | 未ビルド |
 | Google Maps | bearinmindcat | — | — | 未ビルド |
 | Telegram | hushtelegram | — | — | 未ビルド |
-| Google Photos | kazexor | — | — | 未ビルド |
-| Kick | lurk | — | — | 未ビルド |
-| Netflix | kazexor | — | — | 未ビルド |
-| Obsidian | patchlab | — | — | 未ビルド |
-| Spotify | spicetify | — | — | 未ビルド |
-| Apple Music | nich87 | — | — | 未ビルド |
+| Google Photos | kazexor | `8.4.0.1038368332` | 2026-12-26 20:35 | 未ビルド |
+| Kick | lurk | `40.35.11` | 2026-12-26 20:35 | 未ビルド |
+| Netflix | kazexor | `9.96.1 build 16 74920` | 2026-12-26 20:35 | 未ビルド |
+| Obsidian | patchlab | `1.16.2` | 2026-12-26 20:35 | 未ビルド |
+| Spotify | spicetify | `9.2.4.2644` | 2026-12-26 20:35 | 未ビルド |
+| Apple Music | nich87 | `7.1.0` | 2026-12-26 20:35 | 未ビルド |
 | Samsung Keyboard | heval99 | — | — | 未ビルド |
 | Google Camera | euthopiar | — | — | 未ビルド |
-| Deepseek | hxreborn | — | — | 未ビルド |
-| Crunchyroll | onmitsu | — | — | 未ビルド |
-| Readera | hxreborn | — | — | 未ビルド |
-| Capcut | kazexor | — | — | 未ビルド |
-| Grok | grok-morphe | — | — | 未ビルド |
+| Deepseek | hxreborn | `2.10.4` | 2026-12-26 20:35 | 未ビルド |
+| Crunchyroll | onmitsu | `3.132.2` | 2026-12-26 20:35 | 未ビルド |
+| Readera | hxreborn | `26.11.06+2360` | 2026-12-26 20:35 | 未ビルド |
+| Capcut | kazexor | `20.8.0` | 2026-12-26 20:35 | 未ビルド |
+| Grok | grok-morphe | `1.2.66-release.00` | 2026-12-26 20:35 | 未ビルド |
 | Swiftkey | swiftkey-gigaam | — | — | 未ビルド |
-| SoundCloud | 2kshoka | — | — | 未ビルド |
+| SoundCloud | 2kshoka | `2026.12.04-release` | 2026-12-26 20:35 | 未ビルド |
 | Samsung Internet | sbrowserx | — | — | 未ビルド |
-| ChatGPT | loki | — | — | 未ビルド |
-| Claude | toidicakhia | — | — | 未ビルド |
+| ChatGPT | loki | `1.2026.349` | 2026-12-26 20:35 | 未ビルド |
+| Claude | toidicakhia | `1.261224.19` | 2026-12-26 20:35 | 未ビルド |
 | Gmail | bearinmindcat | — | — | 未ビルド |
-| Niconico | al-smilepatch | — | — | 未ビルド |
-| Nova Launcher | hyzor | — | — | 未ビルド |
-| Simeji | ayufa | — | — | 未ビルド |
-| Truth Social | semicoloncolonel | — | — | 未ビルド |
-| Outlook | hxreborn | — | — | 未ビルド |
-| Tver | yuubinnkyoku | — | — | 未ビルド |
-| 1dm | loki | — | — | 未ビルド |
-| Swift Backup | okish | — | — | 未ビルド |
+| Niconico | al-smilepatch | `9.22.1` | 2026-12-26 20:35 | 未ビルド |
+| Nova Launcher | hyzor | `90800 (9.0.8)` | 2026-12-26 20:35 | 未ビルド |
+| Simeji | ayufa | `23.8` | 2026-12-26 20:35 | 未ビルド |
+| Truth Social | semicoloncolonel | `1.29.1` | 2026-12-26 20:35 | 未ビルド |
+| Outlook | hxreborn | `5.2647.1` | 2026-12-26 20:35 | 未ビルド |
+| Tver | yuubinnkyoku | `7.8.0` | 2026-12-26 20:35 | 未ビルド |
+| 1dm | loki | `21.0` | 2026-12-26 20:35 | 未ビルド |
+| Swift Backup | okish | — | — | 差し止め中（VirusTotal） |
 | Google Docs | jofslash | — | — | 未ビルド |
 | Gemini | gemini-microg | — | — | 未ビルド |
 | Gta San Andreas | gtasa-de | — | — | 未ビルド |
-| Kimi | madushas | — | — | 未ビルド |
-| Ninja VPN | madushas | — | — | 未ビルド |
-| Perplexity | hxreborn | — | — | 未ビルド |
-| Shein | onemorekyra | — | — | 未ビルド |
+| Kimi | madushas | `3.2.5` | 2026-12-26 20:35 | 未ビルド |
+| Ninja VPN | madushas | `1.4.8` | 2026-12-26 20:35 | 未ビルド |
+| Perplexity | hxreborn | `2.107.0` | 2026-12-26 20:35 | 未ビルド |
+| Shein | onemorekyra | `15.0.1` | 2026-12-26 20:35 | 未ビルド |
 | Meta AI | muse-patches | — | — | 未ビルド |
-| AdGuard | heval99 | — | — | 未ビルド |
+| AdGuard | heval99 | `4.16.3` | 2026-12-26 20:35 | 未ビルド |
 | Minecraft | hajs110208 | — | — | 未ビルド |
-| Shazam | heval99 | — | — | 未ビルド |
-| Google Translate | bearinmindcat | — | — | 未ビルド |
-| Keepa | hxreborn | — | — | 未ビルド |
-| Macrodroid | rushiranpise | — | — | 未ビルド |
+| Shazam | heval99 | `17.3.0-261203` | 2026-12-26 20:35 | 未ビルド |
+| Google Translate | bearinmindcat | `10.44.66.1019099605.2-release` | 2026-12-26 20:35 | 未ビルド |
+| Keepa | hxreborn | `6.9.1` | 2026-12-26 20:35 | 未ビルド |
+| Macrodroid | rushiranpise | `5.66.9` | 2026-12-26 20:35 | 未ビルド |
 
 ## 取得元の順位 (Provider order)
 
 - **YouTube**: 順位: Google Play → APKMirror → GitHub → F-Droid → Softonic → APKCombo → APKPure → Uptodown → Aptoide / 最後に成功: Google Play / 根拠: APKCombo 成功0・失敗1・ゲート却下0; APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功0・失敗3・ゲート却下0; Aptoide 成功0・失敗3・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功1・失敗3・ゲート却下0; Uptodown 成功0・失敗3・ゲート却下0
 - **YouTube Music**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功4・失敗0・ゲート却下1
-- **AdGuard**: 順位: GitHub → APKMirror → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
+- **AdGuard**: 順位: GitHub → APKMirror → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: GitHub / 根拠: GitHub 成功1・失敗0・ゲート却下0
 - **Prime Video**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Duolingo**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **Nova Launcher**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
+- **Nova Launcher**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Proton VPN**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Smart Launcher**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **SoundCloud**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
+- **SoundCloud**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **WPS Office**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功2・失敗0・ゲート却下0
 - **MEGA**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Proton Mail**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **ゆうちょ通帳**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功15・失敗0・ゲート却下0
 - **ゆうちょ認証**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功15・失敗0・ゲート却下0
-- **Crunchyroll**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
+- **Crunchyroll**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Photomath**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功11・失敗0・ゲート却下0
 - **Pixiv**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Adobe Photoshop Mix**: 順位: Google Play → GitHub → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid → APKMirror / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗5・ゲート却下0; APKPure 成功4・失敗0・ゲート却下0; F-Droid 成功0・失敗3・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0
 - **Amazon Shopping**: 順位: Google Play → APKPure → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Google News**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Google Photos**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功1・失敗0・ゲート却下0; Google Play 成功1・失敗0・ゲート却下0
+- **Google Photos**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功1・失敗0・ゲート却下0; Google Play 成功2・失敗0・ゲート却下0
 - **Google Recorder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功14・失敗0・ゲート却下0
 - **Threads**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **TikTok**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **TikTok**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功2・失敗0・ゲート却下0
 - **Tumblr**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Twitch**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功3・失敗0・ゲート却下0
+- **Twitch**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功4・失敗0・ゲート却下0
 - **Twitch (Android TV)**: 順位: Google Play → APKMirror → GitHub → Softonic → APKPure → F-Droid → Uptodown → Aptoide → APKCombo / 最後に成功: APKMirror / 根拠: APKCombo 成功0・失敗3・ゲート却下0; APKMirror 成功3・失敗3・ゲート却下0; APKPure 成功0・失敗3・ゲート却下0; Aptoide 成功0・失敗3・ゲート却下0; F-Droid 成功0・失敗3・ゲート却下0; Google Play 成功0・失敗0・ゲート却下0; Uptodown 成功0・失敗3・ゲート却下0
 - **1.1.1.1**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Word**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
@@ -208,8 +208,8 @@
 - **Gboard**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Prime Video (Android TV)**: 順位: Google Play → GitHub → F-Droid → APKMirror → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗2・ゲート却下0; APKPure 成功2・失敗0・ゲート却下0; Google Play 成功0・失敗4・ゲート却下0
 - **Poweramp**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Ninja VPN**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Netflix**: 順位: Google Play → APKMirror → GitHub → F-Droid → Softonic → APKCombo → APKPure → Uptodown → Aptoide / 最後に成功: APKMirror / 根拠: APKCombo 成功0・失敗2・ゲート却下0; APKMirror 成功1・失敗3・ゲート却下0; APKPure 成功0・失敗3・ゲート却下0; Aptoide 成功0・失敗3・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0; Uptodown 成功0・失敗3・ゲート却下0
+- **Ninja VPN**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Netflix**: 順位: Google Play → APKMirror → GitHub → F-Droid → Softonic → APKPure → APKCombo → Uptodown → Aptoide / 最後に成功: APKMirror / 根拠: APKCombo 成功0・失敗2・ゲート却下0; APKMirror 成功1・失敗3・ゲート却下0; APKPure 成功0・失敗3・ゲート却下0; Aptoide 成功0・失敗3・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0; Uptodown 成功0・失敗3・ゲート却下0
 - **LINE**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Speedtest**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Sleep as Android**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
@@ -227,9 +227,9 @@
 - **Disney+**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: APKMirror / 根拠: APKCombo 成功0・失敗1・ゲート却下0; APKMirror 成功1・失敗1・ゲート却下0; APKPure 成功0・失敗1・ゲート却下0; Aptoide 成功0・失敗1・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0; Uptodown 成功0・失敗1・ゲート却下0
 - **Musicolet**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Bitwarden**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **Discord**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **ChatGPT**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Claude**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
+- **Discord**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **ChatGPT**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Claude**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Yahoo! Transit**: 順位: Google Play → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Slack**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功3・失敗0・ゲート却下0
 - **SmartNews**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
@@ -240,38 +240,38 @@
 - **FFmpeg Media Encoder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功0・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功14・失敗0・ゲート却下0
 - **Video to MP3**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Mi Fitness**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **Google Maps**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Telegram**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Kick**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Netflix**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Obsidian**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Spotify**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Apple Music**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Samsung Keyboard**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Google Camera**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Deepseek**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Readera**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Capcut**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Grok**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
+- **Google Maps**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Telegram**: 順位: Google Play → GitHub → APKMirror → F-Droid → Uptodown → Softonic → APKPure → Aptoide → APKCombo / 最後に成功: — / 根拠: APKCombo 成功0・失敗4・ゲート却下0; APKMirror 成功0・失敗2・ゲート却下0; APKPure 成功0・失敗2・ゲート却下0; Aptoide 成功0・失敗2・ゲート却下0; F-Droid 成功0・失敗2・ゲート却下0; Google Play 成功0・失敗0・ゲート却下0
+- **Kick**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Netflix**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Obsidian**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Spotify**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Apple Music**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Samsung Keyboard**: 順位: Google Play → GitHub → APKMirror → F-Droid → Uptodown → Softonic → APKPure → Aptoide → APKCombo / 最後に成功: — / 根拠: APKCombo 成功0・失敗4・ゲート却下0; APKMirror 成功0・失敗2・ゲート却下0; APKPure 成功0・失敗2・ゲート却下0; Aptoide 成功0・失敗2・ゲート却下0; F-Droid 成功0・失敗2・ゲート却下0; Google Play 成功0・失敗0・ゲート却下0
+- **Google Camera**: 順位: Google Play → GitHub → APKMirror → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: APKCombo 成功0・失敗3・ゲート却下0; APKMirror 成功0・失敗2・ゲート却下0; APKPure 成功0・失敗1・ゲート却下0; Aptoide 成功0・失敗1・ゲート却下0; F-Droid 成功0・失敗2・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0
+- **Deepseek**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Readera**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Capcut**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Grok**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Swiftkey**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Samsung Internet**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Gmail**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Niconico**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Simeji**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Truth Social**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Outlook**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Tver**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **1dm**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Swift Backup**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Google Docs**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Gemini**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Gta San Andreas**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Kimi**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Perplexity**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Shein**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Meta AI**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Minecraft**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Shazam**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Google Translate**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Keepa**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Macrodroid**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
+- **Samsung Internet**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: APKCombo 成功0・失敗1・ゲート却下0; APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功0・失敗1・ゲート却下0; Aptoide 成功0・失敗1・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功0・失敗3・ゲート却下0
+- **Gmail**: 順位: Google Play → GitHub → APKMirror → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: APKCombo 成功0・失敗3・ゲート却下0; APKMirror 成功0・失敗2・ゲート却下0; APKPure 成功0・失敗1・ゲート却下0; Aptoide 成功0・失敗1・ゲート却下0; F-Droid 成功0・失敗2・ゲート却下0; Google Play 成功0・失敗3・ゲート却下0
+- **Niconico**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功1・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功0・失敗0・ゲート却下0
+- **Simeji**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Truth Social**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Outlook**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Tver**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功1・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功0・失敗1・ゲート却下0
+- **1dm**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Swift Backup**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Google Docs**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Gemini**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Gta San Andreas**: 順位: Google Play → GitHub → APKMirror → F-Droid → Uptodown → Softonic → APKPure → Aptoide → APKCombo / 最後に成功: — / 根拠: APKCombo 成功0・失敗4・ゲート却下0; APKMirror 成功0・失敗2・ゲート却下0; APKPure 成功0・失敗2・ゲート却下0; Aptoide 成功0・失敗2・ゲート却下0; F-Droid 成功0・失敗2・ゲート却下0; Google Play 成功0・失敗0・ゲート却下0
+- **Kimi**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Perplexity**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Shein**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Meta AI**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Minecraft**: 順位: Google Play → GitHub → APKMirror → F-Droid → Uptodown → Softonic → APKPure → Aptoide → APKCombo / 最後に成功: — / 根拠: APKCombo 成功0・失敗4・ゲート却下0; APKMirror 成功0・失敗2・ゲート却下0; APKPure 成功0・失敗2・ゲート却下0; Aptoide 成功0・失敗2・ゲート却下0; F-Droid 成功0・失敗2・ゲート却下0; Google Play 成功0・失敗0・ゲート却下0
+- **Shazam**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Google Translate**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Keepa**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Macrodroid**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
