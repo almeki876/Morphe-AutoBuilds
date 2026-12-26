@@ -17,6 +17,20 @@
    "aliases": []
   },
   {
+   "id": "1dm",
+   "name": "1dm",
+   "package": "idm.internet.download.manager",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=idm.internet.download.manager",
+   "searchUrl": "https://morphe-patches.software/?app=idm.internet.download.manager",
+   "aliases": []
+  },
+  {
    "id": "accubattery",
    "name": "AccuBattery",
    "package": "com.digibites.accubattery",
@@ -143,6 +157,20 @@
    "aliases": []
   },
   {
+   "id": "apple-music",
+   "name": "Apple Music",
+   "package": "com.apple.android.music",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.apple.android.music",
+   "searchUrl": "https://morphe-patches.software/?app=com.apple.android.music",
+   "aliases": []
+  },
+  {
    "id": "audio-editor",
    "name": "Audio Editor",
    "package": "audioeditor.musiceditor.soundeditor.songeditor",
@@ -241,6 +269,20 @@
    "aliases": []
   },
   {
+   "id": "capcut",
+   "name": "Capcut",
+   "package": "com.lemon.lvoverseas",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.lemon.lvoverseas",
+   "searchUrl": "https://morphe-patches.software/?app=com.lemon.lvoverseas",
+   "aliases": []
+  },
+  {
    "id": "cast-plug-in-for-musicolet",
    "name": "Cast Plug-in for Musicolet",
    "package": "in.krosbits.castplugin",
@@ -308,6 +350,20 @@
    "description": "World’s largest dedicated anime library",
    "playStoreUrl": "https://play.google.com/store/apps/details?id=com.crunchyroll.crunchyroid",
    "searchUrl": "https://morphe-patches.software/?app=com.crunchyroll.crunchyroid",
+   "aliases": []
+  },
+  {
+   "id": "deepseek",
+   "name": "Deepseek",
+   "package": "com.deepseek.chat",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.deepseek.chat",
+   "searchUrl": "https://morphe-patches.software/?app=com.deepseek.chat",
    "aliases": []
   },
   {
@@ -443,6 +499,20 @@
    ]
   },
   {
+   "id": "gemini",
+   "name": "Gemini",
+   "package": "com.google.android.apps.bard",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.google.android.apps.bard",
+   "searchUrl": "https://morphe-patches.software/?app=com.google.android.apps.bard",
+   "aliases": []
+  },
+  {
    "id": "github",
    "name": "GitHub",
    "package": "com.github.android",
@@ -454,6 +524,62 @@
    "description": "Triage notifications, review, comment, and merge, right from your mobile device",
    "playStoreUrl": "https://play.google.com/store/apps/details?id=com.github.android",
    "searchUrl": "https://morphe-patches.software/?app=com.github.android",
+   "aliases": []
+  },
+  {
+   "id": "gmail",
+   "name": "Gmail",
+   "package": "com.google.android.gm",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.google.android.gm",
+   "searchUrl": "https://morphe-patches.software/?app=com.google.android.gm",
+   "aliases": []
+  },
+  {
+   "id": "google-camera",
+   "name": "Google Camera",
+   "package": "com.google.android.GoogleCamera",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.google.android.GoogleCamera",
+   "searchUrl": "https://morphe-patches.software/?app=com.google.android.GoogleCamera",
+   "aliases": []
+  },
+  {
+   "id": "google-docs",
+   "name": "Google Docs",
+   "package": "com.google.android.apps.docs",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.google.android.apps.docs",
+   "searchUrl": "https://morphe-patches.software/?app=com.google.android.apps.docs",
+   "aliases": []
+  },
+  {
+   "id": "google-maps",
+   "name": "Google Maps",
+   "package": "com.google.android.apps.maps",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.google.android.apps.maps",
+   "searchUrl": "https://morphe-patches.software/?app=com.google.android.apps.maps",
    "aliases": []
   },
   {
@@ -499,6 +625,48 @@
    "aliases": []
   },
   {
+   "id": "google-translate",
+   "name": "Google Translate",
+   "package": "com.google.android.apps.translate",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.google.android.apps.translate",
+   "searchUrl": "https://morphe-patches.software/?app=com.google.android.apps.translate",
+   "aliases": []
+  },
+  {
+   "id": "grok",
+   "name": "Grok",
+   "package": "ai.x.grok",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=ai.x.grok",
+   "searchUrl": "https://morphe-patches.software/?app=ai.x.grok",
+   "aliases": []
+  },
+  {
+   "id": "gta-san-andreas",
+   "name": "Gta San Andreas",
+   "package": "com.rockstargames.gtasa.de",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.rockstargames.gtasa.de",
+   "searchUrl": "https://morphe-patches.software/?app=com.rockstargames.gtasa.de",
+   "aliases": []
+  },
+  {
    "id": "ilovepdf",
    "name": "iLovePDF",
    "package": "com.ilovepdf.www",
@@ -538,6 +706,48 @@
    "description": "Create and play learning games at school, at home or at work!",
    "playStoreUrl": "https://play.google.com/store/apps/details?id=no.mobitroll.kahoot.android",
    "searchUrl": "https://morphe-patches.software/?app=no.mobitroll.kahoot.android",
+   "aliases": []
+  },
+  {
+   "id": "keepa",
+   "name": "Keepa",
+   "package": "com.keepa.mobile",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.keepa.mobile",
+   "searchUrl": "https://morphe-patches.software/?app=com.keepa.mobile",
+   "aliases": []
+  },
+  {
+   "id": "kick",
+   "name": "Kick",
+   "package": "com.kick.mobile",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.kick.mobile",
+   "searchUrl": "https://morphe-patches.software/?app=com.kick.mobile",
+   "aliases": []
+  },
+  {
+   "id": "kimi",
+   "name": "Kimi",
+   "package": "com.moonshot.kimichat",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.moonshot.kimichat",
+   "searchUrl": "https://morphe-patches.software/?app=com.moonshot.kimichat",
    "aliases": []
   },
   {
@@ -597,6 +807,20 @@
    "aliases": []
   },
   {
+   "id": "macrodroid",
+   "name": "Macrodroid",
+   "package": "com.arlosoft.macrodroid",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.arlosoft.macrodroid",
+   "searchUrl": "https://morphe-patches.software/?app=com.arlosoft.macrodroid",
+   "aliases": []
+  },
+  {
    "id": "mega",
    "name": "MEGA",
    "package": "mega.privacy.android.app",
@@ -608,6 +832,20 @@
    "description": "MEGA is Cloud Storage with secure always-on privacy.",
    "playStoreUrl": "https://play.google.com/store/apps/details?id=mega.privacy.android.app",
    "searchUrl": "https://morphe-patches.software/?app=mega.privacy.android.app",
+   "aliases": []
+  },
+  {
+   "id": "meta-ai",
+   "name": "Meta AI",
+   "package": "com.facebook.aura",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.facebook.aura",
+   "searchUrl": "https://morphe-patches.software/?app=com.facebook.aura",
    "aliases": []
   },
   {
@@ -625,6 +863,20 @@
    "aliases": []
   },
   {
+   "id": "minecraft",
+   "name": "Minecraft",
+   "package": "com.mojang.minecraftpe",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.mojang.minecraftpe",
+   "searchUrl": "https://morphe-patches.software/?app=com.mojang.minecraftpe",
+   "aliases": []
+  },
+  {
    "id": "musicolet",
    "name": "Musicolet",
    "package": "in.krosbits.musicolet",
@@ -639,6 +891,20 @@
    "aliases": []
   },
   {
+   "id": "netflix",
+   "name": "Netflix",
+   "package": "com.netflix.mediaclient",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.netflix.mediaclient",
+   "searchUrl": "https://morphe-patches.software/?app=com.netflix.mediaclient",
+   "aliases": []
+  },
+  {
    "id": "netflix-android-tv",
    "name": "Netflix (Android TV)",
    "package": "com.netflix.ninja",
@@ -650,6 +916,20 @@
    "description": "Netflix is the leading subscription service for watching TV episodes and movies.",
    "playStoreUrl": "https://play.google.com/store/apps/details?id=com.netflix.ninja",
    "searchUrl": "https://morphe-patches.software/?app=com.netflix.ninja",
+   "aliases": []
+  },
+  {
+   "id": "niconico",
+   "name": "Niconico",
+   "package": "jp.nicovideo.android",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=jp.nicovideo.android",
+   "searchUrl": "https://morphe-patches.software/?app=jp.nicovideo.android",
    "aliases": []
   },
   {
@@ -678,6 +958,48 @@
    "description": "Your home screen, just the way you like it.",
    "playStoreUrl": "https://play.google.com/store/apps/details?id=com.teslacoilsw.launcher",
    "searchUrl": "https://morphe-patches.software/?app=com.teslacoilsw.launcher",
+   "aliases": []
+  },
+  {
+   "id": "obsidian",
+   "name": "Obsidian",
+   "package": "md.obsidian",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=md.obsidian",
+   "searchUrl": "https://morphe-patches.software/?app=md.obsidian",
+   "aliases": []
+  },
+  {
+   "id": "outlook",
+   "name": "Outlook",
+   "package": "com.microsoft.office.outlook",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.microsoft.office.outlook",
+   "searchUrl": "https://morphe-patches.software/?app=com.microsoft.office.outlook",
+   "aliases": []
+  },
+  {
+   "id": "perplexity",
+   "name": "Perplexity",
+   "package": "ai.perplexity.app.android",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=ai.perplexity.app.android",
+   "searchUrl": "https://morphe-patches.software/?app=ai.perplexity.app.android",
    "aliases": []
   },
   {
@@ -779,6 +1101,48 @@
    "aliases": []
   },
   {
+   "id": "readera",
+   "name": "Readera",
+   "package": "org.readera",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=org.readera",
+   "searchUrl": "https://morphe-patches.software/?app=org.readera",
+   "aliases": []
+  },
+  {
+   "id": "samsung-internet",
+   "name": "Samsung Internet",
+   "package": "com.sec.android.app.sbrowser",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.sec.android.app.sbrowser",
+   "searchUrl": "https://morphe-patches.software/?app=com.sec.android.app.sbrowser",
+   "aliases": []
+  },
+  {
+   "id": "samsung-keyboard",
+   "name": "Samsung Keyboard",
+   "package": "com.samsung.android.honeyboard",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.samsung.android.honeyboard",
+   "searchUrl": "https://morphe-patches.software/?app=com.samsung.android.honeyboard",
+   "aliases": []
+  },
+  {
    "id": "sd-maid-se",
    "name": "SD Maid SE",
    "package": "eu.darken.sdmse",
@@ -790,6 +1154,48 @@
    "description": "A trusted assistant for your Android, to keep it clean and tidy.",
    "playStoreUrl": "https://play.google.com/store/apps/details?id=eu.darken.sdmse",
    "searchUrl": "https://morphe-patches.software/?app=eu.darken.sdmse",
+   "aliases": []
+  },
+  {
+   "id": "shazam",
+   "name": "Shazam",
+   "package": "com.shazam.android",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.shazam.android",
+   "searchUrl": "https://morphe-patches.software/?app=com.shazam.android",
+   "aliases": []
+  },
+  {
+   "id": "shein",
+   "name": "Shein",
+   "package": "com.zzkko",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.zzkko",
+   "searchUrl": "https://morphe-patches.software/?app=com.zzkko",
+   "aliases": []
+  },
+  {
+   "id": "simeji",
+   "name": "Simeji",
+   "package": "com.adamrocker.android.input.simeji",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.adamrocker.android.input.simeji",
+   "searchUrl": "https://morphe-patches.software/?app=com.adamrocker.android.input.simeji",
    "aliases": []
   },
   {
@@ -877,6 +1283,48 @@
    "aliases": []
   },
   {
+   "id": "spotify",
+   "name": "Spotify",
+   "package": "com.spotify.music",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.spotify.music",
+   "searchUrl": "https://morphe-patches.software/?app=com.spotify.music",
+   "aliases": []
+  },
+  {
+   "id": "swift-backup",
+   "name": "Swift Backup",
+   "package": "org.swiftapps.swiftbackup",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=org.swiftapps.swiftbackup",
+   "searchUrl": "https://morphe-patches.software/?app=org.swiftapps.swiftbackup",
+   "aliases": []
+  },
+  {
+   "id": "swiftkey",
+   "name": "Swiftkey",
+   "package": "com.touchtype.swiftkey",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.touchtype.swiftkey",
+   "searchUrl": "https://morphe-patches.software/?app=com.touchtype.swiftkey",
+   "aliases": []
+  },
+  {
    "id": "tasker",
    "name": "Tasker",
    "package": "net.dinglisch.android.taskerm",
@@ -888,6 +1336,20 @@
    "description": "Automate everything from settings to photos, SMS to speech. ADC2 prize winner.",
    "playStoreUrl": "https://play.google.com/store/apps/details?id=net.dinglisch.android.taskerm",
    "searchUrl": "https://morphe-patches.software/?app=net.dinglisch.android.taskerm",
+   "aliases": []
+  },
+  {
+   "id": "telegram",
+   "name": "Telegram",
+   "package": "org.telegram.messenger.web",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=org.telegram.messenger.web",
+   "searchUrl": "https://morphe-patches.software/?app=org.telegram.messenger.web",
    "aliases": []
   },
   {
@@ -933,6 +1395,20 @@
    "aliases": []
   },
   {
+   "id": "truth-social",
+   "name": "Truth Social",
+   "package": "com.truthsocial.android.app",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.truthsocial.android.app",
+   "searchUrl": "https://morphe-patches.software/?app=com.truthsocial.android.app",
+   "aliases": []
+  },
+  {
    "id": "tumblr",
    "name": "Tumblr",
    "package": "com.tumblr",
@@ -944,6 +1420,20 @@
    "description": "Social media for art, photo blog, fan stories, and truth",
    "playStoreUrl": "https://play.google.com/store/apps/details?id=com.tumblr",
    "searchUrl": "https://morphe-patches.software/?app=com.tumblr",
+   "aliases": []
+  },
+  {
+   "id": "tver",
+   "name": "Tver",
+   "package": "jp.hamitv.hamiand1",
+   "icon": null,
+   "accent": null,
+   "category": "Tools",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=jp.hamitv.hamiand1",
+   "searchUrl": "https://morphe-patches.software/?app=jp.hamitv.hamiand1",
    "aliases": []
   },
   {
@@ -1161,6 +1651,20 @@
  ],
  "bundles": [
   {
+   "id": "2kshoka",
+   "name": "2kshoka",
+   "url": "https://github.com/2kshoka/morphe-patches",
+   "repo": "2kshoka/morphe-patches",
+   "author": "2kshoka",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
    "id": "ajstrick81",
    "name": "ajstrick81",
    "url": "https://github.com/ajstrick81/morphe-androidtv-patches",
@@ -1187,6 +1691,20 @@
    "host": "github",
    "starsSource": "Awesome Morphe public data (snapshot)",
    "starsUpdatedAt": "2026-12-26"
+  },
+  {
+   "id": "al-smilepatch",
+   "name": "al-smilepatch",
+   "url": "https://github.com/AioiLight/AL-SMILEPATCH",
+   "repo": "AioiLight/AL-SMILEPATCH",
+   "author": "AioiLight",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
   },
   {
    "id": "amfakh",
@@ -1243,6 +1761,34 @@
    "host": "github",
    "starsSource": "Awesome Morphe public data (snapshot)",
    "starsUpdatedAt": "2026-12-26"
+  },
+  {
+   "id": "bearinmindcat",
+   "name": "bearinmindcat",
+   "url": "https://github.com/bearinmindcat/morphe-patches",
+   "repo": "bearinmindcat/morphe-patches",
+   "author": "bearinmindcat",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
+   "id": "bettercord",
+   "name": "bettercord",
+   "url": "https://github.com/Kevz-ozz/Bettercord-Patches",
+   "repo": "Kevz-ozz/Bettercord-Patches",
+   "author": "Kevz-ozz",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
   },
   {
    "id": "bholeykabhakt",
@@ -1357,6 +1903,20 @@
    "starsUpdatedAt": "2026-12-26"
   },
   {
+   "id": "euthopiar",
+   "name": "euthopiar",
+   "url": "https://github.com/sofianeO1/euthopiar-patches",
+   "repo": "sofianeO1/euthopiar-patches",
+   "author": "sofianeO1",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
    "id": "fluffy",
    "name": "Fluffy",
    "url": "https://github.com/rabilrbl/fluffy-patches",
@@ -1371,6 +1931,20 @@
    "starsUpdatedAt": "2026-12-26"
   },
   {
+   "id": "gemini-microg",
+   "name": "gemini-microg",
+   "url": "https://github.com/ryuya0124/gemini-microg-patches",
+   "repo": "ryuya0124/gemini-microg-patches",
+   "author": "ryuya0124",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
    "id": "gindoki19",
    "name": "ginDoki19",
    "url": "https://gitlab.com/ginDoki19/gin-patches",
@@ -1383,6 +1957,48 @@
    "host": "gitlab",
    "starsSource": "Awesome Morphe public data (snapshot)",
    "starsUpdatedAt": "2026-12-26"
+  },
+  {
+   "id": "grok-morphe",
+   "name": "grok-morphe",
+   "url": "https://github.com/XXLC/grok-morphe-patches",
+   "repo": "XXLC/grok-morphe-patches",
+   "author": "XXLC",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
+   "id": "gtasa-de",
+   "name": "gtasa-de",
+   "url": "https://github.com/RAZORRZR0/gtasa-de-morphe-patches",
+   "repo": "RAZORRZR0/gtasa-de-morphe-patches",
+   "author": "RAZORRZR0",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
+   "id": "hajs110208",
+   "name": "hajs110208",
+   "url": "https://github.com/hajs110208/morphe-patches",
+   "repo": "hajs110208/morphe-patches",
+   "author": "hajs110208",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
   },
   {
    "id": "haukist",
@@ -1441,6 +2057,34 @@
    "starsUpdatedAt": "2026-12-26"
   },
   {
+   "id": "hushfeed",
+   "name": "hushfeed",
+   "url": "https://github.com/SysAdminDoc/HushFeed",
+   "repo": "SysAdminDoc/HushFeed",
+   "author": "SysAdminDoc",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
+   "id": "hushtelegram",
+   "name": "hushtelegram",
+   "url": "https://github.com/SysAdminDoc/HushTelegram",
+   "repo": "SysAdminDoc/HushTelegram",
+   "author": "SysAdminDoc",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
    "id": "hxreborn",
    "name": "hxreborn",
    "url": "https://github.com/hxreborn/morphe-patches",
@@ -1453,6 +2097,20 @@
    "host": "github",
    "starsSource": "Awesome Morphe public data (snapshot)",
    "starsUpdatedAt": "2026-12-26"
+  },
+  {
+   "id": "hyzor",
+   "name": "hyzor",
+   "url": "https://github.com/hyzor/hyzor-morphe-patches",
+   "repo": "hyzor/hyzor-morphe-patches",
+   "author": "hyzor",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
   },
   {
    "id": "icysymmetra",
@@ -1483,6 +2141,34 @@
    "starsUpdatedAt": "2026-12-26"
   },
   {
+   "id": "jofslash",
+   "name": "jofslash",
+   "url": "https://github.com/JoFSlash/morphe-patches",
+   "repo": "JoFSlash/morphe-patches",
+   "author": "JoFSlash",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
+   "id": "kazexor",
+   "name": "kazexor",
+   "url": "https://github.com/k4z3x0r/kazexor-patches",
+   "repo": "k4z3x0r/kazexor-patches",
+   "author": "k4z3x0r",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
    "id": "kiraio-moe",
    "name": "kiraio-moe",
    "url": "https://github.com/kiraio-moe/Lain-Patches",
@@ -1511,6 +2197,48 @@
    "starsUpdatedAt": "2026-12-26"
   },
   {
+   "id": "loki",
+   "name": "loki",
+   "url": "https://github.com/lokesh-sparrow/loki-patches",
+   "repo": "lokesh-sparrow/loki-patches",
+   "author": "lokesh-sparrow",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
+   "id": "lurk",
+   "name": "lurk",
+   "url": "https://github.com/jordanwoodson/lurk-morphe-patches",
+   "repo": "jordanwoodson/lurk-morphe-patches",
+   "author": "jordanwoodson",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
+   "id": "madushas",
+   "name": "madushas",
+   "url": "https://github.com/madushas/morphe-patches-custom",
+   "repo": "madushas/morphe-patches-custom",
+   "author": "madushas",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
    "id": "mightymichs",
    "name": "mightymichs",
    "url": "https://github.com/mich111discord/MightyMichs-Patches",
@@ -1537,6 +2265,20 @@
    "host": "github",
    "starsSource": "Awesome Morphe public data (snapshot)",
    "starsUpdatedAt": "2026-12-26"
+  },
+  {
+   "id": "muse-patches",
+   "name": "muse-patches",
+   "url": "https://github.com/luvztroy/muse-patches",
+   "repo": "luvztroy/muse-patches",
+   "author": "luvztroy",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
   },
   {
    "id": "mwbra130",
@@ -1581,6 +2323,62 @@
    "starsUpdatedAt": "2026-12-26"
   },
   {
+   "id": "nich87",
+   "name": "nich87",
+   "url": "https://github.com/Nich87/nich87-patches",
+   "repo": "Nich87/nich87-patches",
+   "author": "Nich87",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
+   "id": "okish",
+   "name": "okish",
+   "url": "https://github.com/byehi98/okish-morphe-patches",
+   "repo": "byehi98/okish-morphe-patches",
+   "author": "byehi98",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
+   "id": "onemorekyra",
+   "name": "onemorekyra",
+   "url": "https://github.com/OneMoreKyra/Morphe_Shein",
+   "repo": "OneMoreKyra/Morphe_Shein",
+   "author": "OneMoreKyra",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
+   "id": "onmitsu",
+   "name": "onmitsu",
+   "url": "https://github.com/Ikuradachi/Onmitsu",
+   "repo": "Ikuradachi/Onmitsu",
+   "author": "Ikuradachi",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
    "id": "paresh-maheshwari",
    "name": "Paresh-Maheshwari",
    "url": "https://gitlab.com/Paresh-Maheshwari/paresh-patches",
@@ -1593,6 +2391,20 @@
    "host": "gitlab",
    "starsSource": "Awesome Morphe public data (snapshot)",
    "starsUpdatedAt": "2026-12-26"
+  },
+  {
+   "id": "patchlab",
+   "name": "patchlab",
+   "url": "https://github.com/stivencop-lab/PatchLab",
+   "repo": "stivencop-lab/PatchLab",
+   "author": "stivencop-lab",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
   },
   {
    "id": "proteus",
@@ -1693,6 +2505,20 @@
    "starsUpdatedAt": "2026-12-26"
   },
   {
+   "id": "sbrowserx",
+   "name": "sbrowserx",
+   "url": "https://github.com/vortexnode/SBrowserX",
+   "repo": "vortexnode/SBrowserX",
+   "author": "vortexnode",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
    "id": "semicoloncolonel",
    "name": "semicoloncolonel",
    "url": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
@@ -1749,6 +2575,48 @@
    "starsUpdatedAt": "2026-12-26"
   },
   {
+   "id": "spicetify",
+   "name": "spicetify",
+   "url": "https://github.com/spicetify/morphe-patches",
+   "repo": "spicetify/morphe-patches",
+   "author": "spicetify",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
+   "id": "swiftkey-gigaam",
+   "name": "swiftkey-gigaam",
+   "url": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
+   "repo": "ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
+   "author": "ElectroUndead",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
+   "id": "toidicakhia",
+   "name": "toidicakhia",
+   "url": "https://github.com/toidicakhia/morphe-app-patches",
+   "repo": "toidicakhia/morphe-app-patches",
+   "author": "toidicakhia",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
+  },
+  {
    "id": "v4n1x",
    "name": "V4n1X",
    "url": "https://github.com/V4n1X/morphe-patches",
@@ -1789,6 +2657,20 @@
    "host": "github",
    "starsSource": "Awesome Morphe public data (snapshot)",
    "starsUpdatedAt": "2026-12-26"
+  },
+  {
+   "id": "yuubinnkyoku",
+   "name": "yuubinnkyoku",
+   "url": "https://github.com/yuubinnkyoku/morphe-tver-patch",
+   "repo": "yuubinnkyoku/morphe-tver-patch",
+   "author": "yuubinnkyoku",
+   "stars": null,
+   "description": "",
+   "avatar": null,
+   "accent": null,
+   "host": "github",
+   "starsSource": null,
+   "starsUpdatedAt": null
   },
   {
    "id": "zimza1abim",
@@ -1889,6 +2771,17 @@
    "patchRecordStatus": "exact"
   },
   {
+   "app": "1dm",
+   "bundle": "loki",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.b03539c41a07ab2bcfea289b%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%221dm%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5E1dm-.%2A-loki-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
    "app": "accubattery",
    "bundle": "rushiranpise",
    "version": "2.1.8",
@@ -1957,6 +2850,18 @@
    "patchRecordTag": "2026.12.25.1547",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
+  },
+  {
+   "app": "adguard",
+   "bundle": "heval99",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.024e841d28b7de9eda94999f%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22AdGuard%20%28heval99%29%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eadguard-.%2A-heval-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D",
+   "variant": "heval"
   },
   {
    "app": "adguard",
@@ -2535,6 +3440,17 @@
    "patchRecordTag": "2026.12.25.1547",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
+  },
+  {
+   "app": "apple-music",
+   "bundle": "nich87",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.7625c102bc29a33133a97f13%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Apple%20Music%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eapple%5C%5C%5C%5C-music-.%2A-nich87-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
   },
   {
    "app": "audio-editor",
@@ -3118,6 +4034,17 @@
    "patchRecordStatus": "exact"
   },
   {
+   "app": "capcut",
+   "bundle": "kazexor",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.35e693baba436c0d87779808%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Capcut%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ecapcut-.%2A-kazexor-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
    "app": "cast-plug-in-for-musicolet",
    "bundle": "hxreborn",
    "version": "1.9",
@@ -3173,6 +4100,17 @@
    "patchRecordTag": "2026.12.25.2310",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
+  },
+  {
+   "app": "chatgpt",
+   "bundle": "loki",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.2226f1645316eec330cbc83a%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22ChatGPT%20%28loki%29%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Echatgpt-.%2A-loki-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
   },
   {
    "app": "chatgpt",
@@ -3466,74 +4404,15 @@
    "patchRecordStatus": "exact"
   },
   {
-   "app": "file-manager",
-   "bundle": "dieroboter",
-   "version": "3.8.7",
-   "updatedAt": "2026-12-25T15:47:00+09:00",
-   "status": "OK",
-   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.740659ac62b6762812ac6b%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22%5Cu30d5%5Cu30a1%5Cu30a4%5Cu30eb%5Cu30de%5Cu30cd%5Cu30fc%5Cu30b8%5Cu30e3%5Cu30fc%5Cuff0b%20%28dieroboter%29%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Efile-manager-.%2A-dieroboter-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
-   "downloads": [
-    {
-     "arch": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/file-manager-arm64-v8a-dieroboter-v3.8.7.apk",
-     "label": "arm64-v8a",
-     "releaseTag": "2026.12.25.1547",
-     "isOld": false
-    }
-   ],
-   "patchCount": 5,
-   "supportedVersion": "3.8.7",
-   "bundleUpdatedAt": "2026-12-26T08:54:12+09:00",
-   "availablePatchCount": 5,
-   "releaseTag": "2026.12.25.1547",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.25.1547",
-   "patches": [
-    {
-     "name": "Disable analytics and telemetry",
-     "source": "dieroboter",
-     "sourceUrl": "https://github.com/dieroboter/morphe-patches",
-     "sourceTag": "v1.7.0",
-     "sourceTagUrl": "https://github.com/dieroboter/morphe-patches/releases/tag/v1.7.0",
-     "description": null
-    },
-    {
-     "name": "Hide premium section in settings",
-     "source": "dieroboter",
-     "sourceUrl": "https://github.com/dieroboter/morphe-patches",
-     "sourceTag": "v1.7.0",
-     "sourceTagUrl": "https://github.com/dieroboter/morphe-patches/releases/tag/v1.7.0",
-     "description": null
-    },
-    {
-     "name": "Remove ad and tracking components",
-     "source": "dieroboter",
-     "sourceUrl": "https://github.com/dieroboter/morphe-patches",
-     "sourceTag": "v1.7.0",
-     "sourceTagUrl": "https://github.com/dieroboter/morphe-patches/releases/tag/v1.7.0",
-     "description": null
-    },
-    {
-     "name": "Unlock premium",
-     "source": "dieroboter",
-     "sourceUrl": "https://github.com/dieroboter/morphe-patches",
-     "sourceTag": "v1.7.0",
-     "sourceTagUrl": "https://github.com/dieroboter/morphe-patches/releases/tag/v1.7.0",
-     "description": null
-    }
-   ],
-   "appliedPatchCount": 4,
-   "excludedPatches": [
-    {
-     "name": "microG support",
-     "reason": "[runtime-skipped-default] default"
-    }
-   ],
-   "outputPackage": "com.alphainventor.filemanager",
-   "bundleVersion": "v1.7.0",
-   "bundleReleaseUrl": "https://github.com/dieroboter/morphe-patches/releases/tag/v1.7.0",
-   "patchRecordTag": "2026.12.25.1547",
-   "patchRecordExact": true,
-   "patchRecordStatus": "exact"
+   "app": "claude",
+   "bundle": "toidicakhia",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.1c1ce31bc96796737682d1be%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Claude%20%28toidicakhia%29%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eclaude-.%2A-toidicakhia-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
   },
   {
    "app": "countdown-widget",
@@ -3645,6 +4524,39 @@
    "patchRecordTag": "2026.12.25.1307",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
+  },
+  {
+   "app": "crunchyroll",
+   "bundle": "onmitsu",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.c083ac460edede7eb54d6e98%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Crunchyroll%20%28onmitsu%29%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ecrunchyroll-.%2A-onmitsu-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "deepseek",
+   "bundle": "hxreborn",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.8fe1f727d54dfc8df84936b0%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Deepseek%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Edeepseek-.%2A-hxreborn-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "discord",
+   "bundle": "bettercord",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.71ad169fed0b455f306c6681%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Discord%20%28bettercord%29%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ediscord-.%2A-bettercord-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
   },
   {
    "app": "discord",
@@ -4587,6 +5499,76 @@
   },
   {
    "app": "file-manager",
+   "bundle": "dieroboter",
+   "version": "3.8.7",
+   "updatedAt": "2026-12-25T15:47:00+09:00",
+   "status": "OK",
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.740659ac62b6762812ac6b%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22%5Cu30d5%5Cu30a1%5Cu30a4%5Cu30eb%5Cu30de%5Cu30cd%5Cu30fc%5Cu30b8%5Cu30e3%5Cu30fc%5Cuff0b%20%28dieroboter%29%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Efile-manager-.%2A-dieroboter-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
+   "downloads": [
+    {
+     "arch": "arm64-v8a",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/file-manager-arm64-v8a-dieroboter-v3.8.7.apk",
+     "label": "arm64-v8a",
+     "releaseTag": "2026.12.25.1547",
+     "isOld": false
+    }
+   ],
+   "patchCount": 5,
+   "supportedVersion": "3.8.7",
+   "bundleUpdatedAt": "2026-12-26T08:54:12+09:00",
+   "availablePatchCount": 5,
+   "releaseTag": "2026.12.25.1547",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.25.1547",
+   "patches": [
+    {
+     "name": "Disable analytics and telemetry",
+     "source": "dieroboter",
+     "sourceUrl": "https://github.com/dieroboter/morphe-patches",
+     "sourceTag": "v1.7.0",
+     "sourceTagUrl": "https://github.com/dieroboter/morphe-patches/releases/tag/v1.7.0",
+     "description": null
+    },
+    {
+     "name": "Hide premium section in settings",
+     "source": "dieroboter",
+     "sourceUrl": "https://github.com/dieroboter/morphe-patches",
+     "sourceTag": "v1.7.0",
+     "sourceTagUrl": "https://github.com/dieroboter/morphe-patches/releases/tag/v1.7.0",
+     "description": null
+    },
+    {
+     "name": "Remove ad and tracking components",
+     "source": "dieroboter",
+     "sourceUrl": "https://github.com/dieroboter/morphe-patches",
+     "sourceTag": "v1.7.0",
+     "sourceTagUrl": "https://github.com/dieroboter/morphe-patches/releases/tag/v1.7.0",
+     "description": null
+    },
+    {
+     "name": "Unlock premium",
+     "source": "dieroboter",
+     "sourceUrl": "https://github.com/dieroboter/morphe-patches",
+     "sourceTag": "v1.7.0",
+     "sourceTagUrl": "https://github.com/dieroboter/morphe-patches/releases/tag/v1.7.0",
+     "description": null
+    }
+   ],
+   "appliedPatchCount": 4,
+   "excludedPatches": [
+    {
+     "name": "microG support",
+     "reason": "[runtime-skipped-default] default"
+    }
+   ],
+   "outputPackage": "com.alphainventor.filemanager",
+   "bundleVersion": "v1.7.0",
+   "bundleReleaseUrl": "https://github.com/dieroboter/morphe-patches/releases/tag/v1.7.0",
+   "patchRecordTag": "2026.12.25.1547",
+   "patchRecordExact": true,
+   "patchRecordStatus": "exact"
+  },
+  {
+   "app": "file-manager",
    "bundle": "rushiranpise",
    "version": "3.8.2",
    "updatedAt": "2026-12-25T15:47:00+09:00",
@@ -4736,6 +5718,31 @@
    "patchRecordTag": "2026.12.25.1224",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
+  },
+  {
+   "app": "gboard",
+   "bundle": "akshayykadam",
+   "version": null,
+   "updatedAt": null,
+   "status": null,
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.e0c65ac8cb14871fd7225ff3%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22PixelBoard%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egboard-.%2A-pixelboard-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
+   "downloads": [],
+   "patchCount": 4,
+   "supportedVersion": "18.8.3.1022711984-release-arm64-v8a",
+   "bundleUpdatedAt": "2026-12-06T22:36:00+09:00",
+   "variant": "PixelBoard",
+   "availablePatchCount": 4,
+   "releaseTag": null,
+   "releaseUrl": null,
+   "patches": [],
+   "excludedPatches": [],
+   "appliedPatchCount": null,
+   "bundleVersion": null,
+   "bundleReleaseUrl": null,
+   "outputPackage": null,
+   "patchRecordTag": null,
+   "patchRecordExact": false,
+   "patchRecordStatus": "missing"
   },
   {
    "app": "gboard",
@@ -5329,6 +6336,31 @@
   },
   {
    "app": "gboard",
+   "bundle": "nanbeimerco",
+   "version": null,
+   "updatedAt": null,
+   "status": null,
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.799ef47072d55dc3e3bd6bca%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22Panta%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egboard-.%2A-panta-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
+   "downloads": [],
+   "patchCount": 8,
+   "supportedVersion": "18.8.3.1022711984-release-arm64-v8a",
+   "bundleUpdatedAt": "2026-12-17T22:00:00+09:00",
+   "variant": "Panta",
+   "availablePatchCount": 8,
+   "releaseTag": null,
+   "releaseUrl": null,
+   "patches": [],
+   "excludedPatches": [],
+   "appliedPatchCount": null,
+   "bundleVersion": null,
+   "bundleReleaseUrl": null,
+   "outputPackage": null,
+   "patchRecordTag": null,
+   "patchRecordExact": false,
+   "patchRecordStatus": "missing"
+  },
+  {
+   "app": "gboard",
    "bundle": "vortexnode",
    "version": null,
    "updatedAt": null,
@@ -5351,6 +6383,17 @@
    "patchRecordTag": null,
    "patchRecordExact": false,
    "patchRecordStatus": "missing"
+  },
+  {
+   "app": "gemini",
+   "bundle": "gemini-microg",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.76c150d4b4114601fd52fc91%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Gemini%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egemini-.%2A-gemini%5C%5C%5C%5C-microg-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
   },
   {
    "app": "github",
@@ -5651,6 +6694,50 @@
    "patchRecordStatus": "exact"
   },
   {
+   "app": "gmail",
+   "bundle": "bearinmindcat",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.711e8bf2e3cf90328072bd09%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Gmail%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egmail-.%2A-bearinmindcat-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "google-camera",
+   "bundle": "euthopiar",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.934b2b6fd0e5aa167a5036ba%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Google%20Camera%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egoogle%5C%5C%5C%5C-camera-.%2A-euthopiar-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "google-docs",
+   "bundle": "jofslash",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.69c6cd2067ae6d876849c5a8%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Google%20Docs%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egoogle%5C%5C%5C%5C-docs-.%2A-jofslash-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "google-maps",
+   "bundle": "bearinmindcat",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.29bffbee259feada4e9c08a1%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Google%20Maps%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egoogle%5C%5C%5C%5C-maps-.%2A-bearinmindcat-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
    "app": "google-news",
    "bundle": "docbt",
    "version": "5.163.0.947799485",
@@ -5703,6 +6790,17 @@
    "patchRecordTag": "2026.12.15.2220",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
+  },
+  {
+   "app": "google-photos",
+   "bundle": "kazexor",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.3f8ac7b4875db2171ca7b21c%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Google%20Photos%20%28kazexor%29%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egoogle%5C%5C%5C%5C-photos-.%2A-kazexor-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
   },
   {
    "app": "google-photos",
@@ -5815,6 +6913,39 @@
    "patchRecordTag": "2026.12.25.2310",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
+  },
+  {
+   "app": "google-translate",
+   "bundle": "bearinmindcat",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.35685ece31acd1c504b5bc24%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Google%20Translate%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egoogle%5C%5C%5C%5C-translate-.%2A-bearinmindcat-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "grok",
+   "bundle": "grok-morphe",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.db6865698b614aa397544493%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Grok%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egrok-.%2A-grok%5C%5C%5C%5C-morphe-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "gta-san-andreas",
+   "bundle": "gtasa-de",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.4a7a8ce9724b9fe521a6dc27%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Gta%20San%20Andreas%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egta%5C%5C%5C%5C-san%5C%5C%5C%5C-andreas-.%2A-gtasa%5C%5C%5C%5C-de-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
   },
   {
    "app": "ilovepdf",
@@ -5992,6 +7123,39 @@
    "patchRecordTag": "2026.12.25.1547",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
+  },
+  {
+   "app": "keepa",
+   "bundle": "hxreborn",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.a610ca0091f1db0ef8754096%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Keepa%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ekeepa-.%2A-hxreborn-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "kick",
+   "bundle": "lurk",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.5d787d3f11300da25480aad2%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Kick%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ekick-.%2A-lurk-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "kimi",
+   "bundle": "madushas",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.7fd072326ba90720e14f278e%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Kimi%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ekimi-.%2A-madushas-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
   },
   {
    "app": "kinemaster",
@@ -6569,6 +7733,17 @@
    "patchRecordStatus": "exact"
   },
   {
+   "app": "macrodroid",
+   "bundle": "rushiranpise",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.13f4f2a9dc67ef0f10f7397a%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Macrodroid%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Emacrodroid-.%2A-rushiranpise-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
    "app": "mega",
    "bundle": "rushiranpise",
    "version": "16.12(262370820)(dcdf0a7f27)",
@@ -6639,6 +7814,17 @@
    "patchRecordStatus": "exact"
   },
   {
+   "app": "meta-ai",
+   "bundle": "muse-patches",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.53327625c0f61f2451af5701%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Meta%20AI%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Emeta%5C%5C%5C%5C-ai-.%2A-muse%5C%5C%5C%5C-patches-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
    "app": "mi-fitness",
    "bundle": "callmebeyonder",
    "version": "3.60.0i",
@@ -6661,6 +7847,17 @@
    "patchRecordTag": null,
    "patchRecordExact": false,
    "patchRecordStatus": "missing"
+  },
+  {
+   "app": "minecraft",
+   "bundle": "hajs110208",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.9724527b0a6c641746adcacf%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Minecraft%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eminecraft-.%2A-hajs110208-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
   },
   {
    "app": "musicolet",
@@ -6711,6 +7908,17 @@
    "patchRecordTag": "2026.12.25.2310",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
+  },
+  {
+   "app": "netflix",
+   "bundle": "kazexor",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.f77bd3dc77b46a5060538fb2%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Netflix%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Enetflix-.%2A-kazexor-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
   },
   {
    "app": "netflix-android-tv",
@@ -6793,6 +8001,28 @@
    "patchRecordTag": "2026.12.26.0235",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
+  },
+  {
+   "app": "niconico",
+   "bundle": "al-smilepatch",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.dfec0d04771e03c1c87e32a0%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Niconico%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eniconico-.%2A-al%5C%5C%5C%5C-smilepatch-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "ninja-vpn",
+   "bundle": "madushas",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.f0e482a2123de9e08cd4ee12%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Ninja%20VPN%20%28madushas%29%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eninja%5C%5C%5C%5C-vpn-.%2A-madushas-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
   },
   {
    "app": "ninja-vpn",
@@ -6975,29 +8205,48 @@
    "patchRecordStatus": "exact"
   },
   {
-   "app": "gboard",
-   "bundle": "nanbeimerco",
+   "app": "nova-launcher",
+   "bundle": "hyzor",
    "version": null,
    "updatedAt": null,
-   "status": null,
-   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.799ef47072d55dc3e3bd6bca%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22Panta%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egboard-.%2A-panta-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
+   "status": "Not yet built",
    "downloads": [],
-   "patchCount": 8,
-   "supportedVersion": "18.8.3.1022711984-release-arm64-v8a",
-   "bundleUpdatedAt": "2026-12-17T22:00:00+09:00",
-   "variant": "Panta",
-   "availablePatchCount": 8,
-   "releaseTag": null,
-   "releaseUrl": null,
    "patches": [],
    "excludedPatches": [],
-   "appliedPatchCount": null,
-   "bundleVersion": null,
-   "bundleReleaseUrl": null,
-   "outputPackage": null,
-   "patchRecordTag": null,
-   "patchRecordExact": false,
-   "patchRecordStatus": "missing"
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.c7868e11bd1f1a0de8d85263%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Nova%20Launcher%20%28hyzor%29%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Enova-.%2A-hyzor-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "obsidian",
+   "bundle": "patchlab",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.e62d60d49c88cbd5b10ee039%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Obsidian%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eobsidian-.%2A-patchlab-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "outlook",
+   "bundle": "hxreborn",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.cf7e9f44070bb2f902edfd58%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Outlook%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eoutlook-.%2A-hxreborn-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "perplexity",
+   "bundle": "hxreborn",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.cab4082c427f8a279a39fae3%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Perplexity%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eperplexity-.%2A-hxreborn-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
   },
   {
    "app": "photomath",
@@ -7060,31 +8309,6 @@
    "patchRecordTag": "2026.12.25.2310",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
-  },
-  {
-   "app": "gboard",
-   "bundle": "akshayykadam",
-   "version": null,
-   "updatedAt": null,
-   "status": null,
-   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.e0c65ac8cb14871fd7225ff3%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22PixelBoard%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egboard-.%2A-pixelboard-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
-   "downloads": [],
-   "patchCount": 4,
-   "supportedVersion": "18.8.3.1022711984-release-arm64-v8a",
-   "bundleUpdatedAt": "2026-12-06T22:36:00+09:00",
-   "variant": "PixelBoard",
-   "availablePatchCount": 4,
-   "releaseTag": null,
-   "releaseUrl": null,
-   "patches": [],
-   "excludedPatches": [],
-   "appliedPatchCount": null,
-   "bundleVersion": null,
-   "bundleReleaseUrl": null,
-   "outputPackage": null,
-   "patchRecordTag": null,
-   "patchRecordExact": false,
-   "patchRecordStatus": "missing"
   },
   {
    "app": "pixiv",
@@ -7646,6 +8870,40 @@
    "patchRecordStatus": "exact"
   },
   {
+   "app": "readera",
+   "bundle": "hxreborn",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.f101e2dcf9c002c287acbfd8%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Readera%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ereadera-.%2A-hxreborn-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "samsung-internet",
+   "bundle": "sbrowserx",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.d79693d2835fede2e95f4d89%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Samsung%20Internet%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Esamsung%5C%5C%5C%5C-internet-.%2A-sbrowserx-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "samsung-keyboard",
+   "bundle": "heval99",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.917830d16b84b24613ebcb1b%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Samsung%20Keyboard%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Esamsung%5C%5C%5C%5C-keyboard-.%2A-heval-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D",
+   "variant": "heval"
+  },
+  {
    "app": "sd-maid-se",
    "bundle": "rushiranpise",
    "version": "2.0.3-rc0",
@@ -7714,6 +8972,40 @@
    "patchRecordTag": "2026.12.25.1547",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
+  },
+  {
+   "app": "shazam",
+   "bundle": "heval99",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.a036d71b9f55810a5ba85db0%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Shazam%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eshazam-.%2A-heval-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D",
+   "variant": "heval"
+  },
+  {
+   "app": "shein",
+   "bundle": "onemorekyra",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.8c6670783eb9e58c1e868eaa%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Shein%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eshein-.%2A-onemorekyra-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "simeji",
+   "bundle": "ayufa",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.e8d25cd7248ad5136e0adbc2%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Simeji%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Esimeji-.%2A-ayufa-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
   },
   {
    "app": "slack",
@@ -8138,6 +9430,17 @@
   },
   {
    "app": "soundcloud",
+   "bundle": "2kshoka",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.8bd5c1e02a2e97a5dfa8c16d%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22SoundCloud%20%282kshoka%29%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Esoundcloud-.%2A-2kshoka-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "soundcloud",
    "bundle": "v4n1x",
    "version": "2026.11.20-release",
    "updatedAt": "2026-12-22T07:18:00+09:00",
@@ -8347,6 +9650,39 @@
    "patchRecordStatus": "exact"
   },
   {
+   "app": "spotify",
+   "bundle": "spicetify",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.377b614263267b297261d9f4%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Spotify%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Espotify-.%2A-spicetify-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "swift-backup",
+   "bundle": "okish",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.fd34bd967a85859b5c1df562%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Swift%20Backup%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eswift%5C%5C%5C%5C-backup-.%2A-okish-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
+   "app": "swiftkey",
+   "bundle": "swiftkey-gigaam",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.f0e590180c0ea1c54ef8d433%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Swiftkey%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eswiftkey-.%2A-swiftkey%5C%5C%5C%5C-gigaam-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
    "app": "tasker",
    "bundle": "heval99",
    "version": "6.6.18",
@@ -8391,6 +9727,17 @@
    "patchRecordTag": "2026.12.26.0054",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
+  },
+  {
+   "app": "telegram",
+   "bundle": "hushtelegram",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.f79d49721b1ce09769dbba0b%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Telegram%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Etelegram-.%2A-hushtelegram-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
   },
   {
    "app": "threads",
@@ -8456,6 +9803,17 @@
    "patchRecordTag": "2026.12.15.2220",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
+  },
+  {
+   "app": "tiktok",
+   "bundle": "hushfeed",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.7671a12a9a0dfe222cb017ba%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22TikTok%20%28hushfeed%29%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Etiktok-.%2A-hushfeed-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
   },
   {
    "app": "tiktok",
@@ -9777,6 +11135,17 @@
    "patchRecordStatus": "exact"
   },
   {
+   "app": "truth-social",
+   "bundle": "semicoloncolonel",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.17237a8cb5e3fbb6fe8c6f78%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Truth%20Social%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Etruth%5C%5C%5C%5C-social-.%2A-semicoloncolonel-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
    "app": "tumblr",
    "bundle": "hoomans",
    "version": "45.8.0.110",
@@ -9874,6 +11243,17 @@
    "patchRecordStatus": "exact"
   },
   {
+   "app": "tver",
+   "bundle": "yuubinnkyoku",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.dc0008a62a78cd078a71e9cb%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Tver%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Etver-.%2A-yuubinnkyoku-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+  },
+  {
    "app": "twitch",
    "bundle": "hoomans",
    "version": "30.7.2",
@@ -9961,6 +11341,17 @@
    "patchRecordTag": "2026.12.25.1224",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
+  },
+  {
+   "app": "twitch",
+   "bundle": "lurk",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.2f055b7d8618b301376be338%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Twitch%20%28lurk%29%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Etwitch-.%2A-lurk-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
   },
   {
    "app": "twitch-android-tv",

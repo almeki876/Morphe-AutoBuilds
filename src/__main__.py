@@ -146,6 +146,15 @@ class PatchConfig:
     disable: list[str] = field(default_factory=list)
     force_enable: list[str] = field(default_factory=list)
     required: list[str] = field(default_factory=list)
+    # Declared patched-output identity for bundles whose default patch
+    # set renames the package / rewrites versionCode without a
+    # configured packageName*/versionCode option (observed live
+    # 2026-12-26, 46-leg target build 51941383899).  These are read
+    # only by _declared_output_identity; they are never passed to
+    # the patch CLI as options.
+    output_package: str | None = None
+    output_version_code: int | None = None
+    output_identity_note: str | None = None
 
     @classmethod
     def from_dict(cls, d: dict) -> "PatchConfig":
@@ -162,6 +171,9 @@ class PatchConfig:
         disable = d.get("disable") or []
         force_enable = d.get("force_enable") or []
         required = d.get("required") or d.get("required_patches") or []
+        output_package = d.get("output_package")
+        output_version_code = d.get("output_version_code")
+        output_identity_note = d.get("output_identity_note")
         return cls(
             app_name=d["app_name"],
             source=d["source"],
@@ -169,6 +181,24 @@ class PatchConfig:
             disable=disable,
             force_enable=force_enable,
             required=required,
+            output_package=(
+                output_package.strip()
+                if isinstance(output_package, str) and output_package.strip()
+                else None
+            ),
+            output_version_code=(
+                output_version_code
+                if isinstance(output_version_code, int)
+                and not isinstance(output_version_code, bool)
+                and output_version_code > 0
+                else None
+            ),
+            output_identity_note=(
+                output_identity_note.strip()
+                if isinstance(output_identity_note, str)
+                and output_identity_note.strip()
+                else None
+            ),
         )
 
 
@@ -193,6 +223,12 @@ def _declared_output_identity(
     """
     packages: set[str] = set()
     codes: set[str] = set()
+    if patch_config.output_package and _PACKAGE_NAME_RE.match(
+        patch_config.output_package
+    ):
+        packages.add(patch_config.output_package)
+    if patch_config.output_version_code:
+        codes.add(str(patch_config.output_version_code))
     for option in patch_config.options:
         value = option.value
         if option.key.startswith("packageName") and isinstance(value, str):

@@ -44,6 +44,30 @@ WARN_ALLOW = {
     "パッチ記録なし: gboard×nanbeimerco",
     "未リリース?: gboard×akshayykadam",
     "パッチ記録なし: gboard×akshayykadam",
+    # 46-leg addition (2026-12-26): nine legs cannot publish yet and
+    # must show as unreleased, not fail generation.  Reasons:
+    # telegram/samsung-keyboard/samsung-internet/google-camera/gmail
+    # compatible APK unobtainable, gta-san-andreas/minecraft paid,
+    # swiftkey bundle has no compatible version, swift-backup held
+    # by VirusTotal (fail-closed).
+    "未リリース?: telegram×hushtelegram",
+    "パッチ記録なし: telegram×hushtelegram",
+    "未リリース?: samsung-keyboard×heval99",
+    "パッチ記録なし: samsung-keyboard×heval99",
+    "未リリース?: samsung-internet×sbrowserx",
+    "パッチ記録なし: samsung-internet×sbrowserx",
+    "未リリース?: google-camera×euthopiar",
+    "パッチ記録なし: google-camera×euthopiar",
+    "未リリース?: gmail×bearinmindcat",
+    "パッチ記録なし: gmail×bearinmindcat",
+    "未リリース?: gta-san-andreas×gtasa-de",
+    "パッチ記録なし: gta-san-andreas×gtasa-de",
+    "未リリース?: minecraft×hajs110208",
+    "パッチ記録なし: minecraft×hajs110208",
+    "未リリース?: swiftkey×swiftkey-gigaam",
+    "パッチ記録なし: swiftkey×swiftkey-gigaam",
+    "未リリース?: swift-backup×okish",
+    "パッチ記録なし: swift-backup×okish",
 }
 
 

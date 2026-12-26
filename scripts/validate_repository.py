@@ -98,6 +98,41 @@ PATCH_ENTRY_KEYS = {
     "required",
     "enabled",
     "skip_build",
+    # Declared patched-output identity (src.__main__ PatchConfig):
+    # bundles whose default patch set renames the package or
+    # rewrites versionCode without a configured option.
+    "output_package",
+    "output_version_code",
+    "output_identity_note",
+}
+# Patch names that rewrite the output identity.  A leg that selects
+# one (options / force_enable / required) must declare the resulting
+# output_package / output_version_code (or configure the matching
+# packageName*/versionCode option), or the patched-output identity
+# gate rejects the build only after patching (2026-12-26, 46-leg
+# target build 51941383899: five legs failed exactly this way).
+# Legs whose declaration lives in code instead of the config
+# (Gboard multi-source identities in src/gboard_multi.py, the Prime
+# Video clone suffix in _declared_output_identity) are exempt.
+OUTPUT_PACKAGE_PATCH_RE = re.compile(
+    r"(package rename|change package name|clone |gmscore support|"
+    r"microg support)",
+    re.IGNORECASE,
+)
+OUTPUT_VERSION_CODE_PATCH_RE = re.compile(
+    r"change version code", re.IGNORECASE
+)
+OUTPUT_IDENTITY_CODE_DECLARED = {
+    ("gboard", "jason"),
+    ("gboard", "adobo"),
+    ("gboard", "morning-entree"),
+    ("gboard", "rambler-enhancements"),
+    ("gboard", "gboard-tweaks"),
+    ("gboard", "encarnian"),
+    ("gboard", "pixelboard"),
+    ("gboard", "panta"),
+    ("gboard", "gboard-samsung"),
+    ("prime-video-android-tv", "ajstrick81-clone"),
 }
 PATCH_OPTION_KEYS = {"patch", "key", "value"}
 ARCH_ENTRY_KEYS = {"app_name", "source", "arches", "arch"}
@@ -366,6 +401,41 @@ def _validate_patch_config(
             if field in entry and not isinstance(entry[field], bool):
                 validation.error(f"{context}.{field} must be a boolean")
 
+        output_package = entry.get("output_package")
+        if output_package is not None and (
+            not isinstance(output_package, str)
+            or not PACKAGE_RE.match(output_package)
+        ):
+            validation.error(
+                f"{context}.output_package must be a package name"
+            )
+        output_version_code = entry.get("output_version_code")
+        if output_version_code is not None and (
+            not isinstance(output_version_code, int)
+            or isinstance(output_version_code, bool)
+            or output_version_code <= 0
+        ):
+            validation.error(
+                f"{context}.output_version_code must be a positive integer"
+            )
+        output_identity_note = entry.get("output_identity_note")
+        if output_identity_note is not None and (
+            not isinstance(output_identity_note, str)
+            or not output_identity_note.strip()
+        ):
+            validation.error(
+                f"{context}.output_identity_note must be a non-empty string"
+            )
+        if (output_package is not None or output_version_code is not None) and (
+            not isinstance(output_identity_note, str)
+            or not output_identity_note.strip()
+        ):
+            validation.error(
+                f"{context}: output_package/output_version_code requires "
+                "output_identity_note recording why the bundle rewrites "
+                "the output identity"
+            )
+
         options = entry.get("options", [])
         if not isinstance(options, list):
             validation.error(f"{context}.options must be an array")
@@ -421,6 +491,42 @@ def _validate_patch_config(
                     f"{context}.required patches are not in force_enable "
                     "and would never be applied (exclusive mode): "
                     + ", ".join(unapplied_required)
+                )
+        if pair not in OUTPUT_IDENTITY_CODE_DECLARED:
+            selected_names = [
+                str(option.get("patch", ""))
+                for option in (options if isinstance(options, list) else [])
+                if isinstance(option, dict)
+            ] + force_enable + required
+            option_keys_selected = {
+                str(option.get("key", ""))
+                for option in (options if isinstance(options, list) else [])
+                if isinstance(option, dict)
+            }
+            if any(
+                OUTPUT_PACKAGE_PATCH_RE.search(name)
+                for name in selected_names
+            ) and output_package is None and not any(
+                key.startswith("packageName")
+                for key in option_keys_selected
+            ):
+                validation.error(
+                    f"{context}: selects a package-rename patch but "
+                    "declares no output_package (and no packageName* "
+                    "option); the identity gate would reject the "
+                    "patched output"
+                )
+            if any(
+                OUTPUT_VERSION_CODE_PATCH_RE.search(name)
+                for name in selected_names
+            ) and output_version_code is None and (
+                "versionCode" not in option_keys_selected
+            ):
+                validation.error(
+                    f"{context}: selects a version-code patch but "
+                    "declares no output_version_code (and no "
+                    "versionCode option); the identity gate would "
+                    "reject the patched output"
                 )
         aggregate = AGGREGATE_ONLY_PATCHES.get(pair)
         if aggregate is not None and force_enable != [aggregate]:

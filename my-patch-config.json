@@ -1018,7 +1018,9 @@
     {
       "app_name": "discord",
       "source": "bettercord",
-      "disable": []
+      "disable": [],
+      "output_version_code": 2147483647,
+      "output_identity_note": "Bettercord default patch set rewrites versionCode to INT_MAX (observed live 2026-12-26, run 51941383899, issue #1741); declared exactly so the identity gate accepts only this code."
     },
     {
       "app_name": "twitch",
@@ -1033,7 +1035,9 @@
     {
       "app_name": "google-maps",
       "source": "bearinmindcat",
-      "disable": []
+      "disable": [],
+      "output_package": "org.ungoogled.android.apps.maps",
+      "output_identity_note": "Bundle default patch set renames the package (observed live 2026-12-26, run 51941383899)."
     },
     {
       "app_name": "telegram",
@@ -1178,12 +1182,16 @@
     {
       "app_name": "google-docs",
       "source": "jofslash",
-      "disable": []
+      "disable": [],
+      "output_package": "app.morphe.android.apps.docs",
+      "output_identity_note": "Bundle default patch set renames the package (observed live 2026-12-26, run 51941383899)."
     },
     {
       "app_name": "gemini",
       "source": "gemini-microg",
-      "disable": []
+      "disable": [],
+      "output_package": "com.google.android.apps.bard.morphe",
+      "output_identity_note": "Bundle default patch set renames the package (observed live 2026-12-26, run 51941383899)."
     },
     {
       "app_name": "gta-san-andreas",
@@ -1213,7 +1221,9 @@
     {
       "app_name": "meta-ai",
       "source": "muse-patches",
-      "disable": []
+      "disable": [],
+      "output_package": "com.facebook.aura.mcdebug",
+      "output_identity_note": "Bundle default patch set renames the package (observed live 2026-12-26, run 51941383899)."
     },
     {
       "app_name": "adguard",

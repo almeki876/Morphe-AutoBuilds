@@ -775,3 +775,80 @@ class DeclaredOutputIdentityTests(unittest.TestCase):
                 allowed_package_names={"bill.youtube"},
                 allowed_version_codes={"2147483647"},
             )
+
+
+class ConfigDeclaredOutputIdentityTests(unittest.TestCase):
+    """output_package/output_version_code config declarations
+    (2026-12-26, 46-leg target build 51941383899)."""
+
+    def test_config_declared_package_and_code(self) -> None:
+        from src.__main__ import PatchConfig, _declared_output_identity
+
+        config = PatchConfig.from_dict(
+            {
+                "app_name": "google-maps",
+                "source": "bearinmindcat",
+                "disable": [],
+                "output_package": "org.ungoogled.android.apps.maps",
+                "output_identity_note": "bundle default rename",
+            }
+        )
+        packages, _ = _declared_output_identity(
+            "com.google.android.apps.maps", "bearinmindcat", config
+        )
+        self.assertIn("org.ungoogled.android.apps.maps", packages)
+
+        config = PatchConfig.from_dict(
+            {
+                "app_name": "discord",
+                "source": "bettercord",
+                "disable": [],
+                "output_version_code": 2147483647,
+                "output_identity_note": "bundle rewrites to INT_MAX",
+            }
+        )
+        _, codes = _declared_output_identity(
+            "com.discord", "bettercord", config
+        )
+        self.assertIn("2147483647", codes)
+
+    def test_invalid_declarations_are_ignored_not_passed_to_cli(self) -> None:
+        from src.__main__ import PatchConfig, _declared_output_identity
+
+        config = PatchConfig.from_dict(
+            {
+                "app_name": "x",
+                "source": "y",
+                "output_package": "not a package",
+                "output_version_code": -1,
+            }
+        )
+        self.assertIsNone(config.output_version_code)
+        packages, codes = _declared_output_identity("com.example.app", "y", config)
+        self.assertNotIn("not a package", packages)
+        self.assertEqual(codes, set())
+        # Declarations never become CLI options.
+        self.assertEqual(config.options, [])
+
+    def test_five_legs_declared_in_config(self) -> None:
+        import json
+        from pathlib import Path
+
+        entries = {
+            (e["app_name"], e["source"]): e
+            for e in json.loads(
+                Path("my-patch-config.json").read_text(encoding="utf-8")
+            )["patch_list"]
+        }
+        expected_packages = {
+            ("google-maps", "bearinmindcat"): "org.ungoogled.android.apps.maps",
+            ("google-docs", "jofslash"): "app.morphe.android.apps.docs",
+            ("gemini", "gemini-microg"): "com.google.android.apps.bard.morphe",
+            ("meta-ai", "muse-patches"): "com.facebook.aura.mcdebug",
+        }
+        for pair, package in expected_packages.items():
+            self.assertEqual(entries[pair]["output_package"], package, pair)
+            self.assertTrue(entries[pair]["output_identity_note"].strip(), pair)
+        discord = entries[("discord", "bettercord")]
+        self.assertEqual(discord["output_version_code"], 2147483647)
+        self.assertTrue(discord["output_identity_note"].strip())

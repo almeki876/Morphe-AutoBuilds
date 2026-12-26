@@ -133,6 +133,7 @@ class VersionCodeFloorTests(unittest.TestCase):
     def test_floor_code_is_declared_output_identity(self) -> None:
         # Run 49061530783: the signed AdGuard APK at the floor code
         # was rejected by the identity gate expecting the base code.
+        from src import version_code_floor
         from src.__main__ import PatchConfig, _declared_output_identity
 
         _, codes = _declared_output_identity(
@@ -140,7 +141,10 @@ class VersionCodeFloorTests(unittest.TestCase):
             "rushiranpise",
             PatchConfig(app_name="adguard", source="rushiranpise"),
         )
-        self.assertIn("42421001", codes)
+        # Derive from the registry: the floor advances as newer
+        # AdGuard builds publish (42421001 -> 42423001, 2026-12-26).
+        floor = version_code_floor.load_floors()["com.adguard.android"]
+        self.assertIn(str(floor), codes)
 
     def test_successful_state_advances_floors(self) -> None:
         from scripts import save_successful_state as state

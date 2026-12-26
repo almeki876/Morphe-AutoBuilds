@@ -447,5 +447,92 @@ class DocsValidationTests(_TempRootTestCase):
         self.assertIn("retired repository", result.errors[0])
 
 
+class OutputIdentityGateTests(unittest.TestCase):
+    """Rename/version-code patch selection requires a declaration
+    (2026-12-26, 46-leg target build 51941383899)."""
+
+    def _validate(self, entry: dict) -> validate_repository.Validation:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sources = root / "sources"
+            sources.mkdir()
+            (sources / "other.json").write_text("{}", encoding="utf-8")
+            (root / "my-patch-config.json").write_text(
+                json.dumps({"patch_list": [entry]}), encoding="utf-8"
+            )
+            result = validate_repository.Validation()
+            with mock.patch.object(validate_repository, "ROOT", root):
+                validate_repository._validate_patch_config(
+                    {"slack": {"com.Slack"}}, result
+                )
+            return result
+
+    def test_rename_patch_without_declaration_is_rejected(self) -> None:
+        result = self._validate(
+            {
+                "app_name": "slack",
+                "source": "other",
+                "options": [
+                    {"patch": "Package Rename", "key": "app_display_name", "value": "X"}
+                ],
+            }
+        )
+        self.assertTrue(
+            any("output_package" in e for e in result.errors), result.errors
+        )
+
+    def test_version_code_patch_without_declaration_is_rejected(self) -> None:
+        result = self._validate(
+            {
+                "app_name": "slack",
+                "source": "other",
+                "required": ["Change version code"],
+            }
+        )
+        self.assertTrue(
+            any("output_version_code" in e for e in result.errors),
+            result.errors,
+        )
+
+    def test_declaration_with_note_is_accepted(self) -> None:
+        result = self._validate(
+            {
+                "app_name": "slack",
+                "source": "other",
+                "options": [
+                    {"patch": "Package Rename", "key": "app_display_name", "value": "X"}
+                ],
+                "output_package": "com.Slack.morphe",
+                "output_identity_note": "bundle default rename",
+            }
+        )
+        self.assertEqual(result.errors, [])
+
+    def test_declaration_without_note_is_rejected(self) -> None:
+        result = self._validate(
+            {
+                "app_name": "slack",
+                "source": "other",
+                "output_package": "com.Slack.morphe",
+            }
+        )
+        self.assertTrue(
+            any("output_identity_note" in e for e in result.errors),
+            result.errors,
+        )
+
+    def test_malformed_declaration_is_rejected(self) -> None:
+        result = self._validate(
+            {
+                "app_name": "slack",
+                "source": "other",
+                "output_package": "not a package",
+                "output_version_code": -1,
+                "output_identity_note": "x",
+            }
+        )
+        self.assertEqual(len(result.errors), 2, result.errors)
+
+
 if __name__ == "__main__":
     unittest.main()
