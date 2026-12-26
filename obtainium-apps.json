@@ -251,6 +251,16 @@
       "allowIdChange": true
     },
     {
+      "id": "temp.13f4f2a9dc67ef0f10f7397a",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Macrodroid",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^macrodroid-.*-rushiranpise-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
       "id": "temp.73784ed5b146b9ffbfd88a3d",
       "url": "https://github.com/almeki876/Morphe-AutoBuilds",
       "author": "almeki876",
@@ -344,7 +354,7 @@
       "id": "temp.52c88602bd961af3429176ef",
       "url": "https://github.com/almeki876/Morphe-AutoBuilds",
       "author": "almeki876",
-      "name": "Netflix",
+      "name": "Netflix (Android TV)",
       "preferredApkIndex": 0,
       "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^netflix\\\\-ninja-.*-ajstrick81-.*\\\\.apk$\"}",
       "overrideSource": null,
@@ -497,6 +507,56 @@
       "name": "Duolingo",
       "preferredApkIndex": 0,
       "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^duolingo-.*-hxreborn-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.8fe1f727d54dfc8df84936b0",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Deepseek",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^deepseek-.*-hxreborn-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.f101e2dcf9c002c287acbfd8",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Readera",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^readera-.*-hxreborn-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.cf7e9f44070bb2f902edfd58",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Outlook",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^outlook-.*-hxreborn-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.cab4082c427f8a279a39fae3",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Perplexity",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^perplexity-.*-hxreborn-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.a610ca0091f1db0ef8754096",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Keepa",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^keepa-.*-hxreborn-.*\\\\.apk$\"}",
       "overrideSource": null,
       "allowIdChange": true
     },
@@ -711,6 +771,16 @@
       "allowIdChange": true
     },
     {
+      "id": "temp.e8d25cd7248ad5136e0adbc2",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Simeji",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^simeji-.*-ayufa-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
       "id": "temp.e7e3f2d9cdedc25f30d57b",
       "url": "https://github.com/almeki876/Morphe-AutoBuilds",
       "author": "almeki876",
@@ -791,6 +861,36 @@
       "allowIdChange": true
     },
     {
+      "id": "temp.917830d16b84b24613ebcb1b",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Samsung Keyboard",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^samsung\\\\-keyboard-.*-heval-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.024e841d28b7de9eda94999f",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "AdGuard (heval99)",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^adguard-.*-heval-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.a036d71b9f55810a5ba85db0",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Shazam",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^shazam-.*-heval-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
       "id": "temp.7795585bc7f8f1a9bd7b62",
       "url": "https://github.com/almeki876/Morphe-AutoBuilds",
       "author": "almeki876",
@@ -837,6 +937,16 @@
       "name": "Prime Video",
       "preferredApkIndex": 0,
       "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^prime\\\\-video-.*-semicoloncolonel-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.17237a8cb5e3fbb6fe8c6f78",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Truth Social",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^truth\\\\-social-.*-semicoloncolonel-.*\\\\.apk$\"}",
       "overrideSource": null,
       "allowIdChange": true
     },
@@ -947,6 +1057,356 @@
       "name": "GboardSamsung",
       "preferredApkIndex": 0,
       "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^gboard-.*-gboard\\\\-samsung-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.71ad169fed0b455f306c6681",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Discord (bettercord)",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^discord-.*-bettercord-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.2f055b7d8618b301376be338",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Twitch (lurk)",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^twitch-.*-lurk-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.5d787d3f11300da25480aad2",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Kick",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^kick-.*-lurk-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.7671a12a9a0dfe222cb017ba",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "TikTok (hushfeed)",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^tiktok-.*-hushfeed-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.29bffbee259feada4e9c08a1",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Google Maps",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^google\\\\-maps-.*-bearinmindcat-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.711e8bf2e3cf90328072bd09",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Gmail",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^gmail-.*-bearinmindcat-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.35685ece31acd1c504b5bc24",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Google Translate",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^google\\\\-translate-.*-bearinmindcat-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.f79d49721b1ce09769dbba0b",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Telegram",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^telegram-.*-hushtelegram-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.3f8ac7b4875db2171ca7b21c",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Google Photos (kazexor)",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^google\\\\-photos-.*-kazexor-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.f77bd3dc77b46a5060538fb2",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Netflix",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^netflix-.*-kazexor-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.35e693baba436c0d87779808",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Capcut",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^capcut-.*-kazexor-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.e62d60d49c88cbd5b10ee039",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Obsidian",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^obsidian-.*-patchlab-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.377b614263267b297261d9f4",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Spotify",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^spotify-.*-spicetify-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.7625c102bc29a33133a97f13",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Apple Music",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^apple\\\\-music-.*-nich87-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.934b2b6fd0e5aa167a5036ba",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Google Camera",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^google\\\\-camera-.*-euthopiar-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.c083ac460edede7eb54d6e98",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Crunchyroll (onmitsu)",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^crunchyroll-.*-onmitsu-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.db6865698b614aa397544493",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Grok",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^grok-.*-grok\\\\-morphe-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.f0e590180c0ea1c54ef8d433",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Swiftkey",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^swiftkey-.*-swiftkey\\\\-gigaam-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.8bd5c1e02a2e97a5dfa8c16d",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "SoundCloud (2kshoka)",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^soundcloud-.*-2kshoka-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.d79693d2835fede2e95f4d89",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Samsung Internet",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^samsung\\\\-internet-.*-sbrowserx-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.2226f1645316eec330cbc83a",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "ChatGPT (loki)",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^chatgpt-.*-loki-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.b03539c41a07ab2bcfea289b",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "1dm",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^1dm-.*-loki-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.1c1ce31bc96796737682d1be",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Claude (toidicakhia)",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^claude-.*-toidicakhia-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.dfec0d04771e03c1c87e32a0",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Niconico",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^niconico-.*-al\\\\-smilepatch-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.c7868e11bd1f1a0de8d85263",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Nova Launcher (hyzor)",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^nova-.*-hyzor-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.dc0008a62a78cd078a71e9cb",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Tver",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^tver-.*-yuubinnkyoku-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.fd34bd967a85859b5c1df562",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Swift Backup",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^swift\\\\-backup-.*-okish-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.69c6cd2067ae6d876849c5a8",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Google Docs",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^google\\\\-docs-.*-jofslash-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.76c150d4b4114601fd52fc91",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Gemini",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^gemini-.*-gemini\\\\-microg-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.4a7a8ce9724b9fe521a6dc27",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Gta San Andreas",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^gta\\\\-san\\\\-andreas-.*-gtasa\\\\-de-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.7fd072326ba90720e14f278e",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Kimi",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^kimi-.*-madushas-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.f0e482a2123de9e08cd4ee12",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Ninja VPN (madushas)",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^ninja\\\\-vpn-.*-madushas-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.8c6670783eb9e58c1e868eaa",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Shein",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^shein-.*-onemorekyra-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.53327625c0f61f2451af5701",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Meta AI",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^meta\\\\-ai-.*-muse\\\\-patches-.*\\\\.apk$\"}",
+      "overrideSource": null,
+      "allowIdChange": true
+    },
+    {
+      "id": "temp.9724527b0a6c641746adcacf",
+      "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+      "author": "almeki876",
+      "name": "Minecraft",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"verifyLatestTag\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"githubBuildVerificationMode\":\"off\",\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"trackOnly\":false,\"onDemandOnly\":false,\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"versionStringSource\":\"default\",\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":\"pseudo\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"refreshBeforeDownload\":false,\"enableVirusTotalScan\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"enforceGitHubAttestations\":false,\"releaseDateAsVersion\":false,\"releaseTitleAsVersion\":false,\"extractVersionFromAssetName\":false,\"releaseCommitShaAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"^minecraft-.*-hajs110208-.*\\\\.apk$\"}",
       "overrideSource": null,
       "allowIdChange": true
     }

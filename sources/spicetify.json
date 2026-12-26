@@ -1,0 +1,15 @@
+[
+    {
+        "name": "spicetify"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "spicetify",
+        "repo": "morphe-patches",
+        "tag": "latest"
+    }
+]

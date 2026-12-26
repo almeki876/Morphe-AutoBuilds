@@ -1,0 +1,15 @@
+[
+    {
+        "name": "hajs110208"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "hajs110208",
+        "repo": "morphe-patches",
+        "tag": "latest"
+    }
+]

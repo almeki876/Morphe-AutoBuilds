@@ -107,6 +107,7 @@ NAME_OVERRIDES = {
     ("yuucho-tsucho", "rushiranpise"): "ゆうちょ通帳",
     ("yuucho-tsucho", "rushiranpise-universal"): "ゆうちょ通帳",
     ("prime-video-android-tv", "ajstrick81"): "Prime Video (Android TV)",
+    ("netflix-ninja", "ajstrick81"): "Netflix (Android TV)",
     ("prime-video-android-tv", "ajstrick81-clone"): "Prime Video (Android TV) (Clone)",
     ("gboard", "jason"): "Gboard (Jason + Adobo + Morning-Entree)",
     ("gboard", "pixelboard"): "PixelBoard",
@@ -447,12 +448,15 @@ def render(
             canonical = apk_filter(
                 target[0], target[1], apps_for_source[target[1]], sources_for_app[target[0]]
             )
+            if target in NAME_OVERRIDES:
+                entry["name"] = NAME_OVERRIDES[target]
+                entry["payload"]["name"] = NAME_OVERRIDES[target]
             normalized = _without_virustotal_scan(entry["payload"])
             if _semantic_filter(_entry_filter(entry["payload"])) != _semantic_filter(
                 canonical
             ):
                 normalized = _with_filter(normalized, canonical)
-            if normalized != entry["payload"]:
+            if normalized != entry["payload"] or target in NAME_OVERRIDES:
                 entry["payload"] = normalized
                 entry["href"] = _encode_href(entry["payload"])
             entry["target"] = target

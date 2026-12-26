@@ -1,0 +1,15 @@
+[
+    {
+        "name": "grok-morphe"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "XXLC",
+        "repo": "grok-morphe-patches",
+        "tag": "latest"
+    }
+]

@@ -1,0 +1,15 @@
+[
+    {
+        "name": "yuubinnkyoku"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "yuubinnkyoku",
+        "repo": "morphe-tver-patch",
+        "tag": "latest"
+    }
+]

@@ -1,0 +1,15 @@
+[
+    {
+        "name": "kazexor"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "k4z3x0r",
+        "repo": "kazexor-patches",
+        "tag": "latest"
+    }
+]

@@ -1,0 +1,15 @@
+[
+    {
+        "name": "lurk"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "jordanwoodson",
+        "repo": "lurk-morphe-patches",
+        "tag": "latest"
+    }
+]

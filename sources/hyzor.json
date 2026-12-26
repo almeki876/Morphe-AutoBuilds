@@ -1,0 +1,15 @@
+[
+    {
+        "name": "hyzor"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "hyzor",
+        "repo": "hyzor-morphe-patches",
+        "tag": "latest"
+    }
+]

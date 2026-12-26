@@ -1,0 +1,15 @@
+[
+    {
+        "name": "hushtelegram"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "SysAdminDoc",
+        "repo": "HushTelegram",
+        "tag": "latest"
+    }
+]

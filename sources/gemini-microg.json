@@ -1,0 +1,15 @@
+[
+    {
+        "name": "gemini-microg"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "ryuya0124",
+        "repo": "gemini-microg-patches",
+        "tag": "latest"
+    }
+]

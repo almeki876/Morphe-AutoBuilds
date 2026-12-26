@@ -1,0 +1,15 @@
+[
+    {
+        "name": "muse-patches"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "luvztroy",
+        "repo": "muse-patches",
+        "tag": "latest"
+    }
+]

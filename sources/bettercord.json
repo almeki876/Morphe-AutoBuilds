@@ -1,0 +1,15 @@
+[
+    {
+        "name": "bettercord"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "Kevz-ozz",
+        "repo": "Bettercord-Patches",
+        "tag": "latest"
+    }
+]

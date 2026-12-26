@@ -1,0 +1,15 @@
+[
+    {
+        "name": "jofslash"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "JoFSlash",
+        "repo": "morphe-patches",
+        "tag": "latest"
+    }
+]

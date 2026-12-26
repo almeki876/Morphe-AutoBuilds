@@ -1,0 +1,15 @@
+[
+    {
+        "name": "loki"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "lokesh-sparrow",
+        "repo": "loki-patches",
+        "tag": "latest"
+    }
+]

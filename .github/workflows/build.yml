@@ -169,7 +169,7 @@ jobs:
           UPDATED_APPS: ${{ github.event.inputs.updated_apps }}
           BUILD_ALL: ${{ github.event.inputs.build_all_sources }}
         run: |
-          legs=$(python3 -c 'import os; apps=[a for a in os.environ.get("UPDATED_APPS", "").split(",") if a.strip()]; print(95 if os.environ.get("BUILD_ALL") == "true" or os.environ.get("UPDATED_SOURCES", "").strip() or not apps else len(apps))')
+          legs=$(python3 -c 'import os; apps=[a for a in os.environ.get("UPDATED_APPS", "").split(",") if a.strip()]; print(141 if os.environ.get("BUILD_ALL") == "true" or os.environ.get("UPDATED_SOURCES", "").strip() or not apps else len(apps))')
           set +e
           python3 scripts/check_dispatch_quota.py --legs "$legs"
           quota_status=$?

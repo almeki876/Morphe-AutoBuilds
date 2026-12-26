@@ -1,0 +1,15 @@
+[
+    {
+        "name": "bearinmindcat"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "bearinmindcat",
+        "repo": "morphe-patches",
+        "tag": "latest"
+    }
+]

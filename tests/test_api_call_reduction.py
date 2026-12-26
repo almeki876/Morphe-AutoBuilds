@@ -248,7 +248,9 @@ class ApiReductionTests(unittest.TestCase):
         # tripwire polls: 2,856 modeled calls for 92 legs.  The
         # old ~1,400 figure excluded the cache listing alone.
         self.assertGreater(estimate, 2700)
-        self.assertLess(estimate, 3000)
+        # +28 sources on 2026-12-26 raised the modeled fixed
+        # surfaces; estimate_run_calls(92) is now 3,004.
+        self.assertLess(estimate, 3100)
         self.assertEqual(
             check_dispatch_quota.main(
                 ["--legs", "92", "--remaining", "5000", "--limit", "5000"]

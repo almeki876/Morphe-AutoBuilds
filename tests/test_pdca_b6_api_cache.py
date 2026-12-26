@@ -49,7 +49,7 @@ class QuotaModelTest(unittest.TestCase):
         # reconciled model must sit clearly above that.  Reaudit2
         # added the cache-update jobs + tripwire polls: 2,856.
         self.assertGreater(check_dispatch_quota.estimate_run_calls(92), 2700)
-        self.assertLess(check_dispatch_quota.estimate_run_calls(92), 3000)
+        self.assertLess(check_dispatch_quota.estimate_run_calls(92), 3100)  # +28 sources 2026-12-26: 3,004
 
     def test_inventory_sees_pygithub_surface(self):
         sites = api_count_report.scan_call_sites(ROOT)
@@ -281,9 +281,9 @@ class WorkflowPinsTest(unittest.TestCase):
 class DispatchBuildTest(unittest.TestCase):
     def test_estimate_legs_matches_operations(self):
         self.assertEqual(dispatch_build.estimate_legs("", "a,b", False), 2)
-        self.assertEqual(dispatch_build.estimate_legs("morphe", "", False), 95)
-        self.assertEqual(dispatch_build.estimate_legs("", "", True), 95)
-        self.assertEqual(dispatch_build.estimate_legs("", "", False), 95)
+        self.assertEqual(dispatch_build.estimate_legs("morphe", "", False), 141)
+        self.assertEqual(dispatch_build.estimate_legs("", "", True), 141)
+        self.assertEqual(dispatch_build.estimate_legs("", "", False), 141)
 
     def test_dry_run_applies_guards(self):
         with mock.patch.object(

@@ -1,0 +1,15 @@
+[
+    {
+        "name": "hushfeed"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "SysAdminDoc",
+        "repo": "HushFeed",
+        "tag": "latest"
+    }
+]

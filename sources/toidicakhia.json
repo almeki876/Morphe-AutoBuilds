@@ -1,0 +1,15 @@
+[
+    {
+        "name": "toidicakhia"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "toidicakhia",
+        "repo": "morphe-app-patches",
+        "tag": "latest"
+    }
+]

@@ -1,0 +1,15 @@
+[
+    {
+        "name": "swiftkey-gigaam"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "ElectroUndead",
+        "repo": "SwiftKey-GigaAM-Offline-Voice",
+        "tag": "latest"
+    }
+]

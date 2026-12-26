@@ -1,0 +1,15 @@
+[
+    {
+        "name": "gtasa-de"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "RAZORRZR0",
+        "repo": "gtasa-de-morphe-patches",
+        "tag": "latest"
+    }
+]

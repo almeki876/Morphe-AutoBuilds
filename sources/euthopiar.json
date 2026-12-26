@@ -1,0 +1,15 @@
+[
+    {
+        "name": "euthopiar"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "sofianeO1",
+        "repo": "euthopiar-patches",
+        "tag": "latest"
+    }
+]

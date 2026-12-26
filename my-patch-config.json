@@ -1026,6 +1026,236 @@
         "Force English locale",
         "Fix login"
       ]
+    },
+    {
+      "app_name": "discord",
+      "source": "bettercord",
+      "disable": []
+    },
+    {
+      "app_name": "twitch",
+      "source": "lurk",
+      "disable": []
+    },
+    {
+      "app_name": "tiktok",
+      "source": "hushfeed",
+      "disable": []
+    },
+    {
+      "app_name": "google-maps",
+      "source": "bearinmindcat",
+      "disable": []
+    },
+    {
+      "app_name": "telegram",
+      "source": "hushtelegram",
+      "disable": []
+    },
+    {
+      "app_name": "google-photos",
+      "source": "kazexor",
+      "disable": []
+    },
+    {
+      "app_name": "kick",
+      "source": "lurk",
+      "disable": []
+    },
+    {
+      "app_name": "netflix",
+      "source": "kazexor",
+      "disable": []
+    },
+    {
+      "app_name": "obsidian",
+      "source": "patchlab",
+      "disable": []
+    },
+    {
+      "app_name": "spotify",
+      "source": "spicetify",
+      "disable": []
+    },
+    {
+      "app_name": "apple-music",
+      "source": "nich87",
+      "disable": []
+    },
+    {
+      "app_name": "samsung-keyboard",
+      "source": "heval",
+      "disable": []
+    },
+    {
+      "app_name": "google-camera",
+      "source": "euthopiar",
+      "disable": []
+    },
+    {
+      "app_name": "deepseek",
+      "source": "hxreborn",
+      "disable": []
+    },
+    {
+      "app_name": "crunchyroll",
+      "source": "onmitsu",
+      "disable": []
+    },
+    {
+      "app_name": "readera",
+      "source": "hxreborn",
+      "disable": []
+    },
+    {
+      "app_name": "capcut",
+      "source": "kazexor",
+      "disable": []
+    },
+    {
+      "app_name": "grok",
+      "source": "grok-morphe",
+      "disable": []
+    },
+    {
+      "app_name": "swiftkey",
+      "source": "swiftkey-gigaam",
+      "disable": []
+    },
+    {
+      "app_name": "soundcloud",
+      "source": "2kshoka",
+      "disable": []
+    },
+    {
+      "app_name": "samsung-internet",
+      "source": "sbrowserx",
+      "disable": []
+    },
+    {
+      "app_name": "chatgpt",
+      "source": "loki",
+      "disable": []
+    },
+    {
+      "app_name": "claude",
+      "source": "toidicakhia",
+      "disable": []
+    },
+    {
+      "app_name": "gmail",
+      "source": "bearinmindcat",
+      "disable": []
+    },
+    {
+      "app_name": "niconico",
+      "source": "al-smilepatch",
+      "disable": []
+    },
+    {
+      "app_name": "nova",
+      "source": "hyzor",
+      "disable": []
+    },
+    {
+      "app_name": "simeji",
+      "source": "ayufa",
+      "disable": []
+    },
+    {
+      "app_name": "truth-social",
+      "source": "semicoloncolonel",
+      "disable": []
+    },
+    {
+      "app_name": "outlook",
+      "source": "hxreborn",
+      "disable": []
+    },
+    {
+      "app_name": "tver",
+      "source": "yuubinnkyoku",
+      "disable": []
+    },
+    {
+      "app_name": "1dm",
+      "source": "loki",
+      "disable": []
+    },
+    {
+      "app_name": "swift-backup",
+      "source": "okish",
+      "disable": []
+    },
+    {
+      "app_name": "google-docs",
+      "source": "jofslash",
+      "disable": []
+    },
+    {
+      "app_name": "gemini",
+      "source": "gemini-microg",
+      "disable": []
+    },
+    {
+      "app_name": "gta-san-andreas",
+      "source": "gtasa-de",
+      "disable": []
+    },
+    {
+      "app_name": "kimi",
+      "source": "madushas",
+      "disable": []
+    },
+    {
+      "app_name": "ninja-vpn",
+      "source": "madushas",
+      "disable": []
+    },
+    {
+      "app_name": "perplexity",
+      "source": "hxreborn",
+      "disable": []
+    },
+    {
+      "app_name": "shein",
+      "source": "onemorekyra",
+      "disable": []
+    },
+    {
+      "app_name": "meta-ai",
+      "source": "muse-patches",
+      "disable": []
+    },
+    {
+      "app_name": "adguard",
+      "source": "heval",
+      "disable": []
+    },
+    {
+      "app_name": "minecraft",
+      "source": "hajs110208",
+      "disable": []
+    },
+    {
+      "app_name": "shazam",
+      "source": "heval",
+      "disable": []
+    },
+    {
+      "app_name": "google-translate",
+      "source": "bearinmindcat",
+      "disable": []
+    },
+    {
+      "app_name": "keepa",
+      "source": "hxreborn",
+      "disable": []
+    },
+    {
+      "app_name": "macrodroid",
+      "source": "rushiranpise",
+      "disable": []
     }
   ]
 }
