@@ -1,0 +1,10 @@
+{
+    "org": "telegram-fz-llc",
+    "name": "telegram-web-version",
+    "release_prefix": "telegram-web-version",
+    "type": "APK",
+    "arch": "universal",
+    "dpi": "nodpi",
+    "package": "org.telegram.messenger.web",
+    "version": ""
+}

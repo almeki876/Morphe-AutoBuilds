@@ -534,5 +534,71 @@ class OutputIdentityGateTests(unittest.TestCase):
         self.assertEqual(len(result.errors), 2, result.errors)
 
 
+class LegAdmissionGateTests(unittest.TestCase):
+    """Skipped/disabled legs must record why and when to re-check
+    (2026-12-26: paid/oversize legs failed every run with no
+    machine-readable reason)."""
+
+    def _validate(self, entry: dict) -> validate_repository.Validation:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            sources = root / "sources"
+            sources.mkdir()
+            (sources / "other.json").write_text("{}", encoding="utf-8")
+            (root / "my-patch-config.json").write_text(
+                json.dumps({"patch_list": [entry]}), encoding="utf-8"
+            )
+            result = validate_repository.Validation()
+            with mock.patch.object(validate_repository, "ROOT", root):
+                validate_repository._validate_patch_config(
+                    {"slack": {"com.Slack"}}, result
+                )
+            return result
+
+    def test_skip_without_reason_is_rejected(self) -> None:
+        result = self._validate(
+            {"app_name": "slack", "source": "other", "skip_build": True}
+        )
+        self.assertTrue(any("skip_reason" in e for e in result.errors), result.errors)
+        self.assertTrue(any("review_after" in e for e in result.errors), result.errors)
+
+    def test_skip_with_reason_and_review_date_is_accepted(self) -> None:
+        result = self._validate(
+            {
+                "app_name": "slack",
+                "source": "other",
+                "skip_build": True,
+                "skip_reason": "paid app, no legitimate APK route",
+                "review_after": "2027-01-26",
+            }
+        )
+        self.assertEqual(result.errors, [])
+
+    def test_reason_on_building_leg_is_rejected(self) -> None:
+        result = self._validate(
+            {
+                "app_name": "slack",
+                "source": "other",
+                "skip_reason": "stale",
+                "review_after": "2027-01-26",
+            }
+        )
+        self.assertTrue(
+            any("require skip_build" in e for e in result.errors), result.errors
+        )
+
+    def test_malformed_review_date_is_rejected(self) -> None:
+        result = self._validate(
+            {
+                "app_name": "slack",
+                "source": "other",
+                "skip_build": True,
+                "skip_reason": "paid",
+                "review_after": "next month",
+            }
+        )
+        self.assertTrue(any("review_after" in e for e in result.errors), result.errors)
+
+
 if __name__ == "__main__":
     unittest.main()

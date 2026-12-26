@@ -1,0 +1,10 @@
+{
+    "org": "google-inc",
+    "name": "gmail",
+    "release_prefix": "gmail",
+    "type": "APK",
+    "arch": "universal",
+    "dpi": "nodpi",
+    "package": "com.google.android.gm",
+    "version": ""
+}

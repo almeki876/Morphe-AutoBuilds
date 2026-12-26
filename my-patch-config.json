@@ -1082,7 +1082,10 @@
     {
       "app_name": "google-camera",
       "source": "euthopiar",
-      "disable": []
+      "disable": [],
+      "skip_build": true,
+      "skip_reason": "Supported build is a 2.73GB .apkm bundle, above the 2GiB APK/release-asset limit (APK_TOO_LARGE). Re-check if a device-profile split set under the limit or a split-selection design lands.",
+      "review_after": "2027-01-26"
     },
     {
       "app_name": "deepseek",
@@ -1196,7 +1199,10 @@
     {
       "app_name": "gta-san-andreas",
       "source": "gtasa-de",
-      "disable": []
+      "disable": [],
+      "skip_build": true,
+      "skip_reason": "Paid app with no legitimate free APK route; Play build is split-APK + PairIP and the bundle requires a single complete base APK (bundle README). Re-check if a legitimate route appears.",
+      "review_after": "2027-01-26"
     },
     {
       "app_name": "kimi",
@@ -1233,7 +1239,10 @@
     {
       "app_name": "minecraft",
       "source": "hajs110208",
-      "disable": []
+      "disable": [],
+      "skip_build": true,
+      "skip_reason": "Paid app with no legitimate free APK route for com.mojang.minecraftpe; Trial/Education are different packages the bundle does not declare. Re-check if a legitimate route appears.",
+      "review_after": "2027-01-26"
     },
     {
       "app_name": "shazam",

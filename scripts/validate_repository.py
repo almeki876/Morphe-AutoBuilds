@@ -98,6 +98,11 @@ PATCH_ENTRY_KEYS = {
     "required",
     "enabled",
     "skip_build",
+    # A skipped leg must record why it cannot build and when to
+    # re-check (2026-12-26: paid / oversize legs kept failing every
+    # run with no machine-readable reason).
+    "skip_reason",
+    "review_after",
     # Declared patched-output identity (src.__main__ PatchConfig):
     # bundles whose default patch set renames the package or
     # rewrites versionCode without a configured option.
@@ -136,7 +141,17 @@ OUTPUT_IDENTITY_CODE_DECLARED = {
 }
 PATCH_OPTION_KEYS = {"patch", "key", "value"}
 ARCH_ENTRY_KEYS = {"app_name", "source", "arches", "arch"}
-SOURCE_ITEM_KEYS = {"name", "user", "repo", "tag", "gitlab", "codeberg"}
+SOURCE_ITEM_KEYS = {
+    "name",
+    "user",
+    "repo",
+    "tag",
+    "gitlab",
+    "codeberg",
+    # Opt a bundle out of pre-release following when its pre-releases
+    # target a different package (SwiftKey beta, 2026-12-26).
+    "include_prereleases",
+}
 # Sources whose upstream repository is disabled.  Their patch entries are
 # kept (never dropped without the maintainer's decision) but flagged so
 # the dead entries are visible instead of failing mysteriously later.
@@ -400,6 +415,30 @@ def _validate_patch_config(
         for field in ("enabled", "skip_build"):
             if field in entry and not isinstance(entry[field], bool):
                 validation.error(f"{context}.{field} must be a boolean")
+
+        # Leg admission (offline layer): a leg kept out of the build
+        # must say why and when to re-check, so blocked legs are a
+        # recorded decision instead of a silent repeat failure.  The
+        # reason/date fields are meaningless on a building leg.
+        skip_reason = entry.get("skip_reason")
+        review_after = entry.get("review_after")
+        if entry.get("skip_build") is True or entry.get("enabled") is False:
+            if not isinstance(skip_reason, str) or not skip_reason.strip():
+                validation.error(
+                    f"{context}: skipped/disabled leg requires skip_reason"
+                )
+            if not isinstance(review_after, str) or not re.fullmatch(
+                r"\d{4}-\d{2}-\d{2}", review_after or ""
+            ):
+                validation.error(
+                    f"{context}: skipped/disabled leg requires "
+                    "review_after (YYYY-MM-DD)"
+                )
+        elif skip_reason is not None or review_after is not None:
+            validation.error(
+                f"{context}: skip_reason/review_after require "
+                "skip_build or enabled=false"
+            )
 
         output_package = entry.get("output_package")
         if output_package is not None and (
@@ -734,7 +773,7 @@ def _validate_sources(validation: Validation) -> None:
             # Host flags select the release API; a truthy non-bool or
             # both flags at once would silently pick one host and
             # resolve the source against the wrong upstream.
-            for flag in ("gitlab", "codeberg"):
+            for flag in ("gitlab", "codeberg", "include_prereleases"):
                 if flag in item and not isinstance(item[flag], bool):
                     validation.error(f"{context}: {flag} must be a boolean")
             if item.get("gitlab") and item.get("codeberg"):

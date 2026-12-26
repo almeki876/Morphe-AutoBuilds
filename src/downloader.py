@@ -859,12 +859,18 @@ def download_required(source: str) -> tuple[list[Path], str]:
                 release = utils.detect_gitlab_release(user, repo, tag)
             else:
                 # CLI follows GitHub's "releases/latest" (stable only); patch
-                # bundles keep following the newest release, pre-releases included.
+                # bundles keep following the newest release, pre-releases
+                # included -- unless the source opts out.  A bundle whose
+                # pre-releases target a different package (SwiftKey beta,
+                # 2026-12-26) must stay on stable releases, or list-versions
+                # finds no compatible patch for the registered package.
                 release = utils.detect_github_release(
                     user,
                     repo,
                     tag,
-                    include_prereleases=not is_cli_repo,
+                    include_prereleases=repo_info.get(
+                        "include_prereleases", not is_cli_repo
+                    ),
                 )
         except Exception as e:
             logging.error(f"❌ Could not fetch release for {user}/{repo}@{tag}: {e}")

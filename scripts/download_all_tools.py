@@ -754,13 +754,16 @@ def main(argv: list[str] | None = None) -> int:
                         )
                     tag = cli_pin.version
 
+            include_prereleases = repo_info.get(
+                "include_prereleases", not is_cli_repo
+            )
             release_key = (
                 user,
                 repo,
                 tag,
                 bool(repo_info.get("gitlab")),
                 bool(repo_info.get("codeberg")),
-                not is_cli_repo,
+                include_prereleases,
             )
             try:
                 if release_key in release_cache:
@@ -774,12 +777,14 @@ def main(argv: list[str] | None = None) -> int:
                 else:
                     # CLI: GitHub's "releases/latest" (stable only, as the Morphe
                     # documentation directs).  Patch bundles keep following the
-                    # newest upstream release, pre-releases included.
+                    # newest upstream release, pre-releases included, unless
+                    # the source opts out (include_prereleases: false) because
+                    # its pre-releases target a different package.
                     release = utils.detect_github_release(
                         user,
                         repo,
                         tag,
-                        include_prereleases=not is_cli_repo,
+                        include_prereleases=include_prereleases,
                     )
                     release_cache[release_key] = release
             except Exception as e:

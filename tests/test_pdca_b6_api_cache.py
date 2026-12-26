@@ -281,9 +281,9 @@ class WorkflowPinsTest(unittest.TestCase):
 class DispatchBuildTest(unittest.TestCase):
     def test_estimate_legs_matches_operations(self):
         self.assertEqual(dispatch_build.estimate_legs("", "a,b", False), 2)
-        self.assertEqual(dispatch_build.estimate_legs("morphe", "", False), 141)
-        self.assertEqual(dispatch_build.estimate_legs("", "", True), 141)
-        self.assertEqual(dispatch_build.estimate_legs("", "", False), 141)
+        self.assertEqual(dispatch_build.estimate_legs("morphe", "", False), dispatch_build.FULL_RUN_LEGS)
+        self.assertEqual(dispatch_build.estimate_legs("", "", True), dispatch_build.FULL_RUN_LEGS)
+        self.assertEqual(dispatch_build.estimate_legs("", "", False), dispatch_build.FULL_RUN_LEGS)
 
     def test_dry_run_applies_guards(self):
         with mock.patch.object(

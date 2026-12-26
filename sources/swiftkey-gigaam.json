@@ -10,6 +10,7 @@
     {
         "user": "ElectroUndead",
         "repo": "SwiftKey-GigaAM-Offline-Voice",
-        "tag": "latest"
+        "tag": "latest",
+        "include_prereleases": false
     }
 ]

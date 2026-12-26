@@ -107,7 +107,7 @@ Exit codes: 0 = dispatch may proceed, 3 = defer (headroom below
 budget), 2 = quota unreadable (caller proceeds with a warning).
 
 Manual dispatch: run before dispatching build.yml by hand, e.g.
-``python3 scripts/check_dispatch_quota.py --legs 141`` (add
+``python3 scripts/check_dispatch_quota.py --legs 138`` (add
 ``--remaining``/``--limit`` to evaluate known values offline).
 operations.yml runs this automatically before its dispatch.
 """
@@ -268,7 +268,7 @@ def read_core_quota() -> tuple[int, int] | None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--legs", type=int, default=141,
+        "--legs", type=int, default=138,
         help="Matrix legs the run will execute (default: full run)",
     )
     parser.add_argument("--remaining", type=int, default=None,
