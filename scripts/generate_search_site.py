@@ -170,7 +170,8 @@ def refresh_patch_records(cat: dict) -> None:
     # release-details variant dirs are source ids; seed bundle ids
     # sometimes carry the upstream display name instead.
     variant_alias = {"revanced-anddea": "anddea", "jason": "jasonwu1994",
-                     "slick": "slick-morphe", "heval": "heval99"}
+                     "slick": "slick-morphe", "heval": "heval99",
+                     "venus": "venusisjaded"}
     bundles = {b["id"]: b for b in cat["bundles"]}
     for leg in cat["legs"]:
         bundle = bundles.get(leg["bundle"], {})
