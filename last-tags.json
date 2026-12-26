@@ -34,7 +34,7 @@
   "shaun-the-sheep-patches": "v1.2.0-dev.1",
   "icysymmetra": "v0.11.0",
   "bholey": "v2.18.1",
-  "jason": "v5.2.0-dev.1",
+  "jason": "v5.2.0",
   "nekogryphou": "v1.3.0",
   "quantro": "v1.0.7",
   "durgesh0505": "v1.27.8",
@@ -132,5 +132,11 @@
   "hoodles": "v1.47.2-dev.2",
   "gindoki19": "v0.3.0-dev.1",
   "apk_mi-fitness": "360000 (3.60.0i)",
-  "callmebeyonder": "v1.46.0"
+  "callmebeyonder": "v1.46.0",
+  "gboard-samsung": "v4.27.2",
+  "encarnian": "v2.3.1",
+  "gboard-tweaks": "v1.0.0",
+  "rambler-enhancements": "v4.0.1-dev.2",
+  "panta": "v1.10.1",
+  "pixelboard": "1.4.2"
 }

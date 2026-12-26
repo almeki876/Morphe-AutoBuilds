@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column comes from `run-outcomes-history.jsonl` when it exists; without it every row says Not yet built.
 
-- Generated: 2026-12-26 19:48 JST
+- Generated: 2026-12-26 20:22 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -59,15 +59,15 @@ Last built version and last successful release (date and time, JST) for every co
 | Kahoot! | rushiranpise | `6.6.7` | 2026-12-25 15:47 | OK |
 | InShot | arandomhooman | `2.214.1539` | 2026-12-25 12:24 | OK |
 | iLovePDF | kiraio-moe | `4.0.1` | 2026-12-15 22:20 | OK |
-| Gboard | jasonwu1994 | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | OK |
-| Gboard | jkennethcarino | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
-| Gboard | Entree3k | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
-| Gboard | abotmaker | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
-| Gboard | leverageinventions | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
-| Gboard | encarnian | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | Included in the jasonwu1994 build |
-| Gboard | Akshayykadam | — | — | OK |
-| Gboard | nanbeimerco | — | — | OK |
-| Gboard | vortexnode | — | — | OK |
+| Gboard | jasonwu1994 | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 20:15 | OK |
+| Gboard | jkennethcarino | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 20:15 | Included in the jasonwu1994 build |
+| Gboard | Entree3k | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 20:15 | Included in the jasonwu1994 build |
+| Gboard | abotmaker | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 20:15 | Included in the jasonwu1994 build |
+| Gboard | leverageinventions | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 20:15 | Included in the jasonwu1994 build |
+| Gboard | encarnian | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 20:15 | Included in the jasonwu1994 build |
+| Gboard | Akshayykadam | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 20:15 | OK |
+| Gboard | nanbeimerco | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 20:15 | OK |
+| Gboard | vortexnode | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 20:15 | OK |
 | Prime Video (Android TV) | ajstrick81 | `6.24.7+v16.0.0.332-allAbis` | 2026-12-26 18:33 | OK |
 | Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.7+v16.0.0.332-allAbis` | 2026-12-26 18:33 | OK |
 | Poweramp | mwbra130 | `build-1031-bundle-play` | 2026-12-18 04:03 | OK |

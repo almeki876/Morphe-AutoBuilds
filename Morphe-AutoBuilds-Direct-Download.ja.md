@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-26 19:47 JST
+- 最終更新日時: 2026-12-26 20:21 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -42,6 +42,9 @@
 - [AliExpress](#aliexpress)
 - [KineStop](#kinestop)
 - [iLovePDF](#ilovepdf)
+- [Gboard](#gboard)
+- [Gboard](#gboard)
+- [Gboard](#gboard)
 - [Gboard](#gboard)
 - [Prime Video (Android TV)](#prime-video-android-tv)
 - [Poweramp](#poweramp)
@@ -429,7 +432,7 @@
 
 ### Twitch (Android TV)
 
-リリース `2026.12.25.1916`（0日前）
+リリース `2026.12.25.1916`（1日前）
 
 [Twitch (Android TV) (arm64-v8a) v13.0.0.2 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/twitch-android-tv-arm64-v8a-ajstrick81-v13.0.0.2.apk)
 
@@ -537,9 +540,33 @@
 
 ### Gboard
 
-リリース `2026.12.26.0054`（0日前）
+リリース `2026.12.26.2015`（0日前）
 
-[Gboard (arm64-v8a) v18.8.3.1022711984-release-arm64-v8a · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0054/gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk)
+[Gboard (arm64-v8a) v18.8.3.1022711984-release-arm64-v8a · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2015/gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk)
+
+## [Akshayykadam](https://github.com/Akshayykadam/PixelBoard)
+
+### Gboard
+
+リリース `2026.12.26.2015`（0日前）
+
+[Gboard (arm64-v8a) v18.8.3.1022711984-release-arm64-v8a · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2015/gboard-arm64-v8a-pixelboard-v18.8.3.1022711984-release-arm64-v8a.apk)
+
+## [nanbeimerco](https://github.com/nanbeimerco/Panta-Morphe)
+
+### Gboard
+
+リリース `2026.12.26.2015`（0日前）
+
+[Gboard (arm64-v8a) v18.8.3.1022711984-release-arm64-v8a · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2015/gboard-arm64-v8a-panta-v18.8.3.1022711984-release-arm64-v8a.apk)
+
+## [vortexnode](https://github.com/vortexnode/GboardSamsung)
+
+### Gboard
+
+リリース `2026.12.26.2015`（0日前）
+
+[Gboard (arm64-v8a) v18.8.3.1022711984-release-arm64-v8a · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2015/gboard-arm64-v8a-gboard-samsung-v18.8.3.1022711984-release-arm64-v8a.apk)
 
 ## [ajstrick81 (Clone)](https://github.com/ajstrick81/morphe-androidtv-patches)
 
@@ -635,7 +662,7 @@
 
 ### Yahoo! Transit
 
-リリース `2026.12.25.1916`（0日前）
+リリース `2026.12.25.1916`（1日前）
 
 [Yahoo! Transit (arm64-v8a) v8.5.8 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/yahoo-transit-arm64-v8a-ayufa-v8.5.8.apk)
 
