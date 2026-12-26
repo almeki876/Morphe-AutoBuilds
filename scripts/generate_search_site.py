@@ -68,6 +68,21 @@ WARN_ALLOW = {
     "パッチ記録なし: swiftkey×swiftkey-gigaam",
     "未リリース?: swift-backup×okish",
     "パッチ記録なし: swift-backup×okish",
+    # Five legs fixed by output-identity declarations on 2026-12-26;
+    # unreleased until their first target build publishes.
+    "未リリース?: google-maps×bearinmindcat",
+    "パッチ記録なし: google-maps×bearinmindcat",
+    "未リリース?: google-docs×jofslash",
+    "パッチ記録なし: google-docs×jofslash",
+    "未リリース?: gemini×gemini-microg",
+    "パッチ記録なし: gemini×gemini-microg",
+    "未リリース?: meta-ai×muse-patches",
+    "パッチ記録なし: meta-ai×muse-patches",
+    "未リリース?: discord×bettercord",
+    "パッチ記録なし: discord×bettercord",
+    # Samsung Keyboard is not listed on Google Play (Galaxy Store
+    # only), so no Play icon can be fetched.
+    "アイコンなし: Samsung Keyboard",
 }
 
 
@@ -150,15 +165,21 @@ def refresh_patch_records(cat: dict) -> None:
             continue
         records.append({"tag": tag, "slug": slug, "variant": variant, "report": report})
     slug_alias = {"photoshop-mix": "adobe-photoshop-mix", "lightroom": "lightroom-mobile",
-                  "nova": "nova-launcher"}
+                  "nova": "nova-launcher", "disney-plus": "disney-android-tv",
+                  "netflix-ninja": "netflix-android-tv"}
+    # release-details variant dirs are source ids; seed bundle ids
+    # sometimes carry the upstream display name instead.
+    variant_alias = {"revanced-anddea": "anddea", "jason": "jasonwu1994",
+                     "slick": "slick-morphe", "heval": "heval99"}
     bundles = {b["id"]: b for b in cat["bundles"]}
     for leg in cat["legs"]:
         bundle = bundles.get(leg["bundle"], {})
         cand = [r for r in records
                 if slug_alias.get(r["slug"], r["slug"]) == leg["app"]
-                and r["variant"] in (leg["bundle"], leg.get("variant"))
-                or (slug_alias.get(r["slug"], r["slug"]) == leg["app"]
-                    and r["report"].get("source_name") == leg["bundle"])]
+                and (r["variant"] in (leg["bundle"], leg.get("variant"))
+                     or variant_alias.get(r["variant"]) == leg["bundle"]
+                     or r["variant"].lower() == (leg.get("variant") or "").lower()
+                     or r["report"].get("source_name") == leg["bundle"])]
         # variant directory names are source ids; require app match above
         cand = [r for r in cand if slug_alias.get(r["slug"], r["slug"]) == leg["app"]]
         if not cand:
@@ -390,7 +411,11 @@ def fetch_play_icons(cat: dict) -> None:
     for a in cat["apps"]:
         if a.get("icon") or not a.get("package"):
             continue
-        url = f"https://play.google.com/store/apps/details?id={a['package']}"
+        # Telegram's web package is not on Play; the Play package
+        # carries the same icon.
+        icon_package = {"org.telegram.messenger.web": "org.telegram.messenger"}.get(
+            a["package"], a["package"])
+        url = f"https://play.google.com/store/apps/details?id={icon_package}"
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
             page = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
