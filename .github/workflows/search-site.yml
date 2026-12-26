@@ -1,0 +1,55 @@
+name: Search Site
+
+# Regenerates docs/index.html and docs/catalog.json (GitHub Pages source:
+# main branch, /docs). Runs daily after the 23:00 JST build slot, on
+# relevant pushes, and manually. If validation fails nothing is committed,
+# so the previously published site stays live.
+
+on:
+  schedule:
+    - cron: "30 14 * * *" # 23:30 JST
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/generate_search_site.py"
+      - "scripts/search_site_template.html"
+      - "scripts/search_site_seed.json"
+      - ".github/workflows/search-site.yml"
+      - "release-details/**"
+      - "my-patch-config.json"
+      - "sources/**"
+      - "obtainium-apps.json"
+      - "last-tags.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: search-site
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install Pillow (icon embedding)
+        run: pip install --quiet Pillow==11.0.0
+      - name: Generate and validate search site
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SEARCH_SITE_STRICT: "1"
+        run: python3 scripts/generate_search_site.py
+      - name: Commit generated site if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/index.html docs/catalog.json
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "chore: regenerate search site [skip ci]"
+            git push
+          fi

@@ -1,0 +1,475 @@
+#!/usr/bin/env python3
+"""Generate the Morphe-AutoBuilds search site (docs/index.html + docs/catalog.json).
+
+Data sources, in order of authority:
+  1. Repository structured data: my-patch-config.json (legs), sources/*.json
+     (bundle repositories/hosts), release-details/*/apps/*/variants/*/
+     (applied/excluded patches, output package, bundle version),
+     obtainium-apps.json (Obtainium registration payloads).
+  2. Host APIs (GitHub/GitLab/Codeberg) for star counts, and the GitHub
+     releases API for current APK download URLs.
+  3. scripts/search_site_seed.json for app/bundle display attributes
+     (names, icons, categories) that have no structured source yet.
+
+Markdown catalogs are never parsed. Validation runs before anything is
+written; on failure the previous docs/ output is left untouched.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import copy
+import datetime
+import io
+import json
+import os
+import re
+import sys
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SEED = ROOT / "scripts" / "search_site_seed.json"
+TEMPLATE = ROOT / "scripts" / "search_site_template.html"
+DOCS = ROOT / "docs"
+REPO = "almeki876/Morphe-AutoBuilds"
+JST = datetime.timezone(datetime.timedelta(hours=9))
+
+# Warnings that are known and accepted. Anything else fails generation.
+WARN_ALLOW = {
+    "未リリース?: gboard×vortexnode",
+    "パッチ記録なし: gboard×vortexnode",
+    "未リリース?: gboard×nanbeimerco",
+    "パッチ記録なし: gboard×nanbeimerco",
+    "未リリース?: gboard×akshayykadam",
+    "パッチ記録なし: gboard×akshayykadam",
+}
+
+
+def http_json(url: str, token: str | None = None):
+    import time
+    import urllib.error
+
+    for attempt in range(3):
+        req = urllib.request.Request(url, headers={"User-Agent": "morphe-autobuilds-search-site"})
+        if token:
+            req.add_header("Authorization", f"Bearer {token}")
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code not in (403, 429, 500, 502, 503) or attempt == 2:
+                raise
+            time.sleep(5 * (attempt + 1))
+
+
+def host_of(url: str | None) -> str:
+    if not url:
+        return "github"
+    if "gitlab.com" in url:
+        return "gitlab"
+    if "codeberg.org" in url:
+        return "codeberg"
+    return "github"
+
+
+def tag_url(repo_url: str, host: str, tag: str) -> str:
+    tag = urllib.parse.quote(tag, safe="")
+    if host == "gitlab":
+        return f"{repo_url}/-/releases/{tag}"
+    return f"{repo_url}/releases/tag/{tag}"
+
+
+def fetch_stars(bundle: dict, token: str | None) -> int | None:
+    repo, host = bundle.get("repo"), bundle.get("host")
+    if not repo:
+        return None
+    try:
+        if host == "gitlab":
+            data = http_json(
+                "https://gitlab.com/api/v4/projects/" + urllib.parse.quote(repo, safe="")
+            )
+            return data.get("star_count")
+        if host == "codeberg":
+            data = http_json(f"https://codeberg.org/api/v1/repos/{repo}")
+            return data.get("stars_count")
+        data = http_json(f"https://api.github.com/repos/{repo}", token)
+        return data.get("stargazers_count")
+    except Exception as e:  # keep previous value, record the failure
+        print(f"stars fetch failed {repo}: {e}", file=sys.stderr)
+        return None
+
+
+def refresh_patch_records(cat: dict) -> None:
+    """Overlay newest release-details build-report.json onto each leg.
+
+    Structured source only: applied_patches / excluded_patches /
+    feature_failures / output_package / version from build-report.json,
+    bundle tag from last-tags.json. No Markdown parsing.
+    """
+    details = ROOT / "release-details"
+    if not details.exists():
+        raise SystemExit("release-details missing; refusing to publish stale site")
+    last_tags = {}
+    lt = ROOT / "last-tags.json"
+    if lt.exists():
+        last_tags = json.loads(lt.read_text(encoding="utf-8"))
+    records = []
+    for br in details.glob("*/apps/*/variants/*/developer/build-report.json"):
+        tag, slug, variant = br.parts[-7], br.parts[-5], br.parts[-3]
+        try:
+            report = json.loads(br.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if report.get("status") != "success" or not report.get("applied_patches"):
+            continue
+        records.append({"tag": tag, "slug": slug, "variant": variant, "report": report})
+    slug_alias = {"photoshop-mix": "adobe-photoshop-mix", "lightroom": "lightroom-mobile",
+                  "nova": "nova-launcher"}
+    bundles = {b["id"]: b for b in cat["bundles"]}
+    for leg in cat["legs"]:
+        bundle = bundles.get(leg["bundle"], {})
+        cand = [r for r in records
+                if slug_alias.get(r["slug"], r["slug"]) == leg["app"]
+                and r["variant"] in (leg["bundle"], leg.get("variant"))
+                or (slug_alias.get(r["slug"], r["slug"]) == leg["app"]
+                    and r["report"].get("source_name") == leg["bundle"])]
+        # variant directory names are source ids; require app match above
+        cand = [r for r in cand if slug_alias.get(r["slug"], r["slug"]) == leg["app"]]
+        if not cand:
+            continue
+        r = max(cand, key=lambda x: x["tag"])
+        if leg.get("patchRecordTag") and r["tag"] < leg["patchRecordTag"]:
+            continue
+        report = r["report"]
+        bundle_tag = last_tags.get(report.get("source_name") or leg["bundle"])
+        repo_url = (bundle.get("url") or "").rstrip("/")
+        src_url = tag_url(repo_url, bundle.get("host", "github"), bundle_tag) if bundle_tag else repo_url
+        leg["patches"] = [
+            {"name": n, "source": report.get("source_name"), "sourceUrl": repo_url,
+             "sourceTag": bundle_tag, "sourceTagUrl": src_url, "description": None}
+            for n in report["applied_patches"]
+        ]
+        excluded = [{"name": n, "reason": ""} for n in report.get("excluded_patches", [])]
+        excluded += [{"name": f.get("name"), "reason": f.get("reason", "")}
+                     for f in report.get("feature_failures", [])]
+        leg["excludedPatches"] = excluded
+        leg["appliedPatchCount"] = len(leg["patches"])
+        leg["outputPackage"] = report.get("output_package") or leg.get("outputPackage")
+        if report.get("version"):
+            leg["version"] = report["version"]
+        leg["patchRecordTag"] = r["tag"]
+        leg["patchRecordExact"] = r["tag"] == leg.get("releaseTag")
+        leg["patchRecordStatus"] = "exact" if leg["patchRecordExact"] else "stale"
+        if bundle_tag:
+            leg["bundleVersion"] = bundle_tag
+            leg["bundleReleaseUrl"] = src_url
+
+
+ARCHES = ("arm64-v8a", "armeabi-v7a", "universal", "x86_64", "x86")
+
+
+def arch_of(filename: str) -> tuple[str, str]:
+    low = filename.lower()
+    for arch in ARCHES:
+        if arch in low:
+            label = "Universal" if arch == "universal" else arch
+            if "clone" in low:
+                label += " clone"
+            return arch, label
+    if "androidtv" in low or "-tv-" in low:
+        return "Android TV", "Android TV用" + (" clone" if "clone" in low else "")
+    return "universal", "Universal"
+
+
+def refresh_obtainium(cat: dict) -> None:
+    """Fill missing Obtainium links from obtainium-apps.json (structured)."""
+    path = ROOT / "obtainium-apps.json"
+    if not path.exists():
+        return
+    entries = json.loads(path.read_text(encoding="utf-8")).get("apps", [])
+    apps = {a["id"]: a["name"] for a in cat["apps"]}
+    for leg in cat["legs"]:
+        if leg.get("obtainium"):
+            continue
+        name = apps.get(leg["app"], "")
+        for e in sorted(entries, key=lambda x: -len(x.get("name", ""))):
+            en = e.get("name", "")
+            if en == name or en.startswith(name + " ") or en.startswith(name + " ("):
+                payload = urllib.parse.quote(json.dumps(e, ensure_ascii=False), safe="")
+                leg["obtainium"] = (
+                    "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/" + payload
+                )
+                break
+
+
+def refresh_downloads(cat: dict, token: str | None, network: bool = True) -> None:
+    """Refresh APK downloads from the GitHub releases API.
+
+    Each leg's Obtainium payload carries apkFilterRegEx; matching release
+    assets become its downloads (newest release per arch, older ones kept
+    only when an arch exists solely in an older release, flagged isOld).
+    Without network the recorded downloads are kept and isOld recomputed.
+    """
+    assets = []  # (tag, published_at, name, url)
+    if network:
+        try:
+            for page in (1, 2, 3):
+                rels = http_json(
+                    f"https://api.github.com/repos/{REPO}/releases?per_page=100&page={page}",
+                    token,
+                )
+                if not rels:
+                    break
+                for rel in rels:
+                    for a in rel.get("assets", []):
+                        if a["name"].endswith(".apk"):
+                            assets.append((rel["tag_name"], rel.get("published_at"),
+                                           a["name"], a["browser_download_url"]))
+        except Exception as e:
+            print(f"releases fetch failed, keeping recorded downloads: {e}", file=sys.stderr)
+            assets = []
+    for leg in cat["legs"]:
+        filt = None
+        if leg.get("obtainium"):
+            try:
+                payload = json.loads(urllib.parse.unquote(
+                    leg["obtainium"].split("obtainium://app/", 1)[1]))
+                filt = json.loads(payload["additionalSettings"]).get("apkFilterRegEx")
+            except Exception:
+                filt = None
+        if assets and filt:
+            try:
+                rx = re.compile(filt)
+            except re.error:
+                rx = None
+            if rx:
+                matched = [a for a in assets if rx.search(a[2])]
+                if matched:
+                    newest_tag = max(a[0] for a in matched)
+                    by_arch: dict[str, tuple] = {}
+                    for tag, published, name, url in sorted(matched):
+                        arch, label = arch_of(name)
+                        key = (arch, "clone" in name.lower())
+                        if key not in by_arch or tag > by_arch[key][0]:
+                            by_arch[key] = (tag, published, name, url, arch, label)
+                    leg["downloads"] = [
+                        {"arch": arch, "label": label, "url": url,
+                         "releaseTag": tag, "isOld": tag < newest_tag}
+                        for tag, published, name, url, arch, label
+                        in sorted(by_arch.values(), key=lambda x: x[4])
+                    ]
+                    leg["releaseTag"] = newest_tag
+                    leg["releaseUrl"] = f"https://github.com/{REPO}/releases/tag/{newest_tag}"
+                    dates = [a[1] for a in matched if a[0] == newest_tag and a[1]]
+                    if dates:
+                        dt = datetime.datetime.fromisoformat(dates[0].replace("Z", "+00:00"))
+                        leg["updatedAt"] = dt.astimezone(JST).isoformat(timespec="seconds")
+                    if leg.get("status") in (None, "Not yet built"):
+                        leg["status"] = "OK"
+        tags = [d.get("releaseTag") for d in leg.get("downloads", []) if d.get("releaseTag")]
+        newest = max(tags) if tags else None
+        if newest and not assets:
+            leg["releaseTag"] = newest
+            leg["releaseUrl"] = f"https://github.com/{REPO}/releases/tag/{newest}"
+        for d in leg.get("downloads", []):
+            d["isOld"] = bool(newest and d.get("releaseTag") and d["releaseTag"] < newest)
+        if leg.get("patchRecordTag"):
+            leg["patchRecordExact"] = leg["patchRecordTag"] == leg.get("releaseTag")
+            leg["patchRecordStatus"] = "exact" if leg["patchRecordExact"] else "stale"
+
+
+def validate(cat: dict) -> tuple[list[str], list[str]]:
+    errs, warns = [], []
+    app_ids = [a["id"] for a in cat["apps"]]
+    bundle_ids = [b["id"] for b in cat["bundles"]]
+    for name, ids in (("app", app_ids), ("bundle", bundle_ids)):
+        for dup in [i for i, n in collections.Counter(ids).items() if n > 1]:
+            errs.append(f"{name} id重複: {dup}")
+    pkgs = collections.defaultdict(list)
+    for a in cat["apps"]:
+        if a.get("package"):
+            pkgs[a["package"]].append(a["name"])
+        if not a.get("icon"):
+            warns.append(f"アイコンなし: {a['name']}")
+    for pkg, names in pkgs.items():
+        if len(names) > 1 and not all("Android TV" in n or n == "Twitch" for n in names):
+            errs.append(f"同じパッケージの重複: {pkg} {names}")
+    repos = collections.Counter(b.get("repo") for b in cat["bundles"] if b.get("repo"))
+    for repo, n in repos.items():
+        if n > 1:
+            errs.append(f"同じリポジトリのバンドル重複: {repo}")
+    for b in cat["bundles"]:
+        if b.get("host") != host_of(b.get("url")):
+            errs.append(f"host不一致: {b['id']}")
+        if "snapshot" in (b.get("starsSource") or "") and os.environ.get("SEARCH_SITE_STRICT"):
+            errs.append(f"星がsnapshotのまま: {b['id']}")
+    seen = set()
+    for leg in cat["legs"]:
+        key = (leg["app"], leg["bundle"], leg.get("variant"))
+        if key in seen:
+            errs.append(f"組み合わせ重複: {key}")
+        seen.add(key)
+        if leg["app"] not in app_ids or leg["bundle"] not in bundle_ids:
+            errs.append(f"参照切れ: {key}")
+        if not leg.get("downloads"):
+            warns.append(f"未リリース?: {leg['app']}×{leg['bundle']}")
+        if not leg.get("patches"):
+            warns.append(f"パッチ記録なし: {leg['app']}×{leg['bundle']}")
+        for d in leg.get("downloads", []):
+            if "isOld" not in d:
+                errs.append(f"旧版フラグなし: {key} {d.get('url')}")
+        if leg.get("patchRecordStatus") == "stale":
+            errs.append(f"パッチ記録が古い: {key}")
+    urls = [d["url"] for leg in cat["legs"] for d in leg.get("downloads", [])]
+    for url, n in collections.Counter(urls).items():
+        if n > 1:
+            errs.append(f"ダウンロードURL重複: {url}")
+    for w in warns:
+        if w not in WARN_ALLOW:
+            errs.append(f"許容リスト外の警告: {w}")
+    return errs, warns
+
+
+def fetch_play_icons(cat: dict) -> None:
+    """Fill missing app icons from the Google Play page og:image."""
+    for a in cat["apps"]:
+        if a.get("icon") or not a.get("package"):
+            continue
+        url = f"https://play.google.com/store/apps/details?id={a['package']}"
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            page = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
+            m = re.search(r'property="og:image" content="([^"]+)"', page)
+            if m:
+                a["icon"] = m.group(1)
+                a["iconSource"] = "Google Play og:image"
+                print(f"icon filled from Play: {a['name']}")
+        except Exception as e:
+            print(f"play icon fetch failed {a['name']}: {e}", file=sys.stderr)
+
+
+def embed_icons(cat: dict) -> dict:
+    """Return a copy with icons embedded as data URIs for index.html."""
+    try:
+        from PIL import Image
+    except ImportError:
+        print("Pillow unavailable; icons stay external", file=sys.stderr)
+        return cat
+    out = copy.deepcopy(cat)
+    cache: dict[str, str | None] = {}
+
+    def data_uri(url: str) -> str | None:
+        if url in cache:
+            return cache[url]
+        result = None
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            raw = urllib.request.urlopen(req, timeout=20).read()
+            img = Image.open(io.BytesIO(raw)).convert("RGBA")
+            img.thumbnail((96, 96))
+            buf = io.BytesIO()
+            img.save(buf, "WEBP", quality=80)
+            import base64
+
+            result = "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+        except Exception as e:
+            print(f"icon fetch failed {url}: {e}", file=sys.stderr)
+        cache[url] = result
+        return result
+
+    import concurrent.futures
+
+    urls = {a["icon"] for a in out["apps"] if a.get("icon")} | {
+        b["avatar"] for b in out["bundles"] if b.get("avatar")
+    }
+    with concurrent.futures.ThreadPoolExecutor(16) as ex:
+        list(ex.map(data_uri, urls))
+    for a in out["apps"]:
+        if a.get("icon"):
+            a["icon"] = cache.get(a["icon"]) or a["icon"]
+    for b in out["bundles"]:
+        if b.get("avatar"):
+            b["avatar"] = cache.get(b["avatar"]) or b["avatar"]
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-network", action="store_true", help="skip stars/icon fetching")
+    ap.add_argument("--check", action="store_true", help="validate only, write nothing")
+    args = ap.parse_args()
+
+    seed = json.loads(SEED.read_text(encoding="utf-8"))
+    cat = {
+        "schemaVersion": 1,
+        "generatedAt": datetime.datetime.now(JST).isoformat(timespec="seconds"),
+        "source": "Morphe-AutoBuilds structured data + host APIs",
+        "apps": seed["apps"],
+        "bundles": seed["bundles"],
+        "legs": seed["legs"],
+    }
+    # bundle host/repo always derived from the recorded URL
+    for b in cat["bundles"]:
+        b["host"] = host_of(b.get("url"))
+    refresh_patch_records(cat)
+    refresh_obtainium(cat)
+    refresh_downloads(cat, os.environ.get("GITHUB_TOKEN"), network=not args.no_network)
+    if not args.no_network:
+        fetch_play_icons(cat)
+        token = os.environ.get("GITHUB_TOKEN")
+        today = datetime.datetime.now(JST).date().isoformat()
+        for b in cat["bundles"]:
+            stars = fetch_stars(b, token)
+            if stars is not None:
+                b["stars"] = stars
+                b["starsSource"] = f"{b['host']} API (direct)"
+                b["starsUpdatedAt"] = today
+            else:
+                print(f"WARN stars stale: {b['id']}", file=sys.stderr)
+
+    errs, warns = validate(cat)
+    print(f"apps={len(cat['apps'])} bundles={len(cat['bundles'])} legs={len(cat['legs'])}")
+    for w in warns:
+        print("WARN", w)
+    for e in errs:
+        print("ERROR", e)
+    print(f"ERROR {len(errs)} / WARN {len(warns)}")
+    if errs:
+        print("validation failed; docs/ left untouched", file=sys.stderr)
+        return 1
+    # DOM参照検査: JSが触るid/classがテンプレートに実在すること（真っ白防止）
+    template_text = TEMPLATE.read_text(encoding="utf-8")
+    ids = set(re.findall(r'id="([^"]+)"', template_text))
+    for ref in set(re.findall(r"\$\('([A-Za-z0-9_-]+)'\)", template_text)):
+        if ref not in ids:
+            print(f"ERROR DOM id missing: {ref}", file=sys.stderr)
+            return 1
+    for cls in set(re.findall(r"querySelector\('\.([A-Za-z0-9_-]+)'\)", template_text)):
+        if f'class="{cls}"' not in template_text and f" {cls}" not in template_text:
+            print(f"ERROR DOM class missing: {cls}", file=sys.stderr)
+            return 1
+    if args.check:
+        return 0
+
+    DOCS.mkdir(exist_ok=True)
+    catalog_tmp = DOCS / "catalog.json.tmp"
+    catalog_tmp.write_text(json.dumps(cat, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(catalog_tmp, DOCS / "catalog.json")
+
+    html_cat = cat if args.no_network else embed_icons(cat)
+    template = TEMPLATE.read_text(encoding="utf-8")
+    html = template.replace("__DATA__", json.dumps(html_cat, ensure_ascii=False))
+    if "__DATA__" in html:
+        print("template placeholder leak", file=sys.stderr)
+        return 1
+    index_tmp = DOCS / "index.html.tmp"
+    index_tmp.write_text(html, encoding="utf-8")
+    os.replace(index_tmp, DOCS / "index.html")
+    print("wrote", DOCS / "index.html", len(html), "and catalog.json")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
