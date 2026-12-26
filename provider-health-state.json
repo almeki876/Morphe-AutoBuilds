@@ -302,7 +302,8 @@
     "51822434997|netflix-ninja|ajstrick81|google-play|0|2026-12-25T17:37:55.647123+00:00": "2026-12-25T17:37:55.647123+00:00",
     "51822434997|netflix-ninja|ajstrick81|uptodown|0|2026-12-25T17:38:23.274562+00:00": "2026-12-25T17:38:23.274562+00:00",
     "51822434997|speedtest|bholey|google-play|1|2026-12-25T17:36:39.757759+00:00": "2026-12-25T17:36:39.757759+00:00",
-    "51913514551|mi-fitness|callmebeyonder|google-play|1|2026-12-26T07:16:11.606051+00:00": "2026-12-26T07:16:11.606051+00:00"
+    "51913514551|mi-fitness|callmebeyonder|google-play|1|2026-12-26T07:16:11.606051+00:00": "2026-12-26T07:16:11.606051+00:00",
+    "51918548441|slack|slick|google-play|1|2026-12-26T08:05:15.695548+00:00": "2026-12-26T08:05:15.695548+00:00"
   },
   "apps": {
     "bitwarden": {
@@ -1070,10 +1071,10 @@
           "gate_rejections": 0,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2026-12-14T08:18:02.573896+00:00",
-          "last_success_at": "2026-12-14T08:18:02.573896+00:00",
+          "last_outcome_at": "2026-12-26T08:05:15.695548+00:00",
+          "last_success_at": "2026-12-26T08:05:15.695548+00:00",
           "opened_at": null,
-          "successes": 1
+          "successes": 2
         }
       }
     },
@@ -1882,10 +1883,10 @@
       "consecutive_failures": 0,
       "failure_apps": [],
       "last_failure_at": "2026-12-25T16:45:30.960176+00:00",
-      "last_outcome_at": "2026-12-26T07:16:11.606051+00:00",
+      "last_outcome_at": "2026-12-26T08:05:15.695548+00:00",
       "opened_at": null,
       "total_failures": 17,
-      "total_successes": 127
+      "total_successes": 128
     },
     "uptodown": {
       "consecutive_failures": 2,
