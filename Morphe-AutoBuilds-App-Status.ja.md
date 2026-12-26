@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
 
-- 生成日時: 2026-12-26 21:24 JST
+- 生成日時: 2026-12-26 22:37 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -91,7 +91,7 @@
 | Disney+ | ajstrick81 | `26.16.0+rc2-2026.09.08` | 2026-12-26 18:33 | OK |
 | Musicolet | hxreborn | `6.14.1 build540` | 2026-12-25 23:10 | OK |
 | Bitwarden | zimza1abim | `2026.12.0` | 2026-12-26 02:35 | OK |
-| Discord | venus | `351.11 - Stable` | 2026-12-15 22:20 | OK |
+| Discord | venus | `351.11 - Stable` | 2026-12-26 22:29 | OK |
 | CamScanner | dyno | `7.27.0.2609220000` | 2026-12-15 22:20 | OK |
 | ChatGPT | proteus | `1.2026.293` | 2026-12-18 04:03 | OK |
 | Claude | proteus | `1.261023.20` | 2026-12-18 04:03 | OK |
@@ -109,52 +109,52 @@
 | XRecorder | hoodles | `2.5.1.1` | 2026-12-24 08:59 | 未ビルド |
 | Mi Fitness | callMeBeyonder | `3.60.0i` | 2026-12-26 16:14 | OK |
 | Mi Fitness | d3vv3 | `3.60.0i` | 2026-12-26 16:14 | callMeBeyonder版に統合 |
-| Discord | bettercord | — | — | 未ビルド |
-| Twitch | lurk | `32.5.0` | 2026-12-26 20:35 | 未ビルド |
-| TikTok | hushfeed | `48.3.3` | 2026-12-26 20:35 | 未ビルド |
-| Google Maps | bearinmindcat | — | — | 未ビルド |
-| Telegram | hushtelegram | — | — | 未ビルド |
-| Google Photos | kazexor | `8.4.0.1038368332` | 2026-12-26 20:35 | 未ビルド |
-| Kick | lurk | `40.35.11` | 2026-12-26 20:35 | 未ビルド |
-| Netflix | kazexor | `9.96.1 build 16 74920` | 2026-12-26 20:35 | 未ビルド |
-| Obsidian | patchlab | `1.16.2` | 2026-12-26 20:35 | 未ビルド |
-| Spotify | spicetify | `9.2.4.2644` | 2026-12-26 20:35 | 未ビルド |
-| Apple Music | nich87 | `7.1.0` | 2026-12-26 20:35 | 未ビルド |
-| Samsung Keyboard | heval99 | — | — | 未ビルド |
-| Google Camera | euthopiar | — | — | 未ビルド |
-| Deepseek | hxreborn | `2.10.4` | 2026-12-26 20:35 | 未ビルド |
-| Crunchyroll | onmitsu | `3.132.2` | 2026-12-26 20:35 | 未ビルド |
-| Readera | hxreborn | `26.11.06+2360` | 2026-12-26 20:35 | 未ビルド |
-| Capcut | kazexor | `20.8.0` | 2026-12-26 20:35 | 未ビルド |
-| Grok | grok-morphe | `1.2.66-release.00` | 2026-12-26 20:35 | 未ビルド |
-| Swiftkey | swiftkey-gigaam | — | — | 未ビルド |
-| SoundCloud | 2kshoka | `2026.12.04-release` | 2026-12-26 20:35 | 未ビルド |
-| Samsung Internet | sbrowserx | — | — | 未ビルド |
-| ChatGPT | loki | `1.2026.349` | 2026-12-26 20:35 | 未ビルド |
-| Claude | toidicakhia | `1.261224.19` | 2026-12-26 20:35 | 未ビルド |
-| Gmail | bearinmindcat | — | — | 未ビルド |
-| Niconico | al-smilepatch | `9.22.1` | 2026-12-26 20:35 | 未ビルド |
-| Nova Launcher | hyzor | `90800 (9.0.8)` | 2026-12-26 20:35 | 未ビルド |
-| Simeji | ayufa | `23.8` | 2026-12-26 20:35 | 未ビルド |
-| Truth Social | semicoloncolonel | `1.29.1` | 2026-12-26 20:35 | 未ビルド |
-| Outlook | hxreborn | `5.2647.1` | 2026-12-26 20:35 | 未ビルド |
-| Tver | yuubinnkyoku | `7.8.0` | 2026-12-26 20:35 | 未ビルド |
-| 1dm | loki | `21.0` | 2026-12-26 20:35 | 未ビルド |
+| Discord | bettercord | `359.24 - Stable` | 2026-12-26 22:29 | OK |
+| Twitch | lurk | `32.5.0` | 2026-12-26 20:35 | OK |
+| TikTok | hushfeed | `48.3.3` | 2026-12-26 20:35 | OK |
+| Google Maps | bearinmindcat | `26.44.06.1006895251` | 2026-12-26 22:29 | OK |
+| Telegram | hushtelegram | `74219` | — | 失敗中 — Issue参照: [https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899](https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899) |
+| Google Photos | kazexor | `8.4.0.1038368332` | 2026-12-26 20:35 | OK |
+| Kick | lurk | `40.35.11` | 2026-12-26 20:35 | OK |
+| Netflix | kazexor | `9.96.1 build 16 74920` | 2026-12-26 20:35 | OK |
+| Obsidian | patchlab | `1.16.2` | 2026-12-26 20:35 | OK |
+| Spotify | spicetify | `9.2.4.2644` | 2026-12-26 20:35 | OK |
+| Apple Music | nich87 | `7.1.0` | 2026-12-26 20:35 | OK |
+| Samsung Keyboard | heval99 | `595048400` | — | 失敗中 — Issue参照: [https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899](https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899) |
+| Google Camera | euthopiar | `11.3.038.1025013078.20` | — | 失敗中 — Issue参照: [https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899](https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899) |
+| Deepseek | hxreborn | `2.10.4` | 2026-12-26 20:35 | OK |
+| Crunchyroll | onmitsu | `3.132.2` | 2026-12-26 20:35 | OK |
+| Readera | hxreborn | `26.11.06+2360` | 2026-12-26 20:35 | OK |
+| Capcut | kazexor | `20.8.0` | 2026-12-26 20:35 | OK |
+| Grok | grok-morphe | `1.2.66-release.00` | 2026-12-26 20:35 | OK |
+| Swiftkey | swiftkey-gigaam | — | — | 失敗中 — Issue参照: [https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899](https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899) |
+| SoundCloud | 2kshoka | `2026.12.04-release` | 2026-12-26 20:35 | OK |
+| Samsung Internet | sbrowserx | `31.0.2.62` | — | 失敗中 — Issue参照: [https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899](https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899) |
+| ChatGPT | loki | `1.2026.349` | 2026-12-26 20:35 | OK |
+| Claude | toidicakhia | `1.261224.19` | 2026-12-26 20:35 | OK |
+| Gmail | bearinmindcat | `2026.11.02.1012472355.Release` | — | 失敗中 — Issue参照: [https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899](https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899) |
+| Niconico | al-smilepatch | `9.22.1` | 2026-12-26 20:35 | OK |
+| Nova Launcher | hyzor | `90800 (9.0.8)` | 2026-12-26 20:35 | OK |
+| Simeji | ayufa | `23.8` | 2026-12-26 20:35 | OK |
+| Truth Social | semicoloncolonel | `1.29.1` | 2026-12-26 20:35 | OK |
+| Outlook | hxreborn | `5.2647.1` | 2026-12-26 20:35 | OK |
+| Tver | yuubinnkyoku | `7.8.0` | 2026-12-26 20:35 | OK |
+| 1dm | loki | `21.0` | 2026-12-26 20:35 | OK |
 | Swift Backup | okish | — | — | 差し止め中（VirusTotal） |
-| Google Docs | jofslash | — | — | 未ビルド |
-| Gemini | gemini-microg | — | — | 未ビルド |
-| Gta San Andreas | gtasa-de | — | — | 未ビルド |
-| Kimi | madushas | `3.2.5` | 2026-12-26 20:35 | 未ビルド |
-| Ninja VPN | madushas | `1.4.8` | 2026-12-26 20:35 | 未ビルド |
-| Perplexity | hxreborn | `2.107.0` | 2026-12-26 20:35 | 未ビルド |
-| Shein | onemorekyra | `15.0.1` | 2026-12-26 20:35 | 未ビルド |
-| Meta AI | muse-patches | — | — | 未ビルド |
-| AdGuard | heval99 | `4.16.3` | 2026-12-26 20:35 | 未ビルド |
-| Minecraft | hajs110208 | — | — | 未ビルド |
-| Shazam | heval99 | `17.3.0-261203` | 2026-12-26 20:35 | 未ビルド |
-| Google Translate | bearinmindcat | `10.44.66.1019099605.2-release` | 2026-12-26 20:35 | 未ビルド |
-| Keepa | hxreborn | `6.9.1` | 2026-12-26 20:35 | 未ビルド |
-| Macrodroid | rushiranpise | `5.66.9` | 2026-12-26 20:35 | 未ビルド |
+| Google Docs | jofslash | `2.26.492.0.all.alldpi` | 2026-12-26 22:29 | OK |
+| Gemini | gemini-microg | `1.0.1029085851` | 2026-12-26 22:29 | OK |
+| Gta San Andreas | gtasa-de | `1.87.0` | — | 失敗中 — Issue参照: [https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899](https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899) |
+| Kimi | madushas | `3.2.5` | 2026-12-26 20:35 | OK |
+| Ninja VPN | madushas | `1.4.8` | 2026-12-26 20:35 | OK |
+| Perplexity | hxreborn | `2.107.0` | 2026-12-26 20:35 | OK |
+| Shein | onemorekyra | `15.0.1` | 2026-12-26 20:35 | OK |
+| Meta AI | muse-patches | `21.0.0.28.138` | 2026-12-26 22:29 | OK |
+| AdGuard | heval99 | `4.16.3` | 2026-12-26 20:35 | OK |
+| Minecraft | hajs110208 | — | — | 失敗中 — Issue参照: [https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899](https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51941383899) |
+| Shazam | heval99 | `17.3.0-261203` | 2026-12-26 20:35 | OK |
+| Google Translate | bearinmindcat | `10.44.66.1019099605.2-release` | 2026-12-26 20:35 | OK |
+| Keepa | hxreborn | `6.9.1` | 2026-12-26 20:35 | OK |
+| Macrodroid | rushiranpise | `5.66.9` | 2026-12-26 20:35 | OK |
 
 ## 取得元の順位 (Provider order)
 
@@ -227,7 +227,7 @@
 - **Disney+**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: APKMirror / 根拠: APKCombo 成功0・失敗1・ゲート却下0; APKMirror 成功1・失敗1・ゲート却下0; APKPure 成功0・失敗1・ゲート却下0; Aptoide 成功0・失敗1・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0; Uptodown 成功0・失敗1・ゲート却下0
 - **Musicolet**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Bitwarden**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **Discord**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Discord**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功2・失敗0・ゲート却下0
 - **ChatGPT**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Claude**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Yahoo! Transit**: 順位: Google Play → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
@@ -240,7 +240,7 @@
 - **FFmpeg Media Encoder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功0・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功14・失敗0・ゲート却下0
 - **Video to MP3**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Mi Fitness**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **Google Maps**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Google Maps**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功2・失敗0・ゲート却下0
 - **Telegram**: 順位: Google Play → GitHub → APKMirror → F-Droid → Uptodown → Softonic → APKPure → Aptoide → APKCombo / 最後に成功: — / 根拠: APKCombo 成功0・失敗4・ゲート却下0; APKMirror 成功0・失敗2・ゲート却下0; APKPure 成功0・失敗2・ゲート却下0; Aptoide 成功0・失敗2・ゲート却下0; F-Droid 成功0・失敗2・ゲート却下0; Google Play 成功0・失敗0・ゲート却下0
 - **Kick**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Netflix**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
@@ -263,13 +263,13 @@
 - **Tver**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功1・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功0・失敗1・ゲート却下0
 - **1dm**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Swift Backup**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **Google Docs**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **Gemini**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Google Docs**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功2・失敗0・ゲート却下0
+- **Gemini**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功2・失敗0・ゲート却下0
 - **Gta San Andreas**: 順位: Google Play → GitHub → APKMirror → F-Droid → Uptodown → Softonic → APKPure → Aptoide → APKCombo / 最後に成功: — / 根拠: APKCombo 成功0・失敗4・ゲート却下0; APKMirror 成功0・失敗2・ゲート却下0; APKPure 成功0・失敗2・ゲート却下0; Aptoide 成功0・失敗2・ゲート却下0; F-Droid 成功0・失敗2・ゲート却下0; Google Play 成功0・失敗0・ゲート却下0
 - **Kimi**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Perplexity**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Shein**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **Meta AI**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Meta AI**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功2・失敗0・ゲート却下0
 - **Minecraft**: 順位: Google Play → GitHub → APKMirror → F-Droid → Uptodown → Softonic → APKPure → Aptoide → APKCombo / 最後に成功: — / 根拠: APKCombo 成功0・失敗4・ゲート却下0; APKMirror 成功0・失敗2・ゲート却下0; APKPure 成功0・失敗2・ゲート却下0; Aptoide 成功0・失敗2・ゲート却下0; F-Droid 成功0・失敗2・ゲート却下0; Google Play 成功0・失敗0・ゲート却下0
 - **Shazam**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Google Translate**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0

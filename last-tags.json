@@ -109,7 +109,7 @@
   "apk_chatgpt": "2634921 (1.2026.349)",
   "apk_castplugin-musicolet": "9 (1.9)",
   "apk_video-to-mp3": "2.2.8",
-  "apk_discord": "357.13 - Stable",
+  "apk_discord": "359024 (359.24 - Stable)",
   "apk_tasker": "5443 (6.6.18)",
   "apk_timetree": "154001 (15.40.1)",
   "apk_audio-editor": "2.01.67.1126",
@@ -176,5 +176,14 @@
   "kazexor": "v1.164.0",
   "apk_obsidian": "438 (1.16.2)",
   "onmitsu": "v1.3.0-dev.3",
-  "apk_1dm": "30271 (21.0)"
+  "apk_1dm": "30271 (21.0)",
+  "apk_google-docs": "214768759 (2.26.492.0.all.alldpi)",
+  "muse-patches": "v1.3.10",
+  "apk_gemini": "361 (1.0.1029085851)",
+  "gemini-microg": "v0.3.35",
+  "jofslash": "v1.17.1",
+  "bettercord": "v0.0.14",
+  "apk_meta-ai": "1062601821 (21.0.0.28.138)",
+  "apk_google-maps": "1068856906 (26.44.06.1006895251)",
+  "bearinmindcat": "v2.10.7"
 }

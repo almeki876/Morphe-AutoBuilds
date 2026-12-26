@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-26 21:24 JST
+- 最終更新日時: 2026-12-26 22:37 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -63,9 +63,10 @@
 - [FFmpeg Media Encoder](#ffmpeg-media-encoder), [Video to MP3](#video-to-mp3)
 - [XRecorder](#xrecorder)
 - [Mi Fitness](#mi-fitness)
+- [Discord](#discord)
 - [Twitch](#twitch), [Kick](#kick)
 - [TikTok](#tiktok)
-- [Google Translate](#google-translate)
+- [Google Maps](#google-maps), [Google Translate](#google-translate)
 - [Google Photos](#google-photos), [Netflix](#netflix), [Capcut](#capcut)
 - [Obsidian](#obsidian)
 - [Spotify](#spotify)
@@ -78,8 +79,11 @@
 - [Niconico](#niconico)
 - [Nova Launcher](#nova-launcher)
 - [Tver](#tver)
+- [Google Docs](#google-docs)
+- [Gemini](#gemini)
 - [Kimi](#kimi), [Ninja VPN](#ninja-vpn)
 - [Shein](#shein)
+- [Meta AI](#meta-ai)
 
 ## [Morphe](https://github.com/MorpheApp/morphe-patches)
 
@@ -703,9 +707,9 @@
 
 ### Discord
 
-リリース `2026.12.15.2220`（10日前）
+リリース `2026.12.26.2229`（0日前）
 
-[Discord (universal) v351.11.-.Stable · 2026-11-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/discord-universal-venus-v351.11.-.Stable.apk) · [Discord (arm64-v8a) v351.11---Stable · 2026-12-15](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.15.2220/discord-arm64-v8a-venus-v351.11---Stable.apk)
+[Discord (universal) v351.11.-.Stable · 2026-11-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/discord-universal-venus-v351.11.-.Stable.apk) · [Discord (arm64-v8a) v351.11---Stable · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2229/discord-arm64-v8a-venus-v351.11---Stable.apk)
 
 ## [dyno](https://github.com/Dyno0311/dyno-patches)
 
@@ -805,6 +809,14 @@
 
 [Mi Fitness (arm64-v8a) v3.60.0i · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.1614/mi-fitness-arm64-v8a-callmebeyonder-v3.60.0i.apk)
 
+## [bettercord](https://github.com/Kevz-ozz/Bettercord-Patches)
+
+### Discord
+
+リリース `2026.12.26.2229`（0日前）
+
+[Discord (arm64-v8a) v359.24---Stable · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2229/discord-arm64-v8a-bettercord-v359.24---Stable.apk)
+
 ## [lurk](https://github.com/jordanwoodson/lurk-morphe-patches)
 
 ### Twitch
@@ -828,6 +840,12 @@
 [TikTok (arm64-v8a) v48.3.3 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2035/tiktok-arm64-v8a-hushfeed-v48.3.3.apk)
 
 ## [bearinmindcat](https://github.com/bearinmindcat/morphe-patches)
+
+### Google Maps
+
+リリース `2026.12.26.2229`（0日前）
+
+[Google Maps (arm64-v8a) v26.44.06.1006895251 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2229/google-maps-arm64-v8a-bearinmindcat-v26.44.06.1006895251.apk)
 
 ### Google Translate
 
@@ -949,6 +967,22 @@
 
 [Tver (arm64-v8a) v7.8.0 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2035/tver-arm64-v8a-yuubinnkyoku-v7.8.0.apk)
 
+## [jofslash](https://github.com/JoFSlash/morphe-patches)
+
+### Google Docs
+
+リリース `2026.12.26.2229`（0日前）
+
+[Google Docs (arm64-v8a) v2.26.492.0.all.alldpi · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2229/google-docs-arm64-v8a-jofslash-v2.26.492.0.all.alldpi.apk)
+
+## [gemini-microg](https://github.com/ryuya0124/gemini-microg-patches)
+
+### Gemini
+
+リリース `2026.12.26.2229`（0日前）
+
+[Gemini (arm64-v8a) v1.0.1029085851 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2229/gemini-arm64-v8a-gemini-microg-v1.0.1029085851.apk)
+
 ## [madushas](https://github.com/madushas/morphe-patches-custom)
 
 ### Kimi
@@ -970,3 +1004,11 @@
 リリース `2026.12.26.2035`（0日前）
 
 [Shein (arm64-v8a) v15.0.1 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2035/shein-arm64-v8a-onemorekyra-v15.0.1.apk)
+
+## [muse-patches](https://github.com/luvztroy/muse-patches)
+
+### Meta AI
+
+リリース `2026.12.26.2229`（0日前）
+
+[Meta AI (arm64-v8a) v21.0.0.28.138 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2229/meta-ai-arm64-v8a-muse-patches-v21.0.0.28.138.apk)
