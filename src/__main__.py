@@ -1361,6 +1361,19 @@ def _patch_reseam(
             option["patch"], option["key"], reason,
         )
 
+    try:
+        disable_refs, excluded_disables = reseam_index.partition_disables(
+            disable_names, release, package, bundle_name
+        )
+    except reseam_index.ReseamIndexError as error:
+        raise BuildFailure("PATCH_SELECTION_FAILED", str(error)) from error
+    for name in excluded_disables:
+        logging.warning(
+            "Reseam disable excluded: %s (not in the bundle for %s; "
+            "already off under --preset none)",
+            name, package,
+        )
+
     cli.chmod(0o755)
     cmd = [
         str(cli.resolve()), "patch", str(input_apk.resolve()),
@@ -1369,14 +1382,14 @@ def _patch_reseam(
         "--preset", "none",
         *[flag for name in enable_names
           for flag in ("--enable", _ref(name))],
-        *[flag for name in disable_names
-          for flag in ("--disable", _ref(name))],
+        *[flag for ref in disable_refs
+          for flag in ("--disable", ref)],
         *option_flags,
         "--output", str(output_apk.resolve()),
     ]
     logging.info(
         "Reseam patching: %d enable(s), %d disable(s), %d option(s)",
-        len(enable_names), len(disable_names), len(option_flags) // 2,
+        len(enable_names), len(disable_refs), len(option_flags) // 2,
     )
     logging.info("Running: %s", " ".join(cmd))
     try:

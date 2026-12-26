@@ -188,6 +188,48 @@ OPTION_EXCLUSIONS = {
 }
 
 
+def partition_disables(
+    names: list[str], release: dict, package: str, bundle_name: str
+) -> tuple[list[str], list[str]]:
+    """Split configured disables into CLI refs and exclusions.
+
+    Selection runs with ``--preset none``, so a patch is off unless
+    explicitly enabled.  A disable naming a patch the bundle no
+    longer carries for this package (upstream removal, e.g.
+    'Enable compact dialog' for YouTube Music in v5) is therefore
+    already satisfied by omission: it is excluded and returned so
+    the caller logs it loudly, never silently.  A name resolving
+    to more than one patch is ambiguous and fails closed.
+    """
+    refs: list[str] = []
+    excluded: list[str] = []
+    for name in names:
+        matches = [
+            patch for patch in release.get("patches") or []
+            if patch.get("name") == name
+            and (
+                (patch.get("compatibility") or {}).get("kind") == "universal"
+                or any(
+                    entry.get("package") == package
+                    for entry in (
+                        (patch.get("compatibility") or {}).get("packages")
+                        or []
+                    )
+                )
+            )
+        ]
+        if len(matches) > 1:
+            raise ReseamIndexError(
+                f"Reseam disable {name!r} resolves to {len(matches)} "
+                f"patches for {package}; refusing to guess"
+            )
+        if matches:
+            refs.append(f"{bundle_name}/{matches[0]['id']}")
+        else:
+            excluded.append(name)
+    return refs, excluded
+
+
 def to_patches_list(data: dict, release: dict) -> dict:
     """Convert a Reseam index release to patches-list.json shape.
 

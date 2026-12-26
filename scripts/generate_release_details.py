@@ -1261,6 +1261,23 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
         notes.append(
             f"| [{_label_app(app)}]({app_url}) | {versions} | {_safe(sources)} |"
         )
+    if any(
+        str(report.get("source") or "") == "revanced-anddea"
+        for variants in by_app.values()
+        for report in variants
+    ):
+        notes.extend([
+            "",
+            "> **Anddea legs moved to the Reseam patcher** "
+            "(upstream v5 bundles are `.reseam`). The signing key "
+            "is unchanged (re-signed with the same public keystore), "
+            "so RVA / RVA Music update in place; no reinstall is "
+            "needed. Settings backups: old `.txt` backups are still "
+            "accepted, new backups are `.json`.",
+            "> Anddea版はReseamパッチャーへ移行しました。署名鍵は"
+            "従来と同じため上書き更新できます（再インストール不要）。"
+            "設定バックアップは旧.txtも読み込め、新形式は.jsonです。",
+        ])
     # Per-app verdicts (E7-U5): each shipped variant gets one
     # verdict line from the base-APK scan, with a link to its
     # virustotal.md.  Patched APKs are not VirusTotal-inspected.

@@ -110,6 +110,24 @@ class ReseamIndexTests(unittest.TestCase):
         )
         self.assertFalse(converted["patches"][1]["use"])
 
+    def test_partition_disables_excludes_upstream_removals(self) -> None:
+        release = reseam_index.latest_stable_release(_index())
+        refs, excluded = reseam_index.partition_disables(
+            ["Theme", "Enable compact dialog"],
+            release, "com.google.android.youtube", "rvx-patches",
+        )
+        self.assertEqual(refs, ["rvx-patches/x.theme"])
+        self.assertEqual(excluded, ["Enable compact dialog"])
+
+    def test_partition_disables_ambiguous_fails_closed(self) -> None:
+        release = reseam_index.latest_stable_release(_index())
+        release["patches"].append(dict(release["patches"][0]))
+        with self.assertRaises(reseam_index.ReseamIndexError):
+            reseam_index.partition_disables(
+                ["Theme"], release,
+                "com.google.android.youtube", "rvx-patches",
+            )
+
     def test_option_exclusions_cover_known_removals(self) -> None:
         for key in (
             ("Translations for YouTube", "customTranslations"),

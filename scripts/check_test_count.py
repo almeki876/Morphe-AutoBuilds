@@ -314,7 +314,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # test_check_upstream_sources reseam-accepted) -- floor 3262 + 3 = 3265.
 # 2026-12-26 Slack aggregate-only selection guard (+1,
 # test_validate_repository) -- floor 3265 + 1 = 3266.
-MINIMUM_DISCOVERED_TESTS = 3266
+# 2026-12-26 Reseam disable partition for upstream-removed
+# patches (+2, test_reseam_index) -- floor 3266 + 2 = 3268.
+MINIMUM_DISCOVERED_TESTS = 3268
 
 
 def count_discovered(root: Path = ROOT) -> int:
