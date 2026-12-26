@@ -114,6 +114,8 @@ def _label_source(source: str) -> str:
 def _source_display(app: str, source: str) -> str:
     if app == "gboard" and source == "jason":
         return "Jason + Adobo + Morning-Entree (3-source integrated)"
+    if app == "mi-fitness" and source == "callmebeyonder":
+        return "callMeBeyonder + d3vv3 (2-source integrated)"
     return _label_source(source)
 
 
@@ -212,10 +214,14 @@ def _load_patch_config() -> list[dict]:
 
 def _gboard_supplemental_selections(config: list[dict]) -> dict[str, set[str]]:
     result: dict[str, set[str]] = {}
-    for source in GBOARD_SOURCES[1:]:
+    for app, sources in (
+        ("gboard", GBOARD_SOURCES[1:]),
+        ("mi-fitness", ("callmebeyonder", "d3vv3")),
+    ):
+     for source in sources:
         requested: set[str] = set()
         for item in config:
-            if item.get("app_name") == "gboard" and item.get("source") == source:
+            if item.get("app_name") == app and item.get("source") == source:
                 requested = {
                     str(name)
                     for name in item.get("force_enable", [])
@@ -267,12 +273,12 @@ def _patch_source_for(
     patch: str,
     gboard_extra: dict[str, set[str]],
 ) -> str:
-    if app != "gboard":
+    if app not in ("gboard", "mi-fitness"):
         return default_source
     for source, names in gboard_extra.items():
         if patch in names:
             return source
-    return "jason"
+    return "jason" if app == "gboard" else "callmebeyonder"
 
 
 def _origin_sort_key(item: dict) -> tuple[str, str, str, str]:
@@ -535,6 +541,16 @@ def _render_build_page(app: str, report: dict, run_url: str) -> str:
         f"- **Applied count:** `{len(report.get('applied_patches') or [])}`",
         f"- **必須パッチ:** {required_text}",
     ]
+    if app == "mi-fitness":
+        lines.extend(
+            [
+                "",
+                "## Mi Fitness 2-source integration",
+                "",
+                "1つのAPKに **callMeBeyonder + d3vv3** の2ソースを統合しています（競合確認済み: 9パッチ、名前・対象の重なりなし）。",
+                "両ソースとも明示allowlistだけを有効化します。",
+            ]
+        )
     if app == "gboard":
         lines.extend(
             [

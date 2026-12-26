@@ -70,6 +70,8 @@ SOURCE_LABELS = {
     "shaun-the-sheep-patches": "shaun-the-sheep-patches",
     "hxreborn": "hxreborn",
     "nekogryphou": "NekoGryphou",
+    "callmebeyonder": "callMeBeyonder",
+    "d3vv3": "d3vv3",
 }
 
 APP_LABELS = {
@@ -119,6 +121,7 @@ APP_LABELS = {
     "lightroom": "Lightroom Mobile",
     "line": "LINE",
     "mega": "MEGA",
+    "mi-fitness": "Mi Fitness",
     "musicolet": "Musicolet",
     "netflix-ninja": "Netflix",
     "ninja-vpn": "Ninja VPN",
@@ -282,6 +285,10 @@ def _source_url(source: str) -> str:
 
 GBOARD_SOURCES = ("jason", "adobo", "morning-entree")
 GBOARD_SOURCE_LABEL = "jasonwu1994 + jkennethcarino + Entree3k"
+MULTI_SOURCE_GROUPS = {
+    "gboard": (GBOARD_SOURCES, GBOARD_SOURCE_LABEL),
+    "mi-fitness": (("callmebeyonder", "d3vv3"), "callMeBeyonder + d3vv3"),
+}
 
 
 def _collapse_gboard_multi_source(
@@ -289,41 +296,40 @@ def _collapse_gboard_multi_source(
 ) -> list[dict]:
     """Mirror ``prepare_matrix.collapse_gboard_multi_source`` (HQ-M-47).
 
-    Gboard's three patch sources build one chained APK whose matrix
-    identity is the jason entry; the notes must show that one
-    integrated entry, not three split rows.
+    Multi-source apps build one chained APK whose matrix identity is
+    the primary entry; the notes must show that one integrated entry,
+    not split rows.
     """
-    selected = [
-        item
-        for item in items
-        if item.get("app_name") == "gboard"
-        and item.get("source") in GBOARD_SOURCES
-    ]
-    if not selected:
-        return items
-    jason = next(
-        (
-            item
-            for item in all_items
-            if item.get("app_name") == "gboard" and item.get("source") == "jason"
-        ),
-        None,
-    )
-    if jason is None:
-        raise RuntimeError(
-            "Gboard multi-source build requires the jason config entry"
+    result = list(items)
+    for app, (sources, label) in MULTI_SOURCE_GROUPS.items():
+        selected = [
+            item for item in result
+            if item.get("app_name") == app and item.get("source") in sources
+        ]
+        if not selected:
+            continue
+        primary = next(
+            (
+                item for item in all_items
+                if item.get("app_name") == app
+                and item.get("source") == sources[0]
+            ),
+            None,
         )
-    integrated = dict(jason)
-    integrated["patch_sources"] = list(GBOARD_SOURCES)
-    integrated["source_label"] = GBOARD_SOURCE_LABEL
-    return [
-        item
-        for item in items
-        if not (
-            item.get("app_name") == "gboard"
-            and item.get("source") in GBOARD_SOURCES
-        )
-    ] + [integrated]
+        if primary is None:
+            raise RuntimeError(
+                f"{app} multi-source build requires the {sources[0]} config entry"
+            )
+        integrated = dict(primary)
+        integrated["patch_sources"] = list(sources)
+        integrated["source_label"] = label
+        result = [
+            item for item in result
+            if not (
+                item.get("app_name") == app and item.get("source") in sources
+            )
+        ] + [integrated]
+    return result
 
 
 def _resolved_source_filter(items: list[dict]) -> list[dict]:
@@ -942,34 +948,36 @@ def _excluded_pairs() -> set[tuple[str, str]]:
 
 
 def _normalize_selected(selected: list[dict]) -> list[dict]:
-    """Collapse Gboard's sources to the single jason identity (HQ-M-47).
+    """Collapse multi-source apps to the single primary identity.
 
     The CI matrix is already collapsed by prepare_matrix, but a
     config-derived selection is not; either way the notes show one
-    integrated Gboard entry.
+    integrated entry per multi-source app.
     """
-    gboard = [
-        item
-        for item in selected
-        if str(item.get("app_name")) == "gboard"
-        and (
-            str(item.get("source")) in GBOARD_SOURCES
-            or item.get("patch_sources")
+    result = list(selected)
+    for app, (sources, label) in MULTI_SOURCE_GROUPS.items():
+        group = [
+            item for item in result
+            if str(item.get("app_name")) == app
+            and (
+                str(item.get("source")) in sources
+                or item.get("patch_sources")
+            )
+        ]
+        if not group:
+            continue
+        rest = [item for item in result if item not in group]
+        base = next(
+            (item for item in group if str(item.get("source")) == sources[0]),
+            group[0],
         )
-    ]
-    if not gboard:
-        return selected
-    rest = [item for item in selected if item not in gboard]
-    base = next(
-        (item for item in gboard if str(item.get("source")) == "jason"),
-        gboard[0],
-    )
-    integrated = dict(base)
-    integrated["app_name"] = "gboard"
-    integrated["source"] = "jason"
-    integrated["patch_sources"] = list(GBOARD_SOURCES)
-    integrated["source_label"] = GBOARD_SOURCE_LABEL
-    return rest + [integrated]
+        integrated = dict(base)
+        integrated["app_name"] = app
+        integrated["source"] = sources[0]
+        integrated["patch_sources"] = list(sources)
+        integrated["source_label"] = label
+        result = rest + [integrated]
+    return result
 
 
 def render(

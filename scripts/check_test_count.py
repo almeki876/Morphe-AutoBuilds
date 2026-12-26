@@ -302,7 +302,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # drift from concurrent 2026-12-26 landings (reseam index etc.)
 # that arrived without a floor bump
 # -- floor 3236 + 11 + 8 = 3255.
-MINIMUM_DISCOVERED_TESTS = 3255
+# 2026-12-26 Mi Fitness multi-source (+2, test_gboard_multi
+# MiFitnessMultiSourceTests) -- floor 3255 + 2 = 3257.
+MINIMUM_DISCOVERED_TESTS = 3257
 
 
 def count_discovered(root: Path = ROOT) -> int:

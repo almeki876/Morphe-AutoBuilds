@@ -710,6 +710,7 @@ def _write_state(state: dict, path: Path = STATE_FILE) -> None:
 # Gboard is one chained build identified by its "jason" matrix entry; a failure
 # there must keep all three patch sources pending (see prepare_matrix.py).
 GBOARD_SOURCES = ("jason", "adobo", "morning-entree")
+MULTI_SOURCE_GROUPS = (GBOARD_SOURCES, ("callmebeyonder", "d3vv3"))
 _FAILED_STATUSES = {"failure", "cancelled", "skipped"}
 
 
@@ -756,8 +757,9 @@ def build_outcomes(root: Path = BUILD_RESULTS_DIR) -> tuple[set[str], set[str]]:
     for app, source in excluded_pairs(root):
         failed_apps.add(app)
         failed_sources.add(source)
-    if failed_sources & set(GBOARD_SOURCES):
-        failed_sources |= set(GBOARD_SOURCES)
+    for group in MULTI_SOURCE_GROUPS:
+        if failed_sources & set(group):
+            failed_sources |= set(group)
     return failed_sources, failed_apps
 
 

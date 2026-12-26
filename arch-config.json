@@ -159,5 +159,12 @@
     "arches": [
       "arm64-v8a"
     ]
+  },
+  {
+    "app_name": "mi-fitness",
+    "source": "callmebeyonder",
+    "arches": [
+      "arm64-v8a"
+    ]
   }
 ]

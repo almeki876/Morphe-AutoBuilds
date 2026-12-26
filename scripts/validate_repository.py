@@ -117,7 +117,7 @@ RETIRED_REPO = "OkiAir914/Morphe-AutoBuilds"
 # Normal apps must follow the patch bundle's current default/recommended set.
 # These are deliberate exceptions with app-specific patch-selection semantics:
 # YouTube/YouTube Music carry user customizations, Gboard combines overlapping
-# sources, GitHub explicitly requests its supported Pitch black (AMOLED)
+# sources, Mi Fitness combines two sources in one leg, GitHub explicitly requests its supported Pitch black (AMOLED)
 # theme from amfakh, Yuucho
 # intentionally enables the non-default Hide ADB patch, Tasker enables the
 # non-default Remove screenshot restriction patch from Heval, and the Prime
@@ -132,6 +132,8 @@ EXPLICIT_PATCH_SELECTION_EXCEPTIONS = {
     ("gboard", "jason"),
     ("gboard", "adobo"),
     ("gboard", "morning-entree"),
+    ("mi-fitness", "callmebeyonder"),
+    ("mi-fitness", "d3vv3"),
     ("yuucho-tsucho", "rushiranpise-universal"),
     ("yuucho-ninsho", "rushiranpise-universal"),
     ("tasker", "heval"),

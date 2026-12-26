@@ -168,3 +168,41 @@ class GboardMultiSourceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MiFitnessMultiSourceTests(unittest.TestCase):
+    def test_mi_fitness_selections_are_disjoint_nine_patches(self):
+        beyonder = gboard_multi._effective_selection("callmebeyonder", "mi-fitness")
+        d3vv3 = gboard_multi._effective_selection("d3vv3", "mi-fitness")
+        self.assertEqual(len(beyonder), 5)
+        self.assertEqual(len(d3vv3), 4)
+        self.assertFalse(beyonder & d3vv3)
+
+    def test_mi_fitness_command_loads_both_bundles(self):
+        command = [
+            "java", "-jar", "morphe.jar", "patch",
+            "--force", "--continue-on-error",
+            "-p", "patches-1.46.0.mpp",
+            "--out=out.apk", "--exclusive",
+            "-e", "Fix login",
+            "input.apk",
+        ]
+        with mock.patch.dict(
+            os.environ,
+            {"APP_NAME": "mi-fitness", "SOURCE": "callmebeyonder"},
+            clear=False,
+        ), mock.patch.object(
+            gboard_multi,
+            "_find_bundle",
+            side_effect=lambda source: Path(f"tools/{source}/{source}.mpp"),
+        ), mock.patch.object(
+            gboard_multi,
+            "_create_options_file",
+            return_value=Path("/tmp/mi-fitness-options.json"),
+        ):
+            rewritten = gboard_multi.prepare_morphe_command(command)
+        self.assertEqual(rewritten.count("-p"), 2)
+        self.assertNotIn("--exclusive", rewritten)
+        self.assertNotIn("--continue-on-error", rewritten)
+        normalized = [value.replace("\\", "/") for value in rewritten]
+        self.assertIn("tools/d3vv3/d3vv3.mpp", normalized)

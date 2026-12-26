@@ -849,6 +849,42 @@
       "app_name": "xrecorder",
       "source": "hoodles",
       "disable": []
+    },
+    {
+      "app_name": "mi-fitness",
+      "source": "callmebeyonder",
+      "disable": [],
+      "force_enable": [
+        "Use app-local Xiaomi account (non-root login)",
+        "Disable Crashlytics",
+        "Remove analytics and telemetry",
+        "Fix device connection (local core)",
+        "Unlock membership (client-side)"
+      ],
+      "required": [
+        "Use app-local Xiaomi account (non-root login)",
+        "Disable Crashlytics",
+        "Remove analytics and telemetry",
+        "Fix device connection (local core)",
+        "Unlock membership (client-side)"
+      ]
+    },
+    {
+      "app_name": "mi-fitness",
+      "source": "d3vv3",
+      "disable": [],
+      "force_enable": [
+        "Enable calendar sync",
+        "Enable camera settings",
+        "Force English locale",
+        "Fix login"
+      ],
+      "required": [
+        "Enable calendar sync",
+        "Enable camera settings",
+        "Force English locale",
+        "Fix login"
+      ]
     }
   ]
 }

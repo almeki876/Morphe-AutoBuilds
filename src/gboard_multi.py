@@ -1,9 +1,10 @@
-"""Gboard-only Morphe multi-source patch integration.
+"""Morphe multi-source patch integration (one leg, several bundles).
 
-Gboard is intentionally exceptional: the original request combines Jason's
-Gboard bundle with selected patches from Adobo and Morning-Entree on the same
-APK. Normal apps continue to use a single upstream bundle and its current
-defaults.
+Gboard combines Jason's bundle with selected patches from Adobo and
+Morning-Entree on the same APK. Mi Fitness combines callMeBeyonder and
+d3vv3 in one leg (user order 2026-12-26; conflict check: 9 patches,
+distinct names/targets, no overlap). Normal apps continue to use a
+single upstream bundle and its current defaults.
 
 The adapter works at the Morphe command boundary so the existing APK download,
 validation, reporting and signing pipeline stays unchanged. It asks the
@@ -43,6 +44,16 @@ CONFLICT_SUPPRESSED = {
     },
 }
 
+# app -> (primary source, extra sources, restrict primary to force_enable)
+MULTI_SOURCE_GROUPS = {
+    "gboard": (PRIMARY_SOURCE, EXTRA_SOURCES, False),
+    "mi-fitness": ("callmebeyonder", ("d3vv3",), True),
+}
+GROUP_PACKAGES = {
+    "gboard": GBOARD_PACKAGE,
+    "mi-fitness": "com.xiaomi.wearable",
+}
+
 _TEMP_FILES: list[Path] = []
 
 
@@ -68,20 +79,20 @@ def _find_bundle(source: str) -> Path:
     return candidates[0]
 
 
-def _requested_selection(source: str) -> set[str]:
+def _requested_selection(source: str, app: str = "gboard") -> set[str]:
     data = json.loads(Path("my-patch-config.json").read_text(encoding="utf-8"))
     for entry in data.get("patch_list", []):
-        if entry.get("app_name") == "gboard" and entry.get("source") == source:
+        if entry.get("app_name") == app and entry.get("source") == source:
             return {
                 str(name)
                 for name in (entry.get("force_enable") or [])
                 if str(name).strip()
             }
-    raise RuntimeError(f"Missing Gboard patch config for supplemental source {source}")
+    raise RuntimeError(f"Missing {app} patch config for supplemental source {source}")
 
 
-def _effective_selection(source: str) -> set[str]:
-    return _requested_selection(source) - CONFLICT_SUPPRESSED.get(source, set())
+def _effective_selection(source: str, app: str = "gboard") -> set[str]:
+    return _requested_selection(source, app) - CONFLICT_SUPPRESSED.get(source, set())
 
 
 def _bundle_entry(options: list[dict], bundle: Path) -> dict:
@@ -124,7 +135,10 @@ def _restrict_bundle(entry: dict, requested: set[str], source: str) -> None:
 
 
 def _create_options_file(
-    command: Sequence[str], primary_bundle: Path, extra_bundles: dict[str, Path]
+    command: Sequence[str],
+    primary_bundle: Path,
+    extra_bundles: dict[str, Path],
+    app: str = "gboard",
 ) -> Path:
     try:
         jar_index = list(command).index("-jar")
@@ -134,7 +148,7 @@ def _create_options_file(
         raise RuntimeError("Morphe CLI jar path is missing")
 
     tmp = tempfile.NamedTemporaryFile(
-        mode="w", suffix="-gboard-options.json", delete=False, encoding="utf-8"
+        mode="w", suffix=f"-{app}-options.json", delete=False, encoding="utf-8"
     )
     tmp.close()
     options_path = Path(tmp.name)
@@ -147,14 +161,15 @@ def _create_options_file(
         "-p",
         str(primary_bundle),
     ]
-    for source in EXTRA_SOURCES:
+    _primary, extra_sources, restrict_primary = MULTI_SOURCE_GROUPS[app]
+    for source in extra_sources:
         options_cmd.extend(["-p", str(extra_bundles[source])])
     options_cmd.extend(
-        ["--filter-package-name", GBOARD_PACKAGE, "--out", str(options_path)]
+        ["--filter-package-name", GROUP_PACKAGES[app], "--out", str(options_path)]
     )
 
     logging.info(
-        "Gboard multi-source: generating defaults from actual Jason/Adobo/Morning bundles"
+        "%s multi-source: generating options from actual bundles", app
     )
     # P-07 / reaudit2 H-2: options-create loads the third-party
     # bundles, so this child gets the same sanitized environment
@@ -175,23 +190,28 @@ def _create_options_file(
             part.strip() for part in (result.stdout, result.stderr) if part.strip()
         )
         raise RuntimeError(
-            "Morphe options-create failed for Gboard multi-source build"
+            f"Morphe options-create failed for {app} multi-source build"
             + (f": {detail[-2000:]}" if detail else "")
         )
 
     try:
         options = json.loads(options_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
-        raise RuntimeError("Morphe produced invalid Gboard options JSON") from error
+        raise RuntimeError(f"Morphe produced invalid {app} options JSON") from error
     if not isinstance(options, list):
-        raise RuntimeError("Morphe Gboard options JSON must be an array")
+        raise RuntimeError(f"Morphe {app} options JSON must be an array")
 
-    # Jason is deliberately untouched: its current bundle defaults are the
-    # authoritative Gboard baseline. Only supplemental bundles are restricted.
-    _bundle_entry(options, primary_bundle)
-    for source in EXTRA_SOURCES:
+    # Gboard: Jason defaults are the baseline, only supplemental bundles
+    # are restricted. Mi Fitness: both bundles are restricted to the
+    # conflict-reviewed explicit lists (9 patches total).
+    primary_entry = _bundle_entry(options, primary_bundle)
+    if restrict_primary:
+        _restrict_bundle(
+            primary_entry, _effective_selection(_primary, app), _primary
+        )
+    for source in extra_sources:
         entry = _bundle_entry(options, extra_bundles[source])
-        _restrict_bundle(entry, _effective_selection(source), source)
+        _restrict_bundle(entry, _effective_selection(source, app), source)
 
     options_path.write_text(
         json.dumps(options, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -200,29 +220,32 @@ def _create_options_file(
 
 
 def prepare_morphe_command(command: Sequence[str]) -> list[str]:
-    """Return a Gboard multi-source command, or the original command unchanged."""
+    """Return a multi-source command, or the original command unchanged."""
     cmd = list(command)
-    if os.getenv("APP_NAME") != "gboard" or os.getenv("SOURCE") != PRIMARY_SOURCE:
+    app = os.getenv("APP_NAME") or ""
+    group = MULTI_SOURCE_GROUPS.get(app)
+    if group is None or os.getenv("SOURCE") != group[0]:
         return cmd
+    primary_source, extra_sources, _restrict = group
     if "patch" not in cmd:
         return cmd
     if "--options-file" in cmd:
         raise RuntimeError(
-            "Gboard multi-source adapter cannot merge an existing --options-file"
+            f"{app} multi-source adapter cannot merge an existing --options-file"
         )
 
     try:
         primary_index = cmd.index("-p")
     except ValueError as error:
         raise RuntimeError(
-            "Gboard multi-source requires the current Morphe nested -p syntax"
+            f"{app} multi-source requires the current Morphe nested -p syntax"
         ) from error
     if primary_index + 1 >= len(cmd):
-        raise RuntimeError("Gboard primary patch bundle is missing")
+        raise RuntimeError(f"{app} primary patch bundle is missing")
 
     primary_bundle = Path(cmd[primary_index + 1])
-    extra_bundles = {source: _find_bundle(source) for source in EXTRA_SOURCES}
-    options_path = _create_options_file(cmd, primary_bundle, extra_bundles)
+    extra_bundles = {source: _find_bundle(source) for source in extra_sources}
+    options_path = _create_options_file(cmd, primary_bundle, extra_bundles, app)
 
     # --exclusive is global across all bundles. The generated options file
     # already contains per-bundle enabled states, so keeping --exclusive would
@@ -236,16 +259,17 @@ def prepare_morphe_command(command: Sequence[str]) -> list[str]:
     primary_index = cmd.index("-p")
     insert_at = primary_index + 2
     extra_args: list[str] = []
-    for source in EXTRA_SOURCES:
+    for source in extra_sources:
         extra_args.extend(["-p", str(extra_bundles[source])])
     cmd[insert_at:insert_at] = extra_args
 
     # Global option: place it immediately before the APK positional argument.
     cmd[-1:-1] = ["--options-file", str(options_path)]
     logging.info(
-        "Gboard multi-source enabled: Jason defaults + Adobo %s + Morning-Entree %s",
-        sorted(_effective_selection("adobo")),
-        sorted(_effective_selection("morning-entree")),
+        "%s multi-source enabled: primary %s + extras %s",
+        app,
+        primary_source,
+        {s: sorted(_effective_selection(s, app)) for s in extra_sources},
     )
     for source, suppressed in CONFLICT_SUPPRESSED.items():
         requested = _requested_selection(source)

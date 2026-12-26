@@ -31,46 +31,52 @@ source_labels = {
     'paresh': 'Paresh-Maheshwari',
     'dh6k': 'dh6k',
     'shaun-the-sheep-patches': 'shaun-the-sheep-patches',
+    'callmebeyonder': 'callMeBeyonder',
+    'd3vv3': 'd3vv3',
 }
 
 GBOARD_SOURCES = ('jason', 'adobo', 'morning-entree')
 GBOARD_SOURCE_LABEL = 'jasonwu1994 + jkennethcarino + Entree3k'
+# One leg, several patch sources (integrated build). Primary source is
+# the matrix identity; any group source update rebuilds the same APK.
+MULTI_SOURCE_GROUPS = {
+    'gboard': (GBOARD_SOURCES, GBOARD_SOURCE_LABEL),
+    'mi-fitness': (('callmebeyonder', 'd3vv3'), 'callMeBeyonder + d3vv3'),
+}
 
 
 def collapse_gboard_multi_source(items, all_config_items):
-    """Represent Gboard's three patch sources as one chained build target.
-
-    Any update to one of the three sources must rebuild the same integrated APK.
-    Jason stays the matrix/source identity because its version-pinned bundle is the
-    base compatibility authority; the patch step adds Adobo and Morning-Entree.
-    """
-    selected = [
-        item for item in items
-        if item.get('app_name') == 'gboard' and item.get('source') in GBOARD_SOURCES
-    ]
-    if not selected:
-        return items
-
-    jason = next(
-        (
-            item for item in all_config_items
-            if item.get('app_name') == 'gboard' and item.get('source') == 'jason'
-        ),
-        None,
-    )
-    if jason is None:
-        raise RuntimeError('Gboard multi-source build requires the jason config entry')
-
-    integrated = dict(jason)
-    integrated['patch_sources'] = list(GBOARD_SOURCES)
-    integrated['source_label'] = GBOARD_SOURCE_LABEL
-    return [
-        item for item in items
-        if not (
-            item.get('app_name') == 'gboard'
-            and item.get('source') in GBOARD_SOURCES
+    """Represent multi-source apps as one chained build target each."""
+    result = list(items)
+    for app, (sources, label) in MULTI_SOURCE_GROUPS.items():
+        selected = [
+            item for item in result
+            if item.get('app_name') == app and item.get('source') in sources
+        ]
+        if not selected:
+            continue
+        primary = next(
+            (
+                item for item in all_config_items
+                if item.get('app_name') == app
+                and item.get('source') == sources[0]
+            ),
+            None,
         )
-    ] + [integrated]
+        if primary is None:
+            raise RuntimeError(
+                f'{app} multi-source build requires the {sources[0]} config entry'
+            )
+        integrated = dict(primary)
+        integrated['patch_sources'] = list(sources)
+        integrated['source_label'] = label
+        result = [
+            item for item in result
+            if not (
+                item.get('app_name') == app and item.get('source') in sources
+            )
+        ] + [integrated]
+    return result
 
 
 with open("./my-patch-config.json", encoding="utf-8") as config_file:

@@ -1,0 +1,15 @@
+[
+    {
+        "name": "callmebeyonder"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "callMeBeyonder",
+        "repo": "morphe-patches",
+        "tag": "latest"
+    }
+]

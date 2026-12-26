@@ -109,6 +109,7 @@ NAME_OVERRIDES = {
     ("prime-video-android-tv", "ajstrick81"): "Prime Video (Android TV)",
     ("prime-video-android-tv", "ajstrick81-clone"): "Prime Video (Android TV) (Clone)",
     ("gboard", "jason"): "Gboard (Jason + Adobo + Morning-Entree)",
+    ("mi-fitness", "callmebeyonder"): "Mi Fitness (callMeBeyonder + d3vv3)",
     ("github", "amfakh"): "GitHub",
     ("soundcloud", "v4n1x"): "SoundCloud",
     ("wps-office", "gindoki19"): "WPS Office",
@@ -120,6 +121,7 @@ NAME_OVERRIDES = {
 # Targets covered by another target's single combined button.
 COMBINED_TARGETS = {
     ("gboard", "jason"): [("gboard", "adobo"), ("gboard", "morning-entree")],
+    ("mi-fitness", "callmebeyonder"): [("mi-fitness", "d3vv3")],
 }
 
 _ENTRY_RE = re.compile(r"### (?P<name>.+)\n\n<a href=\"(?P<href>[^\"]+)\"")
