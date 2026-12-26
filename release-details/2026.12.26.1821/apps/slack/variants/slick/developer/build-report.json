@@ -1,0 +1,114 @@
+{
+  "app_name": "slack",
+  "source": "slick",
+  "patch_source": "slick",
+  "source_name": "slick",
+  "version": "26.12.30.0",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [
+    "Slick Android"
+  ],
+  "requested_options": [],
+  "applying_count": 1,
+  "applied_patches": [
+    "Slick Android"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Cache cleaner",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Fix blank emoji names",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Feature flags",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Custom font",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Appearance",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show pronouns",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Nicknames",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Copy message details",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Character counter",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Clear URLs",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Message logger",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Copy reacted",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Who reacted",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Anonymize file names",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Last seen",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Local time",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Huddle noise suppression",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Silent typing",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Block telemetry",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [
+    "Slick Android"
+  ],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "slack-arm64-v8a-slick-v26.12.30.0.apk"
+  ],
+  "output_package": "com.Slack",
+  "output_version_code": 90016512
+}

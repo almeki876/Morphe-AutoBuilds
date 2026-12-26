@@ -1,0 +1,61 @@
+app=slack
+source=slick
+source_name=slick
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51926607519
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 09:23:04 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/slick/morphe-data (JAR-adjacent)
+2026-12-26 09:23:05 cli: INFO: Package name: com.Slack
+2026-12-26 09:23:05 cli: Most common compatible versions:
+2026-12-26 09:23:05 cli: 	26.12.30.0 (1 patch)
+2026-12-26 09:23:05 cli: 	26.12.20.0 (1 patch)
+2026-12-26 09:23:05 cli: 
+2026-12-26 09:23:05 list-versions for com.Slack took 4.0s
+2026-12-26 09:23:05 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/slick/morphe-data (JAR-adjacent)', 'INFO: Package name: com.Slack', 'Most common compatible versions:', '\t26.12.30.0 (1 patch)', '\t26.12.20.0 (1 patch)']
+2026-12-26 09:23:05 CLI parsed compatible versions: ['26.12.30.0', '26.12.20.0']
+2026-12-26 09:23:06 📦 Using pre-downloaded tools from tools/slick (2 files)
+2026-12-26 09:23:07 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-26 09:23:07 cli: INFO: Package name: com.Slack
+2026-12-26 09:23:07 cli: Most common compatible versions:
+2026-12-26 09:23:07 cli: 	26.12.30.0 (1 patch)
+2026-12-26 09:23:07 cli: 	26.12.20.0 (1 patch)
+2026-12-26 09:23:07 cli: 
+2026-12-26 09:23:08 list-versions for com.Slack took 1.3s
+2026-12-26 09:23:08 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.Slack', 'Most common compatible versions:', '\t26.12.30.0 (1 patch)', '\t26.12.20.0 (1 patch)']
+2026-12-26 09:23:08 CLI parsed compatible versions: ['26.12.30.0', '26.12.20.0']
+2026-12-26 09:23:17 APKPure history metadata status=200 package=com.Slack
+2026-12-26 09:23:17 APKPure history metadata found 20 release row(s) for com.Slack
+2026-12-26 09:23:17 ✓ APKPure resolved patch-required Android identity 26.12.30.0 -> 90016512 (26.12.30.0) via history API
+2026-12-26 09:23:17 ✓ APKPure resolved patch-required Android identity 26.12.20.0 -> 90016485 (26.12.20.0) via history API
+2026-12-26 09:23:17 🧩 Patch-compatible release identities for slack: 90016512 (26.12.30.0), 90016485 (26.12.20.0)
+2026-12-26 09:23:24 🧩 slack: latest compatible 26.12.30.0 is not cached but an older compatible version is; trying the bundle-specified latest through the providers first
+2026-12-26 09:23:24 versionCode resolution source for com.Slack 26.12.30.0: explicit-candidate
+2026-12-26 09:23:24 🔐 Trying fast gplaydl Google Play path: package=com.Slack exact-versionCode=90016512 (26.12.30.0)
+2026-12-26 09:23:25 ⚠️  Fast gplaydl failed for com.Slack: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 09:23:25 🔐 Downloading current release through playfetch Google Play: package=com.Slack device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 09:23:26 📥 playfetch payload progress: files=1 bytes=5160928
+2026-12-26 09:23:26 📥 playfetch payload progress: files=1 bytes=35651312
+2026-12-26 09:23:27 📥 playfetch payload progress: files=1 bytes=44072624
+2026-12-26 09:23:27 📥 playfetch payload progress: files=1 bytes=65011216
+2026-12-26 09:23:28 📥 playfetch payload progress: files=1 bytes=90176848
+2026-12-26 09:23:28 📥 playfetch payload progress: files=2 bytes=111962922
+2026-12-26 09:23:29 📥 playfetch payload progress: files=2 bytes=143190602
+2026-12-26 09:23:29 📥 playfetch payload progress: files=4 bytes=154248942
+2026-12-26 09:23:50 Japanese resources: present (aapt resource configuration)
+2026-12-26 09:23:50 ✅ playfetch Google Play hashes and manifest verified: package=com.Slack versionName=26.12.30.0 versionCode=90016512 files=3
+2026-12-26 09:23:54 Japanese resources: present (aapt resource configuration)
+2026-12-26 09:23:54 ✅ playfetch current Play release exactly matches requested candidate: package=com.Slack versionName=26.12.30.0 versionCode=90016512
+2026-12-26 09:23:59 Japanese resources: present (aapt resource configuration)
+2026-12-26 09:24:00 🪪 Verified APK identity: package=com.Slack versionName=26.12.30.0 versionCode=90016512
+2026-12-26 09:24:01 📥 Staged integrity-checked APK cache candidate: com.Slack 26.12.30.0 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 09:24:03 🧾 Recorded base APK source: slack 26.12.30.0 -> aurora-google-play
+2026-12-26 09:24:03 ✅ Google Play selected as APK origin for slack v26.12.30.0
+2026-12-26 09:24:04 Downloaded slack v26.12.30.0 from the provider chain into base-apk-input/slack-slick-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 09:23:25 ⚠️  Fast gplaydl failed for com.Slack: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: registe
+EOF
