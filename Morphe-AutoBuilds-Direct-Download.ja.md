@@ -204,7 +204,7 @@
 
 ### Speedtest
 
-リリース `2026.12.26.0235`（0日前）
+リリース `2026.12.26.0235`（1日前）
 
 [Speedtest (arm64-v8a) v7.1.2 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/speedtest-arm64-v8a-rushiranpise-v7.1.2.apk)
 
@@ -254,7 +254,7 @@
 
 ### Prime Video
 
-リリース `2026.12.26.0215`（0日前）
+リリース `2026.12.26.0215`（1日前）
 
 [Prime Video (arm64-v8a) v3.0.485.4147 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0215/prime-video-arm64-v8a-semicoloncolonel-v3.0.485.4147.apk)
 
@@ -534,7 +534,7 @@
 
 ### GitHub
 
-リリース `2026.12.26.0235`（0日前）
+リリース `2026.12.26.0235`（1日前）
 
 [GitHub (arm64-v8a) v1.289.1 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/github-arm64-v8a-amfakh-v1.289.1.apk)
 
@@ -568,7 +568,7 @@
 
 ### Speedtest
 
-リリース `2026.12.26.0235`（0日前）
+リリース `2026.12.26.0235`（1日前）
 
 [Speedtest (arm64-v8a) v7.1.6 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/speedtest-arm64-v8a-bholey-v7.1.6.apk)
 
@@ -664,7 +664,7 @@
 
 ### LINE
 
-リリース `2026.12.26.0235`（0日前）
+リリース `2026.12.26.0235`（1日前）
 
 [LINE (arm64-v8a) v26.20.0 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/line-arm64-v8a-andrewliang25-v26.20.0.apk)
 

@@ -202,7 +202,7 @@ Release `2026.12.25.1547` (1 day(s) old)
 
 ### Speedtest
 
-Release `2026.12.26.0235` (0 day(s) old)
+Release `2026.12.26.0235` (1 day(s) old)
 
 [Speedtest (arm64-v8a) v7.1.2 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/speedtest-arm64-v8a-rushiranpise-v7.1.2.apk)
 
@@ -252,7 +252,7 @@ Release `2026.12.26.2035` (0 day(s) old)
 
 ### Prime Video
 
-Release `2026.12.26.0215` (0 day(s) old)
+Release `2026.12.26.0215` (1 day(s) old)
 
 [Prime Video (arm64-v8a) v3.0.485.4147 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0215/prime-video-arm64-v8a-semicoloncolonel-v3.0.485.4147.apk)
 
@@ -532,7 +532,7 @@ Release `2026.12.26.1833` (0 day(s) old)
 
 ### GitHub
 
-Release `2026.12.26.0235` (0 day(s) old)
+Release `2026.12.26.0235` (1 day(s) old)
 
 [GitHub (arm64-v8a) v1.289.1 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/github-arm64-v8a-amfakh-v1.289.1.apk)
 
@@ -566,7 +566,7 @@ Release `2026.12.24.0807` (2 day(s) old)
 
 ### Speedtest
 
-Release `2026.12.26.0235` (0 day(s) old)
+Release `2026.12.26.0235` (1 day(s) old)
 
 [Speedtest (arm64-v8a) v7.1.6 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/speedtest-arm64-v8a-bholey-v7.1.6.apk)
 
@@ -662,7 +662,7 @@ Release `2026.12.18.0403` (8 day(s) old)
 
 ### LINE
 
-Release `2026.12.26.0235` (0 day(s) old)
+Release `2026.12.26.0235` (1 day(s) old)
 
 [LINE (arm64-v8a) v26.20.0 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/line-arm64-v8a-andrewliang25-v26.20.0.apk)
 
