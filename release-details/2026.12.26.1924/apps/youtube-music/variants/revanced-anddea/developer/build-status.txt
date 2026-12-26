@@ -1,0 +1,95 @@
+app=youtube-music
+source=revanced-anddea
+source_name=Anddea
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51933922110
+apk=youtube-music-arm64-v8a-revanced-anddea-v9.45.51.apk
+
+traceback_or_error_tail<<EOF
+[2m2026-12-26T10:45:50.614882Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.quic.quicProtocolPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.quic.quicProtocolPatch
+[2m2026-12-26T10:45:50.614888Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.refreshrate.appRefreshRatePatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.refreshrate.appRefreshRatePatch
+[2m2026-12-26T10:45:50.621680Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.refreshrate.appRefreshRatePatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.refreshrate.appRefreshRatePatch
+[2m2026-12-26T10:45:50.621702Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.share.shareSheetPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.share.shareSheetPatch
+[2m2026-12-26T10:45:50.623330Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.share.shareSheetPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.share.shareSheetPatch
+[2m2026-12-26T10:45:50.623350Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.thumbnails.bypassImageRegionRestrictionsPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.thumbnails.bypassImageRegionRestrictionsPatch
+[2m2026-12-26T10:45:50.623611Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.thumbnails.bypassImageRegionRestrictionsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.thumbnails.bypassImageRegionRestrictionsPatch
+[2m2026-12-26T10:45:50.623624Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.tracking.sanitizeUrlQueryPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.tracking.sanitizeUrlQueryPatch
+[2m2026-12-26T10:45:50.630747Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.tracking.sanitizeUrlQueryPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.tracking.sanitizeUrlQueryPatch
+[2m2026-12-26T10:45:50.630768Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.watchhistory.watchHistoryPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.watchhistory.watchHistoryPatch
+[2m2026-12-26T10:45:50.632095Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.watchhistory.watchHistoryPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.watchhistory.watchHistoryPatch
+[2m2026-12-26T10:45:50.632118Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.player.components.playerComponentsPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.player.components.playerComponentsPatch
+[2m2026-12-26T10:45:50.691105Z[0m [33m WARN[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.player.components.playerComponentsPatch[1m}[0m[2m:[0m "Enable smooth transition animation" is not supported in this version. Use YouTube Music 8.30.54 or earlier. [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.player.components.playerComponentsPatch
+[2m2026-12-26T10:45:50.691147Z[0m [33m WARN[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.player.components.playerComponentsPatch[1m}[0m[2m:[0m "Restore old comments popup panels" is not supported in this version. Use YouTube Music 8.30.54 or earlier. [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.player.components.playerComponentsPatch
+[2m2026-12-26T10:45:50.691197Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.player.components.playerComponentsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.player.components.playerComponentsPatch
+[2m2026-12-26T10:45:50.691218Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.fix.streamingdata.spoofStreamingDataPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.fix.streamingdata.spoofStreamingDataPatch
+[2m2026-12-26T10:45:50.822210Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.fix.streamingdata.spoofStreamingDataPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.fix.streamingdata.spoofStreamingDataPatch
+[2m2026-12-26T10:45:50.848433Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.returnyoutubeusername.returnYouTubeUsernamePatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.returnyoutubeusername.returnYouTubeUsernamePatch
+[2m2026-12-26T10:45:50.849365Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.returnyoutubeusername.returnYouTubeUsernamePatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.returnyoutubeusername.returnYouTubeUsernamePatch
+[2m2026-12-26T10:45:50.849386Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.sponsorblock.sponsorBlockPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.sponsorblock.sponsorBlockPatch
+[2m2026-12-26T10:45:50.850270Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.sponsorblock.sponsorBlockPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.sponsorblock.sponsorBlockPatch
+[2m2026-12-26T10:45:50.850291Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.video.audio.skipSilencePatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.video.audio.skipSilencePatch
+[2m2026-12-26T10:45:50.855350Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.video.audio.skipSilencePatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.video.audio.skipSilencePatch
+[2m2026-12-26T10:45:50.855372Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.video.playback.videoPlaybackPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.video.playback.videoPlaybackPatch
+[2m2026-12-26T10:45:50.868492Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.video.playback.videoPlaybackPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.video.playback.videoPlaybackPatch
+[2m2026-12-26T10:45:50.868520Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.flyoutmenu.components.flyoutMenuComponentsPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.flyoutmenu.components.flyoutMenuComponentsPatch
+[2m2026-12-26T10:45:50.882940Z[0m [33m WARN[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.flyoutmenu.components.flyoutMenuComponentsPatch[1m}[0m[2m:[0m "Enable compact dialog" is not supported in this version. Use YouTube Music 8.30.54 or earlier. [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.flyoutmenu.components.flyoutMenuComponentsPatch
+[2m2026-12-26T10:45:50.882996Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.flyoutmenu.components.flyoutMenuComponentsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.flyoutmenu.components.flyoutMenuComponentsPatch
+[2m2026-12-26T10:45:50.883015Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.layout.branding.customBrandingPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.layout.branding.customBrandingPatch
+[2m2026-12-26T10:45:51.414705Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.layout.branding.customBrandingPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.layout.branding.customBrandingPatch
+[2m2026-12-26T10:45:51.414753Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.layout.theme.darkThemePatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.layout.theme.darkThemePatch
+[2m2026-12-26T10:45:51.470257Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.layout.theme.darkThemePatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.layout.theme.darkThemePatch
+[2m2026-12-26T10:45:51.470309Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.navigation.components.navigationBarComponentsPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.navigation.components.navigationBarComponentsPatch
+[2m2026-12-26T10:45:51.516453Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.navigation.components.navigationBarComponentsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.navigation.components.navigationBarComponentsPatch
+[2m2026-12-26T10:45:51.538854Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.potoken.poTokenProviderPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.potoken.poTokenProviderPatch
+[2m2026-12-26T10:45:51.541700Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.potoken.poTokenProviderPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.misc.potoken.poTokenProviderPatch
+[2m2026-12-26T10:45:51.541732Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.gms.gmsCoreSupportPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.gms.gmsCoreSupportPatch
+[2m2026-12-26T10:45:51.638228Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.gms.gmsCoreSupportPatch[1m}[0m[2m:[0m Routed 138 Play services constants through the app's provider choice [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.gms.gmsCoreSupportPatch
+[2m2026-12-26T10:45:51.638320Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.returnyoutubedislike.returnYouTubeDislikePatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.returnyoutubedislike.returnYouTubeDislikePatch
+[2m2026-12-26T10:45:51.639128Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.returnyoutubedislike.returnYouTubeDislikePatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.returnyoutubedislike.returnYouTubeDislikePatch
+[2m2026-12-26T10:45:51.639156Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.ads.general.adsPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.ads.general.adsPatch
+[2m2026-12-26T10:45:51.732816Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.ads.general.adsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.ads.general.adsPatch
+[2m2026-12-26T10:45:51.732859Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.interaction.downloads.downloadsPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.interaction.downloads.downloadsPatch
+[2m2026-12-26T10:45:51.748120Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.interaction.downloads.downloadsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.interaction.downloads.downloadsPatch
+[2m2026-12-26T10:45:51.748151Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.interaction.downloads.unlockSmartDownloadsPatch[1m}[0m[2m:[0m patch started [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.interaction.downloads.unlockSmartDownloadsPatch
+[2m2026-12-26T10:45:51.750374Z[0m [32m INFO[0m [1mpatch[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.interaction.downloads.unlockSmartDownloadsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.interaction.downloads.unlockSmartDownloadsPatch
+[2m2026-12-26T10:45:51.752228Z[0m [32m INFO[0m [1mafter_dependents[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.layout.visual.visualPreferencesIconsPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.layout.visual.visualPreferencesIconsPatch
+[2m2026-12-26T10:45:51.754327Z[0m [32m INFO[0m [1mafter_dependents[0m[1m{[0m[3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.gms.gmsCoreSupportPatch[1m}[0m[2m:[0m patch applied [3mpatch[0m[2m=[0mrvx-patches/app.morphe.patches.music.utils.gms.gmsCoreSupportPatch
+[2m2026-12-26T10:45:51.944480Z[0m [32m INFO[0m patch application finished
+[2m2026-12-26T10:45:51.974742Z[0m [32m INFO[0m phase started [3mphase[0m[2m=[0m"write_unsigned_artifacts"
+[2m2026-12-26T10:45:52.006352Z[0m [32m INFO[0m [1mwrite_files[0m[2m:[0m serializing APK output [3mdex_entry_count[0m[2m=[0m16 [3mdex_rewrite_count[0m[2m=[0m17 [3mstrip_signatures[0m[2m=[0mtrue
+[2m2026-12-26T10:45:52.368012Z[0m [32m INFO[0m phase started [3mphase[0m[2m=[0m"load_signing_key"
+[2m2026-12-26T10:45:52.369263Z[0m [32m INFO[0m phase started [3mphase[0m[2m=[0m"sign_artifacts"
+[2m2026-12-26T10:45:52.389704Z[0m [32m INFO[0m patched APK written [3mpath[0m[2m=[0m/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/youtube-music-arm64-v8a-patch-v9.45.51.apk
+[2m2026-12-26T10:45:52.429038Z[0m [32m INFO[0m patch run finished [3mapplied[0m[2m=[0m50 [3mdependencies[0m[2m=[0m47 [3mskipped[0m[2m=[0m0 [3munmountable[0m[2m=[0m0 [3mfailed[0m[2m=[0m0
+[2m2026-12-26T10:45:52.429055Z[0m [32m INFO[0m patched output ready [3mpath[0m[2m=[0m/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/youtube-music-arm64-v8a-patch-v9.45.51.apk
+2026-12-26 10:45:52 Validated patched APK: 79647540 bytes (ABIs: arm64-v8a)
+2026-12-26 10:45:55 Normalized patched APK ZIP headers
+2026-12-26 10:45:55 Japanese resources: present (aapt resource configuration)
+2026-12-26 10:45:55 patched output identity mismatch: verified bill.youtube.music 9.45.51 (2147483647)
+2026-12-26 10:45:55 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-26 10:45:55 [SIZE] patched: 78075084 bytes (youtube-music-arm64-v8a-patch-v9.45.51.apk)
+2026-12-26 10:45:55 versionCode floor for bill.youtube.music: 2147483647 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-26 10:45:58 Japanese resources: present (aapt resource configuration)
+2026-12-26 10:45:58 signed output identity mismatch: verified bill.youtube.music 9.45.51 (2147483647)
+2026-12-26 10:45:58 [SIZE] signed: 78723175 bytes (youtube-music-arm64-v8a-revanced-anddea-v9.45.51.apk)
+✅ APK built: youtube-music-arm64-v8a-revanced-anddea-v9.45.51.apk
+✅ Built arm64-v8a: youtube-music-arm64-v8a-revanced-anddea-v9.45.51.apk
+
+🎯 1 APK(s) built for 'youtube-music':
+   📱 youtube-music-arm64-v8a-revanced-anddea-v9.45.51.apk
+EOF
+
+error_lines<<EOF
+2026-12-26 10:30:29 Request GET /repos/REAndroid/APKEditor/releases/tags/V1.4.9 failed with 403: rate limit exceeded
+[2m2026-12-26T10:45:52.429038Z[0m [32m INFO[0m patch run finished [3mapplied[0m[2m=[0m50 [3mdependencies[0m[2m=[0m47 [3mskipped[0m[2m=[0m0 [3munmountable[0m[2m=[0m0 [3mfailed[0m[2m=[0m0
+EOF

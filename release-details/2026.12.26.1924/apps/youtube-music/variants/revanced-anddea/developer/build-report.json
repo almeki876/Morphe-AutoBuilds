@@ -1,0 +1,259 @@
+{
+  "app_name": "youtube-music",
+  "source": "revanced-anddea",
+  "patch_source": "revanced-anddea",
+  "source_name": "revanced-anddea",
+  "version": "9.45.51",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [
+    "Change version code",
+    "Custom branding for YouTube Music",
+    "Disable music video in album",
+    "Hide overlay filter",
+    "Hide player overlay filter"
+  ],
+  "requested_options": [
+    {
+      "patch": "Custom branding for YouTube Music",
+      "key": "appIcon",
+      "value": "custom"
+    },
+    {
+      "patch": "Custom branding for YouTube Music",
+      "key": "customIcon",
+      "value": "patch-assets/anddea/youtube-music/xisr_yellow"
+    },
+    {
+      "patch": "Custom branding for YouTube Music",
+      "key": "customName",
+      "value": "RVA Music"
+    },
+    {
+      "patch": "Dark theme",
+      "key": "darkThemeBackgroundColor",
+      "value": "@android:color/black"
+    },
+    {
+      "patch": "Dark theme",
+      "key": "materialYou",
+      "value": false
+    },
+    {
+      "patch": "GmsCore support",
+      "key": "gmsCoreVendorGroupId",
+      "value": "app.revanced"
+    },
+    {
+      "patch": "GmsCore support",
+      "key": "checkGmsCore",
+      "value": true
+    },
+    {
+      "patch": "GmsCore support",
+      "key": "disableCoreServices",
+      "value": false
+    },
+    {
+      "patch": "GmsCore support",
+      "key": "packageNameYouTube",
+      "value": "bill.youtube"
+    },
+    {
+      "patch": "GmsCore support",
+      "key": "packageNameYouTubeMusic",
+      "value": "bill.youtube.music"
+    },
+    {
+      "patch": "GmsCore support",
+      "key": "patchAllManifest",
+      "value": true
+    },
+    {
+      "patch": "Player components",
+      "key": "swipeToDismissMiniPlayer",
+      "value": true
+    },
+    {
+      "patch": "Settings for YouTube Music",
+      "key": "insertPosition",
+      "value": "pref_key_parent_tools"
+    },
+    {
+      "patch": "Settings for YouTube Music",
+      "key": "rvxSettingsLabel",
+      "value": "RVA"
+    },
+    {
+      "patch": "Translations for YouTube Music",
+      "key": "customTranslations",
+      "value": ""
+    },
+    {
+      "patch": "Translations for YouTube Music",
+      "key": "selectedTranslations",
+      "value": "bg-rBG, bn, cs-rCZ, el-rGR, es-rES, fr-rFR, hu-rHU, id-rID, in, it-rIT, ja-rJP, ko-rKR, nl-rNL, pl-rPL, pt-rBR, ro-rRO, ru-rRU, ta-rIN, tr-rTR, uk-rUA, vi-rVN, zh-rCN, zh-rTW"
+    },
+    {
+      "patch": "Translations for YouTube Music",
+      "key": "selectedStringResources",
+      "value": "af, am, ar, ar-rXB, as, az, b+es+419, b+sr+Latn, be, bg, bn, bs, ca, cs, da, de, el, en-rAU, en-rCA, en-rGB, en-rIN, en-rXA, en-rXC, es, es-rUS, et, eu, fa, fi, fil-rPH, fr, fr-rCA, gl, gu, hi, hr, hu, hy, id, in, is, it, iw, ja, ka, kk, km, kn, ko, ky, lo, lt, lv, mk, ml, mn, mr, ms, my, nb, ne, nl, no, or, pa, pl, pt, pt-rBR, pt-rPT, ro, ru, si, sk, sl, sq, sr, sv, sw, ta, te, th, tl, tr, uk, ur, uz, vi, zh, zh-rCN, zh-rHK, zh-rTW, zu"
+    },
+    {
+      "patch": "Visual preferences icons for YouTube Music",
+      "key": "settingsMenuIcon",
+      "value": "extension"
+    },
+    {
+      "patch": "Visual preferences icons for YouTube Music",
+      "key": "applyToAll",
+      "value": true
+    },
+    {
+      "patch": "Change version code",
+      "key": "versionCode",
+      "value": "2147483647"
+    }
+  ],
+  "applying_count": null,
+  "applied_patches": [
+    "Change version code",
+    "Hide account components",
+    "Hide action bar components",
+    "Hide ads",
+    "Flyout menu components",
+    "Force original audio",
+    "Disable forced auto captions",
+    "Hide layout components",
+    "Remove viewer discretion dialog",
+    "Enable landscape mode",
+    "Restore old style library shelf",
+    "Disable dislike redirection",
+    "Disable Cairo splash animation",
+    "Spoof app version for lyrics",
+    "Change start page",
+    "Casting",
+    "Track crossfade",
+    "Downloads",
+    "Unlock smart downloads",
+    "Custom branding for YouTube Music",
+    "Glass menus",
+    "Settings menu filter",
+    "Third-party lyrics",
+    "Hide overlay filter",
+    "Hide player overlay filter",
+    "Theme",
+    "Translations for YouTube Music",
+    "Visual preferences icons for YouTube Music",
+    "Disable music video in album",
+    "Remove background playback restrictions",
+    "Bitrate default value",
+    "Enable debug logging",
+    "PoToken provider",
+    "Disable QUIC protocol",
+    "App refresh rate",
+    "Change share sheet",
+    "Bypass image region restrictions",
+    "Sanitize sharing links",
+    "Watch history",
+    "Navigation bar components",
+    "Player components",
+    "Certificate spoof",
+    "Spoof video streams",
+    "GmsCore support",
+    "Return YouTube Dislike",
+    "Return YouTube Username",
+    "Settings for YouTube Music",
+    "SponsorBlock",
+    "Skip silence",
+    "Video playback"
+  ],
+  "excluded_patches": [
+    {
+      "name": "Spoof app version",
+      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
+    },
+    {
+      "name": "Enable compact dialog",
+      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
+    },
+    {
+      "name": "Hide handle",
+      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
+    },
+    {
+      "name": "Enable smooth transition animation",
+      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
+    },
+    {
+      "name": "Restore old comments popup panels",
+      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
+    }
+  ],
+  "skipped_patches": [],
+  "disabled_patches": [
+    "Spoof app version",
+    "Enable compact dialog",
+    "Hide handle",
+    "Enable smooth transition animation",
+    "Restore old comments popup panels"
+  ],
+  "feature_failures": [
+    {
+      "name": "Spoof app version",
+      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
+    },
+    {
+      "name": "Enable compact dialog",
+      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
+    },
+    {
+      "name": "Hide handle",
+      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
+    },
+    {
+      "name": "Enable smooth transition animation",
+      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
+    },
+    {
+      "name": "Restore old comments popup panels",
+      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
+    },
+    {
+      "name": "Hide handle",
+      "reason": "[unsupported] not supported in this APK version. Use YouTube Music 8.30.54 or earlier. \u001b[3mpatch\u001b[0m\u001b[2m=\u001b[0mrvx-patches/app.morphe.patches.music.account.components.accountComponentsPatch"
+    },
+    {
+      "name": "Change action bar position",
+      "reason": "[unsupported] not supported in this APK version. Use YouTube Music versions up to 9.15. \u001b[3mpatch\u001b[0m\u001b[2m=\u001b[0mrvx-patches/app.morphe.patches.music.actionbar.components.actionBarComponentsPatch"
+    },
+    {
+      "name": "Enable smooth transition animation",
+      "reason": "[unsupported] not supported in this APK version. Use YouTube Music 8.30.54 or earlier. \u001b[3mpatch\u001b[0m\u001b[2m=\u001b[0mrvx-patches/app.morphe.patches.music.player.components.playerComponentsPatch"
+    },
+    {
+      "name": "Restore old comments popup panels",
+      "reason": "[unsupported] not supported in this APK version. Use YouTube Music 8.30.54 or earlier. \u001b[3mpatch\u001b[0m\u001b[2m=\u001b[0mrvx-patches/app.morphe.patches.music.player.components.playerComponentsPatch"
+    },
+    {
+      "name": "Enable compact dialog",
+      "reason": "[unsupported] not supported in this APK version. Use YouTube Music 8.30.54 or earlier. \u001b[3mpatch\u001b[0m\u001b[2m=\u001b[0mrvx-patches/app.morphe.patches.music.flyoutmenu.components.flyoutMenuComponentsPatch"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [
+    "Custom branding for YouTube Music"
+  ],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "youtube-music-arm64-v8a-revanced-anddea-v9.45.51.apk"
+  ],
+  "output_package": "bill.youtube.music",
+  "output_version_code": 2147483647
+}

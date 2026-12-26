@@ -1,0 +1,87 @@
+app=youtube-music
+source=revanced-anddea
+source_name=Anddea
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51933922110
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-26 10:25:38 Reseam compatible versions for com.google.android.apps.youtube.music: ['9.45.51', '9.40.51', '9.15.51', '8.30.54', '8.28.54', '8.12.54', '7.25.53', '6.20.51']
+2026-12-26 10:25:38 📦 Using pre-downloaded tools from tools/revanced-anddea (4 files)
+2026-12-26 10:25:38 Reseam compatible versions for com.google.android.apps.youtube.music: ['9.45.51', '9.40.51', '9.15.51', '8.30.54', '8.28.54', '8.12.54', '7.25.53', '6.20.51']
+2026-12-26 10:25:45 APKPure history metadata status=200 package=com.google.android.apps.youtube.music
+2026-12-26 10:25:45 APKPure history metadata found 20 release row(s) for com.google.android.apps.youtube.music
+2026-12-26 10:25:45 ✓ APKPure resolved patch-required Android identity 9.45.51 -> 94551240 (9.45.51) via history API
+2026-12-26 10:25:46 APKPure CMS archive found 64 release row(s) for com.google.android.apps.youtube.music
+2026-12-26 10:25:46 APKPure CMS archive lists 2 versionCodes for 9.40.51 (no ABI metadata); trying 94051230 first, alternates 94051240
+2026-12-26 10:25:46 ✓ APKPure resolved patch-required Android identity 9.15.51 -> 91551240 (9.15.51) via CMS archive
+2026-12-26 10:25:46 ✓ APKPure resolved patch-required Android identity 8.30.54 -> 83054240 (8.30.54) via CMS archive
+2026-12-26 10:25:46 APKPure CMS archive lists 2 versionCodes for 6.20.51 (no ABI metadata); trying 62051230 first, alternates 62051240
+2026-12-26 10:25:46 Uptodown API byPackagename status=526 package=com.google.android.apps.youtube.music
+2026-12-26 10:25:46 Uptodown API package search status=526 package=com.google.android.apps.youtube.music
+2026-12-26 10:25:46 Patch identity lookup via androidapksfree failed for youtube-music: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-26 10:26:02 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube-music/
+2026-12-26 10:26:02 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube-music/youtube-music-8-28-54-release/
+2026-12-26 10:26:06 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.apps.youtube.music+8.28.54
+2026-12-26 10:26:09 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=youtube-music+8.28.54
+2026-12-26 10:26:13 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube-music/youtube-music-8-12-54-release/
+2026-12-26 10:26:17 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.apps.youtube.music+8.12.54
+2026-12-26 10:26:20 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=youtube-music+8.12.54
+2026-12-26 10:26:23 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/youtube-music/youtube-music-7-25-53-release/
+2026-12-26 10:26:27 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.apps.youtube.music+7.25.53
+2026-12-26 10:26:30 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=youtube-music+7.25.53
+2026-12-26 10:26:31 ✓ Aptoide resolved patch-required Android identity 94551240 (9.45.51) -> 94551240 (9.45.51)
+2026-12-26 10:26:31 Patch identity lookup via apkcombo failed for youtube-music: interactive bot protection returned HTTP 403 for https://apkcombo.com/com.google.android.apps.youtube.music/com.google.android.apps.youtube.music/old-versions/
+2026-12-26 10:26:31 🧩 Patch-compatible release identities for youtube-music: 94551240 (9.45.51), 94051230 (9.40.51), 91551240 (9.15.51), 83054240 (8.30.54), 8.28.54, 8.12.54, 7.25.53, 62051230 (6.20.51)
+2026-12-26 10:26:38 🧩 youtube-music: latest compatible 9.45.51 is not cached but an older compatible version is; trying the bundle-specified latest through the providers first
+2026-12-26 10:26:38 versionCode resolution source for com.google.android.apps.youtube.music 9.45.51: explicit-candidate
+2026-12-26 10:26:38 🔐 Trying fast gplaydl Google Play path: package=com.google.android.apps.youtube.music exact-versionCode=94551240 (9.45.51)
+2026-12-26 10:26:39 ⚠️  Fast gplaydl failed for com.google.android.apps.youtube.music: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-26 10:26:39 🔐 Downloading current release through playfetch Google Play: package=com.google.android.apps.youtube.music device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-26 10:26:40 📥 playfetch payload progress: files=1 bytes=14679952
+2026-12-26 10:26:40 📥 playfetch payload progress: files=1 bytes=48234128
+2026-12-26 10:26:41 📥 playfetch payload progress: files=1 bytes=50331264
+2026-12-26 10:26:41 📥 playfetch payload progress: files=1 bytes=73399760
+2026-12-26 10:26:42 📥 playfetch payload progress: files=4 bytes=83816729
+2026-12-26 10:26:51 Observed signer certificate SHA-256 for com.google.android.apps.youtube.music-google-play.apks: 6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1, a2a1ad7ba7f41dfca4514e2afeb90691719af6d0fdbed4b09bbf0ed897701ceb
+2026-12-26 10:26:52 Japanese resources: present (aapt resource configuration)
+2026-12-26 10:26:52 ✅ playfetch Google Play hashes and manifest verified: package=com.google.android.apps.youtube.music versionName=9.51.51 versionCode=95151240 files=3
+2026-12-26 10:26:53 Observed signer certificate SHA-256 for com.google.android.apps.youtube.music-google-play.apks: 6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1, a2a1ad7ba7f41dfca4514e2afeb90691719af6d0fdbed4b09bbf0ed897701ceb
+2026-12-26 10:26:54 ⚠️  playfetch current release did not satisfy exact 94551240 (9.45.51) for com.google.android.apps.youtube.music; trying apkeep
+2026-12-26 10:26:54 🔐 Downloading current release through apkeep Google Play: package=com.google.android.apps.youtube.music device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-26 10:26:55 📥 apkeep payload progress: files=3 bytes=46456110
+2026-12-26 10:26:56 📥 apkeep payload progress: files=3 bytes=83814202
+2026-12-26 10:27:03 Observed signer certificate SHA-256 for com.google.android.apps.youtube.music-google-play.apks: 6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1, a2a1ad7ba7f41dfca4514e2afeb90691719af6d0fdbed4b09bbf0ed897701ceb
+2026-12-26 10:27:04 Japanese resources: present (aapt resource configuration)
+2026-12-26 10:27:04 ✅ apkeep Google Play manifest verified: package=com.google.android.apps.youtube.music versionName=9.51.51 versionCode=95151240
+2026-12-26 10:27:05 Observed signer certificate SHA-256 for com.google.android.apps.youtube.music-google-play.apks: 6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1, a2a1ad7ba7f41dfca4514e2afeb90691719af6d0fdbed4b09bbf0ed897701ceb
+2026-12-26 10:27:06 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-26 10:27:24    clone/patch/build finished in 19s
+2026-12-26 10:27:29    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 3s
+2026-12-26 10:27:32 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-26 10:27:32 🔐 Retrying Google Play with a fresh local JP device profile: package=com.google.android.apps.youtube.music exact-versionCode=94551240 (9.45.51)
+2026-12-26 10:27:34 📥 gplaydl payload progress: files=4 bytes=3699550
+2026-12-26 10:27:35 📥 gplaydl payload progress: files=4 bytes=11786982
+2026-12-26 10:27:35 📥 gplaydl payload progress: files=4 bytes=21707392
+2026-12-26 10:27:36 📥 gplaydl payload progress: files=4 bytes=32171024
+2026-12-26 10:27:36 📥 gplaydl payload progress: files=4 bytes=43659106
+2026-12-26 10:27:37 📥 gplaydl payload progress: files=4 bytes=55842636
+2026-12-26 10:27:37 📥 gplaydl payload progress: files=4 bytes=67230980
+2026-12-26 10:27:38 📥 gplaydl payload progress: files=4 bytes=82816116
+2026-12-26 10:27:38 📥 gplaydl payload progress: files=4 bytes=86563556
+2026-12-26 10:27:38 gplaydl collected 4 APK file(s) for com.google.android.apps.youtube.music: com.google.android.apps.youtube.music-94551240-config.en.apk, com.google.android.apps.youtube.music-94551240-config.ja.apk, com.google.android.apps.youtube.music-94551240-config.xxhdpi.apk, com.google.android.apps.youtube.music-94551240.apk
+2026-12-26 10:27:47 Observed signer certificate SHA-256 for com.google.android.apps.youtube.music-google-play.apks: 6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1, a2a1ad7ba7f41dfca4514e2afeb90691719af6d0fdbed4b09bbf0ed897701ceb
+2026-12-26 10:27:48 Japanese resources: present (aapt resource configuration)
+2026-12-26 10:27:48 🪪 Verified APK identity: package=com.google.android.apps.youtube.music versionName=9.45.51 versionCode=94551240
+2026-12-26 10:27:49 📥 Staged integrity-checked APK cache candidate: com.google.android.apps.youtube.music 9.45.51 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-26 10:27:49 🧾 Recorded base APK source: youtube-music 9.45.51 -> aurora-google-play
+2026-12-26 10:27:49 ✅ Google Play selected as APK origin for youtube-music v9.45.51
+2026-12-26 10:27:50 Downloaded youtube-music v9.45.51 from the provider chain into base-apk-input/youtube-music-revanced-anddea-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-26 10:25:46 Patch identity lookup via androidapksfree failed for youtube-music: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-26 10:26:31 Patch identity lookup via apkcombo failed for youtube-music: interactive bot protection returned HTTP 403 for https://apkcombo.com/com.google.android.apps.youtube.music/com.google.android.apps.youtube.music/old-versions/
+2026-12-26 10:26:39 ⚠️  Fast gplaydl failed for com.google.android.apps.youtube.music: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fi
+EOF

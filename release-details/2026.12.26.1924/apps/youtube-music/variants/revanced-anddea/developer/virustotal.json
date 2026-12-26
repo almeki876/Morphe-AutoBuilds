@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "youtube-music-revanced-anddea-arm64-v8a.apks",
+      "sha256": "336095d5f89d1013136f482a4397eb252ca8190d9566a09e867db6e305aa33f1",
+      "size": 40760746,
+      "analysis_id": "YmViZGQ5NDk0ZDEwZWY1NzU5MWU1MmJkMWJjNmY4OTc6MTc5ODI3ODczNg==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 63,
+      "timeout": 2,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/336095d5f89d1013136f482a4397eb252ca8190d9566a09e867db6e305aa33f1/detection",
+      "last_analysis_date": 1798278736,
+      "reanalyzed": false
+    }
+  ]
+}
