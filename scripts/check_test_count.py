@@ -312,7 +312,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-26 anddea Reseam wiring, exception removed (+3 net:
 # test_reseam_index conversion/exclusions/kind-isolation/command,
 # test_check_upstream_sources reseam-accepted) -- floor 3262 + 3 = 3265.
-MINIMUM_DISCOVERED_TESTS = 3265
+# 2026-12-26 Slack aggregate-only selection guard (+1,
+# test_validate_repository) -- floor 3265 + 1 = 3266.
+MINIMUM_DISCOVERED_TESTS = 3266
 
 
 def count_discovered(root: Path = ROOT) -> int:

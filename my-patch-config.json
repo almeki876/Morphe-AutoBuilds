@@ -917,18 +917,6 @@
       "source": "slick",
       "disable": [],
       "force_enable": [
-        "Cache cleaner",
-        "Fix blank emoji names",
-        "Feature flags",
-        "Custom font",
-        "Appearance",
-        "Show pronouns",
-        "Message logger",
-        "Who reacted",
-        "Anonymize file names",
-        "Last seen",
-        "Silent typing",
-        "Block telemetry",
         "Slick Android"
       ],
       "required": [

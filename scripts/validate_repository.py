@@ -145,6 +145,14 @@ EXPLICIT_PATCH_SELECTION_EXCEPTIONS = {
     ("slack", "slick"),
     ("prime-video-android-tv", "ajstrick81-clone"),
 }
+# Aggregate patches that already include every feature patch in their
+# bundle. Enabling the aggregate together with its constituent patches
+# makes the upstream selection guard reject the whole selection
+# (Slack/slick v1.5.0, 2026-12-26: all 13 selected patches failed).
+# Such a leg must force_enable the aggregate patch alone.
+AGGREGATE_ONLY_PATCHES = {
+    ("slack", "slick"): "Slick Android",
+}
 PACKAGE_RE = re.compile(r"^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$")
 WORKFLOW_SCRIPT_RE = re.compile(
     r"\bpython(?:3(?:\.\d+)?)?\s+(?:-m\s+)?"
@@ -414,6 +422,14 @@ def _validate_patch_config(
                     "and would never be applied (exclusive mode): "
                     + ", ".join(unapplied_required)
                 )
+        aggregate = AGGREGATE_ONLY_PATCHES.get(pair)
+        if aggregate is not None and force_enable != [aggregate]:
+            validation.error(
+                f"{context}.force_enable must be exactly "
+                f"['{aggregate}']: the aggregate patch already includes "
+                "its constituent patches, and enabling both makes the "
+                "upstream selection guard reject the whole selection"
+            )
     return pairs
 
 

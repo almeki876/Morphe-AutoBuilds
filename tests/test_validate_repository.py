@@ -80,11 +80,30 @@ class PatchConfigValidationTests(unittest.TestCase):
                 "required": ["Slick Android"],
             }
         )
-        self.assertEqual(len(result.errors), 1)
-        self.assertIn("required patches are not in force_enable", result.errors[0])
-        self.assertIn("Slick Android", result.errors[0])
+        self.assertTrue(
+            any(
+                "required patches are not in force_enable" in error
+                and "Slick Android" in error
+                for error in result.errors
+            ),
+            result.errors,
+        )
 
-    def test_required_inside_force_enable_is_accepted(self) -> None:
+    def test_aggregate_patch_alone_is_accepted(self) -> None:
+        result = self._validate(
+            {
+                "app_name": "slack",
+                "source": "slick",
+                "force_enable": ["Slick Android"],
+                "required": ["Slick Android"],
+            }
+        )
+        self.assertEqual(result.errors, [])
+
+    def test_aggregate_plus_constituents_is_rejected(self) -> None:
+        # Slack/slick v1.5.0 selection guard rejects the aggregate
+        # "Slick Android" enabled together with its constituent
+        # patches; every selected patch then fails (2026-12-26).
         result = self._validate(
             {
                 "app_name": "slack",
@@ -93,7 +112,8 @@ class PatchConfigValidationTests(unittest.TestCase):
                 "required": ["Slick Android"],
             }
         )
-        self.assertEqual(result.errors, [])
+        self.assertEqual(len(result.errors), 1)
+        self.assertIn("must be exactly ['Slick Android']", result.errors[0])
 
 
 class _TempRootTestCase(unittest.TestCase):
@@ -156,7 +176,7 @@ class UnknownKeyValidationTests(_TempRootTestCase):
                 "my-patch-config.json",
                 {
                     "patch_list": [
-                        {"app_name": "slack", "source": "slick", "disbale": []}
+                        {"app_name": "slack", "source": "slick", "force_enable": ["Slick Android"], "disbale": []}
                     ]
                 },
             )
