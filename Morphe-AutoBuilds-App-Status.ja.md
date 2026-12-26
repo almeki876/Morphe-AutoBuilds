@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
 
-- 生成日時: 2026-12-26 16:23 JST
+- 生成日時: 2026-12-26 02:46 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -62,9 +62,9 @@
 | Gboard | jasonwu1994 | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | OK |
 | Gboard | jkennethcarino | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | jasonwu1994版に統合 |
 | Gboard | Entree3k | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | jasonwu1994版に統合 |
-| Gboard | abotmaker | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | jasonwu1994版に統合 |
-| Gboard | leverageinventions | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | jasonwu1994版に統合 |
-| Gboard | encarnian | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-26 00:54 | jasonwu1994版に統合 |
+| Gboard | abotmaker | — | — | 未ビルド |
+| Gboard | leverageinventions | — | — | 未ビルド |
+| Gboard | encarnian | — | — | 未ビルド |
 | Gboard | Akshayykadam | — | — | 未ビルド |
 | Gboard | nanbeimerco | — | — | 未ビルド |
 | Gboard | vortexnode | — | — | 未ビルド |
@@ -107,8 +107,6 @@
 | FFmpeg Media Encoder | shuhaibnc | `6.1.3_1` | 2026-12-25 13:07 | OK |
 | Video to MP3 | shuhaibnc | `2.2.7.1` | 2026-12-25 13:07 | OK |
 | XRecorder | hoodles | `2.5.1.1` | 2026-12-24 08:59 | 未ビルド |
-| Mi Fitness | callMeBeyonder | `3.60.0i` | 2026-12-26 16:14 | 未ビルド |
-| Mi Fitness | d3vv3 | `3.60.0i` | 2026-12-26 16:14 | callMeBeyonder版に統合 |
 
 ## 取得元の順位 (Provider order)
 
@@ -193,4 +191,3 @@
 - **Tasker**: 順位: Google Play → GitHub → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid → APKMirror / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗10・ゲート却下0; APKPure 成功8・失敗0・ゲート却下0; F-Droid 成功0・失敗3・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0
 - **FFmpeg Media Encoder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功0・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功14・失敗0・ゲート却下0
 - **Video to MP3**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Mi Fitness**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0

@@ -482,6 +482,18 @@ class ReleaseDetailsExclusionTests(unittest.TestCase):
                             "status": "success",
                             "version": "1.0",
                             "applied_patches": ["Patch"],
+                            # Gboard legs must report their fixed
+                            # side-by-side package (2026-12-26).
+                            **(
+                                {
+                                    "output_package": (
+                                        "dev.jason.com.google.android"
+                                        ".inputmethod.latin"
+                                    )
+                                }
+                                if app == "gboard"
+                                else {}
+                            ),
                         }
                     ),
                     encoding="utf-8",
@@ -524,12 +536,33 @@ class ReleaseDetailsExclusionTests(unittest.TestCase):
                 json.dumps(
                     {
                         "patch_list": [
+                            {
+                                "app_name": "gboard",
+                                "source": "jason",
+                                "force_enable": [],
+                                "required": [],
+                            },
                             {"app_name": "gboard", "source": "adobo", "force_enable": []},
                             {
                                 "app_name": "gboard",
                                 "source": "morning-entree",
                                 "force_enable": [],
                             },
+                            # The Jason leg validator requires every
+                            # supplemental source to be present in
+                            # config (empty selection in this fixture).
+                            *[
+                                {
+                                    "app_name": "gboard",
+                                    "source": source,
+                                    "force_enable": [],
+                                }
+                                for source in (
+                                    "rambler-enhancements",
+                                    "gboard-tweaks",
+                                    "encarnian",
+                                )
+                            ],
                         ]
                     }
                 ),
