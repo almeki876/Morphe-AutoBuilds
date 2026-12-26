@@ -347,11 +347,14 @@ class FloorIdentityDeclarationTests(unittest.TestCase):
         _, codes = _declared_output_identity(
             "com.adguard.android", "rushiranpise", config, "10330100"
         )
-        self.assertIn("42421001", codes)
+        # Derive from the registry: the floor advances as newer
+        # AdGuard builds publish (42421001 -> 42423001, 2026-12-26).
+        floor = str(version_code_floor.load_floors()["com.adguard.android"])
+        self.assertIn(floor, codes)
         _, codes = _declared_output_identity(
             "com.adguard.android", "rushiranpise", config, "50000000"
         )
-        self.assertNotIn("42421001", codes)
+        self.assertNotIn(floor, codes)
 
     def test_corrupt_registry_propagates(self) -> None:
         from src import __main__ as main_module
