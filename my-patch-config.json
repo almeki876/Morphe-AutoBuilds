@@ -1077,7 +1077,9 @@
     {
       "app_name": "samsung-keyboard",
       "source": "heval",
-      "disable": []
+      "disable": [],
+      "output_package": "app.heval.honeyboard",
+      "output_identity_note": "Bundle default patch set renames the package (observed live 2026-12-27, run 52040974191, issue #1770; heval Change package name default app.heval.honeyboard)."
     },
     {
       "app_name": "google-camera",
