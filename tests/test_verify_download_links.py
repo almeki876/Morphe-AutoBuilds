@@ -82,15 +82,8 @@ class VerifyDownloadLinksTests(unittest.TestCase):
                 encoding="utf-8",
             )
         history = _history(names)
-        files = render_import_files(
-            _seed_catalog(),
-            config_path=root / "my-patch-config.json",
-            source_root=root / "sources",
-        )
-        for relative, content in files.items():
-            path = root / relative
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(content, encoding="utf-8")
+        # Direct catalog first: Obtainium generation reads published
+        # targets from it (C2), mirroring save_successful_state order.
         for filename, language in (
             ("Morphe-AutoBuilds-Direct-Download.md", "en"),
             ("Morphe-AutoBuilds-Direct-Download.ja.md", "ja"),
@@ -104,6 +97,15 @@ class VerifyDownloadLinksTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
+        files = render_import_files(
+            _seed_catalog(),
+            config_path=root / "my-patch-config.json",
+            source_root=root / "sources",
+        )
+        for relative, content in files.items():
+            path = root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
         return root
 
     def test_consistent_catalogs_pass(self):
@@ -129,8 +131,11 @@ class VerifyDownloadLinksTests(unittest.TestCase):
             names = [n for n in ASSETS if "youtube" not in n]
             root = self._root(tmp, names)
             problems = vdl.verify(root, _history(names), repair=True)
+            # C2/C3: the never-published target loses its button and
+            # is reported as unpublished (no pending record here)
+            # instead of as a button matching no asset.
             self.assertTrue(
-                any("YouTube" in item and "matches no asset" in item for item in problems.items),
+                any("youtube/morphe" in item and "unpublished" in item for item in problems.items),
                 problems.items,
             )
 
@@ -171,3 +176,66 @@ class VerifyDownloadLinksTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PendingTargetTests(unittest.TestCase):
+    """C3: unpublished targets are pending with a deadline, never hidden."""
+
+    def _pending(self, entries, today, registry=None):
+        from datetime import date as _date
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "my-patch-config.json").write_text(
+                json.dumps({"patch_list": entries}), encoding="utf-8"
+            )
+            problems = vdl.Problems()
+            original = vdl.PENDING_TARGETS
+            if registry is not None:
+                vdl.PENDING_TARGETS = registry
+            try:
+                vdl._check_pending(root, [], problems, today=_date.fromisoformat(today))
+            finally:
+                vdl.PENDING_TARGETS = original
+            return problems
+
+    def test_registered_pending_within_deadline_is_not_a_problem(self):
+        problems = self._pending(
+            [{"app_name": "gmail", "source": "bearinmindcat"}], "2026-12-27"
+        )
+        self.assertEqual(problems.items, [])
+        self.assertEqual(len(problems.pending), 1)
+        self.assertIn("deadline 2027-01-02", problems.pending[0])
+        self.assertIn("Pending", problems.render_markdown())
+
+    def test_pending_past_deadline_escalates_to_problem(self):
+        problems = self._pending(
+            [{"app_name": "gmail", "source": "bearinmindcat"}], "2027-01-03"
+        )
+        self.assertEqual(problems.pending, [])
+        self.assertTrue(any("pending-expired" in i for i in problems.items))
+
+    def test_unregistered_unpublished_is_a_problem_immediately(self):
+        problems = self._pending(
+            [{"app_name": "newapp", "source": "newsrc"}], "2026-12-27"
+        )
+        self.assertTrue(any("unpublished" in i for i in problems.items))
+
+    def test_skip_with_valid_review_after_is_pending_then_expires(self):
+        entry = {
+            "app_name": "minecraft", "source": "hajs110208",
+            "skip_build": True, "skip_reason": "paid app",
+            "review_after": "2027-01-26",
+        }
+        within = self._pending([entry], "2026-12-27")
+        self.assertEqual(within.items, [])
+        self.assertIn("paid app", within.pending[0])
+        past = self._pending([entry], "2027-01-27")
+        self.assertTrue(any("pending-expired" in i for i in past.items))
+
+    def test_vt_withheld_pending_shows_reason(self):
+        problems = self._pending(
+            [{"app_name": "swift-backup", "source": "okish"}], "2026-12-27"
+        )
+        self.assertEqual(problems.items, [])
+        self.assertIn("VirusTotal", problems.pending[0])

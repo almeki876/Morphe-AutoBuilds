@@ -19,6 +19,14 @@ This generator reconciles the catalog with the configuration:
   ``failureInvalid`` even though the APK filter matched.
 - Targets without a button gain one (derived name, deterministic id);
   buttons whose target disappeared are removed.
+- Only targets with a published APK get a button (2026-12-27): a
+  button for a never-published leg registers an app Obtainium can
+  never update and housekeeping flags forever.  Publication is read
+  from the Direct-Download catalog (rewritten before this generator
+  runs in save_successful_state), so the first published release
+  adds the button on the next refresh.  A missing/unreadable/empty
+  catalog fails generation instead of silently dropping every
+  button.
 
 A source ending in ``-clone`` shares the section of its base source
 (same upstream repository) and its button name gains a ``(Clone)``
@@ -40,6 +48,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from scripts.find_unpublished_targets import ASSET_RE as _ASSET_RE
 from scripts.generate_direct_download_md import (
     SOURCE_LABELS,
     app_label,
@@ -396,12 +405,43 @@ def _strip_generated_index(header: str) -> str:
     return header[:begin].rstrip("\n") + "\n" + header[end + len(INDEX_END):].lstrip("\n")
 
 
+def _published_pairs(
+    config_path: Path,
+    published_targets: set[tuple[str, str]] | None,
+) -> set[tuple[str, str]]:
+    if published_targets is not None:
+        return {(a.casefold(), s.casefold()) for a, s in published_targets}
+    catalog = config_path.parent / "Morphe-AutoBuilds-Direct-Download.md"
+    try:
+        text = catalog.read_text(encoding="utf-8")
+        pairs = set()
+        for name in re.findall(r"\(([^)\s]+\.apk)\)", text):
+            parsed = _ASSET_RE.match(name.rsplit("/", 1)[-1])
+            if parsed:
+                pairs.add(
+                    (parsed.group("app").casefold(), parsed.group("source").casefold())
+                )
+    except OSError as error:
+        raise ValueError(
+            f"cannot read published catalog {catalog}: {error}; "
+            "refusing to guess which targets are published"
+        ) from error
+    if not pairs:
+        raise ValueError(
+            f"published catalog {catalog} lists no APKs; "
+            "refusing to drop every Obtainium button"
+        )
+    return pairs
+
+
 def render(
     existing_text: str | None,
     *,
     config_path: Path = Path("my-patch-config.json"),
     source_root: Path = Path("sources"),
+    published_targets: set[tuple[str, str]] | None = None,
 ) -> str:
+    published = _published_pairs(config_path, published_targets)
     targets = configured_target_order(config_path)
     target_set = set(targets)
     covered_by: dict[tuple[str, str], tuple[str, str]] = {}
@@ -440,6 +480,9 @@ def render(
         for entry in section["entries"]:
             target = _filter_target(_entry_filter(entry["payload"]), targets)
             if target is None or target in present:
+                continue
+            if (target[0].casefold(), target[1].casefold()) not in published:
+                # Never published: no button (see module docstring).
                 continue
             present.add(target)
             for extra, main_target in covered_by.items():
@@ -502,6 +545,8 @@ def render(
     # Add buttons for targets that do not have one yet.
     for app, source in targets:
         if (app, source) in present:
+            continue
+        if (app.casefold(), source.casefold()) not in published:
             continue
         if (app, source) in covered_by:
             # Covered by the main target's combined button, even when
@@ -612,6 +657,7 @@ def render_import_files(
     output_name: str = str(CATALOG_FILE),
     config_path: Path = Path("my-patch-config.json"),
     source_root: Path = Path("sources"),
+    published_targets: set[tuple[str, str]] | None = None,
 ) -> dict[str, str]:
     """Render the catalog plus the bulk-import JSON files.
 
@@ -619,7 +665,12 @@ def render_import_files(
     the Markdown catalog, ``obtainium-apps.json`` with every button's
     payload, and one subset per base source under ``obtainium/``.
     """
-    text = render(existing_text, config_path=config_path, source_root=source_root)
+    text = render(
+        existing_text,
+        config_path=config_path,
+        source_root=source_root,
+        published_targets=published_targets,
+    )
     targets = configured_target_order(config_path)
     _header, sections = parse_catalog(text)
     all_payloads: list[dict] = []

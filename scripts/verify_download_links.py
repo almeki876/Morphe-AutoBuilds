@@ -54,7 +54,7 @@ import sys
 import tempfile
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -87,6 +87,30 @@ SOURCES = Path("sources")
 # window of the newest stable release (plus the newest itself).
 PLAUSIBLE_WINDOW_DAYS = 370
 
+# C3 (2026-12-27): configured targets with no published APK are not
+# silently dropped from every catalog.  They are reported as pending
+# with a reason and a deadline: 7 days from the date the target was
+# added to the configuration (recorded here when the leg is added;
+# an unpublished target with no record is a problem immediately, so
+# registering the pending state is never optional).  Skipped legs
+# use their config review_after date as the deadline instead.
+# Past the deadline the pending entry escalates to a problem.
+PENDING_DEADLINE_DAYS = 7
+PENDING_TARGETS: dict[tuple[str, str], tuple[str, str]] = {
+    ("samsung-keyboard", "heval"): ("2026-12-26", "added 2026-12-26; first published build pending"),
+    ("swiftkey", "swiftkey-gigaam"): ("2026-12-26", "added 2026-12-26; first published build pending"),
+    ("samsung-internet", "sbrowserx"): ("2026-12-26", "added 2026-12-26; first published build pending"),
+    ("gmail", "bearinmindcat"): ("2026-12-26", "added 2026-12-26; first published build pending"),
+    ("swift-backup", "okish"): ("2026-12-26", "VirusTotal withheld the base APK (malicious verdict); not published"),
+}
+# Supplemental targets shipped inside another leg's APK; they never
+# publish under their own source name (see find_unpublished_targets).
+INTEGRATED_TARGETS = {
+    ("gboard", "adobo"), ("gboard", "morning-entree"),
+    ("gboard", "rambler-enhancements"), ("gboard", "gboard-tweaks"),
+    ("gboard", "encarnian"), ("mi-fitness", "d3vv3"),
+}
+
 
 def _redact(text: str) -> str:
     """Redact secrets before problem text reaches the log (HQ-L-45)."""
@@ -101,9 +125,13 @@ def _redact(text: str) -> str:
 class Problems:
     def __init__(self) -> None:
         self.items: list[str] = []
+        self.pending: list[str] = []
 
     def add(self, message: str) -> None:
         self.items.append(message)
+
+    def add_pending(self, message: str) -> None:
+        self.pending.append(message)
 
     def __bool__(self) -> bool:
         return bool(self.items)
@@ -122,6 +150,9 @@ class Problems:
         )
         lines.append("")
         lines.extend(f"- {item}" for item in self.items)
+        if self.pending:
+            lines.extend(["", "## Pending (not yet published, within deadline)", ""])
+            lines.extend(f"- {item}" for item in self.pending)
         return "\n".join(lines) + "\n"
 
 
@@ -291,7 +322,7 @@ def check_obtainium_json_drift(root: Path) -> list[str]:
         return [f"{OBTAINIUM_MD} is missing."]
     with tempfile.TemporaryDirectory() as tmp:
         tmp_root = Path(tmp)
-        for name in (CONFIG,):
+        for name in (CONFIG, DIRECT_EN):
             source = root / name
             if source.is_file():
                 (tmp_root / name).write_bytes(source.read_bytes())
@@ -373,6 +404,98 @@ def _check_unmatched(releases: list[dict], root: Path, problems: Problems) -> No
         )
 
 
+def _vt_withheld_reason(root: Path, pair: tuple[str, str]) -> str:
+    """Latest archived VirusTotal exclusion reason for a pair, if any."""
+    archive = root / "release-details"
+    if not archive.is_dir():
+        return ""
+    for candidate in sorted(archive.glob("*/virustotal-exclusions.json"), reverse=True):
+        try:
+            payload = json.loads(candidate.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        for item in payload.get("exclusions") or []:
+            if (str(item.get("app_name")), str(item.get("source"))) == pair:
+                return str(item.get("reason") or "")
+        return ""
+    return ""
+
+
+def _check_pending(
+    root: Path, releases: list[dict], problems: Problems, *, today: date
+) -> None:
+    """Unpublished configured targets: pending with deadline, or problem."""
+    try:
+        config = json.loads((root / CONFIG).read_text(encoding="utf-8"))
+        entries = config.get("patch_list") or []
+    except (OSError, json.JSONDecodeError):
+        return  # config drift is reported by the other checks
+    published: set[tuple[str, str]] = set()
+    for release in releases:
+        for asset in release.get("assets") or []:
+            if isinstance(asset, dict):
+                parsed = parse_asset(asset)
+                if parsed is not None:
+                    published.add((parsed.app.casefold(), parsed.source.casefold()))
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        pair = (str(entry.get("app_name") or ""), str(entry.get("source") or ""))
+        if pair in INTEGRATED_TARGETS or (pair[0].casefold(), pair[1].casefold()) in published:
+            continue
+        label = f"{pair[0]}/{pair[1]}"
+        if entry.get("skip_build") is True or entry.get("enabled") is False:
+            reason = str(entry.get("skip_reason") or "").strip()
+            review_after = str(entry.get("review_after") or "").strip()
+            try:
+                deadline = date.fromisoformat(review_after)
+            except ValueError:
+                deadline = None
+            if reason and deadline is not None and today <= deadline:
+                problems.add_pending(
+                    f"[pending] {label} is skipped until review_after "
+                    f"{review_after}: {reason}"
+                )
+            else:
+                problems.add(
+                    f"[pending-expired] {label} is skipped but its "
+                    f"review_after ({review_after or 'missing/invalid'}) has "
+                    "passed or no skip reason is recorded; re-check the leg "
+                    "or renew the skip with a new review date."
+                )
+            continue
+        record = PENDING_TARGETS.get(pair)
+        if record is None:
+            problems.add(
+                f"[unpublished] {label} has no published APK and no pending "
+                "record; publish it or register it in PENDING_TARGETS with "
+                "its configuration-added date and reason."
+            )
+            continue
+        since_raw, reason = record
+        vt_reason = _vt_withheld_reason(root, pair)
+        if vt_reason:
+            reason = f"VirusTotal withheld: {vt_reason}"
+        try:
+            deadline = date.fromisoformat(since_raw) + timedelta(
+                days=PENDING_DEADLINE_DAYS
+            )
+        except ValueError:
+            deadline = None
+        if deadline is not None and today <= deadline:
+            problems.add_pending(
+                f"[pending] {label} has no published APK yet "
+                f"(added {since_raw}, deadline {deadline.isoformat()}): {reason}"
+            )
+        else:
+            problems.add(
+                f"[pending-expired] {label} still has no published APK past "
+                f"its pending deadline "
+                f"({deadline.isoformat() if deadline else 'invalid record'}): "
+                f"{reason}"
+            )
+
+
 def verify(
     root: Path,
     history_payload: object,
@@ -380,6 +503,7 @@ def verify(
     repair: bool,
     url_checker=None,
     include_prereleases: bool = False,
+    today: date | None = None,
 ) -> Problems:
     problems = Problems()
     releases = _stable_releases(
@@ -390,6 +514,7 @@ def verify(
     if catalog_text is not None:
         _simulate_obtainium(catalog_text, releases, root, problems)
     _check_unmatched(releases, root, problems)
+    _check_pending(root, releases, problems, today=today or datetime.now(timezone.utc).date())
     if url_checker is not None:
         _check_liveness(releases, root, problems, url_checker=url_checker)
     return problems
@@ -424,15 +549,18 @@ def main() -> int:
             "verify_download_links crashed before completing verification: "
             f"{type(error).__name__}: {error}"
         )
-    if problems:
+    if report_path is not None and (problems or problems.pending):
         # HQ-M-59: the report is written BEFORE failing, always, so a
         # later repair-commit/publish failure still leaves the entry
-        # the issue step needs.
-        if report_path is not None:
-            try:
-                report_path.write_text(problems.render_markdown(), encoding="utf-8")
-            except Exception as error:
-                print(_redact(f"Could not write problem report: {error}"), file=sys.stderr)
+        # the issue step needs.  Pending entries are written too:
+        # unpublished legs must stay visible, never hidden to go green.
+        try:
+            report_path.write_text(problems.render_markdown(), encoding="utf-8")
+        except Exception as error:
+            print(_redact(f"Could not write problem report: {error}"), file=sys.stderr)
+    for item in problems.pending:
+        print(_redact(f"Pending: {item}"))
+    if problems:
         print(_redact(f"Verification found {len(problems.items)} problem(s):"))
         for item in problems.items:
             print(_redact(f" - {item}"))

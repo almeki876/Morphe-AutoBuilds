@@ -220,3 +220,69 @@ class ScanFailureCloseTests(unittest.TestCase):
         closes = [c for c in commands if c[:3] == ["gh", "issue", "close"]]
         self.assertEqual([c[3] for c in closes], ["1687"])
         self.assertIn("scan-failure-recovered", closes[0][-1])
+
+
+class ExcludedLegsIssueCleanupTests(unittest.TestCase):
+    """A7: excluded-legs issues close only on later published assets."""
+
+    ISSUE = {
+        "number": 1739,
+        "title": "Legs excluded from release 2026.12.26.1833: gboard/panta,slack/rushiranpise",
+        "body": "These legs were excluded ... and must be re-run: gboard/panta,slack/rushiranpise",
+        "author": {"login": "github-actions[bot]"},
+    }
+    ASSETS = {
+        ("gboard", "panta"): "gboard-arm64-v8a-panta-v1.10.2.apk",
+        ("slack", "rushiranpise"): "slack-arm64-v8a-rushiranpise-v1.0.apk",
+    }
+
+    def test_all_pairs_in_later_published_release_closes_with_evidence(self):
+        basis = cleanup._excluded_issue_evidence(
+            self.ISSUE, release_tag="2026.12.26.2313",
+            published_assets=self.ASSETS,
+        )
+        self.assertIsNotNone(basis)
+        self.assertIn("gboard-arm64-v8a-panta-v1.10.2.apk", basis)
+
+    def test_partial_or_wrong_source_assets_do_not_close(self):
+        partial = {("gboard", "panta"): self.ASSETS[("gboard", "panta")]}
+        self.assertIsNone(cleanup._excluded_issue_evidence(
+            self.ISSUE, release_tag="2026.12.26.2313", published_assets=partial))
+        wrong_source = dict(self.ASSETS)
+        wrong_source[("slack", "other")] = wrong_source.pop(("slack", "rushiranpise"))
+        self.assertIsNone(cleanup._excluded_issue_evidence(
+            self.ISSUE, release_tag="2026.12.26.2313", published_assets=wrong_source))
+
+    def test_same_or_earlier_release_and_draft_do_not_close(self):
+        for tag in ("2026.12.26.1833", "2026.12.25.1000"):
+            self.assertIsNone(cleanup._excluded_issue_evidence(
+                self.ISSUE, release_tag=tag, published_assets=self.ASSETS))
+        # Draft / lookup failure surfaces as published_assets=None.
+        self.assertIsNone(cleanup._excluded_issue_evidence(
+            self.ISSUE, release_tag="2026.12.26.2313", published_assets=None))
+
+    def test_unparseable_issue_never_closes(self):
+        issue = dict(self.ISSUE, title=(
+            "Legs excluded from release 2026.12.26.1833: all legs (no APKs collected)"))
+        self.assertIsNone(cleanup._excluded_issue_evidence(
+            issue, release_tag="2026.12.26.2313", published_assets=self.ASSETS))
+
+    def test_close_flow_posts_evidence_comment(self):
+        calls = []
+
+        def fake_run(args, **kwargs):
+            calls.append(args)
+            if args[:3] == ["gh", "issue", "list"]:
+                return subprocess.CompletedProcess(
+                    args, 0, stdout=json.dumps([self.ISSUE]))
+            return subprocess.CompletedProcess(args, 0, stdout="")
+
+        with mock.patch.object(cleanup.subprocess, "run", side_effect=fake_run):
+            closed = cleanup._close_excluded_legs_issues(
+                "https://example.invalid/run/1",
+                release_tag="2026.12.26.2313",
+                published_assets=self.ASSETS,
+            )
+        self.assertEqual(closed, 1)
+        close_call = next(c for c in calls if c[:3] == ["gh", "issue", "close"])
+        self.assertIn("excluded-legs-published", close_call[-1])

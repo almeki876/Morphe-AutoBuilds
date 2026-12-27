@@ -201,15 +201,35 @@ class RefreshObtainiumCatalogTests(unittest.TestCase):
             imported = json.loads(
                 (Path(tmp) / "obtainium-apps.json").read_text(encoding="utf-8")
             )
-            # One bulk-import entry per configured leg, including
-            # the paid/oversize legs a full build skips (so this is
-            # TOTAL_LEGS, not FULL_RUN_LEGS; conflating them failed
-            # 141 != 138 on 2026-12-26).  Deriving the expectation
-            # from the constant makes a stale constant fail here
-            # instead of after the push.
-            self.assertEqual(
-                len(imported["apps"]), dispatch_build.TOTAL_LEGS
+            # C2 (2026-12-27): one bulk-import entry per PUBLISHED
+            # leg only.  Never-published legs (including the
+            # paid/oversize skipped legs) get no registration until
+            # their first published release; they stay visible as
+            # pending in housekeeping instead.
+            from scripts.find_unpublished_targets import (
+                INTEGRATED_TARGETS,
+                configured_targets,
+                published_targets,
             )
+
+            config = json.loads(
+                (repo / "my-patch-config.json").read_text(encoding="utf-8")
+            )
+            published = published_targets(
+                (repo / "Morphe-AutoBuilds-Direct-Download.md").read_text(
+                    encoding="utf-8"
+                )
+            )
+            expected = sum(
+                1
+                for pair in configured_targets(config["patch_list"])
+                if pair not in INTEGRATED_TARGETS
+                and (pair[0].casefold(), pair[1].casefold()) in published
+            )
+            # configured_targets drops skip legs; the catalog also
+            # carries published skip legs if any ever publish.
+            self.assertEqual(len(imported["apps"]), expected)
+            self.assertLess(len(imported["apps"]), dispatch_build.TOTAL_LEGS)
             self.assertTrue((Path(tmp) / "obtainium").is_dir())
 
 

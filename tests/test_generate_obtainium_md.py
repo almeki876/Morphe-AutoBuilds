@@ -126,7 +126,7 @@ class CatalogRenderTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            rendered = render(text, config_path=config_path, source_root=ROOT / "sources")
+            rendered = render(text, config_path=config_path, source_root=ROOT / "sources", published_targets={("brave", "dh6k"), ("brave-beta", "dh6k")})
         filters = _filters(rendered)
         self.assertEqual(filters["Brave Beta"], r"^brave\-beta-.*-dh6k-.*\.apk$")
         self.assertNotIn("Brave Nightly", filters)
@@ -180,7 +180,7 @@ class ImportFileTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with self.assertRaises(ValueError):
-                render("# empty\n", config_path=config_path, source_root=ROOT / "sources")
+                render("# empty\n", config_path=config_path, source_root=ROOT / "sources", published_targets={("brave", "dh6k")})
 
 
 def _settings(payload: dict) -> dict:
@@ -268,7 +268,7 @@ class VirusTotalScanTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            rendered = render(text, config_path=config_path, source_root=ROOT / "sources")
+            rendered = render(text, config_path=config_path, source_root=ROOT / "sources", published_targets={("brave", "dh6k"), ("brave-beta", "dh6k")})
         _header, rendered_sections = parse_catalog(rendered)
         payloads = {e["name"]: e["payload"] for s in rendered_sections for e in s["entries"]}
         self.assertEqual(sorted(payloads), ["Brave", "Brave Beta"])
@@ -324,6 +324,72 @@ class VirusTotalScanTests(unittest.TestCase):
             self.assertEqual(
                 (ROOT / relative).read_text(encoding="utf-8"), content, relative
             )
+
+
+class PublishedGateTests(unittest.TestCase):
+    """C2: only targets with a published APK get a registration button."""
+
+    def _config(self, tmp):
+        config_path = Path(tmp) / "config.json"
+        config_path.write_text(
+            json.dumps(
+                {
+                    "patch_list": [
+                        {"app_name": "brave", "source": "dh6k"},
+                        {"app_name": "brave-beta", "source": "dh6k"},
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        return config_path
+
+    def _seed(self):
+        text = (ROOT / "Morphe-AutoBuilds-Obtainium.md").read_text(encoding="utf-8")
+        _header, sections = parse_catalog(text)
+        dh6k = next(s for s in sections if "dh6k" in s["url"])
+        brave = next(e for e in dh6k["entries"] if e["name"] == "Brave")
+        return (
+            f"## [{dh6k['label'] }]({dh6k['url']})\n\n"
+            f"### Brave\n\n<a href=\"{brave['href']}\">"
+            '<img src="x" alt="Get it on Obtainium" width="180"></a>\n\n'
+        )
+
+    def test_unpublished_target_gets_no_button_and_existing_is_dropped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rendered = render(
+                self._seed(),
+                config_path=self._config(tmp),
+                source_root=ROOT / "sources",
+                published_targets={("brave-beta", "dh6k")},
+            )
+        filters = _filters(rendered)
+        self.assertIn("Brave Beta", filters)
+        self.assertNotIn("Brave", filters)
+
+    def test_button_is_added_automatically_after_first_publication(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config_path = self._config(tmp)
+            before = render(
+                self._seed(), config_path=config_path,
+                source_root=ROOT / "sources",
+                published_targets={("brave", "dh6k")},
+            )
+            self.assertNotIn("Brave Beta", _filters(before))
+            after = render(
+                before, config_path=config_path,
+                source_root=ROOT / "sources",
+                published_targets={("brave", "dh6k"), ("brave-beta", "dh6k")},
+            )
+        self.assertIn("Brave Beta", _filters(after))
+
+    def test_missing_published_catalog_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                render(
+                    self._seed(), config_path=self._config(tmp),
+                    source_root=ROOT / "sources",
+                )
 
 
 if __name__ == "__main__":

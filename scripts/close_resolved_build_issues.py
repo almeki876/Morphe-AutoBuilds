@@ -832,6 +832,177 @@ def _close_scan_failure_issue(
     return closed
 
 
+EXCLUDED_ISSUE_RE = re.compile(
+    r"^Legs excluded from release (?P<tag>[0-9][0-9A-Za-z.\-]*): (?P<pairs>.+)$"
+)
+
+
+def _parse_excluded_issue(issue: dict) -> tuple[str, list[tuple[str, str]]] | None:
+    """(release_tag, [(app, source), ...]) from an excluded-legs issue.
+
+    Returns None for anything unparseable (including the
+    "all legs (...)" fallback title): an issue whose pairs cannot be
+    stated concretely is never auto-closed.
+    """
+    match = EXCLUDED_ISSUE_RE.match(str(issue.get("title") or "").strip())
+    if not match:
+        return None
+    pairs: list[tuple[str, str]] = []
+    for chunk in match.group("pairs").split(","):
+        chunk = chunk.strip()
+        if "/" not in chunk:
+            return None
+        app, source = (part.strip() for part in chunk.split("/", 1))
+        if not app or not source or " " in app or " " in source:
+            return None
+        pairs.append((app, source))
+    return (match.group("tag"), pairs) if pairs else None
+
+
+def _excluded_issue_evidence(
+    issue: dict,
+    *,
+    release_tag: str,
+    published_assets: dict[tuple[str, str], str] | None,
+) -> str | None:
+    """Evidence basis for closing an excluded-legs issue, or None.
+
+    A7 (2026-12-27): closes only when a LATER published release
+    actually carries an APK asset for every pair the issue names.
+    Draft releases, a different source's asset, or a partial set
+    prove nothing and leave the issue open.
+    """
+    if not release_tag or not published_assets:
+        return None
+    parsed = _parse_excluded_issue(issue)
+    if parsed is None:
+        return None
+    issue_tag, pairs = parsed
+    if issue_tag >= release_tag:
+        return None
+    assets = []
+    for pair in pairs:
+        asset = published_assets.get(pair)
+        if not asset:
+            return None
+        assets.append(f"`{pair[0]}/{pair[1]}` -> `{asset}`")
+    return (
+        f"later published release `{release_tag}` carries APK assets "
+        f"for every excluded pair: {'; '.join(assets)}"
+    )
+
+
+def _published_release_assets(release_tag: str) -> dict[tuple[str, str], str] | None:
+    """{(app, source): asset_name} for a published release, else None.
+
+    Fail-closed: a draft release, a lookup failure, or an unreadable
+    configuration returns None and closes nothing.
+    """
+    repository = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if not repository or not release_tag:
+        return None
+    try:
+        result = subprocess.run(
+            [
+                "gh", "api",
+                f"repos/{repository}/releases/tags/{release_tag}",
+                "--jq", "{draft: .draft, assets: [.assets[].name]}",
+            ],
+            check=True, capture_output=True, text=True,
+        )
+        payload = json.loads(result.stdout or "{}")
+    except (subprocess.CalledProcessError, OSError, ValueError) as error:
+        print(f"Warning: could not read release {release_tag}; closing no "
+              f"excluded-legs issues: {error}")
+        return None
+    if not isinstance(payload, dict) or payload.get("draft") is not False:
+        print(f"Release {release_tag} is not published; closing no "
+              "excluded-legs issues.")
+        return None
+    try:
+        from scripts.generate_direct_download_md import (
+            configured_targets,
+            parse_asset,
+        )
+
+        targets = configured_targets(REPOSITORY_ROOT / "my-patch-config.json")
+    except Exception as error:
+        print(f"Warning: could not load configuration; closing nothing: {error}")
+        return None
+    assets: dict[tuple[str, str], str] = {}
+    for name in payload.get("assets") or []:
+        parsed = parse_asset({"name": str(name), "browser_download_url": "x"})
+        if parsed is not None and (parsed.app, parsed.source) in targets:
+            assets.setdefault((parsed.app, parsed.source), str(name))
+    return assets or None
+
+
+def _close_excluded_legs_issues(
+    run_url: str,
+    *,
+    release_tag: str,
+    published_assets: dict[tuple[str, str], str] | None = None,
+) -> int:
+    """Close excluded-legs issues proven resolved by this release."""
+    if published_assets is None:
+        published_assets = _published_release_assets(release_tag)
+    if not published_assets:
+        return 0
+    try:
+        result = subprocess.run(
+            [
+                "gh", "issue", "list", "--state", "open", "--limit", "5000",
+                "--json", "number,title,body,author",
+            ],
+            check=True, capture_output=True, text=True,
+        )
+        issues = json.loads(result.stdout or "[]")
+    except (subprocess.CalledProcessError, OSError, ValueError) as error:
+        print(f"Warning: could not list issues; closing nothing: {error}")
+        return 0
+    closed = 0
+    for issue in issues if isinstance(issues, list) else []:
+        if not isinstance(issue, dict):
+            continue
+        title = str(issue.get("title") or "")
+        if not title.startswith("Legs excluded from release "):
+            continue
+        login = str((issue.get("author") or {}).get("login") or "")
+        if login not in GITHUB_ACTIONS_BOT_LOGINS and (
+            "must be re-run:" not in str(issue.get("body") or "")
+        ):
+            continue
+        basis = _excluded_issue_evidence(
+            issue, release_tag=release_tag, published_assets=published_assets
+        )
+        if basis is None:
+            continue
+        number = int(issue.get("number") or 0)
+        if not number:
+            continue
+        message = (
+            "CI verified that every leg excluded in this issue shipped "
+            f"in the later published release `{release_tag}`. "
+            "Closing it as resolved."
+            + "\n"
+            + _evidence_block(
+                "excluded-legs-published", basis, run_url=run_url
+            )
+        )
+        try:
+            subprocess.run(
+                ["gh", "issue", "close", str(number),
+                 "--reason", "completed", "--comment", message],
+                check=True,
+            )
+        except (subprocess.CalledProcessError, OSError) as error:
+            print(f"Warning: could not close issue #{number}: {error}")
+            continue
+        closed += 1
+        print(f"Closed resolved excluded-legs issue #{number}: {title}")
+    return closed
+
+
 def close_resolved(
     root: Path,
     run_url: str,
@@ -840,16 +1011,23 @@ def close_resolved(
     published: bool | None = None,
     release_tag: str = "",
 ) -> int:
-    successful = [report for report in _load_reports(root) if _build_succeeded(report)]
-    if not successful:
-        print("No successful app/source reports; no issues will be closed.")
-        return 0
     if published is None:
         published = os.environ.get("RELEASE_PUBLISHED", "").strip().lower() in (
             "true",
             "1",
             "yes",
         )
+    tag = release_tag or os.environ.get("RELEASE_TAG", "").strip()
+    excluded_closed = 0
+    if published and tag:
+        # A7: excluded-legs issues close on published-asset evidence,
+        # independent of this run's build reports.
+        excluded_closed = _close_excluded_legs_issues(run_url, release_tag=tag)
+    successful = [report for report in _load_reports(root) if _build_succeeded(report)]
+    if not successful:
+        print("No successful app/source reports; no report-based issues "
+              "will be closed.")
+        return excluded_closed
     exclusions, recorded_tag = _load_exclusions(
         root, exclusions_file, expected_tag=release_tag
     )
@@ -865,7 +1043,7 @@ def close_resolved(
             run_url, len(successful),
             release_tag=release_tag or recorded_tag,
         )
-    return closed + _close_deconfigured(run_url)
+    return excluded_closed + closed + _close_deconfigured(run_url)
 
 
 def _run_jobs(repository: str, run_id: str) -> list[dict]:
