@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-28T00:24:02+09:00",
+ "generatedAt": "2026-12-28T01:11:27+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -24188,19 +24188,19 @@
    "excludedPatches": [
     {
      "name": "Disable PiP notification",
-     "reason": "[unsupported] not supported in this APK version. Use YouTube versions up to 20.51. \u001b[3mpatch\u001b[0m\u001b[2m=\u001b[0mrvx-patches/app.morphe.patches.youtube.general.components.layoutComponentsPatch"
+     "reason": "[unsupported] not supported in this APK version. Use YouTube versions up to 20.51. patch=rvx-patches/app.morphe.patches.youtube.general.components.layoutComponentsPatch"
     },
     {
      "name": "Change player flyout menu toggles",
-     "reason": "[unsupported] not supported in this APK version. Use YouTube versions up to 21.04. \u001b[3mpatch\u001b[0m\u001b[2m=\u001b[0mrvx-patches/app.morphe.patches.youtube.player.flyoutmenu.toggle.changeTogglePatch"
+     "reason": "[unsupported] not supported in this APK version. Use YouTube versions up to 21.04. patch=rvx-patches/app.morphe.patches.youtube.player.flyoutmenu.toggle.changeTogglePatch"
     },
     {
      "name": "Disable landscape mode",
-     "reason": "[unsupported] not supported in this APK version. Use YouTube versions up to 20.51. \u001b[3mpatch\u001b[0m\u001b[2m=\u001b[0mrvx-patches/app.morphe.patches.youtube.player.fullscreen.fullscreenComponentsPatch"
+     "reason": "[unsupported] not supported in this APK version. Use YouTube versions up to 20.51. patch=rvx-patches/app.morphe.patches.youtube.player.fullscreen.fullscreenComponentsPatch"
     },
     {
      "name": "Downloads button in You tab",
-     "reason": "[unsupported] not supported in this APK version. Use YouTube 21.39.525. \u001b[3mpatch\u001b[0m\u001b[2m=\u001b[0mrvx-patches/app.morphe.patches.youtube.general.downloads.downloadActionsPatch"
+     "reason": "[unsupported] not supported in this APK version. Use YouTube 21.39.525. patch=rvx-patches/app.morphe.patches.youtube.general.downloads.downloadActionsPatch"
     }
    ],
    "outputPackage": "bill.youtube",
@@ -26943,38 +26943,23 @@
    "appliedPatchCount": 50,
    "excludedPatches": [
     {
-     "name": {
-      "name": "Spoof app version",
-      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
-     },
+     "name": "{'name': 'Spoof app version', 'reason': 'explicitly disabled in my-patch-config.json or patches allowlist'}",
      "reason": ""
     },
     {
-     "name": {
-      "name": "Enable compact dialog",
-      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
-     },
+     "name": "{'name': 'Enable compact dialog', 'reason': 'explicitly disabled in my-patch-config.json or patches allowlist'}",
      "reason": ""
     },
     {
-     "name": {
-      "name": "Hide handle",
-      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
-     },
+     "name": "{'name': 'Hide handle', 'reason': 'explicitly disabled in my-patch-config.json or patches allowlist'}",
      "reason": ""
     },
     {
-     "name": {
-      "name": "Enable smooth transition animation",
-      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
-     },
+     "name": "{'name': 'Enable smooth transition animation', 'reason': 'explicitly disabled in my-patch-config.json or patches allowlist'}",
      "reason": ""
     },
     {
-     "name": {
-      "name": "Restore old comments popup panels",
-      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
-     },
+     "name": "{'name': 'Restore old comments popup panels', 'reason': 'explicitly disabled in my-patch-config.json or patches allowlist'}",
      "reason": ""
     },
     {
@@ -26999,23 +26984,23 @@
     },
     {
      "name": "Hide handle",
-     "reason": "[unsupported] not supported in this APK version. Use YouTube Music 8.30.54 or earlier. \u001b[3mpatch\u001b[0m\u001b[2m=\u001b[0mrvx-patches/app.morphe.patches.music.account.components.accountComponentsPatch"
+     "reason": "[unsupported] not supported in this APK version. Use YouTube Music 8.30.54 or earlier. patch=rvx-patches/app.morphe.patches.music.account.components.accountComponentsPatch"
     },
     {
      "name": "Change action bar position",
-     "reason": "[unsupported] not supported in this APK version. Use YouTube Music versions up to 9.15. \u001b[3mpatch\u001b[0m\u001b[2m=\u001b[0mrvx-patches/app.morphe.patches.music.actionbar.components.actionBarComponentsPatch"
+     "reason": "[unsupported] not supported in this APK version. Use YouTube Music versions up to 9.15. patch=rvx-patches/app.morphe.patches.music.actionbar.components.actionBarComponentsPatch"
     },
     {
      "name": "Enable smooth transition animation",
-     "reason": "[unsupported] not supported in this APK version. Use YouTube Music 8.30.54 or earlier. \u001b[3mpatch\u001b[0m\u001b[2m=\u001b[0mrvx-patches/app.morphe.patches.music.player.components.playerComponentsPatch"
+     "reason": "[unsupported] not supported in this APK version. Use YouTube Music 8.30.54 or earlier. patch=rvx-patches/app.morphe.patches.music.player.components.playerComponentsPatch"
     },
     {
      "name": "Restore old comments popup panels",
-     "reason": "[unsupported] not supported in this APK version. Use YouTube Music 8.30.54 or earlier. \u001b[3mpatch\u001b[0m\u001b[2m=\u001b[0mrvx-patches/app.morphe.patches.music.player.components.playerComponentsPatch"
+     "reason": "[unsupported] not supported in this APK version. Use YouTube Music 8.30.54 or earlier. patch=rvx-patches/app.morphe.patches.music.player.components.playerComponentsPatch"
     },
     {
      "name": "Enable compact dialog",
-     "reason": "[unsupported] not supported in this APK version. Use YouTube Music 8.30.54 or earlier. \u001b[3mpatch\u001b[0m\u001b[2m=\u001b[0mrvx-patches/app.morphe.patches.music.flyoutmenu.components.flyoutMenuComponentsPatch"
+     "reason": "[unsupported] not supported in this APK version. Use YouTube Music 8.30.54 or earlier. patch=rvx-patches/app.morphe.patches.music.flyoutmenu.components.flyoutMenuComponentsPatch"
     }
    ],
    "outputPackage": "bill.youtube.music",
