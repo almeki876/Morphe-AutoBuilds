@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-28T01:23:53+09:00",
+ "generatedAt": "2026-12-28T01:58:42+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -2293,7 +2293,7 @@
    "url": "https://github.com/MorpheApp/morphe-patches",
    "repo": "MorpheApp/morphe-patches",
    "author": "MorpheApp",
-   "stars": 5900,
+   "stars": 5901,
    "description": "Morphe Patches",
    "avatar": "https://avatars.githubusercontent.com/u/246280111?v=4&s=128",
    "accent": "#53a6c2",
@@ -2335,7 +2335,7 @@
    "url": "https://github.com/nanbeimerco/Panta-Morphe",
    "repo": "nanbeimerco/Panta-Morphe",
    "author": "nanbeimerco",
-   "stars": 57,
+   "stars": 58,
    "description": "",
    "avatar": "https://avatars.githubusercontent.com/u/262254859?v=4&s=128",
    "accent": "#dc9dc2",
@@ -26532,10 +26532,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 65,
+   "patchCount": 60,
    "supportedVersion": "9.40.51",
    "bundleUpdatedAt": "2026-11-23T19:46:06+09:00",
-   "availablePatchCount": 65,
+   "availablePatchCount": 60,
    "releaseTag": "2026.12.26.1924",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.1924",
    "patches": [
@@ -26963,26 +26963,6 @@
      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
     },
     {
-     "name": "Spoof app version",
-     "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
-    },
-    {
-     "name": "Enable compact dialog",
-     "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
-    },
-    {
-     "name": "Hide handle",
-     "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
-    },
-    {
-     "name": "Enable smooth transition animation",
-     "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
-    },
-    {
-     "name": "Restore old comments popup panels",
-     "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
-    },
-    {
      "name": "Hide handle",
      "reason": "[unsupported] not supported in this APK version. Use YouTube Music 8.30.54 or earlier. patch=rvx-patches/app.morphe.patches.music.account.components.accountComponentsPatch"
     },
@@ -27010,9 +26990,9 @@
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "excludedSummary": {
-    "total": 15,
+    "total": 10,
     "defaultOff": 0,
-    "other": 15
+    "other": 10
    },
    "belowSupported": false
   },
