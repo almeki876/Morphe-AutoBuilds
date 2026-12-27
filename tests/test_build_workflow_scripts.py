@@ -1761,6 +1761,7 @@ BUILD_JOB_ORDER = [
     "close-resolved-issues",
     "handle-build-failure",
     "report-run-summary",
+    "refresh-search-site",
 ]
 
 
@@ -2231,6 +2232,7 @@ class HandleBuildFailureConditionTests(unittest.TestCase):
         "persist-provider-health",
         "close-resolved-issues",
         "report-run-summary",
+        "refresh-search-site",
     )
 
     @classmethod

@@ -3194,6 +3194,7 @@ jobs:
       - persist-provider-health
       - close-resolved-issues
       - report-run-summary
+      - refresh-search-site
     # No job-level concurrency group (W2-42 / C7-06): the other issue
     # writers are serialized by the workflow-level build-and-release
     # group, and so is this one.
@@ -3228,6 +3229,7 @@ jobs:
           needs.persist-provider-health.result == 'failure' ||
           needs.close-resolved-issues.result == 'failure' ||
           needs.report-run-summary.result == 'failure' ||
+          needs.refresh-search-site.result == 'failure' ||
           needs.upload-build-outputs.result == 'failure' ||
           (
             (
@@ -3531,3 +3533,40 @@ jobs:
             echo "::error::Outcome history push failed after retries; this run's record is NOT in run-outcomes-history.jsonl and no later run re-appends it."
             exit 1
           fi
+
+  refresh-search-site:
+    name: Refresh Search Site Catalog
+    # A scheduled build is dispatched by operations.yml with the
+    # repository GITHUB_TOKEN, and GitHub does not create
+    # workflow_run runs for token-triggered workflows (only
+    # workflow_dispatch / repository_dispatch are exempt).  The
+    # search-site workflow_run trigger therefore never fired after
+    # the 23:00 slot (2026-12-27 build 52120589420, actor
+    # github-actions[bot]: no Search Site run, catalog stayed at
+    # 21:29 JST), while a user-dispatched build did fire it.
+    # Dispatch explicitly here instead: workflow_dispatch is the
+    # exempt event, so this fires for every published build.
+    # Needs the state/history persist jobs so the generator checks
+    # out main after their [skip ci] commits land; their failure
+    # must not strand the catalog, hence !cancelled() rather than
+    # the implicit success() gate.
+    needs: [create-release, resume-draft-release, persist-successful-state, persist-provider-health, report-run-summary]
+    if: >-
+      ${{
+        !cancelled() &&
+        github.event.inputs.verify_mode != 'download-probe' &&
+        (
+          needs.create-release.outputs.published == 'true' ||
+          needs.resume-draft-release.outputs.published == 'true'
+        )
+      }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch Search Site Regeneration
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run search-site.yml --repo "$GH_REPO" --ref main

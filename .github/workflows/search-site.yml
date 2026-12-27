@@ -2,20 +2,20 @@ name: Search Site
 
 # Regenerates docs/index.html and docs/catalog.json (GitHub Pages source:
 # main branch, /docs). Runs daily after the 23:00 JST build slot, on
-# relevant pushes, after every successful build, and manually. The
-# build-persist commits carry [skip ci], so without the workflow_run
-# trigger a leg published by a target build stayed "Not yet built" in
-# the catalog until the 23:30 schedule (2026-12-27 samsung-internet /
-# swiftkey). If validation fails nothing is committed, so the
-# previously published site stays live.
+# relevant pushes, after every published build, and manually. The
+# post-build refresh is an explicit workflow_dispatch from build.yml's
+# refresh-search-site tail job, NOT a workflow_run trigger: the
+# scheduled build is dispatched with the repository GITHUB_TOKEN and
+# GitHub creates no workflow_run runs for token-triggered workflows,
+# so workflow_run silently never fired after the 23:00 slot
+# (2026-12-27 build 52120589420 left the catalog at 21:29 JST).
+# If validation fails nothing is committed, so the previously
+# published site stays live.
 
 on:
   schedule:
     - cron: "30 14 * * *" # 23:30 JST
   workflow_dispatch:
-  workflow_run:
-    workflows: ["Build and Release APKs"]
-    types: [completed]
   push:
     branches: [main]
     paths:
@@ -38,11 +38,6 @@ concurrency:
 
 jobs:
   generate:
-    # workflow_run also fires for failed/cancelled builds; only a
-    # successful build can have published new legs to reflect.
-    if: >-
-      github.event_name != 'workflow_run' ||
-      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

@@ -30,6 +30,7 @@ BUILD_JOB_ORDER = [
     "close-resolved-issues",
     "handle-build-failure",
     "report-run-summary",
+    "refresh-search-site",
 ]
 
 

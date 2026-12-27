@@ -162,17 +162,48 @@ class CatalogConsistencyTests(unittest.TestCase):
         )
 
     def test_search_site_regenerates_after_successful_build(self) -> None:
-        # Build-persist commits are [skip ci]; without workflow_run
-        # a newly published leg stayed "Not yet built" until 23:30.
+        # Regression (2026-12-27 23:00 slot): the scheduled build is
+        # dispatched by operations.yml with the repository
+        # GITHUB_TOKEN, and GitHub creates no workflow_run runs for
+        # token-triggered workflows -- only workflow_dispatch and
+        # repository_dispatch are exempt.  Build 52120589420
+        # (actor github-actions[bot]) published release
+        # 2026.12.27.2316 yet no Search Site run followed and the
+        # catalog stayed at 21:29 JST, while a user-dispatched
+        # build the same day did fire workflow_run.  The refresh
+        # must therefore be an explicit workflow_dispatch from a
+        # build.yml tail job gated on actual publication, and the
+        # search site must not rely on workflow_run again.
+        build = (
+            ROOT / ".github" / "workflows" / "build.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("refresh-search-site:", build)
+        self.assertIn(
+            "gh workflow run search-site.yml", build,
+        )
+        self.assertIn(
+            "needs.create-release.outputs.published == 'true'",
+            build,
+        )
+        self.assertIn(
+            "needs.resume-draft-release.outputs.published == 'true'",
+            build,
+        )
+        # The dispatch must wait for every main-pushing tail job:
+        # search-site pushes with a bare git push (no rebase retry),
+        # so a provider-health push landing mid-generation would
+        # reject it non-fast-forward and strand the catalog again.
+        self.assertIn(
+            "needs: [create-release, resume-draft-release, "
+            "persist-successful-state, persist-provider-health, "
+            "report-run-summary]",
+            build,
+        )
         workflow = (
             ROOT / ".github" / "workflows" / "search-site.yml"
         ).read_text(encoding="utf-8")
-        self.assertIn("workflow_run:", workflow)
-        self.assertIn('"Build and Release APKs"', workflow)
-        self.assertIn(
-            "github.event.workflow_run.conclusion == 'success'",
-            workflow,
-        )
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertNotIn("\n  workflow_run:", workflow)
 
     def test_refresh_downloads_ignores_draft_releases(self) -> None:
         # Regression (2026-12-27): the authenticated releases API
