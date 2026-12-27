@@ -1,0 +1,64 @@
+app=swiftkey
+source=swiftkey-gigaam
+source_name=swiftkey-gigaam
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52038987051
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-27 01:43:28 📦 Using pre-downloaded tools from tools/swiftkey-gigaam (2 files)
+2026-12-27 01:43:29 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-27 01:43:30 cli: INFO: Package name: com.touchtype.swiftkey
+2026-12-27 01:43:30 cli: Most common compatible versions:
+2026-12-27 01:43:30 cli: 	9.13.21.4 (7 patches)
+2026-12-27 01:43:30 cli: 
+2026-12-27 01:43:30 list-versions for com.touchtype.swiftkey took 2.2s
+2026-12-27 01:43:30 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.touchtype.swiftkey', 'Most common compatible versions:', '\t9.13.21.4 (7 patches)']
+2026-12-27 01:43:30 CLI parsed compatible versions: ['9.13.21.4']
+2026-12-27 01:44:46 APKPure history metadata status=200 package=com.touchtype.swiftkey
+2026-12-27 01:44:46 APKPure history metadata found 20 release row(s) for com.touchtype.swiftkey
+2026-12-27 01:44:46 ✓ APKPure resolved patch-required Android identity 9.13.21.4 -> 1236598848 (9.13.21.4) via history API
+2026-12-27 01:44:46 🧩 Patch-compatible release identities for swiftkey: 1236598848 (9.13.21.4)
+2026-12-27 01:44:54 versionCode resolution source for com.touchtype.swiftkey 9.13.21.4: explicit-candidate
+2026-12-27 01:44:54 🔐 Trying fast gplaydl Google Play path: package=com.touchtype.swiftkey exact-versionCode=1236598848 (9.13.21.4)
+2026-12-27 01:44:55 ⚠️  Fast gplaydl failed for com.touchtype.swiftkey: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-27 01:44:55 🔐 Downloading current release through playfetch Google Play: package=com.touchtype.swiftkey device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-27 01:44:56 📥 playfetch payload progress: files=1 bytes=0
+2026-12-27 01:44:56 📥 playfetch payload progress: files=1 bytes=32768
+2026-12-27 01:44:57 📥 playfetch payload progress: files=1 bytes=4194272
+2026-12-27 01:44:57 📥 playfetch payload progress: files=1 bytes=12615584
+2026-12-27 01:44:58 📥 playfetch payload progress: files=1 bytes=20971360
+2026-12-27 01:44:58 📥 playfetch payload progress: files=2 bytes=26643867
+2026-12-27 01:44:59 📥 playfetch payload progress: files=3 bytes=26664741
+2026-12-27 01:44:59 📥 playfetch payload progress: files=3 bytes=26713893
+2026-12-27 01:45:00 📥 playfetch payload progress: files=3 bytes=30022360
+2026-12-27 01:45:00 📥 playfetch payload progress: files=3 bytes=32905929
+2026-12-27 01:45:01 📥 playfetch payload progress: files=3 bytes=35035825
+2026-12-27 01:45:01 📥 playfetch payload progress: files=4 bytes=35766595
+2026-12-27 01:45:02 📥 playfetch payload progress: files=4 bytes=38994227
+2026-12-27 01:45:02 📥 playfetch payload progress: files=4 bytes=41517347
+2026-12-27 01:45:03 📥 playfetch payload progress: files=4 bytes=46137603
+2026-12-27 01:45:03 📥 playfetch payload progress: files=4 bytes=46203123
+2026-12-27 01:45:05 📥 playfetch payload progress: files=5 bytes=46539994
+2026-12-27 01:45:05 📥 playfetch payload progress: files=6 bytes=46835315
+2026-12-27 01:45:06 📥 playfetch payload progress: files=7 bytes=46959114
+2026-12-27 01:45:12 Observed signer certificate SHA-256 for com.touchtype.swiftkey-google-play.apks: 0ad0088dfb347a8a515f2d13b17a561d5c3f9773438a207241bae7483c99b76f
+2026-12-27 01:45:12 SIGNER_FIRST_OBSERVATION app=swiftkey provider=google-play signer=0ad0088dfb347a8a515f2d13b17a561d5c3f9773438a207241bae7483c99b76f date=2026-12-27: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-27 01:45:13 Japanese resources: present (aapt resource configuration)
+2026-12-27 01:45:13 ✅ playfetch Google Play hashes and manifest verified: package=com.touchtype.swiftkey versionName=9.13.21.4 versionCode=1236598848 files=6
+2026-12-27 01:45:15 Observed signer certificate SHA-256 for com.touchtype.swiftkey-google-play.apks: 0ad0088dfb347a8a515f2d13b17a561d5c3f9773438a207241bae7483c99b76f
+2026-12-27 01:45:16 Japanese resources: present (aapt resource configuration)
+2026-12-27 01:45:16 ✅ playfetch current Play release exactly matches requested candidate: package=com.touchtype.swiftkey versionName=9.13.21.4 versionCode=1236598848
+2026-12-27 01:45:18 Observed signer certificate SHA-256 for com.touchtype.swiftkey-google-play.apks: 0ad0088dfb347a8a515f2d13b17a561d5c3f9773438a207241bae7483c99b76f
+2026-12-27 01:45:19 Japanese resources: present (aapt resource configuration)
+2026-12-27 01:45:19 🪪 Verified APK identity: package=com.touchtype.swiftkey versionName=9.13.21.4 versionCode=1236598848
+2026-12-27 01:45:19 📥 Staged integrity-checked APK cache candidate: com.touchtype.swiftkey 9.13.21.4 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-27 01:45:20 🧾 Recorded base APK source: swiftkey 9.13.21.4 -> aurora-google-play
+2026-12-27 01:45:20 ✅ Google Play selected as APK origin for swiftkey v9.13.21.4
+2026-12-27 01:45:20 Downloaded swiftkey v9.13.21.4 from the provider chain into base-apk-input/swiftkey-swiftkey-gigaam-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-27 01:44:55 ⚠️  Fast gplaydl failed for com.touchtype.swiftkey: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configura
+EOF

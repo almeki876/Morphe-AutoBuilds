@@ -1,0 +1,88 @@
+{
+  "app_name": "swiftkey",
+  "source": "swiftkey-gigaam",
+  "patch_source": "swiftkey-gigaam",
+  "source_name": "swiftkey-gigaam",
+  "version": "9.13.21.4",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 7,
+  "applied_patches": [
+    "Disable telemetry and tracking",
+    "Extra keyboard themes",
+    "Keep clipboard history forever",
+    "Legacy Arabic 123 layout",
+    "Offline GigaAM v4 voice input",
+    "Text editing panel",
+    "Toolbar settings"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Pinned clipboard items on top",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Clipboard with Mac",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Custom layouts",
+      "reason": "[runtime-skipped] Tanh / Kirhe / space arrows"
+    },
+    {
+      "name": "Extra symbols on layouts",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Install alongside the original",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide space bar logo",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Key press ripple",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Capital I",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Rainbow swipe trail",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Two-finger input",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hint watermarks",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "iOS key sounds",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "swiftkey-arm64-v8a-swiftkey-gigaam-v9.13.21.4.apk"
+  ],
+  "output_package": "com.touchtype.swiftkey",
+  "output_version_code": 1236598848
+}
