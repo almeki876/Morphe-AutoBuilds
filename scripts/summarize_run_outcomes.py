@@ -15,7 +15,12 @@ payloads the per-app reporter consumes and produces:
 - ``mass_failure=true/false`` (plus counts) on ``$GITHUB_OUTPUT``;
 - with ``--report-incident``, ONE incident issue — created or
   updated, deduped on its exact title — carrying the structured
-  classification when the incident threshold is crossed.
+  classification when the incident threshold is crossed; and, when
+  a later comparable-scale run no longer crosses it, that same
+  issue closed with the run's evidence (see ``_close_eligible``).
+  Filing was automatic but closing was manual until 2026-12-28
+  (#1755 was closed by hand with evidence): an incident that never
+  auto-closes claims a mass failure forever.
 
 Cancelled phases are counted as their own outcome: they are not
 failures, but they must not vanish either.
@@ -58,6 +63,18 @@ MASS_FAILURE_MIN_COUNT = 10
 MASS_FAILURE_MIN_RATIO = 0.30
 MASS_FAILURE_RATIO_MIN_ATTEMPTED = 10
 MASS_CANCELLED_MIN_COUNT = 10
+
+# Auto-close guard (2026-12-28): only a run of comparable scale to
+# the runs that can cross the incident threshold may close the
+# incident.  A targeted build (history: 1-12 attempted legs) proves
+# nothing about a systemic failure class, so it must never close
+# the issue; nightly/full runs record 69-112 attempted legs.  The
+# floor is 5x the incident count floor and over a third of the
+# ~140-leg catalog.  Both the attempted count AND the expected
+# matrix size must clear it, and the matrix must be known at all:
+# without it the run's scale cannot be stated as evidence.
+INCIDENT_CLOSE_MIN_ATTEMPTED = 50
+INCIDENT_CLOSE_MIN_EXPECTED_LEGS = 50
 
 # Cascade causes (W2-39): when several failures share one root error
 # category they are one event, not N independent app failures — the
@@ -303,6 +320,20 @@ def render_markdown(
         else:
             detail = "an incident issue filing was requested."
         lines += ["", f"**Mass failure threshold crossed** — {detail}"]
+    elif incident_status == "closed":
+        lines += [
+            "",
+            "**Mass failure incident closed** — this comparable-scale "
+            "run stayed below the incident threshold; the evidence "
+            "was recorded on the incident issue.",
+        ]
+    elif incident_status == "close_failed":
+        lines += [
+            "",
+            "**Mass failure incident close FAILED** — this run stayed "
+            "below the incident threshold but the incident issue "
+            "could not be closed; it remains open.",
+        ]
     return "\n".join(lines) + "\n"
 
 
@@ -417,6 +448,134 @@ def _publish_incident(body: str) -> None:
     print(f"Created incident issue: {INCIDENT_TITLE}")
 
 
+def _close_eligible(summary: dict, verify_mode: str) -> tuple[bool, str]:
+    """Whether this run may auto-close the mass-failure incident.
+
+    Every condition is a guard against closing on thin evidence:
+    the threshold must actually be clear (``mass_failure`` false),
+    outcome collection must not have failed, the run must be a
+    full verify run (a download-probe proves only downloads), and
+    the scale must be comparable to a run that could cross the
+    threshold — attempted and expected legs both at or above the
+    floors, with the expected matrix known.  Returns
+    ``(eligible, reason)``; the reason is recorded either way.
+    """
+    if summary.get("mass_failure"):
+        return False, "mass_failure is true; the incident stays open"
+    if summary.get("collect_failed"):
+        return False, "outcome collection failed (collect_failed)"
+    if verify_mode != "full":
+        return False, (
+            f"verify_mode is {verify_mode or 'unknown'!r}, not 'full'"
+        )
+    expected = summary.get("expected_legs")
+    if expected is None:
+        return False, "expected matrix unavailable; run scale unproven"
+    if expected < INCIDENT_CLOSE_MIN_EXPECTED_LEGS:
+        return False, (
+            f"expected_legs {expected} below close floor "
+            f"{INCIDENT_CLOSE_MIN_EXPECTED_LEGS} (targeted build)"
+        )
+    attempted = int(summary.get("attempted") or 0)
+    if attempted < INCIDENT_CLOSE_MIN_ATTEMPTED:
+        return False, (
+            f"attempted {attempted} below close floor "
+            f"{INCIDENT_CLOSE_MIN_ATTEMPTED} (targeted build)"
+        )
+    return True, (
+        f"mass_failure=false at comparable scale "
+        f"(attempted {attempted}, expected_legs {expected}, "
+        f"verify_mode=full, collect_failed=false)"
+    )
+
+
+def _close_evidence(summary: dict, run_url: str) -> str:
+    """Evidence comment recorded on the incident issue at close."""
+    release = summary.get("release") or {}
+    tag = release.get("tag") or "not recorded"
+    published = release.get("published")
+    published_text = (
+        "true" if published is True
+        else "false" if published is False
+        else "unknown"
+    )
+    return (
+        "A later comparable-scale build run stayed below the "
+        "mass-failure threshold, so the threshold-crossed state "
+        "tracked here has resolved. Closing as completed. "
+        "Individual leg failures, if any, remain tracked by their "
+        "own per-app issues; this close claims only that the "
+        "mass-failure threshold is no longer crossed.\n\n"
+        "Evidence:\n"
+        f"- Rule: mass-failure-incident-auto-close "
+        f"(attempted >= {INCIDENT_CLOSE_MIN_ATTEMPTED}, "
+        f"expected_legs >= {INCIDENT_CLOSE_MIN_EXPECTED_LEGS}, "
+        "verify_mode=full, collect_failed=false, "
+        "mass_failure=false)\n"
+        f"- Run: {run_url or 'not recorded'}\n"
+        f"- Attempted: {summary.get('attempted')} "
+        f"(success {summary.get('success')}, "
+        f"failure {summary.get('failure')}, "
+        f"cancelled {summary.get('cancelled')}, "
+        f"unrecorded_legs {summary.get('unrecorded_legs')}, "
+        f"expected_legs {summary.get('expected_legs')})\n"
+        f"- Release: `{tag}` (published: {published_text})\n"
+        "- This issue was closed automatically."
+    )
+
+
+def _close_incident(summary: dict, run_url: str) -> str:
+    """Close every open exact-title incident issue with evidence.
+
+    Returns ``"closed"`` or ``"no_open_incident"`` (a no-op: the
+    normal state when no incident is open).  A listing or close
+    failure raises, so the caller exits non-zero instead of
+    reporting a close that did not happen.  Only the exact title
+    matches — a similarly titled human issue is never touched.
+    """
+    listed = subprocess.run(
+        [
+            "gh", "issue", "list", "--state", "open",
+            "--search", f"{INCIDENT_TITLE} in:title",
+            "--json", "number,title",
+        ],
+        check=True, capture_output=True, text=True,
+    )
+    issues = json.loads(listed.stdout or "[]")
+    numbers = [
+        str(item["number"])
+        for item in issues
+        if isinstance(item, dict) and item.get("title") == INCIDENT_TITLE
+    ]
+    if not numbers:
+        print(f"No open incident issue to close: {INCIDENT_TITLE}")
+        return "no_open_incident"
+    evidence = _close_evidence(summary, run_url)
+    errors = []
+    for number in numbers:
+        try:
+            subprocess.run(
+                [
+                    "gh", "issue", "close", number,
+                    "--reason", "completed",
+                    "--comment", evidence,
+                ],
+                check=True, capture_output=True, text=True,
+            )
+        except (subprocess.CalledProcessError, OSError) as error:
+            details = ""
+            if isinstance(error, subprocess.CalledProcessError):
+                details = (error.stderr or error.stdout or "").strip()
+            errors.append(f"#{number}: {details or error}")
+            continue
+        print(f"Closed incident issue #{number}: {INCIDENT_TITLE}")
+    if errors:
+        raise RuntimeError(
+            "failed to close incident issue(s): " + "; ".join(errors)
+        )
+    return "closed"
+
+
 def _expected_legs(matrix_json: str) -> list[tuple[str, str]] | None:
     """Parse the prepare-matrix output into (app, source) legs.
 
@@ -461,7 +620,13 @@ def main(argv: list[str] | None = None) -> int:
                         help="Also write the summary as JSON to this path.")
     parser.add_argument("--report-incident", action="store_true",
                         help="File/update the incident issue when the "
-                             "mass-failure threshold is crossed.")
+                             "mass-failure threshold is crossed; "
+                             "close it with evidence when a later "
+                             "comparable-scale run stays below it.")
+    parser.add_argument("--verify-mode", default=None,
+                        help="Workflow verify_mode input (defaults to "
+                             "VERIFY_MODE). Only 'full' runs may "
+                             "auto-close the incident issue.")
     parser.add_argument("--release-tag", default=None,
                         help="Tag this run attempted to publish "
                              "(defaults to RELEASE_TAG).")
@@ -498,6 +663,10 @@ def main(argv: list[str] | None = None) -> int:
     }
     run_url = args.run_url or os.environ.get("RUN_URL", "")
 
+    verify_mode = (
+        args.verify_mode or os.environ.get("VERIFY_MODE", "")
+    ).strip()
+    summary["verify_mode"] = verify_mode or None
     incident_status = ""
     incident_failed = False
     if summary["mass_failure"]:
@@ -525,6 +694,39 @@ def main(argv: list[str] | None = None) -> int:
                     f"incident issue: {details}",
                     file=sys.stderr,
                 )
+    elif args.report_incident:
+        # Auto-close side (2026-12-28): filing without closing left
+        # #1755 open until a human closed it with evidence.  The
+        # scale/verify guards keep a targeted build from closing
+        # an incident it cannot disprove.
+        eligible, reason = _close_eligible(summary, verify_mode)
+        summary["incident_close"] = {
+            "eligible": eligible,
+            "reason": reason,
+        }
+        if not eligible:
+            incident_status = "close_not_eligible"
+            print(f"Incident auto-close not eligible: {reason}")
+        else:
+            try:
+                incident_status = _close_incident(summary, run_url)
+            except (
+                subprocess.CalledProcessError,
+                OSError,
+                RuntimeError,
+                ValueError,
+            ) as error:
+                incident_status = "close_failed"
+                incident_failed = True
+                details = ""
+                if isinstance(error, subprocess.CalledProcessError):
+                    details = (error.stderr or error.stdout or "").strip()
+                details = details or str(error)
+                print(
+                    "::error::Could not close the mass-failure "
+                    f"incident issue: {details}",
+                    file=sys.stderr,
+                )
     summary["incident_status"] = incident_status or None
     markdown = render_markdown(summary, run_url, incident_status)
     print(markdown)
@@ -546,8 +748,8 @@ def main(argv: list[str] | None = None) -> int:
             json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
-    # PDCA P-52: a failed incident filing is a failed step, not a
-    # warning under a green summary.
+    # PDCA P-52: a failed incident filing (or close) is a failed
+    # step, not a warning under a green summary.
     return 1 if incident_failed else 0
 
 

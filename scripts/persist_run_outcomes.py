@@ -10,7 +10,8 @@ JSON object per line to repo-root ``run-outcomes-history.jsonl``:
 
     {"run_id": int, "run_url": str, "created_at": ISO UTC,
      "verify_mode": str,
-     "summary": {attempted, success, failure, cancelled, mass_failure},
+     "summary": {attempted, success, failure, cancelled,
+                 expected_legs, mass_failure},
      "legs": [{"app", "source", "source_name", "phase", "status",
                "category"|null, "version"|null}]}
 
@@ -122,6 +123,16 @@ def build_record(
             "failure": int(summary.get("failure") or 0),
             "cancelled": int(summary.get("cancelled") or 0),
             "unrecorded_legs": int(summary.get("unrecorded_legs") or 0),
+            # Expected matrix size (2026-12-28): summarize() has
+            # always computed it, but the record dropped it, so the
+            # history could not show a run's scale — the very fact
+            # the mass-failure incident auto-close guard judges.
+            # None (matrix unavailable) is preserved, never 0.
+            "expected_legs": (
+                int(summary["expected_legs"])
+                if isinstance(summary.get("expected_legs"), int)
+                else None
+            ),
             "collect_failed": bool(summary.get("collect_failed")),
             "mass_failure": bool(summary.get("mass_failure")),
         },

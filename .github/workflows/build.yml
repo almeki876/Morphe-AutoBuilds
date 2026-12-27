@@ -3457,6 +3457,10 @@ jobs:
           # outcome; the two must never be conflated.
           RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
           RELEASE_PUBLISHED: ${{ needs.create-release.outputs.published }}
+          # Incident auto-close guard: only a full verify run of
+          # comparable scale may close the mass-failure incident;
+          # the script refuses targeted/probe runs itself.
+          VERIFY_MODE: ${{ github.event.inputs.verify_mode }}
         run: python3 scripts/summarize_run_outcomes.py --directory failure-results --report-incident --output-json run-outcomes.json
 
       # E7-O3: persist this run's outcome record (counts + per-leg

@@ -32,6 +32,14 @@ if str(REPOSITORY_ROOT) not in sys.path:
 from scripts import report_build_failure
 from scripts.report_build_failure import _feature_failures
 
+# The mass-failure incident ("Mass failure detected in automated
+# APK builds", scripts/summarize_run_outcomes.py INCIDENT_TITLE) is
+# deliberately NOT in AUTO_PREFIXES: this module closes per-app
+# issues on per-app success evidence, and a single targeted build
+# succeeding must never close a systemic incident.  Its lifecycle
+# (file/update on threshold cross, evidence close only after a
+# comparable-scale full run stays below the threshold) is owned by
+# summarize_run_outcomes.py --report-incident.
 AUTO_PREFIXES = (
     "[Build Failure]",
     "[Feature Failure]",

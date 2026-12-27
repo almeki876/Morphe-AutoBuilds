@@ -334,7 +334,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-28 ANSI escape strip + catalog validation (+4:
 # AnsiEscapeTests in test_search_site_supported_version and
 # test_record_build_status) -- floor 3363 + 4 = 3367.
-MINIMUM_DISCOVERED_TESTS = 3367
+# 2026-12-28 mass-failure incident auto-close (+8:
+# MassIncidentAutoCloseTests in test_pdca_b11_notes_records)
+# -- floor 3367 + 8 = 3375.
+MINIMUM_DISCOVERED_TESTS = 3375
 
 
 def count_discovered(root: Path = ROOT) -> int:

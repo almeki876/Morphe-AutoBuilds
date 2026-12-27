@@ -321,6 +321,187 @@ class RunRecordTests(unittest.TestCase):
         )
 
 
+
+class MassIncidentAutoCloseTests(unittest.TestCase):
+    """2026-12-28: filing was automatic, closing was manual (#1755).
+
+    The incident closes only after a comparable-scale full run
+    stays below the threshold; targeted/probe runs never close it.
+    """
+
+    def _run_main(self, count, *, status="success", verify="full",
+                  open_issues=(), close_fails=False, matrix=True):
+        commands = []
+
+        def fake_run(cmd, **_kwargs):
+            commands.append(list(cmd))
+            if cmd[:3] == ["gh", "issue", "list"]:
+                return subprocess.CompletedProcess(
+                    cmd, 0,
+                    stdout=json.dumps(
+                        [{"number": n, "title": t} for n, t in open_issues]
+                    ),
+                    stderr="",
+                )
+            if cmd[:3] == ["gh", "issue", "close"] and close_fails:
+                raise subprocess.CalledProcessError(
+                    1, cmd, stderr="close refused"
+                )
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            for i in range(count):
+                (td / f"s{i}.txt").write_text(
+                    f"app=a{i}\nsource=s\nstatus={status}\n"
+                    "phase=Build\ncategory=X\n"
+                )
+            argv = [
+                "--directory", str(td),
+                "--report-incident",
+                "--verify-mode", verify,
+                "--run-url", "https://example.invalid/runs/1",
+                "--release-tag", "2026.12.28.0000",
+                "--release-published", "true",
+                "--output-json", str(td / "out.json"),
+            ]
+            if matrix:
+                argv += ["--matrix", json.dumps(
+                    [{"app_name": f"a{i}", "source": "s"}
+                     for i in range(count)]
+                )]
+            env = {"GITHUB_OUTPUT": "", "GITHUB_STEP_SUMMARY": ""}
+            with (
+                mock.patch.dict(os.environ, env),
+                mock.patch(
+                    "scripts.summarize_run_outcomes.subprocess.run",
+                    side_effect=fake_run,
+                ),
+            ):
+                rc = summ.main(argv)
+            payload = json.loads((td / "out.json").read_text())
+        return rc, payload, commands
+
+    def test_mass_failure_files_incident(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            for i in range(12):
+                (td / f"s{i}.txt").write_text(
+                    f"app=a{i}\nsource=s\nstatus=failure\n"
+                    "phase=Build\ncategory=X\n"
+                )
+            with (
+                mock.patch.dict(
+                    os.environ,
+                    {"GITHUB_OUTPUT": "", "GITHUB_STEP_SUMMARY": ""},
+                ),
+                mock.patch.object(summ, "_publish_incident") as publish,
+            ):
+                rc = summ.main([
+                    "--directory", str(td), "--report-incident",
+                    "--verify-mode", "full",
+                    "--output-json", str(td / "out.json"),
+                ])
+            payload = json.loads((td / "out.json").read_text())
+        self.assertEqual(rc, 0)
+        publish.assert_called_once()
+        self.assertEqual(payload["incident_status"], "filed")
+
+    def test_comparable_full_run_closes_incident_with_evidence(self) -> None:
+        rc, payload, commands = self._run_main(
+            60,
+            open_issues=[
+                (1755, summ.INCIDENT_TITLE),
+                (9999, summ.INCIDENT_TITLE + " (human follow-up)"),
+            ],
+        )
+        self.assertEqual(rc, 0)
+        self.assertEqual(payload["incident_status"], "closed")
+        closes = [c for c in commands if c[:3] == ["gh", "issue", "close"]]
+        self.assertEqual(len(closes), 1)
+        self.assertEqual(closes[0][3], "1755")
+        self.assertIn("completed", closes[0])
+        comment = closes[0][closes[0].index("--comment") + 1]
+        for evidence in (
+            "https://example.invalid/runs/1",
+            "Attempted: 60", "success 60", "failure 0",
+            "expected_legs 60", "2026.12.28.0000", "published: true",
+        ):
+            self.assertIn(evidence, comment)
+
+    def test_targeted_build_never_closes_incident(self) -> None:
+        rc, payload, commands = self._run_main(
+            4, open_issues=[(1755, summ.INCIDENT_TITLE)]
+        )
+        self.assertEqual(rc, 0)
+        self.assertEqual(payload["incident_status"], "close_not_eligible")
+        self.assertEqual(commands, [])
+
+    def test_no_open_incident_is_noop(self) -> None:
+        rc, payload, commands = self._run_main(60, open_issues=[])
+        self.assertEqual(rc, 0)
+        self.assertEqual(payload["incident_status"], "no_open_incident")
+        self.assertFalse(
+            [c for c in commands if c[:3] == ["gh", "issue", "close"]]
+        )
+
+    def test_close_failure_exits_nonzero(self) -> None:
+        rc, payload, _commands = self._run_main(
+            60,
+            open_issues=[(1755, summ.INCIDENT_TITLE)],
+            close_fails=True,
+        )
+        self.assertEqual(rc, 1)
+        self.assertEqual(payload["incident_status"], "close_failed")
+
+    def test_probe_unknown_matrix_and_collect_failure_never_close(self) -> None:
+        base = {
+            "mass_failure": False, "collect_failed": False,
+            "attempted": 112, "expected_legs": 112,
+        }
+        self.assertTrue(summ._close_eligible(base, "full")[0])
+        self.assertFalse(summ._close_eligible(base, "download-probe")[0])
+        self.assertFalse(summ._close_eligible(base, "")[0])
+        self.assertFalse(
+            summ._close_eligible({**base, "expected_legs": None}, "full")[0]
+        )
+        self.assertFalse(
+            summ._close_eligible({**base, "collect_failed": True}, "full")[0]
+        )
+        self.assertFalse(
+            summ._close_eligible({**base, "mass_failure": True}, "full")[0]
+        )
+        self.assertFalse(
+            summ._close_eligible({**base, "attempted": 49}, "full")[0]
+        )
+
+    def test_record_keeps_expected_legs(self) -> None:
+        summary = summ.summarize(
+            [{"status": "success", "app": "a", "source": "s"}],
+            [("a", "s"), ("b", "s")],
+        )
+        record = persist.build_record(summary, 1, "url", "full")
+        self.assertEqual(record["summary"]["expected_legs"], 2)
+        unknown = persist.build_record(
+            summ.summarize([]), 2, "url", "full"
+        )
+        self.assertIsNone(unknown["summary"]["expected_legs"])
+
+    def test_mass_incident_close_wiring_pinned(self) -> None:
+        # Per-app auto-close must not swallow the systemic incident.
+        self.assertFalse(
+            summ.INCIDENT_TITLE.startswith(cleanup.AUTO_PREFIXES)
+        )
+        workflow = (
+            ROOT / ".github" / "workflows" / "build.yml"
+        ).read_text(encoding="utf-8")
+        step = workflow.split(
+            "Summarize Run Outcomes and Report Mass Failures", 1
+        )[1].split("Download API Count Artifacts", 1)[0]
+        self.assertIn("VERIFY_MODE:", step)
+        self.assertIn("--report-incident", step)
+
+
 class CatalogGuardTests(unittest.TestCase):
     def test_empty_releases_never_overwrite_catalog(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
