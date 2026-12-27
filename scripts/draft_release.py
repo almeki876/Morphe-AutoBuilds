@@ -1540,6 +1540,38 @@ def _draft_owner(tag: str, repository: str) -> str | None:
     return None
 
 
+def assert_draft_release(tag: str, repository: str) -> dict:
+    """Fail fast when this run's tag is no longer a draft.
+
+    Re-running failed jobs after the release was published
+    (2026-12-26 run 51959119358 attempt 2) reuses the published
+    tag: prepare/ensure succeeded in attempt 1 and do not re-run,
+    so every re-run leg burned its download/build and only died
+    at upload/collect against the non-draft release (39 failures,
+    misleading issue updates).  The workflow runs this check as
+    the first step of each leg job on run_attempt > 1, so a
+    published tag stops the leg before any work, with the remedy
+    named: dispatch a NEW run (fresh tag), do not re-run.  A
+    still-draft tag (legitimate resume) passes unchanged.
+    """
+    info = release_info(tag, repository, fresh=True)
+    if info is None:
+        raise RuntimeError(
+            f"Release {tag} does not exist in {repository}; "
+            "refusing to start transfer work without the run's "
+            "draft release. Dispatch a new run instead of "
+            "re-running this one."
+        )
+    if not info.get("isDraft"):
+        raise RuntimeError(
+            f"Release {tag} is already published; refusing to "
+            "re-run transfer work against a published release. "
+            "Dispatch a new run (fresh tag) instead of re-running "
+            "failed jobs of this run."
+        )
+    return info
+
+
 def ensure_draft(
     tag: str, repository: str, *, title: str, run_owner: str = ""
 ) -> dict:
@@ -4145,6 +4177,12 @@ def main(argv: list[str] | None = None) -> int:
     ensure = sub.add_parser("ensure", help="Create or reuse the run's draft release")
     ensure.add_argument("--title", default="")
 
+    sub.add_parser(
+        "assert-draft",
+        help="Fail unless the run's release is still a draft "
+        "(re-run-after-publish guard)",
+    )
+
     upload = sub.add_parser("upload", help="Upload files as release assets")
     upload.add_argument("paths", nargs="*")
     upload.add_argument(
@@ -4285,7 +4323,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     tag, repository = _env_tag_repository()
 
-    if args.command == "ensure":
+    if args.command == "assert-draft":
+        assert_draft_release(tag, repository)
+        print(f"Draft release confirmed: {tag}")
+    elif args.command == "ensure":
         title = args.title or f"Morphe AutoBuilds {tag}"
         info = ensure_draft(
             tag, repository, title=title,

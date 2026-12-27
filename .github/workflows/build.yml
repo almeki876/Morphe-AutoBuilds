@@ -632,6 +632,21 @@ jobs:
         with:
           persist-credentials: false
 
+      # Re-run-after-publish guard (2026-12-26 run 51959119358
+      # attempt 2): re-running failed jobs reuses the published
+      # tag, so legs burned download/build and died at upload.
+      # On attempt > 1 only, prove the tag is still a draft
+      # before any leg work; attempt 1 pays no API call.
+      - name: Refuse Re-run Against Published Release
+        if: ${{ github.run_attempt > 1 && github.event.inputs.verify_mode != 'download-probe' }}
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
+          MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m scripts.draft_release assert-draft
+
       - name: Restore Cached Tools
         id: tools-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -1165,6 +1180,21 @@ jobs:
         with:
           persist-credentials: false
 
+      # Re-run-after-publish guard (2026-12-26 run 51959119358
+      # attempt 2): re-running failed jobs reuses the published
+      # tag, so legs burned download/build and died at upload.
+      # On attempt > 1 only, prove the tag is still a draft
+      # before any leg work; attempt 1 pays no API call.
+      - name: Refuse Re-run Against Published Release
+        if: ${{ github.run_attempt > 1 && github.event.inputs.verify_mode != 'download-probe' }}
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
+          MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m scripts.draft_release assert-draft
+
       - name: Restore Cached Tools
         id: tools-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -1462,6 +1492,21 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+
+      # Re-run-after-publish guard (2026-12-26 run 51959119358
+      # attempt 2): re-running failed jobs reuses the published
+      # tag, so legs burned download/build and died at upload.
+      # On attempt > 1 only, prove the tag is still a draft
+      # before any leg work; attempt 1 pays no API call.
+      - name: Refuse Re-run Against Published Release
+        if: ${{ github.run_attempt > 1 && github.event.inputs.verify_mode != 'download-probe' }}
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
+          MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m scripts.draft_release assert-draft
 
       # The three scripts run below are standard-library only
       # (draft_release.py, record_build_status.py, and
@@ -2019,6 +2064,21 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+
+      # Re-run-after-publish guard (2026-12-26 run 51959119358
+      # attempt 2): re-running failed jobs reuses the published
+      # tag, so legs burned download/build and died at upload.
+      # On attempt > 1 only, prove the tag is still a draft
+      # before any leg work; attempt 1 pays no API call.
+      - name: Refuse Re-run Against Published Release
+        if: ${{ github.run_attempt > 1 && github.event.inputs.verify_mode != 'download-probe' }}
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          MORPHE_DRAFT_RELEASE_ID: ${{ needs.ensure-draft-release.outputs.draft_release_id }}
+          MORPHE_DRAFT_RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -m scripts.draft_release assert-draft
 
       - name: Setup Python
         uses: ./.github/actions/setup-python-project

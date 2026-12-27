@@ -285,19 +285,40 @@ class HandoverWiringTests(unittest.TestCase):
         self.assertIn("\nexcluded-pairs.json\n", gitignore)
 
     def test_scan_records_usage_into_shared_ledger(self) -> None:
+        # Real-ledger integration (2026-12-27 audit100 B4): the
+        # previous mock asserted a str path was passed and thereby
+        # pinned the type mismatch that killed scan-side recording
+        # ('str' object has no attribute 'is_file').  Record into a
+        # real ledger file through the env-var str path instead.
         from scripts import scan_virustotal
 
-        recorded = []
-        fake_report = types.ModuleType("scripts.virustotal_report")
-        fake_report.record_vt_api_usage = (
-            lambda path, requests, *, source: recorded.append((path, requests, source))
-            or False
-        )
-        with mock.patch.dict(sys.modules, {"scripts.virustotal_report": fake_report}):
-            with mock.patch.dict(os.environ, {"VT_API_USAGE_PATH": "ledger.json"}):
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / "ledger.json"
+            env = {"VT_API_USAGE_PATH": str(ledger)}
+            env.pop("VT_USAGE_DELTA_PATH", None)
+            with mock.patch.dict(os.environ, env):
+                os.environ.pop("VT_USAGE_DELTA_PATH", None)
                 scan_virustotal.record_scan_vt_usage(7)
                 scan_virustotal.record_scan_vt_usage(0)
-        self.assertEqual(recorded, [("ledger.json", 7, "scan")])
+            payload = json.loads(ledger.read_text(encoding="utf-8"))
+        days = payload["days"]
+        self.assertEqual(len(days), 1)
+        entry = next(iter(days.values()))
+        self.assertEqual(entry["total"], 7)
+        self.assertEqual(entry["by_source"], {"scan": 7})
+
+    def test_record_vt_api_usage_accepts_str_and_path(self) -> None:
+        from scripts.virustotal_report import record_vt_api_usage
+
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / "ledger.json"
+            first = record_vt_api_usage(str(ledger), 3, source="scan")
+            second = record_vt_api_usage(ledger, 4, source="recovery")
+            payload = json.loads(ledger.read_text(encoding="utf-8"))
+        self.assertEqual(first["total"], 3)
+        self.assertEqual(second["total"], 7)
+        entry = next(iter(payload["days"].values()))
+        self.assertEqual(entry["by_source"], {"scan": 3, "recovery": 4})
 
     def test_scan_usage_recording_survives_missing_ledger_fn(self) -> None:
         from scripts import scan_virustotal

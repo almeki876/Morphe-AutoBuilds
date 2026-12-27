@@ -79,7 +79,8 @@ class DetectionHealthTests(unittest.TestCase):
     """2026-12-25: registered/upstream mismatches must error, not pass."""
 
     def _diagnostics(self, releases, selected, host="github", final_url="",
-                     owner="owner", repo="repo", today=None):
+                     owner="owner", repo="repo", today=None,
+                     include_prereleases=True):
         return check_upstream_sources._release_diagnostics(
             releases,
             host=host,
@@ -90,6 +91,7 @@ class DetectionHealthTests(unittest.TestCase):
             published_key="published_at",
             has_bundle=check_upstream_sources._github_release_has_patch_bundle,
             selected_tag=selected,
+            include_prereleases=include_prereleases,
         )
 
     def test_format_change_newer_plain_release_without_bundle(self) -> None:
@@ -231,6 +233,124 @@ class DetectionHealthTests(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("duplicate registered source name",
                       outputs["source_failures"])
+
+    # --- 2026-12-27 audit100 A2/A3 ---
+    def _swiftkey_releases(self):
+        return [
+            {"tag_name": "v0.7.31-beta.9", "prerelease": True,
+             "published_at": "2026-12-26T19:16:00Z",
+             "assets": [{"name": "patches-0.7.31-beta.9.mpp"}]},
+            {"tag_name": "v0.7.27-gigaam-mods", "prerelease": False,
+             "published_at": "2026-12-23T00:00:00Z",
+             "assets": [{"name": "patches-0.7.27.mpp"}]},
+        ]
+
+    def test_include_prereleases_false_selects_stable(self) -> None:
+        # swiftkey-gigaam (#1756): beta bundles target another
+        # package; the check must resolve the stable tag so the
+        # SOURCE_TAG hand-over cannot override download-side
+        # stable-only selection.
+        with mock.patch.object(
+            check_upstream_sources, "urlopen",
+            return_value=_Response(self._swiftkey_releases()),
+        ):
+            tag = check_upstream_sources.latest_tag(
+                "ElectroUndead", "SwiftKey-GigaAM-Offline-Voice",
+                include_prereleases=False,
+            )
+        self.assertEqual(tag, "v0.7.27-gigaam-mods")
+        self.assertEqual(
+            check_upstream_sources._LAST_RELEASE_DIAGNOSTICS, []
+        )
+
+    def test_include_prereleases_default_keeps_prerelease(self) -> None:
+        # No opt-out key: historical behaviour is unchanged.
+        with mock.patch.object(
+            check_upstream_sources, "urlopen",
+            return_value=_Response(self._swiftkey_releases()),
+        ):
+            tag = check_upstream_sources.latest_tag("owner", "repo")
+        self.assertEqual(tag, "v0.7.31-beta.9")
+
+    def test_opted_out_prerelease_non_bundle_not_format_change(self) -> None:
+        releases = [
+            {"tag_name": "v9.0.0-beta.1", "prerelease": True,
+             "published_at": "2026-12-26T00:00:00Z",
+             "assets": [{"name": "app-beta.apk"}]},
+            {"tag_name": "v1.0.0", "prerelease": False,
+             "published_at": "2026-12-20T00:00:00Z",
+             "assets": [{"name": "patches-1.0.0.mpp"}]},
+        ]
+        self.assertEqual(
+            self._diagnostics(releases, "v1.0.0", include_prereleases=False),
+            [],
+        )
+        # Without the opt-out the same shape still alerts.
+        self.assertEqual(len(self._diagnostics(releases, "v1.0.0")), 1)
+
+    def test_iter_sources_preserves_include_prereleases_opt_out(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "swiftkey-gigaam.json").write_text(json.dumps([
+                {"name": "swiftkey-gigaam"},
+                {"user": "MorpheApp", "repo": "morphe-desktop", "tag": "latest"},
+                {"user": "ElectroUndead",
+                 "repo": "SwiftKey-GigaAM-Offline-Voice", "tag": "latest",
+                 "include_prereleases": False},
+            ]), encoding="utf-8")
+            (root / "plain.json").write_text(json.dumps([
+                {"name": "plain"},
+                {"user": "a", "repo": "b", "tag": "latest"},
+                {"user": "c", "repo": "d", "tag": "latest"},
+            ]), encoding="utf-8")
+            with mock.patch.object(
+                check_upstream_sources, "SOURCES_DIR", root
+            ):
+                sources, failures = (
+                    check_upstream_sources.iter_sources_with_errors()
+                )
+        self.assertEqual(failures, [])
+        by_name = {source["name"]: source for source in sources}
+        self.assertIs(by_name["swiftkey-gigaam"]["include_prereleases"], False)
+        self.assertIs(by_name["plain"]["include_prereleases"], True)
+
+    def test_pixelboard_old_high_version_non_bundle_not_format_change(self) -> None:
+        # #1757: v18.0.3 (APK only, 2026-09-17) outranks selected
+        # 1.4.2 (2026-12-17) by version number alone; it predates
+        # the selected bundle release, so it is an old line, not a
+        # format change.
+        releases = [
+            {"tag_name": "v18.0.3", "published_at": "2026-09-17T00:00:00Z",
+             "assets": [{"name": "PixelBoard.apk"}]},
+            {"tag_name": "1.4.2", "published_at": "2026-12-17T00:00:00Z",
+             "assets": [{"name": "patches-1.4.2.mpp"}]},
+        ]
+        self.assertEqual(self._diagnostics(releases, "1.4.2"), [])
+
+    def test_non_bundle_published_after_selected_still_reported(self) -> None:
+        releases = [
+            {"tag_name": "v18.0.3", "published_at": "2026-12-20T00:00:00Z",
+             "assets": [{"name": "PixelBoard.apk"}]},
+            {"tag_name": "1.4.2", "published_at": "2026-12-17T00:00:00Z",
+             "assets": [{"name": "patches-1.4.2.mpp"}]},
+        ]
+        reasons = self._diagnostics(releases, "1.4.2")
+        self.assertEqual(len(reasons), 1)
+        self.assertIn("v18.0.3", reasons[0])
+
+    def test_non_bundle_unknown_or_equal_date_reported_fail_closed(self) -> None:
+        # Missing/unparseable/equal timestamps never suppress:
+        # suppression needs positive proof of predating.
+        selected = {"tag_name": "1.4.2",
+                    "published_at": "2026-12-17T00:00:00Z",
+                    "assets": [{"name": "patches-1.4.2.mpp"}]}
+        for published in (None, "not-a-date", "2026-12-17T00:00:00Z"):
+            candidate = {"tag_name": "v18.0.3",
+                         "assets": [{"name": "PixelBoard.apk"}]}
+            if published is not None:
+                candidate["published_at"] = published
+            reasons = self._diagnostics([candidate, selected], "1.4.2")
+            self.assertEqual(len(reasons), 1, published)
 
 
 if __name__ == "__main__":

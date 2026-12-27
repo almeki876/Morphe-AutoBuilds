@@ -1,7 +1,10 @@
 """Check every patch source declared in sources/*.json for a new release.
 
 GitHub/GitLab/Codeberg Releases are authoritative and prereleases are
-included. Tag-only
+included unless the source opts out with ``include_prereleases: false``
+(swiftkey-gigaam: its beta bundles target a different package, and the
+check resolving a beta tag overrode the download side's stable-only
+selection via SOURCE_TAG, 2026-12-26 #1756). Tag-only
 refs are deliberately ignored because the build requires Release assets.
 
 Health contract (P-11): a source that cannot be fetched, has no published
@@ -64,6 +67,7 @@ import os
 import re
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urlparse
@@ -216,6 +220,20 @@ def _identity_mismatch(host: str, owner: str, repo: str, final_url: str) -> str:
 _LAST_RELEASE_NOTES: list[str] = []
 
 
+def _parse_published(value: object) -> datetime | None:
+    """Parse an ISO publication timestamp, or None when unusable."""
+    text = str(value or "").strip()
+    if not text:
+        return None
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed
+
+
 def _release_diagnostics(
     releases: list[dict],
     *,
@@ -227,18 +245,40 @@ def _release_diagnostics(
     has_bundle,
     selected_tag: str,
     today=None,
+    include_prereleases: bool = True,
 ) -> list[str]:
     """Mismatch reasons between registered state and upstream reality."""
     global _LAST_RELEASE_NOTES
     _LAST_RELEASE_NOTES = []
     reasons = []
+    # Publication time of the selected bundle release, for the
+    # pixelboard rule below (2026-12-26 #1757): a non-bundle release
+    # published BEFORE the selected bundle release is an old line
+    # (v18.0.3 APK-only, 2026-09-17, vs selected 1.4.2, 2026-12-17),
+    # not a format change, however high its version number ranks.
+    # Fail-closed: when either timestamp is missing/unparseable or
+    # they are equal, the release is still reported -- suppression
+    # requires positive proof it predates the selected release.
+    selected_published = None
+    for release in releases:
+        if str(release.get("tag_name") or "") == selected_tag:
+            selected_published = _parse_published(release.get(published_key))
+            break
     mismatch = _identity_mismatch(host, owner, repo, final_url)
     if mismatch:
         reasons.append(mismatch)
     for release in releases:
-        if not release.get(published_key) or release.get("draft"):
+        if release.get("draft"):
             continue
+        # A missing publication timestamp does NOT skip the
+        # release: fail-closed, it is reported below unless the
+        # pixelboard rule positively proves it predates the
+        # selected bundle release (which a missing date cannot).
         if release.get("upcoming_release"):
+            continue
+        if not include_prereleases and release.get("prerelease"):
+            # Opted-out prereleases (beta line targeting another
+            # package) are not format changes either.
             continue
         tag = str(release.get("tag_name") or "")
         # Only a plain version tag counts: channel/diagnostic tags
@@ -251,6 +291,13 @@ def _release_diagnostics(
         if selected_tag and _release_order_key(
             tag, release.get(published_key)
         ) <= _release_order_key(selected_tag, ""):
+            continue
+        candidate_published = _parse_published(release.get(published_key))
+        if (
+            candidate_published is not None
+            and selected_published is not None
+            and candidate_published < selected_published
+        ):
             continue
         asset_names = _asset_names(release, host)
         names = ", ".join(name for name in asset_names if name)
@@ -266,13 +313,20 @@ def _release_diagnostics(
     return reasons
 
 
-def _select_tag(releases: list[dict], published_key: str, has_bundle) -> str:
+def _select_tag(
+    releases: list[dict],
+    published_key: str,
+    has_bundle,
+    *,
+    include_prereleases: bool = True,
+) -> str:
     usable = [
         release
         for release in releases
         if release.get(published_key)
         and not release.get("draft")
         and not release.get("upcoming_release")
+        and (include_prereleases or not release.get("prerelease"))
         and has_bundle(release)
     ]
     usable.sort(
@@ -312,7 +366,7 @@ def _urlopen_json(request, *, attempts: int = 3, sleep=time.sleep):
     raise last_error
 
 
-def latest_tag(owner: str, repo: str) -> str:
+def latest_tag(owner: str, repo: str, *, include_prereleases: bool = True) -> str:
     headers = {
         "Accept": "application/vnd.github+json",
         "User-Agent": "Morphe-AutoBuilds",
@@ -344,16 +398,20 @@ def latest_tag(owner: str, repo: str) -> str:
         )
         raise
     global _LAST_RELEASE_DIAGNOSTICS
-    tag = _select_tag(releases, "published_at", _github_release_has_patch_bundle)
+    tag = _select_tag(
+        releases, "published_at", _github_release_has_patch_bundle,
+        include_prereleases=include_prereleases,
+    )
     _LAST_RELEASE_DIAGNOSTICS = _release_diagnostics(
         releases, host="github", owner=owner, repo=repo,
         final_url=final_url, published_key="published_at",
         has_bundle=_github_release_has_patch_bundle, selected_tag=tag,
+        include_prereleases=include_prereleases,
     )
     return tag
 
 
-def latest_gitlab_tag(owner: str, repo: str) -> str:
+def latest_gitlab_tag(owner: str, repo: str, *, include_prereleases: bool = True) -> str:
     project = quote(f"{owner}/{repo}", safe="")
     request = Request(
         f"https://gitlab.com/api/v4/projects/{project}/releases?per_page=100",
@@ -361,16 +419,22 @@ def latest_gitlab_tag(owner: str, repo: str) -> str:
     )
     releases, final_url = _urlopen_json(request)
     global _LAST_RELEASE_DIAGNOSTICS
-    tag = _select_tag(releases, "released_at", _gitlab_release_has_patch_bundle)
+    # GitLab has no prerelease flag; upcoming_release (already
+    # excluded in _select_tag/_release_diagnostics) is its analogue.
+    tag = _select_tag(
+        releases, "released_at", _gitlab_release_has_patch_bundle,
+        include_prereleases=include_prereleases,
+    )
     _LAST_RELEASE_DIAGNOSTICS = _release_diagnostics(
         releases, host="gitlab", owner=owner, repo=repo,
         final_url=final_url, published_key="released_at",
         has_bundle=_gitlab_release_has_patch_bundle, selected_tag=tag,
+        include_prereleases=include_prereleases,
     )
     return tag
 
 
-def latest_codeberg_tag(owner: str, repo: str) -> str:
+def latest_codeberg_tag(owner: str, repo: str, *, include_prereleases: bool = True) -> str:
     # Same selection as the GitLab path: prereleases (dev builds)
     # are included and version order decides, publication time only
     # breaks ties.  Drafts are never published releases.
@@ -381,11 +445,15 @@ def latest_codeberg_tag(owner: str, repo: str) -> str:
     )
     releases, final_url = _urlopen_json(request)
     global _LAST_RELEASE_DIAGNOSTICS
-    tag = _select_tag(releases, "published_at", _codeberg_release_has_patch_bundle)
+    tag = _select_tag(
+        releases, "published_at", _codeberg_release_has_patch_bundle,
+        include_prereleases=include_prereleases,
+    )
     _LAST_RELEASE_DIAGNOSTICS = _release_diagnostics(
         releases, host="codeberg", owner=owner, repo=repo,
         final_url=final_url, published_key="published_at",
         has_bundle=_codeberg_release_has_patch_bundle, selected_tag=tag,
+        include_prereleases=include_prereleases,
     )
     return tag
 
@@ -445,6 +513,9 @@ def iter_sources_with_errors() -> tuple[list[dict], list[dict]]:
             "ref": str(patch.get("tag") or "latest"),
             "gitlab": bool(patch.get("gitlab")),
             "codeberg": bool(patch.get("codeberg")),
+            # Default True preserves the historical behaviour for
+            # every source that does not opt out explicitly.
+            "include_prereleases": patch.get("include_prereleases", True) is not False,
         })
     return sources, failures
 
@@ -500,12 +571,22 @@ def resolve_source_tag(source: dict) -> str:
         # decision, so upstream drift is not a mismatch.
         _LAST_SOURCE_DIAGNOSTICS = []
         return _cap_to_manifest_pin(source, source["ref"])
+    include_prereleases = source.get("include_prereleases", True) is not False
     if source.get("codeberg"):
-        tag = latest_codeberg_tag(source["owner"], source["repo"])
+        tag = latest_codeberg_tag(
+            source["owner"], source["repo"],
+            include_prereleases=include_prereleases,
+        )
     elif source["gitlab"]:
-        tag = latest_gitlab_tag(source["owner"], source["repo"])
+        tag = latest_gitlab_tag(
+            source["owner"], source["repo"],
+            include_prereleases=include_prereleases,
+        )
     else:
-        tag = latest_tag(source["owner"], source["repo"])
+        tag = latest_tag(
+            source["owner"], source["repo"],
+            include_prereleases=include_prereleases,
+        )
     diagnostics = list(_LAST_RELEASE_DIAGNOSTICS)
     _LAST_SOURCE_NOTES = list(_LAST_RELEASE_NOTES)
     capped = _cap_to_manifest_pin(source, tag)

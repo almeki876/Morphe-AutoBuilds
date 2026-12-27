@@ -518,7 +518,7 @@ def vt_daily_warn_threshold() -> int:
 
 
 def record_vt_api_usage(
-    path: Path,
+    path: Path | str,
     requests: int,
     *,
     source: str,
@@ -534,6 +534,12 @@ def record_vt_api_usage(
     log and continue (fail-soft telemetry, fail-closed verdicts are
     unaffected).
     """
+    # Callers pass the VT_API_USAGE_PATH environment value verbatim
+    # (a str) as well as Path objects; normalise at the entrance so
+    # every caller is covered (2026-12-26: the scan path's str died
+    # on path.is_file() and the shared ledger silently lost the
+    # scan-side consumption).
+    path = Path(path)
     if isinstance(requests, bool) or not isinstance(requests, int) or requests < 0:
         raise ValueError(f"requests must be a non-negative int, got {requests!r}")
     if day is None:

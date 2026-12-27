@@ -2712,6 +2712,28 @@ class PostReleaseWiringTests(unittest.TestCase):
             "- name:", 1
         )[0]
         self.assertIn("collect_leg_artifacts.py", collect)
+    def test_rerun_after_publish_guard_wired_into_leg_jobs(self) -> None:
+        # 2026-12-27 audit100 A5: attempt > 1 leg/finalization jobs
+        # prove the tag is still a draft before any work; attempt 1
+        # pays no API call (run_attempt condition).
+        for job in (
+            "download-apps",
+            "build-apps",
+            "upload-build-outputs",
+            "create-release",
+        ):
+            block = _build_job_block(self.workflow, job)
+            self.assertIn(
+                "- name: Refuse Re-run Against Published Release", block, job
+            )
+            self.assertIn("github.run_attempt > 1", block, job)
+            self.assertIn(
+                "python3 -m scripts.draft_release assert-draft", block, job
+            )
+            # Guard precedes the expensive steps of the job.
+            guard = block.index("Refuse Re-run Against Published Release")
+            checkout = block.index("- name: Checkout Repository")
+            self.assertLess(checkout, guard, job)
 
 
 if __name__ == "__main__":

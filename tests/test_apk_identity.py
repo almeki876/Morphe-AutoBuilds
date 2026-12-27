@@ -845,6 +845,8 @@ class ConfigDeclaredOutputIdentityTests(unittest.TestCase):
             ("google-docs", "jofslash"): "app.morphe.android.apps.docs",
             ("gemini", "gemini-microg"): "com.google.android.apps.bard.morphe",
             ("meta-ai", "muse-patches"): "com.facebook.aura.mcdebug",
+            ("samsung-internet", "sbrowserx"):
+                "sbrowserx.com.sec.android.app.sbrowser",
         }
         for pair, package in expected_packages.items():
             self.assertEqual(entries[pair]["output_package"], package, pair)
@@ -852,3 +854,55 @@ class ConfigDeclaredOutputIdentityTests(unittest.TestCase):
         discord = entries[("discord", "bettercord")]
         self.assertEqual(discord["output_version_code"], 2147483647)
         self.assertTrue(discord["output_identity_note"].strip())
+
+    def test_samsung_internet_declared_rename_accepted_other_rejected(self) -> None:
+        # #1759: sbrowserx bundle renames com.sec.android.app.sbrowser
+        # to sbrowserx.com.sec.android.app.sbrowser; only that exact
+        # declared rename is accepted, any other rename still fails.
+        import json
+
+        from src.__main__ import PatchConfig, _declared_output_identity
+
+        entries = {
+            (e["app_name"], e["source"]): e
+            for e in json.loads(
+                Path("my-patch-config.json").read_text(encoding="utf-8")
+            )["patch_list"]
+        }
+        config = PatchConfig.from_dict(entries[("samsung-internet", "sbrowserx")])
+        packages, _ = _declared_output_identity(
+            "com.sec.android.app.sbrowser", "sbrowserx", config
+        )
+        self.assertEqual(
+            packages, {"sbrowserx.com.sec.android.app.sbrowser"}
+        )
+        for actual, accepted in (
+            ("sbrowserx.com.sec.android.app.sbrowser", True),
+            ("evil.com.sec.android.app.sbrowser", False),
+            ("sbrowserx.com.other.app", False),
+        ):
+            with mock.patch(
+                "src.apk_identity.read_identity",
+                return_value=ApkIdentity(actual, "1.0", "1"),
+            ), mock.patch(
+                "src.apk_identity.inspect_japanese_resources",
+                return_value=JapaneseResourceInspection(
+                    JapaneseResourceStatus.UNVERIFIED, "test"
+                ),
+            ):
+                if accepted:
+                    result = validate_identity(
+                        Path("app.apk"),
+                        "com.sec.android.app.sbrowser",
+                        VersionCandidate(name="1.0", code="1"),
+                        allowed_package_names=packages,
+                    )
+                    self.assertEqual(result.package_name, actual)
+                else:
+                    with self.assertRaises(ApkIdentityError):
+                        validate_identity(
+                            Path("app.apk"),
+                            "com.sec.android.app.sbrowser",
+                            VersionCandidate(name="1.0", code="1"),
+                            allowed_package_names=packages,
+                        )

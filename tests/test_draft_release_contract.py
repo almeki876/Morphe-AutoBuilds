@@ -429,5 +429,49 @@ class ReadonlyRateLimitRetryTests(unittest.TestCase):
         self.assertGreaterEqual(run_mock.call_count, 2)
 
 
+
+class AssertDraftReleaseTests(unittest.TestCase):
+    """2026-12-27 audit100 A5: re-run-after-publish guard."""
+
+    def test_published_tag_refused_before_upload(self) -> None:
+        with mock.patch.object(
+            draft_release, "release_info",
+            return_value={"isDraft": False, "tagName": "2026.12.26.2313"},
+        ), mock.patch.object(draft_release, "_upload_files") as upload:
+            with self.assertRaisesRegex(RuntimeError, "already published"):
+                draft_release.assert_draft_release(
+                    "2026.12.26.2313", "almeki876/Morphe-AutoBuilds"
+                )
+            # The upload entrance itself also stops before uploading.
+            with tempfile.TemporaryDirectory() as directory:
+                asset = Path(directory) / "ci-transfer-x.tar"
+                asset.write_bytes(b"x")
+                draft_release._DRAFT_PROOF.clear()
+                with self.assertRaisesRegex(RuntimeError, "already published"):
+                    draft_release.upload_assets(
+                        "2026.12.26.2313", "almeki876/Morphe-AutoBuilds",
+                        [(asset, None)],
+                    )
+            upload.assert_not_called()
+
+    def test_draft_tag_passes_for_resume(self) -> None:
+        with mock.patch.object(
+            draft_release, "release_info",
+            return_value={"isDraft": True, "tagName": "2026.12.27.1000"},
+        ):
+            info = draft_release.assert_draft_release(
+                "2026.12.27.1000", "almeki876/Morphe-AutoBuilds"
+            )
+        self.assertTrue(info["isDraft"])
+
+    def test_missing_release_refused(self) -> None:
+        with mock.patch.object(
+            draft_release, "release_info", return_value=None
+        ):
+            with self.assertRaisesRegex(RuntimeError, "does not exist"):
+                draft_release.assert_draft_release(
+                    "2026.12.27.1000", "almeki876/Morphe-AutoBuilds"
+                )
+
 if __name__ == "__main__":
     unittest.main()

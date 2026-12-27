@@ -1125,7 +1125,9 @@
     {
       "app_name": "samsung-internet",
       "source": "sbrowserx",
-      "disable": []
+      "disable": [],
+      "output_package": "sbrowserx.com.sec.android.app.sbrowser",
+      "output_identity_note": "Bundle default patch set renames the package (observed live 2026-12-26, run 51959119358, issue #1759)."
     },
     {
       "app_name": "chatgpt",
