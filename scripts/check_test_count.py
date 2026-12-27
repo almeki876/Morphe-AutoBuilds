@@ -321,7 +321,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # -- floor 3337 + 11 = 3348.
 # 2026-12-27 Search Site draft-release exclusion (+1,
 # test_search_site_supported_version) -- floor 3348 + 1 = 3349.
-MINIMUM_DISCOVERED_TESTS = 3349
+# 2026-12-27 display root-cause sweep (+7: Obtainium/status/VT/
+# below/excluded in test_search_site_supported_version, space-
+# version below marker in test_cache_hybrid_20261226)
+# -- floor 3349 + 7 = 3356.
+MINIMUM_DISCOVERED_TESTS = 3356
 
 
 def count_discovered(root: Path = ROOT) -> int:

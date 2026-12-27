@@ -15,8 +15,13 @@ ERROR_LINE_MARKERS = ("❌", "error", "exception", "traceback", "failed", "fatal
 _VERSION_RE = re.compile(r"compatible version\s+([^\s]+)")
 _FINAL_ERROR_RE = re.compile(r"^(?:ERROR|FATAL|SEVERE)[:\s]+(.+)$")
 _CODE_MARKER_RE = re.compile(r"download_error_code=([A-Z][A-Z0-9_]*)")
+# Versions may contain spaces ("13.0.1 build 25028"); a \S+ capture
+# silently dropped the whole marker for those legs.  The published
+# value ends at the compatible_maximum= key and the maximum runs
+# to end of line (the marker is the log line's tail).
 _BELOW_MAXIMUM_RE = re.compile(
-    r"below_compatible_maximum=([^\s]+) compatible_maximum=([^\s]+)"
+    r"below_compatible_maximum=(.+?) compatible_maximum=(.+?)\s*$",
+    re.MULTILINE,
 )
 _CATEGORY_RE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 

@@ -194,7 +194,30 @@ def refresh_patch_records(cat: dict) -> None:
         excluded += [{"name": f.get("name"), "reason": f.get("reason", "")}
                      for f in report.get("feature_failures", [])]
         leg["excludedPatches"] = excluded
+        # Bundle-wide default-off patches are recorded on every leg
+        # of the bundle (840 entries across the catalog); they are
+        # not patches excluded *for this app*.  Keep the raw list
+        # for provenance but summarise the split so the site does
+        # not present bundle-wide defaults as per-app exclusions.
+        default_off = sum(
+            1 for e in excluded
+            if str(e.get("reason") or "").startswith(
+                "[runtime-skipped-default]"))
+        leg["excludedSummary"] = {
+            "total": len(excluded),
+            "defaultOff": default_off,
+            "other": len(excluded) - default_off,
+        }
         leg["appliedPatchCount"] = len(leg["patches"])
+        # Seed patch counts are static and were null on 49 legs and
+        # below the applied count on 4 (multi-bundle / Reseam legs
+        # apply more patches than the seed recorded).  The build
+        # report is measured truth: never publish a count below
+        # applied + non-default excluded.
+        relevant = leg["appliedPatchCount"] + leg["excludedSummary"]["other"]
+        for field in ("patchCount", "availablePatchCount"):
+            current = leg.get(field)
+            leg[field] = max(current or 0, relevant) or None
         leg["outputPackage"] = report.get("output_package") or leg.get("outputPackage")
         if report.get("version"):
             leg["version"] = report["version"]
@@ -229,18 +252,40 @@ def refresh_obtainium(cat: dict) -> None:
         return
     entries = json.loads(path.read_text(encoding="utf-8")).get("apps", [])
     apps = {a["id"]: a["name"] for a in cat["apps"]}
+    bundles = {b["id"]: b for b in cat.get("bundles", [])}
     for leg in cat["legs"]:
         if leg.get("obtainium"):
             continue
         name = apps.get(leg["app"], "")
-        for e in sorted(entries, key=lambda x: -len(x.get("name", ""))):
-            en = e.get("name", "")
-            if en == name or en.startswith(name + " ") or en.startswith(name + " ("):
-                payload = urllib.parse.quote(json.dumps(e, ensure_ascii=False), safe="")
-                leg["obtainium"] = (
-                    "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/" + payload
-                )
-                break
+        if not name:
+            continue
+        # Exact app name, or "App (Bundle)" only.  A bare prefix
+        # match assigned e.g. a "YouTube Music (...)" entry to a
+        # YouTube leg; when several bundle variants exist the
+        # parenthetical must match this leg's bundle/variant.
+        candidates = [
+            e for e in entries
+            if e.get("name") == name
+            or str(e.get("name", "")).startswith(name + " (")
+        ]
+        if len(candidates) > 1:
+            bundle = bundles.get(leg["bundle"], {})
+            keys = {_variant_key(leg["bundle"]),
+                    _variant_key(leg.get("variant")),
+                    _variant_key(bundle.get("name")),
+                    _variant_key(bundle.get("author"))} - {""}
+            candidates = [
+                e for e in candidates
+                if any(k and k in _variant_key(e.get("name"))
+                       for k in keys)
+            ]
+        if len(candidates) != 1:
+            continue
+        payload = urllib.parse.quote(
+            json.dumps(candidates[0], ensure_ascii=False), safe="")
+        leg["obtainium"] = (
+            "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/" + payload
+        )
 
 
 def refresh_downloads(cat: dict, token: str | None, network: bool = True) -> None:
@@ -374,6 +419,85 @@ def refresh_skipped_legs(cat: dict, config_path: Path | None = None) -> None:
             leg["skipReason"] = reason
 
 
+def _version_key(value: object) -> tuple[int, ...]:
+    """Numeric version key; "13.0.1 build 25028" -> (13, 0, 1, 25028)."""
+    return tuple(int(n) for n in re.findall(r"\d+", str(value or "")))
+
+
+def refresh_withheld_legs(cat: dict, details_root: Path | None = None) -> None:
+    """Overlay VirusTotal-withheld state from the release archive.
+
+    App Status already renders these legs "Withheld (VirusTotal)"
+    from release-details/*/virustotal-exclusions.json; the catalog
+    rendered the same leg "Not yet built", erasing the reason and
+    making a fail-closed hold indistinguishable from never built.
+    A leg is withheld when its newest archived exclusion is newer
+    than its published release and it has no downloads.  Corrupt
+    exclusion data fails generation (fail-closed), never renders
+    the leg as merely unbuilt.
+    """
+    root = details_root or (ROOT / "release-details")
+    newest: dict[tuple[str, str], tuple[str, str]] = {}
+    if root.is_dir():
+        for entry in sorted(root.iterdir()):
+            archive = entry / "virustotal-exclusions.json"
+            if not entry.is_dir() or not archive.is_file():
+                continue
+            data = json.loads(archive.read_text(encoding="utf-8"))
+            items = data.get("exclusions") if isinstance(data, dict) else data
+            if not isinstance(items, list):
+                raise ValueError(f"{archive}: expected an exclusions array")
+            for item in items:
+                if not isinstance(item, dict):
+                    continue
+                app = str(item.get("app_name") or "")
+                source = str(item.get("source") or "")
+                if app and source:
+                    newest[(app, source)] = (
+                        entry.name, str(item.get("reason") or ""))
+    slug_alias = {"photoshop-mix": "adobe-photoshop-mix",
+                  "lightroom": "lightroom-mobile", "nova": "nova-launcher",
+                  "disney-plus": "disney-android-tv",
+                  "netflix-ninja": "netflix-android-tv",
+                  "castplugin-musicolet": "cast-plug-in-for-musicolet"}
+    for leg in cat["legs"]:
+        if leg.get("downloads") or leg.get("status") == "Skipped":
+            continue
+        for (app, source), (tag, reason) in newest.items():
+            if slug_alias.get(app, app) != leg["app"]:
+                continue
+            if source not in (leg["bundle"], leg.get("variant")) and \
+                    _variant_key(source) != _variant_key(leg["bundle"]):
+                continue
+            if tag > str(leg.get("releaseTag") or ""):
+                leg["status"] = "Withheld (VirusTotal)"
+                leg["withheldReason"] = reason or (
+                    "Withheld by the VirusTotal gate; not distributed.")
+            break
+
+
+def finalize_legs(cat: dict) -> None:
+    """Last display-truth pass before validation.
+
+    - Obtainium registration links belong only to published (OK)
+      legs.  Seed data carried payload links for unreleased legs
+      (skip/VT-withheld), inviting registration for an APK that
+      does not exist; refresh_downloads still needs the payload
+      filter earlier, so stripping happens here, after downloads
+      and status overlays are final.
+    - belowSupported records, in data, that the built version is
+      below the bundle-supported version on record, so the site
+      can say so instead of silently presenting an old build.
+    """
+    for leg in cat["legs"]:
+        if leg.get("status") != "OK":
+            leg["obtainium"] = None
+        version = _version_key(leg.get("version"))
+        supported = _version_key(leg.get("supportedVersion"))
+        leg["belowSupported"] = bool(
+            version and supported and version < supported)
+
+
 def validate(cat: dict) -> tuple[list[str], list[str]]:
     errs, warns = [], []
     # リンク整合の機械検査: 捏造タグ・Obtainiumフィルタ不一致を止める
@@ -456,6 +580,35 @@ def validate(cat: dict) -> tuple[list[str], list[str]]:
             )
         if leg.get("status") == "Not yet built" and leg.get("downloads"):
             errs.append(f"Not yet builtなのにdownloadsあり: {key}")
+        if leg.get("status") != "OK" and leg.get("obtainium"):
+            errs.append(f"未公開レッグにObtainiumリンク: {key} {leg.get('status')}")
+        if leg.get("status") == "Withheld (VirusTotal)":
+            if leg.get("downloads"):
+                errs.append(f"Withheldなのにdownloadsあり: {key}")
+            if not str(leg.get("withheldReason") or "").strip():
+                errs.append(f"WithheldにwithheldReasonなし: {key}")
+        expected_below = bool(
+            _version_key(leg.get("version"))
+            and _version_key(leg.get("supportedVersion"))
+            and _version_key(leg.get("version"))
+            < _version_key(leg.get("supportedVersion")))
+        if bool(leg.get("belowSupported")) != expected_below:
+            errs.append(f"belowSupported不一致: {key}")
+        applied = leg.get("appliedPatchCount")
+        if applied is not None and leg.get("patchCount") is not None \
+                and leg["patchCount"] < applied:
+            errs.append(f"patchCountがapplied未満: {key}")
+        summary = leg.get("excludedSummary")
+        if summary is not None:
+            excluded = leg.get("excludedPatches") or []
+            default_off = sum(
+                1 for e in excluded
+                if str(e.get("reason") or "").startswith(
+                    "[runtime-skipped-default]"))
+            if summary != {"total": len(excluded),
+                           "defaultOff": default_off,
+                           "other": len(excluded) - default_off}:
+                errs.append(f"excludedSummary不一致: {key}")
         if leg.get("status") == "Skipped":
             if not str(leg.get("skipReason") or "").strip():
                 errs.append(f"SkippedにskipReasonなし: {key}")
@@ -568,6 +721,8 @@ def main() -> int:
     refresh_obtainium(cat)
     refresh_downloads(cat, os.environ.get("GITHUB_TOKEN"), network=not args.no_network)
     refresh_skipped_legs(cat)
+    refresh_withheld_legs(cat)
+    finalize_legs(cat)
     if not args.no_network:
         fetch_play_icons(cat)
         token = os.environ.get("GITHUB_TOKEN")

@@ -137,7 +137,7 @@ const T={
   sorts:{patches:'パッチ数が多い順',new:'最近更新された順',old:'更新が古い順',bundles:'バンドル数が多い順',name:'名前順（50音順）',popular:'人気順',category:'カテゴリ順',version:'バージョン順'},
   asc:'昇順',desc:'降順',allCat:'すべてのカテゴリ',all:'すべて',tvOnly:'Android TVのみ',recentOnly:'最近更新のみ',
   obtainium:'Obtainiumに登録',repo:'元のリポジトリ',updated:'更新',supported:'パッチが対応する最新の版',lastUpdate:'最終更新',
-  rel:['たった今','時間前','昨日','日前','か月前','年前'],credits:'謝辞',prototype:'試作品',none:'該当なし',unreleased:'まだリリースされていません',applied:'実際に適用されたパッチ',noRecord:'パッチ記録なし'},
+  rel:['たった今','時間前','昨日','日前','か月前','年前'],credits:'謝辞',prototype:'試作品',none:'該当なし',unreleased:'まだリリースされていません',applied:'実際に適用されたパッチ',noRecord:'パッチ記録なし',skipped:'意図的に保留中',withheld:'VirusTotalで差し止め中（配布していません）',below:'パッチが対応する最新の版より下の版を公開中',defaultOff:'バンドル全体で既定オフのパッチ'},
  en:{hero:' patches',heroApps:['YouTube','Discord','LINE','Every app'],
   searchApp:'Search apps or patches',searchBundle:'Search bundles or patches',
   apps:'Apps',bundles:'Bundles',combos:'combinations',appUnit:'apps',bundleUnit:'bundles',
@@ -145,7 +145,7 @@ const T={
   sorts:{patches:'Most patches',new:'Recently updated',old:'Oldest updated',bundles:'Most bundles',name:'Name',popular:'Most popular',category:'Category',version:'Version'},
   asc:'Ascending',desc:'Descending',allCat:'All categories',all:'All',tvOnly:'Android TV only',recentOnly:'Recently updated only',
   obtainium:'Add to Obtainium',repo:'Source repository',updated:'updated',supported:'Latest version patches support',lastUpdate:'Last updated',
-  rel:['just now','h ago','yesterday','d ago','mo ago','y ago'],credits:'Credits',prototype:'Prototype',none:'No results',unreleased:'Not released yet',applied:'Applied patches',noRecord:'No patch record'}
+  rel:['just now','h ago','yesterday','d ago','mo ago','y ago'],credits:'Credits',prototype:'Prototype',none:'No results',unreleased:'Not released yet',applied:'Applied patches',noRecord:'No patch record',skipped:'Intentionally skipped',withheld:'Withheld by VirusTotal (not distributed)',below:'Published below the latest version the patches support',defaultOff:'default-off patches across the whole bundle'}
 }[LANG];
 const appById=Object.fromEntries(CATALOG.apps.map(a=>[a.id,a]));
 const bundleById=Object.fromEntries(CATALOG.bundles.map(b=>[b.id,b]));
@@ -154,7 +154,7 @@ const DATA=CATALOG.legs.map(l=>{const a=appById[l.app],b=bundleById[l.bundle];re
  package:a.package,icon:a.icon,accent:a.accent,category:a.category,installs:a.installs,tv:a.androidTv,
  description:a.description,aliases:a.aliases||[],version:l.version,patchCount:l.patchCount,supportedVersion:l.supportedVersion,
  date:l.updatedAt?l.updatedAt.slice(0,16).replace('T',' '):null,obtainium:l.obtainium,downloads:l.downloads,
- variant:l.variant,patches:l.patches||[],excludedPatches:l.excludedPatches||[],appliedPatchCount:l.appliedPatchCount,releaseUrl:l.releaseUrl,releaseTag:l.releaseTag,bundleVersion:l.bundleVersion,bundleReleaseUrl:l.bundleReleaseUrl,outputPackage:l.outputPackage}});
+ variant:l.variant,patches:l.patches||[],excludedPatches:l.excludedPatches||[],excludedSummary:l.excludedSummary,appliedPatchCount:l.appliedPatchCount,releaseUrl:l.releaseUrl,releaseTag:l.releaseTag,bundleVersion:l.bundleVersion,bundleReleaseUrl:l.bundleReleaseUrl,outputPackage:l.outputPackage,status:l.status,skipReason:l.skipReason,withheldReason:l.withheldReason,belowSupported:l.belowSupported}});
 const $=id=>document.getElementById(id);
 const esc=s=>(s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
@@ -252,14 +252,17 @@ function legHtml(e){
    :esc(e.app)+(e.variant?'（'+esc(e.variant)+'）':'');
  const ver=e.version?(LANG==='en'?'Built app v':'ビルドしたアプリ v')+esc(e.version):'';
  const bver=e.bundleVersion?(e.bundleReleaseUrl?`<a href="${esc(e.bundleReleaseUrl)}" target="_blank" rel="noopener">${esc(e.bundleVersion)}${ext}</a>`:esc(e.bundleVersion)):'';
- const unrel=(!e.version&&!e.downloads.length)?`<span class="unrel">${T.unreleased}</span>`:'';
+ const statusNote=e.status==='Skipped'?`<span class="unrel">${T.skipped}${e.skipReason?': '+esc(e.skipReason):''}</span>`
+   :e.status==='Withheld (VirusTotal)'?`<span class="unrel">${T.withheld}</span>`
+   :(!e.version&&!e.downloads.length)?`<span class="unrel">${T.unreleased}</span>`:'';
+ const belowNote=e.belowSupported&&e.supportedVersion?`<br><span style="color:var(--muted);font-size:12.5px">${T.below}: ${T.supported} v${esc(e.supportedVersion)}</span>`:'';
  const pc=e.appliedPatchCount!=null?e.appliedPatchCount:e.patchCount;
  const idx=DATA.indexOf(e);
  const patchLink=e.patches.length
    ?`<button class="patchCountLink" onclick="openPatches(${idx})">${pc} ${T.patchUnit}</button>`
    :(pc?`${pc} ${T.patchUnit}（${T.noRecord}）`:'');
- return `<div class="leg"><div class="b">${title}${e.stars!=null&&view==='app'?` <span class="star">★ ${e.stars}</span>`:''} ${unrel}</div>
- <div class="m">${patchLink?patchLink+'<br>':''}${ver}${ver&&bver?' ・ ':''}${bver?(LANG==='en'?'patches ':'パッチ ')+bver:''}
+ return `<div class="leg"><div class="b">${title}${e.stars!=null&&view==='app'?` <span class="star">★ ${e.stars}</span>`:''} ${statusNote}</div>
+ <div class="m">${patchLink?patchLink+'<br>':''}${ver}${ver&&bver?' ・ ':''}${bver?(LANG==='en'?'patches ':'パッチ ')+bver:''}${belowNote}
  ${e.date?'<br>'+esc(e.date)+' '+T.updated+' ('+rel(e.date)+')':''}
  ${e.outputPackage&&e.outputPackage!==e.package?'<br><span style="font-size:12.5px">'+(LANG==='en'?'Package after patching: ':'ビルド後のパッケージ名: ')+esc(e.outputPackage)+'</span>':''}</div>
  <div class="actions">${ob}${dl}</div></div>`;
@@ -284,7 +287,7 @@ function openPatches(i){
  $('patchBody').innerHTML=`<h3>${esc(e.app)} × ${esc(cap(e.bundle))}</h3>
  <div class="sub2">${T.applied} ${e.patches.length} ${T.patchUnit}${e.releaseTag?' ・ '+esc(e.releaseTag):''}</div>
  <ul>${e.patches.map(p=>`<li><a href="${esc(p.sourceTagUrl||p.sourceUrl)}" target="_blank" rel="noopener">${esc(p.name)}</a>${p.description?`<br><span style="color:var(--muted);font-size:13px">${esc(p.description)}</span>`:''}</li>`).join('')}</ul>
- ${e.excludedPatches&&e.excludedPatches.length?`<h3 style="margin-top:18px">${LANG==='en'?'Excluded patches':'除外したパッチ'} ${e.excludedPatches.length}</h3><ul>${e.excludedPatches.map(p=>`<li>${esc(p.name)}${p.reason?`<br><span style="color:var(--muted);font-size:13px">${esc(p.reason)}</span>`:''}</li>`).join('')}</ul>`:''}`;
+ ${(()=>{const ex=e.excludedPatches||[];const other=ex.filter(p=>!(p.reason||'').startsWith('[runtime-skipped-default]'));const def=ex.length-other.length;if(!ex.length)return'';return `<h3 style="margin-top:18px">${LANG==='en'?'Excluded patches':'除外したパッチ'} ${other.length}</h3>${other.length?`<ul>${other.map(p=>`<li>${esc(p.name)}${p.reason?`<br><span style="color:var(--muted);font-size:13px">${esc(p.reason)}</span>`:''}</li>`).join('')}</ul>`:''}${def?`<p class="sub2">${T.defaultOff}: ${def}</p>`:''}`})()}`;
  $('patchModal').classList.add('open');
 }
 function closePatches(){$('patchModal').classList.remove('open')}

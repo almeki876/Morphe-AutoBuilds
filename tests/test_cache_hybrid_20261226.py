@@ -322,6 +322,24 @@ class BelowMaximumStatusTests(unittest.TestCase):
             "note=published below compatible maximum: 1.0 < 2.0", body
         )
 
+    def test_below_maximum_marker_with_space_versions(self):
+        # Netflix-style versions contain spaces; a \S+ capture used
+        # to drop the marker (and the below-maximum note) entirely.
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "download.log"
+            log.write_text(
+                "WARNING published below compatible maximum: "
+                "13.0.1 build 25028 < 13.2.2 build 27250 "
+                "below_compatible_maximum=13.0.1 build 25028 "
+                "compatible_maximum=13.2.2 build 27250\n",
+                encoding="utf-8",
+            )
+            fields = record_download_status.below_compatible_maximum_fields(log)
+        self.assertEqual(fields["below_compatible_maximum"],
+                         "13.0.1 build 25028")
+        self.assertEqual(fields["compatible_maximum"],
+                         "13.2.2 build 27250")
+
 
 class OldArchCatalogDropTests(unittest.TestCase):
     def _render(self, language="en"):

@@ -243,5 +243,103 @@ class CatalogConsistencyTests(unittest.TestCase):
             self.assertNotIn(f"パッチ記録なし: {leg}", site.WARN_ALLOW)
 
 
+class DisplayRootCauseTests(unittest.TestCase):
+    """2026-12-27 root-cause sweep: Obtainium/status/VT/below/excluded."""
+
+    def _leg(self, **overrides):
+        leg = {
+            "app": "swift-backup", "bundle": "okish", "variant": None,
+            "status": "Not yet built", "version": None,
+            "supportedVersion": None, "downloads": [], "patches": [],
+            "obtainium": "https://example.invalid/obtainium",
+        }
+        leg.update(overrides)
+        return leg
+
+    def test_withheld_overlay_and_obtainium_stripped(self) -> None:
+        cat = _catalog([self._leg()])
+        with tempfile.TemporaryDirectory() as tmp:
+            entry = Path(tmp) / "2026.12.27.1457"
+            entry.mkdir()
+            (entry / "virustotal-exclusions.json").write_text(
+                json.dumps({"exclusions": [{
+                    "app_name": "swift-backup", "source": "okish",
+                    "reason": "VirusTotal verdict: malicious.",
+                }]}), encoding="utf-8")
+            site.refresh_withheld_legs(cat, Path(tmp))
+        site.finalize_legs(cat)
+        leg = cat["legs"][0]
+        self.assertEqual(leg["status"], "Withheld (VirusTotal)")
+        self.assertIn("malicious", leg["withheldReason"])
+        self.assertIsNone(leg["obtainium"])
+        errs, _ = site.validate(cat)
+        self.assertEqual(errs, [])
+
+    def test_validate_rejects_obtainium_on_unreleased_leg(self) -> None:
+        cat = _catalog([self._leg(status="Skipped",
+                                  skipReason="Paid app.")])
+        errs, _ = site.validate(cat)
+        self.assertTrue(any("Obtainium" in e for e in errs), errs)
+
+    def test_below_supported_flag_and_validation(self) -> None:
+        leg = self._leg(
+            app="netflix-android-tv", bundle="ajstrick81", status="OK",
+            version="13.0.1 build 25028",
+            supportedVersion="13.2.2 build 27250",
+            downloads=[{"url": "https://example.invalid/releases/"
+                               "download/2026.12.26.1833/n.apk",
+                        "releaseTag": "2026.12.26.1833",
+                        "isOld": False}],
+            patches=[{"name": "p"}])
+        cat = _catalog([leg])
+        site.finalize_legs(cat)
+        self.assertTrue(leg["belowSupported"])
+        errs, _ = site.validate(cat)
+        self.assertEqual(errs, [])
+        leg["belowSupported"] = False
+        errs, _ = site.validate(cat)
+        self.assertTrue(any("belowSupported" in e for e in errs), errs)
+
+    def test_refresh_obtainium_never_crosses_app_prefix(self) -> None:
+        cat = {
+            "apps": [{"id": "youtube", "name": "YouTube"}],
+            "bundles": [{"id": "morphe", "name": "morphe",
+                         "author": "Morphe"}],
+            "legs": [{"app": "youtube", "bundle": "morphe",
+                      "variant": None, "obtainium": None}],
+        }
+        site.refresh_obtainium(cat)
+        payload = json.loads(urllib.parse.unquote(
+            cat["legs"][0]["obtainium"].split("obtainium://app/", 1)[1]))
+        self.assertEqual(payload["name"], "YouTube (Morphe)")
+
+    def test_validate_rejects_patch_count_below_applied(self) -> None:
+        leg = self._leg(
+            app="mi-fitness", bundle="callmebeyonder", status="OK",
+            version="3.60.0", appliedPatchCount=9, patchCount=5,
+            downloads=[{"url": "https://example.invalid/releases/"
+                               "download/2026.12.26.1614/m.apk",
+                        "releaseTag": "2026.12.26.1614",
+                        "isOld": False}],
+            patches=[{"name": "p"}],
+            excludedPatches=[{"name": "x", "reason": "explicit"}],
+            excludedSummary={"total": 1, "defaultOff": 0, "other": 1})
+        errs, _ = site.validate(_catalog([leg]))
+        self.assertTrue(any("patchCount" in e for e in errs), errs)
+        leg["patchCount"] = 9
+        leg["excludedSummary"] = {"total": 1, "defaultOff": 1, "other": 0}
+        errs, _ = site.validate(_catalog([leg]))
+        self.assertTrue(any("excludedSummary" in e for e in errs), errs)
+
+    def test_template_carries_status_fields(self) -> None:
+        template = (ROOT / "scripts" / "search_site_template.html").read_text(
+            encoding="utf-8")
+        for needle in ("status:l.status", "skipReason:l.skipReason",
+                       "withheldReason:l.withheldReason",
+                       "belowSupported:l.belowSupported",
+                       "Withheld (VirusTotal)"):
+            self.assertIn(needle, template)
+
+
 if __name__ == "__main__":
     unittest.main()
