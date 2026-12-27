@@ -129,7 +129,28 @@ ANSI_RE = re.compile(
 
 
 def strip_ansi(value: object) -> str:
-    return ANSI_RE.sub("", str(value or ""))
+    # Only strings carry escapes.  Stringifying a non-string (the
+    # dict form of an excluded_patches entry) would publish its
+    # repr as display text, so non-strings become empty here and
+    # callers unpack structured entries explicitly.
+    if not isinstance(value, str):
+        return ""
+    return ANSI_RE.sub("", value)
+
+
+def _patch_entry(entry: object) -> tuple[str, str]:
+    """(name, reason) from a build-report patch entry.
+
+    applied_patches entries are plain names, but excluded_patches
+    entries are dicts carrying name/reason (2026-12-28:
+    youtube-music/anddea x5, "explicitly disabled in
+    my-patch-config.json or patches allowlist").  Treating a dict
+    entry as a name published the dict itself (later its repr)
+    as the patch name and dropped the reason.
+    """
+    if isinstance(entry, dict):
+        return strip_ansi(entry.get("name")), strip_ansi(entry.get("reason"))
+    return strip_ansi(entry), ""
 
 
 def _ansi_paths(obj: object, path: str = "") -> list[str]:
@@ -220,16 +241,19 @@ def refresh_patch_records(cat: dict, root: Path | None = None) -> None:
         repo_url = (bundle.get("url") or "").rstrip("/")
         src_url = tag_url(repo_url, bundle.get("host", "github"), bundle_tag) if bundle_tag else repo_url
         leg["patches"] = [
-            {"name": strip_ansi(n), "source": report.get("source_name"),
+            {"name": _patch_entry(n)[0], "source": report.get("source_name"),
              "sourceUrl": repo_url,
              "sourceTag": bundle_tag, "sourceTagUrl": src_url, "description": None}
             for n in report["applied_patches"]
         ]
-        excluded = [{"name": strip_ansi(n), "reason": ""}
-                    for n in report.get("excluded_patches", [])]
+        excluded = [{"name": name, "reason": reason}
+                    for name, reason in (
+                        _patch_entry(n)
+                        for n in report.get("excluded_patches", []))]
         excluded += [{"name": strip_ansi(f.get("name")) or None,
                       "reason": strip_ansi(f.get("reason", ""))}
-                     for f in report.get("feature_failures", [])]
+                     for f in report.get("feature_failures", [])
+                     if isinstance(f, dict)]
         leg["excludedPatches"] = excluded
         # Bundle-wide default-off patches are recorded on every leg
         # of the bundle (840 entries across the catalog); they are
@@ -649,6 +673,27 @@ def validate(cat: dict) -> tuple[list[str], list[str]]:
         errs.append(f"ANSIエスケープ混入: {path}")
     if len(ansi) > 20:
         errs.append(f"ANSIエスケープ混入: 他{len(ansi) - 20}件")
+    # Patch names/reasons are display strings.  A dict-form
+    # excluded_patches entry once reached the catalog as a nested
+    # dict (then as its repr string); reject any non-string here
+    # so a structured entry can never publish as display text.
+    for leg in cat["legs"]:
+        for field in ("patches", "excludedPatches"):
+            for entry in leg.get(field) or []:
+                if not isinstance(entry, dict):
+                    errs.append(
+                        f"{field}要素がdictでない: "
+                        f"{leg['app']}x{leg['bundle']} {entry!r}")
+                    continue
+                if not isinstance(entry.get("name"), (str, type(None))):
+                    errs.append(
+                        f"{field} nameが文字列でない: "
+                        f"{leg['app']}x{leg['bundle']} {entry.get('name')!r}")
+                if field == "excludedPatches" and not isinstance(
+                        entry.get("reason"), str):
+                    errs.append(
+                        f"excludedPatches reasonが文字列でない: "
+                        f"{leg['app']}x{leg['bundle']} {entry.get('reason')!r}")
     # リンク整合の機械検査: 捏造タグ・Obtainiumフィルタ不一致を止める
     for leg in cat["legs"]:
         for d in leg.get("downloads", []):

@@ -337,7 +337,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-28 mass-failure incident auto-close (+8:
 # MassIncidentAutoCloseTests in test_pdca_b11_notes_records)
 # -- floor 3367 + 8 = 3375.
-MINIMUM_DISCOVERED_TESTS = 3375
+# 2026-12-28 dict-form excluded_patches unpack + validate type
+# check (+2: AnsiEscapeTests in
+# test_search_site_supported_version) -- floor 3375 + 2 = 3377.
+MINIMUM_DISCOVERED_TESTS = 3377
 
 
 def count_discovered(root: Path = ROOT) -> int:

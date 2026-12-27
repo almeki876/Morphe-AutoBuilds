@@ -457,8 +457,12 @@ class PersistRunOutcomesTests(unittest.TestCase):
             self.assertEqual(
                 stored["summary"],
                 # PDCA P-52: collect/unrecorded counts ride along.
+                # 2026-12-28: expected_legs (matrix size, None when
+                # the matrix is unavailable) rides along too, as the
+                # mass-failure auto-close guard judges run scale.
                 {"attempted": 2, "success": 1, "failure": 1,
                  "cancelled": 0, "unrecorded_legs": 0,
+                 "expected_legs": None,
                  "collect_failed": False, "mass_failure": False},
             )
             self.assertEqual(

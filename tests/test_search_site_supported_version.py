@@ -650,6 +650,68 @@ class AnsiEscapeTests(unittest.TestCase):
         errs, _ = site.validate(_catalog([leg]))
         self.assertEqual(errs, [])
 
+    def test_dict_excluded_entry_unpacked(self) -> None:
+        # excluded_patches entries are dicts (name/reason), not
+        # plain names: youtube-music/anddea 2026.12.26.1924.
+        # They must unpack, never publish as a dict/repr name.
+        cat = _catalog([{
+            "app": "youtube-music", "bundle": "anddea", "variant": None,
+            "status": "OK", "version": "9.45.51",
+            "releaseTag": "2026.12.26.1924",
+            "downloads": [{"url": "https://example.invalid/releases/"
+                                   "download/2026.12.26.1924/y.apk",
+                           "releaseTag": "2026.12.26.1924",
+                           "isOld": False}],
+            "patches": [],
+        }])
+        with tempfile.TemporaryDirectory() as tmp:
+            report_dir = (Path(tmp) / "release-details" / "2026.12.26.1924"
+                          / "apps" / "youtube-music" / "variants"
+                          / "revanced-anddea" / "developer")
+            report_dir.mkdir(parents=True)
+            (report_dir / "build-report.json").write_text(json.dumps({
+                "status": "success", "version": "9.45.51",
+                "applied_patches": ["Applied"],
+                "excluded_patches": [{
+                    "name": "Spoof app version",
+                    "reason": "explicitly disabled in "
+                              "my-patch-config.json or patches allowlist",
+                }],
+                "feature_failures": [],
+            }), encoding="utf-8")
+            site.refresh_patch_records(cat, Path(tmp))
+        leg = cat["legs"][0]
+        self.assertEqual(
+            leg["excludedPatches"],
+            [{"name": "Spoof app version",
+              "reason": "explicitly disabled in "
+                        "my-patch-config.json or patches allowlist"}])
+        errs, _ = site.validate(cat)
+        self.assertEqual(errs, [])
+
+    def test_validate_rejects_dict_patch_name(self) -> None:
+        leg = {
+            "app": "youtube-music", "bundle": "anddea", "variant": None,
+            "status": "OK", "version": "9.45.51",
+            "appliedPatchCount": 1, "patchCount": 2,
+            "availablePatchCount": 2,
+            "excludedPatches": [{
+                "name": {"name": "Spoof app version", "reason": "x"},
+                "reason": "",
+            }],
+            "excludedSummary": {"total": 1, "defaultOff": 0,
+                                "other": 1},
+            "downloads": [{"url": "https://example.invalid/releases/"
+                                   "download/2026.12.26.1924/y.apk",
+                           "releaseTag": "2026.12.26.1924",
+                           "isOld": False}],
+            "patches": [{"name": "p"}],
+        }
+        errs, _ = site.validate(_catalog([leg]))
+        self.assertTrue(
+            any("excludedPatches" in e and "文字列" in e for e in errs),
+            errs)
+
 
 if __name__ == "__main__":
     unittest.main()
