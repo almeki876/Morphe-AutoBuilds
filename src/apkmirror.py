@@ -529,19 +529,57 @@ def _variant_score(row_text: str, config: dict, target_arch: str) -> int:
 def _variant_version_codes(description: str, version: str) -> list[str]:
     """Android versionCodes printed in one APKMirror variant row.
 
-    Row text is ``<versionName> APK|BUNDLE <versionCode> <date> ...``.
-    Taking the first long number in the row is wrong when the
+    Row text is ``<versionName> APK|BUNDLE [shorthand ...]
+    <versionCode> <Month D, YYYY> ...``.  Between the type word and
+    the code APKMirror prints shorthand that is not the code: a
+    four-character hex signing-certificate shorthand (one or more,
+    e.g. Gmail ``APK 3891 66160055 ...``) and, for bundles, a split
+    count (``BUNDLE 31 S 3891 264665013 ...``).  Taking the first
+    number after the type word therefore remembered the signature
+    shorthand ``3891`` as the versionCode, a single such vote marked
+    the identity verified, and the Play lookup for ``vc=3891`` wasted
+    its budget (2026-12-27).
+
+    The primary anchor is the release date: the number immediately
+    before ``Month D, YYYY`` is the code.  Without a date, fall back
+    to the type word, skipping the split count and every
+    four-character hex signature shorthand; the next token must be
+    the code itself (a parenthesised number is never the code).
+    Code length is not used to tell shorthand from code: position
+    does that, so a genuine short code before the date still works.
+    Taking the first long number in the row is also wrong when the
     versionName itself is a bare number (Sleep as Android
-    ``20260616 APK 231105 ...``): the name was remembered as the code,
-    and identity verification then rejected the correct APK
-    (``expected 20260616, actual 231105 (20260616)``, 2026-12-10).
-    The code is the number after the APK/BUNDLE type word; without
-    that anchor, fall back to long numbers that are not the
-    versionName itself.
+    ``20260616 APK 231105 ...``, 2026-12-10), so the versionName is
+    never returned.  Without either anchor, fall back to long
+    numbers that are not the versionName itself.
     """
-    match = re.search(r"\b(?:APK|BUNDLE)\s+(\d{3,})\b", description, re.I)
-    if match:
-        return [match.group(1)]
+    date_match = re.search(
+        r"(?<![\w(])(\d+)\s+"
+        r"(?:January|February|March|April|May|June|July|August|"
+        r"September|October|November|December)\s+\d{1,2},\s+\d{4}\b",
+        description,
+    )
+    if date_match and date_match.group(1) != version.strip():
+        return [date_match.group(1)]
+    type_match = re.search(r"\b(APK|BUNDLE)\b(.*)", description, re.I | re.S)
+    if type_match:
+        tokens = type_match.group(2).split()
+        index = 0
+        if (
+            type_match.group(1).upper() == "BUNDLE"
+            and len(tokens) >= 2
+            and tokens[0].isdigit()
+            and tokens[1].upper() == "S"
+        ):
+            index = 2
+        while index < len(tokens) and re.fullmatch(
+            r"[0-9a-fA-F]{4}", tokens[index].rstrip(",;")
+        ):
+            index += 1
+        if index < len(tokens) and re.fullmatch(r"\d+", tokens[index]):
+            code = tokens[index]
+            return [code] if code != version.strip() else []
+        return []
     return [
         token
         for token in re.findall(r"\b\d{5,}\b", description)
@@ -806,6 +844,16 @@ def _release_version_code(
         return None
     rows.sort(key=lambda item: item[0], reverse=True)
     version_codes = _variant_version_codes(rows[0][1], clean_version)
+    # Diagnostic: log the exact row the code was read from, so a
+    # shorthand token mistaken for the code (Gmail ``3891``,
+    # 2026-12-27) is visible in the log instead of only downstream.
+    logging.info(
+        "APKMirror release versionCode row for %s %s: code=%s row=%r",
+        app_name,
+        clean_version,
+        version_codes[0] if version_codes else "none",
+        rows[0][1][:240],
+    )
     return version_codes[0] if version_codes else None
 
 

@@ -316,7 +316,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # test_validate_repository) -- floor 3265 + 1 = 3266.
 # 2026-12-26 Reseam disable partition for upstream-removed
 # patches (+2, test_reseam_index) -- floor 3266 + 2 = 3268.
-MINIMUM_DISCOVERED_TESTS = 3337
+# 2026-12-27 Gmail APKMirror signature-shorthand versionCode fix
+# (+8, test_apkmirror VariantVersionCodeTests)
+# -- floor 3337 + 8 = 3345.
+MINIMUM_DISCOVERED_TESTS = 3345
 
 
 def count_discovered(root: Path = ROOT) -> int:

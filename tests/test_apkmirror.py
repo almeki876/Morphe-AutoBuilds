@@ -632,3 +632,136 @@ class VariantVersionCodeTests(unittest.TestCase):
             ),
             ["231105"],
         )
+
+    # 2026-12-27 Gmail: the four-character hex signing-certificate
+    # shorthand between the type word and the code (``3891``) was
+    # remembered as the versionCode; a single vote then marked the
+    # identity verified and the Play ``vc=3891`` lookup wasted its
+    # budget.  The code is the number before the release date.
+    def test_apk_signature_shorthand_is_not_the_code(self):
+        self.assertEqual(
+            apkmirror._variant_version_codes(
+                "1.0 APK 3891 66160055 December 1, 2026 arm64-v8a "
+                "Android 10+ nodpi",
+                "1.0",
+            ),
+            ["66160055"],
+        )
+
+    def test_bundle_split_count_and_signature_are_not_the_code(self):
+        self.assertEqual(
+            apkmirror._variant_version_codes(
+                "1.0 BUNDLE 31 S 3891 264665013 December 1, 2026 "
+                "arm64-v8a Android 10+ nodpi (12345678)",
+                "1.0",
+            ),
+            ["264665013"],
+        )
+
+    def test_letter_signature_shorthand_is_not_the_code(self):
+        self.assertEqual(
+            apkmirror._variant_version_codes(
+                "1.0 APK bd32 66160055 December 1, 2026 arm64-v8a "
+                "Android 10+ nodpi",
+                "1.0",
+            ),
+            ["66160055"],
+        )
+
+    def test_multiple_signature_shorthands_are_not_the_code(self):
+        self.assertEqual(
+            apkmirror._variant_version_codes(
+                "1.0 APK 3891 bd32 66160055 December 1, 2026 "
+                "arm64-v8a Android 10+ nodpi",
+                "1.0",
+            ),
+            ["66160055"],
+        )
+
+    def test_fallback_without_date_skips_shorthand(self):
+        rows = [
+            ("1.0 APK 3891 66160055 arm64-v8a nodpi", "66160055"),
+            (
+                "1.0 BUNDLE 31 S 3891 264665013 arm64-v8a nodpi "
+                "(12345678)",
+                "264665013",
+            ),
+            ("1.0 APK bd32 66160055 arm64-v8a nodpi", "66160055"),
+            (
+                "1.0 APK 3891 bd32 66160055 arm64-v8a nodpi",
+                "66160055",
+            ),
+        ]
+        for row, code in rows:
+            with self.subTest(row=row):
+                self.assertEqual(
+                    apkmirror._variant_version_codes(row, "1.0"),
+                    [code],
+                )
+
+    @staticmethod
+    def _gmail_like_soup():
+        return BeautifulSoup(
+            "<div class='table-row'>"
+            "<a href='/apk/example/app/app-1-0-release/apk-download/'>"
+            "1.0 APK 3891 66160055 December 1, 2026 arm64-v8a "
+            "Android 10+ nodpi</a></div>"
+            "<div class='table-row'>"
+            "<a href='/apk/example/app/app-1-0-release/"
+            "bundle-download/apk-download/'>"
+            "1.0 BUNDLE 31 S 3891 264665013 December 1, 2026 "
+            "arm64-v8a Android 10+ nodpi (12345678)</a></div>",
+            "html.parser",
+        )
+
+    def test_release_version_code_from_html_fixture(self):
+        soup = self._gmail_like_soup()
+        release_text = "1.0 com.example.app"
+        with (
+            patch(
+                "src.apkmirror._discover_release",
+                return_value="https://www.apkmirror.com/apk/example/",
+            ),
+            patch(
+                "src.apkmirror._release_page",
+                return_value=(soup, "https://www.apkmirror.com/", release_text),
+            ),
+            self.assertLogs(level="INFO") as logs,
+        ):
+            code = apkmirror._release_version_code(
+                "1.0",
+                "app",
+                {"package": "com.example.app", "arch": "arm64-v8a"},
+            )
+        self.assertEqual(code, "66160055")
+        self.assertTrue(
+            any(
+                "code=66160055" in line and "APK 3891 66160055" in line
+                for line in logs.output
+            ),
+            logs.output,
+        )
+
+    def test_select_variant_accepts_real_code_from_html_fixture(self):
+        url = apkmirror._select_variant(
+            self._gmail_like_soup(),
+            "1.0",
+            {},
+            "arm64-v8a",
+            candidate=apkmirror.VersionCandidate(
+                name="1.0", code="66160055"
+            ),
+        )
+        self.assertIsNotNone(url)
+        self.assertTrue(url.endswith("/apk-download/"), url)
+        self.assertNotIn("bundle-download", url)
+
+    def test_select_variant_rejects_signature_shorthand_code(self):
+        url = apkmirror._select_variant(
+            self._gmail_like_soup(),
+            "1.0",
+            {},
+            "arm64-v8a",
+            candidate=apkmirror.VersionCandidate(name="1.0", code="3891"),
+        )
+        self.assertIsNone(url)

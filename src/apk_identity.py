@@ -1266,7 +1266,9 @@ def validate_identity(
                 "explicit version identity cannot be proven: no "
                 "versionCode was resolved for "
                 f"{expected_candidate.describe() if expected_candidate else 'the requested release'}; "
-                "refusing to gate on the versionName alone",
+                "refusing to gate on the versionName alone; "
+                f"actual versionName={identity.version_name}, "
+                f"actual versionCode={identity.version_code or '?'}",
                 code="APK_VERSION_MISMATCH",
             )
         if not expected_candidate.matches_strict(
@@ -1274,7 +1276,11 @@ def validate_identity(
         ):
             raise ApkIdentityError(
                 "APK version mismatch: expected "
-                f"{expected_candidate.describe()}, actual {identity.version_code or '?'} ({identity.version_name})",
+                f"{expected_candidate.describe()}, "
+                f"actual {identity.version_code or '?'} "
+                f"({identity.version_name}); "
+                f"actual versionName={identity.version_name}, "
+                f"actual versionCode={identity.version_code or '?'}",
                 code="APK_VERSION_MISMATCH",
             )
     elif expected_candidate and not declared_code_ok and not expected_candidate.matches(identity.version_name, identity.version_code):
