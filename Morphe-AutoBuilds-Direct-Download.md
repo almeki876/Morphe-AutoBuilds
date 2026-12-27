@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-27 14:44 JST
+- Last updated: 2026-12-27 19:13 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -64,7 +64,7 @@ If you are unsure, use `arm64-v8a` when available, otherwise use `universal`.
 - [Discord](#discord)
 - [Twitch](#twitch), [Kick](#kick)
 - [TikTok](#tiktok)
-- [Google Maps](#google-maps), [Google Translate](#google-translate)
+- [Google Maps](#google-maps), [Gmail](#gmail), [Google Translate](#google-translate)
 - [Telegram](#telegram)
 - [Google Photos](#google-photos), [Netflix](#netflix), [Capcut](#capcut)
 - [Obsidian](#obsidian)
@@ -138,67 +138,67 @@ Release `2026.12.26.2035` (0 day(s) old)
 
 ### Proton VPN
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [Proton VPN (arm64-v8a) v5.19.78.0 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/proton-vpn-arm64-v8a-rushiranpise-v5.19.78.0.apk)
 
 ### MEGA
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [MEGA (arm64-v8a) v16.12-262370820-dcdf0a7f27 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/mega-arm64-v8a-rushiranpise-v16.12-262370820-dcdf0a7f27.apk)
 
 ### Amazon Shopping
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [Amazon Shopping (arm64-v8a) v32.19.0.100 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/amazon-shopping-arm64-v8a-rushiranpise-v32.19.0.100.apk)
 
 ### 1.1.1.1
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [1.1.1.1 (arm64-v8a) v6.38.11 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/1-1-1-1-arm64-v8a-rushiranpise-v6.38.11.apk)
 
 ### Word
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [Word (arm64-v8a) v16.0.20228.20090 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/word-arm64-v8a-rushiranpise-v16.0.20228.20090.apk)
 
 ### Windscribe VPN
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [Windscribe VPN (universal) v4.3.2360 · 2026-11-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/windscribe-vpn-universal-rushiranpise-v4.3.2360.apk) · [Windscribe VPN (arm64-v8a) v4.3.2360 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/windscribe-vpn-arm64-v8a-rushiranpise-v4.3.2360.apk)
 
 ### Adobe Scan
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [Adobe Scan (arm64-v8a) v26.08.01 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/adobe-scan-arm64-v8a-rushiranpise-v26.08.01.apk)
 
 ### AccuBattery
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [AccuBattery (arm64-v8a) v2.1.8 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/accubattery-arm64-v8a-rushiranpise-v2.1.8.apk)
 
 ### KineMaster
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [KineMaster (arm64-v8a) v8.1.13.36552.GP · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/kinemaster-arm64-v8a-rushiranpise-v8.1.13.36552.GP.apk)
 
 ### Kahoot!
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [Kahoot! (arm64-v8a) v6.6.7 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/kahoot-arm64-v8a-rushiranpise-v6.6.7.apk)
 
 ### Ninja VPN
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [Ninja VPN (arm64-v8a) v1.4.7 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/ninja-vpn-arm64-v8a-rushiranpise-v1.4.7.apk)
 
@@ -210,37 +210,37 @@ Release `2026.12.26.0235` (1 day(s) old)
 
 ### SD Maid SE
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [SD Maid SE (arm64-v8a) v2.0.3-rc0 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/sd-maid-se-arm64-v8a-rushiranpise-v2.0.3-rc0.apk)
 
 ### File Manager
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [File Manager (arm64-v8a) v3.8.2 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/file-manager-arm64-v8a-rushiranpise-v3.8.2.apk)
 
 ### Excel
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [Excel (arm64-v8a) v16.0.20228.20090 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/excel-arm64-v8a-rushiranpise-v16.0.20228.20090.apk)
 
 ### Call Recorder
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [Call Recorder (arm64-v8a) v2.4.281 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/call-recorder-arm64-v8a-rushiranpise-v2.4.281.apk)
 
 ### CamScanner
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [CamScanner (arm64-v8a) v7.24.5.2608200000 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/camscanner-arm64-v8a-rushiranpise-v7.24.5.2608200000.apk)
 
 ### Countdown Widget
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [Countdown Widget (arm64-v8a) v3.2.0 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/countdown-widget-arm64-v8a-rushiranpise-v3.2.0.apk)
 
@@ -520,19 +520,19 @@ Release `2026.12.25.1916` (1 day(s) old)
 
 ### Prime Video (Android TV)
 
-Release `2026.12.26.1833` (0 day(s) old)
+Release `2026.12.26.1833` (1 day(s) old)
 
 [Prime Video (Android TV) (armeabi-v7a) v6.24.7-v16.0.0.332-allAbis · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.1833/prime-video-android-tv-armeabi-v7a-ajstrick81-v6.24.7-v16.0.0.332-allAbis.apk)
 
 ### Netflix
 
-Release `2026.12.26.1833` (0 day(s) old)
+Release `2026.12.26.1833` (1 day(s) old)
 
 [Netflix (armeabi-v7a) v13.0.1-build-25028 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.1833/netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
 
 ### Disney+
 
-Release `2026.12.26.1833` (0 day(s) old)
+Release `2026.12.26.1833` (1 day(s) old)
 
 [Disney+ (universal) v26.16.0+rc2-2026.09.08 · 2026-12-03](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/disney-plus-universal-ajstrick81-v26.16.0%2Brc2-2026.09.08.apk) · [Disney+ (arm64-v8a) v26.16.0-rc2-2026.09.08 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.1833/disney-plus-arm64-v8a-ajstrick81-v26.16.0-rc2-2026.09.08.apk)
 
@@ -654,7 +654,7 @@ Release `2026.12.26.2313` (0 day(s) old)
 
 ### Prime Video (Android TV)
 
-Release `2026.12.26.1833` (0 day(s) old)
+Release `2026.12.26.1833` (1 day(s) old)
 
 [Prime Video (Android TV) (armeabi-v7a) v6.24.7-v16.0.0.332-allAbis · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.1833/prime-video-android-tv-armeabi-v7a-ajstrick81-clone-v6.24.7-v16.0.0.332-allAbis.apk)
 
@@ -686,19 +686,19 @@ Release `2026.12.17.0750` (10 day(s) old)
 
 ### Brave
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [Brave (arm64-v8a) v1.101.68 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/brave-arm64-v8a-dh6k-v1.101.68.apk)
 
 ### Brave Beta
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [Brave Beta (arm64-v8a) v1.103.53 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/brave-beta-arm64-v8a-dh6k-v1.103.53.apk)
 
 ### Brave Nightly
 
-Release `2026.12.25.1547` (1 day(s) old)
+Release `2026.12.25.1547` (2 day(s) old)
 
 [Brave Nightly (arm64-v8a) v1.104.11 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/brave-nightly-arm64-v8a-dh6k-v1.104.11.apk)
 
@@ -758,7 +758,7 @@ Release `2026.12.26.2035` (0 day(s) old)
 
 ### Slack
 
-Release `2026.12.26.1821` (0 day(s) old)
+Release `2026.12.26.1821` (1 day(s) old)
 
 [Slack (universal) v26.11.30.0 · 2026-11-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/slack-universal-slick-v26.11.30.0.apk) · [Slack (arm64-v8a) v26.12.30.0 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.1821/slack-arm64-v8a-slick-v26.12.30.0.apk)
 
@@ -853,6 +853,12 @@ Release `2026.12.26.2035` (0 day(s) old)
 Release `2026.12.26.2229` (0 day(s) old)
 
 [Google Maps (arm64-v8a) v26.44.06.1006895251 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2229/google-maps-arm64-v8a-bearinmindcat-v26.44.06.1006895251.apk)
+
+### Gmail
+
+Release `2026.12.27.1901` (0 day(s) old)
+
+[Gmail (arm64-v8a) v2026.11.02.1012472355.Release · 2026-12-27](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.1901/gmail-arm64-v8a-bearinmindcat-v2026.11.02.1012472355.Release.apk)
 
 ### Google Translate
 

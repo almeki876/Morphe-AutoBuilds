@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-27 14:44 JST
+- 最終更新日時: 2026-12-27 19:13 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -66,7 +66,7 @@
 - [Discord](#discord)
 - [Twitch](#twitch), [Kick](#kick)
 - [TikTok](#tiktok)
-- [Google Maps](#google-maps), [Google Translate](#google-translate)
+- [Google Maps](#google-maps), [Gmail](#gmail), [Google Translate](#google-translate)
 - [Telegram](#telegram)
 - [Google Photos](#google-photos), [Netflix](#netflix), [Capcut](#capcut)
 - [Obsidian](#obsidian)
@@ -140,67 +140,67 @@
 
 ### Proton VPN
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [Proton VPN (arm64-v8a) v5.19.78.0 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/proton-vpn-arm64-v8a-rushiranpise-v5.19.78.0.apk)
 
 ### MEGA
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [MEGA (arm64-v8a) v16.12-262370820-dcdf0a7f27 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/mega-arm64-v8a-rushiranpise-v16.12-262370820-dcdf0a7f27.apk)
 
 ### Amazon Shopping
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [Amazon Shopping (arm64-v8a) v32.19.0.100 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/amazon-shopping-arm64-v8a-rushiranpise-v32.19.0.100.apk)
 
 ### 1.1.1.1
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [1.1.1.1 (arm64-v8a) v6.38.11 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/1-1-1-1-arm64-v8a-rushiranpise-v6.38.11.apk)
 
 ### Word
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [Word (arm64-v8a) v16.0.20228.20090 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/word-arm64-v8a-rushiranpise-v16.0.20228.20090.apk)
 
 ### Windscribe VPN
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [Windscribe VPN (universal) v4.3.2360 · 2026-11-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/windscribe-vpn-universal-rushiranpise-v4.3.2360.apk) · [Windscribe VPN (arm64-v8a) v4.3.2360 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/windscribe-vpn-arm64-v8a-rushiranpise-v4.3.2360.apk)
 
 ### Adobe Scan
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [Adobe Scan (arm64-v8a) v26.08.01 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/adobe-scan-arm64-v8a-rushiranpise-v26.08.01.apk)
 
 ### AccuBattery
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [AccuBattery (arm64-v8a) v2.1.8 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/accubattery-arm64-v8a-rushiranpise-v2.1.8.apk)
 
 ### KineMaster
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [KineMaster (arm64-v8a) v8.1.13.36552.GP · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/kinemaster-arm64-v8a-rushiranpise-v8.1.13.36552.GP.apk)
 
 ### Kahoot!
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [Kahoot! (arm64-v8a) v6.6.7 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/kahoot-arm64-v8a-rushiranpise-v6.6.7.apk)
 
 ### Ninja VPN
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [Ninja VPN (arm64-v8a) v1.4.7 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/ninja-vpn-arm64-v8a-rushiranpise-v1.4.7.apk)
 
@@ -212,37 +212,37 @@
 
 ### SD Maid SE
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [SD Maid SE (arm64-v8a) v2.0.3-rc0 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/sd-maid-se-arm64-v8a-rushiranpise-v2.0.3-rc0.apk)
 
 ### File Manager
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [File Manager (arm64-v8a) v3.8.2 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/file-manager-arm64-v8a-rushiranpise-v3.8.2.apk)
 
 ### Excel
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [Excel (arm64-v8a) v16.0.20228.20090 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/excel-arm64-v8a-rushiranpise-v16.0.20228.20090.apk)
 
 ### Call Recorder
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [Call Recorder (arm64-v8a) v2.4.281 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/call-recorder-arm64-v8a-rushiranpise-v2.4.281.apk)
 
 ### CamScanner
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [CamScanner (arm64-v8a) v7.24.5.2608200000 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/camscanner-arm64-v8a-rushiranpise-v7.24.5.2608200000.apk)
 
 ### Countdown Widget
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [Countdown Widget (arm64-v8a) v3.2.0 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/countdown-widget-arm64-v8a-rushiranpise-v3.2.0.apk)
 
@@ -522,19 +522,19 @@
 
 ### Prime Video (Android TV)
 
-リリース `2026.12.26.1833`（0日前）
+リリース `2026.12.26.1833`（1日前）
 
 [Prime Video (Android TV) (armeabi-v7a) v6.24.7-v16.0.0.332-allAbis · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.1833/prime-video-android-tv-armeabi-v7a-ajstrick81-v6.24.7-v16.0.0.332-allAbis.apk)
 
 ### Netflix
 
-リリース `2026.12.26.1833`（0日前）
+リリース `2026.12.26.1833`（1日前）
 
 [Netflix (armeabi-v7a) v13.0.1-build-25028 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.1833/netflix-ninja-armeabi-v7a-ajstrick81-v13.0.1-build-25028.apk)
 
 ### Disney+
 
-リリース `2026.12.26.1833`（0日前）
+リリース `2026.12.26.1833`（1日前）
 
 [Disney+ (universal) v26.16.0+rc2-2026.09.08 · 2026-12-03](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.03.2334/disney-plus-universal-ajstrick81-v26.16.0%2Brc2-2026.09.08.apk) · [Disney+ (arm64-v8a) v26.16.0-rc2-2026.09.08 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.1833/disney-plus-arm64-v8a-ajstrick81-v26.16.0-rc2-2026.09.08.apk)
 
@@ -656,7 +656,7 @@
 
 ### Prime Video (Android TV)
 
-リリース `2026.12.26.1833`（0日前）
+リリース `2026.12.26.1833`（1日前）
 
 [Prime Video (Android TV) (armeabi-v7a) v6.24.7-v16.0.0.332-allAbis · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.1833/prime-video-android-tv-armeabi-v7a-ajstrick81-clone-v6.24.7-v16.0.0.332-allAbis.apk)
 
@@ -688,19 +688,19 @@
 
 ### Brave
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [Brave (arm64-v8a) v1.101.68 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/brave-arm64-v8a-dh6k-v1.101.68.apk)
 
 ### Brave Beta
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [Brave Beta (arm64-v8a) v1.103.53 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/brave-beta-arm64-v8a-dh6k-v1.103.53.apk)
 
 ### Brave Nightly
 
-リリース `2026.12.25.1547`（1日前）
+リリース `2026.12.25.1547`（2日前）
 
 [Brave Nightly (arm64-v8a) v1.104.11 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/brave-nightly-arm64-v8a-dh6k-v1.104.11.apk)
 
@@ -760,7 +760,7 @@
 
 ### Slack
 
-リリース `2026.12.26.1821`（0日前）
+リリース `2026.12.26.1821`（1日前）
 
 [Slack (universal) v26.11.30.0 · 2026-11-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/slack-universal-slick-v26.11.30.0.apk) · [Slack (arm64-v8a) v26.12.30.0 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.1821/slack-arm64-v8a-slick-v26.12.30.0.apk)
 
@@ -855,6 +855,12 @@
 リリース `2026.12.26.2229`（0日前）
 
 [Google Maps (arm64-v8a) v26.44.06.1006895251 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2229/google-maps-arm64-v8a-bearinmindcat-v26.44.06.1006895251.apk)
+
+### Gmail
+
+リリース `2026.12.27.1901`（0日前）
+
+[Gmail (arm64-v8a) v2026.11.02.1012472355.Release · 2026-12-27](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.1901/gmail-arm64-v8a-bearinmindcat-v2026.11.02.1012472355.Release.apk)
 
 ### Google Translate
 
