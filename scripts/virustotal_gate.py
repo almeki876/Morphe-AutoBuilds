@@ -248,11 +248,6 @@ class Exclusion:
     permalinks: list[str] = field(default_factory=list)
     failures: list[str] = field(default_factory=list)
     apk_files: list[str] = field(default_factory=list)
-    # Engine-level detections behind an unsafe verdict, one entry per
-    # (sha256, engine): {sha256, engine, category, detection,
-    # permalink}.  scripts/vt_recheck_requests.py turns these into
-    # deduplicated verdict-recheck drafts (recorded, never auto-sent).
-    detections: list[dict[str, str]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -632,37 +627,6 @@ def inspection_evidence_gaps(
     return sorted(tolerated - evidence)
 
 
-def _detections(items: Iterable[Mapping[str, Any]]) -> list[dict[str, str]]:
-    """Engine-level malicious/suspicious detections, deduped by pair."""
-    seen: set[tuple[str, str]] = set()
-    detections: list[dict[str, str]] = []
-    for item in items:
-        sha256 = str(item.get("sha256") or "").casefold()
-        engines = item.get("engines")
-        if not isinstance(engines, Mapping):
-            continue
-        for engine, details in sorted(engines.items()):
-            if not isinstance(details, Mapping):
-                continue
-            category = str(details.get("category") or "")
-            if category not in {"malicious", "suspicious"}:
-                continue
-            key = (sha256, str(engine).casefold())
-            if key in seen:
-                continue
-            seen.add(key)
-            detections.append(
-                {
-                    "sha256": sha256,
-                    "engine": str(engine),
-                    "category": category,
-                    "detection": str(details.get("result") or ""),
-                    "permalink": str(item.get("permalink") or ""),
-                }
-            )
-    return detections
-
-
 def compute_exclusions(
     payload: dict[str, Any],
     pairs: Iterable[tuple[str, str]],
@@ -869,7 +833,6 @@ def compute_exclusions(
                         str(item.get("permalink") or "") for item in matched
                     ],
                     failures=matched_failures,
-                    detections=_detections(non_clean),
                 )
             )
     return exclusions

@@ -349,9 +349,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-28 provider-health declared-skip classification
 # (+6: DeclaredSkipHealthTests in test_pdca_b2_provider_health)
 # -- floor 3384 + 6 = 3390.
-# 2026-12-28 VT verdict-recheck drafts (+8: RecheckRequestTests in
-# test_vt_recheck_requests) -- floor 3390 + 8 = 3398.
-MINIMUM_DISCOVERED_TESTS = 3398
+MINIMUM_DISCOVERED_TESTS = 3390
 
 
 def count_discovered(root: Path = ROOT) -> int:

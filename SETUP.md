@@ -190,8 +190,6 @@ Results are tracked per file name in addition to the hash, so a base APK shared 
 
 Google Play split APKs are combined deterministically into an `.apks` archive, so the same APK set produces the same hash even if runner or file timestamps differ. Successful VirusTotal results are also saved as a Release asset so they can be reused if the Actions cache is lost. If the scan for an app cannot be completed, that app is held back (fail-closed per app) and the remaining apps still publish; the held app is reported in an issue. Engines that return `type-unsupported` do not count toward the verdict at all (owner decision 2026-12-15): the verdict is derived from completed engines only, with a minimum completed-engine floor, and more failures/timeouts than completions makes the verdict `unknown` and holds the app. Only the original, unpatched APK is scanned; patched APKs are not VirusTotal-inspected.
 
-When an engine verdict withholds an app, the workflow automatically records one verdict-recheck draft issue per (SHA-256, engine) pair, at most once ever, with a neutral request text that does not assert a false positive. No email is sent automatically: sending requires explicit human approval, a verified vendor contact, an approved mail route, a still-current verdict, and confirmation that the same pair was not already mailed. The safety conditions and the prepared draft are recorded in the issue itself.
-
 ## Registering a Google Play account
 
 1. Add `GPLAYDL_API_KEY` as a repository secret.
