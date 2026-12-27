@@ -12,6 +12,8 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+import urllib.parse
+from unittest import mock
 from pathlib import Path
 
 from scripts import generate_search_site as site
@@ -171,6 +173,58 @@ class CatalogConsistencyTests(unittest.TestCase):
             "github.event.workflow_run.conclusion == 'success'",
             workflow,
         )
+
+    def test_refresh_downloads_ignores_draft_releases(self) -> None:
+        # Regression (2026-12-27): the authenticated releases API
+        # returns drafts.  Swift Backup's VirusTotal-withheld APK
+        # sat in draft 2026.12.27.1457 with an untagged-* download
+        # URL; refresh_downloads adopted it, flipped the leg to OK
+        # with version=None, and Search Site validation failed,
+        # blocking the Gmail catalog update.  Drafts must be
+        # ignored while published releases still refresh.
+        def obtainium(pattern):
+            payload = {"additionalSettings": json.dumps(
+                {"apkFilterRegEx": pattern})}
+            return ("https://apps.obtainium.imranr.dev/redirect?r="
+                    "obtainium://app/"
+                    + urllib.parse.quote(json.dumps(payload), safe=""))
+
+        cat = {"legs": [
+            {"app": "swift-backup", "bundle": "okish",
+             "status": "Not yet built", "version": None,
+             "downloads": [],
+             "obtainium": obtainium(r"^swift-backup-.*-okish-.*\.apk$")},
+            {"app": "gmail", "bundle": "bearinmindcat",
+             "status": "Not yet built", "version": None,
+             "downloads": [],
+             "obtainium": obtainium(r"^gmail-.*-bearinmindcat-.*\.apk$")},
+        ]}
+        releases = [
+            {"tag_name": "2026.12.27.1457", "draft": True,
+             "published_at": None,
+             "assets": [{"name": "swift-backup-arm64-v8a-okish-v5.1.1.apk",
+                         "browser_download_url":
+                         "https://github.com/almeki876/Morphe-AutoBuilds/"
+                         "releases/download/untagged-f576df217a4af39af2ad/"
+                         "swift-backup-arm64-v8a-okish-v5.1.1.apk"}]},
+            {"tag_name": "2026.12.27.1901", "draft": False,
+             "published_at": "2026-12-27T10:13:51Z",
+             "assets": [{"name": "gmail-arm64-v8a-bearinmindcat-v1.apk",
+                         "browser_download_url":
+                         "https://github.com/almeki876/Morphe-AutoBuilds/"
+                         "releases/download/2026.12.27.1901/"
+                         "gmail-arm64-v8a-bearinmindcat-v1.apk"}]},
+        ]
+        with mock.patch.object(
+            site, "http_json", side_effect=[releases, [], []]
+        ):
+            site.refresh_downloads(cat, token="x")
+        swift, gmail = cat["legs"]
+        self.assertEqual(swift["downloads"], [])
+        self.assertEqual(swift["status"], "Not yet built")
+        self.assertEqual(gmail["status"], "OK")
+        self.assertEqual(gmail["downloads"][0]["releaseTag"],
+                         "2026.12.27.1901")
 
     def test_published_legs_not_in_warn_allow(self) -> None:
         for leg in ("gboard×vortexnode", "gboard×nanbeimerco",

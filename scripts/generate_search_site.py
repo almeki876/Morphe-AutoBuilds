@@ -279,6 +279,14 @@ def refresh_downloads(cat: dict, token: str | None, network: bool = True) -> Non
                 if not rels:
                     break
                 for rel in rels:
+                    # Authenticated release listings include drafts.
+                    # A draft is not a publication: its final APK
+                    # (e.g. a VirusTotal-withheld leg) must never
+                    # become a catalog download or flip a leg to OK.
+                    # Draft asset URLs also carry untagged-* tags
+                    # that cannot match the recorded release tag.
+                    if rel.get("draft") or not rel.get("published_at"):
+                        continue
                     for a in rel.get("assets", []):
                         if a["name"].endswith(".apk"):
                             assets.append((rel["tag_name"], rel.get("published_at"),
