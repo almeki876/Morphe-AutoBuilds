@@ -699,6 +699,30 @@ class VariantVersionCodeTests(unittest.TestCase):
                     [code],
                 )
 
+    def test_parenthesised_code_before_type_word(self):
+        self.assertEqual(
+            apkmirror._variant_version_codes(
+                "7.8.9 (78902) APK arm64-v8a Android 10+ nodpi", "7.8.9"
+            ),
+            ["78902"],
+        )
+
+    def test_trailing_code_after_arch_tokens(self):
+        self.assertEqual(
+            apkmirror._variant_version_codes(
+                "1.2.3 APK universal Android 5.0+ nodpi 1234567", "1.2.3"
+            ),
+            ["1234567"],
+        )
+
+    def test_single_four_digit_code_is_not_shorthand(self):
+        self.assertEqual(
+            apkmirror._variant_version_codes(
+                "1.0 APK 1234 arm64-v8a nodpi", "1.0"
+            ),
+            ["1234"],
+        )
+
     @staticmethod
     def _gmail_like_soup():
         return BeautifulSoup(

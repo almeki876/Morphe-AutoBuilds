@@ -544,7 +544,8 @@ def _variant_version_codes(description: str, version: str) -> list[str]:
     before ``Month D, YYYY`` is the code.  Without a date, fall back
     to the type word, skipping the split count and every
     four-character hex signature shorthand; the next token must be
-    the code itself (a parenthesised number is never the code).
+    the code itself.  A parenthesised code before the type word is a
+    real format; a parenthesised number at row end is not.
     Code length is not used to tell shorthand from code: position
     does that, so a genuine short code before the date still works.
     Taking the first long number in the row is also wrong when the
@@ -561,6 +562,11 @@ def _variant_version_codes(description: str, version: str) -> list[str]:
     )
     if date_match and date_match.group(1) != version.strip():
         return [date_match.group(1)]
+    paren_match = re.search(
+        r"\((\d{3,})\)\s*(?:APK|BUNDLE)\b", description, re.I
+    )
+    if paren_match and paren_match.group(1) != version.strip():
+        return [paren_match.group(1)]
     type_match = re.search(r"\b(APK|BUNDLE)\b(.*)", description, re.I | re.S)
     if type_match:
         tokens = type_match.group(2).split()
@@ -572,17 +578,19 @@ def _variant_version_codes(description: str, version: str) -> list[str]:
             and tokens[1].upper() == "S"
         ):
             index = 2
-        while index < len(tokens) and re.fullmatch(
-            r"[0-9a-fA-F]{4}", tokens[index].rstrip(",;")
+        while (
+            index < len(tokens)
+            and re.fullmatch(r"[0-9a-fA-F]{4}", tokens[index].rstrip(",;"))
+            and any(re.fullmatch(r"\d+", t.rstrip(",;")) for t in tokens[index + 1 :])
         ):
             index += 1
         if index < len(tokens) and re.fullmatch(r"\d+", tokens[index]):
             code = tokens[index]
             return [code] if code != version.strip() else []
-        return []
+    stripped = re.sub(r"\(\d+\)", " ", description)
     return [
         token
-        for token in re.findall(r"\b\d{5,}\b", description)
+        for token in re.findall(r"\b\d{5,}\b", stripped)
         if token != version.strip()
     ]
 
