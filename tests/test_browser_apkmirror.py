@@ -210,8 +210,13 @@ class DownloadCandidateMirrorFallbackTests(unittest.TestCase):
             url=FINAL_URL, headers={}, source="browser-apkmirror"
         )
         with tempfile.TemporaryDirectory() as directory:
-            downloaded = Path(directory) / "input.apk"
-            downloaded.write_bytes(b"PK\x03\x04")
+            downloaded = Path(directory) / "input.xapk"
+            import zipfile as _zipfile
+
+            with _zipfile.ZipFile(downloaded, "w") as _bundle:
+                _bundle.writestr("base.apk", b"base")
+                _bundle.writestr("config.arm64_v8a.apk", b"split")
+            original = downloaded.read_bytes()
             with (
                 patch.object(
                     browser_fallback,
@@ -229,15 +234,12 @@ class DownloadCandidateMirrorFallbackTests(unittest.TestCase):
                     "src.downloader.download_resource",
                     return_value=downloaded,
                 ) as download_resource,
-                patch.object(
-                    browser_fallback,
-                    "_normalize_apk_bundle",
-                    side_effect=lambda path: path,
-                ),
             ):
                 result = browser_fallback.download_candidate(
                     NAME, PACKAGE, VersionCandidate(name=VERSION)
                 )
+            # Split bundle returned unmerged for the identity gate.
+            self.assertEqual(downloaded.read_bytes(), original)
         self.assertEqual(result, downloaded)
         resolve_mirror.assert_called_once()
         download_resource.assert_called_once_with(

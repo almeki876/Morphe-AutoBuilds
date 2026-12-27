@@ -1768,8 +1768,11 @@ def download_with_justapk(
     at the file level and drops every config split's
     ``resources.arsc`` ("can't merge resource tables without aapt2"),
     silently destroying all locale/density resources. Split bundles
-    are instead merged by :func:`_normalize_justapk_bundle` through
-    the APKEditor merge shared with the browser download path.
+    are returned unmerged: the caller's identity gate verifies the
+    container's modules (signer included), and merging happens only
+    afterwards in the patch pipeline.  Merging here destroyed the
+    original signature before the signer gate and rejected genuine
+    downloads (gmail/bearinmindcat, 2026-12-26).
     """
     from justapk import APKDownloader
 
@@ -1801,25 +1804,12 @@ def download_with_justapk(
     filepath = Path(result.path)
     if not filepath.is_file() or filepath.stat().st_size <= 0:
         raise IOError(f"justapk returned an invalid APK path: {filepath}")
-    filepath = _normalize_justapk_bundle(filepath)
+    from src import browser_fallback
+
+    filepath = browser_fallback.assert_apk_or_bundle(filepath)
     if arch and not arch_forwarded:
         _reject_apk_without_arch(filepath, arch)
     return filepath
-
-
-def _normalize_justapk_bundle(filepath: Path) -> Path:
-    """Merge a split bundle returned by justapk into a standalone APK.
-
-    Delegates to the browser path's bundle normalization, which merges
-    with APKEditor (resource tables preserved) and returns plain APKs
-    untouched. Only bundle-suffixed files are candidates; a plain
-    ``.apk`` result is returned as-is.
-    """
-    if filepath.suffix.casefold() not in APK_ARCHIVE_SUFFIXES - {".apk"}:
-        return filepath
-    from src import browser_fallback
-
-    return browser_fallback._normalize_apk_bundle(filepath)
 
 
 def _reject_apk_without_arch(filepath: Path, arch: str) -> None:

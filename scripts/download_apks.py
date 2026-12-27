@@ -717,7 +717,10 @@ def _download_browser_candidate(
             headers=spec.headers,
             validate_apk=False,
         )
-        path = browser_fallback._normalize_apk_bundle(path)
+        # No pre-merge: the identity gate below verifies the
+        # container's modules and signer; merging first destroys
+        # the signature it must check (gmail, 2026-12-26).
+        path = browser_fallback.assert_apk_or_bundle(path)
         if path.parent.resolve() != output_dir.resolve():
             output_dir.mkdir(parents=True, exist_ok=True)
             target = output_dir / path.name

@@ -40,7 +40,7 @@ class BrowserFallbackFunctionTests(TestCase):
             source="browser-uptodown",
         )
         # The fake must be a structurally valid APK: download_candidate passes
-        # it through _normalize_apk_bundle, which rejects anything that is
+        # it through assert_apk_or_bundle, which rejects anything that is
         # neither a valid APK archive nor a ZIP bundle (a bare "PK\x03\x04"
         # prefix is neither).
         with tempfile.TemporaryDirectory() as directory:
@@ -62,8 +62,8 @@ class BrowserFallbackFunctionTests(TestCase):
             # Deliberately validate_apk=False: browser downloads may arrive as
             # split bundles (XAPK/APKM/APKS), which validate_apk would reject
             # outright (see src/downloader.py _reject_apk_without_arch). Validation
-            # instead happens in _normalize_apk_bundle, which asserts the archive
-            # is a valid APK or merges + validates the bundle.
+            # instead happens in assert_apk_or_bundle (structural check,
+            # no pre-merge) and the caller's identity/signer gate.
             download_resource.assert_called_once_with(
                 spec.url,
                 headers=spec.headers,

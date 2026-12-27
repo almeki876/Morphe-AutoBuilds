@@ -335,6 +335,23 @@ class AssetProjectionRealityTests(unittest.TestCase):
 # ------------------------------------------------------------- A-Min-R2
 
 
+
+def _write_merge_fixture(root: Path) -> tuple[Path, bytes]:
+    """Real bundle + merged bytes for fail-closed merge checks."""
+    import io
+    import zipfile
+
+    module = io.BytesIO()
+    with zipfile.ZipFile(module, "w") as apk:
+        apk.writestr("AndroidManifest.xml", b"manifest")
+        apk.writestr("classes.dex", b"dex")
+        apk.writestr("resources.arsc", b"arsc")
+    bundle = root / "bundle.apks"
+    with zipfile.ZipFile(bundle, "w") as archive:
+        archive.writestr("base.apk", module.getvalue())
+    return bundle, module.getvalue()
+
+
 class ApkEditorBudgetTests(unittest.TestCase):
     def setUp(self) -> None:
         run_budget.reset_download_run()
@@ -359,14 +376,16 @@ class ApkEditorBudgetTests(unittest.TestCase):
         run_budget.begin_download_run(30)
         captured: dict[str, float] = {}
 
-        def fake_run(cmd, **kwargs):
-            captured["timeout"] = kwargs["timeout"]
-            out = Path(cmd[cmd.index("-o") + 1])
-            out.write_bytes(b"merged")
-            return mock.Mock(returncode=0, stdout="", stderr="")
-
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
+            bundle, merged_bytes = _write_merge_fixture(root)
+
+            def fake_run(cmd, **kwargs):
+                captured["timeout"] = kwargs["timeout"]
+                out = Path(cmd[cmd.index("-o") + 1])
+                out.write_bytes(merged_bytes)
+                return mock.Mock(returncode=0, stdout="", stderr="")
+
             with (
                 mock.patch.object(
                     downloader, "download_apkeditor", return_value=root / "editor.jar"
@@ -375,8 +394,12 @@ class ApkEditorBudgetTests(unittest.TestCase):
                 mock.patch(
                     "src.apk_validation.assert_valid_apk_archive", return_value=None
                 ),
+                mock.patch.object(
+                    apk_identity, "read_identity",
+                    return_value=apk_identity.ApkIdentity("com.example", "1.0", "1"),
+                ),
             ):
-                result = merge_apk_bundle(root / "bundle.apks", root / "out.apk")
+                result = merge_apk_bundle(bundle, root / "out.apk")
             self.assertEqual(result, root / "out.apk")
         self.assertGreater(captured["timeout"], 0)
         self.assertLessEqual(captured["timeout"], 30)

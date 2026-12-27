@@ -183,14 +183,21 @@ class RunBuildGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             bundle_path = root / "input.apkm"
+            import io
+
+            module = io.BytesIO()
+            with zipfile.ZipFile(module, "w") as apk:
+                apk.writestr("AndroidManifest.xml", b"manifest")
+                apk.writestr("classes.dex", b"dex")
+                apk.writestr("resources.arsc", b"arsc")
             with zipfile.ZipFile(bundle_path, "w") as archive:
-                archive.writestr("base.apk", b"base")
+                archive.writestr("base.apk", module.getvalue())
             editor = root / "APKEditor.jar"
             editor.write_bytes(b"jar")
 
             def fake_run(command, **kwargs):
                 output = Path(command[command.index("-o") + 1])
-                output.write_bytes(b"merged")
+                output.write_bytes(module.getvalue())
                 return SimpleNamespace(returncode=0, stdout="ok")
 
             harness = _Harness(root, _SUCCESS)
@@ -204,6 +211,10 @@ class RunBuildGateTests(unittest.TestCase):
                     mock.patch.object(downloader, "download_apkeditor", return_value=editor),
                     mock.patch.object(apk_validation, "assert_valid_apk_archive", return_value=None),
                     mock.patch.object(browser_fallback.subprocess, "run", side_effect=fake_run),
+                    mock.patch.object(
+                        apk_identity, "read_identity",
+                        return_value=ApkIdentity("com.example.myapp", "1.0", "1"),
+                    ),
                 ],
             )
             self.assertTrue((root / result).is_file())

@@ -28,7 +28,7 @@ class BrowserFallbackRegressionTests(unittest.TestCase):
             )
         )
 
-    def test_bundle_normalizer_rejects_unrelated_zip(self) -> None:
+    def test_assert_apk_or_bundle_rejects_unrelated_zip(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             archive = Path(directory) / "not-an-apk.zip"
             with zipfile.ZipFile(archive, "w") as bundle:
@@ -37,45 +37,51 @@ class BrowserFallbackRegressionTests(unittest.TestCase):
             with self.assertRaisesRegex(
                 browser_fallback.BrowserFallbackError, "no APK modules"
             ):
-                browser_fallback._normalize_apk_bundle(archive)
+                browser_fallback.assert_apk_or_bundle(archive)
 
-    def test_bundle_normalizer_merges_split_bundle_before_manifest_validation(self) -> None:
+    def test_assert_apk_or_bundle_keeps_split_bundle_unmerged(self) -> None:
+        # 2026-12-27 (gmail): download routes must not merge before
+        # the identity/signer gate; the container passes through
+        # byte-identical and merging happens after verification.
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            archive = root / "release.xapk"
+            archive = Path(directory) / "release.xapk"
             with zipfile.ZipFile(archive, "w") as bundle:
                 bundle.writestr("base.apk", b"base")
                 bundle.writestr("config.arm64_v8a.apk", b"split")
+            original = archive.read_bytes()
+            with mock.patch.object(
+                browser_fallback, "merge_apk_bundle"
+            ) as merge:
+                result = browser_fallback.assert_apk_or_bundle(archive)
+            merge.assert_not_called()
+            self.assertEqual(result, archive)
+            self.assertEqual(archive.read_bytes(), original)
 
-            editor = root / "APKEditor.jar"
-            editor.write_bytes(b"jar")
-            validated: list[Path] = []
-            commands: list[list[str]] = []
+    def test_signer_mismatch_module_rejects_container(self) -> None:
+        # A module signed by a different signer than its siblings
+        # must reject the whole container at the gate.
+        from src import apk_identity
 
-            def fake_validate(path: Path) -> None:
-                validated.append(path)
-                if path == archive:
-                    raise apk_validation.ApkValidationError("root manifest missing")
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "release.xapk"
+            with zipfile.ZipFile(archive, "w") as bundle:
+                bundle.writestr("base.apk", b"base")
+                bundle.writestr("config.arm64_v8a.apk", b"split")
+            with mock.patch.object(
+                apk_identity,
+                "read_signing_certs",
+                return_value=[{"a" * 64}, {"b" * 64}],
+            ):
+                with self.assertRaises(apk_identity.ApkIdentityError):
+                    apk_identity.verify_signer_present(archive)
 
-            def fake_run(command, **kwargs):
-                commands.append(command)
-                output = archive.with_name("release-merged.apk")
-                output.write_bytes(b"merged")
-                return SimpleNamespace(returncode=0, stdout="merged")
-
-            with mock.patch.object(downloader, "download_apkeditor", return_value=editor), \
-                 mock.patch.object(apk_validation, "assert_valid_apk_archive", side_effect=fake_validate), \
-                 mock.patch.object(browser_fallback.subprocess, "run", side_effect=fake_run):
-                merged = browser_fallback._normalize_apk_bundle(archive)
-
-            self.assertEqual(merged.name, "release-merged.apk")
-            self.assertTrue(merged.exists())
-            self.assertFalse(archive.exists())
-            self.assertEqual(validated[-1], merged)
-            self.assertTrue(commands)
-            self.assertEqual(commands[0][:4], ["java", "-jar", str(editor), "m"])
-            self.assertIn("-validate-modules", commands[0])
-
+    def test_container_without_modules_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "empty.xapk"
+            with zipfile.ZipFile(archive, "w") as bundle:
+                bundle.writestr("manifest.json", "{}")
+            with self.assertRaises(browser_fallback.BrowserFallbackError):
+                browser_fallback.assert_apk_or_bundle(archive)
 
 if __name__ == "__main__":
     unittest.main()

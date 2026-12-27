@@ -9,6 +9,7 @@ the caller.
 from __future__ import annotations
 
 import functools
+import hashlib
 import logging
 import os
 import re
@@ -921,7 +922,7 @@ def merge_apk_bundle(bundle: Path, output: Path) -> Path:
     before returning it. Any failure removes the partial output and
     raises :class:`BrowserFallbackError`. This is the single merge
     implementation shared by the browser download path
-    (:func:`_normalize_apk_bundle`) and the build pipeline
+    and the build pipeline
     (``src.__main__._merge_bundle_with_apkeditor``).
     """
     from src import apk_validation, downloader, run_budget
@@ -946,6 +947,15 @@ def merge_apk_bundle(bundle: Path, output: Path) -> Path:
     # effective deadline).  Recompute the remaining budget AFTER the
     # fetch so the merge timeout is anchored at merge start.
     timeout = _merge_timeout()
+    # Hash-bind the verified container to the merge input at merge
+    # start: the bytes merged must be the bytes the identity/signer
+    # gate verified, unchanged through the merge.
+    try:
+        bundle_digest = _sha256_file(bundle)
+    except OSError as error:
+        raise BrowserFallbackError(
+            f"split bundle unreadable before merge: {bundle}: {error}"
+        ) from error
     output.parent.mkdir(parents=True, exist_ok=True)
     output.unlink(missing_ok=True)
     try:
@@ -992,33 +1002,51 @@ def merge_apk_bundle(bundle: Path, output: Path) -> Path:
     try:
         baseline = apk_validation.entry_profile(bundle)
     except Exception as error:
-        logging.warning(
-            "merge content-preservation check skipped for %s: %s",
-            bundle,
-            error,
-        )
-    else:
-        try:
-            apk_validation.validate_entries_preserved(baseline, output)
-        except Exception as error:
-            output.unlink(missing_ok=True)
-            raise BrowserFallbackError(
-                f"APKEditor merge lost bundle content: {error}"
-            ) from error
+        # Fail closed (2026-12-27): an unreadable baseline means
+        # content preservation cannot be proven; merging anyway
+        # would ship an unverified archive.
+        output.unlink(missing_ok=True)
+        raise BrowserFallbackError(
+            f"merge content-preservation baseline unreadable for {bundle}: {error}"
+        ) from error
+    try:
+        apk_validation.validate_entries_preserved(baseline, output)
+    except Exception as error:
+        output.unlink(missing_ok=True)
+        raise BrowserFallbackError(
+            f"APKEditor merge lost bundle content: {error}"
+        ) from error
     # HQ-M-07: verify the merged output's identity against the bundle
-    # BEFORE any caller deletes the original bundle (the deletion in
-    # _normalize_apk_bundle happens only after this returns).
-    verify_merged_identity(bundle, output)
+    # BEFORE any caller deletes the original bundle.
+    try:
+        verify_merged_identity(bundle, output)
+    except Exception:
+        output.unlink(missing_ok=True)
+        raise
+    if _sha256_file(bundle) != bundle_digest:
+        output.unlink(missing_ok=True)
+        raise BrowserFallbackError(
+            "split bundle changed during merge; merged output discarded"
+        )
     return output
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def verify_merged_identity(bundle: Path, output: Path) -> None:
     """Fail when the merged APK is not the bundle's app (HQ-M-07).
 
     Compares package + versionName + versionCode read from the bundle
-    container against the merged output.  When identity tooling cannot
-    read either side (e.g. no aapt in a local environment) the check
-    is skipped with a warning; a readable mismatch is a hard failure.
+    container against the merged output.  Fail-closed (2026-12-27):
+    when identity tooling cannot read either side, or the container
+    carries no versionCode to compare, the merged output is rejected
+    -- an unreadable identity proves nothing.
     """
     from src import apk_identity
 
@@ -1026,10 +1054,15 @@ def verify_merged_identity(bundle: Path, output: Path) -> None:
         expected = apk_identity.read_identity(bundle)
         actual = apk_identity.read_identity(output)
     except Exception as error:
-        logging.warning(
-            "merged identity verification skipped for %s: %s", bundle, error
+        raise BrowserFallbackError(
+            f"merged identity verification could not read {bundle} / "
+            f"{output}: {error}"
+        ) from error
+    if not expected.version_code:
+        raise BrowserFallbackError(
+            f"split bundle {bundle} carries no versionCode; merged "
+            "identity cannot be proven"
         )
-        return
     mismatches = []
     if actual.package_name != expected.package_name:
         mismatches.append(
@@ -1039,10 +1072,7 @@ def verify_merged_identity(bundle: Path, output: Path) -> None:
         mismatches.append(
             f"versionName {actual.version_name} != {expected.version_name}"
         )
-    if (
-        expected.version_code is not None
-        and actual.version_code != expected.version_code
-    ):
+    if actual.version_code != expected.version_code:
         mismatches.append(
             f"versionCode {actual.version_code} != {expected.version_code}"
         )
@@ -1053,8 +1083,17 @@ def verify_merged_identity(bundle: Path, output: Path) -> None:
         )
 
 
-def _normalize_apk_bundle(path: Path) -> Path:
-    """Convert XAPK/APKM/APKS-style split bundles to one APK with APKEditor."""
+def assert_apk_or_bundle(path: Path) -> Path:
+    """Return ``path`` unchanged when it is a plain APK or split bundle.
+
+    Download routes must NOT merge split bundles before the identity
+    gate: merging rewrites the archive and destroys the original
+    v2/v3 signature, so the signer gate then rejects a genuine
+    download (gmail/bearinmindcat, 2026-12-26).  The container is
+    identity/signer-verified as-is by the caller's gate, and merging
+    happens only afterwards in the patch pipeline
+    (``src.__main__``), which re-verifies the merged identity.
+    """
     from src import apk_validation
 
     try:
@@ -1073,14 +1112,7 @@ def _normalize_apk_bundle(path: Path) -> Path:
             raise BrowserFallbackError(
                 "downloaded ZIP contained no APK modules"
             ) from original_error
-
-    merged = path.with_name(path.stem + "-merged.apk")
-    merge_apk_bundle(path, merged)
-    path.unlink(missing_ok=True)
-    logging.info(
-        "✓ merged split APK bundle into standalone APK before identity validation"
-    )
-    return merged
+    return path
 
 
 def download_candidate(
@@ -1142,7 +1174,7 @@ def download_candidate(
         headers=spec.headers,
         validate_apk=False,
     )
-    path = _normalize_apk_bundle(path)
+    path = assert_apk_or_bundle(path)
     if output_dir and path.parent.resolve() != output_dir.resolve():
         output_dir.mkdir(parents=True, exist_ok=True)
         target = output_dir / path.name

@@ -672,7 +672,7 @@ class DownloadApksTests(unittest.TestCase):
                         return_value=browser_apk,
                     ) as download_resource,
                     mock.patch.object(
-                        download_apks.browser_fallback, "_normalize_apk_bundle",
+                        download_apks.browser_fallback, "assert_apk_or_bundle",
                         side_effect=lambda path: path,
                     ),
                     mock.patch.object(
@@ -753,7 +753,7 @@ class DownloadApksTests(unittest.TestCase):
                     return_value=downloaded,
                 ),
                 mock.patch.object(
-                    download_apks.browser_fallback, "_normalize_apk_bundle",
+                    download_apks.browser_fallback, "assert_apk_or_bundle",
                     side_effect=lambda path: path,
                 ),
             ):
@@ -801,7 +801,7 @@ class DownloadApksTests(unittest.TestCase):
                     return_value=downloaded,
                 ),
                 mock.patch.object(
-                    download_apks.browser_fallback, "_normalize_apk_bundle",
+                    download_apks.browser_fallback, "assert_apk_or_bundle",
                     side_effect=lambda path: path,
                 ),
             ):

@@ -195,10 +195,13 @@ class MergePreservationTests(unittest.TestCase):
             Path(command[command.index("-o") + 1]).write_bytes(output_bytes)
             return SimpleNamespace(returncode=0, stdout="ok")
 
+        identity = apk_identity.ApkIdentity("com.example", "1.0", "100")
         with mock.patch.object(
             downloader, "download_apkeditor", return_value=editor
         ), mock.patch.object(
             apk_validation, "assert_valid_apk_archive", return_value=None
+        ), mock.patch.object(
+            apk_identity, "read_identity", return_value=identity
         ), mock.patch.object(
             browser_fallback.subprocess, "run", side_effect=fake_run
         ):
@@ -213,6 +216,29 @@ class MergePreservationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             result = self._merge(Path(directory), _apk_bytes())
             self.assertTrue(result.is_file())
+
+    def test_verify_merged_identity_unreadable_fails_closed(self) -> None:
+        # 2026-12-27: unreadable identity rejects the merge instead
+        # of warning and shipping an unverified archive.
+        with mock.patch.object(
+            apk_identity,
+            "read_identity",
+            side_effect=apk_identity.ApkIdentityError("aapt missing"),
+        ):
+            with self.assertRaises(browser_fallback.BrowserFallbackError):
+                browser_fallback.verify_merged_identity(
+                    Path("bundle.xapk"), Path("merged.apk")
+                )
+
+    def test_verify_merged_identity_missing_version_code_fails(self) -> None:
+        identity = apk_identity.ApkIdentity("com.example", "1.0", None)
+        with mock.patch.object(
+            apk_identity, "read_identity", return_value=identity
+        ):
+            with self.assertRaises(browser_fallback.BrowserFallbackError):
+                browser_fallback.verify_merged_identity(
+                    Path("bundle.xapk"), Path("merged.apk")
+                )
 
     def test_verify_merged_identity_mismatch_fails(self) -> None:
         expected = apk_identity.ApkIdentity("com.example", "1.0", "100")

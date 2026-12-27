@@ -15,15 +15,27 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from src import apk_validation, browser_fallback, downloader
+from src import apk_identity, apk_validation, browser_fallback, downloader
 from src import __main__ as build_main
+
+
+def _apk_bytes(*, dex: bool = True) -> bytes:
+    import io
+
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("AndroidManifest.xml", b"manifest")
+        if dex:
+            archive.writestr("classes.dex", b"dex")
+        archive.writestr("resources.arsc", b"arsc")
+    return buffer.getvalue()
 
 
 def _make_bundle(root: Path) -> Path:
     bundle = root / "release.xapk"
     with zipfile.ZipFile(bundle, "w") as archive:
-        archive.writestr("base.apk", b"base")
-        archive.writestr("config.arm64_v8a.apk", b"split")
+        archive.writestr("base.apk", _apk_bytes())
+        archive.writestr("config.arm64_v8a.apk", _apk_bytes(dex=False))
     return bundle
 
 
@@ -36,7 +48,7 @@ def _fake_editor(root: Path, returncode: int = 0):
         commands.append(command)
         if returncode == 0:
             output = Path(command[command.index("-o") + 1])
-            output.write_bytes(b"merged-apk")
+            output.write_bytes(_apk_bytes())
         return SimpleNamespace(returncode=returncode, stdout="editor log")
 
     return editor, commands, fake_run
@@ -51,6 +63,7 @@ class MergeApkBundleTests(unittest.TestCase):
             editor, commands, fake_run = _fake_editor(root)
             validated: list[Path] = []
 
+            identity = apk_identity.ApkIdentity("com.example", "1.0", "100")
             with mock.patch.object(
                 downloader, "download_apkeditor", return_value=editor
             ), mock.patch.object(
@@ -58,12 +71,14 @@ class MergeApkBundleTests(unittest.TestCase):
                 "assert_valid_apk_archive",
                 side_effect=lambda path: validated.append(path),
             ), mock.patch.object(
+                apk_identity, "read_identity", return_value=identity
+            ), mock.patch.object(
                 browser_fallback.subprocess, "run", side_effect=fake_run
             ):
                 result = browser_fallback.merge_apk_bundle(bundle, output)
 
             self.assertEqual(result, output)
-            self.assertEqual(output.read_bytes(), b"merged-apk")
+            self.assertEqual(output.read_bytes(), _apk_bytes())
             self.assertEqual(validated, [output])
             self.assertIn("-validate-modules", commands[0])
             self.assertEqual(commands[0][commands[0].index("-i") + 1], str(bundle))
@@ -95,12 +110,15 @@ class MergeApkBundleTests(unittest.TestCase):
 
             os.chdir(root)
             try:
+                identity = apk_identity.ApkIdentity("com.example", "1.0", "100")
                 with mock.patch.object(
                     downloader, "download_apkeditor", return_value=editor
                 ), mock.patch.object(
                     apk_validation,
                     "assert_valid_apk_archive",
                     return_value=None,
+                ), mock.patch.object(
+                    apk_identity, "read_identity", return_value=identity
                 ), mock.patch.object(
                     browser_fallback.subprocess, "run", side_effect=fake_run
                 ):
@@ -110,7 +128,7 @@ class MergeApkBundleTests(unittest.TestCase):
             finally:
                 os.chdir(old_cwd)
             self.assertTrue(merged.is_file())
-            self.assertEqual(merged.read_bytes(), b"merged-apk")
+            self.assertEqual(merged.read_bytes(), _apk_bytes())
 
     def test_main_merge_helper_failure_is_validation_failure(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
