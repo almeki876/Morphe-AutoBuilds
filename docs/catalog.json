@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-27T20:34:58+09:00",
+ "generatedAt": "2026-12-27T21:29:42+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -2083,7 +2083,7 @@
    "url": "https://github.com/arandomhooman/hoomans-morphe-patches",
    "repo": "arandomhooman/hoomans-morphe-patches",
    "author": "arandomhooman",
-   "stars": 295,
+   "stars": 294,
    "description": "Patches for morphe",
    "avatar": "https://avatars.githubusercontent.com/u/64605756?u=d5bef1ae1cc2a0f6b71bbbab952772787d862ee0&v=4&s=128",
    "accent": "#966e52",
@@ -2195,7 +2195,7 @@
    "url": "https://github.com/k4z3x0r/kazexor-patches",
    "repo": "k4z3x0r/kazexor-patches",
    "author": "k4z3x0r",
-   "stars": 123,
+   "stars": 124,
    "description": "",
    "avatar": null,
    "accent": null,
@@ -2237,7 +2237,7 @@
    "url": "https://github.com/lokesh-sparrow/loki-patches",
    "repo": "lokesh-sparrow/loki-patches",
    "author": "lokesh-sparrow",
-   "stars": 152,
+   "stars": 153,
    "description": "",
    "avatar": null,
    "accent": null,
@@ -2293,7 +2293,7 @@
    "url": "https://github.com/MorpheApp/morphe-patches",
    "repo": "MorpheApp/morphe-patches",
    "author": "MorpheApp",
-   "stars": 5891,
+   "stars": 5893,
    "description": "Morphe Patches",
    "avatar": "https://avatars.githubusercontent.com/u/246280111?v=4&s=128",
    "accent": "#53a6c2",
@@ -2335,7 +2335,7 @@
    "url": "https://github.com/nanbeimerco/Panta-Morphe",
    "repo": "nanbeimerco/Panta-Morphe",
    "author": "nanbeimerco",
-   "stars": 53,
+   "stars": 54,
    "description": "",
    "avatar": "https://avatars.githubusercontent.com/u/262254859?v=4&s=128",
    "accent": "#dc9dc2",
@@ -3342,10 +3342,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 10,
+   "patchCount": null,
    "supportedVersion": "8.162.8",
    "bundleUpdatedAt": "2026-06-02T07:00:00+09:00",
-   "availablePatchCount": 10,
+   "availablePatchCount": null,
    "releaseTag": "2026.12.15.2220",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.15.2220",
    "patches": [
@@ -4100,10 +4100,10 @@
      "isOld": true
     }
    ],
-   "patchCount": 10,
+   "patchCount": 2,
    "supportedVersion": null,
    "bundleUpdatedAt": "2026-12-17T18:01:19+09:00",
-   "availablePatchCount": 10,
+   "availablePatchCount": 2,
    "releaseTag": "2026.12.25.1547",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.25.1547",
    "patches": [
@@ -4180,10 +4180,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 10,
+   "patchCount": 2,
    "supportedVersion": null,
    "bundleUpdatedAt": "2026-12-17T18:01:19+09:00",
-   "availablePatchCount": 10,
+   "availablePatchCount": 2,
    "releaseTag": "2026.12.25.1547",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.25.1547",
    "patches": [
@@ -4260,10 +4260,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 10,
+   "patchCount": 2,
    "supportedVersion": null,
    "bundleUpdatedAt": "2026-12-17T18:01:19+09:00",
-   "availablePatchCount": 10,
+   "availablePatchCount": 2,
    "releaseTag": "2026.12.25.1547",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.25.1547",
    "patches": [
@@ -4423,10 +4423,10 @@
      "isOld": true
     }
    ],
-   "patchCount": 5,
+   "patchCount": null,
    "supportedVersion": "7.27.0.2609220000",
    "bundleUpdatedAt": "2026-11-18T04:11:45+09:00",
-   "availablePatchCount": 5,
+   "availablePatchCount": null,
    "releaseTag": "2026.12.15.2220",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.15.2220",
    "patches": [
@@ -7202,10 +7202,10 @@
      "isOld": true
     }
    ],
-   "patchCount": 79,
+   "patchCount": 78,
    "supportedVersion": "351.11 - Stable",
    "bundleUpdatedAt": "2026-11-03T18:10:11+09:00",
-   "availablePatchCount": 79,
+   "availablePatchCount": 78,
    "releaseTag": "2026.12.26.2229",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2229",
    "patches": [
@@ -7877,10 +7877,10 @@
      "isOld": true
     }
    ],
-   "patchCount": 2,
+   "patchCount": 1,
    "supportedVersion": "26.16.0+rc2-2026.09.08",
    "bundleUpdatedAt": "2026-12-01T07:36:37+09:00",
-   "availablePatchCount": 2,
+   "availablePatchCount": 1,
    "releaseTag": "2026.12.26.1833",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.1833",
    "patches": [
@@ -7924,10 +7924,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 10,
+   "patchCount": 5,
    "supportedVersion": "6.109.5",
    "bundleUpdatedAt": "2026-12-26T09:07:46+09:00",
-   "availablePatchCount": 10,
+   "availablePatchCount": 5,
    "releaseTag": "2026.12.26.2313",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2313",
    "patches": [
@@ -8168,10 +8168,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 5,
+   "patchCount": 4,
    "supportedVersion": "3.8.7",
    "bundleUpdatedAt": "2026-12-26T08:54:12+09:00",
-   "availablePatchCount": 5,
+   "availablePatchCount": 4,
    "releaseTag": "2026.12.26.2313",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2313",
    "patches": [
@@ -8320,10 +8320,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 1,
+   "patchCount": null,
    "supportedVersion": "12.12.0",
    "bundleUpdatedAt": "2026-09-02T01:37:30+09:00",
-   "availablePatchCount": 1,
+   "availablePatchCount": null,
    "releaseTag": "2026.12.17.0750",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.17.0750",
    "patches": [
@@ -8409,11 +8409,11 @@
      "isOld": false
     }
    ],
-   "patchCount": 4,
+   "patchCount": 3,
    "supportedVersion": "18.8.3.1022711984-release-arm64-v8a",
    "bundleUpdatedAt": "2026-12-06T22:36:00+09:00",
    "variant": "PixelBoard",
-   "availablePatchCount": 4,
+   "availablePatchCount": 3,
    "releaseTag": "2026.12.26.2313",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2313",
    "patches": [
@@ -9221,11 +9221,11 @@
      "isOld": false
     }
    ],
-   "patchCount": 8,
+   "patchCount": 6,
    "supportedVersion": "18.8.3.1022711984-release-arm64-v8a",
    "bundleUpdatedAt": "2026-12-17T22:00:00+09:00",
    "variant": "Panta",
-   "availablePatchCount": 8,
+   "availablePatchCount": 6,
    "releaseTag": "2026.12.26.2313",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2313",
    "patches": [
@@ -9314,11 +9314,11 @@
      "isOld": false
     }
    ],
-   "patchCount": 52,
+   "patchCount": 45,
    "supportedVersion": "18.8.3.1022711984-release-arm64-v8a",
    "bundleUpdatedAt": "2026-12-24T00:08:14+09:00",
    "variant": "GboardSamsung",
-   "availablePatchCount": 52,
+   "availablePatchCount": 45,
    "releaseTag": "2026.12.26.2313",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2313",
    "patches": [
@@ -9836,10 +9836,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 65,
+   "patchCount": 1,
    "supportedVersion": "1.289.1",
    "bundleUpdatedAt": "2026-12-24T15:18:22+09:00",
-   "availablePatchCount": 65,
+   "availablePatchCount": 1,
    "releaseTag": "2026.12.26.0235",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.0235",
    "patches": [
@@ -10269,6 +10269,8 @@
    "excludedPatches": [],
    "obtainium": null,
    "skipReason": "Supported build is a 2.73GB .apkm bundle, above the 2GiB APK/release-asset limit (APK_TOO_LARGE). Re-check if a device-profile split set under the limit or a split-selection design lands.",
+   "patchCount": null,
+   "availablePatchCount": null,
    "belowSupported": false
   },
   {
@@ -11081,10 +11083,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 4,
+   "patchCount": 3,
    "supportedVersion": "8.2.1.1030128190",
    "bundleUpdatedAt": "2026-12-25T22:18:59+09:00",
-   "availablePatchCount": 4,
+   "availablePatchCount": 3,
    "releaseTag": "2026.12.26.2313",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2313",
    "patches": [
@@ -11460,6 +11462,8 @@
    "excludedPatches": [],
    "obtainium": null,
    "skipReason": "Paid app with no legitimate free APK route; Play build is split-APK + PairIP and the bundle requires a single complete base APK (bundle README). Re-check if a legitimate route appears.",
+   "patchCount": null,
+   "availablePatchCount": null,
    "belowSupported": false
   },
   {
@@ -11478,10 +11482,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 1,
+   "patchCount": null,
    "supportedVersion": "4.0.1",
    "bundleUpdatedAt": "2026-07-12T09:00:00+09:00",
-   "availablePatchCount": 1,
+   "availablePatchCount": null,
    "releaseTag": "2026.12.15.2220",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.15.2220",
    "patches": [
@@ -12625,10 +12629,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 42,
+   "patchCount": 41,
    "supportedVersion": "26.20.0",
    "bundleUpdatedAt": "2026-12-25T00:50:01+09:00",
-   "availablePatchCount": 42,
+   "availablePatchCount": 41,
    "releaseTag": "2026.12.26.0235",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.0235",
    "patches": [
@@ -13338,6 +13342,8 @@
    "excludedPatches": [],
    "obtainium": null,
    "skipReason": "Paid app with no legitimate free APK route for com.mojang.minecraftpe; Trial/Education are different packages the bundle does not declare. Re-check if a legitimate route appears.",
+   "patchCount": null,
+   "availablePatchCount": null,
    "belowSupported": false
   },
   {
@@ -13845,10 +13851,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 8,
+   "patchCount": 5,
    "supportedVersion": "13.2.2 build 27250",
    "bundleUpdatedAt": "2026-12-26T01:50:10+09:00",
-   "availablePatchCount": 8,
+   "availablePatchCount": 5,
    "releaseTag": "2026.12.26.1833",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.1833",
    "patches": [
@@ -14269,10 +14275,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 2,
+   "patchCount": null,
    "supportedVersion": "88600 (8.8.6)",
    "bundleUpdatedAt": "2026-09-09T01:27:22+09:00",
-   "availablePatchCount": 2,
+   "availablePatchCount": null,
    "releaseTag": "2026.12.23.0527",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.23.0527",
    "patches": [
@@ -15359,10 +15365,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 9,
+   "patchCount": 7,
    "supportedVersion": "3.0.485.4147",
    "bundleUpdatedAt": "2026-12-26T10:50:17+09:00",
-   "availablePatchCount": 9,
+   "availablePatchCount": 7,
    "releaseTag": "2026.12.26.0215",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.0215",
    "patches": [
@@ -15467,10 +15473,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 8,
+   "patchCount": 5,
    "supportedVersion": "6.24.7+v16.0.0.332-allAbis",
    "bundleUpdatedAt": "2026-12-13T11:21:24+09:00",
-   "availablePatchCount": 8,
+   "availablePatchCount": 5,
    "releaseTag": "2026.12.26.1833",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.1833",
    "patches": [
@@ -15555,10 +15561,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 15,
+   "patchCount": 13,
    "supportedVersion": "7.12.14",
    "bundleUpdatedAt": "2026-12-26T09:07:46+09:00",
-   "availablePatchCount": 15,
+   "availablePatchCount": 13,
    "releaseTag": "2026.12.26.2313",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2313",
    "patches": [
@@ -17023,10 +17029,10 @@
      "isOld": true
     }
    ],
-   "patchCount": 20,
+   "patchCount": 1,
    "supportedVersion": "26.12.30.0",
    "bundleUpdatedAt": "2026-12-26T11:20:55+09:00",
-   "availablePatchCount": 20,
+   "availablePatchCount": 1,
    "releaseTag": "2026.12.26.1821",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.1821",
    "patches": [
@@ -17147,10 +17153,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 1,
+   "patchCount": null,
    "supportedVersion": "20260616",
    "bundleUpdatedAt": "2026-09-09T01:27:22+09:00",
-   "availablePatchCount": 1,
+   "availablePatchCount": null,
    "releaseTag": "2026.12.23.0527",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.23.0527",
    "patches": [
@@ -17254,10 +17260,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 8,
+   "patchCount": null,
    "supportedVersion": "6.6 build 031",
    "bundleUpdatedAt": "2026-12-20T23:08:43+09:00",
-   "availablePatchCount": 8,
+   "availablePatchCount": null,
    "releaseTag": "2026.12.25.1224",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.25.1224",
    "patches": [
@@ -17597,10 +17603,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 5,
+   "patchCount": 3,
    "supportedVersion": "2026.11.20-release",
    "bundleUpdatedAt": "2026-11-25T06:53:35+09:00",
-   "availablePatchCount": 5,
+   "availablePatchCount": 3,
    "releaseTag": "2026.12.22.0718",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.22.0718",
    "patches": [
@@ -17669,10 +17675,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 3,
+   "patchCount": null,
    "supportedVersion": "7.1.6",
    "bundleUpdatedAt": "2026-12-19T23:44:17+09:00",
-   "availablePatchCount": 3,
+   "availablePatchCount": null,
    "releaseTag": "2026.12.26.0235",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.0235",
    "patches": [
@@ -17913,6 +17919,8 @@
    "excludedPatches": [],
    "obtainium": null,
    "withheldReason": "VirusTotal did not return a passing verdict for the base APK (verdict: malicious).",
+   "patchCount": null,
+   "availablePatchCount": null,
    "belowSupported": false
   },
   {
@@ -20170,10 +20178,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 162,
+   "patchCount": 145,
    "supportedVersion": "48.1.3",
    "bundleUpdatedAt": "2026-12-13T20:12:35+09:00",
-   "availablePatchCount": 162,
+   "availablePatchCount": 145,
    "releaseTag": "2026.12.25.1307",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.25.1307",
    "patches": [
@@ -21438,10 +21446,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 3,
+   "patchCount": null,
    "supportedVersion": null,
    "bundleUpdatedAt": "2026-11-09T23:42:47+09:00",
-   "availablePatchCount": 3,
+   "availablePatchCount": null,
    "releaseTag": "2026.12.22.0718",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.22.0718",
    "patches": [
@@ -22576,10 +22584,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 2,
+   "patchCount": 1,
    "supportedVersion": "13.0.0.2",
    "bundleUpdatedAt": "2026-12-01T07:36:37+09:00",
-   "availablePatchCount": 2,
+   "availablePatchCount": 1,
    "releaseTag": "2026.12.25.1916",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.25.1916",
    "patches": [
@@ -22628,10 +22636,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 2,
+   "patchCount": 1,
    "supportedVersion": "26.1.2.0",
    "bundleUpdatedAt": "2026-10-29T05:22:40+09:00",
-   "availablePatchCount": 2,
+   "availablePatchCount": 1,
    "releaseTag": "2026.12.26.2313",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2313",
    "patches": [
@@ -22974,10 +22982,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 3,
+   "patchCount": 2,
    "supportedVersion": "26.12.1",
    "bundleUpdatedAt": "2026-12-26T11:07:11+09:00",
-   "availablePatchCount": 3,
+   "availablePatchCount": 2,
    "releaseTag": "2026.12.26.2313",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2313",
    "patches": [
@@ -23034,10 +23042,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 2,
+   "patchCount": null,
    "supportedVersion": "11.5.0",
    "bundleUpdatedAt": "2026-12-19T23:44:17+09:00",
-   "availablePatchCount": 2,
+   "availablePatchCount": null,
    "releaseTag": "2026.12.24.0807",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.24.0807",
    "patches": [
@@ -23169,10 +23177,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 5,
+   "patchCount": 4,
    "supportedVersion": "2.5.6.1",
    "bundleUpdatedAt": "2026-12-08T04:56:21+09:00",
-   "availablePatchCount": 5,
+   "availablePatchCount": 4,
    "releaseTag": "2026.12.24.0859",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.24.0859",
    "patches": [
@@ -24117,10 +24125,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 124,
+   "patchCount": 123,
    "supportedVersion": "21.49.128",
    "bundleUpdatedAt": "2026-12-24T16:49:33+09:00",
-   "availablePatchCount": 124,
+   "availablePatchCount": 123,
    "releaseTag": "2026.12.26.2313",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2313",
    "patches": [
@@ -25169,10 +25177,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 147,
+   "patchCount": 144,
    "supportedVersion": "21.50.524",
    "bundleUpdatedAt": "2026-12-25T21:20:39+09:00",
-   "availablePatchCount": 147,
+   "availablePatchCount": 144,
    "releaseTag": "2026.12.26.2313",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2313",
    "patches": [
@@ -27600,10 +27608,10 @@
      "isOld": false
     }
    ],
-   "patchCount": 77,
+   "patchCount": 73,
    "supportedVersion": "9.51.51",
    "bundleUpdatedAt": "2026-12-25T21:20:39+09:00",
-   "availablePatchCount": 77,
+   "availablePatchCount": 73,
    "releaseTag": "2026.12.26.2313",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2313",
    "patches": [
