@@ -75,6 +75,10 @@ class BuildAppsDemotionTests(unittest.TestCase):
             "Download Tools on Cache Miss",
             "Collect Base APK Input and Download Result",
             "Mirror Probe Download Result",
+            # A5 re-run guard (2026-12-27): runs before any patch
+            # code, only on re-runs, and needs the token to see
+            # whether the release is still a draft.
+            "Refuse Re-run Against Published Release",
         }
         seen = set()
         for step in self.steps[: self.build_apk_index]:

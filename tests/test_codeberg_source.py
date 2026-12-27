@@ -108,7 +108,9 @@ class LatestCodebergTagTests(unittest.TestCase):
         ):
             tag = check_upstream_sources.resolve_source_tag(source)
         self.assertEqual(tag, "v1.47.2-dev.2")
-        latest.assert_called_once_with("hoodles", "morphe-patches")
+        latest.assert_called_once_with(
+            "hoodles", "morphe-patches", include_prereleases=True
+        )
 
 
 class DetectCodebergReleaseTests(unittest.TestCase):
