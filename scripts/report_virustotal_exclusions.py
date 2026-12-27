@@ -22,7 +22,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
-from scripts import report_build_failure, virustotal_gate
+from scripts import report_build_failure, virustotal_gate, vt_recheck_requests
 
 
 class ExclusionReportError(RuntimeError):
@@ -192,6 +192,12 @@ def report(
             )
     finally:
         report_build_failure.DRY_RUN = previous_dry_run
+    # Record one verdict-recheck draft per (sha256, engine), ever.
+    # Drafts are recorded as issues only; mail is never sent here
+    # (see scripts/vt_recheck_requests.py send safety conditions).
+    vt_recheck_requests.record_requests(
+        exclusions, release_tag, dry_run=dry_run
+    )
     print(f"Processed {len(exclusions)} VirusTotal exclusion(s).")
     return len(exclusions)
 
