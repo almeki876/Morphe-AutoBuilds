@@ -325,7 +325,13 @@ ROOT = Path(__file__).resolve().parents[1]
 # below/excluded in test_search_site_supported_version, space-
 # version below marker in test_cache_hybrid_20261226)
 # -- floor 3349 + 7 = 3356.
-MINIMUM_DISCOVERED_TESTS = 3356
+# 2026-12-27 judicial non-blocking findings 1-4 (+7:
+# JudicialNonBlockingFixTests in
+# test_search_site_supported_version: patchCount derivation and
+# inflation rejection, withheld fail-closed, Obtainium single
+# wrong/correct bundle and exact multi-leg proof, composite
+# version comparison) -- floor 3356 + 7 = 3363.
+MINIMUM_DISCOVERED_TESTS = 3363
 
 
 def count_discovered(root: Path = ROOT) -> int:

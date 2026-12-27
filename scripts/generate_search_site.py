@@ -128,18 +128,19 @@ def _variant_key(value: object) -> str:
     return re.sub(r"[^a-z0-9]", "", str(value or "").lower())
 
 
-def refresh_patch_records(cat: dict) -> None:
+def refresh_patch_records(cat: dict, root: Path | None = None) -> None:
     """Overlay newest release-details build-report.json onto each leg.
 
     Structured source only: applied_patches / excluded_patches /
     feature_failures / output_package / version from build-report.json,
     bundle tag from last-tags.json. No Markdown parsing.
     """
-    details = ROOT / "release-details"
+    base = root or ROOT
+    details = base / "release-details"
     if not details.exists():
         raise SystemExit("release-details missing; refusing to publish stale site")
     last_tags = {}
-    lt = ROOT / "last-tags.json"
+    lt = base / "last-tags.json"
     if lt.exists():
         last_tags = json.loads(lt.read_text(encoding="utf-8"))
     records = []
@@ -209,15 +210,24 @@ def refresh_patch_records(cat: dict) -> None:
             "other": len(excluded) - default_off,
         }
         leg["appliedPatchCount"] = len(leg["patches"])
-        # Seed patch counts are static and were null on 49 legs and
-        # below the applied count on 4 (multi-bundle / Reseam legs
-        # apply more patches than the seed recorded).  The build
-        # report is measured truth: never publish a count below
-        # applied + non-default excluded.
+        # Seed patch counts are static: null on 49 legs, below the
+        # applied count on 4, and above the measured relevant count
+        # on 27 (2026-12-27 catalog: github/amfakh seed 65 vs
+        # relevant 1, slack/slick-morphe 20 vs 1).  A max(seed,
+        # relevant) merge kept those inflated seeds forever.  The
+        # build report is measured truth, so both counts are
+        # derived deterministically from it and the seed value is
+        # discarded.  relevant = applied + non-default excluded:
+        # default-off entries are bundle-wide defaults recorded on
+        # every leg of the bundle, not patches available for this
+        # app, so they count in neither patchCount nor
+        # availablePatchCount (the template displays
+        # appliedPatchCount, falling back to patchCount;
+        # availablePatchCount is data-only).  validate() enforces
+        # the equality so a future merge cannot re-inflate them.
         relevant = leg["appliedPatchCount"] + leg["excludedSummary"]["other"]
-        for field in ("patchCount", "availablePatchCount"):
-            current = leg.get(field)
-            leg[field] = max(current or 0, relevant) or None
+        leg["patchCount"] = relevant or None
+        leg["availablePatchCount"] = relevant or None
         leg["outputPackage"] = report.get("output_package") or leg.get("outputPackage")
         if report.get("version"):
             leg["version"] = report["version"]
@@ -245,15 +255,49 @@ def arch_of(filename: str) -> tuple[str, str]:
     return "universal", "Universal"
 
 
-def refresh_obtainium(cat: dict) -> None:
-    """Fill missing Obtainium links from obtainium-apps.json (structured)."""
-    path = ROOT / "obtainium-apps.json"
+def _obtainium_filter_proves_leg(entry: dict, leg: dict) -> bool:
+    """True when the entry's apkFilterRegEx names this leg's bundle.
+
+    Download filenames carry the bundle/variant id
+    (yuucho-tsucho-...-rushiranpise-universal-...apk), so a filter
+    containing that id is structured evidence the entry belongs to
+    this leg and not to a sibling leg of the same app.
+    """
+    try:
+        filt = json.loads(entry.get("additionalSettings") or "{}").get(
+            "apkFilterRegEx") or ""
+    except Exception:
+        return False
+    keys = {_variant_key(leg["bundle"]),
+            _variant_key(leg.get("variant"))} - {""}
+    return any(k in _variant_key(filt) for k in keys)
+
+
+def refresh_obtainium(cat: dict, obtainium_path: Path | None = None) -> None:
+    """Fill missing Obtainium links from obtainium-apps.json (structured).
+
+    Assignment is fail-closed: a candidate is used only when it is
+    verified to belong to this leg, however many candidates exist.
+    A parenthetical "App (Bundle)" candidate must name this leg's
+    bundle/variant/name/author even when it is the only candidate
+    (previously a lone "App (OtherBundle)" was assigned unchecked).
+    An exact-name candidate carries no bundle evidence, so it is
+    used only when the app has a single leg, or its apkFilterRegEx
+    proves the leg; and one entry is never assigned to two legs.
+    Real data (2026-12-27): the seed already carries Obtainium
+    links on 139/140 legs and this fills exactly one exact-name
+    single-leg assignment (yuucho-tsucho), so tightening the
+    unverified paths breaks no existing catalog assignment.
+    """
+    path = obtainium_path or (ROOT / "obtainium-apps.json")
     if not path.exists():
         return
     entries = json.loads(path.read_text(encoding="utf-8")).get("apps", [])
     apps = {a["id"]: a["name"] for a in cat["apps"]}
     bundles = {b["id"]: b for b in cat.get("bundles", [])}
-    for leg in cat["legs"]:
+    legs_per_app = collections.Counter(leg["app"] for leg in cat["legs"])
+    verified_by_leg: dict[int, list[dict]] = {}
+    for index, leg in enumerate(cat["legs"]):
         if leg.get("obtainium"):
             continue
         name = apps.get(leg["app"], "")
@@ -261,29 +305,32 @@ def refresh_obtainium(cat: dict) -> None:
             continue
         # Exact app name, or "App (Bundle)" only.  A bare prefix
         # match assigned e.g. a "YouTube Music (...)" entry to a
-        # YouTube leg; when several bundle variants exist the
-        # parenthetical must match this leg's bundle/variant.
-        candidates = [
-            e for e in entries
-            if e.get("name") == name
-            or str(e.get("name", "")).startswith(name + " (")
-        ]
-        if len(candidates) > 1:
-            bundle = bundles.get(leg["bundle"], {})
-            keys = {_variant_key(leg["bundle"]),
-                    _variant_key(leg.get("variant")),
-                    _variant_key(bundle.get("name")),
-                    _variant_key(bundle.get("author"))} - {""}
-            candidates = [
-                e for e in candidates
-                if any(k and k in _variant_key(e.get("name"))
-                       for k in keys)
-            ]
-        if len(candidates) != 1:
+        # YouTube leg.
+        bundle = bundles.get(leg["bundle"], {})
+        keys = {_variant_key(leg["bundle"]),
+                _variant_key(leg.get("variant")),
+                _variant_key(bundle.get("name")),
+                _variant_key(bundle.get("author"))} - {""}
+        verified = []
+        for entry in entries:
+            entry_name = str(entry.get("name", ""))
+            if entry_name == name:
+                if legs_per_app[leg["app"]] == 1 or \
+                        _obtainium_filter_proves_leg(entry, leg):
+                    verified.append(entry)
+            elif entry_name.startswith(name + " ("):
+                if any(k in _variant_key(entry_name) for k in keys):
+                    verified.append(entry)
+        if len(verified) == 1:
+            verified_by_leg[index] = verified
+    claims = collections.Counter(
+        id(v[0]) for v in verified_by_leg.values())
+    for index, verified in verified_by_leg.items():
+        if claims[id(verified[0])] != 1:
             continue
         payload = urllib.parse.quote(
-            json.dumps(candidates[0], ensure_ascii=False), safe="")
-        leg["obtainium"] = (
+            json.dumps(verified[0], ensure_ascii=False), safe="")
+        cat["legs"][index]["obtainium"] = (
             "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/" + payload
         )
 
@@ -419,9 +466,50 @@ def refresh_skipped_legs(cat: dict, config_path: Path | None = None) -> None:
             leg["skipReason"] = reason
 
 
-def _version_key(value: object) -> tuple[int, ...]:
-    """Numeric version key; "13.0.1 build 25028" -> (13, 0, 1, 25028)."""
-    return tuple(int(n) for n in re.findall(r"\d+", str(value or "")))
+_PRERELEASE_RANK = {"dev": 0, "snapshot": 0, "alpha": 1, "beta": 2,
+                    "preview": 2, "pre": 3, "rc": 3}
+
+
+def _version_key(value: object):
+    """Comparable key for composite version strings, or None.
+
+    Only the leading dotted main version decides first, length-
+    normalised with zeros ("1.2" == "1.2.0", never below).  A
+    prerelease marker (rc/beta/alpha/dev/...) ranks below the
+    release of the same main version.  "build N" breaks ties only
+    within the same main version and prerelease state.  Numbers in
+    date / "+suffix" tails ("26.16.0+rc2-2026.09.08",
+    "6.24.7+v16.0.0.332-allAbis", "16.12(262370820)") never
+    override the main version.  The previous key collected every
+    digit run, so a large build/date number could mask a lower
+    main version and "1.2" sorted below "1.2.0".
+    """
+    text = str(value or "").strip()
+    main_match = re.search(r"\d+(?:\.\d+)*", text)
+    if not main_match:
+        return None
+    main = tuple(int(n) for n in main_match.group(0).split("."))
+    main = main + (0,) * max(0, 16 - len(main))
+    tail = text[main_match.end():]
+    pre_match = re.search(
+        r"(?i)(dev|snapshot|alpha|beta|preview|pre|rc)[.\-]?(\d+)?", tail)
+    if pre_match:
+        prerelease = (_PRERELEASE_RANK[pre_match.group(1).lower()],
+                      int(pre_match.group(2) or 0))
+    else:
+        prerelease = (4, 0)
+    build_match = re.search(r"(?i)build[ \-]?(\d+)", tail)
+    build = int(build_match.group(1)) if build_match else 0
+    return (main, prerelease, build)
+
+
+def _is_below_supported(version: object, supported: object) -> bool:
+    """Single below-supported test used by finalize_legs and validate."""
+    version_key = _version_key(version)
+    supported_key = _version_key(supported)
+    return bool(
+        version_key is not None and supported_key is not None
+        and version_key < supported_key)
 
 
 def refresh_withheld_legs(cat: dict, details_root: Path | None = None) -> None:
@@ -448,13 +536,24 @@ def refresh_withheld_legs(cat: dict, details_root: Path | None = None) -> None:
             if not isinstance(items, list):
                 raise ValueError(f"{archive}: expected an exclusions array")
             for item in items:
+                # Fail-closed: a malformed exclusion item must stop
+                # generation, never be skipped silently — skipping
+                # it would render a VirusTotal-held leg as merely
+                # "Not yet built" and erase the hold.  All 21 items
+                # in the 12 archived files are complete
+                # (2026-12-27), so this breaks no normal run.
                 if not isinstance(item, dict):
-                    continue
-                app = str(item.get("app_name") or "")
-                source = str(item.get("source") or "")
-                if app and source:
-                    newest[(app, source)] = (
-                        entry.name, str(item.get("reason") or ""))
+                    raise ValueError(
+                        f"{archive}: exclusion item is not an object: "
+                        f"{item!r}")
+                app = str(item.get("app_name") or "").strip()
+                source = str(item.get("source") or "").strip()
+                reason = str(item.get("reason") or "").strip()
+                if not app or not source or not reason:
+                    raise ValueError(
+                        f"{archive}: exclusion item missing "
+                        f"app_name/source/reason: {item!r}")
+                newest[(app, source)] = (entry.name, reason)
     slug_alias = {"photoshop-mix": "adobe-photoshop-mix",
                   "lightroom": "lightroom-mobile", "nova": "nova-launcher",
                   "disney-plus": "disney-android-tv",
@@ -471,8 +570,9 @@ def refresh_withheld_legs(cat: dict, details_root: Path | None = None) -> None:
                 continue
             if tag > str(leg.get("releaseTag") or ""):
                 leg["status"] = "Withheld (VirusTotal)"
-                leg["withheldReason"] = reason or (
-                    "Withheld by the VirusTotal gate; not distributed.")
+                # reason is guaranteed non-empty by the fail-closed
+                # parse above; no default text masks a missing one.
+                leg["withheldReason"] = reason
             break
 
 
@@ -492,10 +592,14 @@ def finalize_legs(cat: dict) -> None:
     for leg in cat["legs"]:
         if leg.get("status") != "OK":
             leg["obtainium"] = None
-        version = _version_key(leg.get("version"))
-        supported = _version_key(leg.get("supportedVersion"))
-        leg["belowSupported"] = bool(
-            version and supported and version < supported)
+        # A patch count with no build-report measurement behind it
+        # is an unverified seed claim; never publish it.
+        if leg.get("appliedPatchCount") is None \
+                or leg.get("excludedSummary") is None:
+            leg["patchCount"] = None
+            leg["availablePatchCount"] = None
+        leg["belowSupported"] = _is_below_supported(
+            leg.get("version"), leg.get("supportedVersion"))
 
 
 def validate(cat: dict) -> tuple[list[str], list[str]]:
@@ -587,18 +691,25 @@ def validate(cat: dict) -> tuple[list[str], list[str]]:
                 errs.append(f"Withheldなのにdownloadsあり: {key}")
             if not str(leg.get("withheldReason") or "").strip():
                 errs.append(f"WithheldにwithheldReasonなし: {key}")
-        expected_below = bool(
-            _version_key(leg.get("version"))
-            and _version_key(leg.get("supportedVersion"))
-            and _version_key(leg.get("version"))
-            < _version_key(leg.get("supportedVersion")))
+        expected_below = _is_below_supported(
+            leg.get("version"), leg.get("supportedVersion"))
         if bool(leg.get("belowSupported")) != expected_below:
             errs.append(f"belowSupported不一致: {key}")
         applied = leg.get("appliedPatchCount")
-        if applied is not None and leg.get("patchCount") is not None \
-                and leg["patchCount"] < applied:
-            errs.append(f"patchCountがapplied未満: {key}")
         summary = leg.get("excludedSummary")
+        if applied is not None and summary is not None:
+            # Counts are derived from the build report, never a
+            # seed maximum: any deviation (inflated seed included)
+            # fails generation.
+            expected_count = applied + summary.get("other", 0)
+            for field in ("patchCount", "availablePatchCount"):
+                if leg.get(field) != (expected_count or None):
+                    errs.append(
+                        f"{field}がbuild-report導出値と不一致: {key} "
+                        f"{leg.get(field)} != {expected_count or None}")
+        elif leg.get("patchCount") is not None \
+                or leg.get("availablePatchCount") is not None:
+            errs.append(f"patchCount未検証（build-reportなし）: {key}")
         if summary is not None:
             excluded = leg.get("excludedPatches") or []
             default_off = sum(

@@ -341,5 +341,202 @@ class DisplayRootCauseTests(unittest.TestCase):
             self.assertIn(needle, template)
 
 
+class JudicialNonBlockingFixTests(unittest.TestCase):
+    """2026-12-27 judicial non-blocking findings 1-4."""
+
+    def test_patch_count_derived_from_build_report_not_seed(self) -> None:
+        # Finding 1: max(seed, relevant) kept inflated seeds
+        # (github/amfakh 65 vs relevant 1).  Counts must be the
+        # measured relevant value even when the seed is larger.
+        cat = _catalog([{
+            "app": "youtube", "bundle": "morphe", "variant": None,
+            "status": "OK", "version": "21.23.492",
+            "releaseTag": "2026.12.27.0000",
+            "patchCount": 999, "availablePatchCount": 999,
+            "downloads": [{"url": "https://example.invalid/releases/"
+                                   "download/2026.12.27.0000/y.apk",
+                           "releaseTag": "2026.12.27.0000",
+                           "isOld": False}],
+            "patches": [],
+        }])
+        with tempfile.TemporaryDirectory() as tmp:
+            report_dir = (Path(tmp) / "release-details" / "2026.12.27.0000"
+                          / "apps" / "youtube" / "variants" / "morphe"
+                          / "developer")
+            report_dir.mkdir(parents=True)
+            (report_dir / "build-report.json").write_text(json.dumps({
+                "status": "success", "version": "21.23.492",
+                "applied_patches": ["a", "b"],
+                "excluded_patches": ["x"],
+                "feature_failures": [{
+                    "name": "y",
+                    "reason": "[runtime-skipped-default] off",
+                }],
+            }), encoding="utf-8")
+            site.refresh_patch_records(cat, Path(tmp))
+        leg = cat["legs"][0]
+        self.assertEqual(leg["appliedPatchCount"], 2)
+        self.assertEqual(leg["excludedSummary"],
+                         {"total": 2, "defaultOff": 1, "other": 1})
+        self.assertEqual(leg["patchCount"], 3)
+        self.assertEqual(leg["availablePatchCount"], 3)
+        errs, _ = site.validate(cat)
+        self.assertEqual(errs, [])
+
+    def test_validate_rejects_inflated_patch_count(self) -> None:
+        leg = {
+            "app": "github", "bundle": "amfakh", "variant": None,
+            "status": "OK", "version": "1.0",
+            "appliedPatchCount": 1, "patchCount": 65,
+            "availablePatchCount": 1,
+            "excludedPatches": [],
+            "excludedSummary": {"total": 0, "defaultOff": 0, "other": 0},
+            "downloads": [{"url": "https://example.invalid/releases/"
+                                   "download/2026.12.27.0000/g.apk",
+                           "releaseTag": "2026.12.27.0000",
+                           "isOld": False}],
+            "patches": [{"name": "p"}],
+        }
+        errs, _ = site.validate(_catalog([leg]))
+        self.assertTrue(any("patchCount" in e for e in errs), errs)
+        leg["patchCount"] = 1
+        leg["availablePatchCount"] = 65
+        errs, _ = site.validate(_catalog([leg]))
+        self.assertTrue(
+            any("availablePatchCount" in e for e in errs), errs)
+        leg["availablePatchCount"] = 1
+        errs, _ = site.validate(_catalog([leg]))
+        self.assertEqual(errs, [])
+
+    def test_withheld_incomplete_items_fail_closed(self) -> None:
+        # Finding 2: malformed exclusion items were skipped or
+        # given a default reason, erasing a VirusTotal hold.
+        bad_items = [
+            "not-an-object",
+            {"source": "okish", "reason": "malicious"},
+            {"app_name": "swift-backup", "reason": "malicious"},
+            {"app_name": "swift-backup", "source": "okish"},
+            {"app_name": "swift-backup", "source": "okish",
+             "reason": "  "},
+        ]
+        for item in bad_items:
+            with self.subTest(item=item):
+                cat = _catalog([{
+                    "app": "swift-backup", "bundle": "okish",
+                    "variant": None, "status": "Not yet built",
+                    "downloads": [], "patches": [],
+                }])
+                with tempfile.TemporaryDirectory() as tmp:
+                    entry = Path(tmp) / "2026.12.27.1457"
+                    entry.mkdir()
+                    (entry / "virustotal-exclusions.json").write_text(
+                        json.dumps({"exclusions": [item]}),
+                        encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        site.refresh_withheld_legs(cat, Path(tmp))
+
+    def _obtainium_cat(self, legs):
+        return {
+            "apps": [{"id": "youtube", "name": "YouTube"}],
+            "bundles": [
+                {"id": "morphe", "name": "morphe", "author": "Morphe"},
+                {"id": "anddea", "name": "anddea", "author": "anddea"},
+            ],
+            "legs": legs,
+        }
+
+    def _refresh_obtainium(self, cat, entries):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "obtainium-apps.json"
+            path.write_text(json.dumps({"apps": entries}),
+                            encoding="utf-8")
+            site.refresh_obtainium(cat, path)
+
+    def test_obtainium_single_wrong_bundle_candidate_not_assigned(
+            self) -> None:
+        # Finding 3: a lone parenthetical candidate for another
+        # bundle was assigned without any bundle check.
+        cat = self._obtainium_cat([{
+            "app": "youtube", "bundle": "morphe", "variant": None,
+            "obtainium": None,
+        }])
+        self._refresh_obtainium(cat, [{"name": "YouTube (Anddea)"}])
+        self.assertIsNone(cat["legs"][0]["obtainium"])
+
+    def test_obtainium_single_correct_bundle_candidate_assigned(
+            self) -> None:
+        cat = self._obtainium_cat([{
+            "app": "youtube", "bundle": "morphe", "variant": None,
+            "obtainium": None,
+        }])
+        self._refresh_obtainium(cat, [{"name": "YouTube (Morphe)"}])
+        payload = json.loads(urllib.parse.unquote(
+            cat["legs"][0]["obtainium"].split("obtainium://app/", 1)[1]))
+        self.assertEqual(payload["name"], "YouTube (Morphe)")
+
+    def test_obtainium_exact_name_multi_leg_needs_filter_proof(
+            self) -> None:
+        legs = [
+            {"app": "youtube", "bundle": "morphe", "variant": None,
+             "obtainium": None},
+            {"app": "youtube", "bundle": "anddea", "variant": None,
+             "obtainium": None},
+        ]
+        cat = self._obtainium_cat(legs)
+        self._refresh_obtainium(cat, [{"name": "YouTube"}])
+        self.assertIsNone(cat["legs"][0]["obtainium"])
+        self.assertIsNone(cat["legs"][1]["obtainium"])
+        # With an apkFilterRegEx naming the morphe bundle, only
+        # the morphe leg is assigned.
+        cat = self._obtainium_cat([dict(leg) for leg in legs])
+        self._refresh_obtainium(cat, [{
+            "name": "YouTube",
+            "additionalSettings": json.dumps(
+                {"apkFilterRegEx": r"^youtube-.*-morphe-.*\.apk$"}),
+        }])
+        self.assertIsNotNone(cat["legs"][0]["obtainium"])
+        self.assertIsNone(cat["legs"][1]["obtainium"])
+
+    def test_composite_version_comparison(self) -> None:
+        # Finding 4: build/date/+suffix numbers must not override
+        # the main version; prerelease ranks below its release.
+        cases = [
+            ("13.0.1 build 25028", "13.2.2 build 27250", True),
+            ("1.2", "1.2.0", False),
+            ("1.2.0", "1.2", False),
+            ("1.0 build 99999", "1.0.1 build 1", True),
+            ("2.0-rc1", "2.0", True),
+            ("2.0", "2.0-rc1", False),
+            ("26.16.0+rc2-2026.09.08", "26.20.0+rc3-2026.11.02", True),
+            ("13.2.2 build 25028", "13.2.2 build 27250", True),
+            ("6.24.7+v16.0.0.332-allAbis", "6.24.7", False),
+            ("9.45.51", "9.40.51", False),
+        ]
+        for version, supported, expected in cases:
+            with self.subTest(version=version, supported=supported):
+                self.assertEqual(
+                    site._is_below_supported(version, supported),
+                    expected)
+                leg = {
+                    "app": "x", "bundle": "y", "variant": None,
+                    "status": "OK", "version": version,
+                    "supportedVersion": supported,
+                    "downloads": [{
+                        "url": "https://example.invalid/releases/"
+                               "download/2026.12.27.0000/x.apk",
+                        "releaseTag": "2026.12.27.0000",
+                        "isOld": False}],
+                    "patches": [{"name": "p"}],
+                }
+                cat = _catalog([leg])
+                site.finalize_legs(cat)
+                self.assertEqual(leg["belowSupported"], expected)
+                errs, _ = site.validate(cat)
+                # 26.20.0+rc3-2026.11.02 is on the experimental
+                # denylist by design; belowSupported must agree.
+                self.assertFalse(
+                    any("belowSupported" in e for e in errs), errs)
+
+
 if __name__ == "__main__":
     unittest.main()
