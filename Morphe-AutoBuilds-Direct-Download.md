@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-26 23:52 JST
+- Last updated: 2026-12-27 10:32 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -73,6 +73,7 @@ If you are unsure, use `arm64-v8a` when available, otherwise use `universal`.
 - [Crunchyroll](#crunchyroll)
 - [Grok](#grok)
 - [SoundCloud](#soundcloud)
+- [Samsung Internet](#samsung-internet)
 - [ChatGPT](#chatgpt), [1dm](#1dm)
 - [Claude](#claude)
 - [Niconico](#niconico)
@@ -322,13 +323,13 @@ Release `2026.12.26.2313` (0 day(s) old)
 
 ### Nova Launcher
 
-Release `2026.12.23.0527` (3 day(s) old)
+Release `2026.12.23.0527` (4 day(s) old)
 
 [Nova Launcher (arm64-v8a) v88600-8.8.6 · 2026-12-23](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/nova-arm64-v8a-morning-entree-v88600-8.8.6.apk)
 
 ### Sleep as Android
 
-Release `2026.12.23.0527` (3 day(s) old)
+Release `2026.12.23.0527` (4 day(s) old)
 
 [Sleep as Android (arm64-v8a) v20260616 · 2026-12-23](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/sleep-as-android-arm64-v8a-morning-entree-v20260616.apk)
 
@@ -362,7 +363,7 @@ Release `2026.12.26.2035` (0 day(s) old)
 
 ### SoundCloud
 
-Release `2026.12.22.0718` (4 day(s) old)
+Release `2026.12.22.0718` (5 day(s) old)
 
 [SoundCloud (arm64-v8a) v2026.11.20-release · 2026-12-22](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/soundcloud-arm64-v8a-v4n1x-v2026.11.20-release.apk)
 
@@ -560,7 +561,7 @@ Release `2026.12.24.2331` (2 day(s) old)
 
 ### Xodo
 
-Release `2026.12.24.0807` (2 day(s) old)
+Release `2026.12.24.0807` (3 day(s) old)
 
 [Xodo (arm64-v8a) v11.5.0 · 2026-12-24](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0807/xodo-arm64-v8a-bholey-v11.5.0.apk)
 
@@ -574,7 +575,7 @@ Release `2026.12.26.0235` (1 day(s) old)
 
 ### XRecorder
 
-Release `2026.12.24.0859` (2 day(s) old)
+Release `2026.12.24.0859` (3 day(s) old)
 
 [XRecorder (arm64-v8a) v2.5.6.1 · 2026-12-24](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0859/xrecorder-arm64-v8a-rimixyz-v2.5.6.1.apk)
 
@@ -654,7 +655,7 @@ Release `2026.12.26.1833` (0 day(s) old)
 
 ### Poweramp
 
-Release `2026.12.18.0403` (8 day(s) old)
+Release `2026.12.18.0403` (9 day(s) old)
 
 [Poweramp (arm64-v8a) vbuild-1031-bundle-play · 2026-12-18](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.18.0403/poweramp-arm64-v8a-mwbra130-vbuild-1031-bundle-play.apk)
 
@@ -670,7 +671,7 @@ Release `2026.12.26.0235` (1 day(s) old)
 
 ### Fing
 
-Release `2026.12.17.0750` (9 day(s) old)
+Release `2026.12.17.0750` (10 day(s) old)
 
 [Fing (arm64-v8a) v12.12.0 · 2026-12-17](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.17.0750/fing-arm64-v8a-paresh-v12.12.0.apk)
 
@@ -722,13 +723,13 @@ Release `2026.12.15.2220` (11 day(s) old)
 
 ### ChatGPT
 
-Release `2026.12.18.0403` (8 day(s) old)
+Release `2026.12.18.0403` (9 day(s) old)
 
 [ChatGPT (universal) v1.2026.293 · 2026-11-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/chatgpt-universal-proteus-v1.2026.293.apk) · [ChatGPT (arm64-v8a) v1.2026.293 · 2026-12-18](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.18.0403/chatgpt-arm64-v8a-proteus-v1.2026.293.apk)
 
 ### Claude
 
-Release `2026.12.18.0403` (8 day(s) old)
+Release `2026.12.18.0403` (9 day(s) old)
 
 [Claude (arm64-v8a) v1.261023.20 · 2026-12-18](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.18.0403/claude-arm64-v8a-proteus-v1.261023.20.apk)
 
@@ -774,7 +775,7 @@ Release `2026.12.26.2313` (0 day(s) old)
 
 ### TimeTree
 
-Release `2026.12.22.0718` (4 day(s) old)
+Release `2026.12.22.0718` (5 day(s) old)
 
 [TimeTree (arm64-v8a) v15.40.1 · 2026-12-22](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/timetree-arm64-v8a-rico-v15.40.1.apk)
 
@@ -796,7 +797,7 @@ Release `2026.12.25.1307` (1 day(s) old)
 
 ### XRecorder
 
-Release `2026.12.24.0859` (2 day(s) old)
+Release `2026.12.24.0859` (3 day(s) old)
 
 [XRecorder (arm64-v8a) v2.5.1.1 · 2026-12-24](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0859/xrecorder-arm64-v8a-hoodles-v2.5.1.1.apk)
 
@@ -927,6 +928,14 @@ Release `2026.12.26.2035` (0 day(s) old)
 Release `2026.12.26.2035` (0 day(s) old)
 
 [SoundCloud (arm64-v8a) v2026.12.04-release · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2035/soundcloud-arm64-v8a-2kshoka-v2026.12.04-release.apk)
+
+## [sbrowserx](https://github.com/vortexnode/SBrowserX)
+
+### Samsung Internet
+
+Release `2026.12.27.1018` (0 day(s) old)
+
+[Samsung Internet (arm64-v8a) v31.0.2.62 · 2026-12-27](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.1018/samsung-internet-arm64-v8a-sbrowserx-v31.0.2.62.apk)
 
 ## [loki](https://github.com/lokesh-sparrow/loki-patches)
 

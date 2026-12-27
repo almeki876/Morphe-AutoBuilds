@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-26 23:52 JST
+- 最終更新日時: 2026-12-27 10:32 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -75,6 +75,7 @@
 - [Crunchyroll](#crunchyroll)
 - [Grok](#grok)
 - [SoundCloud](#soundcloud)
+- [Samsung Internet](#samsung-internet)
 - [ChatGPT](#chatgpt), [1dm](#1dm)
 - [Claude](#claude)
 - [Niconico](#niconico)
@@ -324,13 +325,13 @@
 
 ### Nova Launcher
 
-リリース `2026.12.23.0527`（3日前）
+リリース `2026.12.23.0527`（4日前）
 
 [Nova Launcher (arm64-v8a) v88600-8.8.6 · 2026-12-23](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/nova-arm64-v8a-morning-entree-v88600-8.8.6.apk)
 
 ### Sleep as Android
 
-リリース `2026.12.23.0527`（3日前）
+リリース `2026.12.23.0527`（4日前）
 
 [Sleep as Android (arm64-v8a) v20260616 · 2026-12-23](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/sleep-as-android-arm64-v8a-morning-entree-v20260616.apk)
 
@@ -364,7 +365,7 @@
 
 ### SoundCloud
 
-リリース `2026.12.22.0718`（4日前）
+リリース `2026.12.22.0718`（5日前）
 
 [SoundCloud (arm64-v8a) v2026.11.20-release · 2026-12-22](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/soundcloud-arm64-v8a-v4n1x-v2026.11.20-release.apk)
 
@@ -562,7 +563,7 @@
 
 ### Xodo
 
-リリース `2026.12.24.0807`（2日前）
+リリース `2026.12.24.0807`（3日前）
 
 [Xodo (arm64-v8a) v11.5.0 · 2026-12-24](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0807/xodo-arm64-v8a-bholey-v11.5.0.apk)
 
@@ -576,7 +577,7 @@
 
 ### XRecorder
 
-リリース `2026.12.24.0859`（2日前）
+リリース `2026.12.24.0859`（3日前）
 
 [XRecorder (arm64-v8a) v2.5.6.1 · 2026-12-24](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0859/xrecorder-arm64-v8a-rimixyz-v2.5.6.1.apk)
 
@@ -656,7 +657,7 @@
 
 ### Poweramp
 
-リリース `2026.12.18.0403`（8日前）
+リリース `2026.12.18.0403`（9日前）
 
 [Poweramp (arm64-v8a) vbuild-1031-bundle-play · 2026-12-18](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.18.0403/poweramp-arm64-v8a-mwbra130-vbuild-1031-bundle-play.apk)
 
@@ -672,7 +673,7 @@
 
 ### Fing
 
-リリース `2026.12.17.0750`（9日前）
+リリース `2026.12.17.0750`（10日前）
 
 [Fing (arm64-v8a) v12.12.0 · 2026-12-17](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.17.0750/fing-arm64-v8a-paresh-v12.12.0.apk)
 
@@ -724,13 +725,13 @@
 
 ### ChatGPT
 
-リリース `2026.12.18.0403`（8日前）
+リリース `2026.12.18.0403`（9日前）
 
 [ChatGPT (universal) v1.2026.293 · 2026-11-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/chatgpt-universal-proteus-v1.2026.293.apk) · [ChatGPT (arm64-v8a) v1.2026.293 · 2026-12-18](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.18.0403/chatgpt-arm64-v8a-proteus-v1.2026.293.apk)
 
 ### Claude
 
-リリース `2026.12.18.0403`（8日前）
+リリース `2026.12.18.0403`（9日前）
 
 [Claude (arm64-v8a) v1.261023.20 · 2026-12-18](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.18.0403/claude-arm64-v8a-proteus-v1.261023.20.apk)
 
@@ -776,7 +777,7 @@
 
 ### TimeTree
 
-リリース `2026.12.22.0718`（4日前）
+リリース `2026.12.22.0718`（5日前）
 
 [TimeTree (arm64-v8a) v15.40.1 · 2026-12-22](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/timetree-arm64-v8a-rico-v15.40.1.apk)
 
@@ -798,7 +799,7 @@
 
 ### XRecorder
 
-リリース `2026.12.24.0859`（2日前）
+リリース `2026.12.24.0859`（3日前）
 
 [XRecorder (arm64-v8a) v2.5.1.1 · 2026-12-24](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0859/xrecorder-arm64-v8a-hoodles-v2.5.1.1.apk)
 
@@ -929,6 +930,14 @@
 リリース `2026.12.26.2035`（0日前）
 
 [SoundCloud (arm64-v8a) v2026.12.04-release · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2035/soundcloud-arm64-v8a-2kshoka-v2026.12.04-release.apk)
+
+## [sbrowserx](https://github.com/vortexnode/SBrowserX)
+
+### Samsung Internet
+
+リリース `2026.12.27.1018`（0日前）
+
+[Samsung Internet (arm64-v8a) v31.0.2.62 · 2026-12-27](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.1018/samsung-internet-arm64-v8a-sbrowserx-v31.0.2.62.apk)
 
 ## [loki](https://github.com/lokesh-sparrow/loki-patches)
 

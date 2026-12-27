@@ -559,7 +559,14 @@
     "51959119358|youtube|morphe|aptoide|0|2026-12-26T14:17:30.671395+00:00": "2026-12-26T14:17:30.671395+00:00",
     "51959119358|youtube|morphe|fdroid|0|2026-12-26T14:16:52.813928+00:00": "2026-12-26T14:16:52.813928+00:00",
     "51959119358|youtube|morphe|google-play|0|2026-12-26T14:16:52.466329+00:00": "2026-12-26T14:16:52.466329+00:00",
-    "51959119358|youtube|morphe|uptodown|0|2026-12-26T14:17:30.060333+00:00": "2026-12-26T14:17:30.060333+00:00"
+    "51959119358|youtube|morphe|uptodown|0|2026-12-26T14:17:30.060333+00:00": "2026-12-26T14:17:30.060333+00:00",
+    "52036235281|samsung-internet|sbrowserx|apkcombo|0|2026-12-27T01:23:16.692788+00:00": "2026-12-27T01:23:16.692788+00:00",
+    "52036235281|samsung-internet|sbrowserx|apkmirror|0|2026-12-27T01:22:27.447374+00:00": "2026-12-27T01:22:27.447374+00:00",
+    "52036235281|samsung-internet|sbrowserx|apkmirror|1|2026-12-27T01:29:27.680986+00:00": "2026-12-27T01:29:27.680986+00:00",
+    "52036235281|samsung-internet|sbrowserx|apkpure|0|2026-12-27T01:23:14.988905+00:00": "2026-12-27T01:23:14.988905+00:00",
+    "52036235281|samsung-internet|sbrowserx|aptoide|0|2026-12-27T01:23:16.046653+00:00": "2026-12-27T01:23:16.046653+00:00",
+    "52036235281|samsung-internet|sbrowserx|fdroid|0|2026-12-27T01:22:27.663625+00:00": "2026-12-27T01:22:27.663625+00:00",
+    "52036235281|samsung-internet|sbrowserx|google-play|0|2026-12-27T01:23:42.030845+00:00": "2026-12-27T01:23:42.030845+00:00"
   },
   "apps": {
     "1dm": {
@@ -2360,117 +2367,123 @@
       "providers": {
         "apkcombo": {
           "cache_hits": 0,
-          "consecutive_failures": 2,
+          "consecutive_failures": 3,
           "failure_causes": {
             "bot_protection": 3,
-            "provider": 2
+            "provider": 3
           },
           "failure_runs": [
             "51941383899",
-            "51959119358"
+            "51959119358",
+            "52036235281"
           ],
-          "failures": 2,
+          "failures": 3,
           "gate_rejections": 0,
           "infra_failures": 3,
-          "last_failure_at": "2026-12-26T14:20:02.644557+00:00",
-          "last_outcome_at": "2026-12-26T14:20:02.644557+00:00",
+          "last_failure_at": "2026-12-27T01:23:16.692788+00:00",
+          "last_outcome_at": "2026-12-27T01:23:16.692788+00:00",
           "last_success_at": null,
-          "opened_at": null,
+          "opened_at": "2026-12-27T01:23:16.692788+00:00",
           "successes": 0
         },
         "apkmirror": {
           "cache_hits": 0,
           "consecutive_failures": 0,
           "failure_causes": {
-            "provider": 2
+            "provider": 3
           },
           "failure_runs": [
             "51941383899",
-            "51959119358"
+            "51959119358",
+            "52036235281"
           ],
-          "failures": 2,
+          "failures": 3,
           "gate_rejections": 0,
           "infra_failures": 0,
-          "last_failure_at": "2026-12-26T14:19:41.703688+00:00",
-          "last_outcome_at": "2026-12-26T14:27:20.882214+00:00",
-          "last_success_at": "2026-12-26T14:27:20.882214+00:00",
+          "last_failure_at": "2026-12-27T01:22:27.447374+00:00",
+          "last_outcome_at": "2026-12-27T01:29:27.680986+00:00",
+          "last_success_at": "2026-12-27T01:29:27.680986+00:00",
           "opened_at": null,
-          "successes": 1
+          "successes": 2
         },
         "apkpure": {
           "cache_hits": 0,
-          "consecutive_failures": 2,
+          "consecutive_failures": 3,
           "failure_causes": {
-            "provider": 2
+            "provider": 3
           },
           "failure_runs": [
             "51941383899",
-            "51959119358"
+            "51959119358",
+            "52036235281"
           ],
-          "failures": 2,
+          "failures": 3,
           "gate_rejections": 0,
           "infra_failures": 0,
-          "last_failure_at": "2026-12-26T14:20:00.628055+00:00",
-          "last_outcome_at": "2026-12-26T14:20:00.628055+00:00",
+          "last_failure_at": "2026-12-27T01:23:14.988905+00:00",
+          "last_outcome_at": "2026-12-27T01:23:14.988905+00:00",
           "last_success_at": null,
-          "opened_at": null,
+          "opened_at": "2026-12-27T01:23:14.988905+00:00",
           "successes": 0
         },
         "aptoide": {
           "cache_hits": 0,
-          "consecutive_failures": 2,
+          "consecutive_failures": 3,
           "failure_causes": {
-            "provider": 2
+            "provider": 3
           },
           "failure_runs": [
             "51941383899",
-            "51959119358"
+            "51959119358",
+            "52036235281"
           ],
-          "failures": 2,
+          "failures": 3,
           "gate_rejections": 0,
           "infra_failures": 0,
-          "last_failure_at": "2026-12-26T14:20:02.310992+00:00",
-          "last_outcome_at": "2026-12-26T14:20:02.310992+00:00",
+          "last_failure_at": "2026-12-27T01:23:16.046653+00:00",
+          "last_outcome_at": "2026-12-27T01:23:16.046653+00:00",
           "last_success_at": null,
-          "opened_at": null,
+          "opened_at": "2026-12-27T01:23:16.046653+00:00",
           "successes": 0
         },
         "fdroid": {
           "cache_hits": 0,
-          "consecutive_failures": 2,
+          "consecutive_failures": 3,
           "failure_causes": {
-            "provider": 2
+            "provider": 3
           },
           "failure_runs": [
             "51941383899",
-            "51959119358"
+            "51959119358",
+            "52036235281"
           ],
-          "failures": 2,
+          "failures": 3,
           "gate_rejections": 0,
           "infra_failures": 0,
-          "last_failure_at": "2026-12-26T14:19:42.338858+00:00",
-          "last_outcome_at": "2026-12-26T14:19:42.338858+00:00",
+          "last_failure_at": "2026-12-27T01:22:27.663625+00:00",
+          "last_outcome_at": "2026-12-27T01:22:27.663625+00:00",
           "last_success_at": null,
-          "opened_at": null,
+          "opened_at": "2026-12-27T01:22:27.663625+00:00",
           "successes": 0
         },
         "google-play": {
           "cache_hits": 0,
-          "consecutive_failures": 4,
+          "consecutive_failures": 5,
           "failure_causes": {
-            "provider": 4
+            "provider": 5
           },
           "failure_runs": [
             "51941383899",
-            "51959119358"
+            "51959119358",
+            "52036235281"
           ],
-          "failures": 4,
+          "failures": 5,
           "gate_rejections": 0,
           "infra_failures": 0,
-          "last_failure_at": "2026-12-26T14:19:41.424978+00:00",
-          "last_outcome_at": "2026-12-26T14:19:41.424978+00:00",
+          "last_failure_at": "2026-12-27T01:23:42.030845+00:00",
+          "last_outcome_at": "2026-12-27T01:23:42.030845+00:00",
           "last_success_at": null,
-          "opened_at": "2026-12-26T14:19:41.424978+00:00",
+          "opened_at": "2026-12-27T01:23:42.030845+00:00",
           "successes": 0
         }
       }
@@ -3703,7 +3716,7 @@
   },
   "providers": {
     "apkcombo": {
-      "consecutive_failures": 29,
+      "consecutive_failures": 30,
       "failure_apps": [
         "telegram",
         "samsung-keyboard",
@@ -3713,40 +3726,37 @@
         "samsung-internet",
         "minecraft"
       ],
-      "last_failure_at": "2026-12-26T14:34:05.744680+00:00",
-      "last_outcome_at": "2026-12-26T14:34:05.744680+00:00",
-      "opened_at": "2026-12-26T14:34:05.744680+00:00",
-      "total_failures": 37,
+      "last_failure_at": "2026-12-27T01:23:16.692788+00:00",
+      "last_outcome_at": "2026-12-27T01:23:16.692788+00:00",
+      "opened_at": "2026-12-27T01:23:16.692788+00:00",
+      "total_failures": 38,
       "total_successes": 0
     },
     "apkmirror": {
-      "consecutive_failures": 2,
-      "failure_apps": [
-        "samsung-keyboard",
-        "gmail"
-      ],
-      "last_failure_at": "2026-12-26T14:33:41.144682+00:00",
-      "last_outcome_at": "2026-12-26T14:33:41.144682+00:00",
+      "consecutive_failures": 0,
+      "failure_apps": [],
+      "last_failure_at": "2026-12-27T01:22:27.447374+00:00",
+      "last_outcome_at": "2026-12-27T01:29:27.680986+00:00",
       "opened_at": null,
-      "total_failures": 52,
-      "total_successes": 7
+      "total_failures": 53,
+      "total_successes": 8
     },
     "apkpure": {
-      "consecutive_failures": 8,
+      "consecutive_failures": 9,
       "failure_apps": [
         "telegram",
         "samsung-keyboard",
         "samsung-internet",
         "gmail"
       ],
-      "last_failure_at": "2026-12-26T14:34:04.214685+00:00",
-      "last_outcome_at": "2026-12-26T14:34:04.214685+00:00",
-      "opened_at": "2026-12-26T14:34:04.214685+00:00",
-      "total_failures": 32,
+      "last_failure_at": "2026-12-27T01:23:14.988905+00:00",
+      "last_outcome_at": "2026-12-27T01:23:14.988905+00:00",
+      "opened_at": "2026-12-27T01:23:14.988905+00:00",
+      "total_failures": 33,
       "total_successes": 19
     },
     "aptoide": {
-      "consecutive_failures": 23,
+      "consecutive_failures": 24,
       "failure_apps": [
         "netflix-ninja",
         "youtube",
@@ -3758,14 +3768,14 @@
         "gta-san-andreas",
         "minecraft"
       ],
-      "last_failure_at": "2026-12-26T14:34:05.405718+00:00",
-      "last_outcome_at": "2026-12-26T14:34:05.405718+00:00",
-      "opened_at": "2026-12-26T14:34:05.405718+00:00",
-      "total_failures": 31,
+      "last_failure_at": "2026-12-27T01:23:16.046653+00:00",
+      "last_outcome_at": "2026-12-27T01:23:16.046653+00:00",
+      "opened_at": "2026-12-27T01:23:16.046653+00:00",
+      "total_failures": 32,
       "total_successes": 0
     },
     "fdroid": {
-      "consecutive_failures": 37,
+      "consecutive_failures": 38,
       "failure_apps": [
         "photoshop-mix",
         "twitch-android-tv",
@@ -3784,10 +3794,10 @@
         "gta-san-andreas",
         "minecraft"
       ],
-      "last_failure_at": "2026-12-26T14:33:41.425963+00:00",
-      "last_outcome_at": "2026-12-26T14:33:41.425963+00:00",
-      "opened_at": "2026-12-26T14:33:41.425963+00:00",
-      "total_failures": 37,
+      "last_failure_at": "2026-12-27T01:22:27.663625+00:00",
+      "last_outcome_at": "2026-12-27T01:22:27.663625+00:00",
+      "opened_at": "2026-12-27T01:22:27.663625+00:00",
+      "total_failures": 38,
       "total_successes": 0
     },
     "github": {
@@ -3800,15 +3810,15 @@
       "total_successes": 2
     },
     "google-play": {
-      "consecutive_failures": 3,
+      "consecutive_failures": 4,
       "failure_apps": [
         "samsung-internet",
         "gmail"
       ],
-      "last_failure_at": "2026-12-26T14:34:37.595454+00:00",
-      "last_outcome_at": "2026-12-26T14:34:37.595454+00:00",
-      "opened_at": "2026-12-26T14:34:37.595454+00:00",
-      "total_failures": 32,
+      "last_failure_at": "2026-12-27T01:23:42.030845+00:00",
+      "last_outcome_at": "2026-12-27T01:23:42.030845+00:00",
+      "opened_at": "2026-12-27T01:23:42.030845+00:00",
+      "total_failures": 33,
       "total_successes": 174
     },
     "uptodown": {
