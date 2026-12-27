@@ -1,0 +1,170 @@
+app=gmail
+source=bearinmindcat
+source_name=bearinmindcat
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52091153054
+
+traceback_or_error_tail<<EOF
+  116.6/119.0 MB (97%)
+  116.6/119.0 MB (98%)
+  116.7/119.0 MB (98%)
+  116.8/119.0 MB (98%)
+  116.8/119.0 MB (98%)
+  116.9/119.0 MB (98%)
+  116.9/119.0 MB (98%)
+  117.0/119.0 MB (98%)
+  117.1/119.0 MB (98%)
+  117.1/119.0 MB (98%)
+  117.2/119.0 MB (98%)
+  117.2/119.0 MB (98%)
+  117.3/119.0 MB (98%)
+  117.4/119.0 MB (98%)
+  117.4/119.0 MB (98%)
+  117.5/119.0 MB (98%)
+  117.6/119.0 MB (98%)
+  117.6/119.0 MB (98%)
+  117.7/119.0 MB (98%)
+  117.8/119.0 MB (98%)
+  117.8/119.0 MB (99%)
+  117.9/119.0 MB (99%)
+  117.9/119.0 MB (99%)
+  118.0/119.0 MB (99%)
+  118.1/119.0 MB (99%)
+  118.1/119.0 MB (99%)
+  118.2/119.0 MB (99%)
+  118.2/119.0 MB (99%)
+  118.3/119.0 MB (99%)
+  118.4/119.0 MB (99%)
+  118.4/119.0 MB (99%)
+  118.5/119.0 MB (99%)
+  118.6/119.0 MB (99%)
+  118.6/119.0 MB (99%)
+  118.7/119.0 MB (99%)
+  118.8/119.0 MB (99%)
+  118.8/119.0 MB (99%)
+  118.9/119.0 MB (99%)
+  118.9/119.0 MB (99%)
+  119.0/119.0 MB (99%)
+  119.0/119.0 MB (100%)
+2026-12-27 10:05:39 Observed signer certificate SHA-256 for com.google.android.gm-2026.11.02.1012472355.Release.xapk: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2026-12-27 10:05:39 ⚠️  justapk fallback returned a mismatched APK for gmail: explicit version identity cannot be proven: no versionCode was resolved for 2026.11.02.1012472355.Release; refusing to gate on the versionName alone; actual versionName=2026.12.07.1044564123.Release, actual versionCode=66261326
+Email: *** Token (or AUTH Token): Could not log in to Google Play.  Please check your credentials and try again later. Invalid payload.
+2026-12-27 10:05:40 ⚠️  apkeep fallback failed for gmail: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', '***', '.']' returned non-zero exit status 1.
+2026-12-27 10:05:40 ⚠️  fdroid-archive fallback failed for gmail: F-Droid Archive index could not be fetched
+2026-12-27 10:05:41 🌐 browser fallback: rendering Uptodown history for gmail via https://gmail.en.uptodown.com/android/versions
+2026-12-27 10:05:55 🚫 browser fallback: bot challenge confirmed at gmail.en.uptodown.com; locale en will not be retried
+2026-12-27 10:05:55 🌐 browser fallback: rendering Uptodown history for gmail via https://gmail.id.uptodown.com/android/versions
+2026-12-27 10:05:57 🌐 browser fallback: rendering Uptodown history for gmail via https://gmail.jp.uptodown.com/android/versions
+2026-12-27 10:05:59 🌐 browser fallback: rendering Uptodown history for gmail via https://gmail.cn.uptodown.com/android/versions
+2026-12-27 10:06:00 ⏭️ browser fallback: skipping com-google-android-gm.en.uptodown.com (bot challenge already confirmed there)
+2026-12-27 10:06:00 🌐 browser fallback: rendering Uptodown history for gmail via https://com-google-android-gm.id.uptodown.com/android/versions
+2026-12-27 10:06:03 🌐 browser fallback: rendering Uptodown history for gmail via https://com-google-android-gm.jp.uptodown.com/android/versions
+2026-12-27 10:06:06 🌐 browser fallback: rendering Uptodown history for gmail via https://com-google-android-gm.cn.uptodown.com/android/versions
+2026-12-27 10:06:09 ⏭️ browser fallback: skipping google-android-gm.en.uptodown.com (bot challenge already confirmed there)
+2026-12-27 10:06:09 🌐 browser fallback: rendering Uptodown history for gmail via https://google-android-gm.id.uptodown.com/android/versions
+2026-12-27 10:06:12 🌐 browser fallback: rendering Uptodown history for gmail via https://google-android-gm.jp.uptodown.com/android/versions
+2026-12-27 10:06:15 🌐 browser fallback: rendering Uptodown history for gmail via https://google-android-gm.cn.uptodown.com/android/versions
+2026-12-27 10:06:18 ⏭️ browser fallback: skipping com-google.en.uptodown.com (bot challenge already confirmed there)
+2026-12-27 10:06:18 🌐 browser fallback: rendering Uptodown history for gmail via https://com-google.id.uptodown.com/android/versions
+2026-12-27 10:06:20 🌐 browser fallback: rendering Uptodown history for gmail via https://com-google.jp.uptodown.com/android/versions
+2026-12-27 10:06:23 ⚠️  browser fallback failed for gmail: browser discovery failed: browser-apkmirror: no APKMirror release page found for gmail 2026.11.02.1012472355.Release; browser-uptodown: rendered Uptodown lookup failed: gmail.en: BrowserFallbackError: interactive browser challenge persisted at https://gmail.en.uptodown.com/android/download/1236215627; gmail.id: exact history navigation fell back to current download page; gmail.jp: exact history navigation fell back to current download page; gmail.cn: exact history navigation fell back to current
+2026-12-27 10:06:23 ❌ download_error_code=APK_DOWNLOAD_FAILED
+Traceback (most recent call last):
+  File "/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/scripts/download_apks.py", line 1651, in <module>
+    main()
+  File "/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/scripts/download_apks.py", line 1573, in main
+    input_apk, version = _download(app_name, source, arch)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/scripts/download_apks.py", line 1493, in _download
+    raise failure
+RuntimeError: all APK fallbacks failed for gmail: provider errors: apkmirror: exhausted 1 compatible version candidate(s) in 0.2s: 2026.11.02.1012472355.Release (0.2s): ValueError: provider returned no download link; fdroid: exhausted 1 compatible version candidate(s) in 0.2s: 2026.11.02.1012472355.Release (0.2s): ValueError: fdroid: version '2026.11.02.1012472355.Release' not found for gmail (com.google.android.gm); uptodown: exhausted 1 compatible version candidate(s) in 17.5s: 2026.11.02.1012472355.Release (17.5s): ValueError: provider returned no download link; apkpure: exhausted 1 compatible version candidate(s) in 50.4s: 2026.11.02.1012472355.Release (50.4s): ValueError: provider returned no download link; aptoide: exhausted 1 compatible version candidate(s) in 1.1s: 2026.11.02.1012472355.Release (1.1s): ValueError: 2026.11.02.1012472355.Release: ValueError: aptoide: version '2026.11.02.1012472355.Release' not available for package 'com.google.android.gm' (search returned '2020.05.31.316831277.release' instead); apkcombo: exhausted 1 compatible version candidate(s) in 0.3s: 2026.11.02.1012472355.Release (0.3s): ValueError: apkcombo: version '2026.11.02.1012472355.Release' not found for gmail; identity errors: aurora-google-play: all Google Play download paths failed. gplaydl: current Google Play release 66261326 (2026.12.07.1044564123.Release) does not match requested 2026.11.02.1012472355.Release; skipping current-release probe; playfetch-current-probe: current Google Play release 66261326 (2026.12.07.1044564123.Release) does not match requested 2026.11.02.1012472355.Release; skipping current-release probe; apkeep-current-probe: current Google Play release 66261326 (2026.12.07.1044564123.Release) does not match requested 2026.11.02.1012472355.Release; skipping current-release probe; fresh-profile-gplaydl: explicit version identity cannot be proven: no versionCode was resolved for 2026.11.02.1012472355.Release; refusing to gate on the versionName alone; actual versionName=2026.12.07.1044564123.Release, actual versionCode=66261326; justapk: explicit version identity cannot be proven: no versionCode was resolved for 2026.11.02.1012472355.Release; refusing to gate on the versionName alone; actual versionName=2026.12.07.1044564123.Release, actual versionCode=66261326; justapk: explicit version identity cannot be proven: no versionCode was resolved for 2026.11.02.1012472355.Release; refusing to gate on the versionName alone; actual versionName=2026.12.07.1044564123.Release, actual versionCode=66261326; apkeep: CalledProcessError: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', '***', '.']' returned non-zero exit status 1.; fdroid-archive: ValueError: F-Droid Archive index could not be fetched; browser: BrowserFallbackError: browser discovery failed: browser-apkmirror: no APKMirror release page found for gmail 2026.11.02.1012472355.Release; browser-uptodown: rendered Uptodown lookup failed: gmail.en: BrowserFallbackError: interactive browser challenge persisted at https://gmail.en.uptodown.com/android/download/1236215627; gmail.id: exact history navigation fell back to current download page; gmail.jp: exact history navigation fell back to current download page; gmail.cn: exact history navigation fell back to current
+===== Japan fallback download =====
+2026-12-27 10:06:35 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bearinmindcat/morphe-data (JAR-adjacent)
+2026-12-27 10:06:36 cli: INFO: Package name: com.google.android.gm
+2026-12-27 10:06:36 cli: Most common compatible versions:
+2026-12-27 10:06:36 cli: 	2026.11.02.1012472355.Release (10 patches)
+2026-12-27 10:06:36 cli: 
+2026-12-27 10:06:36 list-versions for com.google.android.gm took 1.8s
+2026-12-27 10:06:36 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bearinmindcat/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.gm', 'Most common compatible versions:', '\t2026.11.02.1012472355.Release (10 patches)']
+2026-12-27 10:06:36 CLI parsed compatible versions: ['2026.11.02.1012472355.Release']
+2026-12-27 10:06:37 📦 Using pre-downloaded tools from tools/bearinmindcat (2 files)
+2026-12-27 10:06:38 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-27 10:06:39 cli: INFO: Package name: com.google.android.gm
+2026-12-27 10:06:39 cli: Most common compatible versions:
+2026-12-27 10:06:39 cli: 	2026.11.02.1012472355.Release (10 patches)
+2026-12-27 10:06:39 cli: 
+2026-12-27 10:06:39 list-versions for com.google.android.gm took 1.8s
+2026-12-27 10:06:39 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.gm', 'Most common compatible versions:', '\t2026.11.02.1012472355.Release (10 patches)']
+2026-12-27 10:06:39 CLI parsed compatible versions: ['2026.11.02.1012472355.Release']
+2026-12-27 10:07:29 HTTP 502 from https://f-droid.org/archive/index-v2.json (attempt 1/2); retrying in 8.1s
+2026-12-27 10:07:38 F-Droid index metadata status=502 url=https://f-droid.org/archive/index-v2.json
+2026-12-27 10:07:39 APKPure history metadata status=200 package=com.google.android.gm
+2026-12-27 10:07:39 APKPure history metadata found 20 release row(s) for com.google.android.gm
+2026-12-27 10:07:42 APKPure CMS archive found 41 release row(s) for com.google.android.gm
+2026-12-27 10:07:44 Uptodown API byPackagename status=526 package=com.google.android.gm
+2026-12-27 10:07:44 Uptodown API package search status=526 package=com.google.android.gm
+2026-12-27 10:08:01 Uptodown exact current metadata status=200 package=com.google.android.gm
+2026-12-27 10:08:03 Patch identity lookup via androidapksfree failed for gmail: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-27 10:08:05 APKMirror release resolved directly: https://www.apkmirror.com/apk/google-inc/gmail/gmail-2026-11-02-1012472355-release-release/
+2026-12-27 10:08:05 APKMirror release versionCode row for gmail 2026.11.02.1012472355.Release: code=66160055 row='2026.11.02.1012472355.Release APK 3891 66160055 November 5, 2026 universal Android 7.0+ nodpi'
+2026-12-27 10:08:05 ✓ APKMirror resolved patch-required Android identity 2026.11.02.1012472355.Release -> 66160055 (2026.11.02.1012472355.Release)
+2026-12-27 10:08:05 🧩 Patch-compatible release identities for gmail: 66160055 (2026.11.02.1012472355.Release)
+2026-12-27 10:08:05 ⚠️  All providers are circuit-open (apkmirror, fdroid, uptodown, apkpure, aptoide, apkcombo); attempting the full chain anyway.
+2026-12-27 10:08:05 🔍 apkmirror: trying compatible version 66160055 (2026.11.02.1012472355.Release) for gmail
+2026-12-27 10:08:05 APKMirror release resolved directly: https://www.apkmirror.com/apk/google-inc/gmail/gmail-2026-11-02-1012472355-release-release/
+2026-12-27 10:08:05 APKMirror discovered versionCode 66160055 for com.google.android.gm 2026.11.02.1012472355.Release
+2026-12-27 10:08:05 APKMirror selected variant (score=100): https://www.apkmirror.com/apk/google-inc/gmail/gmail-2026-11-02-1012472355-release-release/gmail-2026-11-02-1012472355-release-4-android-apk-download/ [2026.11.02.1012472355.Release APK 3891 66160055 November 5, 2026 universal Android 7.0+ nodpi]
+2026-12-27 10:10:05 URL: https://eb5e7388c3df147b74dd2379b7cf8323.r2.cloudflarestorage.com/downloadprod/wp-content/uploads/2026/11/48/6aecfa02bf2ae/com.google.android.gm_2026.11.02.1012472355.Release-66160055_minAPI24%28arm64-v8a%2Carmeabi-v7a%2Cx86%2Cx86_64%29%28nodpi%29_apkmirror.com.apk [217622031/217622031] -> "gmail-apkmirror-2026.11.02.1012472355.Release.apk" [1]
+2026-12-27 10:10:08 Observed signer certificate SHA-256 for gmail-apkmirror-2026.11.02.1012472355.Release.apk: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2026-12-27 10:10:13 Japanese resources: present (aapt resource configuration)
+2026-12-27 10:10:15 📥 Staged integrity-checked APK cache candidate: com.google.android.gm 2026.11.02.1012472355.Release (apkmirror, profile=apkmirror-arm64-v8a-generic-v1)
+2026-12-27 10:10:19 🧾 Recorded base APK source: gmail 2026.11.02.1012472355.Release -> APKMirror
+2026-12-27 10:10:19 ✅ apkmirror: downloaded gmail v2026.11.02.1012472355.Release -> gmail-apkmirror-2026.11.02.1012472355.Release.apk
+2026-12-27 10:10:19 ⏱️  apkmirror: candidate 2026.11.02.1012472355.Release for gmail succeeded in 134.3s
+2026-12-27 10:10:20 Observed signer certificate SHA-256 for gmail-apkmirror-2026.11.02.1012472355.Release.apk: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2026-12-27 10:10:24 Japanese resources: present (aapt resource configuration)
+2026-12-27 10:10:24 🪪 Verified APK identity: package=com.google.android.gm versionName=2026.11.02.1012472355.Release versionCode=66160055
+2026-12-27 10:10:25 Downloaded gmail v2026.11.02.1012472355.Release from the provider chain into base-apk-input/gmail-bearinmindcat-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-27 10:02:59 Patch identity lookup via androidapksfree failed for gmail: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-27 10:03:32 ⚠️  apkmirror: compatible version 2026.11.02.1012472355.Release failed for gmail after 0.2s: ValueError: provider returned no download link
+2026-12-27 10:03:32 ❌ apkmirror: exhausted 1 compatible version candidate(s) for gmail in 0.2s
+2026-12-27 10:03:32 ⚠️  fdroid: compatible version 2026.11.02.1012472355.Release failed for gmail after 0.2s: ValueError: fdroid: version '2026.11.02.1012472355.Release' not found for gmail (com.google.android.gm)
+2026-12-27 10:03:32 ❌ fdroid: exhausted 1 compatible version candidate(s) for gmail in 0.2s
+2026-12-27 10:03:50 ⚠️  uptodown: compatible version 2026.11.02.1012472355.Release failed for gmail after 17.5s: ValueError: provider returned no download link
+2026-12-27 10:03:50 ❌ uptodown: exhausted 1 compatible version candidate(s) for gmail in 17.5s
+2026-12-27 10:03:51 Google Play versionCode lookup via androidapksfree failed for com.google.android.gm 2026.11.02.1012472355.Release: interactive bot protection already detected for androidapksfree.com
+2026-12-27 10:04:38 🪪 could not dynamically resolve Android versionCode for com.google.android.gm 2026.11.02.1012472355.Release; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 2026.11.02.1012472355.Release); apkpure: no-code (returned 2026.11.02.1012472355.Release); uptodown: no-code (returned 2026.11.02.1012472355.Release); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapks
+2026-12-27 10:04:38 APKPure could not resolve a versionCode for com.google.android.gm 2026.11.02.1012472355.Release; the history route is unavailable: versionCode resolution for APKPure history lookup for gmail failed: could not dynamically resolve Android versionCode for com.google.android.gm 2026.11.02.1012472355.Release; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 2026.11.02.1012472355.Release); apkpure: no-code (returne
+2026-12-27 10:04:40 APKPure direct endpoints failed for gmail 2026.11.02.1012472355.Release: APK: incompatible filename Gmail_2026.12.07.1044564123.Release_APKPure.apk; XAPK: incompatible filename Gmail_2026.12.07.1044564123.Release_APKPure.xapk
+2026-12-27 10:04:40 Failed to fetch download link for gmail v2026.11.02.1012472355.Release: interactive bot protection returned HTTP 403 for https://apkpure.com/gmail/com.google.android.gm/download/2026.11.02.1012472355.Release
+2026-12-27 10:04:40 ⚠️  apkpure: compatible version 2026.11.02.1012472355.Release failed for gmail after 50.4s: ValueError: provider returned no download link
+2026-12-27 10:04:40 ❌ apkpure: exhausted 1 compatible version candidate(s) for gmail in 50.4s
+2026-12-27 10:04:41 aptoide: public frontend lookup failed package=com.google.android.gm locale=en: interactive bot protection returned HTTP 403 for https://gmail.en.aptoide.com/versions
+2026-12-27 10:04:41 aptoide: public frontend lookup failed package=com.google.android.gm locale=en: interactive bot protection already detected for gmail.en.aptoide.com
+2026-12-27 10:04:41 ⚠️  aptoide: compatible version 2026.11.02.1012472355.Release failed for gmail after 1.1s: ValueError: 2026.11.02.1012472355.Release: ValueError: aptoide: version '2026.11.02.1012472355.Release' not available for package 'com.google.android.gm' (search returned '2020.05.31.316831277.release' instead)
+2026-12-27 10:04:41 ❌ aptoide: exhausted 1 compatible version candidate(s) for gmail in 1.1s
+2026-12-27 10:04:41 ⚠️  apkcombo: compatible version 2026.11.02.1012472355.Release failed for gmail after 0.3s: ValueError: apkcombo: version '2026.11.02.1012472355.Release' not found for gmail
+2026-12-27 10:04:41 ❌ apkcombo: exhausted 1 compatible version candidate(s) for gmail in 0.3s
+2026-12-27 10:04:43 Google Play versionCode lookup via androidapksfree failed for com.google.android.gm 2026.11.02.1012472355.Release: interactive bot protection already detected for androidapksfree.com
+2026-12-27 10:04:56 🪪 could not dynamically resolve Android versionCode for com.google.android.gm 2026.11.02.1012472355.Release; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 2026.11.02.1012472355.Release); apkpure: no-code (returned 2026.11.02.1012472355.Release); uptodown: no-code (returned 2026.11.02.1012472355.Release); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapks
+2026-12-27 10:04:56 ⚠️  Could not dynamically resolve versionCode for com.google.android.gm 2026.11.02.1012472355.Release: could not dynamically resolve Android versionCode for com.google.android.gm 2026.11.02.1012472355.Release; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 2026.11.02.1012472355.Release); apkpure: no-code (returned 2026.11.02.1012472355.Release); uptodown: no-code (returned 2026.11.02.1012472355.Release); an
+2026-12-27 10:04:56 ⚠️  No versionCode available for com.google.android.gm candidate 2026.11.02.1012472355.Release: dynamic versionCode resolution failed (see warning above). Google Play cannot be asked for this exact version; every Play path below fetches the current release only and relies on manifest identity verification to reject a mismatch.
+2026-12-27 10:04:57 ⚠️  Fast gplaydl failed for com.google.android.gm: current Google Play release 66261326 (2026.12.07.1044564123.Release) does not match requested 2026.11.02.1012472355.Release; skipping current-release probe; trying playfetch
+2026-12-27 10:05:14 ⚠️  Google Play rescue download failed for gmail (2026.11.02.1012472355.Release): RuntimeError: all Google Play download paths failed. gplaydl: current Google Play release 66261326 (2026.12.07.1044564123.Release) does not match requested 2026.11.02.1012472355.Release; skipping current-release probe; playfetch-current-probe: current Google Play release 66261326 (2026.12.07.1044564123.Release) does not match requested 2026.11.02.1012472355.Release; skipping current-release prob
+2026-12-27 10:05:15 Google Play versionCode lookup via androidapksfree failed for com.google.android.gm 2026.11.02.1012472355.Release: interactive bot protection already detected for androidapksfree.com
+2026-12-27 10:05:28 🪪 could not dynamically resolve Android versionCode for com.google.android.gm 2026.11.02.1012472355.Release; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 2026.11.02.1012472355.Release); apkpure: no-code (returned 2026.11.02.1012472355.Release); uptodown: no-code (returned 2026.11.02.1012472355.Release); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapks
+2026-12-27 10:05:28 Could not dynamically resolve a versionCode for gmail 2026.11.02.1012472355.Release; the explicit-version identity gate will stop this leg rather than validate on the versionName alone: versionCode resolution for identity validation of gmail via fallback failed: could not dynamically resolve Android versionCode for com.google.android.gm 2026.11.02.1012472355.Release; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (re
+  apk20 failed: [apk20] No versions found for: com.google.android.gm
+  fdroid failed: 502 Server Error: Bad Gateway for url: https://f-droid.org/api/v1/packages/com.google.android.gm
+2026-12-27 10:05:40 ⚠️  apkeep fallback failed for gmail: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', '***', '.']' returned non-zero exit status 1.
+2026-12-27 10:05:40 ⚠️  fdroid-archive fallback failed for gmail: F-Droid Archive index could not be fetched
+2026-12-27 10:06:23 ⚠️  browser fallback failed for gmail: browser discovery failed: browser-apkmirror: no APKMirror release page found for gmail 2026.11.02.1012472355.Release; browser-uptodown: rendered Uptodown lookup failed: gmail.en: BrowserFallbackError: interactive browser challenge persisted at https://gmail.en.uptodown.com/android/download/1236215627; gmail.id: exact history navigation fell back to current download page; gmail.jp: exact history navigation fell back to current download pa
+2026-12-27 10:06:23 ❌ download_error_code=APK_DOWNLOAD_FAILED
+Traceback (most recent call last):
+RuntimeError: all APK fallbacks failed for gmail: provider errors: apkmirror: exhausted 1 compatible version candidate(s) in 0.2s: 2026.11.02.1012472355.Release (0.2s): ValueError: provider returned no download link; fdroid: exhausted 1 compatible version candidate(s) in 0.2s: 2026.11.02.1012472355.Release (0.2s): ValueError: fdroid: version '2026.11.02.1012472355.Release' not found for gmail (com.google.android.gm); uptodown: exhausted 1 compatible version candidate(s) in 17.5s: 2026.11.02.1012
+2026-12-27 10:08:03 Patch identity lookup via androidapksfree failed for gmail: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+EOF

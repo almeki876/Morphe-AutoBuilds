@@ -1,0 +1,59 @@
+{
+  "app_name": "gmail",
+  "source": "bearinmindcat",
+  "patch_source": "bearinmindcat",
+  "source_name": "bearinmindcat",
+  "version": "2026.11.02.1012472355.Release",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 10,
+  "applied_patches": [
+    "Block remote images",
+    "Extra compact list",
+    "Hide AI",
+    "Hide ads",
+    "Hide upsells",
+    "Mark as read in notifications",
+    "Open to All inboxes",
+    "Remove telemetry",
+    "Strip link trackers",
+    "Turn off Smart Compose"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Black theme",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Change app name",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Add microG-RE support",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Skip Play Protect screen",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "gmail-arm64-v8a-bearinmindcat-v2026.11.02.1012472355.Release.apk"
+  ],
+  "output_package": "com.google.android.gm",
+  "output_version_code": 66160055
+}
