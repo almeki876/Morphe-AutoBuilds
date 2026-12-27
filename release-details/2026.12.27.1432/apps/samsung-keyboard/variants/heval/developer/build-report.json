@@ -1,0 +1,148 @@
+{
+  "app_name": "samsung-keyboard",
+  "source": "heval",
+  "patch_source": "heval",
+  "source_name": "heval",
+  "version": "5.9.50.48",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 23,
+  "applied_patches": [
+    "Bigger clipboard history",
+    "Bigger emoji history",
+    "Bigger size range",
+    "Change app name",
+    "Change package name",
+    "Delete unpinned clips",
+    "Disable telemetry",
+    "Enable non-One UI ROM support",
+    "Faster backspace",
+    "Faster suggestion animations",
+    "Frosted glass",
+    "Hide clipboard previews",
+    "Hide new badges",
+    "Hide predictive text download prompt",
+    "Key vibration length",
+    "No GIF tracking",
+    "One-handed keyboard",
+    "Own swipe gestures",
+    "Paste as plain text",
+    "Restore key vibration",
+    "Swipe cursor control",
+    "Voice input without navigation bar button",
+    "Patch settings"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Remove screenshot restriction",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Change version code",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Swipe down to dismiss",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Volume keys move the cursor",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Keyboard Lab",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Clipboard columns",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Toolbar item count",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Autofill in any field",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "More pinned clips",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Text editing buttons",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Show GIFs in every region",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide Galaxy AI",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide Translate",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide Samsung Pass",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide store links",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide Bitmoji",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide tips",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "No contacts access",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide space bar label",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Pure black theme",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Stop remote updates",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Always incognito",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Remove internet permission",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "samsung-keyboard-arm64-v8a-heval-v5.9.50.48.apk"
+  ],
+  "output_package": "app.heval.honeyboard",
+  "output_version_code": 595048400
+}

@@ -1,0 +1,169 @@
+app=samsung-keyboard
+source=heval
+source_name=heval
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52062700546
+
+traceback_or_error_tail<<EOF
+2026-12-27 05:37:00 Observed signer certificate SHA-256 for com.samsung.android.honeyboard-5.9.50.48.apk: 34df0e7a9f1cf1892e45c056b4973cd81ccf148a4050d11aea4ac5a65f900a42
+2026-12-27 05:37:00 SIGNER_FIRST_OBSERVATION app=samsung-keyboard provider=unknown signer=34df0e7a9f1cf1892e45c056b4973cd81ccf148a4050d11aea4ac5a65f900a42 date=2026-12-27: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-27 05:37:00 ⚠️  justapk fallback returned a mismatched APK for samsung-keyboard: APK version mismatch: expected 595048400 (5.9.50.48), actual 591221400 (5.9.12.21)
+Email: *** Token (or AUTH Token): Could not log in to Google Play.  Please check your credentials and try again later. Invalid payload.
+2026-12-27 05:37:01 ⚠️  apkeep fallback failed for samsung-keyboard: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.samsung.android.honeyboard@5.9.50.48', '.']' returned non-zero exit status 1.
+2026-12-27 05:37:01 ⚠️  fdroid-archive fallback failed for samsung-keyboard: F-Droid Archive index could not be fetched
+2026-12-27 05:37:03 🌐 browser fallback: rendering Uptodown history for samsung-keyboard via https://samsung-honey-board.en.uptodown.com/android/versions
+2026-12-27 05:37:06 🌐 browser fallback: rendering Uptodown history for samsung-keyboard via https://samsung-honey-board.id.uptodown.com/android/versions
+2026-12-27 05:37:12 🚫 browser fallback: bot challenge confirmed at samsung-honey-board.id.uptodown.com; locale id will not be retried
+2026-12-27 05:37:12 🌐 browser fallback: rendering Uptodown history for samsung-keyboard via https://samsung-honey-board.jp.uptodown.com/android/versions
+2026-12-27 05:37:17 🚫 browser fallback: bot challenge confirmed at samsung-honey-board.jp.uptodown.com; locale jp will not be retried
+2026-12-27 05:37:17 🌐 browser fallback: rendering Uptodown history for samsung-keyboard via https://samsung-honey-board.cn.uptodown.com/android/versions
+2026-12-27 05:37:22 🚫 browser fallback: bot challenge confirmed at samsung-honey-board.cn.uptodown.com; locale cn will not be retried
+2026-12-27 05:37:22 🌐 browser fallback: rendering Uptodown history for samsung-keyboard via https://samsunghoneyboard.en.uptodown.com/android/versions
+2026-12-27 05:37:25 ⏭️ browser fallback: skipping samsunghoneyboard.id.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:25 ⏭️ browser fallback: skipping samsunghoneyboard.jp.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:25 ⏭️ browser fallback: skipping samsunghoneyboard.cn.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:25 🌐 browser fallback: rendering Uptodown history for samsung-keyboard via https://samsung_honey_board.en.uptodown.com/android/versions
+2026-12-27 05:37:28 ⏭️ browser fallback: skipping samsung_honey_board.id.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:28 ⏭️ browser fallback: skipping samsung_honey_board.jp.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:28 ⏭️ browser fallback: skipping samsung_honey_board.cn.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:28 🌐 browser fallback: rendering Uptodown history for samsung-keyboard via https://com-samsung-android-honeyboard.en.uptodown.com/android/versions
+2026-12-27 05:37:30 ⏭️ browser fallback: skipping com-samsung-android-honeyboard.id.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:30 ⏭️ browser fallback: skipping com-samsung-android-honeyboard.jp.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:30 ⏭️ browser fallback: skipping com-samsung-android-honeyboard.cn.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:30 🌐 browser fallback: rendering Uptodown history for samsung-keyboard via https://samsung-android-honeyboard.en.uptodown.com/android/versions
+2026-12-27 05:37:33 ⏭️ browser fallback: skipping samsung-android-honeyboard.id.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:33 ⏭️ browser fallback: skipping samsung-android-honeyboard.jp.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:33 ⏭️ browser fallback: skipping samsung-android-honeyboard.cn.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:33 🌐 browser fallback: rendering Uptodown history for samsung-keyboard via https://com-samsung.en.uptodown.com/android/versions
+2026-12-27 05:37:36 ⏭️ browser fallback: skipping com-samsung.id.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:36 ⏭️ browser fallback: skipping com-samsung.jp.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:36 ⏭️ browser fallback: skipping com-samsung.cn.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:36 🌐 browser fallback: rendering Uptodown history for samsung-keyboard via https://com-samsung-honeyboard.en.uptodown.com/android/versions
+2026-12-27 05:37:38 ⏭️ browser fallback: skipping com-samsung-honeyboard.id.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:38 ⏭️ browser fallback: skipping com-samsung-honeyboard.jp.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:38 ⏭️ browser fallback: skipping com-samsung-honeyboard.cn.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:38 🌐 browser fallback: rendering Uptodown history for samsung-keyboard via https://samsung.en.uptodown.com/android/versions
+2026-12-27 05:37:41 ⏭️ browser fallback: skipping samsung.id.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:41 ⏭️ browser fallback: skipping samsung.jp.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:41 ⏭️ browser fallback: skipping samsung.cn.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:41 🌐 browser fallback: rendering Uptodown history for samsung-keyboard via https://honeyboard.en.uptodown.com/android/versions
+2026-12-27 05:37:44 ⏭️ browser fallback: skipping honeyboard.id.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:44 ⏭️ browser fallback: skipping honeyboard.jp.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:44 ⏭️ browser fallback: skipping honeyboard.cn.uptodown.com (bot challenge already confirmed there)
+2026-12-27 05:37:44 ⚠️  browser fallback failed for samsung-keyboard: browser discovery failed: browser-apkmirror: no APKMirror release page found for samsung-keyboard 595048400 (5.9.50.48); browser-uptodown: rendered Uptodown lookup failed: samsung-honey-board.en: requested version not present after bounded history expansion; samsung-honey-board.id: BrowserFallbackError: interactive browser challenge persisted at https://samsung-honey-board.id.uptodown.com/android/versions; samsung-honey-board.jp: BrowserFallbackError: interactive browser challenge persisted at h
+2026-12-27 05:37:44 ❌ download_error_code=APK_DOWNLOAD_FAILED
+Traceback (most recent call last):
+  File "/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/scripts/download_apks.py", line 1651, in <module>
+    main()
+  File "/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/scripts/download_apks.py", line 1573, in main
+    input_apk, version = _download(app_name, source, arch)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/scripts/download_apks.py", line 1493, in _download
+    raise failure
+RuntimeError: all APK fallbacks failed for samsung-keyboard: provider errors: apkmirror: exhausted 1 compatible version candidate(s) in 28.8s: 5.9.50.48 (28.8s): ValueError: provider returned no download link; fdroid: exhausted 1 compatible version candidate(s) in 0.2s: 5.9.50.48 (0.2s): ValueError: fdroid: version '595048400 (5.9.50.48)' not found for samsung-keyboard (com.samsung.android.honeyboard); uptodown: exhausted 1 compatible version candidate(s) in 12.0s: 5.9.50.48 (12.0s): ValueError: provider returned no download link; apkpure: exhausted 1 compatible version candidate(s) in 0.9s: 5.9.50.48 (0.9s): ValueError: provider returned no download link; aptoide: exhausted 1 compatible version candidate(s) in 0.6s: 5.9.50.48 (0.6s): HTTPError: HTTP Error 404: ; apkcombo: exhausted 1 compatible version candidate(s) in 0.4s: 5.9.50.48 (0.4s): HTTPError: HTTP Error 410: ; identity errors: aurora-google-play: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; playfetch-current-probe: playfetch Google Play download failed: error: play details: HTTP 404: no such package on this account's storefront (check the spelling, or the title may not be published in this region); apkeep-current-probe: apkeep Google Play fallback produced no usable APKs: Downloading com.samsung.android.honeyboard from Google Play...; fresh-profile-gplaydl: fresh-profile gplaydl exited non-zero: 2026-12-27 05:36:09 HTTP Request: POST http://127.0.0.1:42289/api/auth?email=*** "HTTP/1.1 200 OK"
+  Authenticated with profile: Google Pixel 9a
+2026-12-27 05:36:09 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=com.samsung.android.honeyboard "HTTP/1.1 404 Not Found"
+App not found: com.samsung.android.honeyboard; justapk: APK version mismatch: expected 595048400 (5.9.50.48), actual 591221400 (5.9.12.21); justapk: APK version mismatch: expected 595048400 (5.9.50.48), actual 591221400 (5.9.12.21); apkeep: CalledProcessError: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.samsung.android.honeyboard@5.9.50.48', '.']' returned non-zero exit status 1.; fdroid-archive: ValueError: F-Droid Archive index could not be fetched; browser: BrowserFallbackError: browser discovery failed: browser-apkmirror: no APKMirror release page found for samsung-keyboard 595048400 (5.9.50.48); browser-uptodown: rendered Uptodown lookup failed: samsung-honey-board.en: requested version not present after bounded history expansion; samsung-honey-board.id: BrowserFallbackError: interactive browser challenge persisted at https://samsung-honey-board.id.uptodown.com/android/versions; samsung-honey-board.jp: BrowserFallbackError: interactive browser challenge persisted at h
+===== Japan fallback download =====
+2026-12-27 05:37:55 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)
+2026-12-27 05:37:56 cli: INFO: Package name: com.samsung.android.honeyboard
+2026-12-27 05:37:56 cli: Most common compatible versions:
+2026-12-27 05:37:56 cli: 	5.9.50.48 [versionCodes: ARM64_V8A=595048400, ARMEABI_V7A=595048400, X86_64=595048400, X86=595048400] (23 patches)
+2026-12-27 05:37:56 cli: 
+2026-12-27 05:37:56 list-versions for com.samsung.android.honeyboard took 1.9s
+2026-12-27 05:37:56 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)', 'INFO: Package name: com.samsung.android.honeyboard', 'Most common compatible versions:', '\t5.9.50.48 [versionCodes: ARM64_V8A=595048400, ARMEABI_V7A=595048400, X86_64=595048400, X86=595048400] (23 patches)']
+2026-12-27 05:37:56 CLI parsed compatible versions: ['595048400 (5.9.50.48)']
+2026-12-27 05:37:58 📦 Using pre-downloaded tools from tools/heval (2 files)
+2026-12-27 05:37:58 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-27 05:38:00 cli: INFO: Package name: com.samsung.android.honeyboard
+2026-12-27 05:38:00 cli: Most common compatible versions:
+2026-12-27 05:38:00 cli: 	5.9.50.48 [versionCodes: ARM64_V8A=595048400, ARMEABI_V7A=595048400, X86_64=595048400, X86=595048400] (23 patches)
+2026-12-27 05:38:00 cli: 
+2026-12-27 05:38:00 list-versions for com.samsung.android.honeyboard took 2.0s
+2026-12-27 05:38:00 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.samsung.android.honeyboard', 'Most common compatible versions:', '\t5.9.50.48 [versionCodes: ARM64_V8A=595048400, ARMEABI_V7A=595048400, X86_64=595048400, X86=595048400] (23 patches)']
+2026-12-27 05:38:00 CLI parsed compatible versions: ['595048400 (5.9.50.48)']
+2026-12-27 05:39:00 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 0 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 7.4s
+2026-12-27 05:39:09 F-Droid index metadata status=502 url=https://f-droid.org/repo/index-v2.json
+2026-12-27 05:39:09 HTTP 502 from https://f-droid.org/archive/index-v2.json (attempt 1/2); retrying in 8.8s
+2026-12-27 05:39:19 F-Droid index metadata status=502 url=https://f-droid.org/archive/index-v2.json
+2026-12-27 05:39:19 APKPure history metadata status=200 package=com.samsung.android.honeyboard
+2026-12-27 05:39:19 APKPure history metadata found 3 release row(s) for com.samsung.android.honeyboard
+2026-12-27 05:39:20 APKPure CMS archive found 0 release row(s) for com.samsung.android.honeyboard
+2026-12-27 05:39:22 Uptodown API byPackagename status=526 package=com.samsung.android.honeyboard
+2026-12-27 05:39:22 Uptodown API package search status=526 package=com.samsung.android.honeyboard
+2026-12-27 05:39:41 Uptodown exact current metadata status=200 package=com.samsung.android.honeyboard
+2026-12-27 05:39:45 APKCombo identity lookup failed for com.samsung.android.honeyboard: HTTP Error 410: 
+2026-12-27 05:39:45 🧩 Patch-compatible release identities for samsung-keyboard: 595048400 (5.9.50.48)
+2026-12-27 05:39:45 🪪 Google Play resolved versionCode 595048400 from CLI [versionCodes: ...] for com.samsung.android.honeyboard 5.9.50.48
+2026-12-27 05:39:45 versionCode resolution source for com.samsung.android.honeyboard 5.9.50.48: patch-cli-metadata
+2026-12-27 05:39:45 🔐 Trying fast gplaydl Google Play path: package=com.samsung.android.honeyboard exact-versionCode=595048400 (5.9.50.48)
+2026-12-27 05:39:47 ⚠️  Fast gplaydl failed for com.samsung.android.honeyboard: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-27 05:39:47 🔐 Downloading current release through playfetch Google Play: package=com.samsung.android.honeyboard device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-27 05:39:50 ⚠️  playfetch current release did not satisfy exact 595048400 (5.9.50.48) for com.samsung.android.honeyboard; trying apkeep
+2026-12-27 05:39:50 🔐 Downloading current release through apkeep Google Play: package=com.samsung.android.honeyboard device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-27 05:39:54 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-27 05:40:00    clone/patch/build finished in 6s
+2026-12-27 05:40:02 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-27 05:40:02 🔐 Retrying Google Play with a fresh local JP device profile: package=com.samsung.android.honeyboard exact-versionCode=595048400 (5.9.50.48)
+2026-12-27 05:40:08 ⚠️  Google Play rescue download failed for samsung-keyboard (595048400 (5.9.50.48)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; playfetch-current-probe: playfetch Google Play download failed: error: play details: HTTP 404: no such package on this account's storefront (check the spelling, or the title may not be published in this region); apkeep-current-probe: apkeep Google Play fallback produced no usable APKs: Downloading com.samsung.android.honeyboard from Google Play...; fresh-profile-gplaydl: fresh-profile gplaydl exited non-zero: 2026-12-27 05:40:06 HTTP Request: POST http://127.0.0.1:41083/api/auth?email=*** "HTTP/1.1 200 OK"
+  Authenticated with profile: Google Pixel 9a
+2026-12-27 05:40:07 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=com.samsung.android.honeyboard "HTTP/1.1 404 Not Found"
+App not found: com.samsung.android.honeyboard; trying next candidate or fallback downloaders
+2026-12-27 05:40:08 ⏭️  Circuit-open provider(s) skipped: fdroid, uptodown, apkpure, aptoide, apkcombo
+2026-12-27 05:40:08 🔍 apkmirror: trying compatible version 595048400 (5.9.50.48) for samsung-keyboard
+2026-12-27 05:40:10 APKMirror release resolved directly: https://www.apkmirror.com/apk/samsung-electronics-co-ltd/samsung-honey-board/samsung-keyboard-5-9-50-48-release/
+2026-12-27 05:40:10 APKMirror discovered versionCode 595048400 for com.samsung.android.honeyboard 5.9.50.48
+2026-12-27 05:40:10 APKMirror selected variant (score=105): https://www.apkmirror.com/apk/samsung-electronics-co-ltd/samsung-honey-board/samsung-keyboard-5-9-50-48-release/samsung-keyboard-5-9-50-48-android-apk-download/ [5.9.50.48 APK 9ca5 595048400 December 2, 2026 arm64-v8a Android 13+ nodpi]
+2026-12-27 05:41:19 URL: https://eb5e7388c3df147b74dd2379b7cf8323.r2.cloudflarestorage.com/downloadprod/wp-content/uploads/2026/12/30/6b0fec2e665a5/com.samsung.android.honeyboard_5.9.50.48-595048400_minAPI33%28arm64-v8a%29%28nodpi%29_apkmirror.com.apk [109820916/109820916] -> "samsung-keyboard-apkmirror-5.9.50.48.apk" [1]
+2026-12-27 05:41:20 Observed signer certificate SHA-256 for samsung-keyboard-apkmirror-5.9.50.48.apk: 34df0e7a9f1cf1892e45c056b4973cd81ccf148a4050d11aea4ac5a65f900a42
+2026-12-27 05:41:22 Japanese resources: present (aapt resource configuration)
+2026-12-27 05:41:22 📥 Staged integrity-checked APK cache candidate: com.samsung.android.honeyboard 5.9.50.48 (apkmirror, profile=apkmirror-arm64-v8a-generic-v1)
+2026-12-27 05:41:23 🧾 Recorded base APK source: samsung-keyboard 5.9.50.48 -> APKMirror
+2026-12-27 05:41:23 ✅ apkmirror: downloaded samsung-keyboard v5.9.50.48 -> samsung-keyboard-apkmirror-5.9.50.48.apk
+2026-12-27 05:41:23 ⏱️  apkmirror: candidate 5.9.50.48 for samsung-keyboard succeeded in 75.7s
+2026-12-27 05:41:24 Observed signer certificate SHA-256 for samsung-keyboard-apkmirror-5.9.50.48.apk: 34df0e7a9f1cf1892e45c056b4973cd81ccf148a4050d11aea4ac5a65f900a42
+2026-12-27 05:41:25 Japanese resources: present (aapt resource configuration)
+2026-12-27 05:41:25 🪪 Verified APK identity: package=com.samsung.android.honeyboard versionName=5.9.50.48 versionCode=595048400
+2026-12-27 05:41:25 Downloaded samsung-keyboard v5.9.50.48 from the provider chain into base-apk-input/samsung-keyboard-heval-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-27 05:35:01 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60001 milliseconds with 0 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 9.5s
+2026-12-27 05:35:23 APKCombo identity lookup failed for com.samsung.android.honeyboard: HTTP Error 410: 
+2026-12-27 05:35:32 ⚠️  Fast gplaydl failed for com.samsung.android.honeyboard: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the c
+2026-12-27 05:36:10 ⚠️  Google Play rescue download failed for samsung-keyboard (595048400 (5.9.50.48)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configur
+2026-12-27 05:36:38 ⚠️  apkmirror: compatible version 5.9.50.48 failed for samsung-keyboard after 28.8s: ValueError: provider returned no download link
+2026-12-27 05:36:38 ❌ apkmirror: exhausted 1 compatible version candidate(s) for samsung-keyboard in 28.8s
+2026-12-27 05:36:39 ⚠️  fdroid: compatible version 5.9.50.48 failed for samsung-keyboard after 0.2s: ValueError: fdroid: version '595048400 (5.9.50.48)' not found for samsung-keyboard (com.samsung.android.honeyboard)
+2026-12-27 05:36:39 ❌ fdroid: exhausted 1 compatible version candidate(s) for samsung-keyboard in 0.2s
+2026-12-27 05:36:51 ⚠️  uptodown: compatible version 5.9.50.48 failed for samsung-keyboard after 12.0s: ValueError: provider returned no download link
+2026-12-27 05:36:51 ❌ uptodown: exhausted 1 compatible version candidate(s) for samsung-keyboard in 12.0s
+2026-12-27 05:36:52 APKPure direct endpoints failed for samsung-keyboard 595048400 (5.9.50.48): APK: interactive bot protection returned HTTP 403 for https://apkpure.com/samsung-honey-board/com.samsung.android.honeyboard/versions; XAPK: interactive bot protection already detected for d.apkpure.net
+2026-12-27 05:36:52 Failed to fetch download link for samsung-keyboard v595048400: interactive bot protection already detected for apkpure.com
+2026-12-27 05:36:52 Failed to fetch download link for samsung-keyboard v5.9.50.48: interactive bot protection already detected for apkpure.com
+2026-12-27 05:36:52 ⚠️  apkpure: compatible version 5.9.50.48 failed for samsung-keyboard after 0.9s: ValueError: provider returned no download link
+2026-12-27 05:36:52 ❌ apkpure: exhausted 1 compatible version candidate(s) for samsung-keyboard in 0.9s
+2026-12-27 05:36:52 aptoide: exact versionCode API lookup failed for com.samsung.android.honeyboard 595048400 (5.9.50.48): HTTP Error 404:
+2026-12-27 05:36:52 aptoide: public frontend lookup failed package=com.samsung.android.honeyboard locale=en: interactive bot protection returned HTTP 403 for https://samsung-keyboard.en.aptoide.com/versions
+2026-12-27 05:36:52 aptoide: public frontend lookup failed package=com.samsung.android.honeyboard locale=en: interactive bot protection already detected for samsung-keyboard.en.aptoide.com
+2026-12-27 05:36:52 aptoide: public frontend lookup failed package=com.samsung.android.honeyboard locale=en: interactive bot protection already detected for samsung-keyboard.en.aptoide.com
+2026-12-27 05:36:52 aptoide: public frontend lookup failed package=com.samsung.android.honeyboard locale=en: interactive bot protection already detected for samsung-keyboard.en.aptoide.com
+2026-12-27 05:36:52 ⚠️  aptoide: compatible version 5.9.50.48 failed for samsung-keyboard after 0.6s: HTTPError: HTTP Error 404: 
+2026-12-27 05:36:52 ❌ aptoide: exhausted 1 compatible version candidate(s) for samsung-keyboard in 0.6s
+2026-12-27 05:36:53 ⚠️  apkcombo: compatible version 5.9.50.48 failed for samsung-keyboard after 0.4s: HTTPError: HTTP Error 410: 
+2026-12-27 05:36:53 ❌ apkcombo: exhausted 1 compatible version candidate(s) for samsung-keyboard in 0.4s
+  apk20 failed: [apk20] Package not found: com.samsung.android.honeyboard
+  fdroid failed: 502 Server Error: Bad Gateway for url: https://f-droid.org/api/v1/packages/com.samsung.android.honeyboard
+2026-12-27 05:37:01 ⚠️  apkeep fallback failed for samsung-keyboard: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.samsung.android.honeyboard@5.9.50.48', '.']' returned non-zero exit status 1.
+2026-12-27 05:37:01 ⚠️  fdroid-archive fallback failed for samsung-keyboard: F-Droid Archive index could not be fetched
+2026-12-27 05:37:44 ⚠️  browser fallback failed for samsung-keyboard: browser discovery failed: browser-apkmirror: no APKMirror release page found for samsung-keyboard 595048400 (5.9.50.48); browser-uptodown: rendered Uptodown lookup failed: samsung-honey-board.en: requested version not present after bounded history expansion; samsung-honey-board.id: BrowserFallbackError: interactive browser challenge persisted at https://samsung-honey-board.id.uptodown.com/android/versions; samsung-honey-board.
+2026-12-27 05:37:44 ❌ download_error_code=APK_DOWNLOAD_FAILED
+Traceback (most recent call last):
+RuntimeError: all APK fallbacks failed for samsung-keyboard: provider errors: apkmirror: exhausted 1 compatible version candidate(s) in 28.8s: 5.9.50.48 (28.8s): ValueError: provider returned no download link; fdroid: exhausted 1 compatible version candidate(s) in 0.2s: 5.9.50.48 (0.2s): ValueError: fdroid: version '595048400 (5.9.50.48)' not found for samsung-keyboard (com.samsung.android.honeyboard); uptodown: exhausted 1 compatible version candidate(s) in 12.0s: 5.9.50.48 (12.0s): ValueError:
+App not found: com.samsung.android.honeyboard; justapk: APK version mismatch: expected 595048400 (5.9.50.48), actual 591221400 (5.9.12.21); justapk: APK version mismatch: expected 595048400 (5.9.50.48), actual 591221400 (5.9.12.21); apkeep: CalledProcessError: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.samsung.android.honeyboard@5.9.50.48', '.']' returned non-zero exit status 1.; fdroid-archive: ValueError: F-Droid Archive index could not be fe
+2026-12-27 05:39:00 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 0 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 7.4s
+2026-12-27 05:39:45 APKCombo identity lookup failed for com.samsung.android.honeyboard: HTTP Error 410: 
+2026-12-27 05:39:47 ⚠️  Fast gplaydl failed for com.samsung.android.honeyboard: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the c
+2026-12-27 05:40:08 ⚠️  Google Play rescue download failed for samsung-keyboard (595048400 (5.9.50.48)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configur
+EOF

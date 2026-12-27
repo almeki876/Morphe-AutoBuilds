@@ -1,0 +1,98 @@
+app=samsung-keyboard
+source=heval
+source_name=heval
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52062700546
+apk=samsung-keyboard-arm64-v8a-heval-v5.9.50.48.apk
+
+traceback_or_error_tail<<EOF
+INFO: Faster suggestion animations: Lzh/j;-><clinit> reads the speed class through Look
+INFO: Applied: Faster suggestion animations
+Dec 27, 2026 5:42:46 AM app.template.patches.samsungkeyboard.look.LookPatchesKt frostedGlassPatch$lambda$0
+INFO: Frosted glass: theme in onCreate, blur set up in onComputeInsets, background 0x7f0a04fb
+INFO: Applied: Frosted glass
+Dec 27, 2026 5:42:46 AM app.template.patches.samsungkeyboard.features.ClipboardPatchesKt hideClipboardPreviewsPatch$lambda$0
+INFO: Hide clipboard previews: 3 texts and 3 pictures of Ltu0/h;, copied at Ll11/a;->b:J; suggestion strip: [Lon/a$a$b;, Lon/a$a$c;, Lon/a$a$a;]
+INFO: Applied: Hide clipboard previews
+INFO: Applied: Hide new badges
+Dec 27, 2026 5:42:47 AM app.template.patches.samsungkeyboard.hide.HidePatchesKt hidePredictiveTextPromptPatch$lambda$0
+INFO: Hide predictive text download prompt: 8 reads in 13 methods
+INFO: Applied: Hide predictive text download prompt
+INFO: Applied: Key vibration length
+INFO: Applied: No GIF tracking
+Dec 27, 2026 5:42:47 AM app.template.patches.samsungkeyboard.features.FeaturePatchesKt gateFloatingFlag
+INFO: One-handed keyboard: Lzh/j;->K8:Z is true on every phone while samsungkeyboard.one_handed is on
+INFO: Applied: One-handed keyboard
+Dec 27, 2026 5:42:47 AM app.template.patches.samsungkeyboard.features.SwipeGesturesPatchKt ownSwipeGesturesPatch$lambda$0
+INFO: Own swipe gestures: list made in Lqh0/b;->F (own gestures: z), handed out by Lqh0/b;->p
+INFO: Applied: Own swipe gestures
+Dec 27, 2026 5:42:47 AM app.template.patches.samsungkeyboard.features.ClipboardPatchesKt pasteAsPlainTextPatch$lambda$0
+INFO: Paste as plain text: Ltu0/l;->g asks at 5 (text Ll11/a;->h:Ljava/lang/String;)
+INFO: Applied: Paste as plain text
+Dec 27, 2026 5:42:47 AM app.template.patches.samsungkeyboard.features.FeaturePatchesKt restoreKeyVibrationPatch$lambda$0
+INFO: Restore key vibration: Lzh/j;->p6:Z is true on every phone while the switch is on
+INFO: Applied: Restore key vibration
+Dec 27, 2026 5:42:47 AM app.template.patches.samsungkeyboard.features.FeaturePatchesKt gateFloatingFlag
+INFO: Swipe cursor control: Lzh/j;->T5:Z is true on every phone while samsungkeyboard.swipe_cursor is on
+INFO: Applied: Swipe cursor control
+Dec 27, 2026 5:42:47 AM app.template.patches.samsungkeyboard.look.LookPatchesKt voiceInputWithoutNavButtonPatch$lambda$0
+INFO: Voice input without navigation bar button: 1 checks in [Lwr0/h;->b]
+INFO: Applied: Voice input without navigation bar button
+INFO: Applied: Patch settings
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 312 unchanged extension classes to 2 DEX files
+INFO: Changed 380 of 39209 classes to mutable
+INFO: Writing 380 new classes to new DEX files
+INFO: Processing 380 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-samsung-keyboard-arm64-v8a/patching-1798350157302/patcher/patched/newDex
+INFO: Stripped 373 modified and 0 removed classes from 5 original DEX files
+INFO: Carried the baseline profile over to 6 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 3307 of 6240 files on request
+INFO: Unescaping strings
+INFO: Post-processing package name change
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 6872 of 12398 values in 3 files, 94 resource files and 0 configurations of patches for com.samsung.android.honeyboard
+INFO: Reusing 5654 unchanged archive entries, rebuilding 96 entries, dropping 86 entries, leaving out 10 replaced entries
+INFO: Resource APK scan: 500ms write: 900ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/samsung-keyboard-arm64-v8a-patch-v5.9.50.48.apk
+INFO: Patching took 13.5 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-samsung-keyboard-arm64-v8a.json
+2026-12-27 05:42:51 Anddea custom icon proof skipped for samsung-keyboard-arm64-v8a-patch-v5.9.50.48.apk (APP_NAME='samsung-keyboard', SOURCE='heval')
+2026-12-27 05:42:51 Validated patched APK: 89737953 bytes (ABIs: arm64-v8a)
+2026-12-27 05:42:54 Normalized patched APK ZIP headers
+2026-12-27 05:42:54 Anddea custom icon proof skipped for samsung-keyboard-arm64-v8a-patch-v5.9.50.48.apk (APP_NAME='samsung-keyboard', SOURCE='heval')
+2026-12-27 05:42:56 Japanese resources: present (aapt resource configuration)
+2026-12-27 05:42:56 patched output identity mismatch: verified app.heval.honeyboard 5.9.50.48 (595048400)
+2026-12-27 05:42:56 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-27 05:42:56 [SIZE] patched: 88244533 bytes (samsung-keyboard-arm64-v8a-patch-v5.9.50.48.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-27 05:43:00 Japanese resources: present (aapt resource configuration)
+2026-12-27 05:43:01 signed output identity mismatch: verified app.heval.honeyboard 5.9.50.48 (595048400)
+2026-12-27 05:43:01 [SIZE] signed: 88833059 bytes (samsung-keyboard-arm64-v8a-heval-v5.9.50.48.apk)
+✅ APK built: samsung-keyboard-arm64-v8a-heval-v5.9.50.48.apk
+✅ Built arm64-v8a: samsung-keyboard-arm64-v8a-heval-v5.9.50.48.apk
+
+🎯 1 APK(s) built for 'samsung-keyboard':
+   📱 samsung-keyboard-arm64-v8a-heval-v5.9.50.48.apk
+EOF
+
+error_lines<<EOF
+Name: Log filter update errors
+Description: Writes AdGuard's filter update errors to the system log.
+Name: Retry failed filter downloads
+Description: Hides the promotion and report cards above the feed. A card about a failed payment stays.
+2026-12-27 05:42:35 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF
