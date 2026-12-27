@@ -361,5 +361,36 @@ class PublicationCrossCheckTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 status.load_skipped_legs(config)
 
+    def test_unpublished_attempted_version_never_ok(self) -> None:
+        # gmail type: attempted version is shown (HQ-L2) with no
+        # release date, but status must stay Failing, never OK.
+        english = status.render(
+            {"apk_gmail__bearinmindcat": "2026.11.02.Release"},
+            [("gmail", "bearinmindcat")], {}, "en",
+            {("gmail", "bearinmindcat"): "failure"},
+            details={("gmail", "bearinmindcat"):
+                     {"version": "2026.11.02.Release"}},
+        )
+        self.assertIn("`2026.11.02.Release`", english)
+        self.assertIn("| — | Failing", english)
+        self.assertNotIn("| OK |", english)
+
+    def test_tag_without_published_version_is_not_ok(self) -> None:
+        english = status.render(
+            {}, [("xrecorder", "hoodles")],
+            {("xrecorder", "hoodles"): "2026.12.24.0859"}, "en", {},
+        )
+        self.assertNotIn("| OK |", english)
+        self.assertIn("Not yet built", english.splitlines()[-1])
+
+    def test_published_version_without_tag_is_not_ok(self) -> None:
+        english = status.render(
+            {}, [("gboard", "jason")], {}, "en",
+            {("gboard", "jason"): "success"},
+            published={("gboard", "jason"): "18.0.3"},
+        )
+        self.assertIn("Status unknown", english)
+        self.assertNotIn("| OK |", english)
+
 if __name__ == "__main__":
     unittest.main()

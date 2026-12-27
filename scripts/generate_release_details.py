@@ -803,8 +803,12 @@ def _write_variant(
     )
 
 
+# Parentheses are part of real version strings (mega
+# "16.12(262370820)(dcdf0a7f27)", nova-launcher "88600 (8.8.6)");
+# brackets/backticks stay rejected so a status value can never
+# become a Markdown link or code span in the notes.
 _BELOW_MAXIMUM_VERSION_RE = re.compile(
-    r"^[A-Za-z0-9][A-Za-z0-9.+_\- ]{0,63}$"
+    r"^[A-Za-z0-9][A-Za-z0-9.+_\- ()]{0,63}$"
 )
 
 
@@ -831,7 +835,6 @@ def _below_maximum_lines(
             source = str(report.get("source") or "")
             if (app, source) in seen:
                 continue
-            seen.add((app, source))
             status = _matching_status_file(
                 download_results, app, source, "download"
             )
@@ -859,6 +862,10 @@ def _below_maximum_lines(
                     f"malformed for {app}/{source}; note omitted"
                 )
                 continue
+            # Only an emitted row deduplicates: a duplicate report
+            # whose status file is missing/malformed must not hide
+            # a later report that carries both fields.
+            seen.add((app, source))
             rows.append((app, source, published, maximum))
     if not rows:
         return []

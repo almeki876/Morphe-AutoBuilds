@@ -82,7 +82,7 @@ class SkippedLegTests(unittest.TestCase):
             {"app": "minecraft", "bundle": "hajs110208", "variant": None,
              "status": "Not yet built", "downloads": [], "patches": []},
             {"app": "youtube", "bundle": "morphe", "variant": None,
-             "status": "OK",
+             "status": "OK", "version": "21.23.492",
              "downloads": [{"url": "https://example.invalid/releases/"
                                     "download/2026.12.26.2313/y.apk",
                             "releaseTag": "2026.12.26.2313",
@@ -114,6 +114,71 @@ class SkippedLegTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(OSError):
                 site.refresh_skipped_legs(cat, Path(tmp) / "missing.json")
+
+
+class CatalogConsistencyTests(unittest.TestCase):
+    """2026-12-27 follow-up: OK/version/downloads must agree."""
+
+    def _leg(self, **overrides):
+        leg = {
+            "app": "gboard", "bundle": "vortexnode",
+            "variant": "GboardSamsung", "status": "OK",
+            "version": "18.8.3",
+            "downloads": [{"url": "https://example.invalid/releases/"
+                                   "download/2026.12.26.2313/g.apk",
+                           "releaseTag": "2026.12.26.2313",
+                           "isOld": False}],
+            "patches": [{"name": "p"}],
+        }
+        leg.update(overrides)
+        return leg
+
+    def test_validate_rejects_ok_without_version(self) -> None:
+        errs, _ = site.validate(_catalog([self._leg(version=None)]))
+        self.assertTrue(any("OKなのに" in e for e in errs), errs)
+
+    def test_validate_rejects_ok_without_downloads(self) -> None:
+        errs, _ = site.validate(_catalog([self._leg(downloads=[])]))
+        self.assertTrue(any("OKなのに" in e for e in errs), errs)
+
+    def test_validate_rejects_not_yet_built_with_downloads(self) -> None:
+        errs, _ = site.validate(
+            _catalog([self._leg(status="Not yet built")])
+        )
+        self.assertTrue(
+            any("Not yet builtなのに" in e for e in errs), errs
+        )
+
+    def test_variant_key_matches_source_id_and_display_variant(self) -> None:
+        self.assertEqual(
+            site._variant_key("gboard-samsung"),
+            site._variant_key("GboardSamsung"),
+        )
+        self.assertNotEqual(
+            site._variant_key("gboard-samsung"),
+            site._variant_key("pixelboard"),
+        )
+
+    def test_search_site_regenerates_after_successful_build(self) -> None:
+        # Build-persist commits are [skip ci]; without workflow_run
+        # a newly published leg stayed "Not yet built" until 23:30.
+        workflow = (
+            ROOT / ".github" / "workflows" / "search-site.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("workflow_run:", workflow)
+        self.assertIn('"Build and Release APKs"', workflow)
+        self.assertIn(
+            "github.event.workflow_run.conclusion == 'success'",
+            workflow,
+        )
+
+    def test_published_legs_not_in_warn_allow(self) -> None:
+        for leg in ("gboard×vortexnode", "gboard×nanbeimerco",
+                    "gboard×akshayykadam",
+                    "samsung-internet×sbrowserx",
+                    "swiftkey×swiftkey-gigaam"):
+            self.assertNotIn(f"未リリース?: {leg}", site.WARN_ALLOW)
+            self.assertNotIn(f"パッチ記録なし: {leg}", site.WARN_ALLOW)
 
 
 if __name__ == "__main__":

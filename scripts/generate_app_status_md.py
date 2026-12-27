@@ -435,8 +435,11 @@ _TEXT = {
             "Generated from `last-tags.json` and the release-details "
             "archive, and regenerated whenever build results are "
             "persisted or the download catalogs are refreshed. The "
-            "Status column comes from `run-outcomes-history.jsonl` "
-            "when it exists; without it every row says Not yet built."
+            "Status column cross-checks `run-outcomes-history.jsonl` "
+            "against publication evidence: OK requires a version "
+            "and a successful release, intentional holds read Skipped "
+            "with their reason, and failure/withheld rows are never "
+            "overwritten by older publication evidence."
         ),
         "header": (
             "| App | Patch source | Last built version | "
@@ -463,7 +466,9 @@ _TEXT = {
         "intro": (
             "設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。"
             "`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。"
-            "状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。"
+            "状態の列は `run-outcomes-history.jsonl` と公開実績を突き合わせて表示します。"
+            "OKはバージョンと成功リリースの両方がある場合のみで、意図的な保留は理由付きでスキップと表示し、"
+            "失敗・差し止めは過去の公開実績で上書きしません。"
         ),
         "header": "| アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |",
         "status": {
@@ -626,14 +631,10 @@ def render(
             # published version/date) rendered OK.  Publication
             # evidence wins over a missing record, and OK requires
             # it.  failure/cancelled/withheld are never overwritten.
-            has_published = bool(
-                tag
-                or str((published or {}).get((app, source)) or "").strip()
-                or (
-                    integrated
-                    and str((published or {}).get(integrated) or "").strip()
-                )
-            )
+            # Both halves are required: a tag without a published
+            # version (or the reverse) is not evidence a user can
+            # download that leg, so it must not render OK.
+            has_published = bool(tag and version)
             if outcome in (None, "unrecorded") and has_published:
                 outcome = "success"
             elif outcome == "success" and not has_published:

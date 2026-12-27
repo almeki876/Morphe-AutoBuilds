@@ -320,6 +320,16 @@ class HandoverWiringTests(unittest.TestCase):
         entry = next(iter(payload["days"].values()))
         self.assertEqual(entry["by_source"], {"scan": 3, "recovery": 4})
 
+    def test_record_vt_api_usage_rejects_empty_or_wrong_type_path(self) -> None:
+        from scripts.virustotal_report import record_vt_api_usage
+
+        for bad in ("", "   "):
+            with self.assertRaises(ValueError):
+                record_vt_api_usage(bad, 1, source="scan")
+        for bad in (None, 123):
+            with self.assertRaises(TypeError):
+                record_vt_api_usage(bad, 1, source="scan")
+
     def test_scan_usage_recording_survives_missing_ledger_fn(self) -> None:
         from scripts import scan_virustotal
 

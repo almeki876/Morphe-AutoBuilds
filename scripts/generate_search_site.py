@@ -38,24 +38,19 @@ JST = datetime.timezone(datetime.timedelta(hours=9))
 
 # Warnings that are known and accepted. Anything else fails generation.
 WARN_ALLOW = {
-    "未リリース?: gboard×vortexnode",
-    "パッチ記録なし: gboard×vortexnode",
-    "未リリース?: gboard×nanbeimerco",
-    "パッチ記録なし: gboard×nanbeimerco",
-    "未リリース?: gboard×akshayykadam",
-    "パッチ記録なし: gboard×akshayykadam",
-    # 46-leg addition (2026-12-26): nine legs cannot publish yet and
+    # 46-leg addition (2026-12-26): legs that cannot publish yet
     # must show as unreleased, not fail generation.  Reasons:
-    # telegram/samsung-keyboard/samsung-internet/google-camera/gmail
-    # compatible APK unobtainable, gta-san-andreas/minecraft paid,
-    # swiftkey bundle has no compatible version, swift-backup held
-    # by VirusTotal (fail-closed).
+    # telegram/samsung-keyboard/google-camera/gmail compatible APK
+    # unobtainable, gta-san-andreas/minecraft paid, swift-backup
+    # held by VirusTotal (fail-closed).  Published legs
+    # (gboard x3, samsung-internet, swiftkey; 2026-12-27) are NOT
+    # allow-listed: if their downloads/patch records vanish from a
+    # regeneration, generation fails instead of silently
+    # republishing them as "Not yet built".
     "未リリース?: telegram×hushtelegram",
     "パッチ記録なし: telegram×hushtelegram",
     "未リリース?: samsung-keyboard×heval99",
     "パッチ記録なし: samsung-keyboard×heval99",
-    "未リリース?: samsung-internet×sbrowserx",
-    "パッチ記録なし: samsung-internet×sbrowserx",
     "未リリース?: google-camera×euthopiar",
     "パッチ記録なし: google-camera×euthopiar",
     "未リリース?: gmail×bearinmindcat",
@@ -64,8 +59,6 @@ WARN_ALLOW = {
     "パッチ記録なし: gta-san-andreas×gtasa-de",
     "未リリース?: minecraft×hajs110208",
     "パッチ記録なし: minecraft×hajs110208",
-    "未リリース?: swiftkey×swiftkey-gigaam",
-    "パッチ記録なし: swiftkey×swiftkey-gigaam",
     "未リリース?: swift-backup×okish",
     "パッチ記録なし: swift-backup×okish",
     # Five legs fixed by output-identity declarations on 2026-12-26;
@@ -140,6 +133,18 @@ def fetch_stars(bundle: dict, token: str | None) -> int | None:
         return None
 
 
+def _variant_key(value: object) -> str:
+    """Alphanumeric-lowercase key for variant/source matching.
+
+    Release-details variant directories carry config source ids
+    ("gboard-samsung") while seed legs carry display variants
+    ("GboardSamsung"); exact/lowercase comparison never matched,
+    so that leg kept version=null while downloads rendered it OK
+    (2026-12-27 catalog).  Separators/case are not identity.
+    """
+    return re.sub(r"[^a-z0-9]", "", str(value or "").lower())
+
+
 def refresh_patch_records(cat: dict) -> None:
     """Overlay newest release-details build-report.json onto each leg.
 
@@ -180,7 +185,11 @@ def refresh_patch_records(cat: dict) -> None:
                 if slug_alias.get(r["slug"], r["slug"]) == leg["app"]
                 and (r["variant"] in (leg["bundle"], leg.get("variant"))
                      or variant_alias.get(r["variant"]) == leg["bundle"]
-                     or r["variant"].lower() == (leg.get("variant") or "").lower()
+                     or (
+                         _variant_key(leg.get("variant"))
+                         and _variant_key(r["variant"])
+                         == _variant_key(leg.get("variant"))
+                     )
                      or r["report"].get("source_name") == leg["bundle"])]
         # variant directory names are source ids; require app match above
         cand = [r for r in cand if slug_alias.get(r["slug"], r["slug"]) == leg["app"]]
@@ -441,6 +450,21 @@ def validate(cat: dict) -> tuple[list[str], list[str]]:
                 f"supportedVersionが既知experimental値: {key} "
                 f"{leg['supportedVersion']}"
             )
+        # Status/version/downloads must agree (2026-12-27: gboard
+        # vortexnode rendered OK with version=null; published
+        # samsung-internet/swiftkey rendered "Not yet built" from
+        # a stale catalog).  Contradictions fail generation so the
+        # previous site stays live instead of a wrong one.
+        if leg.get("status") == "OK" and (
+            not leg.get("version") or not leg.get("downloads")
+        ):
+            errs.append(
+                f"OKなのにversion/downloadsなし: {key} "
+                f"version={leg.get('version')!r} "
+                f"downloads={len(leg.get('downloads') or [])}"
+            )
+        if leg.get("status") == "Not yet built" and leg.get("downloads"):
+            errs.append(f"Not yet builtなのにdownloadsあり: {key}")
         if leg.get("status") == "Skipped":
             if not str(leg.get("skipReason") or "").strip():
                 errs.append(f"SkippedにskipReasonなし: {key}")

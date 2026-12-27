@@ -2,9 +2,9 @@
 
 [English](Morphe-AutoBuilds-App-Status.md) | 日本語
 
-設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` がある場合にその記録から表示し、ない場合はすべて未ビルドになります。
+設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` と公開実績を突き合わせて表示します。OKはバージョンと成功リリースの両方がある場合のみで、意図的な保留は理由付きでスキップと表示し、失敗・差し止めは過去の公開実績で上書きしません。
 
-- 生成日時: 2026-12-27 10:51 JST
+- 生成日時: 2026-12-27 11:54 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -120,7 +120,7 @@
 | Obsidian | patchlab | `1.16.2` | 2026-12-26 20:35 | OK |
 | Spotify | spicetify | `9.2.4.2644` | 2026-12-26 20:35 | OK |
 | Apple Music | nich87 | `7.1.0` | 2026-12-26 23:13 | OK |
-| Samsung Keyboard | heval99 | `595048400` | — | 失敗中 — Issue参照: [https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51959119358](https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51959119358) |
+| Samsung Keyboard | heval99 | — | — | 状態不明 |
 | Google Camera | euthopiar | `11.3.038.1025013078.20` | — | スキップ — Supported build is a 2.73GB .apkm bundle, above the 2GiB APK/release-asset limit (APK_TOO_LARGE). Re-check if a device-profile split set under the limit or a split-selection design lands. |
 | Deepseek | hxreborn | `2.10.4` | 2026-12-26 23:13 | OK |
 | Crunchyroll | onmitsu | `3.132.2` | 2026-12-26 20:35 | OK |
@@ -132,7 +132,7 @@
 | Samsung Internet | sbrowserx | `31.0.2.62` | 2026-12-27 10:18 | OK |
 | ChatGPT | loki | `1.2026.349` | 2026-12-26 20:35 | OK |
 | Claude | toidicakhia | `1.261224.19` | 2026-12-26 20:35 | OK |
-| Gmail | bearinmindcat | `2026.11.02.1012472355.Release` | — | 失敗中 — Issue参照: [https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51959119358](https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/51959119358) |
+| Gmail | bearinmindcat | `2026.11.02.1012472355.Release` | — | 失敗中 — Issue参照: [https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52043536568](https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52043536568) |
 | Niconico | al-smilepatch | `9.22.1` | 2026-12-26 20:35 | OK |
 | Nova Launcher | hyzor | `90800 (9.0.8)` | 2026-12-26 20:35 | OK |
 | Simeji | ayufa | `23.8` | 2026-12-26 20:35 | OK |
@@ -247,7 +247,7 @@
 - **Obsidian**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Spotify**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Apple Music**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **Samsung Keyboard**: 順位: Google Play → GitHub → APKMirror → Softonic → Uptodown → F-Droid → APKPure → Aptoide → APKCombo / 最後に成功: — / 根拠: APKCombo 成功0・失敗5・ゲート却下0; APKMirror 成功0・失敗5・ゲート却下0; APKPure 成功0・失敗5・ゲート却下0; Aptoide 成功0・失敗5・ゲート却下0; F-Droid 成功0・失敗5・ゲート却下0; Google Play 成功0・失敗0・ゲート却下0; Uptodown 成功0・失敗3・ゲート却下0
+- **Samsung Keyboard**: 順位: Google Play → APKMirror → GitHub → Softonic → F-Droid → Uptodown → APKPure → Aptoide → APKCombo / 最後に成功: APKMirror / 根拠: APKCombo 成功0・失敗5・ゲート却下0; APKMirror 成功1・失敗6・ゲート却下0; APKPure 成功0・失敗5・ゲート却下0; Aptoide 成功0・失敗5・ゲート却下0; F-Droid 成功0・失敗6・ゲート却下0; Google Play 成功0・失敗0・ゲート却下0; Uptodown 成功0・失敗4・ゲート却下0
 - **Google Camera**: 順位: Google Play → GitHub → APKMirror → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: APKCombo 成功0・失敗3・ゲート却下0; APKMirror 成功0・失敗2・ゲート却下0; APKPure 成功0・失敗1・ゲート却下0; Aptoide 成功0・失敗1・ゲート却下0; F-Droid 成功0・失敗2・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0
 - **Deepseek**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Readera**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
@@ -255,7 +255,7 @@
 - **Grok**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Swiftkey**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Samsung Internet**: 順位: Google Play → APKMirror → GitHub → Uptodown → Softonic → F-Droid → APKPure → Aptoide → APKCombo / 最後に成功: APKMirror / 根拠: APKCombo 成功0・失敗3・ゲート却下0; APKMirror 成功2・失敗3・ゲート却下0; APKPure 成功0・失敗3・ゲート却下0; Aptoide 成功0・失敗3・ゲート却下0; F-Droid 成功0・失敗3・ゲート却下0; Google Play 成功0・失敗5・ゲート却下0
-- **Gmail**: 順位: Google Play → GitHub → APKMirror → Softonic → Uptodown → F-Droid → APKPure → Aptoide → APKCombo / 最後に成功: — / 根拠: APKCombo 成功0・失敗6・ゲート却下0; APKMirror 成功0・失敗4・ゲート却下1; APKPure 成功0・失敗4・ゲート却下0; Aptoide 成功0・失敗4・ゲート却下0; F-Droid 成功0・失敗5・ゲート却下0; Google Play 成功0・失敗5・ゲート却下0; Uptodown 成功0・失敗3・ゲート却下0
+- **Gmail**: 順位: GitHub → Softonic → APKMirror → F-Droid → Uptodown → APKPure → Aptoide → APKCombo → Google Play / 最後に成功: — / 根拠: APKCombo 成功0・失敗7・ゲート却下0; APKMirror 成功0・失敗7・ゲート却下1; APKPure 成功0・失敗6・ゲート却下0; Aptoide 成功0・失敗6・ゲート却下0; F-Droid 成功0・失敗7・ゲート却下0; Google Play 成功0・失敗7・ゲート却下0; Uptodown 成功0・失敗4・ゲート却下0
 - **Niconico**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功1・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功0・失敗0・ゲート却下0
 - **Simeji**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Truth Social**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0

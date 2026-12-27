@@ -539,6 +539,13 @@ def record_vt_api_usage(
     # every caller is covered (2026-12-26: the scan path's str died
     # on path.is_file() and the shared ledger silently lost the
     # scan-side consumption).
+    if isinstance(path, str) and not path.strip():
+        raise ValueError("VT API usage ledger path must not be empty")
+    if not isinstance(path, (str, Path)):
+        raise TypeError(
+            f"VT API usage ledger path must be str or Path, "
+            f"got {type(path).__name__}"
+        )
     path = Path(path)
     if isinstance(requests, bool) or not isinstance(requests, int) or requests < 0:
         raise ValueError(f"requests must be a non-negative int, got {requests!r}")

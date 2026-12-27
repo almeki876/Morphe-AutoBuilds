@@ -468,5 +468,40 @@ class BelowMaximumNotesTests(unittest.TestCase):
             )
         self.assertEqual(lines, [])
 
+    def test_parenthesised_version_renders_note(self) -> None:
+        # Real version formats: mega / nova-launcher parentheses
+        # must not silently drop the note (2026-12-27 follow-up).
+        with tempfile.TemporaryDirectory() as tmp:
+            lines = self._lines(
+                Path(tmp),
+                "below_compatible_maximum=88600 (8.8.6)\n"
+                "compatible_maximum=90800 (9.0.8)\n",
+            )
+        text = "\n".join(lines)
+        self.assertIn("88600 (8.8.6)", text)
+        self.assertIn("90800 (9.0.8)", text)
+
+    def test_duplicate_report_recovers_from_missing_status(self) -> None:
+        # First duplicate has no status file; the second carries
+        # both fields.  Dedup must not hide the usable report,
+        # and the emitted note must appear exactly once.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            download = root / "download"
+            download.mkdir(parents=True)
+            (download / "youtube-revanced-anddea-download.txt").write_text(
+                "below_compatible_maximum=21.13.164\n"
+                "compatible_maximum=21.45.90\n",
+                encoding="utf-8",
+            )
+            lines = details._below_maximum_lines(
+                download,
+                {"youtube": [{"source": "revanced-anddea"},
+                             {"source": "revanced-anddea"}]},
+            )
+        self.assertEqual(
+            sum("21.13.164" in line for line in lines), 1, lines
+        )
+
 if __name__ == "__main__":
     unittest.main()
