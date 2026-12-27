@@ -761,12 +761,25 @@ class DeclaredOutputIdentityTests(unittest.TestCase):
             PatchConfig(app_name="youtube", source="revanced-anddea"),
         )
         self.assertEqual(codes, {"2147483647"})
+        # Gmail has no Morphe bundle-default declaration either; only
+        # its version-code floor (recorded by bot state after the
+        # 2026-12-27 Gmail build, 66160055) may be declared.  Derive
+        # the expectation from the floor registry so future bot-state
+        # floor updates do not stale this test again.
+        from src import version_code_floor
+
+        floors = version_code_floor.load_floors()
         _, codes = _declared_output_identity(
             "com.google.android.gm",
             "morphe",
             PatchConfig(app_name="gmail", source="morphe"),
         )
-        self.assertEqual(codes, set())
+        self.assertEqual(
+            codes,
+            {str(floors["com.google.android.gm"])}
+            if "com.google.android.gm" in floors
+            else set(),
+        )
 
     def test_declared_version_code_rejected_with_other_name(self) -> None:
         with self.assertRaises(ApkIdentityError):

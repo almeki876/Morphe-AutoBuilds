@@ -38,41 +38,24 @@ JST = datetime.timezone(datetime.timedelta(hours=9))
 
 # Warnings that are known and accepted. Anything else fails generation.
 WARN_ALLOW = {
-    # 46-leg addition (2026-12-26): legs that cannot publish yet
-    # must show as unreleased, not fail generation.  Reasons:
-    # telegram/samsung-keyboard/google-camera/gmail compatible APK
-    # unobtainable, gta-san-andreas/minecraft paid, swift-backup
-    # held by VirusTotal (fail-closed).  Published legs
-    # (gboard x3, samsung-internet, swiftkey; 2026-12-27) are NOT
-    # allow-listed: if their downloads/patch records vanish from a
-    # regeneration, generation fails instead of silently
-    # republishing them as "Not yet built".
-    "未リリース?: telegram×hushtelegram",
-    "パッチ記録なし: telegram×hushtelegram",
-    "未リリース?: samsung-keyboard×heval99",
-    "パッチ記録なし: samsung-keyboard×heval99",
+    # Only legs that are still unreleased may warn.  Published legs
+    # are NOT allow-listed: if their downloads/patch records vanish
+    # from a regeneration, generation fails instead of silently
+    # republishing them as "Not yet built" (published-leg guard;
+    # telegram/samsung-keyboard/gmail/google-maps/google-docs/
+    # gemini/meta-ai/discord entries removed 2026-12-27 after
+    # catalog showed them OK).
+    # google-camera: compatible APK unobtainable (skip);
+    # gta-san-andreas/minecraft: paid, no lawful free route (skip);
+    # swift-backup: held by VirusTotal (fail-closed).
     "未リリース?: google-camera×euthopiar",
     "パッチ記録なし: google-camera×euthopiar",
-    "未リリース?: gmail×bearinmindcat",
-    "パッチ記録なし: gmail×bearinmindcat",
     "未リリース?: gta-san-andreas×gtasa-de",
     "パッチ記録なし: gta-san-andreas×gtasa-de",
     "未リリース?: minecraft×hajs110208",
     "パッチ記録なし: minecraft×hajs110208",
     "未リリース?: swift-backup×okish",
     "パッチ記録なし: swift-backup×okish",
-    # Five legs fixed by output-identity declarations on 2026-12-26;
-    # unreleased until their first target build publishes.
-    "未リリース?: google-maps×bearinmindcat",
-    "パッチ記録なし: google-maps×bearinmindcat",
-    "未リリース?: google-docs×jofslash",
-    "パッチ記録なし: google-docs×jofslash",
-    "未リリース?: gemini×gemini-microg",
-    "パッチ記録なし: gemini×gemini-microg",
-    "未リリース?: meta-ai×muse-patches",
-    "パッチ記録なし: meta-ai×muse-patches",
-    "未リリース?: discord×bettercord",
-    "パッチ記録なし: discord×bettercord",
     # Samsung Keyboard is not listed on Google Play (Galaxy Store
     # only), so no Play icon can be fetched.
     "アイコンなし: Samsung Keyboard",

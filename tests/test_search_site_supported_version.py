@@ -230,7 +230,15 @@ class CatalogConsistencyTests(unittest.TestCase):
         for leg in ("gboard×vortexnode", "gboard×nanbeimerco",
                     "gboard×akshayykadam",
                     "samsung-internet×sbrowserx",
-                    "swiftkey×swiftkey-gigaam"):
+                    "swiftkey×swiftkey-gigaam",
+                    "telegram×hushtelegram",
+                    "samsung-keyboard×heval99",
+                    "gmail×bearinmindcat",
+                    "google-maps×bearinmindcat",
+                    "google-docs×jofslash",
+                    "gemini×gemini-microg",
+                    "meta-ai×muse-patches",
+                    "discord×bettercord"):
             self.assertNotIn(f"未リリース?: {leg}", site.WARN_ALLOW)
             self.assertNotIn(f"パッチ記録なし: {leg}", site.WARN_ALLOW)
 
