@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-27T14:14:02+09:00",
+ "generatedAt": "2026-12-27T14:45:50+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -1761,7 +1761,7 @@
    "url": "https://github.com/anddea/revanced-patches",
    "repo": "anddea/revanced-patches",
    "author": "anddea",
-   "stars": 1983,
+   "stars": 1984,
    "description": "🧩 Patches for ReVanced",
    "avatar": "https://avatars.githubusercontent.com/u/70171475?v=4&s=128",
    "accent": "#d88ad5",
@@ -2083,7 +2083,7 @@
    "url": "https://github.com/arandomhooman/hoomans-morphe-patches",
    "repo": "arandomhooman/hoomans-morphe-patches",
    "author": "arandomhooman",
-   "stars": 296,
+   "stars": 295,
    "description": "Patches for morphe",
    "avatar": "https://avatars.githubusercontent.com/u/64605756?u=d5bef1ae1cc2a0f6b71bbbab952772787d862ee0&v=4&s=128",
    "accent": "#966e52",
@@ -2125,7 +2125,7 @@
    "url": "https://github.com/hxreborn/morphe-patches",
    "repo": "hxreborn/morphe-patches",
    "author": "hxreborn",
-   "stars": 938,
+   "stars": 937,
    "description": "🧩 Android patches for Viber, BeReal, MovieBox, Proton Mail, Proton VPN, TeraBox and more. AMOLED themes, ad removal and premium unlocks for 200+ apps with Morphe.",
    "avatar": "https://avatars.githubusercontent.com/u/32096750?u=bf4c96a47acdd191b477547787010f0bf310c017&v=4&s=128",
    "accent": "#b0beb3",
@@ -2335,7 +2335,7 @@
    "url": "https://github.com/nanbeimerco/Panta-Morphe",
    "repo": "nanbeimerco/Panta-Morphe",
    "author": "nanbeimerco",
-   "stars": 40,
+   "stars": 41,
    "description": "",
    "avatar": "https://avatars.githubusercontent.com/u/262254859?v=4&s=128",
    "accent": "#dc9dc2",
@@ -2531,7 +2531,7 @@
    "url": "https://github.com/rushiranpise/Ri-Vanced-Universal-Morphe-Patches",
    "repo": "rushiranpise/Ri-Vanced-Universal-Morphe-Patches",
    "author": "rushiranpise",
-   "stars": 58,
+   "stars": 57,
    "description": "A collection of universal and shared Morphe patches adapted from ReVanced.",
    "avatar": "https://avatars.githubusercontent.com/u/37355997?u=c5a799bd3d52ad19323b23a539a84154dfbc47c5&v=4&s=128",
    "accent": "#3053ca",
@@ -2953,24 +2953,24 @@
      "name": "Disable update check",
      "source": "heval",
      "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
-     "sourceTag": "v4.0.0-dev.8",
-     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.8",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
      "description": null
     },
     {
      "name": "Enable Premium",
      "source": "heval",
      "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
-     "sourceTag": "v4.0.0-dev.8",
-     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.8",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
      "description": null
     },
     {
      "name": "Retry failed filter downloads",
      "source": "heval",
      "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
-     "sourceTag": "v4.0.0-dev.8",
-     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.8",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
      "description": null
     }
    ],
@@ -2995,8 +2995,8 @@
    "patchRecordTag": "2026.12.26.2035",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v4.0.0-dev.8",
-   "bundleReleaseUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.8",
+   "bundleVersion": "v4.0.0-dev.10",
+   "bundleReleaseUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
    "releaseTag": "2026.12.26.2035",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2035"
   },
@@ -15551,14 +15551,309 @@
   {
    "app": "samsung-keyboard",
    "bundle": "heval99",
-   "version": null,
-   "updatedAt": null,
-   "status": "Not yet built",
-   "downloads": [],
-   "patches": [],
-   "excludedPatches": [],
+   "version": "5.9.50.48",
+   "updatedAt": "2026-12-27T14:44:39+09:00",
+   "status": "OK",
+   "downloads": [
+    {
+     "arch": "arm64-v8a",
+     "label": "arm64-v8a",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.1432/samsung-keyboard-arm64-v8a-heval-v5.9.50.48.apk",
+     "releaseTag": "2026.12.27.1432",
+     "isOld": false
+    }
+   ],
+   "patches": [
+    {
+     "name": "Bigger clipboard history",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Bigger emoji history",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Bigger size range",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Change app name",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Change package name",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Delete unpinned clips",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Disable telemetry",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Enable non-One UI ROM support",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Faster backspace",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Faster suggestion animations",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Frosted glass",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Hide clipboard previews",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Hide new badges",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Hide predictive text download prompt",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Key vibration length",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "No GIF tracking",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "One-handed keyboard",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Own swipe gestures",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Paste as plain text",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Restore key vibration",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Swipe cursor control",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Voice input without navigation bar button",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    },
+    {
+     "name": "Patch settings",
+     "source": "heval",
+     "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+     "description": null
+    }
+   ],
+   "excludedPatches": [
+    {
+     "name": "Remove screenshot restriction",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Change version code",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Swipe down to dismiss",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Volume keys move the cursor",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Keyboard Lab",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Clipboard columns",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Toolbar item count",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Autofill in any field",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "More pinned clips",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Text editing buttons",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Show GIFs in every region",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Hide Galaxy AI",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Hide Translate",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Hide Samsung Pass",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Hide store links",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Hide Bitmoji",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Hide tips",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "No contacts access",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Hide space bar label",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Pure black theme",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Stop remote updates",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Always incognito",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Remove internet permission",
+     "reason": "[runtime-skipped-default] default"
+    }
+   ],
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.917830d16b84b24613ebcb1b%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Samsung%20Keyboard%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Esamsung%5C%5C%5C%5C-keyboard-.%2A-heval-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D",
-   "variant": "heval"
+   "variant": "heval",
+   "appliedPatchCount": 23,
+   "outputPackage": "app.heval.honeyboard",
+   "patchRecordTag": "2026.12.27.1432",
+   "patchRecordExact": true,
+   "patchRecordStatus": "exact",
+   "bundleVersion": "v4.0.0-dev.10",
+   "bundleReleaseUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
+   "releaseTag": "2026.12.27.1432",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.27.1432"
   },
   {
    "app": "sd-maid-se",
@@ -15650,40 +15945,40 @@
      "name": "Disable nags",
      "source": "heval",
      "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
-     "sourceTag": "v4.0.0-dev.8",
-     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.8",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
      "description": null
     },
     {
      "name": "Disable telemetry",
      "source": "heval",
      "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
-     "sourceTag": "v4.0.0-dev.8",
-     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.8",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
      "description": null
     },
     {
      "name": "Hide promotions",
      "source": "heval",
      "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
-     "sourceTag": "v4.0.0-dev.8",
-     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.8",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
      "description": null
     },
     {
      "name": "Open in Morphe YouTube apps",
      "source": "heval",
      "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
-     "sourceTag": "v4.0.0-dev.8",
-     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.8",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
      "description": null
     },
     {
      "name": "Spoof signature",
      "source": "heval",
      "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
-     "sourceTag": "v4.0.0-dev.8",
-     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.8",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
      "description": null
     }
    ],
@@ -15712,8 +16007,8 @@
    "patchRecordTag": "2026.12.26.2035",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v4.0.0-dev.8",
-   "bundleReleaseUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.8",
+   "bundleVersion": "v4.0.0-dev.10",
+   "bundleReleaseUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
    "releaseTag": "2026.12.26.2035",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2035"
   },
@@ -16999,8 +17294,8 @@
      "name": "Remove screenshot restriction",
      "source": "heval",
      "sourceUrl": "https://github.com/heval99/Heval-Morphe-Patches",
-     "sourceTag": "v4.0.0-dev.8",
-     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.8",
+     "sourceTag": "v4.0.0-dev.10",
+     "sourceTagUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
      "description": null
     }
    ],
@@ -17012,8 +17307,8 @@
     }
    ],
    "outputPackage": "net.dinglisch.android.taskerm",
-   "bundleVersion": "v4.0.0-dev.8",
-   "bundleReleaseUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.8",
+   "bundleVersion": "v4.0.0-dev.10",
+   "bundleReleaseUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.10",
    "patchRecordTag": "2026.12.26.2313",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
