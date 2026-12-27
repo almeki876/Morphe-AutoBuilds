@@ -1,0 +1,94 @@
+app=samsung-internet
+source=sbrowserx
+source_name=sbrowserx
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52036235281
+apk=samsung-internet-arm64-v8a-sbrowserx-v31.0.2.62.apk
+
+traceback_or_error_tail<<EOF
+Index: 16
+Name: Install Web Apps (WebAPK)
+Description: Enables installing websites as standalone Android WebAPK apps locally without Samsung signature or Samsung WebAPK servers.
+Enabled: true
+2026-12-27 01:30:35 enable_patches=[]  disable_patches=[]
+2026-12-27 01:30:35 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.8.0-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-samsung-internet-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-samsung-internet-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.6.5.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/samsung-internet-arm64-v8a-patch-v31.0.2.62.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apk
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for com.sec.android.app.sbrowser v31.0.2.62...
+INFO: Skipping disabled: Dark Mode: Auto High Contrast (default)
+INFO: Applying 16 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 6188 files can be decoded
+INFO: Building instruction indexes for 47704 classes...
+INFO: Executing patches
+INFO: Applied: AMOLED Black & Bottom Bar Transparency
+INFO: Applied: Auto-close unused tabs: After 1 day
+INFO: Applied: Block third-party cookies by default
+INFO: Applied: Built-in Google Translate engine
+INFO: Applied: Change package and app name
+INFO: Applied: Disable Update Prompts & Badges
+INFO: Applied: External downloader support
+INFO: Applied: Install Web Apps (WebAPK)
+INFO: Applied: Remove 99-Tab Limit
+INFO: Applied: Remove telemetry, promotions & updates
+INFO: Applied: SBrowserX Settings, Extensions & Privacy Core
+INFO: Applied: Third-Party Autofill Support
+INFO: Applied: Unified Dark Mode & True AMOLED Websites
+INFO: Applied: Unlock Chrome Web Store & Extensions
+INFO: Applied: Unlock Compact Layout
+INFO: Applied: Unlock Debug settings menu
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 1740 unchanged extension classes to 1 DEX files
+INFO: Changed 294 of 49445 classes to mutable
+INFO: Writing 294 new classes to new DEX files
+INFO: Processing 294 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-samsung-internet-arm64-v8a/patching-1798335037254/patcher/patched/newDex
+INFO: Stripped 293 modified and 0 removed classes from 5 original DEX files
+INFO: Carried the baseline profile over to 6 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 13 of 6188 files on request
+INFO: Unescaping strings
+INFO: Post-processing package name change
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 0 of 0 values in 0 files, 13 resource files and 0 configurations of patches for com.sec.android.app.sbrowser
+INFO: Reusing 5628 unchanged archive entries, rebuilding 15 entries, dropping 1 entries, leaving out 10 replaced entries
+INFO: Resource APK scan: 300ms write: 3.9s
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/samsung-internet-arm64-v8a-patch-v31.0.2.62.apk
+INFO: Patching took 10.2 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-samsung-internet-arm64-v8a.json
+2026-12-27 01:30:48 Anddea custom icon proof skipped for samsung-internet-arm64-v8a-patch-v31.0.2.62.apk (APP_NAME='samsung-internet', SOURCE='sbrowserx')
+2026-12-27 01:30:48 Validated patched APK: 271451739 bytes (ABIs: arm64-v8a)
+2026-12-27 01:30:51 Normalized patched APK ZIP headers
+2026-12-27 01:30:51 Anddea custom icon proof skipped for samsung-internet-arm64-v8a-patch-v31.0.2.62.apk (APP_NAME='samsung-internet', SOURCE='sbrowserx')
+2026-12-27 01:30:52 Japanese resources: present (aapt resource configuration)
+2026-12-27 01:30:52 patched output identity mismatch: verified sbrowserx.com.sec.android.app.sbrowser 31.0.2.62 (1310262502)
+2026-12-27 01:30:52 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-27 01:30:52 [SIZE] patched: 269308298 bytes (samsung-internet-arm64-v8a-patch-v31.0.2.62.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-27 01:30:59 Japanese resources: present (aapt resource configuration)
+2026-12-27 01:30:59 signed output identity mismatch: verified sbrowserx.com.sec.android.app.sbrowser 31.0.2.62 (1310262502)
+2026-12-27 01:30:59 [SIZE] signed: 269861543 bytes (samsung-internet-arm64-v8a-sbrowserx-v31.0.2.62.apk)
+✅ APK built: samsung-internet-arm64-v8a-sbrowserx-v31.0.2.62.apk
+✅ Built arm64-v8a: samsung-internet-arm64-v8a-sbrowserx-v31.0.2.62.apk
+
+🎯 1 APK(s) built for 'samsung-internet':
+   📱 samsung-internet-arm64-v8a-sbrowserx-v31.0.2.62.apk
+EOF
+
+error_lines<<EOF
+2026-12-27 01:30:35 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

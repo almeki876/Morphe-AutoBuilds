@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "samsung-internet-sbrowserx-arm64-v8a.apk",
+      "sha256": "e19d1cdf552e6c6234e248391e43e211a2e7ef38d8c82a95d4ff4744e0cb2ef1",
+      "size": 295186263,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 59,
+      "timeout": 7,
+      "failure": 1,
+      "unsupported": 7,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/e19d1cdf552e6c6234e248391e43e211a2e7ef38d8c82a95d4ff4744e0cb2ef1/detection",
+      "last_analysis_date": 1798002299,
+      "reanalyzed": false
+    }
+  ]
+}

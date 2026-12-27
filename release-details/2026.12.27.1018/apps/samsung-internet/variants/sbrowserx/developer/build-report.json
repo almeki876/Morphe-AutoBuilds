@@ -1,0 +1,53 @@
+{
+  "app_name": "samsung-internet",
+  "source": "sbrowserx",
+  "patch_source": "sbrowserx",
+  "source_name": "sbrowserx",
+  "version": "31.0.2.62",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 16,
+  "applied_patches": [
+    "AMOLED Black & Bottom Bar Transparency",
+    "Auto-close unused tabs: After 1 day",
+    "Block third-party cookies by default",
+    "Built-in Google Translate engine",
+    "Change package and app name",
+    "Disable Update Prompts & Badges",
+    "External downloader support",
+    "Install Web Apps (WebAPK)",
+    "Remove 99-Tab Limit",
+    "Remove telemetry, promotions & updates",
+    "SBrowserX Settings, Extensions & Privacy Core",
+    "Third-Party Autofill Support",
+    "Unified Dark Mode & True AMOLED Websites",
+    "Unlock Chrome Web Store & Extensions",
+    "Unlock Compact Layout",
+    "Unlock Debug settings menu"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Dark Mode: Auto High Contrast",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "samsung-internet-arm64-v8a-sbrowserx-v31.0.2.62.apk"
+  ],
+  "output_package": "sbrowserx.com.sec.android.app.sbrowser",
+  "output_version_code": 1310262502
+}
