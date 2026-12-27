@@ -102,7 +102,7 @@
   "dieroboter": "v1.7.0",
   "rico": "v1.0.5",
   "mightymichs": "v1.25.0",
-  "heval": "v4.0.0-dev.8",
+  "heval": "v4.0.0-dev.10",
   "shuhaibnc": "v1.19.0",
   "apk_claude": "26122419 (1.261224.19)",
   "apk_ffmpeg-media-encoder": "6131 (6.1.3_1)",
@@ -189,5 +189,6 @@
   "apk_samsung-internet": "1310262502 (31.0.2.62)",
   "sbrowserx": "v1.6.5",
   "apk_swiftkey": "1236598848 (9.13.21.4)",
-  "swiftkey-gigaam": "v0.7.27-gigaam-mods"
+  "swiftkey-gigaam": "v0.7.27-gigaam-mods",
+  "apk_samsung-keyboard": "595048400 (5.9.50.48)"
 }

@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column cross-checks `run-outcomes-history.jsonl` against publication evidence: OK requires a version and a successful release, intentional holds read Skipped with their reason, and failure/withheld rows are never overwritten by older publication evidence.
 
-- Generated: 2026-12-27 11:54 JST
+- Generated: 2026-12-27 14:45 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -120,7 +120,7 @@ Last built version and last successful release (date and time, JST) for every co
 | Obsidian | patchlab | `1.16.2` | 2026-12-26 20:35 | OK |
 | Spotify | spicetify | `9.2.4.2644` | 2026-12-26 20:35 | OK |
 | Apple Music | nich87 | `7.1.0` | 2026-12-26 23:13 | OK |
-| Samsung Keyboard | heval99 | — | — | Status unknown |
+| Samsung Keyboard | heval99 | `5.9.50.48` | 2026-12-27 14:32 | OK |
 | Google Camera | euthopiar | `11.3.038.1025013078.20` | — | Skipped — Supported build is a 2.73GB .apkm bundle, above the 2GiB APK/release-asset limit (APK_TOO_LARGE). Re-check if a device-profile split set under the limit or a split-selection design lands. |
 | Deepseek | hxreborn | `2.10.4` | 2026-12-26 23:13 | OK |
 | Crunchyroll | onmitsu | `3.132.2` | 2026-12-26 20:35 | OK |
@@ -247,7 +247,7 @@ Last built version and last successful release (date and time, JST) for every co
 - **Obsidian**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Spotify**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Apple Music**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
-- **Samsung Keyboard**: Order: Google Play → APKMirror → GitHub → Softonic → F-Droid → Uptodown → APKPure → Aptoide → APKCombo / Last successful: APKMirror / Basis: APKCombo ok 0 / fail 5 / gate-rejected 0; APKMirror ok 1 / fail 6 / gate-rejected 0; APKPure ok 0 / fail 5 / gate-rejected 0; Aptoide ok 0 / fail 5 / gate-rejected 0; F-Droid ok 0 / fail 6 / gate-rejected 0; Google Play ok 0 / fail 0 / gate-rejected 0; Uptodown ok 0 / fail 4 / gate-rejected 0
+- **Samsung Keyboard**: Order: Google Play → APKMirror → GitHub → Softonic → F-Droid → Uptodown → APKPure → Aptoide → APKCombo / Last successful: APKMirror / Basis: APKCombo ok 0 / fail 6 / gate-rejected 0; APKMirror ok 2 / fail 7 / gate-rejected 0; APKPure ok 0 / fail 6 / gate-rejected 0; Aptoide ok 0 / fail 6 / gate-rejected 0; F-Droid ok 0 / fail 7 / gate-rejected 0; Google Play ok 0 / fail 0 / gate-rejected 0; Uptodown ok 0 / fail 5 / gate-rejected 0
 - **Google Camera**: Order: Google Play → GitHub → APKMirror → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: APKCombo ok 0 / fail 3 / gate-rejected 0; APKMirror ok 0 / fail 2 / gate-rejected 0; APKPure ok 0 / fail 1 / gate-rejected 0; Aptoide ok 0 / fail 1 / gate-rejected 0; F-Droid ok 0 / fail 2 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
 - **Deepseek**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Readera**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
@@ -255,7 +255,7 @@ Last built version and last successful release (date and time, JST) for every co
 - **Grok**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Swiftkey**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Samsung Internet**: Order: Google Play → APKMirror → GitHub → Uptodown → Softonic → F-Droid → APKPure → Aptoide → APKCombo / Last successful: APKMirror / Basis: APKCombo ok 0 / fail 3 / gate-rejected 0; APKMirror ok 2 / fail 3 / gate-rejected 0; APKPure ok 0 / fail 3 / gate-rejected 0; Aptoide ok 0 / fail 3 / gate-rejected 0; F-Droid ok 0 / fail 3 / gate-rejected 0; Google Play ok 0 / fail 5 / gate-rejected 0
-- **Gmail**: Order: GitHub → Softonic → APKMirror → F-Droid → Uptodown → APKPure → Aptoide → APKCombo → Google Play / Last successful: — / Basis: APKCombo ok 0 / fail 7 / gate-rejected 0; APKMirror ok 0 / fail 7 / gate-rejected 1; APKPure ok 0 / fail 6 / gate-rejected 0; Aptoide ok 0 / fail 6 / gate-rejected 0; F-Droid ok 0 / fail 7 / gate-rejected 0; Google Play ok 0 / fail 7 / gate-rejected 0; Uptodown ok 0 / fail 4 / gate-rejected 0
+- **Gmail**: Order: GitHub → APKMirror → Softonic → F-Droid → Uptodown → APKPure → Aptoide → APKCombo → Google Play / Last successful: — / Basis: APKCombo ok 0 / fail 7 / gate-rejected 0; APKMirror ok 0 / fail 7 / gate-rejected 1; APKPure ok 0 / fail 6 / gate-rejected 0; Aptoide ok 0 / fail 6 / gate-rejected 0; F-Droid ok 0 / fail 7 / gate-rejected 0; Google Play ok 0 / fail 7 / gate-rejected 0; Uptodown ok 0 / fail 4 / gate-rejected 0
 - **Niconico**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: APKPure / Basis: APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 1 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 1 / gate-rejected 0; Google Play ok 0 / fail 0 / gate-rejected 0
 - **Simeji**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Truth Social**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
