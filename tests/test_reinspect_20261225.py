@@ -110,7 +110,10 @@ class AppStatusPerLegDateTests(unittest.TestCase):
             published={("gboard", "jason"): "18.8.3"},
         )
         self.assertEqual(rendered.count("Included in the"), 2)
-        self.assertEqual(rendered.count("| Not yet built |"), 1)
+        # The integrated primary leg itself is published, so it is
+        # OK even without a history record (audit100 B2).
+        self.assertEqual(rendered.count("| Not yet built |"), 0)
+        self.assertEqual(rendered.count("| OK |"), 1)
         self.assertEqual(rendered.count("`18.8.3`"), 3)
 
 

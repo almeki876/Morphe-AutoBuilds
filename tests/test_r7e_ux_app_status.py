@@ -202,7 +202,11 @@ class StatusColumnTests(unittest.TestCase):
         )
         self.assertIn("| YouTube | Morphe | — | — | Failing — see issue |", english)
         self.assertIn("| Discord | venus | — | — | Cancelled |", english)
-        self.assertIn("| TikTok | rushiranpise | — | — | OK |", english)
+        # History success with no published version/date is not OK
+        # (2026-12-27 audit100 B2, Gboard inverse type).
+        self.assertIn(
+            "| TikTok | rushiranpise | — | — | Status unknown |", english
+        )
         self.assertIn("| Never Built | Morphe | — | — | Not yet built |", english)
 
         japanese = status.render({}, TARGETS, {}, "ja", outcomes)
@@ -213,7 +217,7 @@ class StatusColumnTests(unittest.TestCase):
         )
         self.assertIn("| YouTube | Morphe | — | — | 失敗中 — Issue参照 |", japanese)
         self.assertIn("| Discord | venus | — | — | キャンセル |", japanese)
-        self.assertIn("| TikTok | rushiranpise | — | — | OK |", japanese)
+        self.assertIn("| TikTok | rushiranpise | — | — | 状態不明 |", japanese)
         self.assertIn("| Never Built | Morphe | — | — | 未ビルド |", japanese)
 
     def test_no_history_means_every_row_is_not_yet_built(self) -> None:
@@ -282,6 +286,80 @@ class StatusColumnTests(unittest.TestCase):
                 ),
             )
 
+
+
+class PublicationCrossCheckTests(unittest.TestCase):
+    """2026-12-27 audit100 B2/B5: archive/history cross-check + skip."""
+
+    def test_published_without_history_is_ok(self) -> None:
+        # XRecorder/hoodles type: version+date published, no history.
+        english = status.render(
+            {}, [("xrecorder", "hoodles")],
+            {("xrecorder", "hoodles"): "2026.12.24.0859"}, "en", {},
+            published={("xrecorder", "hoodles"): "2.5.1.1"},
+        )
+        self.assertIn("`2.5.1.1`", english)
+        self.assertIn("2026-12-24 08:59", english)
+        self.assertIn("| OK |", english)
+        self.assertNotIn("Not yet built", english.splitlines()[-1])
+
+    def test_history_success_without_publication_is_not_ok(self) -> None:
+        english = status.render(
+            {}, [("gboard", "jason")], {}, "en",
+            {("gboard", "jason"): "success"},
+        )
+        self.assertIn("Status unknown", english)
+        self.assertNotIn("| OK |", english)
+
+    def test_failure_not_overwritten_by_publication(self) -> None:
+        english = status.render(
+            {}, [("xrecorder", "hoodles")],
+            {("xrecorder", "hoodles"): "2026.12.24.0859"}, "en",
+            {("xrecorder", "hoodles"): "failure"},
+            published={("xrecorder", "hoodles"): "2.5.1.1"},
+        )
+        self.assertIn("Failing — see issue", english)
+
+    def test_integrated_leg_still_included(self) -> None:
+        english = status.render(
+            {}, [("gboard", "adobo")],
+            {("gboard", "jason"): "2026.12.26.2313"}, "en", {},
+            published={("gboard", "jason"): "18.0.3"},
+        )
+        self.assertIn("Included in the", english)
+
+    def test_skipped_leg_shows_reason_not_failure(self) -> None:
+        reason = "Paid app; no legitimate free acquisition route."
+        for language, label in (("en", "Skipped"), ("ja", "スキップ")):
+            page = status.render(
+                {}, [("minecraft", "hajs110208")], {}, language,
+                {("minecraft", "hajs110208"): "failure"},
+                skipped={("minecraft", "hajs110208"): reason},
+            )
+            self.assertIn(f"{label} — {reason}", page, language)
+            self.assertNotIn("Failing", page, language)
+
+    def test_load_skipped_legs_reason_and_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config = root / "my-patch-config.json"
+            config.write_text(json.dumps({"patch_list": [
+                {"app_name": "minecraft", "source": "hajs110208",
+                 "skip_build": True, "skip_reason": "Paid app."},
+                {"app_name": "x", "source": "y",
+                 "skip_build": True, "skip_reason": ""},
+                {"app_name": "a", "source": "b", "disable": []},
+            ]}), encoding="utf-8")
+            skipped = status.load_skipped_legs(config)
+            self.assertEqual(
+                skipped, {("minecraft", "hajs110208"): "Paid app."}
+            )
+            # Config read failure fails generation (no silent {}).
+            with self.assertRaises(OSError):
+                status.load_skipped_legs(root / "missing.json")
+            config.write_text("not json", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                status.load_skipped_legs(config)
 
 if __name__ == "__main__":
     unittest.main()

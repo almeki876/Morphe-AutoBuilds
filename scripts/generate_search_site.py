@@ -327,6 +327,53 @@ def refresh_downloads(cat: dict, token: str | None, network: bool = True) -> Non
             leg["patchRecordStatus"] = "exact" if leg["patchRecordExact"] else "stale"
 
 
+# Upstream experimental versions that must never be presented as
+# the bundle-supported version (2026-12-26 TV legs: the distributed
+# ajstrick81 bundle is v1.73.0, whose CLI compatible-version lists
+# top out below these).  This is a regression denylist for the
+# known values, not a universal experimental detector; adopting an
+# experimental bundle is an owner decision.
+KNOWN_EXPERIMENTAL_SUPPORTED = {
+    "26.20.0+rc3-2026.11.02",
+    "6.24.15+v16.0.1.422-allAbis",
+    "6.24.15+v16.0.1.422",
+    "13.2.3 build 27285",
+}
+
+
+def refresh_skipped_legs(cat: dict, config_path: Path | None = None) -> None:
+    """Overlay intentional-skip state from my-patch-config.json.
+
+    A ``skip_build`` leg with a recorded reason is a deliberate
+    hold (paid app / oversized bundle), not "Not yet built":
+    status becomes Skipped with the reason attached.  Fail-closed:
+    an unreadable/malformed config raises and fails generation
+    instead of silently publishing the misleading status.
+    """
+    path = config_path or (ROOT / "my-patch-config.json")
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    entries = raw.get("patch_list") if isinstance(raw, dict) else None
+    if not isinstance(entries, list):
+        raise ValueError(f"{path}: expected an object with a patch_list array")
+    skipped = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        if entry.get("skip_build") is True or entry.get("enabled") is False:
+            reason = str(entry.get("skip_reason") or "").strip()
+            app = str(entry.get("app_name") or "")
+            source = str(entry.get("source") or "")
+            if reason and app and source:
+                skipped[(app, source)] = reason
+    for leg in cat["legs"]:
+        reason = skipped.get((leg["app"], leg["bundle"])) or skipped.get(
+            (leg["app"], leg.get("variant"))
+        )
+        if reason:
+            leg["status"] = "Skipped"
+            leg["skipReason"] = reason
+
+
 def validate(cat: dict) -> tuple[list[str], list[str]]:
     errs, warns = [], []
     # リンク整合の機械検査: 捏造タグ・Obtainiumフィルタ不一致を止める
@@ -389,10 +436,19 @@ def validate(cat: dict) -> tuple[list[str], list[str]]:
         seen.add(key)
         if leg["app"] not in app_ids or leg["bundle"] not in bundle_ids:
             errs.append(f"参照切れ: {key}")
-        if not leg.get("downloads"):
-            warns.append(f"未リリース?: {leg['app']}×{leg['bundle']}")
-        if not leg.get("patches"):
-            warns.append(f"パッチ記録なし: {leg['app']}×{leg['bundle']}")
+        if leg.get("supportedVersion") in KNOWN_EXPERIMENTAL_SUPPORTED:
+            errs.append(
+                f"supportedVersionが既知experimental値: {key} "
+                f"{leg['supportedVersion']}"
+            )
+        if leg.get("status") == "Skipped":
+            if not str(leg.get("skipReason") or "").strip():
+                errs.append(f"SkippedにskipReasonなし: {key}")
+        else:
+            if not leg.get("downloads"):
+                warns.append(f"未リリース?: {leg['app']}×{leg['bundle']}")
+            if not leg.get("patches"):
+                warns.append(f"パッチ記録なし: {leg['app']}×{leg['bundle']}")
         for d in leg.get("downloads", []):
             if "isOld" not in d:
                 errs.append(f"旧版フラグなし: {key} {d.get('url')}")
@@ -496,6 +552,7 @@ def main() -> int:
     refresh_patch_records(cat)
     refresh_obtainium(cat)
     refresh_downloads(cat, os.environ.get("GITHUB_TOKEN"), network=not args.no_network)
+    refresh_skipped_legs(cat)
     if not args.no_network:
         fetch_play_icons(cat)
         token = os.environ.get("GITHUB_TOKEN")

@@ -803,6 +803,83 @@ def _write_variant(
     )
 
 
+_BELOW_MAXIMUM_VERSION_RE = re.compile(
+    r"^[A-Za-z0-9][A-Za-z0-9.+_\- ]{0,63}$"
+)
+
+
+def _below_maximum_lines(
+    download_results: Path, by_app: dict[str, list[dict]]
+) -> list[str]:
+    """Release-notes section for cache-first below-maximum legs.
+
+    The download leg records ``below_compatible_maximum`` /
+    ``compatible_maximum`` in its download-status file when the
+    bundle-compatible maximum could not be obtained and an older
+    cached version was published instead (cache-first hybrid).
+    That fact must reach the release notes themselves, not only
+    the developer status page (2026-12-26 anddea YouTube
+    21.13.164 < 21.45.90 shipped with no note).  Incomplete or
+    malformed fields are warned about and omitted -- never
+    guessed -- and version strings are validated before they are
+    rendered into Markdown.
+    """
+    rows: list[tuple[str, str, str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for app in sorted(by_app, key=lambda value: _label_app(value).casefold()):
+        for report in by_app[app]:
+            source = str(report.get("source") or "")
+            if (app, source) in seen:
+                continue
+            seen.add((app, source))
+            status = _matching_status_file(
+                download_results, app, source, "download"
+            )
+            if status is None:
+                continue
+            fields = dict(
+                line.split("=", 1)
+                for line in status.read_text(
+                    encoding="utf-8", errors="replace"
+                ).splitlines()
+                if "=" in line
+            )
+            published = fields.get("below_compatible_maximum", "").strip()
+            maximum = fields.get("compatible_maximum", "").strip()
+            if not published and not maximum:
+                continue
+            if (
+                not published
+                or not maximum
+                or not _BELOW_MAXIMUM_VERSION_RE.match(published)
+                or not _BELOW_MAXIMUM_VERSION_RE.match(maximum)
+            ):
+                print(
+                    "::warning::below-maximum fields incomplete or "
+                    f"malformed for {app}/{source}; note omitted"
+                )
+                continue
+            rows.append((app, source, published, maximum))
+    if not rows:
+        return []
+    lines = [
+        "",
+        "## Published below the compatible maximum / "
+        "互換上限未満で公開",
+        "",
+    ]
+    for app, source, published, maximum in rows:
+        lines.append(
+            f"- {_label_app(app)} ({_source_display(app, source)}): "
+            f"published {published}, below the bundle-compatible "
+            f"maximum {maximum} (the maximum could not be obtained, "
+            "so the older cached version was published)"
+            f"（互換上限{maximum}未満の{published}を公開。"
+            "上限版を取得できなかったため旧キャッシュ版です）"
+        )
+    return lines
+
+
 def _exclusion_notes_lines(exclusions: list[dict]) -> list[str]:
     lines = [
         "",
@@ -1261,6 +1338,7 @@ def generate(args: argparse.Namespace) -> tuple[Path, Path]:
         notes.append(
             f"| [{_label_app(app)}]({app_url}) | {versions} | {_safe(sources)} |"
         )
+    notes.extend(_below_maximum_lines(args.download_results, by_app))
     if any(
         str(report.get("source") or "") == "revanced-anddea"
         for variants in by_app.values()

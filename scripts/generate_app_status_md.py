@@ -513,6 +513,40 @@ def _status_cell(
     return label
 
 
+def load_skipped_legs(
+    config_path: Path = Path("my-patch-config.json"),
+) -> dict[tuple[str, str], str]:
+    """(app, source) -> skip_reason for intentionally skipped legs.
+
+    A leg configured ``skip_build: true`` (or ``enabled: false``)
+    with a recorded reason is a deliberate hold, not a failure:
+    the page must say Skipped with the reason instead of replaying
+    its pre-skip failure history (2026-12-26 google-camera / gta /
+    minecraft).  Fail-closed: an unreadable or malformed config
+    raises and fails generation -- silently rendering without the
+    skip information would resurrect the misleading Failing rows.
+    A skip entry without a reason is not rendered as Skipped;
+    validate_repository rejects it at the gate.
+    """
+    raw = json.loads(config_path.read_text(encoding="utf-8"))
+    entries = raw.get("patch_list") if isinstance(raw, dict) else None
+    if not isinstance(entries, list):
+        raise ValueError(
+            f"{config_path}: expected an object with a patch_list array"
+        )
+    skipped: dict[tuple[str, str], str] = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        if entry.get("skip_build") is True or entry.get("enabled") is False:
+            reason = str(entry.get("skip_reason") or "").strip()
+            app = str(entry.get("app_name") or "")
+            source = str(entry.get("source") or "")
+            if reason and app and source:
+                skipped[(app, source)] = reason
+    return skipped
+
+
 def render(
     state: dict,
     targets: list[tuple[str, str]],
@@ -527,6 +561,7 @@ def render(
     provider_info: dict[str, dict] | None = None,
     published: dict[tuple[str, str], str] | None = None,
     provider_error: str = "",
+    skipped: dict[tuple[str, str], str] | None = None,
 ) -> str:
     text = _TEXT[language]
     lines = [
@@ -571,7 +606,11 @@ def render(
             releases.get(integrated) if integrated else None
         )
         release_cell = _format_tag(tag) if tag else "—"
-        if integrated and (app, source) not in (outcomes or {}):
+        if (app, source) in (skipped or {}):
+            reason = (skipped or {})[(app, source)]
+            reason = reason.replace("|", r"\|").replace("\n", " ")
+            status_cell = f"{text['status']['skipped']} — {reason}"
+        elif integrated and (app, source) not in (outcomes or {}):
             status_cell = text["integrated"].format(
                 source=SOURCE_LABELS.get(integrated[1], integrated[1])
             )
@@ -579,9 +618,27 @@ def render(
             # HQ-C-08: withheld apps are shown withheld, never "OK".
             status_cell = text["status"]["withheld"]
         else:
-            status_cell = _status_cell(
-                (outcomes or {}).get((app, source)), language, detail
+            outcome = (outcomes or {}).get((app, source))
+            # Cross-check history against publication evidence
+            # (2026-12-26): XRecorder/hoodles had a published
+            # version+date but no history record and rendered
+            # "Not yet built"; the inverse (history success, no
+            # published version/date) rendered OK.  Publication
+            # evidence wins over a missing record, and OK requires
+            # it.  failure/cancelled/withheld are never overwritten.
+            has_published = bool(
+                tag
+                or str((published or {}).get((app, source)) or "").strip()
+                or (
+                    integrated
+                    and str((published or {}).get(integrated) or "").strip()
+                )
             )
+            if outcome in (None, "unrecorded") and has_published:
+                outcome = "success"
+            elif outcome == "success" and not has_published:
+                outcome = "unknown"
+            status_cell = _status_cell(outcome, language, detail)
         lines.append(
             f"| {app_label(app)} | {SOURCE_LABELS.get(source, source)} "
             f"| {version_cell} | {release_cell} | {status_cell} |"
@@ -650,9 +707,11 @@ def render_files(
     history_path: Path = HISTORY_FILE,
     exclusions_path: Path = EXCLUSIONS_FILE,
     health_path: Path = HEALTH_FILE,
+    config_path: Path = Path("my-patch-config.json"),
 ) -> dict[str, str]:
     state = load_state(state_path)
-    targets = configured_target_order()
+    targets = configured_target_order(config_path)
+    skipped = load_skipped_legs(config_path)
     releases = last_successful_releases(details_root)
     published = published_versions(details_root)
     outcomes = load_outcomes(history_path)
@@ -675,14 +734,14 @@ def render_files(
             exclusions=exclusions, details=details,
             generated_at=generated_at, stale=stale,
             provider_info=provider_info, published=published,
-            provider_error=provider_error,
+            provider_error=provider_error, skipped=skipped,
         ),
         JA_FILE.name: render(
             state, targets, releases, "ja", outcomes,
             exclusions=exclusions, details=details,
             generated_at=generated_at, stale=stale,
             provider_info=provider_info, published=published,
-            provider_error=provider_error,
+            provider_error=provider_error, skipped=skipped,
         ),
     }
 

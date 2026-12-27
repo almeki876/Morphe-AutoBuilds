@@ -5251,7 +5251,7 @@
     }
    ],
    "patchCount": 2,
-   "supportedVersion": "26.20.0+rc3-2026.11.02",
+   "supportedVersion": "26.16.0+rc2-2026.09.08",
    "bundleUpdatedAt": "2026-12-01T07:36:37+09:00",
    "availablePatchCount": 2,
    "releaseTag": "2026.12.25.1916",
@@ -7937,7 +7937,7 @@
     }
    ],
    "patchCount": 8,
-   "supportedVersion": "13.2.3 build 27285",
+   "supportedVersion": "13.2.2 build 27250",
    "bundleUpdatedAt": "2026-12-26T01:50:10+09:00",
    "availablePatchCount": 8,
    "releaseTag": "2026.12.26.0235",
@@ -8580,7 +8580,7 @@
     }
    ],
    "patchCount": 8,
-   "supportedVersion": "6.24.15+v16.0.1.422-allAbis",
+   "supportedVersion": "6.24.7+v16.0.0.332-allAbis",
    "bundleUpdatedAt": "2026-12-13T11:21:24+09:00",
    "availablePatchCount": 8,
    "releaseTag": "2026.12.25.2208",

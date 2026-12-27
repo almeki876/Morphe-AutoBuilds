@@ -406,5 +406,67 @@ class CleanRebuildTests(unittest.TestCase):
             self.assertTrue(variant_readme.is_file())
 
 
+
+class BelowMaximumNotesTests(unittest.TestCase):
+    """2026-12-27 audit100 B1: below-maximum note reaches the notes."""
+
+    def _lines(self, root: Path, status_text: str | None, by_app=None):
+        download = root / "download"
+        download.mkdir(parents=True, exist_ok=True)
+        if status_text is not None:
+            (download / "youtube-revanced-anddea-download.txt").write_text(
+                status_text, encoding="utf-8"
+            )
+        return details._below_maximum_lines(
+            download,
+            by_app or {"youtube": [{"source": "revanced-anddea"}]},
+        )
+
+    def test_both_fields_render_note(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            lines = self._lines(
+                Path(tmp),
+                "status=success\n"
+                "below_compatible_maximum=21.13.164\n"
+                "compatible_maximum=21.45.90\n",
+            )
+        text = "\n".join(lines)
+        self.assertIn("Published below the compatible maximum", text)
+        self.assertIn("21.13.164", text)
+        self.assertIn("21.45.90", text)
+        self.assertIn("互換上限", text)
+
+    def test_no_fields_no_section(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(
+                self._lines(Path(tmp), "status=success\n"), []
+            )
+            self.assertEqual(self._lines(Path(tmp), None), [])
+
+    def test_partial_or_malformed_fields_omitted(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertEqual(
+                self._lines(root, "below_compatible_maximum=21.13.164\n"),
+                [],
+            )
+            self.assertEqual(
+                self._lines(
+                    root,
+                    "below_compatible_maximum=[x](https://evil.invalid)\n"
+                    "compatible_maximum=21.45.90\n",
+                ),
+                [],
+            )
+        # A leg that is not included never renders, even with fields.
+        with tempfile.TemporaryDirectory() as tmp:
+            lines = self._lines(
+                Path(tmp),
+                "below_compatible_maximum=21.13.164\n"
+                "compatible_maximum=21.45.90\n",
+                by_app={"discord": [{"source": "bettercord"}]},
+            )
+        self.assertEqual(lines, [])
+
 if __name__ == "__main__":
     unittest.main()

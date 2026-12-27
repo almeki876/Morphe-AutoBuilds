@@ -166,7 +166,9 @@ class AppStatusTests(unittest.TestCase):
         )
         self.assertIn("Withheld (VirusTotal)", page)
         self.assertNotIn("| YouTube | Morphe | — | — | OK |", page)
-        self.assertIn("| Discord | venus | — | — | OK |", page)
+        # No publication evidence in this fixture: history success
+        # alone is Status unknown, not OK (audit100 B2).
+        self.assertIn("| Discord | venus | — | — | Status unknown |", page)
 
     def test_unknown_status_mapped_not_raw(self):
         page = status.render({}, self.TARGETS, {}, "en", {("youtube", "morphe"): "unrecorded"})
