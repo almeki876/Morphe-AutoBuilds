@@ -390,6 +390,27 @@ class ScanResult:
 _SCAN_RESULT_FIELDS = {field.name for field in fields(ScanResult)}
 
 
+# An "unsafe" (malicious/suspicious) verdict expires far sooner
+# than a clean one (2026-12-28, Swift Backup): a single-engine
+# false positive (Huorong) withheld the app, and reusing that
+# verdict for the full 90-day clean window meant a vendor
+# retraction could go unnoticed for months -- re-scanning was a
+# cache hit, never a re-analysis.  Unsafe verdicts older than
+# this must be re-analysed; if the fresh analysis is still
+# unsafe the app stays withheld (fail-closed, no engine is
+# newly tolerated).  Clean / clean-tolerated keep the 90-day
+# limit unchanged.
+UNSAFE_MAX_ANALYSIS_AGE_SECONDS = 7 * 86400
+
+
+def effective_max_age_seconds(verdict: object, max_age_seconds: float) -> float:
+    """Freshness limit for one verdict: unsafe is capped at 7 days,
+    never above the configured (clean) limit."""
+    if verdict == "unsafe":
+        return min(max_age_seconds, UNSAFE_MAX_ANALYSIS_AGE_SECONDS)
+    return max_age_seconds
+
+
 def cache_max_age_seconds() -> float:
     """How old a cached analysis may be before it stops being trusted.
 
@@ -484,6 +505,15 @@ def parse_cache_entry(
     # dropping it here also forces re-scan of already-poisoned
     # entries on every consumer (loader, merge, export).
     if result.verdict == "unknown":
+        return None
+    # Unsafe verdicts expire after 7 days (see
+    # UNSAFE_MAX_ANALYSIS_AGE_SECONDS): dropping the entry here
+    # forces every cache consumer (loader, merge, export) to
+    # re-analyse instead of serving a possibly-retracted
+    # detection for the full clean window.
+    if now - float(date) > effective_max_age_seconds(
+        result.verdict, max_age_seconds
+    ):
         return None
     return result
 

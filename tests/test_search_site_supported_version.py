@@ -713,5 +713,93 @@ class AnsiEscapeTests(unittest.TestCase):
             errs)
 
 
+class ExcludedDuplicateTests(unittest.TestCase):
+    """2026-12-28: feature_failures is already the (name, reason)
+    union of configured exclusions and runtime outcomes, so
+    concatenating excluded_patches double-counted dict-form
+    exclusions (youtube-music/anddea: excluded 15 / patchCount 65
+    instead of 10 / 60)."""
+
+    REASON = ("explicitly disabled in my-patch-config.json "
+              "or patches allowlist")
+
+    def test_refresh_patch_records_dedupes_excluded_union(self) -> None:
+        cat = _catalog([{
+            "app": "youtube-music", "bundle": "anddea", "variant": None,
+            "status": "OK", "version": "9.45.51",
+            "releaseTag": "2026.12.26.1924",
+            "downloads": [{"url": "https://example.invalid/releases/"
+                                   "download/2026.12.26.1924/y.apk",
+                           "releaseTag": "2026.12.26.1924",
+                           "isOld": False}],
+            "patches": [],
+        }])
+        with tempfile.TemporaryDirectory() as tmp:
+            report_dir = (Path(tmp) / "release-details" / "2026.12.26.1924"
+                          / "apps" / "youtube-music" / "variants"
+                          / "revanced-anddea" / "developer")
+            report_dir.mkdir(parents=True)
+            (report_dir / "build-report.json").write_text(json.dumps({
+                "status": "success", "version": "9.45.51",
+                "applied_patches": ["Applied"],
+                "excluded_patches": [
+                    {"name": "Spoof app version", "reason": self.REASON},
+                    {"name": "Hide handle", "reason": self.REASON},
+                    "String form excluded",
+                ],
+                "feature_failures": [
+                    {"name": "Spoof app version", "reason": self.REASON},
+                    {"name": "Hide handle", "reason": self.REASON},
+                    {"name": "Spoof app version",
+                     "reason": "[unsupported] not supported"},
+                ],
+            }), encoding="utf-8")
+            site.refresh_patch_records(cat, Path(tmp))
+        leg = cat["legs"][0]
+        # Order preserved; same name with a different reason stays;
+        # string-form excluded (never copied into feature_failures)
+        # stays.  Pre-fix this was 6 entries.
+        self.assertEqual(
+            leg["excludedPatches"],
+            [{"name": "Spoof app version", "reason": self.REASON},
+             {"name": "Hide handle", "reason": self.REASON},
+             {"name": "String form excluded", "reason": ""},
+             {"name": "Spoof app version",
+              "reason": "[unsupported] not supported"}])
+        self.assertEqual(
+            leg["excludedSummary"],
+            {"total": 4, "defaultOff": 0, "other": 4})
+        self.assertEqual(leg["patchCount"], 5)
+        self.assertEqual(leg["availablePatchCount"], 5)
+        errs, _ = site.validate(cat)
+        self.assertEqual(errs, [])
+
+    def test_validate_rejects_duplicate_excluded_patch(self) -> None:
+        leg = {
+            "app": "youtube-music", "bundle": "anddea", "variant": None,
+            "status": "OK", "version": "9.45.51",
+            "appliedPatchCount": 1, "patchCount": 3,
+            "availablePatchCount": 3,
+            "excludedPatches": [
+                {"name": "Spoof app version", "reason": self.REASON},
+                {"name": "Spoof app version", "reason": self.REASON},
+            ],
+            "excludedSummary": {"total": 2, "defaultOff": 0,
+                                "other": 2},
+            "downloads": [{"url": "https://example.invalid/releases/"
+                                   "download/2026.12.26.1924/y.apk",
+                           "releaseTag": "2026.12.26.1924",
+                           "isOld": False}],
+            "patches": [{"name": "p"}],
+        }
+        errs, _ = site.validate(_catalog([leg]))
+        self.assertTrue(
+            any("excludedPatches重複" in e for e in errs), errs)
+        # Same name, different reason: distinct facts, no error.
+        leg["excludedPatches"][1]["reason"] = "[unsupported] x"
+        errs, _ = site.validate(_catalog([leg]))
+        self.assertEqual(errs, [])
+
+
 if __name__ == "__main__":
     unittest.main()

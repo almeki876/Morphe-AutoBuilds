@@ -22,6 +22,7 @@ from scripts.virustotal_report import (  # noqa: F401  (re-exported for existing
     MAJOR_ENGINES,
     ScanResult,
     derive_verdict,
+    effective_max_age_seconds,
     markdown_report,
 )
 
@@ -385,6 +386,22 @@ class VirusTotalClient:
         return cls._strict_stats(attributes.get("last_analysis_stats")) or {}
 
     @staticmethod
+    def _verdict_for_stats(
+        stats: dict[str, int],
+        engines: dict[str, dict[str, object]],
+    ) -> str:
+        return derive_verdict(
+            malicious=stats.get("malicious", 0),
+            suspicious=stats.get("suspicious", 0),
+            harmless=stats.get("harmless", 0),
+            undetected=stats.get("undetected", 0),
+            engines=engines,
+            failure=stats.get("failure", 0),
+            timeout=stats.get("timeout", 0)
+            + stats.get("confirmed-timeout", 0),
+        )
+
+    @staticmethod
     def _strict_date(raw_date: object) -> int | None:
         if isinstance(raw_date, bool) or not isinstance(raw_date, (int, float)):
             return None
@@ -483,17 +500,27 @@ class VirusTotalClient:
         # an ancient "clean" was conclusive forever.
         # HQ2 #20: a future-dated analysis never goes stale under an
         # age check and would beat every real re-analysis forever.
+        # Unsafe (malicious/suspicious) verdicts expire after
+        # 7 days instead of the clean window (2026-12-28, Swift
+        # Backup / Huorong): a retracted false positive must be
+        # noticed by re-analysis, not served from the record for
+        # 90 days.  Still-unsafe after re-analysis stays withheld.
+        verdict = self._verdict_for_stats(stats, engines)
+        max_age_seconds = effective_max_age_seconds(
+            verdict, self.max_analysis_age_seconds
+        )
         is_stale = (
             last_analysis_date is None
             or last_analysis_date < 0
             or last_analysis_date > time.time() + 300
-            or time.time() - last_analysis_date > self.max_analysis_age_seconds
+            or time.time() - last_analysis_date > max_age_seconds
         )
         if is_stale:
             print(
                 f"Existing VirusTotal result for {path.name} has no "
                 "analysis date or is older than "
-                f"{self.max_analysis_age_seconds / 86400:.0f} days "
+                f"{max_age_seconds / 86400:.0f} days "
+                f"(verdict={verdict}) "
                 f"({self._record_diagnostic(attributes)}); "
                 "re-uploading the file for a fresh analysis "
                 "(POST /analyse queues can stall at 409 with no "
@@ -666,10 +693,20 @@ class VirusTotalClient:
             date = self._strict_date(
                 attributes.get("last_analysis_date")
             )
+            # Same verdict-dependent freshness as the lookup: an
+            # unsafe record older than 7 days is the stale verdict
+            # that triggered reanalysis, never its completion.
+            engines_now = self._engine_results(
+                attributes, "last_analysis_results"
+            )
+            max_age_seconds = effective_max_age_seconds(
+                self._verdict_for_stats(stats, engines_now),
+                self.max_analysis_age_seconds,
+            )
             is_fresh = (
                 date is not None
                 and 0 <= date <= time.time() + 300
-                and time.time() - date <= self.max_analysis_age_seconds
+                and time.time() - date <= max_age_seconds
             )
             completed = sum(
                 stats.get(key, 0)

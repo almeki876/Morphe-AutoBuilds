@@ -340,7 +340,13 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-28 dict-form excluded_patches unpack + validate type
 # check (+2: AnsiEscapeTests in
 # test_search_site_supported_version) -- floor 3375 + 2 = 3377.
-MINIMUM_DISCOVERED_TESTS = 3377
+# 2026-12-28 excludedPatches exact-duplicate union + validate
+# rejection (+2: ExcludedDuplicateTests in
+# test_search_site_supported_version) and unsafe-verdict 7-day
+# freshness (+4: UnsafeFreshnessTests in test_virustotal, +1:
+# DurableCacheDropRuleTests in test_virustotal_durable_cache)
+# -- floor 3377 + 7 = 3384.
+MINIMUM_DISCOVERED_TESTS = 3384
 
 
 def count_discovered(root: Path = ROOT) -> int:

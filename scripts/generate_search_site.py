@@ -254,6 +254,23 @@ def refresh_patch_records(cat: dict, root: Path | None = None) -> None:
                       "reason": strip_ansi(f.get("reason", ""))}
                      for f in report.get("feature_failures", [])
                      if isinstance(f, dict)]
+        # feature_failures is already the union of the configured
+        # exclusions and runtime outcomes (record_build_status
+        # enrich_report dedupes by (name, reason) into it), while
+        # excluded_patches keeps the configured list.  Concatenating
+        # both double-counted dict-form exclusions
+        # (youtube-music/anddea 2026.12.26.1924: 5 patches twice,
+        # patchCount 65 instead of 60).  Union by (name, reason),
+        # preserving order; same name with a different reason
+        # (e.g. [unsupported]) is a distinct fact and stays.
+        seen_excluded: set[tuple[object, object]] = set()
+        unique_excluded = []
+        for entry in excluded:
+            key = (entry["name"], entry["reason"])
+            if key not in seen_excluded:
+                seen_excluded.add(key)
+                unique_excluded.append(entry)
+        excluded = unique_excluded
         leg["excludedPatches"] = excluded
         # Bundle-wide default-off patches are recorded on every leg
         # of the bundle (840 entries across the catalog); they are
@@ -694,6 +711,23 @@ def validate(cat: dict) -> tuple[list[str], list[str]]:
                     errs.append(
                         f"excludedPatches reasonが文字列でない: "
                         f"{leg['app']}x{leg['bundle']} {entry.get('reason')!r}")
+    # An exact (name, reason) duplicate in excludedPatches is a
+    # double count, never two facts (youtube-music/anddea
+    # 2026.12.26.1924 published 15 entries / patchCount 65 where
+    # 10 / 60 was correct).  refresh_patch_records unions the two
+    # source lists; this gate stops a duplicate arriving by any
+    # other route.  Same name with a different reason is distinct.
+    for leg in cat["legs"]:
+        pairs = [(e.get("name"), e.get("reason"))
+                 for e in leg.get("excludedPatches") or []
+                 if isinstance(e, dict)
+                 and isinstance(e.get("name"), (str, type(None)))
+                 and isinstance(e.get("reason"), str)]
+        for pair, n in collections.Counter(pairs).items():
+            if n > 1:
+                errs.append(
+                    f"excludedPatches重複: {leg['app']}x{leg['bundle']} "
+                    f"{pair[0]!r} x{n}")
     # リンク整合の機械検査: 捏造タグ・Obtainiumフィルタ不一致を止める
     for leg in cat["legs"]:
         for d in leg.get("downloads", []):

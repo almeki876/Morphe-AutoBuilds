@@ -264,6 +264,34 @@ class DurableCacheDropRuleTests(unittest.TestCase):
             )
         self.assertEqual(set(parsed), {kept_sha})
 
+    def test_unsafe_entry_expires_after_7_days_clean_keeps_90(self) -> None:
+        # 2026-12-28 (Swift Backup): a cached unsafe verdict must
+        # not be served for the 90-day clean window; dropping it
+        # forces re-analysis.  Clean at 30 days and unsafe at
+        # 1 day are still reused.
+        now = int(time.time())
+        unsafe_old, unsafe_recent, clean_old = (
+            "8" * 64, "9" * 64, "a" * 64)
+        unsafe = {
+            "malicious": 1,
+            "verdict": "unsafe",
+            "engines": {"Huorong": {"category": "malicious",
+                                    "result": "Trojan.Generic"}},
+        }
+        parsed = _parse_cache_payload(self._payload({
+            unsafe_old: self._entry(
+                "unsafe-old.apk", unsafe_old,
+                last_analysis_date=now - 8 * 86400, **unsafe),
+            unsafe_recent: self._entry(
+                "unsafe-recent.apk", unsafe_recent,
+                last_analysis_date=now - 1 * 86400, **unsafe),
+            clean_old: self._entry(
+                "clean-old.apk", clean_old,
+                last_analysis_date=now - 30 * 86400),
+        }))
+        self.assertEqual(set(parsed), {unsafe_recent, clean_old})
+        self.assertEqual(parsed[unsafe_recent].verdict, "unsafe")
+
     def test_mixed_payload_keeps_only_the_valid_entry(self) -> None:
         good_sha, bad_sha, old_sha = "5" * 64, "6" * 64, "7" * 64
         good = self._entry("good.apk", good_sha)

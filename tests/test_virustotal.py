@@ -434,6 +434,122 @@ class StalenessBoundaryTests(unittest.TestCase):
         self.assertTrue(reanalyzed)
 
 
+def unsafe_report(last_analysis_date: int) -> FakeResponse:
+    # Single non-tolerated detection (Swift Backup / Huorong shape):
+    # verdict derives "unsafe", never clean-tolerated.
+    return FakeResponse(
+        200,
+        {
+            "data": {
+                "attributes": {
+                    "last_analysis_date": last_analysis_date,
+                    "last_analysis_stats": {
+                        "malicious": 1, "suspicious": 0,
+                        "harmless": 0, "undetected": 60,
+                    },
+                    "last_analysis_results": {
+                        "Huorong": {"category": "malicious",
+                                    "result": "Trojan.Generic"},
+                    },
+                }
+            }
+        },
+    )
+
+
+class UnsafeFreshnessTests(unittest.TestCase):
+    """2026-12-28 (Swift Backup): an unsafe verdict reused for the
+    full 90-day clean window hid a possible vendor retraction.
+    Unsafe expires after 7 days and is re-analysed; clean keeps
+    90 days; still-unsafe after re-analysis stays withheld
+    (verdict "unsafe" is not a passing verdict).  No engine is
+    newly tolerated."""
+
+    def test_malicious_8_days_old_is_reanalyzed(self) -> None:
+        old = int(time.time()) - 8 * 86400
+        client = FakeClient(
+            [unsafe_report(old),
+             FakeResponse(200, {"data": {"id": "re-unsafe"}})],
+            max_analysis_age_days=90,
+        )
+        with tempfile.NamedTemporaryFile(suffix=".apk") as stream:
+            lookup = client.lookup_hash(Path(stream.name), "a" * 64)
+            prepared = client.prepare_lookup(Path(stream.name), lookup)
+        self.assertEqual(lookup.method, "reanalyzed")
+        self.assertTrue(lookup.reanalyzed)
+        self.assertEqual(prepared.analysis_id, "re-unsafe")
+        self.assertEqual([c[0] for c in client.calls], ["GET", "POST"])
+
+    def test_malicious_1_day_old_is_reused(self) -> None:
+        recent = int(time.time()) - 1 * 86400
+        client = FakeClient(
+            [unsafe_report(recent)], max_analysis_age_days=90,
+        )
+        with tempfile.NamedTemporaryFile(suffix=".apk") as stream:
+            result = client.scan_lookup(
+                Path(stream.name),
+                client.lookup_hash(Path(stream.name), "b" * 64),
+            )
+        self.assertEqual(result.method, "hash lookup")
+        self.assertEqual(result.verdict, "unsafe")
+        self.assertEqual([c[0] for c in client.calls], ["GET"])
+
+    def test_clean_30_days_old_is_reused(self) -> None:
+        old = int(time.time()) - 30 * 86400
+        client = FakeClient(
+            [clean_report(old)], max_analysis_age_days=90,
+        )
+        with tempfile.NamedTemporaryFile(suffix=".apk") as stream:
+            result = client.scan_lookup(
+                Path(stream.name),
+                client.lookup_hash(Path(stream.name), "c" * 64),
+            )
+        self.assertEqual(result.method, "hash lookup")
+        self.assertEqual(result.verdict, "clean")
+        self.assertEqual([c[0] for c in client.calls], ["GET"])
+
+    def test_reanalysis_still_malicious_stays_unsafe(self) -> None:
+        old = int(time.time()) - 8 * 86400
+        client = FakeClient(
+            [
+                unsafe_report(old),
+                FakeResponse(200, {"data": {"id": "re-still"}}),
+                FakeResponse(
+                    200,
+                    {
+                        "data": {
+                            "attributes": {
+                                "status": "completed",
+                                "date": int(time.time()),
+                                "stats": {
+                                    "malicious": 1, "suspicious": 0,
+                                    "harmless": 0, "undetected": 60,
+                                },
+                                "results": {
+                                    "Huorong": {
+                                        "category": "malicious",
+                                        "result": "Trojan.Generic",
+                                    },
+                                },
+                            }
+                        }
+                    },
+                ),
+            ],
+            max_analysis_age_days=90,
+        )
+        with tempfile.NamedTemporaryFile(suffix=".apk") as stream:
+            result = client.scan_lookup(
+                Path(stream.name),
+                client.lookup_hash(Path(stream.name), "d" * 64),
+            )
+        self.assertTrue(result.reanalyzed)
+        self.assertEqual(result.verdict, "unsafe")
+        self.assertNotIn(result.verdict, ("clean", "clean-tolerated"))
+        self.assertEqual(
+            [c[0] for c in client.calls], ["GET", "POST", "GET"])
+
+
 class FullStatsShapeTests(unittest.TestCase):
     """RC-D D4: fixtures truncated last_analysis_stats to 2-3 fields and
     engines to {category, result}.  Real stats carry the full field set;
