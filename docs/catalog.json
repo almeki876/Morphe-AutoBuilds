@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-27T09:49:27+09:00",
+ "generatedAt": "2026-12-27T11:56:02+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -1719,7 +1719,7 @@
    "url": "https://github.com/Akshayykadam/PixelBoard",
    "repo": "Akshayykadam/PixelBoard",
    "author": "Akshayykadam",
-   "stars": 2264,
+   "stars": 2265,
    "description": "Unlock Google 11's Gemini \"Rambler\" Natural Voice Dictation & AI Writing Tools on ANY Android phone. No root required.",
    "avatar": "https://avatars.githubusercontent.com/u/97009989?u=039f7c737c4d2a97a201052e6a448a9caabc3abb&v=4&s=128",
    "accent": "#31375c",
@@ -1761,7 +1761,7 @@
    "url": "https://github.com/anddea/revanced-patches",
    "repo": "anddea/revanced-patches",
    "author": "anddea",
-   "stars": 1982,
+   "stars": 1983,
    "description": "🧩 Patches for ReVanced",
    "avatar": "https://avatars.githubusercontent.com/u/70171475?v=4&s=128",
    "accent": "#d88ad5",
@@ -2083,7 +2083,7 @@
    "url": "https://github.com/arandomhooman/hoomans-morphe-patches",
    "repo": "arandomhooman/hoomans-morphe-patches",
    "author": "arandomhooman",
-   "stars": 295,
+   "stars": 296,
    "description": "Patches for morphe",
    "avatar": "https://avatars.githubusercontent.com/u/64605756?u=d5bef1ae1cc2a0f6b71bbbab952772787d862ee0&v=4&s=128",
    "accent": "#966e52",
@@ -2125,7 +2125,7 @@
    "url": "https://github.com/hxreborn/morphe-patches",
    "repo": "hxreborn/morphe-patches",
    "author": "hxreborn",
-   "stars": 934,
+   "stars": 936,
    "description": "🧩 Android patches for Viber, BeReal, MovieBox, Proton Mail, Proton VPN, TeraBox and more. AMOLED themes, ad removal and premium unlocks for 200+ apps with Morphe.",
    "avatar": "https://avatars.githubusercontent.com/u/32096750?u=bf4c96a47acdd191b477547787010f0bf310c017&v=4&s=128",
    "accent": "#b0beb3",
@@ -2167,7 +2167,7 @@
    "url": "https://github.com/jasonwu1994/Gboard-patches",
    "repo": "jasonwu1994/Gboard-patches",
    "author": "jasonwu1994",
-   "stars": 1496,
+   "stars": 1497,
    "description": "Morphe patches for Gboard with practical upgrades for global users and Taiwan-focused enhancements.",
    "avatar": "https://avatars.githubusercontent.com/u/21318815?v=4&s=128",
    "accent": "#d781a3",
@@ -2181,7 +2181,7 @@
    "url": "https://github.com/JoFSlash/morphe-patches",
    "repo": "JoFSlash/morphe-patches",
    "author": "JoFSlash",
-   "stars": 49,
+   "stars": 50,
    "description": "",
    "avatar": null,
    "accent": null,
@@ -2293,7 +2293,7 @@
    "url": "https://github.com/MorpheApp/morphe-patches",
    "repo": "MorpheApp/morphe-patches",
    "author": "MorpheApp",
-   "stars": 5880,
+   "stars": 5881,
    "description": "Morphe Patches",
    "avatar": "https://avatars.githubusercontent.com/u/246280111?v=4&s=128",
    "accent": "#53a6c2",
@@ -2335,7 +2335,7 @@
    "url": "https://github.com/nanbeimerco/Panta-Morphe",
    "repo": "nanbeimerco/Panta-Morphe",
    "author": "nanbeimerco",
-   "stars": 36,
+   "stars": 37,
    "description": "",
    "avatar": "https://avatars.githubusercontent.com/u/262254859?v=4&s=128",
    "accent": "#dc9dc2",
@@ -2531,7 +2531,7 @@
    "url": "https://github.com/rushiranpise/Ri-Vanced-Universal-Morphe-Patches",
    "repo": "rushiranpise/Ri-Vanced-Universal-Morphe-Patches",
    "author": "rushiranpise",
-   "stars": 57,
+   "stars": 58,
    "description": "A collection of universal and shared Morphe patches adapted from ReVanced.",
    "avatar": "https://avatars.githubusercontent.com/u/37355997?u=c5a799bd3d52ad19323b23a539a84154dfbc47c5&v=4&s=128",
    "accent": "#3053ca",
@@ -2559,7 +2559,7 @@
    "url": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
    "repo": "semicoloncolonel/mobile-enhancement-patches",
    "author": "semicoloncolonel",
-   "stars": 40,
+   "stars": 41,
    "description": "Morphe patches for mobile phone apps: skip ads, block tracking, and more.",
    "avatar": "https://avatars.githubusercontent.com/u/18729473?u=3e82321819f055d4b728791334e44f607f44a597&v=4&s=128",
    "accent": "#a17b53",
@@ -9034,7 +9034,7 @@
   {
    "app": "gboard",
    "bundle": "vortexnode",
-   "version": null,
+   "version": "18.8.3.1022711984-release-arm64-v8a",
    "updatedAt": "2026-12-26T23:52:11+09:00",
    "status": "OK",
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.cc82f899b78c5fe46f8d9dc1%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22GboardSamsung%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egboard-.%2A-gboard%5C%5C%5C%5C-samsung-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
@@ -9054,15 +9054,405 @@
    "availablePatchCount": 52,
    "releaseTag": "2026.12.26.2313",
    "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2313",
-   "patches": [],
-   "excludedPatches": [],
-   "appliedPatchCount": null,
-   "bundleVersion": null,
-   "bundleReleaseUrl": null,
-   "outputPackage": null,
-   "patchRecordTag": null,
-   "patchRecordExact": false,
-   "patchRecordStatus": "missing"
+   "patches": [
+    {
+     "name": "AI Writing Tools",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Add Gboard Signature Bypass",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Advanced Voice Typing",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Autofill Toolbar Button",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Backup & Restore",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Clipboard Custom Character Limit",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Clipboard Enhancements",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Close Proactive Suggestions",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Cursor Magnifier",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Custom App Icon",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Custom Key Press Sounds",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Custom Symbols",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Custom Theme",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Developer options",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Dictionaries & Predictions",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Emoji Kitchen Browse",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Emojis, stickers & GIFs Tab Order",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Enable Inline Autofill Suggestions",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Enable OCR / Scan Text",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Enable split keyboard",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Floating Web Search",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Frosted Glass",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "G Logo on Spacebar",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Grammar Checker",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Incognito Mode Toggle",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Inline Suggestions",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Key Press Visual Effects",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Key Shape Selection",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Keypress Vibration Intensity Control",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Liquid Glass Keys",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Long-Press Editing Shortcuts",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Rounded Keyboard Panel",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Samsung Spacebar Gestures",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Second Toolbar Row",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Settings Homepage Override",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Simple Calculator",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Smooth Suggestion Animations",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Swipe Down to Dismiss Keyboard",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Text Shortcuts",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Toolbar Editing Buttons",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Toolbar Round Chips",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Top Toolbar Item Count",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Use Bluetooth Microphone",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "WhatsApp Enter Key",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    },
+    {
+     "name": "Package Rename",
+     "source": "gboard-samsung",
+     "sourceUrl": "https://github.com/vortexnode/GboardSamsung",
+     "sourceTag": "v4.27.2",
+     "sourceTagUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+     "description": null
+    }
+   ],
+   "excludedPatches": [
+    {
+     "name": "Typing Statistics & Typo Analyze",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Circle to Search Enter Key",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Hide Long-Press Accents",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Hide Top Row Number Hints",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Shift Case Cycling",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Disable GIFs & Stickers",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Disable Play Store updates",
+     "reason": "[runtime-skipped-default] default"
+    }
+   ],
+   "appliedPatchCount": 45,
+   "bundleVersion": "v4.27.2",
+   "bundleReleaseUrl": "https://github.com/vortexnode/GboardSamsung/releases/tag/v4.27.2",
+   "outputPackage": "gboardsamsung.com.google.android.inputmethod.latin",
+   "patchRecordTag": "2026.12.26.2313",
+   "patchRecordExact": true,
+   "patchRecordStatus": "exact"
   },
   {
    "app": "gemini",
@@ -14999,13 +15389,164 @@
   {
    "app": "samsung-internet",
    "bundle": "sbrowserx",
-   "version": null,
-   "updatedAt": null,
-   "status": "Not yet built",
-   "downloads": [],
-   "patches": [],
-   "excludedPatches": [],
-   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.d79693d2835fede2e95f4d89%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Samsung%20Internet%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Esamsung%5C%5C%5C%5C-internet-.%2A-sbrowserx-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+   "version": "31.0.2.62",
+   "updatedAt": "2026-12-27T10:32:40+09:00",
+   "status": "OK",
+   "downloads": [
+    {
+     "arch": "arm64-v8a",
+     "label": "arm64-v8a",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.1018/samsung-internet-arm64-v8a-sbrowserx-v31.0.2.62.apk",
+     "releaseTag": "2026.12.27.1018",
+     "isOld": false
+    }
+   ],
+   "patches": [
+    {
+     "name": "AMOLED Black & Bottom Bar Transparency",
+     "source": "sbrowserx",
+     "sourceUrl": "https://github.com/vortexnode/SBrowserX",
+     "sourceTag": "v1.6.5",
+     "sourceTagUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+     "description": null
+    },
+    {
+     "name": "Auto-close unused tabs: After 1 day",
+     "source": "sbrowserx",
+     "sourceUrl": "https://github.com/vortexnode/SBrowserX",
+     "sourceTag": "v1.6.5",
+     "sourceTagUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+     "description": null
+    },
+    {
+     "name": "Block third-party cookies by default",
+     "source": "sbrowserx",
+     "sourceUrl": "https://github.com/vortexnode/SBrowserX",
+     "sourceTag": "v1.6.5",
+     "sourceTagUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+     "description": null
+    },
+    {
+     "name": "Built-in Google Translate engine",
+     "source": "sbrowserx",
+     "sourceUrl": "https://github.com/vortexnode/SBrowserX",
+     "sourceTag": "v1.6.5",
+     "sourceTagUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+     "description": null
+    },
+    {
+     "name": "Change package and app name",
+     "source": "sbrowserx",
+     "sourceUrl": "https://github.com/vortexnode/SBrowserX",
+     "sourceTag": "v1.6.5",
+     "sourceTagUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+     "description": null
+    },
+    {
+     "name": "Disable Update Prompts & Badges",
+     "source": "sbrowserx",
+     "sourceUrl": "https://github.com/vortexnode/SBrowserX",
+     "sourceTag": "v1.6.5",
+     "sourceTagUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+     "description": null
+    },
+    {
+     "name": "External downloader support",
+     "source": "sbrowserx",
+     "sourceUrl": "https://github.com/vortexnode/SBrowserX",
+     "sourceTag": "v1.6.5",
+     "sourceTagUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+     "description": null
+    },
+    {
+     "name": "Install Web Apps (WebAPK)",
+     "source": "sbrowserx",
+     "sourceUrl": "https://github.com/vortexnode/SBrowserX",
+     "sourceTag": "v1.6.5",
+     "sourceTagUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+     "description": null
+    },
+    {
+     "name": "Remove 99-Tab Limit",
+     "source": "sbrowserx",
+     "sourceUrl": "https://github.com/vortexnode/SBrowserX",
+     "sourceTag": "v1.6.5",
+     "sourceTagUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+     "description": null
+    },
+    {
+     "name": "Remove telemetry, promotions & updates",
+     "source": "sbrowserx",
+     "sourceUrl": "https://github.com/vortexnode/SBrowserX",
+     "sourceTag": "v1.6.5",
+     "sourceTagUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+     "description": null
+    },
+    {
+     "name": "SBrowserX Settings, Extensions & Privacy Core",
+     "source": "sbrowserx",
+     "sourceUrl": "https://github.com/vortexnode/SBrowserX",
+     "sourceTag": "v1.6.5",
+     "sourceTagUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+     "description": null
+    },
+    {
+     "name": "Third-Party Autofill Support",
+     "source": "sbrowserx",
+     "sourceUrl": "https://github.com/vortexnode/SBrowserX",
+     "sourceTag": "v1.6.5",
+     "sourceTagUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+     "description": null
+    },
+    {
+     "name": "Unified Dark Mode & True AMOLED Websites",
+     "source": "sbrowserx",
+     "sourceUrl": "https://github.com/vortexnode/SBrowserX",
+     "sourceTag": "v1.6.5",
+     "sourceTagUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+     "description": null
+    },
+    {
+     "name": "Unlock Chrome Web Store & Extensions",
+     "source": "sbrowserx",
+     "sourceUrl": "https://github.com/vortexnode/SBrowserX",
+     "sourceTag": "v1.6.5",
+     "sourceTagUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+     "description": null
+    },
+    {
+     "name": "Unlock Compact Layout",
+     "source": "sbrowserx",
+     "sourceUrl": "https://github.com/vortexnode/SBrowserX",
+     "sourceTag": "v1.6.5",
+     "sourceTagUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+     "description": null
+    },
+    {
+     "name": "Unlock Debug settings menu",
+     "source": "sbrowserx",
+     "sourceUrl": "https://github.com/vortexnode/SBrowserX",
+     "sourceTag": "v1.6.5",
+     "sourceTagUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+     "description": null
+    }
+   ],
+   "excludedPatches": [
+    {
+     "name": "Dark Mode: Auto High Contrast",
+     "reason": "[runtime-skipped-default] default"
+    }
+   ],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.d79693d2835fede2e95f4d89%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Samsung%20Internet%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Esamsung%5C%5C%5C%5C-internet-.%2A-sbrowserx-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D",
+   "appliedPatchCount": 16,
+   "outputPackage": "sbrowserx.com.sec.android.app.sbrowser",
+   "patchRecordTag": "2026.12.27.1018",
+   "patchRecordExact": true,
+   "patchRecordStatus": "exact",
+   "bundleVersion": "v1.6.5",
+   "bundleReleaseUrl": "https://github.com/vortexnode/SBrowserX/releases/tag/v1.6.5",
+   "releaseTag": "2026.12.27.1018",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.27.1018"
   },
   {
    "app": "samsung-keyboard",
@@ -16300,13 +16841,136 @@
   {
    "app": "swiftkey",
    "bundle": "swiftkey-gigaam",
-   "version": null,
-   "updatedAt": null,
-   "status": "Not yet built",
-   "downloads": [],
-   "patches": [],
-   "excludedPatches": [],
-   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.f0e590180c0ea1c54ef8d433%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Swiftkey%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eswiftkey-.%2A-swiftkey%5C%5C%5C%5C-gigaam-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D"
+   "version": "9.13.21.4",
+   "updatedAt": "2026-12-27T10:50:43+09:00",
+   "status": "OK",
+   "downloads": [
+    {
+     "arch": "arm64-v8a",
+     "label": "arm64-v8a",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.1042/swiftkey-arm64-v8a-swiftkey-gigaam-v9.13.21.4.apk",
+     "releaseTag": "2026.12.27.1042",
+     "isOld": false
+    }
+   ],
+   "patches": [
+    {
+     "name": "Disable telemetry and tracking",
+     "source": "swiftkey-gigaam",
+     "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
+     "sourceTag": "v0.7.27-gigaam-mods",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.7.27-gigaam-mods",
+     "description": null
+    },
+    {
+     "name": "Extra keyboard themes",
+     "source": "swiftkey-gigaam",
+     "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
+     "sourceTag": "v0.7.27-gigaam-mods",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.7.27-gigaam-mods",
+     "description": null
+    },
+    {
+     "name": "Keep clipboard history forever",
+     "source": "swiftkey-gigaam",
+     "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
+     "sourceTag": "v0.7.27-gigaam-mods",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.7.27-gigaam-mods",
+     "description": null
+    },
+    {
+     "name": "Legacy Arabic 123 layout",
+     "source": "swiftkey-gigaam",
+     "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
+     "sourceTag": "v0.7.27-gigaam-mods",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.7.27-gigaam-mods",
+     "description": null
+    },
+    {
+     "name": "Offline GigaAM v4 voice input",
+     "source": "swiftkey-gigaam",
+     "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
+     "sourceTag": "v0.7.27-gigaam-mods",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.7.27-gigaam-mods",
+     "description": null
+    },
+    {
+     "name": "Text editing panel",
+     "source": "swiftkey-gigaam",
+     "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
+     "sourceTag": "v0.7.27-gigaam-mods",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.7.27-gigaam-mods",
+     "description": null
+    },
+    {
+     "name": "Toolbar settings",
+     "source": "swiftkey-gigaam",
+     "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
+     "sourceTag": "v0.7.27-gigaam-mods",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.7.27-gigaam-mods",
+     "description": null
+    }
+   ],
+   "excludedPatches": [
+    {
+     "name": "Pinned clipboard items on top",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Clipboard with Mac",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Custom layouts",
+     "reason": "[runtime-skipped] Tanh / Kirhe / space arrows"
+    },
+    {
+     "name": "Extra symbols on layouts",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Install alongside the original",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Hide space bar logo",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Key press ripple",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Capital I",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Rainbow swipe trail",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Two-finger input",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Hint watermarks",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "iOS key sounds",
+     "reason": "[runtime-skipped-default] default"
+    }
+   ],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.f0e590180c0ea1c54ef8d433%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Swiftkey%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eswiftkey-.%2A-swiftkey%5C%5C%5C%5C-gigaam-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D",
+   "appliedPatchCount": 7,
+   "outputPackage": "com.touchtype.swiftkey",
+   "patchRecordTag": "2026.12.27.1042",
+   "patchRecordExact": true,
+   "patchRecordStatus": "exact",
+   "bundleVersion": "v0.7.27-gigaam-mods",
+   "bundleReleaseUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.7.27-gigaam-mods",
+   "releaseTag": "2026.12.27.1042",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.27.1042"
   },
   {
    "app": "tasker",
