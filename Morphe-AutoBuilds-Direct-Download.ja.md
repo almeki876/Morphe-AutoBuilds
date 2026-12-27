@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-27 10:32 JST
+- 最終更新日時: 2026-12-27 10:50 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -74,6 +74,7 @@
 - [Apple Music](#apple-music)
 - [Crunchyroll](#crunchyroll)
 - [Grok](#grok)
+- [Swiftkey](#swiftkey)
 - [SoundCloud](#soundcloud)
 - [Samsung Internet](#samsung-internet)
 - [ChatGPT](#chatgpt), [1dm](#1dm)
@@ -922,6 +923,14 @@
 リリース `2026.12.26.2035`（0日前）
 
 [Grok (arm64-v8a) v1.2.66-release.00 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2035/grok-arm64-v8a-grok-morphe-v1.2.66-release.00.apk)
+
+## [swiftkey-gigaam](https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice)
+
+### Swiftkey
+
+リリース `2026.12.27.1042`（0日前）
+
+[Swiftkey (arm64-v8a) v9.13.21.4 · 2026-12-27](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.1042/swiftkey-arm64-v8a-swiftkey-gigaam-v9.13.21.4.apk)
 
 ## [2kshoka](https://github.com/2kshoka/morphe-patches)
 

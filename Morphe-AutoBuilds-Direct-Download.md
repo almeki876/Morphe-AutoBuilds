@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-27 10:32 JST
+- Last updated: 2026-12-27 10:50 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -72,6 +72,7 @@ If you are unsure, use `arm64-v8a` when available, otherwise use `universal`.
 - [Apple Music](#apple-music)
 - [Crunchyroll](#crunchyroll)
 - [Grok](#grok)
+- [Swiftkey](#swiftkey)
 - [SoundCloud](#soundcloud)
 - [Samsung Internet](#samsung-internet)
 - [ChatGPT](#chatgpt), [1dm](#1dm)
@@ -920,6 +921,14 @@ Release `2026.12.26.2035` (0 day(s) old)
 Release `2026.12.26.2035` (0 day(s) old)
 
 [Grok (arm64-v8a) v1.2.66-release.00 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2035/grok-arm64-v8a-grok-morphe-v1.2.66-release.00.apk)
+
+## [swiftkey-gigaam](https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice)
+
+### Swiftkey
+
+Release `2026.12.27.1042` (0 day(s) old)
+
+[Swiftkey (arm64-v8a) v9.13.21.4 · 2026-12-27](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.1042/swiftkey-arm64-v8a-swiftkey-gigaam-v9.13.21.4.apk)
 
 ## [2kshoka](https://github.com/2kshoka/morphe-patches)
 
