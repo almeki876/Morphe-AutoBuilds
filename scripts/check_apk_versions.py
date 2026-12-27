@@ -146,6 +146,39 @@ def _code_as_int(code: object) -> int | None:
     return int(text) if text.isdigit() else None
 
 
+def monitored_apps(patch_list, version_pinned) -> list:
+    """Apps to monitor for APK updates, in config order.
+
+    Version-pinned apps are excluded (patch compatibility is
+    authoritative), and so are apps whose every leg is declared
+    skip_build / enabled=false: they are never built
+    (prepare_matrix excludes them), so monitoring them can only
+    produce a false resolution failure or a dispatch for an app
+    the matrix then drops -- the same shape that failed the
+    weekly provider-health job for gta-san-andreas and minecraft
+    (issue #1779).  Their review_after date is enforced by
+    scripts/provider_health.py, which still probes declared
+    skips and fails when the review is overdue.  An app with at
+    least one buildable leg stays monitored.
+    """
+    legs = {}
+    for item in patch_list:
+        legs.setdefault(item["app_name"], []).append(item)
+    apps = []
+    for name, items in legs.items():
+        if name in version_pinned:
+            continue
+        if all(
+            item.get("skip_build") is True or item.get("enabled") is False
+            for item in items
+        ):
+            logging.warning(
+                "APK monitoring skipped (declared skip_build): %s", name
+            )
+            continue
+        apps.append(name)
+    return apps
+
 def load_version_pinned() -> set:
     raw = os.environ.get("VERSION_PINNED_APPS", "[]") or "[]"
     try:
@@ -186,12 +219,7 @@ def main() -> int:
         print("::warning::VERSION_PINNED_APPS が空です。全アプリを APK 監視対象として処理します"
               "（Detect version-pinned apps の結果を確認してください）")
 
-    seen, apps = set(), []
-    for item in patch_list:
-        name = item["app_name"]
-        if name not in seen and name not in version_pinned:
-            seen.add(name)
-            apps.append(name)
+    apps = monitored_apps(patch_list, version_pinned)
 
     from src import google_play_metadata, providers, utils
     from src.versioning import classify_release_change, parse_candidate

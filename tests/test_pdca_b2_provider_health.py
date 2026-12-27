@@ -468,3 +468,136 @@ class SignerObservationWiringTest(unittest.TestCase):
                 download_apks._signer_observation_kwargs("youtube", "apkmirror"),
                 {},
             )
+
+
+class DeclaredSkipHealthTests(unittest.TestCase):
+    """Issue #1779: declared skip_build apps (paid, no legitimate
+    free APK route) failed the weekly provider-health job forever
+    because no provider resolves them -- that is the declared
+    state, not an outage.  A current, complete skip is reported
+    SKIPPED; an incomplete or overdue skip, and any buildable app
+    with no working provider, still fail closed."""
+
+    CONFIG = {
+        "patch_list": [
+            {"app_name": "buildable", "source": "a"},
+            {
+                "app_name": "paid-skip",
+                "source": "b",
+                "skip_build": True,
+                "skip_reason": "no legitimate free route",
+                "review_after": "2027-01-26",
+            },
+            {
+                "app_name": "mixed",
+                "source": "c",
+                "skip_build": True,
+                "skip_reason": "one leg skipped",
+                "review_after": "2027-01-26",
+            },
+            {"app_name": "mixed", "source": "d"},
+            {
+                "app_name": "disabled",
+                "source": "e",
+                "enabled": False,
+                "skip_reason": "turned off",
+                "review_after": "2027-01-26",
+            },
+        ]
+    }
+
+    def _run(self, versions, skips, today=None):
+        from datetime import date
+
+        from scripts import provider_health
+
+        def get_latest(app, config):
+            return versions.get(app)
+
+        module = mock.Mock()
+        module.get_latest_version.side_effect = get_latest
+        with (
+            mock.patch.object(
+                provider_health.providers,
+                "download_priority",
+                return_value=("apkpure",),
+            ),
+            mock.patch.object(
+                provider_health.providers,
+                "load_config",
+                return_value={"package": "x"},
+            ),
+            mock.patch.dict(
+                provider_health.providers.MODULES, {"apkpure": module}
+            ),
+        ):
+            return provider_health.run(
+                list(versions),
+                1,
+                6,
+                0,
+                skips=skips,
+                today=today or date(2026, 12, 28),
+            )
+
+    def test_declared_skips_require_every_leg_skipped(self):
+        from scripts import provider_health
+
+        skips = provider_health.declared_skips(self.CONFIG)
+        self.assertEqual(set(skips), {"paid-skip", "disabled"})
+        self.assertEqual(skips["paid-skip"]["review_after"], "2027-01-26")
+
+    def test_current_skip_without_provider_is_skipped_not_failed(self):
+        from scripts import provider_health
+
+        report = self._run(
+            {"buildable": "1.0", "paid-skip": None},
+            provider_health.declared_skips(self.CONFIG),
+        )
+        self.assertTrue(report["healthy"])
+        self.assertEqual(
+            (report["healthy_apps"], report["total_apps"]), (1, 1)
+        )
+        self.assertEqual(report["skipped_apps"], 1)
+        markdown = provider_health._markdown(report)
+        self.assertIn("| paid-skip | SKIPPED |", markdown)
+        self.assertIn("no legitimate free route", markdown)
+
+    def test_overdue_skip_review_fails_closed(self):
+        from datetime import date
+
+        from scripts import provider_health
+
+        report = self._run(
+            {"paid-skip": None},
+            provider_health.declared_skips(self.CONFIG),
+            today=date(2027, 1, 27),
+        )
+        self.assertFalse(report["healthy"])
+        self.assertIn("review overdue", report["apps"][0]["skip_problem"])
+        self.assertIn("| paid-skip | FAILED |", provider_health._markdown(report))
+
+    def test_incomplete_skip_declaration_fails_closed(self):
+        for skip in (
+            {"skip_reason": None, "review_after": "2027-01-26"},
+            {"skip_reason": "reason", "review_after": None},
+            {"skip_reason": "reason", "review_after": "soon"},
+        ):
+            with self.subTest(skip=skip):
+                report = self._run({"paid-skip": None}, {"paid-skip": skip})
+                self.assertFalse(report["healthy"])
+
+    def test_buildable_app_without_provider_still_fails(self):
+        report = self._run({"buildable": None}, {})
+        self.assertFalse(report["healthy"])
+        self.assertEqual(report["skipped_apps"], 0)
+
+    def test_apk_monitoring_excludes_declared_skips_and_pinned(self):
+        from scripts import check_apk_versions
+
+        self.assertEqual(
+            check_apk_versions.monitored_apps(
+                self.CONFIG["patch_list"], {"buildable"}
+            ),
+            ["mixed"],
+        )

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import json
 import logging
 import os
@@ -18,13 +18,78 @@ from src import providers, utils
 from src.versioning import canonical_version
 
 
-def _apps() -> list[str]:
-    config = json.loads(
+def _config() -> dict:
+    return json.loads(
         (ROOT / "my-patch-config.json").read_text(encoding="utf-8")
     )
+
+
+def _apps(config: dict | None = None) -> list[str]:
+    config = _config() if config is None else config
     return list(
         dict.fromkeys(item["app_name"] for item in config["patch_list"])
     )
+
+
+def declared_skips(config: dict | None = None) -> dict[str, dict]:
+    """Apps whose every leg is declared skip_build / enabled=false.
+
+    Such an app is not built (prepare_matrix excludes it), so no
+    provider resolving a version for it is the declared state, not a
+    provider outage: gta-san-andreas and minecraft are paid apps
+    with no legitimate free APK route, and counting them FAILED
+    failed the weekly health job forever (issue #1779).  The skip
+    is only honoured while its declaration is complete and current:
+    a missing skip_reason / review_after, or a review_after date in
+    the past, is reported as a failure by run() so a stale skip
+    cannot silently hide an app.  An app with at least one buildable
+    leg is never a declared skip.
+    """
+    config = _config() if config is None else config
+    legs: dict[str, list[dict]] = {}
+    for item in config["patch_list"]:
+        legs.setdefault(item["app_name"], []).append(item)
+    skips: dict[str, dict] = {}
+    for app, items in legs.items():
+        if all(
+            item.get("skip_build") is True or item.get("enabled") is False
+            for item in items
+        ):
+            skips[app] = {
+                "skip_reason": next(
+                    (
+                        item.get("skip_reason")
+                        for item in items
+                        if item.get("skip_reason")
+                    ),
+                    None,
+                ),
+                "review_after": next(
+                    (
+                        item.get("review_after")
+                        for item in items
+                        if item.get("review_after")
+                    ),
+                    None,
+                ),
+            }
+    return skips
+
+
+def _skip_problem(skip: dict, today: date) -> str | None:
+    """Why a declared skip must fail the health check, or None."""
+    if not isinstance(skip.get("skip_reason"), str) or not skip[
+        "skip_reason"
+    ].strip():
+        return "declared skip without skip_reason"
+    raw = skip.get("review_after")
+    try:
+        review_after = date.fromisoformat(raw)
+    except (TypeError, ValueError):
+        return "declared skip without a valid review_after date"
+    if today > review_after:
+        return f"declared skip review overdue since {review_after.isoformat()}"
+    return None
 
 
 def _safe_error(error: Exception) -> str:
@@ -37,7 +102,8 @@ def _markdown(report: dict) -> str:
         "",
         f"Checked: `{report['checked_at']}`",
         "",
-        f"Healthy apps: **{report['healthy_apps']}/{report['total_apps']}**",
+        f"Healthy apps: **{report['healthy_apps']}/{report['total_apps']}**"
+        f" buildable, declared skipped: **{report['skipped_apps']}**",
         "",
         "| App | Result | Working providers | Details |",
         "|---|---:|---|---|",
@@ -53,14 +119,30 @@ def _markdown(report: dict) -> str:
             for item in app["providers"]
             if item["status"] != "ok"
         )
+        if app.get("declared_skip"):
+            skip = app["declared_skip"]
+            note = (
+                f"declared skip (review after {skip.get('review_after')}): "
+                f"{skip.get('skip_reason')}"
+            )
+            if app.get("skip_problem"):
+                note = f"{app['skip_problem']}; {note}"
+            details = f"{note}; {details}" if details else note
         details = details.replace("|", "\\|")[:1500] or "—"
-        status = "OK" if app["healthy"] else "FAILED"
+        if app.get("declared_skip") and not app.get("skip_problem"):
+            status = "SKIPPED"
+        else:
+            status = "OK" if app["healthy"] else "FAILED"
         lines.append(f"| {app['app']} | {status} | {working} | {details} |")
     lines.extend(
         [
             "",
-            "A failure means no configured provider could resolve a current version. "
-            "A single provider failure is informational when another provider works.",
+            "A failure means no configured provider could resolve a current "
+            "version for a buildable app, or a declared skip is incomplete "
+            "or past its review_after date. A single provider failure is "
+            "informational when another provider works. SKIPPED apps are "
+            "still probed, so a provider route appearing for one is "
+            "visible in the Working providers column.",
         ]
     )
     return "\n".join(lines) + "\n"
@@ -71,7 +153,11 @@ def run(
     target_successes: int,
     max_providers: int,
     delay: float,
+    skips: dict[str, dict] | None = None,
+    today: date | None = None,
 ) -> dict:
+    skips = declared_skips() if skips is None else skips
+    today = datetime.now(timezone.utc).date() if today is None else today
     app_results: list[dict] = []
     for app in selected_apps:
         attempts: list[dict] = []
@@ -98,21 +184,46 @@ def run(
                 break
             if delay:
                 time.sleep(delay)
-        app_results.append(
-            {"app": app, "healthy": successes > 0, "providers": attempts}
+        skip = skips.get(app)
+        problem = _skip_problem(skip, today) if skip is not None else None
+        result = {
+            "app": app,
+            # A current declared skip is healthy-as-declared even when
+            # no provider resolves (that is why it is skipped); an
+            # incomplete or overdue skip fails closed.
+            "healthy": problem is None and (successes > 0 or skip is not None),
+            "providers": attempts,
+        }
+        if skip is not None:
+            result["declared_skip"] = skip
+            if problem is not None:
+                result["skip_problem"] = problem
+        app_results.append(result)
+        label = (
+            "SKIPPED"
+            if skip is not None and problem is None
+            else "OK"
+            if result["healthy"]
+            else "FAILED"
         )
         print(
-            f"{'OK' if successes else 'FAILED'}: {app} "
-            f"({successes} provider(s))",
+            f"{label}: {app} ({successes} provider(s))",
             flush=True,
         )
 
-    healthy = sum(item["healthy"] for item in app_results)
+    buildable = [item for item in app_results if "declared_skip" not in item]
+    healthy = sum(item["healthy"] for item in buildable)
+    skipped = sum(
+        1
+        for item in app_results
+        if "declared_skip" in item and not item.get("skip_problem")
+    )
     return {
         "checked_at": datetime.now(timezone.utc).isoformat(),
-        "healthy": healthy == len(app_results),
+        "healthy": all(item["healthy"] for item in app_results),
         "healthy_apps": healthy,
-        "total_apps": len(app_results),
+        "total_apps": len(buildable),
+        "skipped_apps": skipped,
         "apps": app_results,
     }
 
@@ -154,6 +265,18 @@ def main() -> int:
                 "failed_apps="
                 + json.dumps(
                     [item["app"] for item in report["apps"] if not item["healthy"]]
+                )
+                + "\n"
+            )
+            handle.write(
+                "skipped_apps="
+                + json.dumps(
+                    [
+                        item["app"]
+                        for item in report["apps"]
+                        if "declared_skip" in item
+                        and not item.get("skip_problem")
+                    ]
                 )
                 + "\n"
             )
