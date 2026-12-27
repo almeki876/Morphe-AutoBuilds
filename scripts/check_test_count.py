@@ -331,7 +331,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # inflation rejection, withheld fail-closed, Obtainium single
 # wrong/correct bundle and exact multi-leg proof, composite
 # version comparison) -- floor 3356 + 7 = 3363.
-MINIMUM_DISCOVERED_TESTS = 3363
+# 2026-12-28 ANSI escape strip + catalog validation (+4:
+# AnsiEscapeTests in test_search_site_supported_version and
+# test_record_build_status) -- floor 3363 + 4 = 3367.
+MINIMUM_DISCOVERED_TESTS = 3367
 
 
 def count_discovered(root: Path = ROOT) -> int:

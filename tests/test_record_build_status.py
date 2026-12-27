@@ -133,5 +133,64 @@ class RecordBuildStatusTests(unittest.TestCase):
                 os.chdir(orig_cwd)
 
 
+class AnsiEscapeTests(unittest.TestCase):
+    """2026-12-28: patch CLI ANSI styling in log lines was
+    persisted into build-report feature_failures and published
+    verbatim in catalog excludedPatches reasons."""
+
+    def test_runtime_patch_outcomes_strip_ansi(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "build.log"
+            log.write_text(
+                'WARN: "Disable PiP notification" is not supported '
+                "in this version. Use YouTube versions up to 20.51. "
+                "\x1b[3mpatch\x1b[0m\x1b[2m=\x1b[0m"
+                "rvx-patches/app.morphe.patches.youtube.general."
+                "components.layoutComponentsPatch\n"
+                "INFO: Skipping disabled: \x1b[1mDefault patch\x1b[0m "
+                "(default disabled)\n",
+                encoding="utf-8",
+            )
+            outcomes = status.runtime_patch_outcomes(log)
+        self.assertEqual(
+            outcomes,
+            [
+                {
+                    "name": "Disable PiP notification",
+                    "category": "unsupported",
+                    "reason": (
+                        "not supported in this APK version. "
+                        "Use YouTube versions up to 20.51. "
+                        "patch=rvx-patches/app.morphe.patches.youtube."
+                        "general.components.layoutComponentsPatch"
+                    ),
+                },
+                {
+                    "name": "Default patch",
+                    "category": "runtime-skipped-default",
+                    "reason": "default disabled",
+                },
+            ],
+        )
+
+    def test_enrich_report_strips_ansi_from_existing_entries(self) -> None:
+        report = {
+            "feature_failures": [{
+                "name": "\x1b[3mOld patch\x1b[0m",
+                "reason": "[unsupported] \x1b[2mdetail\x1b[0m",
+            }],
+            "excluded_patches": [],
+            "failed_patches": [],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "build.log"
+            log.write_text("", encoding="utf-8")
+            enriched = status.enrich_report(report, log)
+        self.assertEqual(
+            enriched["feature_failures"],
+            [{"name": "Old patch", "reason": "[unsupported] detail"}],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

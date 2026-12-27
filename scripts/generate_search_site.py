@@ -116,6 +116,39 @@ def fetch_stars(bundle: dict, token: str | None) -> int | None:
         return None
 
 
+# Build-report reasons are copied from patch CLI log lines, which
+# carry ANSI styling escapes (e.g. "\x1b[3mpatch\x1b[0m\x1b[2m=
+# \x1b[0m...").  They reached the published catalog verbatim in
+# excludedPatches reasons (2026-12-28, youtube/anddea x4 and
+# youtube-music/anddea x5).  Strip them when patch records are
+# ingested, and let validate() reject any escape that arrives by
+# another route instead of publishing it.
+ANSI_RE = re.compile(
+    r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])"
+)
+
+
+def strip_ansi(value: object) -> str:
+    return ANSI_RE.sub("", str(value or ""))
+
+
+def _ansi_paths(obj: object, path: str = "") -> list[str]:
+    """Paths of every string in the catalog still carrying ANSI."""
+    found: list[str] = []
+    if isinstance(obj, str):
+        if ANSI_RE.search(obj):
+            found.append(path or "(root)")
+    elif isinstance(obj, dict):
+        for key, value in obj.items():
+            if isinstance(key, str) and ANSI_RE.search(key):
+                found.append(f"{path}/{key!r} (key)")
+            found += _ansi_paths(value, f"{path}/{key}")
+    elif isinstance(obj, list):
+        for index, value in enumerate(obj):
+            found += _ansi_paths(value, f"{path}[{index}]")
+    return found
+
+
 def _variant_key(value: object) -> str:
     """Alphanumeric-lowercase key for variant/source matching.
 
@@ -187,12 +220,15 @@ def refresh_patch_records(cat: dict, root: Path | None = None) -> None:
         repo_url = (bundle.get("url") or "").rstrip("/")
         src_url = tag_url(repo_url, bundle.get("host", "github"), bundle_tag) if bundle_tag else repo_url
         leg["patches"] = [
-            {"name": n, "source": report.get("source_name"), "sourceUrl": repo_url,
+            {"name": strip_ansi(n), "source": report.get("source_name"),
+             "sourceUrl": repo_url,
              "sourceTag": bundle_tag, "sourceTagUrl": src_url, "description": None}
             for n in report["applied_patches"]
         ]
-        excluded = [{"name": n, "reason": ""} for n in report.get("excluded_patches", [])]
-        excluded += [{"name": f.get("name"), "reason": f.get("reason", "")}
+        excluded = [{"name": strip_ansi(n), "reason": ""}
+                    for n in report.get("excluded_patches", [])]
+        excluded += [{"name": strip_ansi(f.get("name")) or None,
+                      "reason": strip_ansi(f.get("reason", ""))}
                      for f in report.get("feature_failures", [])]
         leg["excludedPatches"] = excluded
         # Bundle-wide default-off patches are recorded on every leg
@@ -604,6 +640,15 @@ def finalize_legs(cat: dict) -> None:
 
 def validate(cat: dict) -> tuple[list[str], list[str]]:
     errs, warns = [], []
+    # ANSI escapes are terminal styling, never display text.  Patch
+    # records are stripped at ingestion; anything still carrying an
+    # escape arrived by another route and must fail generation
+    # (previous site stays live) rather than publish raw codes.
+    ansi = _ansi_paths(cat)
+    for path in ansi[:20]:
+        errs.append(f"ANSIエスケープ混入: {path}")
+    if len(ansi) > 20:
+        errs.append(f"ANSIエスケープ混入: 他{len(ansi) - 20}件")
     # リンク整合の機械検査: 捏造タグ・Obtainiumフィルタ不一致を止める
     for leg in cat["legs"]:
         for d in leg.get("downloads", []):

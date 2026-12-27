@@ -70,15 +70,29 @@ UNSUPPORTED_RE = re.compile(
     re.IGNORECASE,
 )
 
+# The patch CLI styles parts of its log lines with ANSI escapes
+# (e.g. "\x1b[3mpatch\x1b[0m\x1b[2m=\x1b[0m...").  Log-derived text
+# is persisted into build-report.json and later rendered on the
+# search site, where the raw escapes showed up verbatim in
+# excludedPatches reasons (2026-12-28 catalog, youtube/anddea).
+# Strip them at every log/report ingestion point below.
+ANSI_RE = re.compile(
+    r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])"
+)
+
+
+def strip_ansi(value: object) -> str:
+    return ANSI_RE.sub("", str(value or ""))
+
 
 def tail_text(path: Path, lines: int) -> str:
     if not path.is_file():
         return ""
-    return redact_secrets(
+    return redact_secrets(strip_ansi(
         "\n".join(
             path.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:]
         )
-    )
+    ))
 
 ERROR_LINE_MARKERS = ("❌", "error", "exception", "traceback", "failed", "fatal")
 
@@ -95,7 +109,7 @@ def error_lines(path: Path, limit: int = 60) -> list[str]:
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         lowered = line.casefold()
         if any(marker in lowered for marker in ERROR_LINE_MARKERS):
-            found.append(redact_secrets(line[:500]))
+            found.append(redact_secrets(strip_ansi(line)[:500]))
             if len(found) >= limit:
                 break
     return found
@@ -255,7 +269,8 @@ def runtime_patch_outcomes(build_log: Path) -> list[dict[str, str]]:
 
     found: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
-    for line in build_log.read_text(encoding="utf-8", errors="replace").splitlines():
+    for raw_line in build_log.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = strip_ansi(raw_line)
         skip = SKIP_RE.search(line)
         if skip:
             name = skip.group("name").strip()
@@ -289,12 +304,12 @@ def runtime_patch_outcomes(build_log: Path) -> list[dict[str, str]]:
 
 
 def _failure_entry(name: object, reason: object) -> dict[str, str] | None:
-    patch = str(name or "").strip()
+    patch = strip_ansi(name).strip()
     if not patch:
         return None
     return {
         "name": patch,
-        "reason": redact_secrets(str(reason or "-").strip()) or "-",
+        "reason": redact_secrets(strip_ansi(reason or "-").strip()) or "-",
     }
 
 

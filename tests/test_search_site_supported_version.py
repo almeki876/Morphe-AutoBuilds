@@ -569,5 +569,87 @@ class JudicialNonBlockingFixTests(unittest.TestCase):
                     any("belowSupported" in e for e in errs), errs)
 
 
+class AnsiEscapeTests(unittest.TestCase):
+    """2026-12-28: ANSI escapes from patch CLI log lines reached
+    the published catalog in excludedPatches reasons
+    (youtube/anddea x4, youtube-music/anddea x5)."""
+
+    ANSI_REASON = (
+        "[unsupported] not supported in this APK version. "
+        "Use YouTube versions up to 20.51. "
+        "\x1b[3mpatch\x1b[0m\x1b[2m=\x1b[0m"
+        "rvx-patches/app.morphe.patches.youtube.general."
+        "components.layoutComponentsPatch"
+    )
+    CLEAN_REASON = (
+        "[unsupported] not supported in this APK version. "
+        "Use YouTube versions up to 20.51. "
+        "patch=rvx-patches/app.morphe.patches.youtube.general."
+        "components.layoutComponentsPatch"
+    )
+
+    def test_refresh_patch_records_strips_ansi(self) -> None:
+        cat = _catalog([{
+            "app": "youtube", "bundle": "anddea", "variant": None,
+            "status": "OK", "version": "21.39.525",
+            "releaseTag": "2026.12.26.1924",
+            "downloads": [{"url": "https://example.invalid/releases/"
+                                   "download/2026.12.26.1924/y.apk",
+                           "releaseTag": "2026.12.26.1924",
+                           "isOld": False}],
+            "patches": [],
+        }])
+        with tempfile.TemporaryDirectory() as tmp:
+            report_dir = (Path(tmp) / "release-details" / "2026.12.26.1924"
+                          / "apps" / "youtube" / "variants" / "anddea"
+                          / "developer")
+            report_dir.mkdir(parents=True)
+            (report_dir / "build-report.json").write_text(json.dumps({
+                "status": "success", "version": "21.39.525",
+                "applied_patches": ["\x1b[1mApplied\x1b[0m"],
+                "excluded_patches": ["\x1b[2mExcluded\x1b[0m"],
+                "feature_failures": [{
+                    "name": "Disable PiP notification",
+                    "reason": self.ANSI_REASON,
+                }],
+            }), encoding="utf-8")
+            site.refresh_patch_records(cat, Path(tmp))
+        leg = cat["legs"][0]
+        self.assertEqual(leg["patches"][0]["name"], "Applied")
+        self.assertEqual(
+            leg["excludedPatches"],
+            [{"name": "Excluded", "reason": ""},
+             {"name": "Disable PiP notification",
+              "reason": self.CLEAN_REASON}])
+        errs, _ = site.validate(cat)
+        self.assertEqual(errs, [])
+
+    def test_validate_rejects_ansi_anywhere(self) -> None:
+        leg = {
+            "app": "youtube", "bundle": "anddea", "variant": None,
+            "status": "OK", "version": "21.39.525",
+            "appliedPatchCount": 1, "patchCount": 2,
+            "availablePatchCount": 2,
+            "excludedPatches": [{
+                "name": "Disable PiP notification",
+                "reason": self.ANSI_REASON,
+            }],
+            "excludedSummary": {"total": 1, "defaultOff": 0,
+                                "other": 1},
+            "downloads": [{"url": "https://example.invalid/releases/"
+                                   "download/2026.12.26.1924/y.apk",
+                           "releaseTag": "2026.12.26.1924",
+                           "isOld": False}],
+            "patches": [{"name": "p"}],
+        }
+        errs, _ = site.validate(_catalog([leg]))
+        self.assertTrue(
+            any("ANSI" in e and "excludedPatches" in e for e in errs),
+            errs)
+        leg["excludedPatches"][0]["reason"] = self.CLEAN_REASON
+        errs, _ = site.validate(_catalog([leg]))
+        self.assertEqual(errs, [])
+
+
 if __name__ == "__main__":
     unittest.main()
