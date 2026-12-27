@@ -1,0 +1,96 @@
+app=twitch
+source=hoomans
+source_name=arandomhooman
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52120589420
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-27 14:19:21 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hoomans/morphe-data (JAR-adjacent)
+2026-12-27 14:19:21 cli: INFO: Package name: tv.twitch.android.app
+2026-12-27 14:19:21 cli: Most common compatible versions:
+2026-12-27 14:19:21 cli: 	30.7.2 (7 patches)
+2026-12-27 14:19:21 cli: 
+2026-12-27 14:19:21 list-versions for tv.twitch.android.app took 1.4s
+2026-12-27 14:19:21 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hoomans/morphe-data (JAR-adjacent)', 'INFO: Package name: tv.twitch.android.app', 'Most common compatible versions:', '\t30.7.2 (7 patches)']
+2026-12-27 14:19:21 CLI parsed compatible versions: ['30.7.2']
+2026-12-27 14:19:22 📦 Using pre-downloaded tools from tools/hoomans (2 files)
+2026-12-27 14:19:23 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-27 14:19:23 cli: INFO: Package name: tv.twitch.android.app
+2026-12-27 14:19:23 cli: Most common compatible versions:
+2026-12-27 14:19:23 cli: 	30.7.2 (7 patches)
+2026-12-27 14:19:23 cli: 
+2026-12-27 14:19:23 list-versions for tv.twitch.android.app took 1.1s
+2026-12-27 14:19:23 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: tv.twitch.android.app', 'Most common compatible versions:', '\t30.7.2 (7 patches)']
+2026-12-27 14:19:23 CLI parsed compatible versions: ['30.7.2']
+2026-12-27 14:19:33 APKPure history metadata status=200 package=tv.twitch.android.app
+2026-12-27 14:19:33 APKPure history metadata found 20 release row(s) for tv.twitch.android.app
+2026-12-27 14:19:34 APKPure CMS archive found 43 release row(s) for tv.twitch.android.app
+2026-12-27 14:19:34 ✓ APKPure resolved patch-required Android identity 30.7.2 -> 3007026 (30.7.2) via CMS archive
+2026-12-27 14:19:34 🧩 Patch-compatible release identities for twitch: 3007026 (30.7.2)
+2026-12-27 14:19:41 versionCode resolution source for tv.twitch.android.app 30.7.2: explicit-candidate
+2026-12-27 14:19:41 🔐 Trying fast gplaydl Google Play path: package=tv.twitch.android.app exact-versionCode=3007026 (30.7.2)
+2026-12-27 14:19:42 ⚠️  Fast gplaydl failed for tv.twitch.android.app: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-27 14:19:42 🔐 Downloading current release through playfetch Google Play: package=tv.twitch.android.app device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-27 14:19:43 📥 playfetch payload progress: files=1 bytes=0
+2026-12-27 14:19:44 📥 playfetch payload progress: files=1 bytes=20971360
+2026-12-27 14:19:44 📥 playfetch payload progress: files=1 bytes=48234128
+2026-12-27 14:19:45 📥 playfetch payload progress: files=1 bytes=79855008
+2026-12-27 14:19:45 📥 playfetch payload progress: files=1 bytes=111148208
+2026-12-27 14:19:46 📥 playfetch payload progress: files=2 bytes=134270549
+2026-12-27 14:19:46 📥 playfetch payload progress: files=2 bytes=166382933
+2026-12-27 14:19:47 📥 playfetch payload progress: files=3 bytes=190180511
+2026-12-27 14:19:47 📥 playfetch payload progress: files=3 bytes=196471919
+2026-12-27 14:19:48 📥 playfetch payload progress: files=4 bytes=199422090
+2026-12-27 14:20:07 Observed signer certificate SHA-256 for tv.twitch.android.app-google-play.apks: 1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53
+2026-12-27 14:20:10 Japanese resources: present (aapt resource configuration)
+2026-12-27 14:20:10 ✅ playfetch Google Play hashes and manifest verified: package=tv.twitch.android.app versionName=32.5.0 versionCode=3205006 files=3
+2026-12-27 14:20:12 Observed signer certificate SHA-256 for tv.twitch.android.app-google-play.apks: 1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53
+2026-12-27 14:20:13 ⚠️  playfetch current release did not satisfy exact 3007026 (30.7.2) for tv.twitch.android.app; trying apkeep
+2026-12-27 14:20:13 🔐 Downloading current release through apkeep Google Play: package=tv.twitch.android.app device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-27 14:20:15 📥 apkeep payload progress: files=3 bytes=152294845
+2026-12-27 14:20:15 📥 apkeep payload progress: files=3 bytes=199419538
+2026-12-27 14:20:33 Observed signer certificate SHA-256 for tv.twitch.android.app-google-play.apks: 1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53
+2026-12-27 14:20:36 Japanese resources: present (aapt resource configuration)
+2026-12-27 14:20:36 ✅ apkeep Google Play manifest verified: package=tv.twitch.android.app versionName=32.5.0 versionCode=3205006
+2026-12-27 14:20:37 Observed signer certificate SHA-256 for tv.twitch.android.app-google-play.apks: 1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53
+2026-12-27 14:20:38 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-27 14:21:01    clone/patch/build finished in 23s
+2026-12-27 14:21:09    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 8s
+2026-12-27 14:21:13 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-27 14:21:13 🔐 Retrying Google Play with a fresh local JP device profile: package=tv.twitch.android.app exact-versionCode=3007026 (30.7.2)
+2026-12-27 14:21:15 📥 gplaydl payload progress: files=3 bytes=10812616
+2026-12-27 14:21:16 📥 gplaydl payload progress: files=3 bytes=20523462
+2026-12-27 14:21:16 📥 gplaydl payload progress: files=3 bytes=30188650
+2026-12-27 14:21:17 📥 gplaydl payload progress: files=3 bytes=37226274
+2026-12-27 14:21:17 📥 gplaydl payload progress: files=3 bytes=43627269
+2026-12-27 14:21:18 📥 gplaydl payload progress: files=3 bytes=49516414
+2026-12-27 14:21:18 📥 gplaydl payload progress: files=3 bytes=53005060
+2026-12-27 14:21:19 📥 gplaydl payload progress: files=3 bytes=57551791
+2026-12-27 14:21:19 📥 gplaydl payload progress: files=3 bytes=64178944
+2026-12-27 14:21:20 📥 gplaydl payload progress: files=3 bytes=67734953
+2026-12-27 14:21:20 📥 gplaydl payload progress: files=3 bytes=70898425
+2026-12-27 14:21:21 📥 gplaydl payload progress: files=3 bytes=77201107
+2026-12-27 14:21:21 📥 gplaydl payload progress: files=3 bytes=85224747
+2026-12-27 14:21:22 📥 gplaydl payload progress: files=3 bytes=90880413
+2026-12-27 14:21:22 📥 gplaydl payload progress: files=3 bytes=93261814
+2026-12-27 14:21:23 📥 gplaydl payload progress: files=3 bytes=95367292
+2026-12-27 14:21:23 📥 gplaydl payload progress: files=3 bytes=97934190
+2026-12-27 14:21:24 📥 gplaydl payload progress: files=3 bytes=101731274
+2026-12-27 14:21:24 📥 gplaydl payload progress: files=3 bytes=104238062
+2026-12-27 14:21:25 📥 gplaydl payload progress: files=3 bytes=113386647
+2026-12-27 14:21:25 📥 gplaydl payload progress: files=3 bytes=119807319
+2026-12-27 14:21:25 gplaydl collected 3 APK file(s) for tv.twitch.android.app: tv.twitch.android.app-3007026-config.arm64_v8a.apk, tv.twitch.android.app-3007026-config.xxhdpi.apk, tv.twitch.android.app-3007026.apk
+2026-12-27 14:21:36 Observed signer certificate SHA-256 for tv.twitch.android.app-google-play.apks: 1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53
+2026-12-27 14:21:38 Japanese resources: present (aapt resource configuration)
+2026-12-27 14:21:38 🪪 Verified APK identity: package=tv.twitch.android.app versionName=30.7.2 versionCode=3007026
+2026-12-27 14:21:39 📥 Staged integrity-checked APK cache candidate: tv.twitch.android.app 30.7.2 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-27 14:21:40 🧾 Recorded base APK source: twitch 30.7.2 -> aurora-google-play
+2026-12-27 14:21:40 ✅ Google Play selected as APK origin for twitch v30.7.2
+2026-12-27 14:21:41 Downloaded twitch v30.7.2 from the provider chain into base-apk-input/twitch-hoomans-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-27 14:19:42 ⚠️  Fast gplaydl failed for tv.twitch.android.app: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurat
+EOF

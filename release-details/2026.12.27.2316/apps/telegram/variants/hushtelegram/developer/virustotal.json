@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "telegram-hushtelegram-arm64-v8a.apk",
+      "sha256": "aea96bd8cbd9149009215cace1f98665e52b7d46967ca2e1a29e57967a241520",
+      "size": 98112194,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 66,
+      "timeout": 1,
+      "failure": 0,
+      "unsupported": 7,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/aea96bd8cbd9149009215cace1f98665e52b7d46967ca2e1a29e57967a241520/detection",
+      "last_analysis_date": 1798280608,
+      "reanalyzed": false
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "google-photos-rookie-arm64-v8a.apk",
+      "sha256": "f3952008143464ef5f4c5dfb8fff7ce3638435cb0890d5134e73b5c1737609a7",
+      "size": 224099610,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 62,
+      "timeout": 3,
+      "failure": 2,
+      "unsupported": 5,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/f3952008143464ef5f4c5dfb8fff7ce3638435cb0890d5134e73b5c1737609a7/detection",
+      "last_analysis_date": 1795937549,
+      "reanalyzed": false
+    }
+  ]
+}

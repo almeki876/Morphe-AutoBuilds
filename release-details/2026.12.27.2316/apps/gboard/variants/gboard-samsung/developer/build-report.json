@@ -1,0 +1,119 @@
+{
+  "app_name": "gboard",
+  "source": "gboard-samsung",
+  "patch_source": "gboard-samsung",
+  "source_name": "gboard-samsung",
+  "version": "18.8.3.1022711984-release-arm64-v8a",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [
+    {
+      "patch": "Package Rename",
+      "key": "package_name",
+      "value": "gboardsamsung.com.google.android.inputmethod.latin"
+    },
+    {
+      "patch": "Package Rename",
+      "key": "app_display_name",
+      "value": "GboardSamsung"
+    }
+  ],
+  "applying_count": 45,
+  "applied_patches": [
+    "AI Writing Tools",
+    "Add Gboard Signature Bypass",
+    "Advanced Voice Typing",
+    "Autofill Toolbar Button",
+    "Backup & Restore",
+    "Clipboard Custom Character Limit",
+    "Clipboard Enhancements",
+    "Close Proactive Suggestions",
+    "Cursor Magnifier",
+    "Custom App Icon",
+    "Custom Key Press Sounds",
+    "Custom Symbols",
+    "Custom Theme",
+    "Developer options",
+    "Dictionaries & Predictions",
+    "Emoji Kitchen Browse",
+    "Emojis, stickers & GIFs Tab Order",
+    "Enable Inline Autofill Suggestions",
+    "Enable OCR / Scan Text",
+    "Enable split keyboard",
+    "Floating Web Search",
+    "Frosted Glass",
+    "G Logo on Spacebar",
+    "Grammar Checker",
+    "Incognito Mode Toggle",
+    "Inline Suggestions",
+    "Key Press Visual Effects",
+    "Key Shape Selection",
+    "Keypress Vibration Intensity Control",
+    "Liquid Glass Keys",
+    "Long-Press Editing Shortcuts",
+    "Rounded Keyboard Panel",
+    "Samsung Spacebar Gestures",
+    "Second Toolbar Row",
+    "Settings Homepage Override",
+    "Simple Calculator",
+    "Smooth Suggestion Animations",
+    "Swipe Down to Dismiss Keyboard",
+    "Text Shortcuts",
+    "Toolbar Editing Buttons",
+    "Toolbar Round Chips",
+    "Top Toolbar Item Count",
+    "Use Bluetooth Microphone",
+    "WhatsApp Enter Key",
+    "Package Rename"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Typing Statistics & Typo Analyze",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Circle to Search Enter Key",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide Long-Press Accents",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide Top Row Number Hints",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Shift Case Cycling",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable GIFs & Stickers",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable Play Store updates",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [
+    "Package Rename"
+  ],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "gboard-arm64-v8a-gboard-samsung-v18.8.3.1022711984-release-arm64-v8a.apk"
+  ],
+  "output_package": "gboardsamsung.com.google.android.inputmethod.latin",
+  "output_version_code": 176125038
+}

@@ -1,0 +1,31 @@
+app=capcut
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52120589420
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-27 14:22:56 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2026-12-27 14:22:57 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-27 14:22:58 cli: INFO: Package name: com.lemon.lvoverseas
+2026-12-27 14:22:58 cli: Most common compatible versions:
+2026-12-27 14:22:58 cli: 	20.8.0 (1 patch)
+2026-12-27 14:22:58 cli: 
+2026-12-27 14:22:58 list-versions for com.lemon.lvoverseas took 2.1s
+2026-12-27 14:22:58 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.lemon.lvoverseas', 'Most common compatible versions:', '\t20.8.0 (1 patch)']
+2026-12-27 14:22:58 CLI parsed compatible versions: ['20.8.0']
+2026-12-27 14:23:06 APKPure history metadata status=200 package=com.lemon.lvoverseas
+2026-12-27 14:23:06 APKPure history metadata found 20 release row(s) for com.lemon.lvoverseas
+2026-12-27 14:23:06 ✓ APKPure resolved patch-required Android identity 20.8.0 -> 20800200 (20.8.0) via history API
+2026-12-27 14:23:06 🧩 Patch-compatible release identities for capcut: 20800200 (20.8.0)
+2026-12-27 14:23:19 📦 APK cache hit (GitHub): com.lemon.lvoverseas 20.8.0 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-27 14:23:25 Observed signer certificate SHA-256 for cached-capcut-v20.8.0.apks: 6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31
+2026-12-27 14:23:25 SIGNER_FIRST_OBSERVATION app=capcut provider=unknown signer=6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31 date=2026-12-27: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-27 14:23:27 Japanese resources: present (aapt resource configuration)
+2026-12-27 14:23:28 🪪 Verified APK identity: package=com.lemon.lvoverseas versionName=20.8.0 versionCode=20800200
+2026-12-27 14:23:29 🧾 Recorded base APK source: capcut 20.8.0 -> GitHub Base APK Cache (restored from cache)
+2026-12-27 14:23:29 ⚡ Exact Base APK cache hit for capcut v20.8.0; skipping Google Play, Tailscale, and mirror providers
+2026-12-27 14:23:30 Downloaded capcut v20.8.0 from the provider chain into base-apk-input/capcut-kazexor-arm64-v8a.apks
+EOF

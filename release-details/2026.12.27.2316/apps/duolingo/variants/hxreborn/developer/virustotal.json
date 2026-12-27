@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "duolingo-hxreborn-arm64-v8a.apks",
+      "sha256": "2d1a239801059e07b1e324014046942b526012d0e81efe54bda9188431a6844e",
+      "size": 156080382,
+      "analysis_id": "YTNhZmVmOGZlODRlYWI5MTVlZDEzMzlmODYzNjhhZjQ6MTc5ODIxOTA3Ng==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 49,
+      "timeout": 15,
+      "failure": 1,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/2d1a239801059e07b1e324014046942b526012d0e81efe54bda9188431a6844e/detection",
+      "last_analysis_date": 1798219076,
+      "reanalyzed": false
+    }
+  ]
+}

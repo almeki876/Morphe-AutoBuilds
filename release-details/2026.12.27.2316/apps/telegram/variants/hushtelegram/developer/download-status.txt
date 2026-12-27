@@ -1,0 +1,45 @@
+app=telegram
+source=hushtelegram
+source_name=hushtelegram
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52120589420
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-27 14:22:08 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hushtelegram/morphe-data (JAR-adjacent)
+2026-12-27 14:22:10 cli: INFO: Package name: org.telegram.messenger.web
+2026-12-27 14:22:10 cli: Most common compatible versions:
+2026-12-27 14:22:10 cli: 	13.4.6 [versionCodes: ARM64_V8A=74219] (77 patches)
+2026-12-27 14:22:10 cli: 
+2026-12-27 14:22:10 list-versions for org.telegram.messenger.web took 4.9s
+2026-12-27 14:22:10 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hushtelegram/morphe-data (JAR-adjacent)', 'INFO: Package name: org.telegram.messenger.web', 'Most common compatible versions:', '\t13.4.6 [versionCodes: ARM64_V8A=74219] (77 patches)']
+2026-12-27 14:22:10 CLI parsed compatible versions: ['74219 (13.4.6)']
+2026-12-27 14:22:11 📦 Using pre-downloaded tools from tools/hushtelegram (2 files)
+2026-12-27 14:22:12 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-27 14:22:13 cli: INFO: Package name: org.telegram.messenger.web
+2026-12-27 14:22:13 cli: Most common compatible versions:
+2026-12-27 14:22:13 cli: 	13.4.6 [versionCodes: ARM64_V8A=74219] (77 patches)
+2026-12-27 14:22:13 cli: 
+2026-12-27 14:22:13 list-versions for org.telegram.messenger.web took 1.6s
+2026-12-27 14:22:13 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: org.telegram.messenger.web', 'Most common compatible versions:', '\t13.4.6 [versionCodes: ARM64_V8A=74219] (77 patches)']
+2026-12-27 14:22:13 CLI parsed compatible versions: ['74219 (13.4.6)']
+2026-12-27 14:22:24 APKPure history metadata status=200 package=org.telegram.messenger.web
+2026-12-27 14:22:24 APKPure history metadata found 20 release row(s) for org.telegram.messenger.web
+2026-12-27 14:22:24 APKPure CMS archive found 107 release row(s) for org.telegram.messenger.web
+2026-12-27 14:22:25 Uptodown API byPackagename status=526 package=org.telegram.messenger.web
+2026-12-27 14:22:25 Uptodown API package search status=526 package=org.telegram.messenger.web
+2026-12-27 14:22:28 Uptodown exact current metadata status=200 package=org.telegram.messenger.web
+2026-12-27 14:22:29 VirusTotal exact-hash metadata status=200 package=org.telegram.messenger.web
+2026-12-27 14:22:31 VirusTotal bundled-file metadata status=200 package=org.telegram.messenger.web
+2026-12-27 14:22:31 ✓ Resolved patch-required Android identity 74219 (13.4.6) -> 74219 (13.4.6)
+2026-12-27 14:22:31 🧩 Patch-compatible release identities for telegram: 74219 (13.4.6)
+2026-12-27 14:22:42 📦 APK cache hit (GitHub): org.telegram.messenger.web 13.4.6 profile=apkmirror-arm64-v8a-generic-v1
+2026-12-27 14:22:45 Observed signer certificate SHA-256 for cached-telegram-v13.4.6.apk: 49c1522548ebacd46ce322b6fd47f6092bb745d0f88082145caf35e14dcc38e1
+2026-12-27 14:22:45 SIGNER_FIRST_OBSERVATION app=telegram provider=unknown signer=49c1522548ebacd46ce322b6fd47f6092bb745d0f88082145caf35e14dcc38e1 date=2026-12-27: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-27 14:22:46 ⚠️  Japanese resources: absent (recorded only; not gated): aapt completed but no Japanese resource configuration was found
+2026-12-27 14:22:46 🪪 Verified APK identity: package=org.telegram.messenger.web versionName=13.4.6 versionCode=74219
+2026-12-27 14:22:46 🧾 Recorded base APK source: telegram 13.4.6 -> GitHub Base APK Cache (restored from cache)
+2026-12-27 14:22:46 ⚡ Exact Base APK cache hit for telegram v13.4.6; skipping Google Play, Tailscale, and mirror providers
+2026-12-27 14:22:46 Downloaded telegram v13.4.6 from the provider chain into base-apk-input/telegram-hushtelegram-arm64-v8a.apk
+EOF

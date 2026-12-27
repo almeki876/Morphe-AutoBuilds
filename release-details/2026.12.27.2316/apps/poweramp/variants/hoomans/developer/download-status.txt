@@ -1,0 +1,171 @@
+app=poweramp
+source=hoomans
+source_name=arandomhooman
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52120589420
+below_compatible_maximum=build-1025-bundle-play
+compatible_maximum=build-1025-uni
+note=published below compatible maximum: build-1025-bundle-play < build-1025-uni (cache-first hybrid fallback)
+
+traceback_or_error_tail<<EOF
+  19.6/25.2 MB (78%)
+  19.7/25.2 MB (78%)
+  19.8/25.2 MB (78%)
+  19.8/25.2 MB (78%)
+  19.9/25.2 MB (79%)
+  19.9/25.2 MB (79%)
+  20.0/25.2 MB (79%)
+  20.1/25.2 MB (79%)
+  20.1/25.2 MB (80%)
+  20.2/25.2 MB (80%)
+  20.2/25.2 MB (80%)
+  20.3/25.2 MB (80%)
+  20.4/25.2 MB (81%)
+  20.4/25.2 MB (81%)
+  20.5/25.2 MB (81%)
+  20.6/25.2 MB (81%)
+  20.6/25.2 MB (82%)
+  20.7/25.2 MB (82%)
+  20.8/25.2 MB (82%)
+  20.8/25.2 MB (82%)
+  20.9/25.2 MB (82%)
+  20.9/25.2 MB (83%)
+  21.0/25.2 MB (83%)
+  21.1/25.2 MB (83%)
+  21.1/25.2 MB (83%)
+  21.2/25.2 MB (84%)
+  21.2/25.2 MB (84%)
+  21.3/25.2 MB (84%)
+  21.4/25.2 MB (84%)
+  21.4/25.2 MB (85%)
+  21.5/25.2 MB (85%)
+  21.6/25.2 MB (85%)
+  21.6/25.2 MB (85%)
+  21.7/25.2 MB (86%)
+  21.8/25.2 MB (86%)
+  21.8/25.2 MB (86%)
+  21.9/25.2 MB (86%)
+  21.9/25.2 MB (87%)
+  22.0/25.2 MB (87%)
+  22.1/25.2 MB (87%)
+  22.1/25.2 MB (87%)
+  22.2/25.2 MB (88%)
+  22.2/25.2 MB (88%)
+  22.3/25.2 MB (88%)
+  22.4/25.2 MB (88%)
+  22.4/25.2 MB (89%)
+  22.5/25.2 MB (89%)
+  22.6/25.2 MB (89%)
+  22.6/25.2 MB (89%)
+  22.7/25.2 MB (90%)
+  22.8/25.2 MB (90%)
+  22.8/25.2 MB (90%)
+  22.9/25.2 MB (90%)
+  22.9/25.2 MB (91%)
+  23.0/25.2 MB (91%)
+  23.1/25.2 MB (91%)
+  23.1/25.2 MB (91%)
+  23.2/25.2 MB (92%)
+  23.2/25.2 MB (92%)
+  23.3/25.2 MB (92%)
+  23.4/25.2 MB (92%)
+  23.4/25.2 MB (93%)
+  23.5/25.2 MB (93%)
+  23.6/25.2 MB (93%)
+  23.6/25.2 MB (93%)
+  23.7/25.2 MB (94%)
+  23.8/25.2 MB (94%)
+  23.8/25.2 MB (94%)
+  23.9/25.2 MB (94%)
+  23.9/25.2 MB (95%)
+  24.0/25.2 MB (95%)
+  24.1/25.2 MB (95%)
+  24.1/25.2 MB (95%)
+  24.2/25.2 MB (96%)
+  24.2/25.2 MB (96%)
+  24.3/25.2 MB (96%)
+  24.4/25.2 MB (96%)
+  24.4/25.2 MB (97%)
+  24.5/25.2 MB (97%)
+  24.6/25.2 MB (97%)
+  24.6/25.2 MB (97%)
+  24.7/25.2 MB (98%)
+  24.8/25.2 MB (98%)
+  24.8/25.2 MB (98%)
+  24.9/25.2 MB (98%)
+  24.9/25.2 MB (99%)
+  25.0/25.2 MB (99%)
+  25.1/25.2 MB (99%)
+  25.1/25.2 MB (99%)
+  25.2/25.2 MB (100%)
+2026-12-27 14:23:55 ⚠️  justapk fallback returned a mismatched APK for poweramp: explicit version identity cannot be proven: no versionCode was resolved for build-1025-uni; refusing to gate on the versionName alone; actual versionName=build-1039-bundle-play, actual versionCode=1039009
+Email: *** Token (or AUTH Token): Could not log in to Google Play.  Please check your credentials and try again later. Invalid payload.
+2026-12-27 14:23:56 ⚠️  apkeep fallback failed for poweramp: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.maxmpz.audioplayer@build-1025-uni', '.']' returned non-zero exit status 1.
+2026-12-27 14:23:56 ⚠️  fdroid-archive fallback failed for poweramp: com.maxmpz.audioplayer is not present in the F-Droid Archive index
+2026-12-27 14:23:58 🌐 browser fallback: rendering Uptodown history for poweramp via https://poweramp-music-player.en.uptodown.com/android/versions
+2026-12-27 14:24:12 🚫 browser fallback: bot challenge confirmed at poweramp-music-player.en.uptodown.com; locale en will not be retried
+2026-12-27 14:24:12 🌐 browser fallback: rendering Uptodown history for poweramp via https://poweramp-music-player.id.uptodown.com/android/versions
+2026-12-27 14:24:13 🌐 browser fallback: rendering Uptodown history for poweramp via https://poweramp-music-player.jp.uptodown.com/android/versions
+2026-12-27 14:24:15 🌐 browser fallback: rendering Uptodown history for poweramp via https://poweramp-music-player.cn.uptodown.com/android/versions
+2026-12-27 14:24:16 ⏭️ browser fallback: skipping powerampmusicplayer.en.uptodown.com (bot challenge already confirmed there)
+2026-12-27 14:24:16 🌐 browser fallback: rendering Uptodown history for poweramp via https://powerampmusicplayer.id.uptodown.com/android/versions
+2026-12-27 14:24:19 🌐 browser fallback: rendering Uptodown history for poweramp via https://powerampmusicplayer.jp.uptodown.com/android/versions
+2026-12-27 14:24:22 🌐 browser fallback: rendering Uptodown history for poweramp via https://powerampmusicplayer.cn.uptodown.com/android/versions
+2026-12-27 14:24:25 ⏭️ browser fallback: skipping poweramp_music_player.en.uptodown.com (bot challenge already confirmed there)
+2026-12-27 14:24:25 🌐 browser fallback: rendering Uptodown history for poweramp via https://poweramp_music_player.id.uptodown.com/android/versions
+2026-12-27 14:24:27 🌐 browser fallback: rendering Uptodown history for poweramp via https://poweramp_music_player.jp.uptodown.com/android/versions
+2026-12-27 14:24:30 🌐 browser fallback: rendering Uptodown history for poweramp via https://poweramp_music_player.cn.uptodown.com/android/versions
+2026-12-27 14:24:33 ⏭️ browser fallback: skipping com-maxmpz-audioplayer.en.uptodown.com (bot challenge already confirmed there)
+2026-12-27 14:24:33 🌐 browser fallback: rendering Uptodown history for poweramp via https://com-maxmpz-audioplayer.id.uptodown.com/android/versions
+2026-12-27 14:24:35 🌐 browser fallback: rendering Uptodown history for poweramp via https://com-maxmpz-audioplayer.jp.uptodown.com/android/versions
+2026-12-27 14:24:38 ⚠️  browser fallback failed for poweramp: browser discovery failed: browser-apkmirror: no APKMirror release page found for poweramp build-1025-uni; browser-uptodown: rendered Uptodown lookup failed: poweramp-music-player.en: BrowserFallbackError: interactive browser challenge persisted at https://poweramp-music-player.en.uptodown.com/android/download/1171998785; poweramp-music-player.id: exact history navigation fell back to current download page; poweramp-music-player.jp: exact history navigation fell back to current download page; pow
+2026-12-27 14:24:38 ❌ download_error_code=APK_DOWNLOAD_FAILED
+2026-12-27 14:24:38 ⚠️ poweramp: fetching latest compatible build-1025-uni failed (RuntimeError: all APK fallbacks failed for poweramp: provider errors: apkmirror: exhausted 1 compatible version candidate(s) in 0.4s: build-1025-uni (0.4s): ValueError: provider returned no download link; fdroid: exhausted 1 compatible version candidate(s) in 0.7s: build-1025-uni (0.7s): ValueError: fdroid: version 'build-1025-uni' not found for poweramp (com.maxmpz.audioplayer); apkpure: exhausted 1 compatible version candidate(s) in 16.7s: build-1025-uni (16.7s): ValueError: provider returned no download link; uptodown: exhausted 1 compatible version candidate(s) in 9.4s: build-1025-uni (9.4s): ValueError: provider returned no download link; aptoide: exhausted 1 compatible version candidate(s) in 1.5s: build-1025-uni (1.5s): ValueError: build-1025-uni: ValueError: aptoide: version 'build-1025-uni' not available for package 'com.maxmpz.audioplayer' (search returned 'v3-build-813-play' instead); apkcombo: exhausted 1 compatible version candidate(s) in 0.6s: build-1025-uni (0.6s): ValueError: apkcombo: version 'build-1025-uni' not found for poweramp; identity errors: aurora-google-play: all Google Play download paths failed. gplaydl: current Google Play release 1039009 (build-1039-bundle-play) does not match requested build-1025-uni; skipping current-release probe; playfetch-current-probe: current Google Play release 1039009 (build-1039-bundle-play) does not match requested build-1025-uni; skipping current-release probe; apkeep-current-probe: current Google Play release 1039009 (build-1039-bundle-play) does not match requested build-1025-uni; skipping current-release probe; fresh-profile-gplaydl: explicit version identity cannot be proven: no versionCode was resolved for build-1025-uni; refusing to gate on the versionName alone; actual versionName=build-1039-bundle-play, actual versionCode=1039009; justapk: explicit version identity cannot be proven: no versionCode was resolved for build-1025-uni; refusing to gate on the versionName alone; actual versionName=build-1039-bundle-play, actual versionCode=1039009; justapk: explicit version identity cannot be proven: no versionCode was resolved for build-1025-uni; refusing to gate on the versionName alone; actual versionName=build-1039-bundle-play, actual versionCode=1039009; apkeep: CalledProcessError: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.maxmpz.audioplayer@build-1025-uni', '.']' returned non-zero exit status 1.; fdroid-archive: ValueError: com.maxmpz.audioplayer is not present in the F-Droid Archive index; browser: BrowserFallbackError: browser discovery failed: browser-apkmirror: no APKMirror release page found for poweramp build-1025-uni; browser-uptodown: rendered Uptodown lookup failed: poweramp-music-player.en: BrowserFallbackError: interactive browser challenge persisted at https://poweramp-music-player.en.uptodown.com/android/download/1171998785; poweramp-music-player.id: exact history navigation fell back to current download page; poweramp-music-player.jp: exact history navigation fell back to current download page; pow); falling back to the older cached version
+2026-12-27 14:24:41 📦 APK cache hit (GitHub): com.maxmpz.audioplayer build-1025-bundle-play profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-27 14:24:43 Japanese resources: present (aapt resource configuration)
+2026-12-27 14:24:44 🪪 Verified APK identity: package=com.maxmpz.audioplayer versionName=build-1025-bundle-play versionCode=1025004
+2026-12-27 14:24:44 🧾 Recorded base APK source: poweramp build-1025-bundle-play -> GitHub Base APK Cache (restored from cache)
+2026-12-27 14:24:44 ⚡ Exact Base APK cache hit for poweramp vbuild-1025-bundle-play; skipping Google Play, Tailscale, and mirror providers
+2026-12-27 14:24:44 ⚠️ published below compatible maximum: build-1025-bundle-play < build-1025-uni for poweramp (cache-first hybrid fallback; the bundle-specified latest compatible version could not be fetched) below_compatible_maximum=build-1025-bundle-play compatible_maximum=build-1025-uni
+2026-12-27 14:24:44 Downloaded poweramp vbuild-1025-bundle-play from the provider chain into base-apk-input/poweramp-hoomans-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-27 14:21:46 Patch identity lookup via androidapksfree failed for poweramp: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-27 14:22:12 Google Play versionCode lookup via androidapksfree failed for com.maxmpz.audioplayer build-1025-uni: interactive bot protection already detected for androidapksfree.com
+2026-12-27 14:23:00 🪪 could not dynamically resolve Android versionCode for com.maxmpz.audioplayer build-1025-uni; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned build-1025-uni); apkpure: no-code (returned build-1025-uni); uptodown: no-code (returned build-1025-uni); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned build-1025-uni); ap
+2026-12-27 14:23:00 ⚠️  Could not dynamically resolve versionCode for com.maxmpz.audioplayer build-1025-uni: could not dynamically resolve Android versionCode for com.maxmpz.audioplayer build-1025-uni; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned build-1025-uni); apkpure: no-code (returned build-1025-uni); uptodown: no-code (returned build-1025-uni); androidapksfree: error (BotProtectionError: interactive bot protection alre
+2026-12-27 14:23:00 ⚠️  No versionCode available for com.maxmpz.audioplayer candidate build-1025-uni: dynamic versionCode resolution failed (see warning above). Google Play cannot be asked for this exact version; every Play path below fetches the current release only and relies on manifest identity verification to reject a mismatch.
+2026-12-27 14:23:01 ⚠️  Fast gplaydl failed for com.maxmpz.audioplayer: current Google Play release 1039009 (build-1039-bundle-play) does not match requested build-1025-uni; skipping current-release probe; trying playfetch
+2026-12-27 14:23:10 ⚠️  Google Play rescue download failed for poweramp (build-1025-uni): RuntimeError: all Google Play download paths failed. gplaydl: current Google Play release 1039009 (build-1039-bundle-play) does not match requested build-1025-uni; skipping current-release probe; playfetch-current-probe: current Google Play release 1039009 (build-1039-bundle-play) does not match requested build-1025-uni; skipping current-release probe; apkeep-current-probe: current Google Play release 10390
+2026-12-27 14:23:10 ⚠️  apkmirror: compatible version build-1025-uni failed for poweramp after 0.4s: ValueError: provider returned no download link
+2026-12-27 14:23:10 ❌ apkmirror: exhausted 1 compatible version candidate(s) for poweramp in 0.4s
+2026-12-27 14:23:11 ⚠️  fdroid: compatible version build-1025-uni failed for poweramp after 0.7s: ValueError: fdroid: version 'build-1025-uni' not found for poweramp (com.maxmpz.audioplayer)
+2026-12-27 14:23:11 ❌ fdroid: exhausted 1 compatible version candidate(s) for poweramp in 0.7s
+2026-12-27 14:23:12 Google Play versionCode lookup via androidapksfree failed for com.maxmpz.audioplayer build-1025-uni: interactive bot protection already detected for androidapksfree.com
+2026-12-27 14:23:26 🪪 could not dynamically resolve Android versionCode for com.maxmpz.audioplayer build-1025-uni; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned build-1025-uni); apkpure: no-code (returned build-1025-uni); uptodown: no-code (returned build-1025-uni); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned build-1025-uni); ap
+2026-12-27 14:23:26 APKPure could not resolve a versionCode for com.maxmpz.audioplayer build-1025-uni; the history route is unavailable: versionCode resolution for APKPure history lookup for poweramp failed: could not dynamically resolve Android versionCode for com.maxmpz.audioplayer build-1025-uni; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned build-1025-uni); apkpure: no-code (returned build-1025-uni); uptodown: no-code (re
+2026-12-27 14:23:27 APKPure direct endpoints failed for poweramp build-1025-uni: APK: incompatible filename Poweramp Music Player_build-1039-bundle-play_APKPure.apk; XAPK: incompatible filename Poweramp Music Player_build-1039-bundle-play_APKPure.xapk
+2026-12-27 14:23:27 Failed to fetch download link for poweramp vbuild-1025-uni: interactive bot protection returned HTTP 403 for https://apkpure.com/poweramp-music-player-trial-app/com.maxmpz.audioplayer/download/build-1025-uni
+2026-12-27 14:23:27 ⚠️  apkpure: compatible version build-1025-uni failed for poweramp after 16.7s: ValueError: provider returned no download link
+2026-12-27 14:23:27 ❌ apkpure: exhausted 1 compatible version candidate(s) for poweramp in 16.7s
+2026-12-27 14:23:37 ⚠️  uptodown: compatible version build-1025-uni failed for poweramp after 9.4s: ValueError: provider returned no download link
+2026-12-27 14:23:37 ❌ uptodown: exhausted 1 compatible version candidate(s) for poweramp in 9.4s
+2026-12-27 14:23:37 aptoide: public frontend lookup failed package=com.maxmpz.audioplayer locale=en: interactive bot protection returned HTTP 403 for https://poweramp.en.aptoide.com/versions
+2026-12-27 14:23:37 aptoide: public frontend lookup failed package=com.maxmpz.audioplayer locale=en: interactive bot protection already detected for poweramp.en.aptoide.com
+2026-12-27 14:23:38 ⚠️  aptoide: compatible version build-1025-uni failed for poweramp after 1.5s: ValueError: build-1025-uni: ValueError: aptoide: version 'build-1025-uni' not available for package 'com.maxmpz.audioplayer' (search returned 'v3-build-813-play' instead)
+2026-12-27 14:23:38 ❌ aptoide: exhausted 1 compatible version candidate(s) for poweramp in 1.5s
+2026-12-27 14:23:39 ⚠️  apkcombo: compatible version build-1025-uni failed for poweramp after 0.6s: ValueError: apkcombo: version 'build-1025-uni' not found for poweramp
+2026-12-27 14:23:39 ❌ apkcombo: exhausted 1 compatible version candidate(s) for poweramp in 0.6s
+2026-12-27 14:23:40 Google Play versionCode lookup via androidapksfree failed for com.maxmpz.audioplayer build-1025-uni: interactive bot protection already detected for androidapksfree.com
+2026-12-27 14:23:52 🪪 could not dynamically resolve Android versionCode for com.maxmpz.audioplayer build-1025-uni; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned build-1025-uni); apkpure: no-code (returned build-1025-uni); uptodown: no-code (returned build-1025-uni); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned build-1025-uni); ap
+2026-12-27 14:23:52 Could not dynamically resolve a versionCode for poweramp build-1025-uni; the explicit-version identity gate will stop this leg rather than validate on the versionName alone: versionCode resolution for identity validation of poweramp via fallback failed: could not dynamically resolve Android versionCode for com.maxmpz.audioplayer build-1025-uni; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned build-1025-uni);
+  apk20 failed: [apk20] No versions found for: com.maxmpz.audioplayer
+  fdroid failed: [fdroid] Package not found: com.maxmpz.audioplayer
+2026-12-27 14:23:56 ⚠️  apkeep fallback failed for poweramp: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.maxmpz.audioplayer@build-1025-uni', '.']' returned non-zero exit status 1.
+2026-12-27 14:23:56 ⚠️  fdroid-archive fallback failed for poweramp: com.maxmpz.audioplayer is not present in the F-Droid Archive index
+2026-12-27 14:24:38 ⚠️  browser fallback failed for poweramp: browser discovery failed: browser-apkmirror: no APKMirror release page found for poweramp build-1025-uni; browser-uptodown: rendered Uptodown lookup failed: poweramp-music-player.en: BrowserFallbackError: interactive browser challenge persisted at https://poweramp-music-player.en.uptodown.com/android/download/1171998785; poweramp-music-player.id: exact history navigation fell back to current download page; poweramp-music-player.jp: ex
+2026-12-27 14:24:38 ❌ download_error_code=APK_DOWNLOAD_FAILED
+2026-12-27 14:24:38 ⚠️ poweramp: fetching latest compatible build-1025-uni failed (RuntimeError: all APK fallbacks failed for poweramp: provider errors: apkmirror: exhausted 1 compatible version candidate(s) in 0.4s: build-1025-uni (0.4s): ValueError: provider returned no download link; fdroid: exhausted 1 compatible version candidate(s) in 0.7s: build-1025-uni (0.7s): ValueError: fdroid: version 'build-1025-uni' not found for poweramp (com.maxmpz.audioplayer); apkpure: exhausted 1 compatible ve
+EOF

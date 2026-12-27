@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "capcut-kazexor-arm64-v8a.apks",
+      "sha256": "b4dfcb1f29ef70d2f3665f3d8d69cf4f3b94d576fcd24c0ee3f032ce884d725d",
+      "size": 202765702,
+      "analysis_id": "OWM4MThiZWEyYTZmMGQ1ZmJhYzc4YjA1ZmJkYmE4M2Y6MTc5ODI4NTQ3Mg==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 41,
+      "timeout": 22,
+      "failure": 2,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/b4dfcb1f29ef70d2f3665f3d8d69cf4f3b94d576fcd24c0ee3f032ce884d725d/detection",
+      "last_analysis_date": 1798285472,
+      "reanalyzed": false
+    }
+  ]
+}

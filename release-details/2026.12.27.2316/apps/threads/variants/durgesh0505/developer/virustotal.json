@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "threads-durgesh0505-arm64-v8a.apks",
+      "sha256": "349620488df83b5e28678bc0f7cb3a520815e262571a50c6aff2dc49d308f12f",
+      "size": 83205793,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 55,
+      "timeout": 8,
+      "failure": 2,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/349620488df83b5e28678bc0f7cb3a520815e262571a50c6aff2dc49d308f12f/detection",
+      "last_analysis_date": 1796939761,
+      "reanalyzed": false
+    }
+  ]
+}

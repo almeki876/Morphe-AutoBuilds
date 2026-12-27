@@ -1,0 +1,90 @@
+{
+  "app_name": "capcut",
+  "source": "kazexor",
+  "patch_source": "kazexor",
+  "source_name": "kazexor",
+  "version": "20.8.0",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 1,
+  "applied_patches": [
+    "CapCut Creator Accessibility"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "CapCut VPN and Proxy Compatibility",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "CapCut Bypass Region Blocks",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "CapCut Spoof US Region",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "CapCut Effects Compatibility",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "CapCut Allow Asset Hosts",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "CapCut Skip Unsafe Package Warning",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "CapCut Alternate API Endpoints",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "CapCut Isolated Workspace",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "CapCut Block Telemetry",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "CapCut Remove Ads",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "CapCut Remove Login Prompts",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "CapCut Block Login Screens",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "CapCut Disable Forced Update",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "CapCut Locale Slimmer",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "capcut-arm64-v8a-kazexor-v20.8.0.apk"
+  ],
+  "output_package": "com.lemon.lvoverseas",
+  "output_version_code": 20800200
+}

@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "truth-social-semicoloncolonel-arm64-v8a.apks",
+      "sha256": "ddae634ef94e1da63c60a31f98e532f3249f6ef9e3eb3d8f2bfe19858dcaf630",
+      "size": 36932905,
+      "analysis_id": "YmFjYjA3OTVlNThhZjRkMzI0YmYzMWUwMTk3MTVmYTM6MTc5ODI4NTY4MQ==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 63,
+      "timeout": 2,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/ddae634ef94e1da63c60a31f98e532f3249f6ef9e3eb3d8f2bfe19858dcaf630/detection",
+      "last_analysis_date": 1798285681,
+      "reanalyzed": false
+    }
+  ]
+}
