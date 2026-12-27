@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-28T01:11:27+09:00",
+ "generatedAt": "2026-12-28T01:23:53+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -26943,24 +26943,24 @@
    "appliedPatchCount": 50,
    "excludedPatches": [
     {
-     "name": "{'name': 'Spoof app version', 'reason': 'explicitly disabled in my-patch-config.json or patches allowlist'}",
-     "reason": ""
+     "name": "Spoof app version",
+     "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
     },
     {
-     "name": "{'name': 'Enable compact dialog', 'reason': 'explicitly disabled in my-patch-config.json or patches allowlist'}",
-     "reason": ""
+     "name": "Enable compact dialog",
+     "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
     },
     {
-     "name": "{'name': 'Hide handle', 'reason': 'explicitly disabled in my-patch-config.json or patches allowlist'}",
-     "reason": ""
+     "name": "Hide handle",
+     "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
     },
     {
-     "name": "{'name': 'Enable smooth transition animation', 'reason': 'explicitly disabled in my-patch-config.json or patches allowlist'}",
-     "reason": ""
+     "name": "Enable smooth transition animation",
+     "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
     },
     {
-     "name": "{'name': 'Restore old comments popup panels', 'reason': 'explicitly disabled in my-patch-config.json or patches allowlist'}",
-     "reason": ""
+     "name": "Restore old comments popup panels",
+     "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
     },
     {
      "name": "Spoof app version",
