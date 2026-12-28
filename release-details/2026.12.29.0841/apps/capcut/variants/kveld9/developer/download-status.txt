@@ -1,0 +1,60 @@
+app=capcut
+source=kveld9
+source_name=kveld9
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52409565901
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-28 23:42:54 📦 Using pre-downloaded tools from tools/kveld9 (2 files)
+2026-12-28 23:42:56 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-28 23:42:57 cli: INFO: Package name: com.lemon.lvoverseas
+2026-12-28 23:42:57 cli: Most common compatible versions:
+2026-12-28 23:42:57 cli: 	20.8.0 (11 patches)
+2026-12-28 23:42:57 cli: 
+2026-12-28 23:42:57 list-versions for com.lemon.lvoverseas took 3.4s
+2026-12-28 23:42:57 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.lemon.lvoverseas', 'Most common compatible versions:', '\t20.8.0 (11 patches)']
+2026-12-28 23:42:57 CLI parsed compatible versions: ['20.8.0']
+2026-12-28 23:43:53 APKPure history metadata status=200 package=com.lemon.lvoverseas
+2026-12-28 23:43:53 APKPure history metadata found 20 release row(s) for com.lemon.lvoverseas
+2026-12-28 23:43:53 ✓ APKPure resolved patch-required Android identity 20.8.0 -> 20801600 (20.8.0) via history API
+2026-12-28 23:43:53 🧩 Patch-compatible release identities for capcut: 20801600 (20.8.0)
+2026-12-28 23:43:53 versionCode resolution source for com.lemon.lvoverseas 20.8.0: explicit-candidate
+2026-12-28 23:43:53 🔐 Trying fast gplaydl Google Play path: package=com.lemon.lvoverseas exact-versionCode=20801600 (20.8.0)
+2026-12-28 23:43:54 ⚠️  Fast gplaydl failed for com.lemon.lvoverseas: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-28 23:43:54 🔐 Downloading current release through playfetch Google Play: package=com.lemon.lvoverseas device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-28 23:43:55 📥 playfetch payload progress: files=1 bytes=0
+2026-12-28 23:43:56 📥 playfetch payload progress: files=1 bytes=458752
+2026-12-28 23:43:56 📥 playfetch payload progress: files=1 bytes=27262768
+2026-12-28 23:43:57 📥 playfetch payload progress: files=1 bytes=54525536
+2026-12-28 23:43:57 📥 playfetch payload progress: files=1 bytes=87883120
+2026-12-28 23:43:58 📥 playfetch payload progress: files=1 bytes=119536752
+2026-12-28 23:43:58 📥 playfetch payload progress: files=2 bytes=122262570
+2026-12-28 23:43:59 📥 playfetch payload progress: files=2 bytes=132715482
+2026-12-28 23:43:59 📥 playfetch payload progress: files=2 bytes=149459802
+2026-12-28 23:44:00 📥 playfetch payload progress: files=2 bytes=167367386
+2026-12-28 23:44:00 📥 playfetch payload progress: files=2 bytes=185455178
+2026-12-28 23:44:01 📥 playfetch payload progress: files=2 bytes=201986506
+2026-12-28 23:44:01 📥 playfetch payload progress: files=3 bytes=205624864
+2026-12-28 23:44:02 📥 playfetch payload progress: files=4 bytes=206866612
+2026-12-28 23:44:02 📥 playfetch payload progress: files=5 bytes=209629451
+2026-12-28 23:44:13 Observed signer certificate SHA-256 for com.lemon.lvoverseas-google-play.apks: 6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31
+2026-12-28 23:44:13 SIGNER_FIRST_OBSERVATION app=capcut provider=google-play signer=6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31 date=2026-12-28: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-28 23:44:16 Japanese resources: present (aapt resource configuration)
+2026-12-28 23:44:16 ✅ playfetch Google Play hashes and manifest verified: package=com.lemon.lvoverseas versionName=20.8.0 versionCode=20801600 files=4
+2026-12-28 23:44:20 Observed signer certificate SHA-256 for com.lemon.lvoverseas-google-play.apks: 6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31
+2026-12-28 23:44:22 Japanese resources: present (aapt resource configuration)
+2026-12-28 23:44:22 ✅ playfetch current Play release exactly matches requested candidate: package=com.lemon.lvoverseas versionName=20.8.0 versionCode=20801600
+2026-12-28 23:44:27 Observed signer certificate SHA-256 for com.lemon.lvoverseas-google-play.apks: 6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31
+2026-12-28 23:44:30 Japanese resources: present (aapt resource configuration)
+2026-12-28 23:44:31 🪪 Verified APK identity: package=com.lemon.lvoverseas versionName=20.8.0 versionCode=20801600
+2026-12-28 23:44:32 📥 Staged integrity-checked APK cache candidate: com.lemon.lvoverseas 20.8.0 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-28 23:44:34 🧾 Recorded base APK source: capcut 20.8.0 -> aurora-google-play
+2026-12-28 23:44:34 ✅ Google Play selected as APK origin for capcut v20.8.0
+2026-12-28 23:44:34 Downloaded capcut v20.8.0 from the provider chain into base-apk-input/capcut-kveld9-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-28 23:43:54 ⚠️  Fast gplaydl failed for com.lemon.lvoverseas: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurati
+EOF
