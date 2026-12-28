@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-29T06:15:26+09:00",
+ "generatedAt": "2026-12-29T06:41:11+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -1719,7 +1719,7 @@
    "url": "https://github.com/Akshayykadam/PixelBoard",
    "repo": "Akshayykadam/PixelBoard",
    "author": "Akshayykadam",
-   "stars": 2303,
+   "stars": 2306,
    "description": "Unlock Google 11's Gemini \"Rambler\" Natural Voice Dictation & AI Writing Tools on ANY Android phone. No root required.",
    "avatar": "https://avatars.githubusercontent.com/u/97009989?u=039f7c737c4d2a97a201052e6a448a9caabc3abb&v=4&s=128",
    "accent": "#31375c",
@@ -1775,7 +1775,7 @@
    "url": "https://github.com/andrewliang25/morphe-patches",
    "repo": "andrewliang25/morphe-patches",
    "author": "andrewliang25",
-   "stars": 203,
+   "stars": 204,
    "description": "Andrew's Patches",
    "avatar": "https://avatars.githubusercontent.com/u/47963624?u=66a914474115321cabcf2bde830ff44fcaa82d5e&v=4&s=128",
    "accent": "#5876c2",
@@ -22894,15 +22894,15 @@
    "app": "twitch-android-tv",
    "bundle": "ajstrick81",
    "version": "13.0.0.2",
-   "updatedAt": "2026-12-25T20:02:55+09:00",
+   "updatedAt": "2026-12-29T06:39:50+09:00",
    "status": "OK",
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.0c6c846b5408986b4ac2a199%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22Twitch%20%28Android%20TV%29%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Etwitch%5C%5C%5C%5C-android%5C%5C%5C%5C-tv-.%2A-ajstrick81-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/twitch-android-tv-arm64-v8a-ajstrick81-v13.0.0.2.apk",
-     "releaseTag": "2026.12.25.1916",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0634/twitch-android-tv-arm64-v8a-ajstrick81-v13.0.0.2.apk",
+     "releaseTag": "2026.12.29.0634",
      "isOld": false
     }
    ],
@@ -22910,8 +22910,8 @@
    "supportedVersion": "13.0.0.2",
    "bundleUpdatedAt": "2026-12-01T07:36:37+09:00",
    "availablePatchCount": 1,
-   "releaseTag": "2026.12.25.1916",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.25.1916",
+   "releaseTag": "2026.12.29.0634",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0634",
    "patches": [
     {
      "name": "Block TV ads",
@@ -22932,7 +22932,7 @@
    "outputPackage": "tv.twitch.android.app",
    "bundleVersion": "v1.73.2",
    "bundleReleaseUrl": "https://github.com/ajstrick81/morphe-androidtv-patches/releases/tag/v1.73.2",
-   "patchRecordTag": "2026.12.25.1916",
+   "patchRecordTag": "2026.12.29.0634",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "excludedSummary": {
