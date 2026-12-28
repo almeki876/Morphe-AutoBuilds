@@ -26,6 +26,21 @@ TV_SUPPORTED = {
     "netflix-android-tv": "13.2.2 build 27250",
 }
 
+# 2026-12-28 catalog audit: seed supportedVersion must be the
+# bundle compatible maximum (stable), never an experimental build
+# above it (Morphe) nor a stale value below it (Anddea Reseam).
+# Evidence: release-details/2026.12.27.2316 download-status
+# (youtube/morphe compatible_maximum=21.40.166; youtube-music/morphe
+# CLI compatible [9.40.51, 9.35.54, 9.15.51]) and the 2026-12-26
+# Reseam compatible list (youtube/anddea up to 21.45.90,
+# youtube-music/anddea up to 9.45.51).
+LEG_SUPPORTED = {
+    ("youtube", "morphe"): "21.40.166",
+    ("youtube-music", "morphe"): "9.40.51",
+    ("youtube", "anddea"): "21.45.90",
+    ("youtube-music", "anddea"): "9.45.51",
+}
+
 
 def _catalog(legs: list[dict]) -> dict:
     return {
@@ -50,6 +65,13 @@ class SupportedVersionTests(unittest.TestCase):
             self.assertEqual(legs[app]["supportedVersion"], expected, app)
             self.assertNotIn(
                 legs[app]["supportedVersion"],
+                site.KNOWN_EXPERIMENTAL_SUPPORTED,
+            )
+        by_leg = {(leg["app"], leg["bundle"]): leg for leg in seed["legs"]}
+        for key, expected in LEG_SUPPORTED.items():
+            self.assertEqual(by_leg[key]["supportedVersion"], expected, key)
+            self.assertNotIn(
+                by_leg[key]["supportedVersion"],
                 site.KNOWN_EXPERIMENTAL_SUPPORTED,
             )
 

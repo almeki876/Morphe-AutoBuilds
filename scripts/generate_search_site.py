@@ -503,6 +503,11 @@ def refresh_downloads(cat: dict, token: str | None, network: bool = True) -> Non
 # known values, not a universal experimental detector; adopting an
 # experimental bundle is an owner decision.
 KNOWN_EXPERIMENTAL_SUPPORTED = {
+    # 2026-12-28 catalog audit: Morphe YouTube/YouTube Music seed
+    # values were experimental builds above the bundle compatible
+    # maximum (21.40.166 / 9.40.51 per release-details/2026.12.27.2316).
+    "21.50.524",
+    "9.51.51",
     "26.20.0+rc3-2026.11.02",
     "6.24.15+v16.0.1.422-allAbis",
     "6.24.15+v16.0.1.422",

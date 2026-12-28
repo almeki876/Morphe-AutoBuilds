@@ -12038,7 +12038,7 @@
     }
    ],
    "patchCount": 92,
-   "supportedVersion": "21.39.525",
+   "supportedVersion": "21.45.90",
    "bundleUpdatedAt": "2026-11-23T19:46:06+09:00",
    "availablePatchCount": 92,
    "releaseTag": "2026.12.15.2220",
@@ -13886,7 +13886,7 @@
     }
    ],
    "patchCount": 147,
-   "supportedVersion": "21.50.524",
+   "supportedVersion": "21.40.166",
    "bundleUpdatedAt": "2026-12-25T21:20:39+09:00",
    "availablePatchCount": 147,
    "releaseTag": "2026.12.26.0142",
@@ -15104,7 +15104,7 @@
     }
    ],
    "patchCount": 47,
-   "supportedVersion": "9.40.51",
+   "supportedVersion": "9.45.51",
    "bundleUpdatedAt": "2026-11-23T19:46:06+09:00",
    "availablePatchCount": 47,
    "releaseTag": "2026.12.22.1223",
@@ -16252,7 +16252,7 @@
     }
    ],
    "patchCount": 77,
-   "supportedVersion": "9.51.51",
+   "supportedVersion": "9.40.51",
    "bundleUpdatedAt": "2026-12-25T21:20:39+09:00",
    "availablePatchCount": 77,
    "releaseTag": "2026.12.26.0142",
