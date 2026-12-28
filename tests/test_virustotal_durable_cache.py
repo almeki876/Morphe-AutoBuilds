@@ -264,11 +264,11 @@ class DurableCacheDropRuleTests(unittest.TestCase):
             )
         self.assertEqual(set(parsed), {kept_sha})
 
-    def test_unsafe_entry_expires_after_1_day_clean_keeps_90(self) -> None:
+    def test_unsafe_entry_never_reused_clean_keeps_90(self) -> None:
         # 2026-12-28 (Swift Backup): a cached unsafe verdict must
-        # not be served for the 90-day clean window; dropping it
-        # forces re-analysis.  Clean at 30 days and unsafe at
-        # 12 hours are still reused.
+        # never be served, however recent; dropping it forces a
+        # fresh query/re-analysis every scan.  Clean at 30 days
+        # is still reused.
         now = int(time.time())
         unsafe_old, unsafe_recent, clean_old = (
             "8" * 64, "9" * 64, "a" * 64)
@@ -289,8 +289,7 @@ class DurableCacheDropRuleTests(unittest.TestCase):
                 "clean-old.apk", clean_old,
                 last_analysis_date=now - 30 * 86400),
         }))
-        self.assertEqual(set(parsed), {unsafe_recent, clean_old})
-        self.assertEqual(parsed[unsafe_recent].verdict, "unsafe")
+        self.assertEqual(set(parsed), {clean_old})
 
     def test_mixed_payload_keeps_only_the_valid_entry(self) -> None:
         good_sha, bad_sha, old_sha = "5" * 64, "6" * 64, "7" * 64

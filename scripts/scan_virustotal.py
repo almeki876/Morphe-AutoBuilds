@@ -343,12 +343,15 @@ def _cache_payload(cache: dict[str, ScanResult]) -> dict[str, object]:
     # HQ2 #19: never persist an inconclusive verdict.  An "unknown"
     # entry was served from cache for up to 90 days without
     # re-querying VirusTotal, withholding its pair the whole time.
+    # Unsafe verdicts are likewise never persisted: every later
+    # scan must make a fresh query/re-analysis so a vendor
+    # retraction is noticed immediately, not at cache expiry.
     return {
         "version": CACHE_VERSION,
         "results": {
             sha256: asdict(_cache_result(result))
             for sha256, result in sorted(cache.items())
-            if result.verdict != "unknown"
+            if result.verdict not in ("unknown", "unsafe")
         },
     }
 
@@ -519,8 +522,10 @@ def _scan_all(
     def accept_result(digest: str, representative: Path, scanned: ScanResult) -> None:
         # HQ2 #19: only conclusive verdicts enter the persistent
         # cache; an unknown result is reported for this run (and
-        # withholds its pair) but re-queried next run.
-        if scanned.verdict != "unknown":
+        # withholds its pair) but re-queried next run.  Unsafe
+        # verdicts likewise never enter the cache: every later
+        # scan makes a fresh query/re-analysis.
+        if scanned.verdict not in ("unknown", "unsafe"):
             cache[digest] = scanned
             _save_cache(cache_path, cache)
         else:

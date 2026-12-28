@@ -176,15 +176,19 @@ def _effective_verdict(item: dict[str, Any]) -> str:
         timeout=_count(item, "timeout"),
     )
     date = item.get("last_analysis_date")
-    # Unsafe verdicts expire after 1 day, not the 90-day clean
-    # window: an older unsafe record is not evidence either way
-    # and must be re-analysed, never served as settled.
+    # Unsafe evidence expires after 1 day, not the 90-day clean
+    # window: an older unsafe row is not evidence either way.
+    # (Reuse of an unsafe verdict across runs is blocked at the
+    # scanner/cache/recovery entry points, which always make a
+    # fresh query/re-analysis; here unsafe only ever withholds.)
     if (
         isinstance(date, bool)
         or not isinstance(date, (int, float))
         or not 0 <= float(date) <= time.time() + 300
         or time.time() - float(date)
-        > effective_max_age_seconds(verdict, cache_max_age_seconds())
+        > effective_max_age_seconds(
+            verdict, cache_max_age_seconds(), evidence=True
+        )
     ):
         return "unknown"
     return verdict

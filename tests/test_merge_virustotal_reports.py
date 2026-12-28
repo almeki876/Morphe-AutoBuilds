@@ -55,10 +55,11 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
         self.assertEqual(cache, {})
 
     def test_unsafe_older_than_1_day_dropped_clean_kept(self) -> None:
-        # Unsafe verdicts expire after 1 day in merge too: a
-        # 2-day-old unsafe row is dropped with a recorded failure
-        # and leaves the cache, forcing re-analysis next run;
-        # 12-hour unsafe and 30-day clean rows survive.
+        # Unsafe evidence expires after 1 day in merge: a
+        # 2-day-old unsafe row is dropped with a recorded failure;
+        # a 12-hour unsafe row survives as this run's withholding
+        # evidence but never enters the cache, so the next scan
+        # re-analyses instead of reusing it.  30-day clean kept.
         now = int(time.time())
         unsafe = {
             "malicious": 1, "verdict": "unsafe",
@@ -83,7 +84,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
             {row["file"] for row in results},
             {"recent-unsafe.apk", "old-clean.apk"})
         self.assertTrue(any("old-unsafe.apk" in f for f in failures))
-        self.assertEqual(set(cache), {"2" * 64, "3" * 64})
+        self.assertEqual(set(cache), {"3" * 64})
 
     def test_merge_multiple_chunks_deduplicates(self) -> None:
         # Fixture corrected to production shape (D6 adjudication):

@@ -197,9 +197,9 @@ def _fresh_date(attributes: dict[str, Any], *, now: float, max_age: float) -> in
 def _effective_max_age(attributes: dict[str, Any], max_age: float) -> float:
     """Verdict-dependent freshness for a file record.
 
-    An unsafe record older than 1 day is stale even inside the
-    90-day clean window, so recovery re-analyses it instead of
-    accepting the possibly-retracted detection as settled.
+    An unsafe record is never reusable, however recent, so
+    recovery always re-analyses it instead of accepting the
+    possibly-retracted detection as settled.
     """
     stats = _stats(attributes)
     if not stats or sum(stats.values()) == 0:
@@ -433,12 +433,23 @@ def _entry_for(
     max_age: float,
     reanalyzed: bool,
     analysis_id: str = "",
+    baseline_date: int | None = None,
 ) -> dict[str, Any] | None:
-    """A merged-report result entry, or None when not conclusive/fresh."""
+    """A merged-report result entry, or None when not conclusive/fresh.
+
+    An unsafe verdict is accepted only with proof it came from
+    the fresh analysis this recovery requested: a completed
+    ``analysis_id``, or a file-record date newer than
+    ``baseline_date`` (the unsafe record that triggered
+    reanalysis).  A plain lookup of an unsafe record, however
+    recent, is never accepted as settled.  A clean record within
+    the clean freshness window is accepted (including a
+    same-date retraction flip noticed by the fresh query).
+    """
     stats = _stats(attributes)
     if not stats or sum(stats.values()) == 0:
         return None
-    date = _fresh_date(attributes, now=now, max_age=_effective_max_age(attributes, max_age))
+    date = _fresh_date(attributes, now=now, max_age=max_age)
     if date is None:
         return None
     engines = _engines(attributes)
@@ -471,6 +482,11 @@ def _entry_for(
     # anything else stays missing (fail-closed at the gate).
     if entry["verdict"] == "unknown":
         return None
+    if entry["verdict"] == "unsafe" and not (
+        analysis_id
+        or (baseline_date is not None and date > baseline_date)
+    ):
+        return None
     # Same strict validation the merge applies to chunk results; a
     # recovered entry that would not survive the merge never lands.
     if dict_to_scan_result(entry) is None:
@@ -496,6 +512,8 @@ def _needs_reanalysis(
         return False
     if _fresh_date(attributes, now=now, max_age=_effective_max_age(attributes, max_age)) is None:
         return True
+    # Unsafe is never reused, even a future-dated (clock-skew)
+    # record whose age is still negative under the zero cap.
     return derive_verdict(
         malicious=stats["malicious"],
         suspicious=stats["suspicious"],
@@ -504,7 +522,7 @@ def _needs_reanalysis(
         engines=_engines(attributes),
         failure=stats["failure"],
         timeout=stats["timeout"],
-    ) == "unknown"
+    ) in ("unknown", "unsafe")
 
 
 def _missing_files(
@@ -633,9 +651,10 @@ def _append_recovered(
             f"suspicious={entry['suspicious']})",
             flush=True,
         )
-    if entry["verdict"] != "unknown":
+    if entry["verdict"] not in ("unknown", "unsafe"):
         # Same shape the scanner persists: detected engines only,
-        # never an inconclusive verdict (HQ2 #19).
+        # never an inconclusive verdict (HQ2 #19) and never an
+        # unsafe verdict (always re-analysed next scan).
         cache_entry = dict(entry)
         cache_entry["engines"] = {
             engine: details
@@ -891,6 +910,10 @@ def recover(
             record["analysis_id"] = analysis_id
         _write_report(payload, report_path, markdown_path, title)
     last_attributes: dict[str, dict[str, Any]] = {}
+    # Date of the unsafe record that triggered reanalysis, per
+    # hash: only a strictly newer file record proves the fresh
+    # analysis completed (the triggering record is never reused).
+    baseline_dates: dict[str, int] = {}
     last_reason: dict[str, str] = {}
     # Per-hash exclusion category for the gate/issue reason, so a
     # withheld pair names 409-queued vs quota vs stale vs no-verdict
@@ -1161,10 +1184,18 @@ def recover(
                         reanalysis_attempts.get(sha256, 0) > 0
                         or sha256 in queued_hashes
                     ),
+                    baseline_date=baseline_dates.get(sha256),
                 )
                 if entry is not None:
                     accept(sha256, entry)
                     continue
+                record_date = attributes.get("last_analysis_date")
+                if (
+                    sha256 not in baseline_dates
+                    and isinstance(record_date, (int, float))
+                    and not isinstance(record_date, bool)
+                ):
+                    baseline_dates[sha256] = int(record_date)
                 reason = _inconclusive_reason(
                     attributes, now=wall_clock(), max_age=max_age
                 )
@@ -1184,10 +1215,10 @@ def recover(
                     if sha256 not in queued_hashes:
                         last_category[sha256] = (
                             "stale-verdict: the recorded VirusTotal "
-                            f"verdict is older than "
-                            f"{_effective_max_age(attributes, max_age) / 86400:.0f} days and the fresh "
-                            "analysis did not complete within the "
-                            "recovery budget"
+                            "verdict is unsafe (never reused) or older "
+                            f"than {max_age / 86400:.0f} days and the "
+                            "fresh analysis did not complete within "
+                            "the recovery budget"
                         )
                     extend_budget_for_stale(
                         sha256, "has a stale VirusTotal verdict"

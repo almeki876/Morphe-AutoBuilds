@@ -112,14 +112,14 @@ class VirusTotalPersistentCacheTests(unittest.TestCase):
             result = replace(
                 _result(apk, digest),
                 malicious=1,
-                verdict="unsafe",
+                verdict="clean-tolerated",
                 engines={
                     "CleanEngine": {
                         "category": "undetected",
                         "result": None,
                         "engine_version": "1",
                     },
-                    "DetectedEngine": {
+                    "MaxSecure": {
                         "category": "malicious",
                         "result": "Example.Test",
                         "engine_version": "2",
@@ -134,12 +134,17 @@ class VirusTotalPersistentCacheTests(unittest.TestCase):
             payload = json.loads(raw_text)
             engines = payload["results"][digest]["engines"]
             self.assertNotIn("CleanEngine", engines)
-            self.assertEqual(engines["DetectedEngine"]["category"], "malicious")
+            self.assertEqual(engines["MaxSecure"]["category"], "malicious")
             self.assertNotIn("\n  ", raw_text)
 
             loaded = _load_cache(cache_path)[digest]
-            self.assertEqual(set(loaded.engines), {"DetectedEngine"})
-            self.assertEqual(loaded.verdict, "unsafe")
+            self.assertEqual(set(loaded.engines), {"MaxSecure"})
+            self.assertEqual(loaded.verdict, "clean-tolerated")
+            # Unsafe verdicts are never persisted: the next scan
+            # must make a fresh query/re-analysis.
+            _save_cache(cache_path, {digest: replace(result, verdict="unsafe")})
+            payload = json.loads(cache_path.read_text(encoding="utf-8"))
+            self.assertNotIn(digest, payload["results"])
 
     def test_all_unknown_hashes_are_started_before_any_polling(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

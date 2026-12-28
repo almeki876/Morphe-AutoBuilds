@@ -100,15 +100,15 @@ class ExportVirusTotalCacheTests(unittest.TestCase):
             count = export_virustotal_cache.export_cache(report, output)
             exported = json.loads(output.read_text(encoding="utf-8"))
 
-        self.assertEqual(count, 2)
+        # Unsafe verdicts are never persisted/exported: every
+        # later scan must make a fresh query/re-analysis.
+        self.assertEqual(count, 1)
         self.assertEqual(exported, portable)
         self.assertEqual(
             exported,
             {
                 "version": 1,
-                "results": {
-                    sha: asdict(result) for sha, result in sorted(cache.items())
-                },
+                "results": {SHA_CLEAN: asdict(cache[SHA_CLEAN])},
             },
         )
 
@@ -129,11 +129,11 @@ class ExportVirusTotalCacheTests(unittest.TestCase):
             count = export_virustotal_cache.export_cache(report, output)
             exported = json.loads(output.read_text(encoding="utf-8"))
 
-        self.assertEqual(count, 2)
+        self.assertEqual(count, 1)
         loaded = _parse_cache_payload(exported)
-        self.assertEqual(set(loaded), {SHA_CLEAN, SHA_UNSAFE})
-        self.assertEqual(len(loaded), 2)
-        for sha, original in cache.items():
+        self.assertEqual(set(loaded), {SHA_CLEAN})
+        self.assertEqual(len(loaded), 1)
+        for sha, original in ((SHA_CLEAN, cache[SHA_CLEAN]),):
             parsed = loaded[sha]
             self.assertEqual(parsed, original)
             self.assertEqual(asdict(parsed), asdict(original))
@@ -166,8 +166,8 @@ class ExportVirusTotalCacheTests(unittest.TestCase):
             count = export_virustotal_cache.export_cache(report, output)
             exported = json.loads(output.read_text(encoding="utf-8"))
 
-        self.assertEqual(count, 2)
-        self.assertEqual(set(exported["results"]), {SHA_CLEAN, SHA_UNSAFE})
+        self.assertEqual(count, 1)
+        self.assertEqual(set(exported["results"]), {SHA_CLEAN})
 
     def test_rejects_missing_results_map(self):
         with self.assertRaisesRegex(ValueError, "results map"):

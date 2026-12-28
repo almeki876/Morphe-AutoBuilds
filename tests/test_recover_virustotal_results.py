@@ -258,8 +258,18 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
                 "EngineA": {"category": "malicious", "result": "Trojan.X"},
             },
         )
-        fake = FakeLookup({SHA_BRAVE: malicious})
+        # Unsafe records are never reused: recovery re-analyses,
+        # and the completed fresh analysis (still malicious) is
+        # what gets recorded and withheld.
+        completed = _analysis()
+        completed["stats"] = dict(malicious["last_analysis_stats"])
+        completed["results"] = dict(malicious["last_analysis_results"])
+        fake = FakeLookup(
+            {SHA_BRAVE: malicious},
+            analyses={f"analysis-{SHA_BRAVE[:12]}": completed},
+        )
         appended = self._recover(fake)
+        self.assertEqual(fake.reanalyzed, [SHA_BRAVE])
         self.assertEqual(appended, 1)
         payload = json.loads(self.report.read_text(encoding="utf-8"))
         entry = [
@@ -436,10 +446,11 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
 
 
 class UnsafeFreshnessRecoveryTests(unittest.TestCase):
-    """Unsafe records expire after 1 day in recovery too: a
-    2-day-old unsafe record is rejected and needs re-analysis,
-    never accepted as settled; 12-hour unsafe and 30-day clean
-    records are accepted as conclusive."""
+    """Unsafe records are never reused in recovery: even a
+    12-hour-old unsafe record is rejected and needs re-analysis;
+    only proof of the fresh analysis (completed analysis ID or
+    a record newer than the triggering baseline) accepts an
+    unsafe verdict.  30-day clean is accepted as conclusive."""
 
     def _attrs(self, age_seconds: int, malicious: int):
         return _attributes(
@@ -468,13 +479,32 @@ class UnsafeFreshnessRecoveryTests(unittest.TestCase):
         self.assertTrue(recover_module._needs_reanalysis(
             stale, now=now, max_age=max_age))
         recent = self._attrs(12 * 3600, 1)
-        entry = recover_module._entry_for(
+        self.assertIsNone(recover_module._entry_for(
             "swift-backup.apk", SHA_BRAVE, recent,
-            now=now, max_age=max_age, reanalyzed=False)
+            now=now, max_age=max_age, reanalyzed=False))
+        self.assertTrue(recover_module._needs_reanalysis(
+            recent, now=now, max_age=max_age))
+        # The triggering record is not its own completion...
+        baseline = recent["last_analysis_date"]
+        self.assertIsNone(recover_module._entry_for(
+            "swift-backup.apk", SHA_BRAVE, recent,
+            now=now, max_age=max_age, reanalyzed=True,
+            baseline_date=baseline))
+        # ...but a newer record, or a completed requested
+        # analysis, proves the fresh verdict.
+        newer = self._attrs(12 * 3600 - 60, 1)
+        entry = recover_module._entry_for(
+            "swift-backup.apk", SHA_BRAVE, newer,
+            now=now, max_age=max_age, reanalyzed=True,
+            baseline_date=baseline)
         self.assertIsNotNone(entry)
         self.assertEqual(entry["verdict"], "unsafe")
-        self.assertFalse(recover_module._needs_reanalysis(
-            recent, now=now, max_age=max_age))
+        entry = recover_module._entry_for(
+            "swift-backup.apk", SHA_BRAVE, recent,
+            now=now, max_age=max_age, reanalyzed=True,
+            analysis_id="analysis-1")
+        self.assertIsNotNone(entry)
+        self.assertEqual(entry["verdict"], "unsafe")
         old_clean = self._attrs(30 * 86400, 0)
         entry = recover_module._entry_for(
             "app.apk", SHA_TASKER, old_clean,

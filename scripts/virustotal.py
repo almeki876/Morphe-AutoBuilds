@@ -500,26 +500,32 @@ class VirusTotalClient:
         # an ancient "clean" was conclusive forever.
         # HQ2 #20: a future-dated analysis never goes stale under an
         # age check and would beat every real re-analysis forever.
-        # Unsafe (malicious/suspicious) verdicts expire after
-        # 1 day instead of the clean window (2026-12-28, Swift
+        # Unsafe (malicious/suspicious) verdicts are never reused
+        # from the record, however recent (2026-12-28, Swift
         # Backup / Huorong): a retracted false positive must be
-        # noticed by re-analysis, not served from the record for
-        # 90 days.  Still-unsafe after re-analysis stays withheld.
+        # noticed by a fresh query/re-analysis on every scan, not
+        # served until an expiry cap passes.  Still-unsafe after
+        # re-analysis stays withheld.
         verdict = self._verdict_for_stats(stats, engines)
         max_age_seconds = effective_max_age_seconds(
             verdict, self.max_analysis_age_seconds
         )
         is_stale = (
-            last_analysis_date is None
+            verdict == "unsafe"
+            or last_analysis_date is None
             or last_analysis_date < 0
             or last_analysis_date > time.time() + 300
             or time.time() - last_analysis_date > max_age_seconds
         )
         if is_stale:
+            reason = (
+                "is unsafe and unsafe verdicts are never reused"
+                if verdict == "unsafe"
+                else "has no analysis date or is older than "
+                f"{max_age_seconds / 86400:.0f} days"
+            )
             print(
-                f"Existing VirusTotal result for {path.name} has no "
-                "analysis date or is older than "
-                f"{max_age_seconds / 86400:.0f} days "
+                f"Existing VirusTotal result for {path.name} {reason} "
                 f"(verdict={verdict}) "
                 f"({self._record_diagnostic(attributes)}); "
                 "re-uploading the file for a fresh analysis "
@@ -651,15 +657,22 @@ class VirusTotalClient:
         )
 
     def wait_for_file_verdict(
-        self, sha256: str, filename: str
+        self,
+        sha256: str,
+        filename: str,
+        *,
+        after_date: int | None = None,
     ) -> tuple[dict[str, int], dict[str, dict[str, object]], int | None]:
         """Poll the file record for an already-queued analysis (409).
 
         VT gave no analysis ID because one is already queued for
-        this hash; completion shows up as a fresh last_analysis_date
-        with conclusive stats on the file record.  The stale stats
-        that triggered reanalysis are never returned: only a fresh
-        date concludes, and the deadline fails closed.
+        this hash; completion shows up as a last_analysis_date
+        newer than ``after_date`` (the record that triggered
+        reanalysis) with conclusive stats.  The triggering stats
+        are never returned as the new verdict -- in particular an
+        unsafe record is not its own completion, however recent;
+        a same-date flip to clean is a retraction noticed by the
+        fresh query and does conclude.  The deadline fails closed.
         """
         deadline = time.monotonic() + self.analysis_timeout
         if self.global_deadline is not None:
@@ -693,20 +706,19 @@ class VirusTotalClient:
             date = self._strict_date(
                 attributes.get("last_analysis_date")
             )
-            # Same verdict-dependent freshness as the lookup: an
-            # unsafe record older than 1 day is the stale verdict
-            # that triggered reanalysis, never its completion.
             engines_now = self._engine_results(
                 attributes, "last_analysis_results"
             )
-            max_age_seconds = effective_max_age_seconds(
-                self._verdict_for_stats(stats, engines_now),
-                self.max_analysis_age_seconds,
-            )
+            verdict_now = self._verdict_for_stats(stats, engines_now)
             is_fresh = (
                 date is not None
                 and 0 <= date <= time.time() + 300
-                and time.time() - date <= max_age_seconds
+                and time.time() - date <= self.max_analysis_age_seconds
+                and (
+                    after_date is None
+                    or date > after_date
+                    or verdict_now != "unsafe"
+                )
             )
             completed = sum(
                 stats.get(key, 0)
@@ -746,7 +758,11 @@ class VirusTotalClient:
             # stale stats in the lookup are never a verdict.
             try:
                 stats, engines, completed_date = (
-                    self.wait_for_file_verdict(lookup.sha256, path.name)
+                    self.wait_for_file_verdict(
+                        lookup.sha256,
+                        path.name,
+                        after_date=lookup.last_analysis_date,
+                    )
                 )
                 last_analysis_date = completed_date or int(time.time())
             except VirusTotalAnalysisTimeout as error:

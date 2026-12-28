@@ -390,28 +390,48 @@ class ScanResult:
 _SCAN_RESULT_FIELDS = {field.name for field in fields(ScanResult)}
 
 
-# An "unsafe" (malicious/suspicious) verdict expires far sooner
-# than a clean one (2026-12-28, Swift Backup): a single-engine
-# false positive (Huorong) withheld the app, and reusing that
-# verdict for the full 90-day clean window meant a vendor
-# retraction could go unnoticed for months -- re-scanning was a
-# cache hit, never a re-analysis.  Even the first 7-day cap left
-# a retracted detection served from cache for up to a week
-# (2026-12-28, Huorong re-check), so the cap is 1 day: a daily
-# build re-analyses an unsafe hash instead of reusing it.
-# Unsafe verdicts older than
-# this must be re-analysed; if the fresh analysis is still
-# unsafe the app stays withheld (fail-closed, no engine is
-# newly tolerated).  Clean / clean-tolerated keep the 90-day
-# limit unchanged.
-UNSAFE_MAX_ANALYSIS_AGE_SECONDS = 86400
+# An "unsafe" (malicious/suspicious) verdict is never reused
+# (2026-12-28, Swift Backup): a single-engine false positive
+# (Huorong) withheld the app, and reusing that verdict meant a
+# vendor retraction could go unnoticed -- re-scanning was a cache
+# hit, never a re-analysis.  The 7-day and then 1-day caps still
+# served a retracted detection from cache/record until expiry
+# (the 19:37 JST build reused a <1-day unsafe cache entry), so
+# the reuse limit is zero: every scan/recovery of an unsafe hash
+# makes a fresh VirusTotal query and re-analysis.  If the fresh
+# analysis is still unsafe the app stays withheld (fail-closed,
+# no engine is newly tolerated).  Clean / clean-tolerated keep
+# the 90-day limit unchanged.
+UNSAFE_MAX_ANALYSIS_AGE_SECONDS = 0
+# Same-run report evidence is different from reuse: an unsafe
+# row the current run just obtained must survive merge/gate so
+# the pair is withheld as malicious with its engine evidence,
+# not degraded to unknown.  Unsafe never ships either way, so
+# this 1-day evidence window cannot weaken fail-closed; reuse
+# across runs is blocked at the cache/record entry points above.
+UNSAFE_EVIDENCE_MAX_ANALYSIS_AGE_SECONDS = 86400
 
 
-def effective_max_age_seconds(verdict: object, max_age_seconds: float) -> float:
-    """Freshness limit for one verdict: unsafe is capped at 1 day,
-    never above the configured (clean) limit."""
+def effective_max_age_seconds(
+    verdict: object,
+    max_age_seconds: float,
+    *,
+    evidence: bool = False,
+) -> float:
+    """Freshness limit for one verdict.
+
+    Unsafe reuse limit is zero (always re-analyse); with
+    ``evidence=True`` (merge/gate judging this run's report) an
+    unsafe row is accepted as withholding evidence for 1 day.
+    Never above the configured (clean) limit.
+    """
     if verdict == "unsafe":
-        return min(max_age_seconds, UNSAFE_MAX_ANALYSIS_AGE_SECONDS)
+        cap = (
+            UNSAFE_EVIDENCE_MAX_ANALYSIS_AGE_SECONDS
+            if evidence
+            else UNSAFE_MAX_ANALYSIS_AGE_SECONDS
+        )
+        return min(max_age_seconds, cap)
     return max_age_seconds
 
 
@@ -510,11 +530,13 @@ def parse_cache_entry(
     # entries on every consumer (loader, merge, export).
     if result.verdict == "unknown":
         return None
-    # Unsafe verdicts expire after 1 day (see
+    # Unsafe verdicts are never cacheable (reuse limit zero, see
     # UNSAFE_MAX_ANALYSIS_AGE_SECONDS): dropping the entry here
-    # forces every cache consumer (loader, merge, export) to
-    # re-analyse instead of serving a possibly-retracted
-    # detection for the full clean window.
+    # forces every cache consumer (loader, merge, export) to make
+    # a fresh query/re-analysis instead of serving a
+    # possibly-retracted detection, however recent it is.
+    if result.verdict == "unsafe":
+        return None
     if now - float(date) > effective_max_age_seconds(
         result.verdict, max_age_seconds
     ):

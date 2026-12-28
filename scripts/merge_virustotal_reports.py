@@ -175,7 +175,13 @@ def load_chunk_results(directory: Path) -> tuple[list[dict[str, Any]], list[str]
                     and 0 <= float(date) <= now + 300
                     and obj is not None
                     and now - float(date)
-                    <= effective_max_age_seconds(obj.verdict, max_age)
+                    # Evidence window: this run's just-obtained
+                    # unsafe row must survive as withholding
+                    # evidence; cache reuse of unsafe is blocked
+                    # separately (parse_cache_entry drops it).
+                    <= effective_max_age_seconds(
+                        obj.verdict, max_age, evidence=True
+                    )
                 )
                 if obj is None or not fresh:
                     reason = (

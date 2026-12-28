@@ -459,12 +459,13 @@ def unsafe_report(last_analysis_date: int) -> FakeResponse:
 
 
 class UnsafeFreshnessTests(unittest.TestCase):
-    """2026-12-28 (Swift Backup): an unsafe verdict reused for the
-    full 90-day clean window hid a possible vendor retraction.
-    Unsafe expires after 1 day and is re-analysed; clean keeps
-    90 days; still-unsafe after re-analysis stays withheld
-    (verdict "unsafe" is not a passing verdict).  No engine is
-    newly tolerated."""
+    """2026-12-28 (Swift Backup): an unsafe verdict reused from
+    cache/record hid a possible vendor retraction, even under a
+    1-day expiry cap.  Unsafe is never reused: every scan makes
+    a fresh query/re-analysis; clean keeps 90 days;
+    still-unsafe after re-analysis stays withheld (verdict
+    "unsafe" is not a passing verdict).  No engine is newly
+    tolerated."""
 
     def test_malicious_2_days_old_is_reanalyzed(self) -> None:
         old = int(time.time()) - 2 * 86400
@@ -481,25 +482,29 @@ class UnsafeFreshnessTests(unittest.TestCase):
         self.assertEqual(prepared.analysis_id, "re-unsafe")
         self.assertEqual([c[0] for c in client.calls], ["GET", "POST"])
 
-    def test_malicious_12_hours_old_is_reused(self) -> None:
+    def test_malicious_12_hours_old_is_reanalyzed(self) -> None:
+        # Even a 12-hour-old unsafe record is never reused: the
+        # lookup must re-upload for a fresh analysis (GET + POST),
+        # so a retraction is noticed on this scan, not at expiry.
         recent = int(time.time()) - 12 * 3600
         client = FakeClient(
-            [unsafe_report(recent)], max_analysis_age_days=90,
+            [unsafe_report(recent),
+             FakeResponse(200, {"data": {"id": "re-recent"}})],
+            max_analysis_age_days=90,
         )
         with tempfile.NamedTemporaryFile(suffix=".apk") as stream:
-            result = client.scan_lookup(
-                Path(stream.name),
-                client.lookup_hash(Path(stream.name), "b" * 64),
-            )
-        self.assertEqual(result.method, "hash lookup")
-        self.assertEqual(result.verdict, "unsafe")
-        self.assertEqual([c[0] for c in client.calls], ["GET"])
+            lookup = client.lookup_hash(Path(stream.name), "b" * 64)
+            prepared = client.prepare_lookup(Path(stream.name), lookup)
+        self.assertEqual(lookup.method, "reanalyzed")
+        self.assertTrue(lookup.reanalyzed)
+        self.assertEqual(prepared.analysis_id, "re-recent")
+        self.assertEqual([c[0] for c in client.calls], ["GET", "POST"])
 
-    def test_persistent_cache_drops_unsafe_older_than_1_day(self) -> None:
-        # The persistent hash cache must not serve an unsafe
-        # verdict past 1 day: dropping it forces a fresh lookup /
-        # re-analysis instead of reusing a possibly-retracted
-        # detection.  Clean entries keep the 90-day window.
+    def test_persistent_cache_drops_unsafe_however_recent(self) -> None:
+        # The persistent hash cache must never serve an unsafe
+        # verdict: dropping it forces a fresh lookup/re-analysis
+        # instead of reusing a possibly-retracted detection.
+        # Clean entries keep the 90-day window.
         now = time.time()
         sha = "f" * 64
 
@@ -525,8 +530,10 @@ class UnsafeFreshnessTests(unittest.TestCase):
         max_age = 90 * 86400
         self.assertIsNone(parse_cache_entry(
             sha, entry("unsafe", 2), now=now, max_age_seconds=max_age))
-        self.assertIsNotNone(parse_cache_entry(
+        self.assertIsNone(parse_cache_entry(
             sha, entry("unsafe", 0.5), now=now, max_age_seconds=max_age))
+        self.assertIsNone(parse_cache_entry(
+            sha, entry("unsafe", 0), now=now, max_age_seconds=max_age))
         self.assertIsNotNone(parse_cache_entry(
             sha, entry("clean", 30), now=now, max_age_seconds=max_age))
 
@@ -584,6 +591,23 @@ class UnsafeFreshnessTests(unittest.TestCase):
         self.assertNotIn(result.verdict, ("clean", "clean-tolerated"))
         self.assertEqual(
             [c[0] for c in client.calls], ["GET", "POST", "GET"])
+
+    def test_queued_verdict_must_be_newer_than_trigger(self) -> None:
+        # 409 path: the unsafe record that triggered reanalysis
+        # is not its own completion, however recent.  Only a
+        # strictly newer record (or a clean retraction flip)
+        # concludes the queued analysis.
+        trigger = int(time.time()) - 3600
+        client = FakeClient(
+            [unsafe_report(trigger), unsafe_report(trigger + 60)],
+            max_analysis_age_days=90,
+        )
+        stats, _engines, date = client.wait_for_file_verdict(
+            "e" * 64, "swift-backup.apk", after_date=trigger
+        )
+        self.assertEqual(date, trigger + 60)
+        self.assertEqual(stats.get("malicious"), 1)
+        self.assertEqual([c[0] for c in client.calls], ["GET", "GET"])
 
 
 class FullStatsShapeTests(unittest.TestCase):
