@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-29 00:01 JST
+- 最終更新日時: 2026-12-29 06:39 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -327,13 +327,13 @@
 
 ### Nova Launcher
 
-リリース `2026.12.23.0527`（5日前）
+リリース `2026.12.23.0527`（6日前）
 
 [Nova Launcher (arm64-v8a) v88600-8.8.6 · 2026-12-23](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/nova-arm64-v8a-morning-entree-v88600-8.8.6.apk)
 
 ### Sleep as Android
 
-リリース `2026.12.23.0527`（5日前）
+リリース `2026.12.23.0527`（6日前）
 
 [Sleep as Android (arm64-v8a) v20260616 · 2026-12-23](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/sleep-as-android-arm64-v8a-morning-entree-v20260616.apk)
 
@@ -517,9 +517,9 @@
 
 ### Twitch (Android TV)
 
-リリース `2026.12.25.1916`（3日前）
+リリース `2026.12.29.0634`（0日前）
 
-[Twitch (Android TV) (arm64-v8a) v13.0.0.2 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/twitch-android-tv-arm64-v8a-ajstrick81-v13.0.0.2.apk)
+[Twitch (Android TV) (arm64-v8a) v13.0.0.2 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0634/twitch-android-tv-arm64-v8a-ajstrick81-v13.0.0.2.apk)
 
 ### Prime Video (Android TV)
 
@@ -577,7 +577,7 @@
 
 ### Speedtest
 
-リリース `2026.12.26.0235`（2日前）
+リリース `2026.12.26.0235`（3日前）
 
 [Speedtest (arm64-v8a) v7.1.6 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/speedtest-arm64-v8a-bholey-v7.1.6.apk)
 
@@ -673,7 +673,7 @@
 
 ### LINE
 
-リリース `2026.12.26.0235`（2日前）
+リリース `2026.12.26.0235`（3日前）
 
 [LINE (arm64-v8a) v26.20.0 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/line-arm64-v8a-andrewliang25-v26.20.0.apk)
 
@@ -733,13 +733,13 @@
 
 ### ChatGPT
 
-リリース `2026.12.18.0403`（10日前）
+リリース `2026.12.18.0403`（11日前）
 
 [ChatGPT (universal) v1.2026.293 · 2026-11-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/chatgpt-universal-proteus-v1.2026.293.apk) · [ChatGPT (arm64-v8a) v1.2026.293 · 2026-12-18](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.18.0403/chatgpt-arm64-v8a-proteus-v1.2026.293.apk)
 
 ### Claude
 
-リリース `2026.12.18.0403`（10日前）
+リリース `2026.12.18.0403`（11日前）
 
 [Claude (arm64-v8a) v1.261023.20 · 2026-12-18](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.18.0403/claude-arm64-v8a-proteus-v1.261023.20.apk)
 

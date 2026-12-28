@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-29 00:01 JST
+- Last updated: 2026-12-29 06:39 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -325,13 +325,13 @@ Release `2026.12.28.2315` (0 day(s) old)
 
 ### Nova Launcher
 
-Release `2026.12.23.0527` (5 day(s) old)
+Release `2026.12.23.0527` (6 day(s) old)
 
 [Nova Launcher (arm64-v8a) v88600-8.8.6 · 2026-12-23](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/nova-arm64-v8a-morning-entree-v88600-8.8.6.apk)
 
 ### Sleep as Android
 
-Release `2026.12.23.0527` (5 day(s) old)
+Release `2026.12.23.0527` (6 day(s) old)
 
 [Sleep as Android (arm64-v8a) v20260616 · 2026-12-23](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/sleep-as-android-arm64-v8a-morning-entree-v20260616.apk)
 
@@ -515,9 +515,9 @@ Release `2026.12.27.2316` (1 day(s) old)
 
 ### Twitch (Android TV)
 
-Release `2026.12.25.1916` (3 day(s) old)
+Release `2026.12.29.0634` (0 day(s) old)
 
-[Twitch (Android TV) (arm64-v8a) v13.0.0.2 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1916/twitch-android-tv-arm64-v8a-ajstrick81-v13.0.0.2.apk)
+[Twitch (Android TV) (arm64-v8a) v13.0.0.2 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0634/twitch-android-tv-arm64-v8a-ajstrick81-v13.0.0.2.apk)
 
 ### Prime Video (Android TV)
 
@@ -575,7 +575,7 @@ Release `2026.12.24.0807` (4 day(s) old)
 
 ### Speedtest
 
-Release `2026.12.26.0235` (2 day(s) old)
+Release `2026.12.26.0235` (3 day(s) old)
 
 [Speedtest (arm64-v8a) v7.1.6 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/speedtest-arm64-v8a-bholey-v7.1.6.apk)
 
@@ -671,7 +671,7 @@ Release `2026.12.28.2315` (0 day(s) old)
 
 ### LINE
 
-Release `2026.12.26.0235` (2 day(s) old)
+Release `2026.12.26.0235` (3 day(s) old)
 
 [LINE (arm64-v8a) v26.20.0 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/line-arm64-v8a-andrewliang25-v26.20.0.apk)
 
@@ -731,13 +731,13 @@ Release `2026.12.15.2220` (13 day(s) old)
 
 ### ChatGPT
 
-Release `2026.12.18.0403` (10 day(s) old)
+Release `2026.12.18.0403` (11 day(s) old)
 
 [ChatGPT (universal) v1.2026.293 · 2026-11-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/chatgpt-universal-proteus-v1.2026.293.apk) · [ChatGPT (arm64-v8a) v1.2026.293 · 2026-12-18](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.18.0403/chatgpt-arm64-v8a-proteus-v1.2026.293.apk)
 
 ### Claude
 
-Release `2026.12.18.0403` (10 day(s) old)
+Release `2026.12.18.0403` (11 day(s) old)
 
 [Claude (arm64-v8a) v1.261023.20 · 2026-12-18](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.18.0403/claude-arm64-v8a-proteus-v1.261023.20.apk)
 

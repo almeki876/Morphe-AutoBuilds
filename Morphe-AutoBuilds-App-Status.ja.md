@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` と公開実績を突き合わせて表示します。OKはバージョンと成功リリースの両方がある場合のみで、意図的な保留は理由付きでスキップと表示し、失敗・差し止めは過去の公開実績で上書きしません。
 
-- 生成日時: 2026-12-29 00:02 JST
+- 生成日時: 2026-12-29 06:40 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -38,7 +38,7 @@
 | TikTok | icysymmetra | `48.1.3` | 2026-12-25 13:07 | OK |
 | Tumblr | arandomhooman | `45.8.0.110` | 2026-12-27 23:16 | OK |
 | Twitch | arandomhooman | `30.7.2` | 2026-12-27 23:16 | OK |
-| Twitch (Android TV) | ajstrick81 | `13.0.0.2` | 2026-12-25 19:16 | OK |
+| Twitch (Android TV) | ajstrick81 | `13.0.0.2` | 2026-12-29 06:34 | 失敗中 — Issue参照: [https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472](https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472) |
 | 1.1.1.1 | rushiranpise | `6.38.11` | 2026-12-28 23:15 | OK |
 | Word | rushiranpise | `16.0.20228.20090` | 2026-12-28 23:15 | OK |
 | Windscribe VPN | rushiranpise | `4.3.2360` | 2026-12-28 23:15 | OK |
@@ -125,7 +125,7 @@
 | Deepseek | hxreborn | `2.11.1` | 2026-12-28 23:15 | OK |
 | Crunchyroll | onmitsu | `3.132.2` | 2026-12-28 23:15 | OK |
 | Readera | hxreborn | `26.11.06+2360` | 2026-12-28 23:15 | OK |
-| Capcut | kazexor | `20.8.0` | 2026-12-27 23:16 | OK |
+| Capcut | kazexor | `20.8.0` | 2026-12-27 23:16 | 失敗中 — Issue参照: [https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472](https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472) |
 | Grok | grok-morphe | `1.2.66-release.00` | 2026-12-26 20:35 | OK |
 | Swiftkey | swiftkey-gigaam | `9.13.21.4` | 2026-12-27 10:42 | OK |
 | SoundCloud | 2kshoka | `2026.12.04-release` | 2026-12-28 23:15 | OK |
