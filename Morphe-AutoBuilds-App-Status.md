@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column cross-checks `run-outcomes-history.jsonl` against publication evidence: OK requires a version and a successful release, intentional holds read Skipped with their reason, and failure/withheld rows are never overwritten by older publication evidence.
 
-- Generated: 2026-12-29 06:40 JST
+- Generated: 2026-12-29 08:53 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ Last built version and last successful release (date and time, JST) for every co
 | TikTok | icysymmetra | `48.1.3` | 2026-12-25 13:07 | OK |
 | Tumblr | arandomhooman | `45.8.0.110` | 2026-12-27 23:16 | OK |
 | Twitch | arandomhooman | `30.7.2` | 2026-12-27 23:16 | OK |
-| Twitch (Android TV) | ajstrick81 | `13.0.0.2` | 2026-12-29 06:34 | Failing — see issue: [https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472](https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472) |
+| Twitch (Android TV) | ajstrick81 | `13.0.0.2` | 2026-12-29 06:34 | OK |
 | 1.1.1.1 | rushiranpise | `6.38.11` | 2026-12-28 23:15 | OK |
 | Word | rushiranpise | `16.0.20228.20090` | 2026-12-28 23:15 | OK |
 | Windscribe VPN | rushiranpise | `4.3.2360` | 2026-12-28 23:15 | OK |
@@ -125,7 +125,7 @@ Last built version and last successful release (date and time, JST) for every co
 | Deepseek | hxreborn | `2.11.1` | 2026-12-28 23:15 | OK |
 | Crunchyroll | onmitsu | `3.132.2` | 2026-12-28 23:15 | OK |
 | Readera | hxreborn | `26.11.06+2360` | 2026-12-28 23:15 | OK |
-| Capcut | kazexor | `20.8.0` | 2026-12-27 23:16 | Failing — see issue: [https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472](https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472) |
+| Capcut | kveld9 | `20.8.0` | 2026-12-29 08:41 | OK |
 | Grok | grok-morphe | `1.2.66-release.00` | 2026-12-26 20:35 | OK |
 | Swiftkey | swiftkey-gigaam | `9.13.21.4` | 2026-12-27 10:42 | OK |
 | SoundCloud | 2kshoka | `2026.12.04-release` | 2026-12-28 23:15 | OK |
@@ -251,7 +251,7 @@ Last built version and last successful release (date and time, JST) for every co
 - **Google Camera**: Order: Google Play → GitHub → APKMirror → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: APKCombo ok 0 / fail 3 / gate-rejected 0; APKMirror ok 0 / fail 2 / gate-rejected 0; APKPure ok 0 / fail 1 / gate-rejected 0; Aptoide ok 0 / fail 1 / gate-rejected 0; F-Droid ok 0 / fail 2 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
 - **Deepseek**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 2 / fail 0 / gate-rejected 0
 - **Readera**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
-- **Capcut**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
+- **Capcut**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 2 / fail 0 / gate-rejected 0
 - **Grok**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Swiftkey**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Samsung Internet**: Order: Google Play → APKMirror → GitHub → Uptodown → Softonic → APKPure → F-Droid → Aptoide → APKCombo / Last successful: APKMirror / Basis: APKCombo ok 0 / fail 3 / gate-rejected 0; APKMirror ok 2 / fail 3 / gate-rejected 0; APKPure ok 0 / fail 3 / gate-rejected 0; Aptoide ok 0 / fail 3 / gate-rejected 0; F-Droid ok 0 / fail 3 / gate-rejected 0; Google Play ok 0 / fail 5 / gate-rejected 0

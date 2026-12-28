@@ -166,7 +166,7 @@
   "apk_grok": "11266200 (1.2.66-release.00)",
   "apk_niconico": "488 (9.22.1)",
   "hyzor": "v1.28.3",
-  "apk_capcut": "20800200 (20.8.0)",
+  "apk_capcut": "20801600 (20.8.0)",
   "apk_deepseek": "314 (2.11.1)",
   "toidicakhia": "v1.16.5-dev.3",
   "yuubinnkyoku": "v1.2.0-dev.43",
@@ -195,5 +195,6 @@
   "apk_telegram": "74219 (13.4.6)",
   "hushtelegram": "v0.0.29",
   "okish": "v1.59.0-dev.4",
-  "apk_swift-backup": "635 (5.1.1)"
+  "apk_swift-backup": "635 (5.1.1)",
+  "kveld9": "v1.41.0"
 }

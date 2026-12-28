@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2026-12-29 06:39 JST
+- Last updated: 2026-12-29 08:52 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -66,11 +66,12 @@ If you are unsure, use `arm64-v8a` when available, otherwise use `universal`.
 - [TikTok](#tiktok)
 - [Google Maps](#google-maps), [Gmail](#gmail), [Google Translate](#google-translate)
 - [Telegram](#telegram)
-- [Google Photos](#google-photos), [Netflix](#netflix), [Capcut](#capcut)
+- [Google Photos](#google-photos), [Netflix](#netflix)
 - [Obsidian](#obsidian)
 - [Spotify](#spotify)
 - [Apple Music](#apple-music)
 - [Crunchyroll](#crunchyroll)
+- [Capcut](#capcut)
 - [Grok](#grok)
 - [Swiftkey](#swiftkey)
 - [SoundCloud](#soundcloud)
@@ -371,7 +372,7 @@ Release `2026.12.28.2315` (0 day(s) old)
 
 ### SoundCloud
 
-Release `2026.12.22.0718` (6 day(s) old)
+Release `2026.12.22.0718` (7 day(s) old)
 
 [SoundCloud (arm64-v8a) v2026.11.20-release · 2026-12-22](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/soundcloud-arm64-v8a-v4n1x-v2026.11.20-release.apk)
 
@@ -569,7 +570,7 @@ Release `2026.12.27.2316` (1 day(s) old)
 
 ### Xodo
 
-Release `2026.12.24.0807` (4 day(s) old)
+Release `2026.12.24.0807` (5 day(s) old)
 
 [Xodo (arm64-v8a) v11.5.0 · 2026-12-24](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0807/xodo-arm64-v8a-bholey-v11.5.0.apk)
 
@@ -679,7 +680,7 @@ Release `2026.12.26.0235` (3 day(s) old)
 
 ### Fing
 
-Release `2026.12.17.0750` (11 day(s) old)
+Release `2026.12.17.0750` (12 day(s) old)
 
 [Fing (arm64-v8a) v12.12.0 · 2026-12-17](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.17.0750/fing-arm64-v8a-paresh-v12.12.0.apk)
 
@@ -783,7 +784,7 @@ Release `2026.12.28.2315` (0 day(s) old)
 
 ### TimeTree
 
-Release `2026.12.22.0718` (6 day(s) old)
+Release `2026.12.22.0718` (7 day(s) old)
 
 [TimeTree (arm64-v8a) v15.40.1 · 2026-12-22](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/timetree-arm64-v8a-rico-v15.40.1.apk)
 
@@ -889,12 +890,6 @@ Release `2026.12.28.2315` (0 day(s) old)
 
 [Netflix (arm64-v8a) v9.96.1-build-16-74920 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/netflix-arm64-v8a-kazexor-v9.96.1-build-16-74920.apk)
 
-### Capcut
-
-Release `2026.12.27.2316` (1 day(s) old)
-
-[Capcut (arm64-v8a) v20.8.0 · 2026-12-27](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.2316/capcut-arm64-v8a-kazexor-v20.8.0.apk)
-
 ## [patchlab](https://github.com/stivencop-lab/PatchLab)
 
 ### Obsidian
@@ -926,6 +921,14 @@ Release `2026.12.28.2315` (0 day(s) old)
 Release `2026.12.28.2315` (0 day(s) old)
 
 [Crunchyroll (arm64-v8a) v3.132.2 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/crunchyroll-arm64-v8a-onmitsu-v3.132.2.apk)
+
+## [kveld9](https://codeberg.org/kveld9/kveld-extra-morphe-patches)
+
+### Capcut
+
+Release `2026.12.29.0841` (0 day(s) old)
+
+[Capcut (arm64-v8a) v20.8.0 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0841/capcut-arm64-v8a-kveld9-v20.8.0.apk)
 
 ## [grok-morphe](https://github.com/XXLC/grok-morphe-patches)
 

@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-29 06:39 JST
+- 最終更新日時: 2026-12-29 08:52 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -68,11 +68,12 @@
 - [TikTok](#tiktok)
 - [Google Maps](#google-maps), [Gmail](#gmail), [Google Translate](#google-translate)
 - [Telegram](#telegram)
-- [Google Photos](#google-photos), [Netflix](#netflix), [Capcut](#capcut)
+- [Google Photos](#google-photos), [Netflix](#netflix)
 - [Obsidian](#obsidian)
 - [Spotify](#spotify)
 - [Apple Music](#apple-music)
 - [Crunchyroll](#crunchyroll)
+- [Capcut](#capcut)
 - [Grok](#grok)
 - [Swiftkey](#swiftkey)
 - [SoundCloud](#soundcloud)
@@ -373,7 +374,7 @@
 
 ### SoundCloud
 
-リリース `2026.12.22.0718`（6日前）
+リリース `2026.12.22.0718`（7日前）
 
 [SoundCloud (arm64-v8a) v2026.11.20-release · 2026-12-22](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/soundcloud-arm64-v8a-v4n1x-v2026.11.20-release.apk)
 
@@ -571,7 +572,7 @@
 
 ### Xodo
 
-リリース `2026.12.24.0807`（4日前）
+リリース `2026.12.24.0807`（5日前）
 
 [Xodo (arm64-v8a) v11.5.0 · 2026-12-24](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0807/xodo-arm64-v8a-bholey-v11.5.0.apk)
 
@@ -681,7 +682,7 @@
 
 ### Fing
 
-リリース `2026.12.17.0750`（11日前）
+リリース `2026.12.17.0750`（12日前）
 
 [Fing (arm64-v8a) v12.12.0 · 2026-12-17](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.17.0750/fing-arm64-v8a-paresh-v12.12.0.apk)
 
@@ -785,7 +786,7 @@
 
 ### TimeTree
 
-リリース `2026.12.22.0718`（6日前）
+リリース `2026.12.22.0718`（7日前）
 
 [TimeTree (arm64-v8a) v15.40.1 · 2026-12-22](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/timetree-arm64-v8a-rico-v15.40.1.apk)
 
@@ -891,12 +892,6 @@
 
 [Netflix (arm64-v8a) v9.96.1-build-16-74920 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/netflix-arm64-v8a-kazexor-v9.96.1-build-16-74920.apk)
 
-### Capcut
-
-リリース `2026.12.27.2316`（1日前）
-
-[Capcut (arm64-v8a) v20.8.0 · 2026-12-27](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.2316/capcut-arm64-v8a-kazexor-v20.8.0.apk)
-
 ## [patchlab](https://github.com/stivencop-lab/PatchLab)
 
 ### Obsidian
@@ -928,6 +923,14 @@
 リリース `2026.12.28.2315`（0日前）
 
 [Crunchyroll (arm64-v8a) v3.132.2 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/crunchyroll-arm64-v8a-onmitsu-v3.132.2.apk)
+
+## [kveld9](https://codeberg.org/kveld9/kveld-extra-morphe-patches)
+
+### Capcut
+
+リリース `2026.12.29.0841`（0日前）
+
+[Capcut (arm64-v8a) v20.8.0 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0841/capcut-arm64-v8a-kveld9-v20.8.0.apk)
 
 ## [grok-morphe](https://github.com/XXLC/grok-morphe-patches)
 
