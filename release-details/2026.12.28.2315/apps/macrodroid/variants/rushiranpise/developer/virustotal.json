@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "macrodroid-rushiranpise-arm64-v8a.apk",
+      "sha256": "bb79e4ee1468d40f1f14f85b936705f48bd21a6a7045467f3eec0a5c88ca1208",
+      "size": 99787605,
+      "analysis_id": "YzdiZDRlMjk4NzJlNjhlOGJmYTc2ZDE4ZGExZTZmMjg6MTc5ODI4NjI5Ng==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 58,
+      "timeout": 9,
+      "failure": 0,
+      "unsupported": 7,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/bb79e4ee1468d40f1f14f85b936705f48bd21a6a7045467f3eec0a5c88ca1208/detection",
+      "last_analysis_date": 1798286296,
+      "reanalyzed": false
+    }
+  ]
+}

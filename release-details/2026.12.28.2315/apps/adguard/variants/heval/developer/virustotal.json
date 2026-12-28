@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "adguard-heval-arm64-v8a.apk",
+      "sha256": "c9ab81077c77f6ea9aa7b1d7abbe36c3f3d618114473db8e0c38277332801ccb",
+      "size": 81271391,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 65,
+      "timeout": 2,
+      "failure": 0,
+      "unsupported": 7,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/c9ab81077c77f6ea9aa7b1d7abbe36c3f3d618114473db8e0c38277332801ccb/detection",
+      "last_analysis_date": 1798267754,
+      "reanalyzed": false
+    }
+  ]
+}

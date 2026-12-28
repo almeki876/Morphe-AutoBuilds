@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "google-photos-kazexor-arm64-v8a.apks",
+      "sha256": "7e58ffbf8aa777d43235fe467da2f9c3c493484856e47fb9def1bb27b44e7c93",
+      "size": 66426533,
+      "analysis_id": "YjU5NzI2NWUzODEzYmQyMDE1M2U1MjNlMWNjMGE4ZmI6MTc5ODI4NTE4NQ==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 63,
+      "timeout": 3,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/7e58ffbf8aa777d43235fe467da2f9c3c493484856e47fb9def1bb27b44e7c93/detection",
+      "last_analysis_date": 1798285185,
+      "reanalyzed": false
+    }
+  ]
+}

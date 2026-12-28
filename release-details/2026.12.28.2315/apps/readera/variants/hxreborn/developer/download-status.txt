@@ -1,0 +1,33 @@
+app=readera
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-28 14:25:02 📦 Using pre-downloaded tools from tools/hxreborn (2 files)
+2026-12-28 14:25:03 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-28 14:25:04 cli: INFO: Package name: org.readera
+2026-12-28 14:25:04 cli: Most common compatible versions:
+2026-12-28 14:25:04 cli: 	26.05.20+2300 [versionCodes: ARM64_V8A=2300, ARMEABI_V7A=2300, X86_64=2300, X86=2300] (31 patches)
+2026-12-28 14:25:04 cli: 	26.11.06+2360 [versionCodes: ARM64_V8A=2360, ARMEABI_V7A=2360, X86_64=2360, X86=2360] (31 patches)
+2026-12-28 14:25:04 cli: 
+2026-12-28 14:25:04 list-versions for org.readera took 1.9s
+2026-12-28 14:25:04 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: org.readera', 'Most common compatible versions:', '\t26.05.20+2300 [versionCodes: ARM64_V8A=2300, ARMEABI_V7A=2300, X86_64=2300, X86=2300] (31 patches)', '\t26.11.06+2360 [versionCodes: ARM64_V8A=2360, ARMEABI_V7A=2360, X86_64=2360, X86=2360] (31 patches)']
+2026-12-28 14:25:04 CLI parsed compatible versions: ['2360 (26.11.06+2360)', '2300 (26.05.20+2300)']
+2026-12-28 14:25:12 APKPure history metadata status=200 package=org.readera
+2026-12-28 14:25:12 APKPure history metadata found 20 release row(s) for org.readera
+2026-12-28 14:25:12 ✓ APKPure resolved patch-required Android identity 2360 (26.11.06+2360) -> 2360 (26.11.06+2360) via history API
+2026-12-28 14:25:12 ✓ APKPure resolved patch-required Android identity 2300 (26.05.20+2300) -> 2300 (26.05.20+2300) via history API
+2026-12-28 14:25:12 🧩 Patch-compatible release identities for readera: 2360 (26.11.06+2360), 2300 (26.05.20+2300)
+2026-12-28 14:25:23 📦 APK cache hit (GitHub): org.readera 26.11.06+2360 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-28 14:25:24 Observed signer certificate SHA-256 for cached-readera-v26.11.06-2360.apks: a3b29668ba532a0ceb0c61392a026ab9534278ba2248fdb6130a6326c21bb852
+2026-12-28 14:25:24 SIGNER_FIRST_OBSERVATION app=readera provider=unknown signer=a3b29668ba532a0ceb0c61392a026ab9534278ba2248fdb6130a6326c21bb852 date=2026-12-28: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-28 14:25:25 Japanese resources: present (aapt resource configuration)
+2026-12-28 14:25:25 🪪 Verified APK identity: package=org.readera versionName=26.11.06+2360 versionCode=2360
+2026-12-28 14:25:25 🧾 Recorded base APK source: readera 26.11.06+2360 -> GitHub Base APK Cache (restored from cache)
+2026-12-28 14:25:25 ⚡ Exact Base APK cache hit for readera v26.11.06+2360; skipping Google Play, Tailscale, and mirror providers
+2026-12-28 14:25:25 Downloaded readera v26.11.06+2360 from the provider chain into base-apk-input/readera-hxreborn-arm64-v8a.apks
+EOF

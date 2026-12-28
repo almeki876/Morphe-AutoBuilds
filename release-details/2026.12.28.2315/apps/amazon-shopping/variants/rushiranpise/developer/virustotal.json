@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "amazon-shopping-rushiranpise-arm64-v8a.apks",
+      "sha256": "6e891b811f575a562859d9a7c44096dd735611428e0937876b203f7dbe5d756a",
+      "size": 78950152,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 61,
+      "timeout": 5,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/6e891b811f575a562859d9a7c44096dd735611428e0937876b203f7dbe5d756a/detection",
+      "last_analysis_date": 1796920462,
+      "reanalyzed": false
+    }
+  ]
+}

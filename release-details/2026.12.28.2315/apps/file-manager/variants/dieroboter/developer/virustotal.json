@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "file-manager-dieroboter-arm64-v8a.apk",
+      "sha256": "64f63a8d6058594b7157df0f31bc38eeced8e35aca51c727469d95867a8ea15e",
+      "size": 22198726,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 67,
+      "timeout": 0,
+      "failure": 0,
+      "unsupported": 6,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/64f63a8d6058594b7157df0f31bc38eeced8e35aca51c727469d95867a8ea15e/detection",
+      "last_analysis_date": 1797841014,
+      "reanalyzed": false
+    }
+  ]
+}

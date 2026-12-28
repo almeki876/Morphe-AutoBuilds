@@ -1,0 +1,33 @@
+app=perplexity
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-28 14:26:12 📦 Using pre-downloaded tools from tools/hxreborn (2 files)
+2026-12-28 14:26:14 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-28 14:26:15 cli: INFO: Package name: ai.perplexity.app.android
+2026-12-28 14:26:15 cli: Most common compatible versions:
+2026-12-28 14:26:15 cli: 	2.106.1 [versionCodes: ARM64_V8A=260683, ARMEABI_V7A=260683, X86_64=260683, X86=260683] (4 patches)
+2026-12-28 14:26:15 cli: 	2.107.0 [versionCodes: ARM64_V8A=260688, ARMEABI_V7A=260688, X86_64=260688, X86=260688] (4 patches)
+2026-12-28 14:26:15 cli: 
+2026-12-28 14:26:15 list-versions for ai.perplexity.app.android took 3.0s
+2026-12-28 14:26:15 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: ai.perplexity.app.android', 'Most common compatible versions:', '\t2.106.1 [versionCodes: ARM64_V8A=260683, ARMEABI_V7A=260683, X86_64=260683, X86=260683] (4 patches)', '\t2.107.0 [versionCodes: ARM64_V8A=260688, ARMEABI_V7A=260688, X86_64=260688, X86=260688] (4 patches)']
+2026-12-28 14:26:15 CLI parsed compatible versions: ['260688 (2.107.0)', '260683 (2.106.1)']
+2026-12-28 14:26:21 APKPure history metadata status=200 package=ai.perplexity.app.android
+2026-12-28 14:26:21 APKPure history metadata found 20 release row(s) for ai.perplexity.app.android
+2026-12-28 14:26:21 ✓ APKPure resolved patch-required Android identity 260688 (2.107.0) -> 260688 (2.107.0) via history API
+2026-12-28 14:26:21 ✓ APKPure resolved patch-required Android identity 260683 (2.106.1) -> 260683 (2.106.1) via history API
+2026-12-28 14:26:21 🧩 Patch-compatible release identities for perplexity: 260688 (2.107.0), 260683 (2.106.1)
+2026-12-28 14:26:33 📦 APK cache hit (GitHub): ai.perplexity.app.android 2.107.0 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-28 14:26:34 Observed signer certificate SHA-256 for cached-perplexity-v2.107.0.apks: b5c7a5c959b1626fb0e77bc5b72e8c394ab5c2671702a8ddf10b9bdbb0bf6d18
+2026-12-28 14:26:34 SIGNER_FIRST_OBSERVATION app=perplexity provider=unknown signer=b5c7a5c959b1626fb0e77bc5b72e8c394ab5c2671702a8ddf10b9bdbb0bf6d18 date=2026-12-28: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-28 14:26:36 Japanese resources: present (aapt resource configuration)
+2026-12-28 14:26:37 🪪 Verified APK identity: package=ai.perplexity.app.android versionName=2.107.0 versionCode=260688
+2026-12-28 14:26:38 🧾 Recorded base APK source: perplexity 2.107.0 -> GitHub Base APK Cache (restored from cache)
+2026-12-28 14:26:38 ⚡ Exact Base APK cache hit for perplexity v2.107.0; skipping Google Play, Tailscale, and mirror providers
+2026-12-28 14:26:39 Downloaded perplexity v2.107.0 from the provider chain into base-apk-input/perplexity-hxreborn-arm64-v8a.apks
+EOF

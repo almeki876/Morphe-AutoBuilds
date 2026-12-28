@@ -1,0 +1,171 @@
+app=youtube
+source=morphe
+source_name=Morphe
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472
+below_compatible_maximum=21.23.492
+compatible_maximum=21.40.166
+note=published below compatible maximum: 21.23.492 < 21.40.166 (cache-first hybrid fallback)
+
+traceback_or_error_tail<<EOF
+  198.2/203.9 MB (97%)
+  198.2/203.9 MB (97%)
+  198.3/203.9 MB (97%)
+  198.4/203.9 MB (97%)
+  198.4/203.9 MB (97%)
+  198.5/203.9 MB (97%)
+  198.6/203.9 MB (97%)
+  198.6/203.9 MB (97%)
+  198.7/203.9 MB (97%)
+  198.8/203.9 MB (97%)
+  198.8/203.9 MB (97%)
+  198.9/203.9 MB (97%)
+  198.9/203.9 MB (97%)
+  199.0/203.9 MB (97%)
+  199.1/203.9 MB (97%)
+  199.1/203.9 MB (97%)
+  199.2/203.9 MB (97%)
+  199.2/203.9 MB (97%)
+  199.3/203.9 MB (97%)
+  199.4/203.9 MB (97%)
+  199.4/203.9 MB (97%)
+  199.5/203.9 MB (97%)
+  199.6/203.9 MB (97%)
+  199.6/203.9 MB (97%)
+  199.7/203.9 MB (97%)
+  199.8/203.9 MB (97%)
+  199.8/203.9 MB (98%)
+  199.9/203.9 MB (98%)
+  199.9/203.9 MB (98%)
+  200.0/203.9 MB (98%)
+  200.1/203.9 MB (98%)
+  200.1/203.9 MB (98%)
+  200.2/203.9 MB (98%)
+  200.2/203.9 MB (98%)
+  200.3/203.9 MB (98%)
+  200.4/203.9 MB (98%)
+  200.4/203.9 MB (98%)
+  200.5/203.9 MB (98%)
+  200.6/203.9 MB (98%)
+  200.6/203.9 MB (98%)
+  200.7/203.9 MB (98%)
+  200.8/203.9 MB (98%)
+  200.8/203.9 MB (98%)
+  200.9/203.9 MB (98%)
+  200.9/203.9 MB (98%)
+  201.0/203.9 MB (98%)
+  201.1/203.9 MB (98%)
+  201.1/203.9 MB (98%)
+  201.2/203.9 MB (98%)
+  201.2/203.9 MB (98%)
+  201.3/203.9 MB (98%)
+  201.4/203.9 MB (98%)
+  201.4/203.9 MB (98%)
+  201.5/203.9 MB (98%)
+  201.6/203.9 MB (98%)
+  201.6/203.9 MB (98%)
+  201.7/203.9 MB (98%)
+  201.8/203.9 MB (98%)
+  201.8/203.9 MB (98%)
+  201.9/203.9 MB (99%)
+  201.9/203.9 MB (99%)
+  202.0/203.9 MB (99%)
+  202.1/203.9 MB (99%)
+  202.1/203.9 MB (99%)
+  202.2/203.9 MB (99%)
+  202.2/203.9 MB (99%)
+  202.3/203.9 MB (99%)
+  202.4/203.9 MB (99%)
+  202.4/203.9 MB (99%)
+  202.5/203.9 MB (99%)
+  202.6/203.9 MB (99%)
+  202.6/203.9 MB (99%)
+  202.7/203.9 MB (99%)
+  202.8/203.9 MB (99%)
+  202.8/203.9 MB (99%)
+  202.9/203.9 MB (99%)
+  202.9/203.9 MB (99%)
+  203.0/203.9 MB (99%)
+  203.1/203.9 MB (99%)
+  203.1/203.9 MB (99%)
+  203.2/203.9 MB (99%)
+  203.2/203.9 MB (99%)
+  203.3/203.9 MB (99%)
+  203.4/203.9 MB (99%)
+  203.4/203.9 MB (99%)
+  203.5/203.9 MB (99%)
+  203.6/203.9 MB (99%)
+  203.6/203.9 MB (99%)
+  203.7/203.9 MB (99%)
+  203.8/203.9 MB (99%)
+  203.8/203.9 MB (99%)
+  203.9/203.9 MB (100%)
+2026-12-28 14:21:46 Observed signer certificate SHA-256 for com.google.android.youtube-21.40.166.apk: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2026-12-28 14:21:46 ⚠️  justapk fallback returned a mismatched APK for youtube: explicit version identity cannot be proven: no versionCode was resolved for 21.40.166; refusing to gate on the versionName alone; actual versionName=21.51.370, actual versionCode=1561325216
+Email: *** Token (or AUTH Token): Could not log in to Google Play.  Please check your credentials and try again later. Invalid payload.
+2026-12-28 14:21:47 ⚠️  apkeep fallback failed for youtube: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.google.android.youtube@21.40.166', '.']' returned non-zero exit status 1.
+2026-12-28 14:21:47 ⚠️  fdroid-archive fallback failed for youtube: com.google.android.youtube is not present in the F-Droid Archive index
+2026-12-28 14:21:48 🌐 browser fallback: rendering Uptodown history for youtube via https://youtube.en.uptodown.com/android/versions
+2026-12-28 14:21:53 🌐 browser fallback: rendering Uptodown history for youtube via https://youtube.id.uptodown.com/android/versions
+2026-12-28 14:21:57 🌐 browser fallback: rendering Uptodown history for youtube via https://youtube.jp.uptodown.com/android/versions
+2026-12-28 14:22:00 🌐 browser fallback: rendering Uptodown history for youtube via https://youtube.cn.uptodown.com/android/versions
+2026-12-28 14:22:03 🌐 browser fallback: rendering Uptodown history for youtube via https://com-google-android-youtube.en.uptodown.com/android/versions
+2026-12-28 14:22:06 🌐 browser fallback: rendering Uptodown history for youtube via https://com-google-android-youtube.id.uptodown.com/android/versions
+2026-12-28 14:22:09 🌐 browser fallback: rendering Uptodown history for youtube via https://com-google-android-youtube.jp.uptodown.com/android/versions
+2026-12-28 14:22:13 🌐 browser fallback: rendering Uptodown history for youtube via https://com-google-android-youtube.cn.uptodown.com/android/versions
+2026-12-28 14:22:16 🌐 browser fallback: rendering Uptodown history for youtube via https://google-android-youtube.en.uptodown.com/android/versions
+2026-12-28 14:22:19 🌐 browser fallback: rendering Uptodown history for youtube via https://google-android-youtube.id.uptodown.com/android/versions
+2026-12-28 14:22:22 🌐 browser fallback: rendering Uptodown history for youtube via https://google-android-youtube.jp.uptodown.com/android/versions
+2026-12-28 14:22:25 🌐 browser fallback: rendering Uptodown history for youtube via https://google-android-youtube.cn.uptodown.com/android/versions
+2026-12-28 14:22:28 ⚠️  browser fallback failed for youtube: browser discovery failed: browser-apkmirror: no APKMirror release page found for youtube 21.40.166; browser-uptodown: rendered Uptodown lookup failed: youtube.en: requested version not present after bounded history expansion; youtube.id: requested version not present after bounded history expansion; youtube.jp: requested version not present after bounded history expansion; youtube.cn: requested version not present after bounded history expansion; com-google-android-youtube.en: requested version 
+2026-12-28 14:22:28 ❌ download_error_code=APK_DOWNLOAD_FAILED
+2026-12-28 14:22:28 ⚠️ youtube: fetching latest compatible 21.40.166 failed (RuntimeError: all APK fallbacks failed for youtube: provider errors: apkpure: exhausted 1 compatible version candidate(s) in 22.4s: 21.40.166 (22.4s): ValueError: provider returned no download link; apkmirror: exhausted 1 compatible version candidate(s) in 0.4s: 21.40.166 (0.4s): ValueError: provider returned no download link; fdroid: exhausted 1 compatible version candidate(s) in 0.4s: 21.40.166 (0.4s): ValueError: fdroid: version '21.40.166' not found for youtube (com.google.android.youtube); apkcombo: exhausted 1 compatible version candidate(s) in 0.4s: 21.40.166 (0.4s): ValueError: apkcombo: version '21.40.166' not found for youtube; uptodown: exhausted 1 compatible version candidate(s) in 24.8s: 21.40.166 (24.8s): ValueError: provider returned no download link; aptoide: exhausted 1 compatible version candidate(s) in 1.5s: 21.40.166 (1.5s): ValueError: 21.40.166: ValueError: aptoide: version '21.40.166' not available for package 'com.google.android.youtube' (search returned '20.26.46' instead); identity errors: aurora-google-play: all Google Play download paths failed. gplaydl: current Google Play release 1561325216 (21.51.370) does not match requested 21.40.166; skipping current-release probe; playfetch-current-probe: current Google Play release 1561325216 (21.51.370) does not match requested 21.40.166; skipping current-release probe; apkeep-current-probe: current Google Play release 1561325216 (21.51.370) does not match requested 21.40.166; skipping current-release probe; fresh-profile-gplaydl: explicit version identity cannot be proven: no versionCode was resolved for 21.40.166; refusing to gate on the versionName alone; actual versionName=21.51.370, actual versionCode=1561325216; justapk: explicit version identity cannot be proven: no versionCode was resolved for 21.40.166; refusing to gate on the versionName alone; actual versionName=21.51.370, actual versionCode=1561325216; justapk: explicit version identity cannot be proven: no versionCode was resolved for 21.40.166; refusing to gate on the versionName alone; actual versionName=21.51.370, actual versionCode=1561325216; apkeep: CalledProcessError: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.google.android.youtube@21.40.166', '.']' returned non-zero exit status 1.; fdroid-archive: ValueError: com.google.android.youtube is not present in the F-Droid Archive index; browser: BrowserFallbackError: browser discovery failed: browser-apkmirror: no APKMirror release page found for youtube 21.40.166; browser-uptodown: rendered Uptodown lookup failed: youtube.en: requested version not present after bounded history expansion; youtube.id: requested version not present after bounded history expansion; youtube.jp: requested version not present after bounded history expansion; youtube.cn: requested version not present after bounded history expansion; com-google-android-youtube.en: requested version ); falling back to the older cached version
+2026-12-28 14:22:35 📦 APK cache hit (GitHub): com.google.android.youtube 21.23.492 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-28 14:22:38 Observed signer certificate SHA-256 for cached-youtube-v21.23.492.apks: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2026-12-28 14:22:40 Japanese resources: present (aapt resource configuration)
+2026-12-28 14:22:40 🪪 Verified APK identity: package=com.google.android.youtube versionName=21.23.492 versionCode=1561177001
+2026-12-28 14:22:41 🧾 Recorded base APK source: youtube 21.23.492 -> GitHub Base APK Cache (restored from cache)
+2026-12-28 14:22:41 ⚡ Exact Base APK cache hit for youtube v21.23.492; skipping Google Play, Tailscale, and mirror providers
+2026-12-28 14:22:41 ⚠️ published below compatible maximum: 21.23.492 < 21.40.166 for youtube (cache-first hybrid fallback; the bundle-specified latest compatible version could not be fetched) below_compatible_maximum=21.23.492 compatible_maximum=21.40.166
+2026-12-28 14:22:42 Downloaded youtube v21.23.492 from the provider chain into base-apk-input/youtube-morphe-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-28 14:18:09 Patch identity lookup via androidapksfree failed for youtube: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-28 14:19:02 Google Play versionCode lookup via androidapksfree failed for com.google.android.youtube 21.40.166: interactive bot protection already detected for androidapksfree.com
+2026-12-28 14:20:00 🪪 could not dynamically resolve Android versionCode for com.google.android.youtube 21.40.166; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 21.40.166); apkpure: no-code (returned 21.40.166); uptodown: no-code (returned 21.40.166); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned 21.40.166); aptoide: no-code (retur
+2026-12-28 14:20:00 ⚠️  Could not dynamically resolve versionCode for com.google.android.youtube 21.40.166: could not dynamically resolve Android versionCode for com.google.android.youtube 21.40.166; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 21.40.166); apkpure: no-code (returned 21.40.166); uptodown: no-code (returned 21.40.166); androidapksfree: error (BotProtectionError: interactive bot protection already detected for 
+2026-12-28 14:20:00 ⚠️  No versionCode available for com.google.android.youtube candidate 21.40.166: dynamic versionCode resolution failed (see warning above). Google Play cannot be asked for this exact version; every Play path below fetches the current release only and relies on manifest identity verification to reject a mismatch.
+2026-12-28 14:20:02 ⚠️  Fast gplaydl failed for com.google.android.youtube: current Google Play release 1561325216 (21.51.370) does not match requested 21.40.166; skipping current-release probe; trying playfetch
+2026-12-28 14:20:26 ⚠️  Google Play rescue download failed for youtube (21.40.166): RuntimeError: all Google Play download paths failed. gplaydl: current Google Play release 1561325216 (21.51.370) does not match requested 21.40.166; skipping current-release probe; playfetch-current-probe: current Google Play release 1561325216 (21.51.370) does not match requested 21.40.166; skipping current-release probe; apkeep-current-probe: current Google Play release 1561325216 (21.51.370) does not match req
+2026-12-28 14:20:29 Google Play versionCode lookup via androidapksfree failed for com.google.android.youtube 21.40.166: interactive bot protection already detected for androidapksfree.com
+2026-12-28 14:20:46 🪪 could not dynamically resolve Android versionCode for com.google.android.youtube 21.40.166; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 21.40.166); apkpure: no-code (returned 21.40.166); uptodown: no-code (returned 21.40.166); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned 21.40.166); aptoide: no-code (retur
+2026-12-28 14:20:46 APKPure could not resolve a versionCode for com.google.android.youtube 21.40.166; the history route is unavailable: versionCode resolution for APKPure history lookup for youtube failed: could not dynamically resolve Android versionCode for com.google.android.youtube 21.40.166; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 21.40.166); apkpure: no-code (returned 21.40.166); uptodown: no-code (returned 21.40.
+2026-12-28 14:20:48 APKPure direct endpoints failed for youtube 21.40.166: APK: incompatible filename YouTube_21.51.370_APKPure.apk; XAPK: incompatible filename YouTube_21.51.370_APKPure.apk
+2026-12-28 14:20:48 Failed to fetch download link for youtube v21.40.166: interactive bot protection returned HTTP 403 for https://apkpure.com/youtube/com.google.android.youtube/download/21.40.166
+2026-12-28 14:20:48 ⚠️  apkpure: compatible version 21.40.166 failed for youtube after 22.4s: ValueError: provider returned no download link
+2026-12-28 14:20:48 ❌ apkpure: exhausted 1 compatible version candidate(s) for youtube in 22.4s
+2026-12-28 14:20:48 ⚠️  apkmirror: compatible version 21.40.166 failed for youtube after 0.4s: ValueError: provider returned no download link
+2026-12-28 14:20:48 ❌ apkmirror: exhausted 1 compatible version candidate(s) for youtube in 0.4s
+2026-12-28 14:20:49 ⚠️  fdroid: compatible version 21.40.166 failed for youtube after 0.4s: ValueError: fdroid: version '21.40.166' not found for youtube (com.google.android.youtube)
+2026-12-28 14:20:49 ❌ fdroid: exhausted 1 compatible version candidate(s) for youtube in 0.4s
+2026-12-28 14:20:49 ⚠️  apkcombo: compatible version 21.40.166 failed for youtube after 0.4s: ValueError: apkcombo: version '21.40.166' not found for youtube
+2026-12-28 14:20:49 ❌ apkcombo: exhausted 1 compatible version candidate(s) for youtube in 0.4s
+2026-12-28 14:21:14 ⚠️  uptodown: compatible version 21.40.166 failed for youtube after 24.8s: ValueError: provider returned no download link
+2026-12-28 14:21:14 ❌ uptodown: exhausted 1 compatible version candidate(s) for youtube in 24.8s
+2026-12-28 14:21:15 aptoide: public frontend lookup failed package=com.google.android.youtube locale=en: interactive bot protection returned HTTP 403 for https://youtube.en.aptoide.com/versions
+2026-12-28 14:21:15 aptoide: public frontend lookup failed package=com.google.android.youtube locale=en: interactive bot protection already detected for youtube.en.aptoide.com
+2026-12-28 14:21:15 ⚠️  aptoide: compatible version 21.40.166 failed for youtube after 1.5s: ValueError: 21.40.166: ValueError: aptoide: version '21.40.166' not available for package 'com.google.android.youtube' (search returned '20.26.46' instead)
+2026-12-28 14:21:15 ❌ aptoide: exhausted 1 compatible version candidate(s) for youtube in 1.5s
+2026-12-28 14:21:18 Google Play versionCode lookup via androidapksfree failed for com.google.android.youtube 21.40.166: interactive bot protection already detected for androidapksfree.com
+2026-12-28 14:21:35 🪪 could not dynamically resolve Android versionCode for com.google.android.youtube 21.40.166; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 21.40.166); apkpure: no-code (returned 21.40.166); uptodown: no-code (returned 21.40.166); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned 21.40.166); aptoide: no-code (retur
+2026-12-28 14:21:35 Could not dynamically resolve a versionCode for youtube 21.40.166; the explicit-version identity gate will stop this leg rather than validate on the versionName alone: versionCode resolution for identity validation of youtube via fallback failed: could not dynamically resolve Android versionCode for com.google.android.youtube 21.40.166; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 21.40.166); apkpure: no-
+  apk20 failed: [apk20] No versions found for: com.google.android.youtube
+  fdroid failed: [fdroid] Package not found: com.google.android.youtube
+2026-12-28 14:21:47 ⚠️  apkeep fallback failed for youtube: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.google.android.youtube@21.40.166', '.']' returned non-zero exit status 1.
+2026-12-28 14:21:47 ⚠️  fdroid-archive fallback failed for youtube: com.google.android.youtube is not present in the F-Droid Archive index
+2026-12-28 14:22:28 ⚠️  browser fallback failed for youtube: browser discovery failed: browser-apkmirror: no APKMirror release page found for youtube 21.40.166; browser-uptodown: rendered Uptodown lookup failed: youtube.en: requested version not present after bounded history expansion; youtube.id: requested version not present after bounded history expansion; youtube.jp: requested version not present after bounded history expansion; youtube.cn: requested version not present after bounded history
+2026-12-28 14:22:28 ❌ download_error_code=APK_DOWNLOAD_FAILED
+2026-12-28 14:22:28 ⚠️ youtube: fetching latest compatible 21.40.166 failed (RuntimeError: all APK fallbacks failed for youtube: provider errors: apkpure: exhausted 1 compatible version candidate(s) in 22.4s: 21.40.166 (22.4s): ValueError: provider returned no download link; apkmirror: exhausted 1 compatible version candidate(s) in 0.4s: 21.40.166 (0.4s): ValueError: provider returned no download link; fdroid: exhausted 1 compatible version candidate(s) in 0.4s: 21.40.166 (0.4s): ValueError: fdr
+EOF

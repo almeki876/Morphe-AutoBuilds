@@ -1,0 +1,31 @@
+app=google-docs
+source=jofslash
+source_name=jofslash
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-28 14:26:15 📦 Using pre-downloaded tools from tools/jofslash (2 files)
+2026-12-28 14:26:18 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-28 14:26:19 cli: INFO: Package name: com.google.android.apps.docs
+2026-12-28 14:26:19 cli: Most common compatible versions:
+2026-12-28 14:26:19 cli: 	2.26.492.0.all.alldpi (5 patches)
+2026-12-28 14:26:19 cli: 
+2026-12-28 14:26:19 list-versions for com.google.android.apps.docs took 4.3s
+2026-12-28 14:26:19 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.docs', 'Most common compatible versions:', '\t2.26.492.0.all.alldpi (5 patches)']
+2026-12-28 14:26:19 CLI parsed compatible versions: ['2.26.492.0.all.alldpi']
+2026-12-28 14:26:27 APKPure history metadata status=200 package=com.google.android.apps.docs
+2026-12-28 14:26:27 APKPure history metadata found 20 release row(s) for com.google.android.apps.docs
+2026-12-28 14:26:27 ✓ APKPure resolved patch-required Android identity 2.26.492.0.all.alldpi -> 214768759 (2.26.492.0.all.alldpi) via history API
+2026-12-28 14:26:27 🧩 Patch-compatible release identities for google-docs: 214768759 (2.26.492.0.all.alldpi)
+2026-12-28 14:26:37 📦 APK cache hit (GitHub): com.google.android.apps.docs 2.26.492.0.all.alldpi profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-28 14:26:40 Observed signer certificate SHA-256 for cached-google-docs-v2.26.492.0.all.alldpi.apks: 1d4f2ef662f8d086abe035e9f5c3ad34700baa831f3e7e32edab303effb8f156, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2026-12-28 14:26:40 SIGNER_FIRST_OBSERVATION app=google-docs provider=unknown signer=1d4f2ef662f8d086abe035e9f5c3ad34700baa831f3e7e32edab303effb8f156,f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83 date=2026-12-28: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-28 14:26:41 Japanese resources: present (aapt resource configuration)
+2026-12-28 14:26:41 🪪 Verified APK identity: package=com.google.android.apps.docs versionName=2.26.492.0.all.alldpi versionCode=214768759
+2026-12-28 14:26:42 🧾 Recorded base APK source: google-docs 2.26.492.0.all.alldpi -> GitHub Base APK Cache (restored from cache)
+2026-12-28 14:26:42 ⚡ Exact Base APK cache hit for google-docs v2.26.492.0.all.alldpi; skipping Google Play, Tailscale, and mirror providers
+2026-12-28 14:26:42 Downloaded google-docs v2.26.492.0.all.alldpi from the provider chain into base-apk-input/google-docs-jofslash-arm64-v8a.apks
+EOF

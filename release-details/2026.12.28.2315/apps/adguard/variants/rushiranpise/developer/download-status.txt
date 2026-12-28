@@ -1,0 +1,99 @@
+app=adguard
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-28 14:16:57 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)
+2026-12-28 14:16:58 cli: INFO: Package name: com.adguard.android
+2026-12-28 14:16:58 cli: Most common compatible versions:
+2026-12-28 14:16:58 cli: 	4.14.68 [versionCodes: ARM64_V8A=10330100, ARMEABI_V7A=10330100, X86_64=10330100, X86=10330100] (1 patch)
+2026-12-28 14:16:58 cli: 
+2026-12-28 14:16:58 list-versions for com.adguard.android took 1.4s
+2026-12-28 14:16:58 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rushiranpise/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adguard.android', 'Most common compatible versions:', '\t4.14.68 [versionCodes: ARM64_V8A=10330100, ARMEABI_V7A=10330100, X86_64=10330100, X86=10330100] (1 patch)']
+2026-12-28 14:16:58 CLI parsed compatible versions: ['10330100 (4.14.68)']
+2026-12-28 14:16:59 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-28 14:16:59 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-28 14:17:00 cli: INFO: Package name: com.adguard.android
+2026-12-28 14:17:00 cli: Most common compatible versions:
+2026-12-28 14:17:00 cli: 	4.14.68 [versionCodes: ARM64_V8A=10330100, ARMEABI_V7A=10330100, X86_64=10330100, X86=10330100] (1 patch)
+2026-12-28 14:17:00 cli: 
+2026-12-28 14:17:00 list-versions for com.adguard.android took 1.1s
+2026-12-28 14:17:00 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adguard.android', 'Most common compatible versions:', '\t4.14.68 [versionCodes: ARM64_V8A=10330100, ARMEABI_V7A=10330100, X86_64=10330100, X86=10330100] (1 patch)']
+2026-12-28 14:17:00 CLI parsed compatible versions: ['10330100 (4.14.68)']
+2026-12-28 14:17:39 APKPure history metadata status=200 package=com.adguard.android
+2026-12-28 14:17:39 APKPure history metadata found 20 release row(s) for com.adguard.android
+2026-12-28 14:17:39 ✓ APKPure resolved patch-required Android identity 10330100 (4.14.68) -> 10330100 (4.14.68) via history API
+2026-12-28 14:17:39 🧩 Patch-compatible release identities for adguard: 10330100 (4.14.68)
+2026-12-28 14:17:47 🔍 github: trying compatible version 10330100 (4.14.68) for adguard
+2026-12-28 14:17:52 Fetched latest release: v4.16.3
+2026-12-28 14:17:53 github: no asset matched explicit pattern 'adguard-4.14.68.apk' for adguard
+2026-12-28 14:17:54 Error fetching release 4.14.68 for AdguardTeam/AdguardForAndroid: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:17:54 ⚠️  GitHub release fetch failed for AdguardTeam/AdguardForAndroid (attempt 1/3): 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"} — retrying in 10s...
+2026-12-28 14:18:05 Error fetching release 4.14.68 for AdguardTeam/AdguardForAndroid: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:18:05 ⚠️  GitHub release fetch failed for AdguardTeam/AdguardForAndroid (attempt 2/3): 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"} — retrying in 10s...
+2026-12-28 14:18:16 Error fetching release 4.14.68 for AdguardTeam/AdguardForAndroid: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:18:16 ❌ GitHub release fetch failed for AdguardTeam/AdguardForAndroid after 3 attempts: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:18:16 github: no release tagged '4.14.68' for AdguardTeam/AdguardForAndroid: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:18:17 Error fetching release v4.14.68 for AdguardTeam/AdguardForAndroid: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:18:17 ⚠️  GitHub release fetch failed for AdguardTeam/AdguardForAndroid (attempt 1/3): 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"} — retrying in 10s...
+2026-12-28 14:18:28 Error fetching release v4.14.68 for AdguardTeam/AdguardForAndroid: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:18:28 ⚠️  GitHub release fetch failed for AdguardTeam/AdguardForAndroid (attempt 2/3): 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"} — retrying in 10s...
+2026-12-28 14:18:39 Error fetching release v4.14.68 for AdguardTeam/AdguardForAndroid: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:18:39 ❌ GitHub release fetch failed for AdguardTeam/AdguardForAndroid after 3 attempts: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:18:39 github: no release tagged 'v4.14.68' for AdguardTeam/AdguardForAndroid: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:18:39 github: no matching .apk asset found for adguard
+2026-12-28 14:18:39 ⚠️  github: compatible version 4.14.68 failed for adguard after 52.3s: ValueError: provider returned no download link
+2026-12-28 14:18:39 ❌ github: exhausted 1 compatible version candidate(s) for adguard in 52.3s
+2026-12-28 14:18:39 🔍 apkmirror: trying compatible version 10330100 (4.14.68) for adguard
+2026-12-28 14:18:49 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/adguard-software-limited/adguard/adguard-for-android-4-14-68-release/
+2026-12-28 14:18:50 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/adguard-software-limited/adguard/
+2026-12-28 14:18:53 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.adguard.android+4.14.68
+2026-12-28 14:18:57 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=adguard+4.14.68
+2026-12-28 14:18:57 APKMirror release not found for adguard 4.14.68
+2026-12-28 14:18:57 ⚠️  apkmirror: compatible version 4.14.68 failed for adguard after 17.9s: ValueError: provider returned no download link
+2026-12-28 14:18:57 ❌ apkmirror: exhausted 1 compatible version candidate(s) for adguard in 17.9s
+2026-12-28 14:18:57 🛟 fdroid: derived fallback config for adguard from package com.adguard.android
+2026-12-28 14:18:57 🔍 fdroid: trying compatible version 10330100 (4.14.68) for adguard
+2026-12-28 14:18:57 ⚠️  fdroid: compatible version 4.14.68 failed for adguard after 0.3s: ValueError: fdroid: version '10330100 (4.14.68)' not found for adguard (com.adguard.android)
+2026-12-28 14:18:57 ❌ fdroid: exhausted 1 compatible version candidate(s) for adguard in 0.3s
+2026-12-28 14:18:57 🔍 apkpure: trying compatible version 10330100 (4.14.68) for adguard
+2026-12-28 14:18:58 APKPure history metadata status=200 package=com.adguard.android
+2026-12-28 14:18:58 APKPure history metadata found 20 release row(s) for com.adguard.android
+2026-12-28 14:18:58 APKPure history API matched 10330100 (4.14.68) for adguard
+2026-12-28 14:19:00 URL: https://data.winudf.com/APK/Y29tLmFkZ3VhcmQuYW5kcm9pZF8xMDMzMDEwMF8xNDgwYWNiNA [63806900/63806900] -> "adguard-apkpure-4.14.68.apk" [1]
+2026-12-28 14:19:01 Observed signer certificate SHA-256 for adguard-apkpure-4.14.68.apk: bdcc3c69c26d4627773ae6d7e7e5b2c89e94ed8dc02261525ff80ac4c9412db7
+2026-12-28 14:19:02 Japanese resources: present (aapt resource configuration)
+2026-12-28 14:19:02 📥 Staged integrity-checked APK cache candidate: com.adguard.android 4.14.68 (apkpure, profile=apkpure-arm64-v8a-generic-v1)
+2026-12-28 14:19:03 🧾 Recorded base APK source: adguard 4.14.68 -> APKPure
+2026-12-28 14:19:03 ✅ apkpure: downloaded adguard v4.14.68 -> adguard-apkpure-4.14.68.apk
+2026-12-28 14:19:03 ⏱️  apkpure: candidate 4.14.68 for adguard succeeded in 5.4s
+2026-12-28 14:19:03 Observed signer certificate SHA-256 for adguard-apkpure-4.14.68.apk: bdcc3c69c26d4627773ae6d7e7e5b2c89e94ed8dc02261525ff80ac4c9412db7
+2026-12-28 14:19:03 Japanese resources: present (aapt resource configuration)
+2026-12-28 14:19:03 🪪 Verified APK identity: package=com.adguard.android versionName=4.14.68 versionCode=10330100
+2026-12-28 14:19:04 Downloaded adguard v4.14.68 from the provider chain into base-apk-input/adguard-rushiranpise-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-28 14:17:54 Error fetching release 4.14.68 for AdguardTeam/AdguardForAndroid: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:17:54 ⚠️  GitHub release fetch failed for AdguardTeam/AdguardForAndroid (attempt 1/3): 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"} — retrying in 10s...
+2026-12-28 14:18:05 Error fetching release 4.14.68 for AdguardTeam/AdguardForAndroid: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:18:05 ⚠️  GitHub release fetch failed for AdguardTeam/AdguardForAndroid (attempt 2/3): 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"} — retrying in 10s...
+2026-12-28 14:18:16 Error fetching release 4.14.68 for AdguardTeam/AdguardForAndroid: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:18:16 ❌ GitHub release fetch failed for AdguardTeam/AdguardForAndroid after 3 attempts: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:18:17 Error fetching release v4.14.68 for AdguardTeam/AdguardForAndroid: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:18:17 ⚠️  GitHub release fetch failed for AdguardTeam/AdguardForAndroid (attempt 1/3): 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"} — retrying in 10s...
+2026-12-28 14:18:28 Error fetching release v4.14.68 for AdguardTeam/AdguardForAndroid: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:18:28 ⚠️  GitHub release fetch failed for AdguardTeam/AdguardForAndroid (attempt 2/3): 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"} — retrying in 10s...
+2026-12-28 14:18:39 Error fetching release v4.14.68 for AdguardTeam/AdguardForAndroid: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:18:39 ❌ GitHub release fetch failed for AdguardTeam/AdguardForAndroid after 3 attempts: 404 {"message": "Not Found", "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name", "status": "404"}
+2026-12-28 14:18:39 ⚠️  github: compatible version 4.14.68 failed for adguard after 52.3s: ValueError: provider returned no download link
+2026-12-28 14:18:39 ❌ github: exhausted 1 compatible version candidate(s) for adguard in 52.3s
+2026-12-28 14:18:57 ⚠️  apkmirror: compatible version 4.14.68 failed for adguard after 17.9s: ValueError: provider returned no download link
+2026-12-28 14:18:57 ❌ apkmirror: exhausted 1 compatible version candidate(s) for adguard in 17.9s
+2026-12-28 14:18:57 ⚠️  fdroid: compatible version 4.14.68 failed for adguard after 0.3s: ValueError: fdroid: version '10330100 (4.14.68)' not found for adguard (com.adguard.android)
+2026-12-28 14:18:57 ❌ fdroid: exhausted 1 compatible version candidate(s) for adguard in 0.3s
+EOF

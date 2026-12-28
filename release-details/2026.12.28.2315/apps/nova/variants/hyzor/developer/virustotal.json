@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "nova-hyzor-arm64-v8a.apk",
+      "sha256": "229a32c5e2438536f123488d9247e4314ad138fd95bf8e79933b3c40cb055aa6",
+      "size": 60571559,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 67,
+      "timeout": 0,
+      "failure": 0,
+      "unsupported": 7,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/229a32c5e2438536f123488d9247e4314ad138fd95bf8e79933b3c40cb055aa6/detection",
+      "last_analysis_date": 1798357720,
+      "reanalyzed": false
+    }
+  ]
+}

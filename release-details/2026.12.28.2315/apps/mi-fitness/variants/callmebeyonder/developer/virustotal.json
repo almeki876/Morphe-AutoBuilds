@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "mi-fitness-callmebeyonder-arm64-v8a.apks",
+      "sha256": "d40fadb5366cb89ea332c7a80e9da7967185ee5ccd7358a02765a504043a2945",
+      "size": 92375527,
+      "analysis_id": "MWQxZDQ3MTU5NzJkNThiZjUwNzZkOTRlZDQ3MWNhMzk6MTc5ODI2OTM5NA==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 56,
+      "timeout": 8,
+      "failure": 1,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/d40fadb5366cb89ea332c7a80e9da7967185ee5ccd7358a02765a504043a2945/detection",
+      "last_analysis_date": 1798269394,
+      "reanalyzed": false
+    }
+  ]
+}

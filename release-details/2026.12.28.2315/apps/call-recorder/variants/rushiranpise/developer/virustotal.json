@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "call-recorder-rushiranpise-arm64-v8a.apks",
+      "sha256": "607d68df330a56a6f08b8d4961ca5377519837878f1d62a905a041f4b8fa7fdc",
+      "size": 11979369,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 65,
+      "timeout": 1,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/607d68df330a56a6f08b8d4961ca5377519837878f1d62a905a041f4b8fa7fdc/detection",
+      "last_analysis_date": 1796920984,
+      "reanalyzed": false
+    }
+  ]
+}

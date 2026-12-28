@@ -1,0 +1,47 @@
+app=samsung-keyboard
+source=heval
+source_name=heval
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-28 14:24:48 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)
+2026-12-28 14:24:50 cli: INFO: Package name: com.samsung.android.honeyboard
+2026-12-28 14:24:50 cli: Most common compatible versions:
+2026-12-28 14:24:50 cli: 	5.9.50.48 [versionCodes: ARM64_V8A=595048400, ARMEABI_V7A=595048400, X86_64=595048400, X86=595048400] (25 patches)
+2026-12-28 14:24:50 cli: 
+2026-12-28 14:24:50 list-versions for com.samsung.android.honeyboard took 4.7s
+2026-12-28 14:24:50 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)', 'INFO: Package name: com.samsung.android.honeyboard', 'Most common compatible versions:', '\t5.9.50.48 [versionCodes: ARM64_V8A=595048400, ARMEABI_V7A=595048400, X86_64=595048400, X86=595048400] (25 patches)']
+2026-12-28 14:24:50 CLI parsed compatible versions: ['595048400 (5.9.50.48)']
+2026-12-28 14:24:51 📦 Using pre-downloaded tools from tools/heval (2 files)
+2026-12-28 14:24:51 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-28 14:24:52 cli: INFO: Package name: com.samsung.android.honeyboard
+2026-12-28 14:24:52 cli: Most common compatible versions:
+2026-12-28 14:24:52 cli: 	5.9.50.48 [versionCodes: ARM64_V8A=595048400, ARMEABI_V7A=595048400, X86_64=595048400, X86=595048400] (25 patches)
+2026-12-28 14:24:52 cli: 
+2026-12-28 14:24:52 list-versions for com.samsung.android.honeyboard took 1.6s
+2026-12-28 14:24:52 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.samsung.android.honeyboard', 'Most common compatible versions:', '\t5.9.50.48 [versionCodes: ARM64_V8A=595048400, ARMEABI_V7A=595048400, X86_64=595048400, X86=595048400] (25 patches)']
+2026-12-28 14:24:52 CLI parsed compatible versions: ['595048400 (5.9.50.48)']
+2026-12-28 14:25:00 APKPure history metadata status=200 package=com.samsung.android.honeyboard
+2026-12-28 14:25:00 APKPure history metadata found 3 release row(s) for com.samsung.android.honeyboard
+2026-12-28 14:25:00 APKPure CMS archive found 0 release row(s) for com.samsung.android.honeyboard
+2026-12-28 14:25:01 Uptodown API byPackagename status=526 package=com.samsung.android.honeyboard
+2026-12-28 14:25:01 Uptodown API package search status=526 package=com.samsung.android.honeyboard
+2026-12-28 14:25:04 Uptodown exact current metadata status=200 package=com.samsung.android.honeyboard
+2026-12-28 14:25:05 APKCombo identity lookup failed for com.samsung.android.honeyboard: HTTP Error 410: 
+2026-12-28 14:25:05 🧩 Patch-compatible release identities for samsung-keyboard: 595048400 (5.9.50.48)
+2026-12-28 14:25:19 📦 APK cache hit (GitHub): com.samsung.android.honeyboard 5.9.50.48 profile=apkmirror-arm64-v8a-generic-v1
+2026-12-28 14:25:19 Observed signer certificate SHA-256 for cached-samsung-keyboard-v5.9.50.48.apk: 34df0e7a9f1cf1892e45c056b4973cd81ccf148a4050d11aea4ac5a65f900a42
+2026-12-28 14:25:19 SIGNER_FIRST_OBSERVATION app=samsung-keyboard provider=unknown signer=34df0e7a9f1cf1892e45c056b4973cd81ccf148a4050d11aea4ac5a65f900a42 date=2026-12-28: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-28 14:25:21 Japanese resources: present (aapt resource configuration)
+2026-12-28 14:25:21 🪪 Verified APK identity: package=com.samsung.android.honeyboard versionName=5.9.50.48 versionCode=595048400
+2026-12-28 14:25:23 🧾 Recorded base APK source: samsung-keyboard 5.9.50.48 -> GitHub Base APK Cache (restored from cache)
+2026-12-28 14:25:23 ⚡ Exact Base APK cache hit for samsung-keyboard v5.9.50.48; skipping Google Play, Tailscale, and mirror providers
+2026-12-28 14:25:23 Downloaded samsung-keyboard v5.9.50.48 from the provider chain into base-apk-input/samsung-keyboard-heval-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-28 14:25:05 APKCombo identity lookup failed for com.samsung.android.honeyboard: HTTP Error 410: 
+EOF

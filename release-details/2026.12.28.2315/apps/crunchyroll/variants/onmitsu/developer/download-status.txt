@@ -1,0 +1,38 @@
+app=crunchyroll
+source=onmitsu
+source_name=onmitsu
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-28 14:24:59 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/onmitsu/morphe-data (JAR-adjacent)
+2026-12-28 14:25:00 cli: INFO: Package name: com.crunchyroll.crunchyroid
+2026-12-28 14:25:00 cli: Most common compatible versions:
+2026-12-28 14:25:00 cli: 	3.132.2 (23 patches)
+2026-12-28 14:25:00 cli: 
+2026-12-28 14:25:00 list-versions for com.crunchyroll.crunchyroid took 3.1s
+2026-12-28 14:25:00 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/onmitsu/morphe-data (JAR-adjacent)', 'INFO: Package name: com.crunchyroll.crunchyroid', 'Most common compatible versions:', '\t3.132.2 (23 patches)']
+2026-12-28 14:25:00 CLI parsed compatible versions: ['3.132.2']
+2026-12-28 14:25:01 📦 Using pre-downloaded tools from tools/onmitsu (2 files)
+2026-12-28 14:25:02 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-28 14:25:02 cli: INFO: Package name: com.crunchyroll.crunchyroid
+2026-12-28 14:25:02 cli: Most common compatible versions:
+2026-12-28 14:25:02 cli: 	3.132.2 (23 patches)
+2026-12-28 14:25:02 cli: 
+2026-12-28 14:25:02 list-versions for com.crunchyroll.crunchyroid took 1.4s
+2026-12-28 14:25:02 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.crunchyroll.crunchyroid', 'Most common compatible versions:', '\t3.132.2 (23 patches)']
+2026-12-28 14:25:02 CLI parsed compatible versions: ['3.132.2']
+2026-12-28 14:25:09 APKPure history metadata status=200 package=com.crunchyroll.crunchyroid
+2026-12-28 14:25:09 APKPure history metadata found 20 release row(s) for com.crunchyroll.crunchyroid
+2026-12-28 14:25:09 ✓ APKPure resolved patch-required Android identity 3.132.2 -> 1251 (3.132.2) via history API
+2026-12-28 14:25:09 🧩 Patch-compatible release identities for crunchyroll: 1251 (3.132.2)
+2026-12-28 14:25:23 📦 APK cache hit (GitHub): com.crunchyroll.crunchyroid 3.132.2 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-28 14:25:26 Observed signer certificate SHA-256 for cached-crunchyroll-v3.132.2.apks: 1c2dbdd136487d30a37ee0ee380e615e8a2341c0f2ac91165199e54b744c7ec7
+2026-12-28 14:25:28 ⚠️  Japanese resources: absent (recorded only; not gated): all nested APKs were inspected; no Japanese resources were found
+2026-12-28 14:25:29 🪪 Verified APK identity: package=com.crunchyroll.crunchyroid versionName=3.132.2 versionCode=1251
+2026-12-28 14:25:30 🧾 Recorded base APK source: crunchyroll 3.132.2 -> GitHub Base APK Cache (restored from cache)
+2026-12-28 14:25:30 ⚡ Exact Base APK cache hit for crunchyroll v3.132.2; skipping Google Play, Tailscale, and mirror providers
+2026-12-28 14:25:31 Downloaded crunchyroll v3.132.2 from the provider chain into base-apk-input/crunchyroll-onmitsu-arm64-v8a.apks
+EOF

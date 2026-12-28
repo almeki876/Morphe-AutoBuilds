@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "shazam-heval-arm64-v8a.apks",
+      "sha256": "f1d67f7231098346d2d47d4d0f1de9f9b131f40637a02d6126926ac10960f92a",
+      "size": 23043283,
+      "analysis_id": "NzM5NzJiYTlmMzdmZTdkNDIyMmRkZWE1ZGQ2YWYxOGM6MTc5ODI4NjEzNw==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 65,
+      "timeout": 1,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/f1d67f7231098346d2d47d4d0f1de9f9b131f40637a02d6126926ac10960f92a/detection",
+      "last_analysis_date": 1798286137,
+      "reanalyzed": false
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "crunchyroll-onmitsu-arm64-v8a.apks",
+      "sha256": "3bf65f14f75e510cb940fa2dbbd5b804fea6597a5cdd5ac299ae9ebab947901b",
+      "size": 281820024,
+      "analysis_id": "Njc5N2Q1NjE2NzE0Y2I0NGMxOGRlZTZmYTAyMDAyMDI6MTc5ODI4NTM5MQ==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 63,
+      "timeout": 2,
+      "failure": 1,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/3bf65f14f75e510cb940fa2dbbd5b804fea6597a5cdd5ac299ae9ebab947901b/detection",
+      "last_analysis_date": 1798285391,
+      "reanalyzed": false
+    }
+  ]
+}

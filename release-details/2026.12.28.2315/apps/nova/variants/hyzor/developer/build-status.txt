@@ -1,0 +1,94 @@
+app=nova
+source=hyzor
+source_name=hyzor
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472
+apk=nova-arm64-v8a-hyzor-v90900-9.0.9.apk
+
+traceback_or_error_tail<<EOF
+Name: Unlock Premium
+Description: Unlocks all premium features.
+Enabled: true
+
+Index: 70
+Name: Fix sign-in
+Description: Signs in through a regular browser tab so the OAuth callback can return to a re-signed build. If the browser offers to open Trakt, choose it.
+Enabled: true
+
+Index: 71
+Name: Disable tracking
+Description: Stops the app's Firebase Analytics event reporting and turns off Google Analytics, Crashlytics and Firebase Sessions collection. Removes the advertising-ID and Play installer-attribution permissions. Push notifications, Remote Config and the optional streaming-service connector keep working.
+Enabled: true
+
+Index: 72
+Name: Unlock VIP
+Description: Reports the signed-in account as VIP to the app's own checks, unlocking the local VIP gates (the recap screens, the VIP badge and the other surfaces gated on that flag). Client side only: limits and perks the Trakt API enforces server-side still follow the real account tier.
+Enabled: true
+2026-12-28 14:43:53 enable_patches=[]  disable_patches=[]
+2026-12-28 14:43:53 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.9.0-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-nova-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-nova-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.28.3.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/nova-arm64-v8a-patch-v90900-9.0.9.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apk
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for com.teslacoilsw.launcher v90900 (9.0.9)...
+INFO: Applying 5 patches...
+INFO: Deleting existing temporary files directory
+INFO: Executing patches
+INFO: Building instruction indexes for 57287 classes...
+INFO: Applied: Disable telemetry
+INFO: Applied: Enable Prime
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 4381 files can be decoded
+INFO: Applied: Remove AI and promotions
+INFO: Applied: Remove internet & tracking permissions
+INFO: Applied: Remove location permissions
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Changed 18 of 57287 classes to mutable
+INFO: Writing 18 new classes to new DEX files
+INFO: Processing 18 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-nova-arm64-v8a/patching-1798469035498/patcher/patched/newDex
+INFO: Stripped 18 modified and 0 removed classes from 4 original DEX files
+INFO: Carried the baseline profile over to 7 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 0 of 4381 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 4013 unchanged archive entries, rebuilding 2 entries, dropping 0 entries, leaving out 6 replaced entries
+INFO: Resource APK scan: 300ms write: 1.3s
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/nova-arm64-v8a-patch-v90900-9.0.9.apk
+INFO: Patching took 6.2 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-nova-arm64-v8a.json
+2026-12-28 14:44:02 Anddea custom icon proof skipped for nova-arm64-v8a-patch-v90900-9.0.9.apk (APP_NAME='nova', SOURCE='hyzor')
+2026-12-28 14:44:02 Validated patched APK: 62265440 bytes (ABIs: arm64-v8a, armeabi-v7a)
+2026-12-28 14:44:05 Removed 12 non-target native libraries
+2026-12-28 14:44:05 Anddea custom icon proof skipped for nova-arm64-v8a-patch-v90900-9.0.9.apk (APP_NAME='nova', SOURCE='hyzor')
+2026-12-28 14:44:06 Japanese resources: present (aapt resource configuration)
+2026-12-28 14:44:06 patched output identity mismatch: verified com.teslacoilsw.launcher 90900 (9.0.9) (90900)
+2026-12-28 14:44:06 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-28 14:44:06 [SIZE] patched: 58062466 bytes (nova-arm64-v8a-patch-v90900-9.0.9.apk)
+2026-12-28 14:44:06 versionCode floor for com.teslacoilsw.launcher: 90900 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-28 14:44:11 Japanese resources: present (aapt resource configuration)
+2026-12-28 14:44:11 signed output identity mismatch: verified com.teslacoilsw.launcher 90900 (9.0.9) (90900)
+2026-12-28 14:44:11 [SIZE] signed: 58493423 bytes (nova-arm64-v8a-hyzor-v90900-9.0.9.apk)
+✅ APK built: nova-arm64-v8a-hyzor-v90900-9.0.9.apk
+✅ Built arm64-v8a: nova-arm64-v8a-hyzor-v90900-9.0.9.apk
+
+🎯 1 APK(s) built for 'nova':
+   📱 nova-arm64-v8a-hyzor-v90900-9.0.9.apk
+EOF
+
+error_lines<<EOF
+2026-12-28 14:43:53 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

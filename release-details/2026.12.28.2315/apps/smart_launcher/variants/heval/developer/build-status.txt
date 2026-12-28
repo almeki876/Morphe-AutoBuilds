@@ -1,0 +1,98 @@
+app=smart_launcher
+source=heval
+source_name=heval
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472
+apk=smart_launcher-arm64-v8a-heval-v6.6-build-031.apk
+
+traceback_or_error_tail<<EOF
+Description: Disables analytics, attribution and crash reporting.
+Enabled: true
+2026-12-28 14:39:18 enable_patches=[]  disable_patches=[]
+2026-12-28 14:39:19 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.9.0-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-smart_launcher-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-smart_launcher-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-4.0.0-dev.12.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/smart_launcher-arm64-v8a-patch-v6.6-build-031.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apks
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-smart_launcher-arm64-v8a/patching-1798468761226/merge/tmp_5dd67fa9
+INFO: Found modules: 4
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=false
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-smart_launcher-arm64-v8a/patching-1798468761226/merge/.build-input-arm64-v8a-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for ginlemon.flowerfree v6.6 build 031...
+INFO: Skipping disabled: Remove screenshot restriction (default)
+INFO: Skipping disabled: Change version code (default)
+INFO: Skipping disabled: Hide hidden apps entry (default)
+INFO: Applying 10 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 1555 files can be decoded
+INFO: Executing patches
+INFO: Building instruction indexes for 22757 classes...
+INFO: Applied: App menu while locked
+INFO: Applied: Disable telemetry
+INFO: Applied: Enable Premium
+INFO: Applied: Fix Galaxy Buds3 Pro widget
+INFO: Applied: Hide promotions
+INFO: Applied: Lock home screen editing again
+INFO: Applied: Longer calendar look-ahead
+INFO: Applied: Shorter random wallpaper interval
+INFO: Applied: Spoof signature
+INFO: Applied: Patch settings
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 228 unchanged extension classes to 3 DEX files
+INFO: Changed 60 of 22989 classes to mutable
+INFO: Writing 60 new classes to new DEX files
+INFO: Processing 60 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-smart_launcher-arm64-v8a/patching-1798468761226/patcher/patched/newDex
+INFO: Stripped 56 modified and 0 removed classes from 3 original DEX files
+INFO: Carried the baseline profile over to 4 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 0 of 1555 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 1501 unchanged archive entries, rebuilding 2 entries, dropping 0 entries, leaving out 5 replaced entries
+INFO: Resource APK scan: 0s write: 300ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/smart_launcher-arm64-v8a-patch-v6.6-build-031.apk
+INFO: Patching took 5.1 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-smart_launcher-arm64-v8a.json
+2026-12-28 14:39:26 Anddea custom icon proof skipped for smart_launcher-arm64-v8a-patch-v6.6-build-031.apk (APP_NAME='smart_launcher', SOURCE='heval')
+2026-12-28 14:39:26 Validated patched APK: 17751482 bytes (ABIs: arm64-v8a)
+2026-12-28 14:39:28 Normalized patched APK ZIP headers
+2026-12-28 14:39:28 Anddea custom icon proof skipped for smart_launcher-arm64-v8a-patch-v6.6-build-031.apk (APP_NAME='smart_launcher', SOURCE='heval')
+2026-12-28 14:39:28 Japanese resources: present (aapt resource configuration)
+2026-12-28 14:39:28 patched output identity mismatch: verified ginlemon.flowerfree 6.6 build 031 (660310)
+2026-12-28 14:39:28 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-28 14:39:28 [SIZE] patched: 16957739 bytes (smart_launcher-arm64-v8a-patch-v6.6-build-031.apk)
+2026-12-28 14:39:28 versionCode floor for ginlemon.flowerfree: 660310 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-28 14:39:31 Japanese resources: present (aapt resource configuration)
+2026-12-28 14:39:31 signed output identity mismatch: verified ginlemon.flowerfree 6.6 build 031 (660310)
+2026-12-28 14:39:31 [SIZE] signed: 17106543 bytes (smart_launcher-arm64-v8a-heval-v6.6-build-031.apk)
+✅ APK built: smart_launcher-arm64-v8a-heval-v6.6-build-031.apk
+✅ Built arm64-v8a: smart_launcher-arm64-v8a-heval-v6.6-build-031.apk
+
+🎯 1 APK(s) built for 'smart_launcher':
+   📱 smart_launcher-arm64-v8a-heval-v6.6-build-031.apk
+EOF
+
+error_lines<<EOF
+Name: Log filter update errors
+Description: Writes AdGuard's filter update errors to the system log.
+Name: Retry failed filter downloads
+Description: Hides the promotion and report cards above the feed. A card about a failed payment stays.
+2026-12-28 14:39:19 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

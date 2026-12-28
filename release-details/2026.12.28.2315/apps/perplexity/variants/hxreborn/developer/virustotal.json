@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "perplexity-hxreborn-arm64-v8a.apks",
+      "sha256": "92b1538cfc87e9ed108634995f5d5dfea614a3a291981f8314229624a640abc6",
+      "size": 95324542,
+      "analysis_id": "ZTdhMTE4ZDM3MTE0YzA0ODdhMjhiYTA2MGE2NjRiNjI6MTc5ODI4NjE2OQ==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 65,
+      "timeout": 1,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/92b1538cfc87e9ed108634995f5d5dfea614a3a291981f8314229624a640abc6/detection",
+      "last_analysis_date": 1798286169,
+      "reanalyzed": false
+    }
+  ]
+}

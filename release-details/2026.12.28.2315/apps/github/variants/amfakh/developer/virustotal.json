@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "github-amfakh-arm64-v8a.apks",
+      "sha256": "2bd5fa4af5c40d298e532e2e9b8acd91291c600d649ee3e448650d5ddc67f550",
+      "size": 18031502,
+      "analysis_id": "ZTViN2NlYzBlODhlNjhiNjQwYWIxNzFmYzBkOThiZjY6MTc5ODIyMDIzMw==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 62,
+      "timeout": 3,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/2bd5fa4af5c40d298e532e2e9b8acd91291c600d649ee3e448650d5ddc67f550/detection",
+      "last_analysis_date": 1798220233,
+      "reanalyzed": false
+    }
+  ]
+}

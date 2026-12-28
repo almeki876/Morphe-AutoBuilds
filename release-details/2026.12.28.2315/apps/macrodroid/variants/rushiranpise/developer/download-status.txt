@@ -1,0 +1,31 @@
+app=macrodroid
+source=rushiranpise
+source_name=rushiranpise
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-28 14:27:01 📦 Using pre-downloaded tools from tools/rushiranpise (2 files)
+2026-12-28 14:27:03 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-28 14:27:05 cli: INFO: Package name: com.arlosoft.macrodroid
+2026-12-28 14:27:05 cli: Most common compatible versions:
+2026-12-28 14:27:05 cli: 	5.66.9 [versionCodes: ARM64_V8A=896600011, ARMEABI_V7A=896600011, X86_64=896600011, X86=896600011] (1 patch)
+2026-12-28 14:27:05 cli: 
+2026-12-28 14:27:05 list-versions for com.arlosoft.macrodroid took 4.0s
+2026-12-28 14:27:05 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.arlosoft.macrodroid', 'Most common compatible versions:', '\t5.66.9 [versionCodes: ARM64_V8A=896600011, ARMEABI_V7A=896600011, X86_64=896600011, X86=896600011] (1 patch)']
+2026-12-28 14:27:05 CLI parsed compatible versions: ['896600011 (5.66.9)']
+2026-12-28 14:27:12 APKPure history metadata status=200 package=com.arlosoft.macrodroid
+2026-12-28 14:27:12 APKPure history metadata found 20 release row(s) for com.arlosoft.macrodroid
+2026-12-28 14:27:12 ✓ APKPure resolved patch-required Android identity 896600011 (5.66.9) -> 896600011 (5.66.9) via history API
+2026-12-28 14:27:12 🧩 Patch-compatible release identities for macrodroid: 896600011 (5.66.9)
+2026-12-28 14:27:28 📦 APK cache hit (GitHub): com.arlosoft.macrodroid 5.66.9 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-28 14:27:30 Observed signer certificate SHA-256 for cached-macrodroid-v5.66.9.apk: b40e273464148c85227ce46ba360096bf405dd93d70c14668a83d205e59ffdb1
+2026-12-28 14:27:30 SIGNER_FIRST_OBSERVATION app=macrodroid provider=unknown signer=b40e273464148c85227ce46ba360096bf405dd93d70c14668a83d205e59ffdb1 date=2026-12-28: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-28 14:27:32 Japanese resources: present (aapt resource configuration)
+2026-12-28 14:27:32 🪪 Verified APK identity: package=com.arlosoft.macrodroid versionName=5.66.9 versionCode=896600011
+2026-12-28 14:27:33 🧾 Recorded base APK source: macrodroid 5.66.9 -> GitHub Base APK Cache (restored from cache)
+2026-12-28 14:27:33 ⚡ Exact Base APK cache hit for macrodroid v5.66.9; skipping Google Play, Tailscale, and mirror providers
+2026-12-28 14:27:33 Downloaded macrodroid v5.66.9 from the provider chain into base-apk-input/macrodroid-rushiranpise-arm64-v8a.apk
+EOF

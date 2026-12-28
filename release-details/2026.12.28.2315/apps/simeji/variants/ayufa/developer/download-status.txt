@@ -1,0 +1,133 @@
+app=simeji
+source=ayufa
+source_name=ayufa
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52312131472
+
+traceback_or_error_tail<<EOF
+2026-12-28 14:26:48 📥 playfetch payload progress: files=1 bytes=61013552
+2026-12-28 14:26:48 📥 playfetch payload progress: files=1 bytes=65207824
+2026-12-28 14:26:49 📥 playfetch payload progress: files=1 bytes=71302624
+2026-12-28 14:26:50 📥 playfetch payload progress: files=1 bytes=73367008
+2026-12-28 14:26:50 📥 playfetch payload progress: files=1 bytes=75627968
+2026-12-28 14:26:51 📥 playfetch payload progress: files=1 bytes=79756704
+2026-12-28 14:26:51 📥 playfetch payload progress: files=1 bytes=81788304
+2026-12-28 14:26:52 📥 playfetch payload progress: files=1 bytes=83164560
+2026-12-28 14:26:52 📥 playfetch payload progress: files=1 bytes=85654912
+2026-12-28 14:26:53 📥 playfetch payload progress: files=1 bytes=88341856
+2026-12-28 14:26:53 📥 playfetch payload progress: files=1 bytes=88997216
+2026-12-28 14:26:54 📥 playfetch payload progress: files=1 bytes=89455968
+2026-12-28 14:26:54 📥 playfetch payload progress: files=1 bytes=90373456
+2026-12-28 14:26:55 📥 playfetch payload progress: files=1 bytes=91290960
+2026-12-28 14:26:55 📥 playfetch payload progress: files=1 bytes=92142928
+2026-12-28 14:26:56 📥 playfetch payload progress: files=1 bytes=95812912
+2026-12-28 14:26:56 📥 playfetch payload progress: files=2 bytes=97949339
+2026-12-28 14:26:57 📥 playfetch payload progress: files=3 bytes=104275598
+2026-12-28 14:26:57 📥 playfetch payload progress: files=4 bytes=105071196
+2026-12-28 14:27:05 Observed signer certificate SHA-256 for com.adamrocker.android.input.simeji-google-play.apks: 4e5a78c0450316e38afab3ecb6bac9932c095f2b34360c40129857b78657e24f
+2026-12-28 14:27:05 SIGNER_FIRST_OBSERVATION app=simeji provider=google-play signer=4e5a78c0450316e38afab3ecb6bac9932c095f2b34360c40129857b78657e24f date=2026-12-28: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-28 14:27:06 Japanese resources: present (aapt resource configuration)
+2026-12-28 14:27:06 ✅ playfetch Google Play hashes and manifest verified: package=com.adamrocker.android.input.simeji versionName=23.9.1 versionCode=971 files=3
+2026-12-28 14:27:08 Observed signer certificate SHA-256 for com.adamrocker.android.input.simeji-google-play.apks: 4e5a78c0450316e38afab3ecb6bac9932c095f2b34360c40129857b78657e24f
+2026-12-28 14:27:08 ⚠️  playfetch current release did not satisfy exact 973 (24.0.1) for com.adamrocker.android.input.simeji; trying apkeep
+2026-12-28 14:27:08 🔐 Downloading current release through apkeep Google Play: package=com.adamrocker.android.input.simeji device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-28 14:27:10 📥 apkeep payload progress: files=3 bytes=1179648
+2026-12-28 14:27:11 📥 apkeep payload progress: files=3 bytes=30939340
+2026-12-28 14:27:11 📥 apkeep payload progress: files=3 bytes=96589516
+2026-12-28 14:27:12 📥 apkeep payload progress: files=3 bytes=100560951
+2026-12-28 14:27:12 📥 apkeep payload progress: files=3 bytes=102182951
+2026-12-28 14:27:13 📥 apkeep payload progress: files=3 bytes=105068586
+2026-12-28 14:27:19 Observed signer certificate SHA-256 for com.adamrocker.android.input.simeji-google-play.apks: 4e5a78c0450316e38afab3ecb6bac9932c095f2b34360c40129857b78657e24f
+2026-12-28 14:27:20 Japanese resources: present (aapt resource configuration)
+2026-12-28 14:27:20 ✅ apkeep Google Play manifest verified: package=com.adamrocker.android.input.simeji versionName=23.9.1 versionCode=971
+2026-12-28 14:27:22 Observed signer certificate SHA-256 for com.adamrocker.android.input.simeji-google-play.apks: 4e5a78c0450316e38afab3ecb6bac9932c095f2b34360c40129857b78657e24f
+2026-12-28 14:27:22 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-28 14:27:42    clone/patch/build finished in 20s
+2026-12-28 14:27:46    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 3s
+2026-12-28 14:27:50 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-28 14:27:50 🔐 Retrying Google Play with a fresh local JP device profile: package=com.adamrocker.android.input.simeji exact-versionCode=973 (24.0.1)
+2026-12-28 14:27:52 📥 gplaydl payload progress: files=2 bytes=658521
+2026-12-28 14:27:52 📥 gplaydl payload progress: files=3 bytes=9519959
+2026-12-28 14:27:53 📥 gplaydl payload progress: files=3 bytes=9782023
+2026-12-28 14:27:54 📥 gplaydl payload progress: files=3 bytes=11616484
+2026-12-28 14:27:54 📥 gplaydl payload progress: files=3 bytes=11747516
+2026-12-28 14:27:55 📥 gplaydl payload progress: files=3 bytes=12664740
+2026-12-28 14:27:55 📥 gplaydl payload progress: files=3 bytes=13713023
+2026-12-28 14:27:56 📥 gplaydl payload progress: files=3 bytes=15809545
+2026-12-28 14:27:56 📥 gplaydl payload progress: files=3 bytes=17906057
+2026-12-28 14:27:57 📥 gplaydl payload progress: files=3 bytes=19150866
+2026-12-28 14:27:57 📥 gplaydl payload progress: files=3 bytes=21902538
+2026-12-28 14:27:58 📥 gplaydl payload progress: files=3 bytes=24195598
+2026-12-28 14:27:59 📥 gplaydl payload progress: files=3 bytes=26297327
+2026-12-28 14:27:59 📥 gplaydl payload progress: files=3 bytes=27411104
+2026-12-28 14:28:00 📥 gplaydl payload progress: files=3 bytes=28393844
+2026-12-28 14:28:00 📥 gplaydl payload progress: files=3 bytes=30490356
+2026-12-28 14:28:01 📥 gplaydl payload progress: files=3 bytes=32590479
+2026-12-28 14:28:01 📥 gplaydl payload progress: files=3 bytes=34164435
+2026-12-28 14:28:02 📥 gplaydl payload progress: files=3 bytes=34688563
+2026-12-28 14:28:02 📥 gplaydl payload progress: files=3 bytes=36261020
+2026-12-28 14:28:03 📥 gplaydl payload progress: files=3 bytes=36785148
+2026-12-28 14:28:03 📥 gplaydl payload progress: files=3 bytes=37580125
+2026-12-28 14:28:04 📥 gplaydl payload progress: files=3 bytes=38924941
+2026-12-28 14:28:05 📥 gplaydl payload progress: files=3 bytes=41069049
+2026-12-28 14:28:05 📥 gplaydl payload progress: files=3 bytes=41138003
+2026-12-28 14:28:06 📥 gplaydl payload progress: files=3 bytes=41414219
+2026-12-28 14:28:06 📥 gplaydl payload progress: files=3 bytes=41640596
+2026-12-28 14:28:07 📥 gplaydl payload progress: files=3 bytes=41934609
+2026-12-28 14:28:07 📥 gplaydl payload progress: files=3 bytes=42209826
+2026-12-28 14:28:08 📥 gplaydl payload progress: files=3 bytes=42553642
+2026-12-28 14:28:08 📥 gplaydl payload progress: files=3 bytes=42946796
+2026-12-28 14:28:09 📥 gplaydl payload progress: files=3 bytes=43340324
+2026-12-28 14:28:09 📥 gplaydl payload progress: files=3 bytes=45570791
+2026-12-28 14:28:10 📥 gplaydl payload progress: files=3 bytes=48104097
+2026-12-28 14:28:10 📥 gplaydl payload progress: files=3 bytes=48675352
+2026-12-28 14:28:11 📥 gplaydl payload progress: files=3 bytes=49244178
+2026-12-28 14:28:11 📥 gplaydl payload progress: files=3 bytes=49767929
+2026-12-28 14:28:12 📥 gplaydl payload progress: files=3 bytes=52014039
+2026-12-28 14:28:12 📥 gplaydl payload progress: files=3 bytes=58576762
+2026-12-28 14:28:13 📥 gplaydl payload progress: files=3 bytes=61127369
+2026-12-28 14:28:13 📥 gplaydl payload progress: files=3 bytes=63793091
+2026-12-28 14:28:14 📥 gplaydl payload progress: files=3 bytes=64236887
+2026-12-28 14:28:14 📥 gplaydl payload progress: files=3 bytes=65984476
+2026-12-28 14:28:15 📥 gplaydl payload progress: files=3 bytes=68016981
+2026-12-28 14:28:15 📥 gplaydl payload progress: files=3 bytes=69207013
+2026-12-28 14:28:16 📥 gplaydl payload progress: files=3 bytes=74557732
+2026-12-28 14:28:16 📥 gplaydl payload progress: files=3 bytes=77880420
+2026-12-28 14:28:17 📥 gplaydl payload progress: files=3 bytes=79754450
+2026-12-28 14:28:17 📥 gplaydl payload progress: files=3 bytes=82030816
+2026-12-28 14:28:18 📥 gplaydl payload progress: files=3 bytes=84174695
+2026-12-28 14:28:18 📥 gplaydl payload progress: files=3 bytes=84244601
+2026-12-28 14:28:19 📥 gplaydl payload progress: files=3 bytes=84786214
+2026-12-28 14:28:19 📥 gplaydl payload progress: files=3 bytes=85118637
+2026-12-28 14:28:20 📥 gplaydl payload progress: files=3 bytes=85646228
+2026-12-28 14:28:20 📥 gplaydl payload progress: files=3 bytes=86042596
+2026-12-28 14:28:21 📥 gplaydl payload progress: files=3 bytes=86242331
+2026-12-28 14:28:21 📥 gplaydl payload progress: files=3 bytes=86379807
+2026-12-28 14:28:22 📥 gplaydl payload progress: files=3 bytes=87391746
+2026-12-28 14:28:22 📥 gplaydl payload progress: files=3 bytes=88557121
+2026-12-28 14:28:23 📥 gplaydl payload progress: files=3 bytes=89267216
+2026-12-28 14:28:23 📥 gplaydl payload progress: files=3 bytes=90726956
+2026-12-28 14:28:24 📥 gplaydl payload progress: files=3 bytes=90989183
+2026-12-28 14:28:24 📥 gplaydl payload progress: files=3 bytes=92250461
+2026-12-28 14:28:25 📥 gplaydl payload progress: files=3 bytes=92855901
+2026-12-28 14:28:25 📥 gplaydl payload progress: files=3 bytes=95189048
+2026-12-28 14:28:26 📥 gplaydl payload progress: files=3 bytes=95947625
+2026-12-28 14:28:26 📥 gplaydl payload progress: files=3 bytes=96473104
+2026-12-28 14:28:27 📥 gplaydl payload progress: files=3 bytes=97147982
+2026-12-28 14:28:27 📥 gplaydl payload progress: files=3 bytes=99344354
+2026-12-28 14:28:28 📥 gplaydl payload progress: files=3 bytes=106044230
+2026-12-28 14:28:28 📥 gplaydl payload progress: files=3 bytes=106990637
+2026-12-28 14:28:28 gplaydl collected 3 APK file(s) for com.adamrocker.android.input.simeji: com.adamrocker.android.input.simeji-973-config.arm64_v8a.apk, com.adamrocker.android.input.simeji-973-config.xxhdpi.apk, com.adamrocker.android.input.simeji-973.apk
+2026-12-28 14:28:36 Observed signer certificate SHA-256 for com.adamrocker.android.input.simeji-google-play.apks: 4e5a78c0450316e38afab3ecb6bac9932c095f2b34360c40129857b78657e24f
+2026-12-28 14:28:36 Japanese resources: present (aapt resource configuration)
+2026-12-28 14:28:37 🪪 Verified APK identity: package=com.adamrocker.android.input.simeji versionName=24.0.1 versionCode=973
+2026-12-28 14:28:37 📥 Staged integrity-checked APK cache candidate: com.adamrocker.android.input.simeji 24.0.1 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-28 14:28:38 🧾 Recorded base APK source: simeji 24.0.1 -> aurora-google-play
+2026-12-28 14:28:38 ✅ Google Play selected as APK origin for simeji v24.0.1
+2026-12-28 14:28:38 Downloaded simeji v24.0.1 from the provider chain into base-apk-input/simeji-ayufa-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-28 14:26:32 ⚠️  Fast gplaydl failed for com.adamrocker.android.input.simeji: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix 
+EOF
