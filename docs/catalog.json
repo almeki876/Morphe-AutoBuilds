@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-29T06:41:11+09:00",
+ "generatedAt": "2026-12-29T08:22:14+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -1705,7 +1705,7 @@
    "url": "https://github.com/ajstrick81/morphe-androidtv-patches",
    "repo": "ajstrick81/morphe-androidtv-patches",
    "author": "ajstrick81",
-   "stars": 395,
+   "stars": 396,
    "description": "Patches for Android TV apks",
    "avatar": "https://avatars.githubusercontent.com/u/229211337?u=b4700d7fbf04b0f4abbea0cf98afc766f53010f1&v=4&s=128",
    "accent": null,
@@ -1719,7 +1719,7 @@
    "url": "https://github.com/Akshayykadam/PixelBoard",
    "repo": "Akshayykadam/PixelBoard",
    "author": "Akshayykadam",
-   "stars": 2306,
+   "stars": 2312,
    "description": "Unlock Google 11's Gemini \"Rambler\" Natural Voice Dictation & AI Writing Tools on ANY Android phone. No root required.",
    "avatar": "https://avatars.githubusercontent.com/u/97009989?u=039f7c737c4d2a97a201052e6a448a9caabc3abb&v=4&s=128",
    "accent": "#31375c",
@@ -2125,7 +2125,7 @@
    "url": "https://github.com/hxreborn/morphe-patches",
    "repo": "hxreborn/morphe-patches",
    "author": "hxreborn",
-   "stars": 962,
+   "stars": 963,
    "description": "🧩 Android patches for Viber, BeReal, MovieBox, Proton Mail, Proton VPN, TeraBox and more. AMOLED themes, ad removal and premium unlocks for 200+ apps with Morphe.",
    "avatar": "https://avatars.githubusercontent.com/u/32096750?u=bf4c96a47acdd191b477547787010f0bf310c017&v=4&s=128",
    "accent": "#b0beb3",
@@ -2223,7 +2223,7 @@
    "url": "https://github.com/lavinhoque33/revanced-patches",
    "repo": "lavinhoque33/revanced-patches",
    "author": "lavinhoque33",
-   "stars": 69,
+   "stars": 70,
    "description": "lavinhoque33's ReVanced Extended patches for YouTube and YouTube Music: a fork of anddea's with newer app versions and extra patches",
    "avatar": "https://avatars.githubusercontent.com/u/14330893?v=4&s=128",
    "accent": "#9ce5cb",
@@ -2293,7 +2293,7 @@
    "url": "https://github.com/MorpheApp/morphe-patches",
    "repo": "MorpheApp/morphe-patches",
    "author": "MorpheApp",
-   "stars": 5928,
+   "stars": 5931,
    "description": "Morphe Patches",
    "avatar": "https://avatars.githubusercontent.com/u/246280111?v=4&s=128",
    "accent": "#53a6c2",
@@ -2559,7 +2559,7 @@
    "url": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
    "repo": "semicoloncolonel/mobile-enhancement-patches",
    "author": "semicoloncolonel",
-   "stars": 44,
+   "stars": 45,
    "description": "Morphe patches for mobile phone apps: skip ads, block tracking, and more.",
    "avatar": "https://avatars.githubusercontent.com/u/18729473?u=3e82321819f055d4b728791334e44f607f44a597&v=4&s=128",
    "accent": "#a17b53",
@@ -2719,6 +2719,20 @@
    "accent": "#cc8dc2",
    "host": "github",
    "starsSource": "github API (direct)",
+   "starsUpdatedAt": "2026-12-29"
+  },
+  {
+   "id": "kveld9",
+   "name": "kveld9",
+   "url": "https://codeberg.org/kveld9/kveld-extra-morphe-patches",
+   "repo": "kveld9/kveld-extra-morphe-patches",
+   "author": "kveld9",
+   "stars": 9,
+   "description": "Android patches for extra apps",
+   "avatar": null,
+   "accent": null,
+   "host": "codeberg",
+   "starsSource": "codeberg API (direct)",
    "starsUpdatedAt": "2026-12-29"
   }
  ],
@@ -4552,104 +4566,17 @@
   },
   {
    "app": "capcut",
-   "bundle": "kazexor",
-   "version": "20.8.0",
-   "updatedAt": "2026-12-27T23:52:10+09:00",
-   "status": "OK",
-   "downloads": [
-    {
-     "arch": "arm64-v8a",
-     "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.2316/capcut-arm64-v8a-kazexor-v20.8.0.apk",
-     "releaseTag": "2026.12.27.2316",
-     "isOld": false
-    }
-   ],
-   "patches": [
-    {
-     "name": "CapCut Creator Accessibility",
-     "source": "kazexor",
-     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
-     "sourceTag": "v1.166.2",
-     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.166.2",
-     "description": null
-    }
-   ],
-   "excludedPatches": [
-    {
-     "name": "CapCut VPN and Proxy Compatibility",
-     "reason": "[runtime-skipped-default] default"
-    },
-    {
-     "name": "CapCut Bypass Region Blocks",
-     "reason": "[runtime-skipped-default] default"
-    },
-    {
-     "name": "CapCut Spoof US Region",
-     "reason": "[runtime-skipped-default] default"
-    },
-    {
-     "name": "CapCut Effects Compatibility",
-     "reason": "[runtime-skipped-default] default"
-    },
-    {
-     "name": "CapCut Allow Asset Hosts",
-     "reason": "[runtime-skipped-default] default"
-    },
-    {
-     "name": "CapCut Skip Unsafe Package Warning",
-     "reason": "[runtime-skipped-default] default"
-    },
-    {
-     "name": "CapCut Alternate API Endpoints",
-     "reason": "[runtime-skipped-default] default"
-    },
-    {
-     "name": "CapCut Isolated Workspace",
-     "reason": "[runtime-skipped-default] default"
-    },
-    {
-     "name": "CapCut Block Telemetry",
-     "reason": "[runtime-skipped-default] default"
-    },
-    {
-     "name": "CapCut Remove Ads",
-     "reason": "[runtime-skipped-default] default"
-    },
-    {
-     "name": "CapCut Remove Login Prompts",
-     "reason": "[runtime-skipped-default] default"
-    },
-    {
-     "name": "CapCut Block Login Screens",
-     "reason": "[runtime-skipped-default] default"
-    },
-    {
-     "name": "CapCut Disable Forced Update",
-     "reason": "[runtime-skipped-default] default"
-    },
-    {
-     "name": "CapCut Locale Slimmer",
-     "reason": "[runtime-skipped-default] default"
-    }
-   ],
-   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.35e693baba436c0d87779808%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Capcut%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ecapcut-.%2A-kazexor-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D",
-   "excludedSummary": {
-    "total": 14,
-    "defaultOff": 14,
-    "other": 0
-   },
-   "appliedPatchCount": 1,
-   "patchCount": 1,
-   "availablePatchCount": 1,
-   "outputPackage": "com.lemon.lvoverseas",
-   "patchRecordTag": "2026.12.27.2316",
-   "patchRecordExact": true,
-   "patchRecordStatus": "exact",
-   "bundleVersion": "v1.166.2",
-   "bundleReleaseUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.166.2",
-   "releaseTag": "2026.12.27.2316",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.27.2316",
+   "bundle": "kveld9",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": null,
+   "supportedVersion": "20.8.0",
+   "patchCount": null,
+   "availablePatchCount": null,
    "belowSupported": false
   },
   {
