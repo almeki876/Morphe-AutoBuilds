@@ -742,6 +742,33 @@ class DecisiveConfigurationTests(unittest.TestCase):
             {"results": [row], "failures": []}, self.PAIR
         )
 
+    def test_unsafe_older_than_1_day_is_unknown_not_malicious(self) -> None:
+        # Gate freshness is verdict-dependent: 2-day unsafe is
+        # stale evidence (unknown, withheld for re-analysis),
+        # 12-hour unsafe is malicious-withheld, 30-day clean passes.
+        now = int(time.time())
+        old_unsafe = _production_row(
+            verdict="unsafe", malicious=1, suspicious=0,
+            engines={"Huorong": _engine("malicious")})
+        old_unsafe["last_analysis_date"] = now - 2 * 86400
+        self.assertEqual(
+            virustotal_gate._effective_verdict(old_unsafe), "unknown")
+        self.assertEqual(len(self._exclusions(old_unsafe)), 1)
+        recent_unsafe = _production_row(
+            verdict="unsafe", malicious=1, suspicious=0,
+            engines={"Huorong": _engine("malicious")})
+        recent_unsafe["last_analysis_date"] = now - 12 * 3600
+        self.assertEqual(
+            virustotal_gate._effective_verdict(recent_unsafe), "unsafe")
+        self.assertEqual(
+            self._exclusions(recent_unsafe)[0].verdict, "malicious")
+        old_clean = _production_row(verdict="clean", malicious=0,
+                                    suspicious=0, engines={})
+        old_clean["last_analysis_date"] = now - 30 * 86400
+        self.assertEqual(
+            virustotal_gate._effective_verdict(old_clean), "clean")
+        self.assertEqual(self._exclusions(old_clean), [])
+
     def test_single_low_confidence_malicious_is_not_excluded(self) -> None:
         # (a) Exactly 1 malicious from a low-confidence engine only.
         # RC7-01: it still ships, but under the distinct tolerated

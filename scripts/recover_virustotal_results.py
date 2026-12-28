@@ -60,6 +60,7 @@ from scripts.virustotal_report import (
     ScanResult,
     cache_max_age_seconds,
     derive_verdict,
+    effective_max_age_seconds,
     markdown_report,
     record_vt_api_usage,
 )
@@ -191,6 +192,28 @@ def _fresh_date(attributes: dict[str, Any], *, now: float, max_age: float) -> in
     if now - float(date) > max_age:
         return None
     return int(date)
+
+
+def _effective_max_age(attributes: dict[str, Any], max_age: float) -> float:
+    """Verdict-dependent freshness for a file record.
+
+    An unsafe record older than 1 day is stale even inside the
+    90-day clean window, so recovery re-analyses it instead of
+    accepting the possibly-retracted detection as settled.
+    """
+    stats = _stats(attributes)
+    if not stats or sum(stats.values()) == 0:
+        return max_age
+    verdict = derive_verdict(
+        malicious=stats["malicious"],
+        suspicious=stats["suspicious"],
+        harmless=stats["harmless"],
+        undetected=stats["undetected"],
+        engines=_engines(attributes),
+        failure=stats["failure"],
+        timeout=stats["timeout"],
+    )
+    return effective_max_age_seconds(verdict, max_age)
 
 
 def _error_code(payload: dict[str, Any]) -> str:
@@ -415,7 +438,7 @@ def _entry_for(
     stats = _stats(attributes)
     if not stats or sum(stats.values()) == 0:
         return None
-    date = _fresh_date(attributes, now=now, max_age=max_age)
+    date = _fresh_date(attributes, now=now, max_age=_effective_max_age(attributes, max_age))
     if date is None:
         return None
     engines = _engines(attributes)
@@ -471,7 +494,7 @@ def _needs_reanalysis(
         return True
     if sum(stats.values()) == 0:
         return False
-    if _fresh_date(attributes, now=now, max_age=max_age) is None:
+    if _fresh_date(attributes, now=now, max_age=_effective_max_age(attributes, max_age)) is None:
         return True
     return derive_verdict(
         malicious=stats["malicious"],
@@ -689,7 +712,7 @@ def _inconclusive_reason(
     if sum(stats.values()) == 0:
         return f"analysis queued or running (stats all zero; {diagnostic})"
     date = attributes.get("last_analysis_date")
-    if _fresh_date(attributes, now=now, max_age=max_age) is None:
+    if _fresh_date(attributes, now=now, max_age=_effective_max_age(attributes, max_age)) is None:
         return (
             f"last analysis date {date!r} is missing, stale, or "
             f"invalid ({diagnostic})"
@@ -1151,7 +1174,9 @@ def recover(
                     bool(stats)
                     and sum(stats.values()) > 0
                     and _fresh_date(
-                        attributes, now=wall_clock(), max_age=max_age
+                        attributes,
+                        now=wall_clock(),
+                        max_age=_effective_max_age(attributes, max_age),
                     )
                     is None
                 )
@@ -1160,7 +1185,7 @@ def recover(
                         last_category[sha256] = (
                             "stale-verdict: the recorded VirusTotal "
                             f"verdict is older than "
-                            f"{max_age / 86400:.0f} days and the fresh "
+                            f"{_effective_max_age(attributes, max_age) / 86400:.0f} days and the fresh "
                             "analysis did not complete within the "
                             "recovery budget"
                         )

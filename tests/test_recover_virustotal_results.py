@@ -435,6 +435,54 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
         self.assertIn(SHA_BRAVE, out.getvalue())
 
 
+class UnsafeFreshnessRecoveryTests(unittest.TestCase):
+    """Unsafe records expire after 1 day in recovery too: a
+    2-day-old unsafe record is rejected and needs re-analysis,
+    never accepted as settled; 12-hour unsafe and 30-day clean
+    records are accepted as conclusive."""
+
+    def _attrs(self, age_seconds: int, malicious: int):
+        return _attributes(
+            last_analysis_date=int(time.time()) - age_seconds,
+            last_analysis_stats={
+                "malicious": malicious, "suspicious": 0,
+                "harmless": 0, "undetected": 60, "timeout": 0,
+                "confirmed-timeout": 0, "failure": 0,
+                "type-unsupported": 0,
+            },
+            last_analysis_results=(
+                {"Huorong": {"category": "malicious",
+                             "result": "Trojan.Generic"}}
+                if malicious else
+                {"EngineA": {"category": "undetected", "result": None}}
+            ),
+        )
+
+    def test_stale_unsafe_rejected_and_needs_reanalysis(self) -> None:
+        now = time.time()
+        max_age = 90 * 86400
+        stale = self._attrs(2 * 86400, 1)
+        self.assertIsNone(recover_module._entry_for(
+            "swift-backup.apk", SHA_BRAVE, stale,
+            now=now, max_age=max_age, reanalyzed=False))
+        self.assertTrue(recover_module._needs_reanalysis(
+            stale, now=now, max_age=max_age))
+        recent = self._attrs(12 * 3600, 1)
+        entry = recover_module._entry_for(
+            "swift-backup.apk", SHA_BRAVE, recent,
+            now=now, max_age=max_age, reanalyzed=False)
+        self.assertIsNotNone(entry)
+        self.assertEqual(entry["verdict"], "unsafe")
+        self.assertFalse(recover_module._needs_reanalysis(
+            recent, now=now, max_age=max_age))
+        old_clean = self._attrs(30 * 86400, 0)
+        entry = recover_module._entry_for(
+            "app.apk", SHA_TASKER, old_clean,
+            now=now, max_age=max_age, reanalyzed=False)
+        self.assertIsNotNone(entry)
+        self.assertEqual(entry["verdict"], "clean")
+
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -54,6 +54,37 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
         self.assertEqual(failures, [])
         self.assertEqual(cache, {})
 
+    def test_unsafe_older_than_1_day_dropped_clean_kept(self) -> None:
+        # Unsafe verdicts expire after 1 day in merge too: a
+        # 2-day-old unsafe row is dropped with a recorded failure
+        # and leaves the cache, forcing re-analysis next run;
+        # 12-hour unsafe and 30-day clean rows survive.
+        now = int(time.time())
+        unsafe = {
+            "malicious": 1, "verdict": "unsafe",
+            "engines": {"Huorong": {"category": "malicious",
+                                    "result": "Trojan.Generic"}},
+        }
+        rows = [
+            _cache_entry("1" * 64, "old-unsafe.apk",
+                         last_analysis_date=now - 2 * 86400, **unsafe),
+            _cache_entry("2" * 64, "recent-unsafe.apk",
+                         last_analysis_date=now - 12 * 3600, **unsafe),
+            _cache_entry("3" * 64, "old-clean.apk",
+                         last_analysis_date=now - 30 * 86400),
+        ]
+        chunk = {"results": rows, "failures": [],
+                 "cache": {"version": 1, "results": {
+                     row["sha256"]: row for row in rows}}}
+        (self.root / "chunk.json").write_text(
+            json.dumps(chunk), encoding="utf-8")
+        results, failures, cache = load_chunk_results(self.root)
+        self.assertEqual(
+            {row["file"] for row in results},
+            {"recent-unsafe.apk", "old-clean.apk"})
+        self.assertTrue(any("old-unsafe.apk" in f for f in failures))
+        self.assertEqual(set(cache), {"2" * 64, "3" * 64})
+
     def test_merge_multiple_chunks_deduplicates(self) -> None:
         # Fixture corrected to production shape (D6 adjudication):
         # dict_to_scan_result / ScanResult consume "timeout" and

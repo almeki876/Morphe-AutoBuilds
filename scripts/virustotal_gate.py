@@ -41,6 +41,7 @@ from typing import Any, Iterable, Mapping
 from scripts.virustotal_report import (
     cache_max_age_seconds,
     derive_verdict,
+    effective_max_age_seconds,
     inspect_tolerated_pup,
     is_passing_verdict,
 )
@@ -162,18 +163,10 @@ def _effective_verdict(item: dict[str, Any]) -> str:
     # analysis date is not evidence.  A future date never expires
     # and beats every real re-analysis; a dateless or expired entry
     # cannot be shown to describe the file's current standing.
-    date = item.get("last_analysis_date")
-    if (
-        isinstance(date, bool)
-        or not isinstance(date, (int, float))
-        or not 0 <= float(date) <= time.time() + 300
-        or time.time() - float(date) > cache_max_age_seconds()
-    ):
-        return "unknown"
     engines = item.get("engines")
     if engines is not None and not isinstance(engines, dict):
         return "unknown"
-    return derive_verdict(
+    verdict = derive_verdict(
         malicious=_count(item, "malicious"),
         suspicious=_count(item, "suspicious"),
         harmless=_count(item, "harmless"),
@@ -182,6 +175,19 @@ def _effective_verdict(item: dict[str, Any]) -> str:
         failure=_count(item, "failure"),
         timeout=_count(item, "timeout"),
     )
+    date = item.get("last_analysis_date")
+    # Unsafe verdicts expire after 1 day, not the 90-day clean
+    # window: an older unsafe record is not evidence either way
+    # and must be re-analysed, never served as settled.
+    if (
+        isinstance(date, bool)
+        or not isinstance(date, (int, float))
+        or not 0 <= float(date) <= time.time() + 300
+        or time.time() - float(date)
+        > effective_max_age_seconds(verdict, cache_max_age_seconds())
+    ):
+        return "unknown"
+    return verdict
 
 
 # Public alias: recovery and create-release must apply the identical

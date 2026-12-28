@@ -349,7 +349,12 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-28 provider-health declared-skip classification
 # (+6: DeclaredSkipHealthTests in test_pdca_b2_provider_health)
 # -- floor 3384 + 6 = 3390.
-MINIMUM_DISCOVERED_TESTS = 3390
+# 2026-12-28 unsafe-verdict freshness 7d -> 1d, applied to
+# merge/gate/recovery consumers too (+1: persistent-cache drop
+# test in test_virustotal UnsafeFreshnessTests)
+# -- floor 3390 + 1 = 3391, plus merge/gate/recovery
+# unsafe-freshness tests (+3) -- floor 3391 + 3 = 3394.
+MINIMUM_DISCOVERED_TESTS = 3394
 
 
 def count_discovered(root: Path = ROOT) -> int:

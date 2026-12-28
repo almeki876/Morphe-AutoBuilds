@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from scripts.virustotal_report import parse_cache_entry
 from scripts.virustotal import (
     API_BASE,
     MAX_UPLOAD_SIZE,
@@ -460,13 +461,13 @@ def unsafe_report(last_analysis_date: int) -> FakeResponse:
 class UnsafeFreshnessTests(unittest.TestCase):
     """2026-12-28 (Swift Backup): an unsafe verdict reused for the
     full 90-day clean window hid a possible vendor retraction.
-    Unsafe expires after 7 days and is re-analysed; clean keeps
+    Unsafe expires after 1 day and is re-analysed; clean keeps
     90 days; still-unsafe after re-analysis stays withheld
     (verdict "unsafe" is not a passing verdict).  No engine is
     newly tolerated."""
 
-    def test_malicious_8_days_old_is_reanalyzed(self) -> None:
-        old = int(time.time()) - 8 * 86400
+    def test_malicious_2_days_old_is_reanalyzed(self) -> None:
+        old = int(time.time()) - 2 * 86400
         client = FakeClient(
             [unsafe_report(old),
              FakeResponse(200, {"data": {"id": "re-unsafe"}})],
@@ -480,8 +481,8 @@ class UnsafeFreshnessTests(unittest.TestCase):
         self.assertEqual(prepared.analysis_id, "re-unsafe")
         self.assertEqual([c[0] for c in client.calls], ["GET", "POST"])
 
-    def test_malicious_1_day_old_is_reused(self) -> None:
-        recent = int(time.time()) - 1 * 86400
+    def test_malicious_12_hours_old_is_reused(self) -> None:
+        recent = int(time.time()) - 12 * 3600
         client = FakeClient(
             [unsafe_report(recent)], max_analysis_age_days=90,
         )
@@ -493,6 +494,41 @@ class UnsafeFreshnessTests(unittest.TestCase):
         self.assertEqual(result.method, "hash lookup")
         self.assertEqual(result.verdict, "unsafe")
         self.assertEqual([c[0] for c in client.calls], ["GET"])
+
+    def test_persistent_cache_drops_unsafe_older_than_1_day(self) -> None:
+        # The persistent hash cache must not serve an unsafe
+        # verdict past 1 day: dropping it forces a fresh lookup /
+        # re-analysis instead of reusing a possibly-retracted
+        # detection.  Clean entries keep the 90-day window.
+        now = time.time()
+        sha = "f" * 64
+
+        def entry(verdict: str, age_days: float) -> dict:
+            malicious = 1 if verdict == "unsafe" else 0
+            return {
+                "file": "swift-backup.apk", "sha256": sha, "size": 1,
+                "analysis_id": "",
+                "malicious": malicious, "suspicious": 0,
+                "harmless": 0, "undetected": 60, "timeout": 0,
+                "failure": 0, "unsupported": 0, "verdict": verdict,
+                "method": "hash lookup",
+                "engines": (
+                    {"Huorong": {"category": "malicious",
+                                 "result": "Trojan.Generic"}}
+                    if malicious else {}
+                ),
+                "permalink": f"https://www.virustotal.com/gui/file/{sha}",
+                "last_analysis_date": int(now - age_days * 86400),
+                "reanalyzed": False,
+            }
+
+        max_age = 90 * 86400
+        self.assertIsNone(parse_cache_entry(
+            sha, entry("unsafe", 2), now=now, max_age_seconds=max_age))
+        self.assertIsNotNone(parse_cache_entry(
+            sha, entry("unsafe", 0.5), now=now, max_age_seconds=max_age))
+        self.assertIsNotNone(parse_cache_entry(
+            sha, entry("clean", 30), now=now, max_age_seconds=max_age))
 
     def test_clean_30_days_old_is_reused(self) -> None:
         old = int(time.time()) - 30 * 86400
@@ -509,7 +545,7 @@ class UnsafeFreshnessTests(unittest.TestCase):
         self.assertEqual([c[0] for c in client.calls], ["GET"])
 
     def test_reanalysis_still_malicious_stays_unsafe(self) -> None:
-        old = int(time.time()) - 8 * 86400
+        old = int(time.time()) - 2 * 86400
         client = FakeClient(
             [
                 unsafe_report(old),

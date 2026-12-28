@@ -501,7 +501,7 @@ class VirusTotalClient:
         # HQ2 #20: a future-dated analysis never goes stale under an
         # age check and would beat every real re-analysis forever.
         # Unsafe (malicious/suspicious) verdicts expire after
-        # 7 days instead of the clean window (2026-12-28, Swift
+        # 1 day instead of the clean window (2026-12-28, Swift
         # Backup / Huorong): a retracted false positive must be
         # noticed by re-analysis, not served from the record for
         # 90 days.  Still-unsafe after re-analysis stays withheld.
@@ -694,7 +694,7 @@ class VirusTotalClient:
                 attributes.get("last_analysis_date")
             )
             # Same verdict-dependent freshness as the lookup: an
-            # unsafe record older than 7 days is the stale verdict
+            # unsafe record older than 1 day is the stale verdict
             # that triggered reanalysis, never its completion.
             engines_now = self._engine_results(
                 attributes, "last_analysis_results"

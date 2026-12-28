@@ -395,16 +395,20 @@ _SCAN_RESULT_FIELDS = {field.name for field in fields(ScanResult)}
 # false positive (Huorong) withheld the app, and reusing that
 # verdict for the full 90-day clean window meant a vendor
 # retraction could go unnoticed for months -- re-scanning was a
-# cache hit, never a re-analysis.  Unsafe verdicts older than
+# cache hit, never a re-analysis.  Even the first 7-day cap left
+# a retracted detection served from cache for up to a week
+# (2026-12-28, Huorong re-check), so the cap is 1 day: a daily
+# build re-analyses an unsafe hash instead of reusing it.
+# Unsafe verdicts older than
 # this must be re-analysed; if the fresh analysis is still
 # unsafe the app stays withheld (fail-closed, no engine is
 # newly tolerated).  Clean / clean-tolerated keep the 90-day
 # limit unchanged.
-UNSAFE_MAX_ANALYSIS_AGE_SECONDS = 7 * 86400
+UNSAFE_MAX_ANALYSIS_AGE_SECONDS = 86400
 
 
 def effective_max_age_seconds(verdict: object, max_age_seconds: float) -> float:
-    """Freshness limit for one verdict: unsafe is capped at 7 days,
+    """Freshness limit for one verdict: unsafe is capped at 1 day,
     never above the configured (clean) limit."""
     if verdict == "unsafe":
         return min(max_age_seconds, UNSAFE_MAX_ANALYSIS_AGE_SECONDS)
@@ -506,7 +510,7 @@ def parse_cache_entry(
     # entries on every consumer (loader, merge, export).
     if result.verdict == "unknown":
         return None
-    # Unsafe verdicts expire after 7 days (see
+    # Unsafe verdicts expire after 1 day (see
     # UNSAFE_MAX_ANALYSIS_AGE_SECONDS): dropping the entry here
     # forces every cache consumer (loader, merge, export) to
     # re-analyse instead of serving a possibly-retracted

@@ -19,6 +19,7 @@ from scripts.virustotal_report import (
     ScanResult,
     cache_max_age_seconds,
     derive_verdict,
+    effective_max_age_seconds,
     markdown_report,
     parse_cache_entry,
 )
@@ -172,7 +173,9 @@ def load_chunk_results(directory: Path) -> tuple[list[dict[str, Any]], list[str]
                     and not isinstance(date, bool)
                     and math.isfinite(float(date))
                     and 0 <= float(date) <= now + 300
-                    and now - float(date) <= max_age
+                    and obj is not None
+                    and now - float(date)
+                    <= effective_max_age_seconds(obj.verdict, max_age)
                 )
                 if obj is None or not fresh:
                     reason = (
