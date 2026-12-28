@@ -513,7 +513,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CACHE_TAG: 'base-apk-cache-v4-ja-jp-px9a-split'
         run: |
-          release_id=$(gh api "repos/${{ github.repository }}/releases?per_page=100" --paginate --slurp --jq "[.[][] | select(.tag_name == \"$CACHE_TAG\")] | first | .id // empty")
+          release_id=$(gh api "repos/${{ github.repository }}/releases?per_page=100" --paginate --jq ".[] | select(.tag_name == \"$CACHE_TAG\") | .id" | head -n 1)
           if [ -z "$release_id" ]; then
             echo "::warning::base-APK cache release $CACHE_TAG not found in release list; download legs will list it themselves."
             exit 0

@@ -496,6 +496,7 @@ jobs:
           APK_PLAY_MAX_CONSECUTIVE_FAILURES: '3'
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION_PINNED_APPS: ${{ steps.pinned.outputs.version_pinned_apps }}
+          UNSUPPORTED_APPS: ${{ steps.pinned.outputs.unsupported_apps }}
           GPLAYDL_API_KEY: ${{ secrets.GPLAYDL_API_KEY }}
           GPLAY_EMAIL: ${{ secrets.GPLAY_EMAIL }}
           GPLAY_AAS_TOKEN: ${{ secrets.GPLAY_AAS_TOKEN }}

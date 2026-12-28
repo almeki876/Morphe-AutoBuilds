@@ -543,6 +543,7 @@ def _restore_cached_candidate(
             version,
             app_name,
             arch=arch,
+            version_code=candidate.code,
         )
         if cached is None:
             continue
@@ -821,7 +822,11 @@ def _download(
         older_cached = any(
             candidate.canonical
             and apk_cache.has_cached(
-                package, candidate.canonical, app_name, arch=arch
+                package,
+                candidate.canonical,
+                app_name,
+                arch=arch,
+                version_code=candidate.code,
             )
             for candidate in older
         )

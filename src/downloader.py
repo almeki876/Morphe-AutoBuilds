@@ -1126,6 +1126,7 @@ def download_platform(
                 version,
                 app_name,
                 arch=required_abi,
+                version_code=candidate.code if candidate else None,
             )
             if cached is None:
                 return None

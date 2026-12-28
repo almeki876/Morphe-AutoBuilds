@@ -182,6 +182,24 @@ def _variant_key(value: object) -> str:
     return re.sub(r"[^a-z0-9]", "", str(value or "").lower())
 
 
+_SLUG_ALIAS = {"photoshop-mix": "adobe-photoshop-mix",
+               "lightroom": "lightroom-mobile", "nova": "nova-launcher",
+               "disney-plus": "disney-android-tv",
+               "netflix-ninja": "netflix-android-tv",
+               "castplugin-musicolet": "cast-plug-in-for-musicolet"}
+
+
+def _app_slug(value: object) -> str:
+    """Catalog app slug for a release-details/exclusion app name.
+
+    Release-details directories use underscores where catalog app
+    ids use hyphens (smart_launcher vs smart-launcher, 2026-12-28
+    Search Site failure); separators are not identity.
+    """
+    slug = str(value or "").strip().lower().replace("_", "-")
+    return _SLUG_ALIAS.get(slug, slug)
+
+
 def refresh_patch_records(cat: dict, root: Path | None = None) -> None:
     """Overlay newest release-details build-report.json onto each leg.
 
@@ -207,10 +225,6 @@ def refresh_patch_records(cat: dict, root: Path | None = None) -> None:
         if report.get("status") != "success" or not report.get("applied_patches"):
             continue
         records.append({"tag": tag, "slug": slug, "variant": variant, "report": report})
-    slug_alias = {"photoshop-mix": "adobe-photoshop-mix", "lightroom": "lightroom-mobile",
-                  "nova": "nova-launcher", "disney-plus": "disney-android-tv",
-                  "netflix-ninja": "netflix-android-tv",
-                  "castplugin-musicolet": "cast-plug-in-for-musicolet"}
     # release-details variant dirs are source ids; seed bundle ids
     # sometimes carry the upstream display name instead.
     variant_alias = {"revanced-anddea": "anddea", "jason": "jasonwu1994",
@@ -220,7 +234,7 @@ def refresh_patch_records(cat: dict, root: Path | None = None) -> None:
     for leg in cat["legs"]:
         bundle = bundles.get(leg["bundle"], {})
         cand = [r for r in records
-                if slug_alias.get(r["slug"], r["slug"]) == leg["app"]
+                if _app_slug(r["slug"]) == leg["app"]
                 and (r["variant"] in (leg["bundle"], leg.get("variant"))
                      or variant_alias.get(r["variant"]) == leg["bundle"]
                      or (
@@ -230,7 +244,7 @@ def refresh_patch_records(cat: dict, root: Path | None = None) -> None:
                      )
                      or r["report"].get("source_name") == leg["bundle"])]
         # variant directory names are source ids; require app match above
-        cand = [r for r in cand if slug_alias.get(r["slug"], r["slug"]) == leg["app"]]
+        cand = [r for r in cand if _app_slug(r["slug"]) == leg["app"]]
         if not cand:
             continue
         r = max(cand, key=lambda x: x["tag"])
@@ -538,7 +552,7 @@ def refresh_skipped_legs(cat: dict, config_path: Path | None = None) -> None:
             app = str(entry.get("app_name") or "")
             source = str(entry.get("source") or "")
             if reason and app and source:
-                skipped[(app, source)] = reason
+                skipped[(_app_slug(app), source)] = reason
     for leg in cat["legs"]:
         reason = skipped.get((leg["app"], leg["bundle"])) or skipped.get(
             (leg["app"], leg.get("variant"))
@@ -636,16 +650,11 @@ def refresh_withheld_legs(cat: dict, details_root: Path | None = None) -> None:
                         f"{archive}: exclusion item missing "
                         f"app_name/source/reason: {item!r}")
                 newest[(app, source)] = (entry.name, reason)
-    slug_alias = {"photoshop-mix": "adobe-photoshop-mix",
-                  "lightroom": "lightroom-mobile", "nova": "nova-launcher",
-                  "disney-plus": "disney-android-tv",
-                  "netflix-ninja": "netflix-android-tv",
-                  "castplugin-musicolet": "cast-plug-in-for-musicolet"}
     for leg in cat["legs"]:
         if leg.get("downloads") or leg.get("status") == "Skipped":
             continue
         for (app, source), (tag, reason) in newest.items():
-            if slug_alias.get(app, app) != leg["app"]:
+            if _app_slug(app) != leg["app"]:
                 continue
             if source not in (leg["bundle"], leg.get("variant")) and \
                     _variant_key(source) != _variant_key(leg["bundle"]):

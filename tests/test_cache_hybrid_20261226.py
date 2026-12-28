@@ -481,7 +481,8 @@ class AllLegsCoverageTests(unittest.TestCase):
         module.get_download_link_for_candidate = resolver
         restore_versions = []
 
-        def fake_restore(package, version, app_name, arch=None):
+        def fake_restore(package, version, app_name, arch=None,
+                         version_code=None):
             restore_versions.append(version)
             return Path("cached-old.apk") if version == "1.0" else None
 

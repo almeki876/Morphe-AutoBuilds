@@ -358,7 +358,13 @@ ROOT = Path(__file__).resolve().parents[1]
 # every scan; existing unsafe tests tightened, +1 queued-verdict
 # baseline test in test_virustotal UnsafeFreshnessTests)
 # -- floor 3394 + 1 = 3395.
-MINIMUM_DISCOVERED_TESTS = 3395
+# 2026-12-29 23:00-slot fixes (+5: test_fix2300_20261229 --
+# shared-package cache code, snapshot --slurp/--jq, app slug
+# normalization, unsupported-package classification x2)
+# -- floor 3395 + 5 = 3400, plus judicial re-inspection
+# downstream unsupported tests (+3) -- floor 3400 + 3 = 3403,
+# plus aggregate/new-target tests (+2) -- floor 3403 + 2 = 3405.
+MINIMUM_DISCOVERED_TESTS = 3405
 
 
 def count_discovered(root: Path = ROOT) -> int:

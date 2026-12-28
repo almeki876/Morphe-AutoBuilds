@@ -146,7 +146,7 @@ def _code_as_int(code: object) -> int | None:
     return int(text) if text.isdigit() else None
 
 
-def monitored_apps(patch_list, version_pinned) -> list:
+def monitored_apps(patch_list, version_pinned, unsupported=()) -> list:
     """Apps to monitor for APK updates, in config order.
 
     Version-pinned apps are excluded (patch compatibility is
@@ -168,6 +168,11 @@ def monitored_apps(patch_list, version_pinned) -> list:
     for name, items in legs.items():
         if name in version_pinned:
             continue
+        if name in unsupported:
+            logging.warning(
+                "APK monitoring skipped (no patch supports it): %s", name
+            )
+            continue
         if all(
             item.get("skip_build") is True or item.get("enabled") is False
             for item in items
@@ -180,11 +185,22 @@ def monitored_apps(patch_list, version_pinned) -> list:
     return apps
 
 def load_version_pinned() -> set:
-    raw = os.environ.get("VERSION_PINNED_APPS", "[]") or "[]"
+    return _load_app_set("VERSION_PINNED_APPS")
+
+
+def _load_app_set(env_name: str) -> set:
+    raw = os.environ.get(env_name, "[]") or "[]"
     try:
         return set(json.loads(raw))
     except Exception:
         return set()
+
+
+def filter_new_apps(new_apps, unsupported):
+    """Drop unsupported-only apps from unpublished build targets."""
+    kept = [app for app in new_apps if app not in unsupported]
+    dropped = [app for app in new_apps if app in unsupported]
+    return kept, dropped
 
 
 def main() -> int:
@@ -207,6 +223,13 @@ def main() -> int:
         new_apps, new_notes = unpublished_apps()
     except Exception as error:  # this helper must not stop APK monitoring itself
         new_apps, new_notes = [], [f"unpublished-target check failed: {error}"]
+    unsupported = _load_app_set("UNSUPPORTED_APPS")
+    new_apps, dropped_new = filter_new_apps(new_apps, unsupported)
+    for app in dropped_new:
+        print(
+            "NEW TARGET: skipped unsupported-only app "
+            f"(no patch supports it): {app}"
+        )
     for note in new_notes:
         print(f"NEW TARGET: {note}")
 
@@ -219,7 +242,7 @@ def main() -> int:
         print("::warning::VERSION_PINNED_APPS が空です。全アプリを APK 監視対象として処理します"
               "（Detect version-pinned apps の結果を確認してください）")
 
-    apps = monitored_apps(patch_list, version_pinned)
+    apps = monitored_apps(patch_list, version_pinned, unsupported)
 
     from src import google_play_metadata, providers, utils
     from src.versioning import classify_release_change, parse_candidate

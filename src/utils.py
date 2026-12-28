@@ -82,6 +82,17 @@ class SupportedVersionLookupError(RuntimeError):
     """The patch CLI failed to state a trustworthy version policy."""
 
 
+class UnsupportedPackageError(SupportedVersionLookupError):
+    """No patch in the bundle supports this package at all.
+
+    Distinct from an unreadable lookup: the bundle answered, and
+    the answer is that this leg has no compatible version.  It
+    must never be classified as unrestricted ("Any"), or the leg
+    is monitored and dispatched forever and fails every download
+    (capcut/kazexor, 2026-12-28).
+    """
+
+
 def is_bot_challenge(response) -> bool:
     """Recognize Cloudflare challenge pages without relying on one status code."""
     if response is None:
@@ -891,7 +902,7 @@ def get_supported_version_candidates(
         release = reseam_index.latest_stable_release(index)
         versions = reseam_index.compatible_versions(release, package_name)
         if not versions:
-            raise SupportedVersionLookupError(
+            raise UnsupportedPackageError(
                 f"Reseam bundle declares no compatible version for "
                 f"{package_name}"
             )
@@ -1013,12 +1024,22 @@ def get_supported_version_candidates(
                 # "no patch targets this package".  Only the former may fall
                 # through to the latest release, so ask the CLI which patches
                 # apply to the package.
-                if _package_has_patches(
+                has_patches = _package_has_patches(
                     package_name, cli, patches, is_morphe_cli=is_morphe_cli
-                ) is not True:
-                    raise SupportedVersionLookupError(
+                )
+                if has_patches is False:
+                    raise UnsupportedPackageError(
                         f"no patch in the bundle supports {package_name}; "
                         "list-versions reported no compatible versions"
+                    )
+                if has_patches is not True:
+                    # Unproven (CLI failure / non-Morphe bundle):
+                    # a transient failure must not become a
+                    # permanent unsupported classification.
+                    raise SupportedVersionLookupError(
+                        f"could not prove whether any patch supports "
+                        f"{package_name}; list-versions reported no "
+                        "compatible versions"
                     )
             elif not policy_lines:
                 # HQ #9: heading/log-only output carries NO policy at

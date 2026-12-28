@@ -38,6 +38,9 @@ APP_METADATA_DIR = pathlib.Path("app-metadata")
 # Exception meaning "the version constraint could not be determined".
 # Falls back to the generic Exception when unavailable.
 LookupErrorType = getattr(utils, "SupportedVersionLookupError", Exception)
+# "No patch supports this package" is an answer, not a failed
+# lookup: classify it unsupported, never free/Any.
+UnsupportedErrorType = getattr(utils, "UnsupportedPackageError", ())
 
 
 def get_source_tool_name(source_name: str) -> str:
@@ -133,7 +136,7 @@ def classify_legs(
 ) -> dict[str, tuple[str, bool]]:
     """
     Classify per (app, source) and return
-    {source: ("pinned" | "free", lookup_failed)}. Never raises.
+    {source: ("pinned" | "free" | "unsupported", lookup_failed)}. Never raises.
 
     PDCA P-38: classification is correctly per leg. Previously, "if a
     recommended version was found for any source, the whole app was
@@ -156,6 +159,12 @@ def classify_legs(
                 continue
 
             versions = utils.get_supported_version(package, str(cli), str(bundle))
+        except UnsupportedErrorType as e:
+            logging.warning(
+                f"{app_name} ({source}): 対応パッチなし ({e}) → unsupported"
+            )
+            legs[source] = ("unsupported", False)
+            continue
         except LookupErrorType as e:
             # No version constraint (universal, etc.), or the output
             # could not be interpreted
@@ -182,20 +191,33 @@ def classify_legs(
 
 def classify_app(app_name: str, sources: list[str]) -> tuple[str, bool]:
     """
-    Return the app-level summary ("pinned" | "free", lookup_failed).
+    Return the app-level summary ("pinned" | "free" | "unsupported", lookup_failed).
 
     An app may be excluded from APK monitoring only when every leg is
     proven pinned. If even one leg is free or undetermined, fall back
     to free (= monitor for APK updates). That only adds monitoring; it
     never fails in the direction of losing update detection.
     """
-    legs = classify_legs(app_name, sources)
-    if legs and all(kind == "pinned" for kind, _failed in legs.values()):
+    return aggregate_legs(classify_legs(app_name, sources))
+
+
+def aggregate_legs(legs: dict[str, tuple[str, bool]]) -> tuple[str, bool]:
+    """Single app-level aggregation shared by classify_app and main.
+
+    unsupported-only -> unsupported (never monitored/dispatched);
+    pinned+unsupported -> pinned; any free leg -> free so its
+    monitoring is kept.
+    """
+    kinds = [kind for kind, _f in legs.values()]
+    if legs and all(kind == "unsupported" for kind in kinds):
+        return "unsupported", False
+    if legs and all(kind in ("pinned", "unsupported")
+                    for kind in kinds) and "pinned" in kinds:
         return "pinned", False
     return "free", any(failed for _kind, failed in legs.values())
 
 
-def write_outputs(pinned_apps, free_apps, failed_apps, pinned_legs=None, free_legs=None):
+def write_outputs(pinned_apps, free_apps, failed_apps, pinned_legs=None, free_legs=None, unsupported_legs=None, unsupported_apps=None):
     values = {
         "version_pinned_apps": pinned_apps,
         "free_version_apps": free_apps,
@@ -204,6 +226,8 @@ def write_outputs(pinned_apps, free_apps, failed_apps, pinned_legs=None, free_le
         # as "app:source" strings for downstream matrix selection.
         "version_pinned_legs": pinned_legs or [],
         "free_version_legs": free_legs or [],
+        "unsupported_legs": unsupported_legs or [],
+        "unsupported_apps": unsupported_apps or [],
     }
     github_output = os.environ.get("GITHUB_OUTPUT")
     if github_output:
@@ -234,25 +258,34 @@ def main() -> int:
     failed_apps: list[str] = []
     pinned_legs: list[str] = []
     free_legs: list[str] = []
+    unsupported_legs: list[str] = []
+    unsupported_apps: list[str] = []
 
     try:
         for app_name, sources in app_sources.items():
             legs = classify_legs(app_name, sources)
             for source, (kind, _failed) in legs.items():
-                target = pinned_legs if kind == "pinned" else free_legs
+                target = {"pinned": pinned_legs, "free": free_legs}.get(
+                    kind, unsupported_legs)
                 target.append(f"{app_name}:{source}")
             # App-level summary: pinned only when every leg is proven
-            # pinned (see classify_app).
-            if legs and all(kind == "pinned" for kind, _f in legs.values()):
+            # pinned (see classify_app).  An app whose every leg is
+            # unsupported is neither monitored (free) nor a lookup
+            # failure: no patch supports it, so monitoring can only
+            # dispatch a build that fails at download (capcut).
+            kind, failed = aggregate_legs(legs)
+            if kind == "unsupported":
+                unsupported_apps.append(app_name)
+            elif kind == "pinned":
                 pinned_apps.append(app_name)
             else:
                 free_apps.append(app_name)
-                if any(failed for _kind, failed in legs.values()):
+                if failed:
                     failed_apps.append(app_name)
     finally:
         # Put unprocessed apps (on abort) on the free side to prevent
         # gaps in monitoring
-        done = set(pinned_apps) | set(free_apps)
+        done = set(pinned_apps) | set(free_apps) | set(unsupported_apps)
         for app_name in app_sources:
             if app_name not in done:
                 free_apps.append(app_name)
@@ -262,7 +295,7 @@ def main() -> int:
         logging.info(f"全バージョン対応（APK監視対象）:       {free_apps}")
         if failed_apps:
             print(f"::warning::推奨バージョン判定に失敗し Any 扱いにしたアプリ: {failed_apps}")
-        write_outputs(pinned_apps, free_apps, failed_apps, pinned_legs, free_legs)
+        write_outputs(pinned_apps, free_apps, failed_apps, pinned_legs, free_legs, unsupported_legs, unsupported_apps)
     return 0
 
 

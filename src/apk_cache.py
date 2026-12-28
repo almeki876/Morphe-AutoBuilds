@@ -1147,6 +1147,7 @@ def has_cached(
     app_name: str,
     *,
     arch: str | None = None,
+    version_code: str | None = None,
 ) -> bool:
     """Name-only cache existence check; downloads no bytes.
 
@@ -1174,6 +1175,7 @@ def has_cached(
                     rejected=rejected,
                     package=package,
                     app_name=app_name,
+                    version_code=version_code,
                 ):
                     return True
     repository = os.getenv("BASE_APK_CACHE_REPOSITORY") or os.getenv(
@@ -1193,6 +1195,7 @@ def has_cached(
             rejected=rejected,
             package=package,
             app_name=app_name,
+            version_code=version_code,
         )
         for name, _url in listing
     )
