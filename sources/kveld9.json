@@ -1,0 +1,16 @@
+[
+    {
+        "name": "kveld9"
+    },
+    {
+        "user": "MorpheApp",
+        "repo": "morphe-desktop",
+        "tag": "latest"
+    },
+    {
+        "user": "kveld9",
+        "repo": "kveld-extra-morphe-patches",
+        "tag": "latest",
+        "codeberg": true
+    }
+]

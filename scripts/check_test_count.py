@@ -364,7 +364,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # -- floor 3395 + 5 = 3400, plus judicial re-inspection
 # downstream unsupported tests (+3) -- floor 3400 + 3 = 3403,
 # plus aggregate/new-target tests (+2) -- floor 3403 + 2 = 3405.
-MINIMUM_DISCOVERED_TESTS = 3405
+# 2026-12-29 capcut kazexor -> kveld9 source switch (+3:
+# test_capcut_kveld_20261229 registration coherence)
+# -- floor 3405 + 3 = 3408.
+MINIMUM_DISCOVERED_TESTS = 3408
 
 
 def count_discovered(root: Path = ROOT) -> int:
