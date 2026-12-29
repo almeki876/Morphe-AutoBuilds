@@ -127,19 +127,11 @@ class ScopingTests(unittest.TestCase):
                 "assets": [{"name": "youtube-arm64-v8a-morphe-v1.apk"}],
             }
         ]
-        self.assertEqual(vdl.plausible_releases(releases), [])
         self.assertEqual(len(vdl._stable_releases(releases)), 0)
         self.assertEqual(
             len(vdl._stable_releases(releases, include_prereleases=True)), 1
         )
 
-    def test_ancient_release_outside_plausible_window(self):
-        releases = [
-            {"tag_name": "new", "published_at": "2026-12-09T00:00:00Z", "assets": []},
-            {"tag_name": "old", "published_at": "2025-01-01T00:00:00Z", "assets": []},
-        ]
-        scoped = vdl.plausible_releases(releases)
-        self.assertEqual([r["tag_name"] for r in scoped], ["new"])
 
     def test_nonstandard_filter_shape_attributed(self):
         filt = r"youtube.*morphe.*\.apk"

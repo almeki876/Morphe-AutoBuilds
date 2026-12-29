@@ -96,6 +96,7 @@ KNOWN_TOP_LEVEL = frozenset(
         "my-patch-config.json",
         "obtainium",
         "obtainium-apps.json",
+        "obtainium-migrations.json",
         "patch-assets",
         "patches",
         "patches-list.json",

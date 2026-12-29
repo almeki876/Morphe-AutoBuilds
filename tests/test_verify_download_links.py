@@ -5,7 +5,11 @@ from pathlib import Path
 
 from scripts import verify_download_links as vdl
 from scripts.generate_direct_download_md import render as render_direct
-from scripts.generate_obtainium_md import _encode_href, render_import_files
+from scripts.generate_obtainium_md import (
+    REQUIRED_SETTINGS,
+    _encode_href,
+    render_import_files,
+)
 
 TARGETS = [
     ("youtube", "morphe"),
@@ -172,6 +176,167 @@ class VerifyDownloadLinksTests(unittest.TestCase):
             self.assertTrue(
                 any("also matches" in item for item in problems.items), problems.items
             )
+
+
+def _entry_catalog(filt, **overrides):
+    settings = {"apkFilterRegEx": filt, **REQUIRED_SETTINGS, **overrides}
+    payload = {
+        "id": "temp.sim",
+        "url": "https://github.com/almeki876/Morphe-AutoBuilds",
+        "author": "almeki876",
+        "name": "YouTube (Morphe)",
+        "preferredApkIndex": 0,
+        "additionalSettings": json.dumps(settings),
+        "overrideSource": None,
+        "allowIdChange": True,
+    }
+    return (
+        "# Catalog\n\n## [Morphe](https://example.invalid/morphe)\n\n"
+        f"### YouTube (Morphe)\n\n<a href=\"{_encode_href(payload)}\">x</a>\n"
+    )
+
+
+def _release(tag, day, names, prerelease=False):
+    return {
+        "tag_name": tag,
+        "draft": False,
+        "prerelease": prerelease,
+        "published_at": f"2026-12-{day:02d}T00:00:00Z",
+        "assets": [
+            {"name": n, "browser_download_url": f"https://example.invalid/{n}"}
+            for n in names
+        ],
+    }
+
+
+class SimulationTests(unittest.TestCase):
+    """2026-12-29: simulation replays the client, not an asset pool.
+
+    Deliberately broken registrations — the replaced-source filter
+    from the real device, fallback off, drifted required settings,
+    and a match older than the client's 100-release page — must
+    each fail, while a healthy incremental registration passes.
+    """
+
+    YOUTUBE = "youtube-arm64-v8a-morphe-v21.04.223.apk"
+    OTHER = "prime-video-android-tv-armeabi-v7a-ajstrick81-v6.24.7.apk"
+    FILTER = r"^youtube-.*-morphe-.*\.apk$"
+
+    def _simulate(self, catalog, releases):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = VerifyDownloadLinksTests()._root(tmp)
+            problems = vdl.Problems()
+            vdl._simulate_obtainium(catalog, releases, root, problems)
+            return problems.items
+
+    def test_healthy_incremental_registration_passes_via_fallback(self):
+        releases = [
+            _release("newest", 20, [self.OTHER]),
+            _release("older", 19, [self.YOUTUBE]),
+        ]
+        self.assertEqual(self._simulate(_entry_catalog(self.FILTER), releases), [])
+
+    def test_replaced_source_filter_fails(self):
+        releases = [
+            _release("2026.12.28.2315", 28, [self.YOUTUBE]),
+            _release(
+                "2026.11.18.2134",
+                18,
+                ["youtube-arm64-v8a-hoo-dles-v20.51.39.apk"],
+            ),
+        ]
+        items = self._simulate(
+            _entry_catalog(r"^youtube-.*-hoo\-dles-.*\.apk$"), releases
+        )
+        self.assertTrue(any("matches no configured target" in i for i in items), items)
+
+    def test_fallback_off_fails_when_app_absent_from_newest(self):
+        releases = [
+            _release("newest", 20, [self.OTHER]),
+            _release("older", 19, [self.YOUTUBE]),
+        ]
+        items = self._simulate(
+            _entry_catalog(self.FILTER, fallbackToOlderReleases=False), releases
+        )
+        self.assertTrue(any("[settings]" in i for i in items), items)
+        self.assertTrue(any("matches no asset" in i for i in items), items)
+
+    def test_settings_drift_fails_even_when_filter_matches(self):
+        releases = [_release("newest", 20, [self.YOUTUBE])]
+        items = self._simulate(
+            _entry_catalog(self.FILTER, versionDetection="standard"), releases
+        )
+        self.assertTrue(
+            any("[settings]" in i and "versionDetection" in i for i in items), items
+        )
+
+    def test_match_older_than_client_window_fails(self):
+        releases = [
+            _release(f"r{index}", 28, [self.OTHER])
+            for index in range(vdl.CLIENT_RELEASE_WINDOW)
+        ]
+        # Distinct, descending dates inside the plausible window.
+        for index, release in enumerate(releases):
+            release["published_at"] = f"2026-12-28T{23 - index // 60:02d}:{59 - index % 60:02d}:00Z"
+        releases.append(_release("ancient", 1, [self.YOUTUBE]))
+        items = self._simulate(_entry_catalog(self.FILTER), releases)
+        self.assertTrue(any("matches no asset" in i for i in items), items)
+
+    def test_sparse_old_release_inside_client_window_passes(self):
+        # Newest asset is >370 days older than the newest release but
+        # inside the client's 100-release page: the client finds it,
+        # so the simulation must not condemn it (judicial audit
+        # 2026-12-29).
+        releases = [
+            _release("newest", 28, [self.OTHER]),
+            {
+                "tag_name": "ancient-but-in-page",
+                "draft": False,
+                "prerelease": False,
+                "published_at": "2025-01-01T00:00:00Z",
+                "assets": [
+                    {
+                        "name": self.YOUTUBE,
+                        "browser_download_url": "https://example.invalid/x",
+                    }
+                ],
+            },
+        ]
+        self.assertEqual(self._simulate(_entry_catalog(self.FILTER), releases), [])
+
+    def test_verify_e2e_rejects_tampered_committed_catalog(self):
+        # Production path: a committed catalog with drifted settings
+        # must fail verify() (as drift), never pass silently.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = VerifyDownloadLinksTests()._root(tmp)
+            catalog = root / "Morphe-AutoBuilds-Obtainium.md"
+            text = catalog.read_text(encoding="utf-8")
+            tampered = text.replace(
+                "fallbackToOlderReleases%5C%22%3Atrue",
+                "fallbackToOlderReleases%5C%22%3Afalse",
+            )
+            self.assertNotEqual(tampered, text)
+            catalog.write_text(tampered, encoding="utf-8")
+            problems = vdl.verify(root, _history(ASSETS), repair=False)
+            self.assertTrue(problems.items, "tampered catalog passed verify()")
+
+    def test_integer_one_is_not_true_for_required_settings(self):
+        releases = [_release("newest", 20, [self.YOUTUBE])]
+        items = self._simulate(
+            _entry_catalog(self.FILTER, fallbackToOlderReleases=1), releases
+        )
+        self.assertTrue(
+            any("[settings]" in i and "fallbackToOlderReleases" in i for i in items),
+            items,
+        )
+
+    def test_prerelease_only_match_uses_entry_setting(self):
+        releases = [_release("pre", 20, [self.YOUTUBE], prerelease=True)]
+        self.assertEqual(self._simulate(_entry_catalog(self.FILTER), releases), [])
+        items = self._simulate(
+            _entry_catalog(self.FILTER, includePrereleases=False), releases
+        )
+        self.assertTrue(any("matches no asset" in i for i in items), items)
 
 
 if __name__ == "__main__":

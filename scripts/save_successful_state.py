@@ -29,6 +29,7 @@ DIRECT_DOWNLOAD_JA_FILE = Path("Morphe-AutoBuilds-Direct-Download.ja.md")
 OBTAINIUM_FILE = Path("Morphe-AutoBuilds-Obtainium.md")
 OBTAINIUM_IMPORT_FILE = Path("obtainium-apps.json")
 OBTAINIUM_IMPORT_DIR = Path("obtainium")
+OBTAINIUM_MIGRATIONS_FILE = Path("obtainium-migrations.json")
 APP_STATUS_FILE = Path("Morphe-AutoBuilds-App-Status.md")
 APP_STATUS_JA_FILE = Path("Morphe-AutoBuilds-App-Status.ja.md")
 BUILD_RESULTS_DIR = Path("build-results")
@@ -102,9 +103,12 @@ def _refresh_direct_download_catalog(
     newest = next((item for item in releases if not item.get("draft")), None)
     newest_tag = str((newest or {}).get("tag_name") or "unknown")
     print(f"Refreshed English and Japanese direct-download catalogs (newest={newest_tag}).")
+    return releases
 
 
-def _refresh_obtainium_catalog(path: Path = OBTAINIUM_FILE) -> None:
+def _refresh_obtainium_catalog(
+    path: Path = OBTAINIUM_FILE, releases: list[dict] | None = None
+) -> None:
     """Regenerate the Obtainium catalog from the patch configuration.
 
     Existing buttons keep their name, id and position; buttons are added
@@ -116,7 +120,12 @@ def _refresh_obtainium_catalog(path: Path = OBTAINIUM_FILE) -> None:
     from scripts.generate_obtainium_md import render_import_files
 
     existing = path.read_text(encoding="utf-8") if path.is_file() else None
-    files = render_import_files(existing, output_name=path.name)
+    # The release history (when the caller fetched it) lets the
+    # generator detect source replacements in the same transaction
+    # that publishes them, so obtainium-migrations.json and the
+    # catalog's migration table never lag the release that broke
+    # existing device registrations.
+    files = render_import_files(existing, output_name=path.name, releases=releases)
     for relative, content in files.items():
         destination = path.parent / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -1534,8 +1543,8 @@ def _publish_success_outputs_to_main(
         # directory is untracked and survives the reset).
         _advance_provider_health()
         _advance_version_code_floors()
-        _refresh_direct_download_catalog()
-        _refresh_obtainium_catalog()
+        releases = _refresh_direct_download_catalog()
+        _refresh_obtainium_catalog(releases=releases)
         _refresh_app_status_catalog()
         _git(
             "add",
@@ -1547,6 +1556,7 @@ def _publish_success_outputs_to_main(
             str(OBTAINIUM_FILE),
             str(OBTAINIUM_IMPORT_FILE),
             str(OBTAINIUM_IMPORT_DIR),
+            str(OBTAINIUM_MIGRATIONS_FILE),
             str(APP_STATUS_FILE),
             str(APP_STATUS_JA_FILE),
             str(VERSION_CODE_FLOORS_FILE),
@@ -1564,6 +1574,7 @@ def _publish_success_outputs_to_main(
             str(OBTAINIUM_FILE),
             str(OBTAINIUM_IMPORT_FILE),
             str(OBTAINIUM_IMPORT_DIR),
+            str(OBTAINIUM_MIGRATIONS_FILE),
             str(APP_STATUS_FILE),
             str(APP_STATUS_JA_FILE),
             str(VERSION_CODE_FLOORS_FILE),

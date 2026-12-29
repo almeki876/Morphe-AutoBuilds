@@ -1,0 +1,1107 @@
+{
+  "schemaVersion": 1,
+  "migrations": [
+    {
+      "app": "adguard",
+      "oldSource": "hoo",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^adguard-.*-hoo-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise",
+          "name": "AdGuard (rushiranpise)",
+          "filter": "^adguard-.*-rushiranpise-.*\\.apk$"
+        },
+        {
+          "source": "heval",
+          "name": "AdGuard (heval99)",
+          "filter": "^adguard-.*-heval-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "adguard",
+      "oldSource": "morphe-patches",
+      "lastSeenReleaseTag": "2026-04-27_07-10-JST",
+      "lastSeenAt": "2026-04-26T22:11:08Z",
+      "oldFilter": "^adguard-.*-morphe\\-patches-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise",
+          "name": "AdGuard (rushiranpise)",
+          "filter": "^adguard-.*-rushiranpise-.*\\.apk$"
+        },
+        {
+          "source": "heval",
+          "name": "AdGuard (heval99)",
+          "filter": "^adguard-.*-heval-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "amazon-shopping",
+      "oldSource": "rookie",
+      "lastSeenReleaseTag": "2026-08-20_23-55-JST",
+      "lastSeenAt": "2026-08-20T14:55:56Z",
+      "oldFilter": "^amazon\\-shopping-.*-rookie-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise",
+          "name": "Amazon Shopping",
+          "filter": "^amazon\\-shopping-.*-rushiranpise-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "bitwarden",
+      "oldSource": "patch",
+      "lastSeenReleaseTag": "2026.12.03.2334",
+      "lastSeenAt": "2026-12-03T14:47:35Z",
+      "oldFilter": "^bitwarden-.*-patch-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "zimza1abim",
+          "name": "Bitwarden",
+          "filter": "^bitwarden-.*-zimza1abim-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "camscanner",
+      "oldSource": "patch",
+      "lastSeenReleaseTag": "2026.11.29.0908",
+      "lastSeenAt": "2026-11-29T00:27:31Z",
+      "oldFilter": "^camscanner-.*-patch-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise",
+          "name": "CamScanner (rushiranpise)",
+          "filter": "^camscanner-.*-rushiranpise-.*\\.apk$"
+        },
+        {
+          "source": "dyno",
+          "name": "CamScanner (dyno)",
+          "filter": "^camscanner-.*-dyno-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "capcut",
+      "oldSource": "kazexor",
+      "lastSeenReleaseTag": "2026.12.27.2316",
+      "lastSeenAt": "2026-12-27T14:52:10Z",
+      "oldFilter": "^capcut-.*-kazexor-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "kveld9",
+          "name": "Capcut",
+          "filter": "^capcut-.*-kveld9-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "chatgpt",
+      "oldSource": "patch",
+      "lastSeenReleaseTag": "2026.11.29.0908",
+      "lastSeenAt": "2026-11-29T00:27:31Z",
+      "oldFilter": "^chatgpt-.*-patch-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "proteus",
+          "name": "ChatGPT (proteus)",
+          "filter": "^chatgpt-.*-proteus-.*\\.apk$"
+        },
+        {
+          "source": "loki",
+          "name": "ChatGPT (loki)",
+          "filter": "^chatgpt-.*-loki-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "crunchyroll",
+      "oldSource": "hoo",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^crunchyroll-.*-hoo-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "nekogryphou",
+          "name": "Crunchyroll (NekoGryphou)",
+          "filter": "^crunchyroll-.*-nekogryphou-.*\\.apk$"
+        },
+        {
+          "source": "onmitsu",
+          "name": "Crunchyroll (onmitsu)",
+          "filter": "^crunchyroll-.*-onmitsu-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "crunchyroll",
+      "oldSource": "morphe-patches",
+      "lastSeenReleaseTag": "2026-04-27_07-10-JST",
+      "lastSeenAt": "2026-04-26T22:11:08Z",
+      "oldFilter": "^crunchyroll-.*-morphe\\-patches-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "nekogryphou",
+          "name": "Crunchyroll (NekoGryphou)",
+          "filter": "^crunchyroll-.*-nekogryphou-.*\\.apk$"
+        },
+        {
+          "source": "onmitsu",
+          "name": "Crunchyroll (onmitsu)",
+          "filter": "^crunchyroll-.*-onmitsu-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "discord",
+      "oldSource": "patch",
+      "lastSeenReleaseTag": "2026.11.29.0908",
+      "lastSeenAt": "2026-11-29T00:27:31Z",
+      "oldFilter": "^discord-.*-patch-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "venus",
+          "name": "Discord (venus)",
+          "filter": "^discord-.*-venus-.*\\.apk$"
+        },
+        {
+          "source": "bettercord",
+          "name": "Discord (bettercord)",
+          "filter": "^discord-.*-bettercord-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "disney-plus",
+      "oldSource": "morphe-patches",
+      "lastSeenReleaseTag": "2026-04-27_07-10-JST",
+      "lastSeenAt": "2026-04-26T22:11:08Z",
+      "oldFilter": "^disney\\-plus-.*-morphe\\-patches-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "ajstrick81",
+          "name": "Disney+",
+          "filter": "^disney\\-plus-.*-ajstrick81-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "disney-plus",
+      "oldSource": "patch",
+      "lastSeenReleaseTag": "2026.12.03.2334",
+      "lastSeenAt": "2026-12-03T14:47:35Z",
+      "oldFilter": "^disney\\-plus-.*-patch-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "ajstrick81",
+          "name": "Disney+",
+          "filter": "^disney\\-plus-.*-ajstrick81-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "disney-plus",
+      "oldSource": "rookie",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^disney\\-plus-.*-rookie-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "ajstrick81",
+          "name": "Disney+",
+          "filter": "^disney\\-plus-.*-ajstrick81-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "duolingo",
+      "oldSource": "hoo",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^duolingo-.*-hoo-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "hxreborn",
+          "name": "Duolingo",
+          "filter": "^duolingo-.*-hxreborn-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "duolingo",
+      "oldSource": "hoo-dles",
+      "lastSeenReleaseTag": "2026.11.18.2134",
+      "lastSeenAt": "2026-11-18T12:59:06Z",
+      "oldFilter": "^duolingo-.*-hoo\\-dles-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "hxreborn",
+          "name": "Duolingo",
+          "filter": "^duolingo-.*-hxreborn-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "duolingo",
+      "oldSource": "morphe-patches",
+      "lastSeenReleaseTag": "2026-04-27_07-10-JST",
+      "lastSeenAt": "2026-04-26T22:11:08Z",
+      "oldFilter": "^duolingo-.*-morphe\\-patches-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "hxreborn",
+          "name": "Duolingo",
+          "filter": "^duolingo-.*-hxreborn-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "github",
+      "oldSource": "hoo",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^github-.*-hoo-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "amfakh",
+          "name": "GitHub",
+          "filter": "^github-.*-amfakh-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "github",
+      "oldSource": "hoo-dles",
+      "lastSeenReleaseTag": "2026.11.18.2134",
+      "lastSeenAt": "2026-11-18T12:59:06Z",
+      "oldFilter": "^github-.*-hoo\\-dles-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "amfakh",
+          "name": "GitHub",
+          "filter": "^github-.*-amfakh-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "google-news",
+      "oldSource": "hoo-dles",
+      "lastSeenReleaseTag": "2026.11.18.2134",
+      "lastSeenAt": "2026-11-18T12:59:06Z",
+      "oldFilter": "^google\\-news-.*-hoo\\-dles-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "docbt",
+          "name": "Google News",
+          "filter": "^google\\-news-.*-docbt-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "google-news",
+      "oldSource": "rookie",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^google\\-news-.*-rookie-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "docbt",
+          "name": "Google News",
+          "filter": "^google\\-news-.*-docbt-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "ibs_paint",
+      "oldSource": "hoo",
+      "lastSeenReleaseTag": "2026-08-10_11-24-JST",
+      "lastSeenAt": "2026-08-10T02:24:28Z",
+      "oldFilter": "^ibs_paint-.*-hoo-.*\\.apk$",
+      "replacements": []
+    },
+    {
+      "app": "ibs_paint",
+      "oldSource": "hoo-dles",
+      "lastSeenReleaseTag": "2026.11.18.2134",
+      "lastSeenAt": "2026-11-18T12:59:06Z",
+      "oldFilter": "^ibs_paint-.*-hoo\\-dles-.*\\.apk$",
+      "replacements": []
+    },
+    {
+      "app": "ibs_paint",
+      "oldSource": "morphe-patches",
+      "lastSeenReleaseTag": "2026-04-27_07-10-JST",
+      "lastSeenAt": "2026-04-26T22:11:08Z",
+      "oldFilter": "^ibs_paint-.*-morphe\\-patches-.*\\.apk$",
+      "replacements": []
+    },
+    {
+      "app": "icon-packer",
+      "oldSource": "hoo",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^icon\\-packer-.*-hoo-.*\\.apk$",
+      "replacements": []
+    },
+    {
+      "app": "icon-packer",
+      "oldSource": "hoo-dles",
+      "lastSeenReleaseTag": "2026.11.18.2134",
+      "lastSeenAt": "2026-11-18T12:59:06Z",
+      "oldFilter": "^icon\\-packer-.*-hoo\\-dles-.*\\.apk$",
+      "replacements": []
+    },
+    {
+      "app": "icon-packer",
+      "oldSource": "morphe-patches",
+      "lastSeenReleaseTag": "2026-04-27_07-10-JST",
+      "lastSeenAt": "2026-04-26T22:11:08Z",
+      "oldFilter": "^icon\\-packer-.*-morphe\\-patches-.*\\.apk$",
+      "replacements": []
+    },
+    {
+      "app": "instagram",
+      "oldSource": "piko-patches",
+      "lastSeenReleaseTag": "2026-07-25_19-27-JST",
+      "lastSeenAt": "2026-07-25T10:27:09Z",
+      "oldFilter": "^instagram-.*-piko\\-patches-.*\\.apk$",
+      "replacements": []
+    },
+    {
+      "app": "lightroom",
+      "oldSource": "hoo",
+      "lastSeenReleaseTag": "2026-08-10_19-59-JST",
+      "lastSeenAt": "2026-08-10T10:59:51Z",
+      "oldFilter": "^lightroom-.*-hoo-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "mightymichs",
+          "name": "Lightroom Mobile",
+          "filter": "^lightroom-.*-mightymichs-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "lightroom",
+      "oldSource": "hoo-dles",
+      "lastSeenReleaseTag": "2026.11.18.2134",
+      "lastSeenAt": "2026-11-18T12:59:06Z",
+      "oldFilter": "^lightroom-.*-hoo\\-dles-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "mightymichs",
+          "name": "Lightroom Mobile",
+          "filter": "^lightroom-.*-mightymichs-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "mega",
+      "oldSource": "revanced-patches",
+      "lastSeenReleaseTag": "2026-04-27_07-10-JST",
+      "lastSeenAt": "2026-04-26T22:11:08Z",
+      "oldFilter": "^mega-.*-revanced\\-patches-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise",
+          "name": "MEGA",
+          "filter": "^mega-.*-rushiranpise-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "mega",
+      "oldSource": "tosox",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^mega-.*-tosox-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise",
+          "name": "MEGA",
+          "filter": "^mega-.*-rushiranpise-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "nova",
+      "oldSource": "hoo",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^nova-.*-hoo-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "morning-entree",
+          "name": "Nova Launcher (Entree3k)",
+          "filter": "^nova-.*-morning\\-entree-.*\\.apk$"
+        },
+        {
+          "source": "hyzor",
+          "name": "Nova Launcher (hyzor)",
+          "filter": "^nova-.*-hyzor-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "nova",
+      "oldSource": "morphe-patches",
+      "lastSeenReleaseTag": "2026-04-27_07-10-JST",
+      "lastSeenAt": "2026-04-26T22:11:08Z",
+      "oldFilter": "^nova-.*-morphe\\-patches-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "morning-entree",
+          "name": "Nova Launcher (Entree3k)",
+          "filter": "^nova-.*-morning\\-entree-.*\\.apk$"
+        },
+        {
+          "source": "hyzor",
+          "name": "Nova Launcher (hyzor)",
+          "filter": "^nova-.*-hyzor-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "photomath",
+      "oldSource": "morphe-patches",
+      "lastSeenReleaseTag": "2026-04-27_07-10-JST",
+      "lastSeenAt": "2026-04-26T22:11:08Z",
+      "oldFilter": "^photomath-.*-morphe\\-patches-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rookie",
+          "name": "Photomath",
+          "filter": "^photomath-.*-rookie-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "pixiv",
+      "oldSource": "morphe-patches",
+      "lastSeenReleaseTag": "2026-04-27_07-10-JST",
+      "lastSeenAt": "2026-04-26T22:11:08Z",
+      "oldFilter": "^pixiv-.*-morphe\\-patches-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rookie",
+          "name": "Pixiv",
+          "filter": "^pixiv-.*-rookie-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "prime-video",
+      "oldSource": "hoo",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^prime\\-video-(?!android-).*-hoo-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "semicoloncolonel",
+          "name": "Prime Video",
+          "filter": "^prime\\-video-.*-semicoloncolonel-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "prime-video",
+      "oldSource": "hoo-dles",
+      "lastSeenReleaseTag": "2026.11.18.2134",
+      "lastSeenAt": "2026-11-18T12:59:06Z",
+      "oldFilter": "^prime\\-video-(?!android-).*-hoo\\-dles-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "semicoloncolonel",
+          "name": "Prime Video",
+          "filter": "^prime\\-video-.*-semicoloncolonel-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "prime-video",
+      "oldSource": "morphe-patches",
+      "lastSeenReleaseTag": "2026-04-27_07-10-JST",
+      "lastSeenAt": "2026-04-26T22:11:08Z",
+      "oldFilter": "^prime\\-video-(?!android-).*-morphe\\-patches-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "semicoloncolonel",
+          "name": "Prime Video",
+          "filter": "^prime\\-video-.*-semicoloncolonel-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "proton-mail",
+      "oldSource": "morphe-patches",
+      "lastSeenReleaseTag": "2026-04-27_07-10-JST",
+      "lastSeenAt": "2026-04-26T22:11:08Z",
+      "oldFilter": "^proton\\-mail-.*-morphe\\-patches-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "hxreborn",
+          "name": "Proton Mail",
+          "filter": "^proton\\-mail-.*-hxreborn-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "proton-mail",
+      "oldSource": "rookie",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^proton\\-mail-.*-rookie-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "hxreborn",
+          "name": "Proton Mail",
+          "filter": "^proton\\-mail-.*-hxreborn-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "proton-vpn",
+      "oldSource": "hoo",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^proton\\-vpn-.*-hoo-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise",
+          "name": "Proton VPN",
+          "filter": "^proton\\-vpn-.*-rushiranpise-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "proton-vpn",
+      "oldSource": "morphe-patches",
+      "lastSeenReleaseTag": "2026-04-27_07-10-JST",
+      "lastSeenAt": "2026-04-26T22:11:08Z",
+      "oldFilter": "^proton\\-vpn-.*-morphe\\-patches-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise",
+          "name": "Proton VPN",
+          "filter": "^proton\\-vpn-.*-rushiranpise-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "proton-vpn",
+      "oldSource": "paresh",
+      "lastSeenReleaseTag": "2026-08-25_16-00-JST",
+      "lastSeenAt": "2026-08-25T07:00:48Z",
+      "oldFilter": "^proton\\-vpn-.*-paresh-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise",
+          "name": "Proton VPN",
+          "filter": "^proton\\-vpn-.*-rushiranpise-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "slack",
+      "oldSource": "patch",
+      "lastSeenReleaseTag": "2026.11.29.0908",
+      "lastSeenAt": "2026-11-29T00:27:31Z",
+      "oldFilter": "^slack-.*-patch-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "slick",
+          "name": "Slack",
+          "filter": "^slack-.*-slick-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "smart_launcher",
+      "oldSource": "hoo",
+      "lastSeenReleaseTag": "2026-08-16_19-02-JST",
+      "lastSeenAt": "2026-08-16T10:02:56Z",
+      "oldFilter": "^smart_launcher-.*-hoo-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "heval",
+          "name": "Smart Launcher",
+          "filter": "^smart_launcher-.*-heval-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "smart_launcher",
+      "oldSource": "hoo-dles",
+      "lastSeenReleaseTag": "2026.11.18.2134",
+      "lastSeenAt": "2026-11-18T12:59:06Z",
+      "oldFilter": "^smart_launcher-.*-hoo\\-dles-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "heval",
+          "name": "Smart Launcher",
+          "filter": "^smart_launcher-.*-heval-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "smart_launcher",
+      "oldSource": "morphe-patches",
+      "lastSeenReleaseTag": "2026-04-27_07-10-JST",
+      "lastSeenAt": "2026-04-26T22:11:08Z",
+      "oldFilter": "^smart_launcher-.*-morphe\\-patches-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "heval",
+          "name": "Smart Launcher",
+          "filter": "^smart_launcher-.*-heval-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "smart_launcher",
+      "oldSource": "patch",
+      "lastSeenReleaseTag": "2026.11.18.2134",
+      "lastSeenAt": "2026-11-18T12:59:06Z",
+      "oldFilter": "^smart_launcher-.*-patch-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "heval",
+          "name": "Smart Launcher",
+          "filter": "^smart_launcher-.*-heval-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "smartnews",
+      "oldSource": "patch",
+      "lastSeenReleaseTag": "2026.11.29.0908",
+      "lastSeenAt": "2026-11-29T00:27:31Z",
+      "oldFilter": "^smartnews-.*-patch-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "haukist",
+          "name": "SmartNews",
+          "filter": "^smartnews-.*-haukist-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "soundcloud",
+      "oldSource": "hoo",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^soundcloud-.*-hoo-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "v4n1x",
+          "name": "SoundCloud",
+          "filter": "^soundcloud-.*-v4n1x-.*\\.apk$"
+        },
+        {
+          "source": "2kshoka",
+          "name": "SoundCloud (2kshoka)",
+          "filter": "^soundcloud-.*-2kshoka-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "soundcloud",
+      "oldSource": "hoo-dles",
+      "lastSeenReleaseTag": "2026.11.18.2134",
+      "lastSeenAt": "2026-11-18T12:59:06Z",
+      "oldFilter": "^soundcloud-.*-hoo\\-dles-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "v4n1x",
+          "name": "SoundCloud",
+          "filter": "^soundcloud-.*-v4n1x-.*\\.apk$"
+        },
+        {
+          "source": "2kshoka",
+          "name": "SoundCloud (2kshoka)",
+          "filter": "^soundcloud-.*-2kshoka-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "soundcloud",
+      "oldSource": "morphe-patches",
+      "lastSeenReleaseTag": "2026-04-27_07-10-JST",
+      "lastSeenAt": "2026-04-26T22:11:08Z",
+      "oldFilter": "^soundcloud-.*-morphe\\-patches-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "v4n1x",
+          "name": "SoundCloud",
+          "filter": "^soundcloud-.*-v4n1x-.*\\.apk$"
+        },
+        {
+          "source": "2kshoka",
+          "name": "SoundCloud (2kshoka)",
+          "filter": "^soundcloud-.*-2kshoka-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "tasker",
+      "oldSource": "dropped",
+      "lastSeenReleaseTag": "2026-04-28_21-37-JST",
+      "lastSeenAt": "2026-04-28T12:37:50Z",
+      "oldFilter": "^tasker-.*-dropped-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "heval",
+          "name": "Tasker",
+          "filter": "^tasker-.*-heval-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "threads",
+      "oldSource": "rookie",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^threads-.*-rookie-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "durgesh0505",
+          "name": "Threads",
+          "filter": "^threads-.*-durgesh0505-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "tiktok",
+      "oldSource": "rookie",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^tiktok-.*-rookie-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "icysymmetra",
+          "name": "TikTok (icysymmetra)",
+          "filter": "^tiktok-.*-icysymmetra-.*\\.apk$"
+        },
+        {
+          "source": "hushfeed",
+          "name": "TikTok (hushfeed)",
+          "filter": "^tiktok-.*-hushfeed-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "tumblr",
+      "oldSource": "rookie",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^tumblr-.*-rookie-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "hoomans",
+          "name": "Tumblr",
+          "filter": "^tumblr-.*-hoomans-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "twitch",
+      "oldSource": "rookie",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^twitch-(?!android-).*-rookie-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "hoomans",
+          "name": "Twitch (arandomhooman)",
+          "filter": "^twitch-.*-hoomans-.*\\.apk$"
+        },
+        {
+          "source": "lurk",
+          "name": "Twitch (lurk)",
+          "filter": "^twitch-.*-lurk-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "windscribe-vpn",
+      "oldSource": "patch",
+      "lastSeenReleaseTag": "2026.11.29.0908",
+      "lastSeenAt": "2026-11-29T00:27:31Z",
+      "oldFilter": "^windscribe\\-vpn-.*-patch-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise",
+          "name": "Windscribe VPN",
+          "filter": "^windscribe\\-vpn-.*-rushiranpise-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "windy",
+      "oldSource": "hoo",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^windy-.*-hoo-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "amfakh",
+          "name": "Windy",
+          "filter": "^windy-.*-amfakh-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "windy",
+      "oldSource": "hoo-dles",
+      "lastSeenReleaseTag": "2026.11.18.2134",
+      "lastSeenAt": "2026-11-18T12:59:06Z",
+      "oldFilter": "^windy-.*-hoo\\-dles-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "amfakh",
+          "name": "Windy",
+          "filter": "^windy-.*-amfakh-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "wps-office",
+      "oldSource": "hoo",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^wps\\-office-.*-hoo-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "gindoki19",
+          "name": "WPS Office",
+          "filter": "^wps\\-office-.*-gindoki19-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "wps-office",
+      "oldSource": "hoo-dles",
+      "lastSeenReleaseTag": "2026.11.18.2134",
+      "lastSeenAt": "2026-11-18T12:59:06Z",
+      "oldFilter": "^wps\\-office-.*-hoo\\-dles-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "gindoki19",
+          "name": "WPS Office",
+          "filter": "^wps\\-office-.*-gindoki19-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "wps-office",
+      "oldSource": "morphe-patches",
+      "lastSeenReleaseTag": "2026-04-27_07-10-JST",
+      "lastSeenAt": "2026-04-26T22:11:08Z",
+      "oldFilter": "^wps\\-office-.*-morphe\\-patches-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "gindoki19",
+          "name": "WPS Office",
+          "filter": "^wps\\-office-.*-gindoki19-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "xodo",
+      "oldSource": "gindoki19",
+      "lastSeenReleaseTag": "2026.12.23.0527",
+      "lastSeenAt": "2026-12-22T20:54:20Z",
+      "oldFilter": "^xodo-.*-gindoki19-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "bholey",
+          "name": "Xodo",
+          "filter": "^xodo-.*-bholey-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "xodo",
+      "oldSource": "hoo",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^xodo-.*-hoo-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "bholey",
+          "name": "Xodo",
+          "filter": "^xodo-.*-bholey-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "xodo",
+      "oldSource": "hoo-dles",
+      "lastSeenReleaseTag": "2026.11.18.2134",
+      "lastSeenAt": "2026-11-18T12:59:06Z",
+      "oldFilter": "^xodo-.*-hoo\\-dles-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "bholey",
+          "name": "Xodo",
+          "filter": "^xodo-.*-bholey-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "xrecorder",
+      "oldSource": "hoo",
+      "lastSeenReleaseTag": "2026-08-17_19-22-JST",
+      "lastSeenAt": "2026-08-17T10:23:26Z",
+      "oldFilter": "^xrecorder-.*-hoo-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rimixyz",
+          "name": "XRecorder",
+          "filter": "^xrecorder-.*-rimixyz-.*\\.apk$"
+        },
+        {
+          "source": "hoodles",
+          "name": "XRecorder (hoodles)",
+          "filter": "^xrecorder-.*-hoodles-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "xrecorder",
+      "oldSource": "hoo-dles",
+      "lastSeenReleaseTag": "2026.11.18.2134",
+      "lastSeenAt": "2026-11-18T12:59:06Z",
+      "oldFilter": "^xrecorder-.*-hoo\\-dles-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rimixyz",
+          "name": "XRecorder",
+          "filter": "^xrecorder-.*-rimixyz-.*\\.apk$"
+        },
+        {
+          "source": "hoodles",
+          "name": "XRecorder (hoodles)",
+          "filter": "^xrecorder-.*-hoodles-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "yuucho-ninsho",
+      "oldSource": "github",
+      "lastSeenReleaseTag": "2026-04-26_21-58-JST",
+      "lastSeenAt": "2026-04-26T12:58:48Z",
+      "oldFilter": "^yuucho\\-ninsho-.*-github-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise-universal",
+          "name": "ゆうちょ認証",
+          "filter": "^yuucho\\-ninsho-.*-rushiranpise\\-universal-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "yuucho-ninsho",
+      "oldSource": "revanced-patches",
+      "lastSeenReleaseTag": "2026-04-26_22-14-JST",
+      "lastSeenAt": "2026-04-26T13:14:30Z",
+      "oldFilter": "^yuucho\\-ninsho-.*-revanced\\-patches-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise-universal",
+          "name": "ゆうちょ認証",
+          "filter": "^yuucho\\-ninsho-.*-rushiranpise\\-universal-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "yuucho-ninsho",
+      "oldSource": "rushiranpise",
+      "lastSeenReleaseTag": "2026-09-09_06-32-JST",
+      "lastSeenAt": "2026-09-08T21:32:33Z",
+      "oldFilter": "^yuucho\\-ninsho-.*-rushiranpise-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise-universal",
+          "name": "ゆうちょ認証",
+          "filter": "^yuucho\\-ninsho-.*-rushiranpise\\-universal-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "yuucho-ninsho",
+      "oldSource": "yuzu",
+      "lastSeenReleaseTag": "2026-08-08_14-11-JST",
+      "lastSeenAt": "2026-08-08T05:11:44Z",
+      "oldFilter": "^yuucho\\-ninsho-.*-yuzu-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise-universal",
+          "name": "ゆうちょ認証",
+          "filter": "^yuucho\\-ninsho-.*-rushiranpise\\-universal-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "yuucho-tsucho",
+      "oldSource": "github",
+      "lastSeenReleaseTag": "2026-04-26_21-58-JST",
+      "lastSeenAt": "2026-04-26T12:58:48Z",
+      "oldFilter": "^yuucho\\-tsucho-.*-github-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise-universal",
+          "name": "ゆうちょ通帳",
+          "filter": "^yuucho\\-tsucho-.*-rushiranpise\\-universal-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "yuucho-tsucho",
+      "oldSource": "revanced-patches",
+      "lastSeenReleaseTag": "2026-04-26_22-14-JST",
+      "lastSeenAt": "2026-04-26T13:14:30Z",
+      "oldFilter": "^yuucho\\-tsucho-.*-revanced\\-patches-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise-universal",
+          "name": "ゆうちょ通帳",
+          "filter": "^yuucho\\-tsucho-.*-rushiranpise\\-universal-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "yuucho-tsucho",
+      "oldSource": "rushiranpise",
+      "lastSeenReleaseTag": "2026-09-09_06-32-JST",
+      "lastSeenAt": "2026-09-08T21:32:33Z",
+      "oldFilter": "^yuucho\\-tsucho-.*-rushiranpise-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise-universal",
+          "name": "ゆうちょ通帳",
+          "filter": "^yuucho\\-tsucho-.*-rushiranpise\\-universal-.*\\.apk$"
+        }
+      ]
+    },
+    {
+      "app": "yuucho-tsucho",
+      "oldSource": "yuzu",
+      "lastSeenReleaseTag": "2026-08-08_14-11-JST",
+      "lastSeenAt": "2026-08-08T05:11:44Z",
+      "oldFilter": "^yuucho\\-tsucho-.*-yuzu-.*\\.apk$",
+      "replacements": [
+        {
+          "source": "rushiranpise-universal",
+          "name": "ゆうちょ通帳",
+          "filter": "^yuucho\\-tsucho-.*-rushiranpise\\-universal-.*\\.apk$"
+        }
+      ]
+    }
+  ]
+}

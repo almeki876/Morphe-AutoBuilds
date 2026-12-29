@@ -19,13 +19,16 @@ wall):
   ``[drift]`` — because a catalog entry whose target release tag was
   never published is dead by construction, and name/drift checks
   alone can never see that.
-- Simulation: every Obtainium entry's APK filter is applied to the
-  asset names of the plausible target releases (HQ-M-58: stable,
-  recent releases — not the whole history, whose unattributable old
-  assets made a permanently unclosable false positive, and whose
-  ancient assets let dead entries pass).  An entry matching nothing,
-  or matching another target's APKs, is a problem regeneration
-  cannot fix.
+- Simulation: every Obtainium entry is replayed the way the client
+  resolves it — releases scanned newest-first, prereleases and
+  fallback-to-older-releases honoured from the entry's own settings,
+  required settings checked against the generator's contract, and
+  the scan bounded to the newest ``CLIENT_RELEASE_WINDOW`` releases
+  the client actually fetches in one page.  Pooling assets across
+  releases (the old simulation) certified registrations that a real
+  device reports as "Needs attention" after a source replacement
+  (2026-12-29): an old-source filter still matched an ancient asset
+  in the pool while matching no current release.
 - Coverage: APK assets in the newest release that the direct-download
   generator cannot place (its ``_unmatched`` set) are problems, so a
   built app can never again vanish from the catalog silently.
@@ -70,6 +73,8 @@ from scripts.generate_direct_download_md import (
 from scripts.generate_obtainium_md import (
     IMPORT_DIR,
     IMPORT_FILE,
+    MIGRATIONS_FILE,
+    REQUIRED_SETTINGS,
     _entry_filter,
     _filter_target,
     parse_catalog,
@@ -83,9 +88,12 @@ OBTAINIUM_MD = Path("Morphe-AutoBuilds-Obtainium.md")
 CONFIG = Path("my-patch-config.json")
 SOURCES = Path("sources")
 
-# HQ-M-58: simulation/coverage look at releases published within this
-# window of the newest stable release (plus the newest itself).
-PLAUSIBLE_WINDOW_DAYS = 370
+# Obtainium's GitHub source requests one page of 100 releases; a
+# registration whose newest matching asset is older than that page
+# matches nothing on a device ("Needs attention"), however healthy
+# the full history looks.  The simulation therefore scans at most
+# this many newest candidate releases.
+CLIENT_RELEASE_WINDOW = 100
 
 # C3 (2026-12-27): configured targets with no published APK are not
 # silently dropped from every catalog.  They are reported as pending
@@ -180,26 +188,6 @@ def _release_time(release: dict) -> datetime | None:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
 
 
-def plausible_releases(
-    releases: list[dict], *, include_prereleases: bool = False
-) -> list[dict]:
-    """Releases a catalog entry may legitimately be satisfied by (HQ-M-58).
-
-    The newest stable release plus stable releases published within
-    ``PLAUSIBLE_WINDOW_DAYS`` of it.  Ancient history is excluded, so
-    an entry matching only an ancient asset fails, and old assets that
-    belong to no current target cannot manufacture a cross-match.
-    """
-    stable = _stable_releases(releases, include_prereleases=include_prereleases)
-    timed = [(r, _release_time(r)) for r in stable]
-    dated = [t for _r, t in timed if t is not None]
-    if not dated:
-        return stable[:1]
-    newest = max(dated)
-    from datetime import timedelta
-
-    cutoff = newest - timedelta(days=PLAUSIBLE_WINDOW_DAYS)
-    return [r for r, t in timed if t is None or t >= cutoff]
 
 
 def check_url_liveness(url: str, *, timeout: float = 15.0, opener=None) -> tuple[bool, str]:
@@ -271,7 +259,9 @@ def _check_direct(root: Path, releases: list[dict], repair: bool, problems: Prob
             problems.add(f"[drift] {path} differs from a fresh regeneration (drift).")
 
 
-def _check_obtainium(root: Path, repair: bool, problems: Problems) -> str | None:
+def _check_obtainium(
+    root: Path, repair: bool, problems: Problems, releases: list[dict] | None = None
+) -> str | None:
     current = _read(root / OBTAINIUM_MD)
     if current is None:
         problems.add(f"{OBTAINIUM_MD} is missing.")
@@ -281,6 +271,7 @@ def _check_obtainium(root: Path, repair: bool, problems: Problems) -> str | None
         output_name=OBTAINIUM_MD.name,
         config_path=root / CONFIG,
         source_root=root / SOURCES,
+        releases=releases,
     )
     for relative, expected in files.items():
         path = root / relative
@@ -322,7 +313,7 @@ def check_obtainium_json_drift(root: Path) -> list[str]:
         return [f"{OBTAINIUM_MD} is missing."]
     with tempfile.TemporaryDirectory() as tmp:
         tmp_root = Path(tmp)
-        for name in (CONFIG, DIRECT_EN):
+        for name in (CONFIG, DIRECT_EN, MIGRATIONS_FILE):
             source = root / name
             if source.is_file():
                 (tmp_root / name).write_bytes(source.read_bytes())
@@ -346,27 +337,55 @@ def check_obtainium_json_drift(root: Path) -> list[str]:
     return drift
 
 
+def _entry_settings(payload: dict) -> dict:
+    try:
+        settings = json.loads(payload.get("additionalSettings") or "{}")
+    except (ValueError, TypeError):
+        return {}
+    return settings if isinstance(settings, dict) else {}
+
+
 def _simulate_obtainium(
     catalog_text: str, releases: list[dict], root: Path, problems: Problems
 ) -> None:
+    """Replay each registration the way Obtainium/ObtainX resolves it.
+
+    Releases are scanned newest-first; the entry's own
+    ``includePrereleases`` / ``fallbackToOlderReleases`` settings
+    decide which releases are candidates, exactly as on a device.
+    The scan is bounded to the newest ``CLIENT_RELEASE_WINDOW``
+    candidate releases (one client page): a filter matching only an
+    older release — the classic replaced-source registration — is
+    reported, where a pooled-asset check over the whole history
+    would pass it.  A current-source leg whose app simply was not
+    in the newest incremental releases still passes via fallback,
+    as it does on a device.
+    """
     targets = configured_target_order(root / CONFIG)
-    scoped = plausible_releases(releases)
-    asset_names = [
-        str(asset.get("name") or "")
-        for release in scoped
-        for asset in release.get("assets") or []
-        if isinstance(asset, dict)
-    ]
     _header, sections = parse_catalog(catalog_text)
     for section in sections:
         for entry in section["entries"]:
-            filt = _entry_filter(entry["payload"])
-            target = _filter_target(filt, targets)
             label = entry["name"]
+            filt = _entry_filter(entry["payload"])
+            settings = _entry_settings(entry["payload"])
+            for key, required in REQUIRED_SETTINGS.items():
+                actual = settings.get(key)
+                if actual != required or (
+                    isinstance(required, bool) and not isinstance(actual, bool)
+                ):
+                    problems.add(
+                        f"[settings] Obtainium entry '{label}' has {key}="
+                        f"{settings.get(key)!r}, must be {required!r}; with "
+                        "incremental releases this registration cannot "
+                        "track updates on a device."
+                    )
+            target = _filter_target(filt, targets)
             if target is None:
                 problems.add(
                     f"Obtainium entry '{label}' has a filter that matches no "
-                    f"configured target: {filt}"
+                    f"configured target: {filt} (a replaced source leaves "
+                    "exactly this stale registration behind; see "
+                    "obtainium-migrations.json)"
                 )
                 continue
             try:
@@ -374,15 +393,46 @@ def _simulate_obtainium(
             except re.error as error:
                 problems.add(f"Obtainium entry '{label}' filter does not compile: {error}")
                 continue
-            matched = [name for name in asset_names if pattern.search(name)]
-            if not matched:
+            # The client fetches one page of the newest releases; a
+            # date window on top of that (the old HQ-M-58 plausible
+            # window) falsely condemns slow-updating apps whose
+            # newest asset is inside the page but older than the
+            # window.  The page bound alone is the device behaviour.
+            candidates = _stable_releases(
+                releases,
+                include_prereleases=settings.get("includePrereleases") is True,
+            )
+            candidates.sort(
+                key=lambda r: _release_time(r) or datetime.min.replace(tzinfo=timezone.utc),
+                reverse=True,
+            )
+            if settings.get("fallbackToOlderReleases") is not True:
+                candidates = candidates[:1]
+            else:
+                candidates = candidates[:CLIENT_RELEASE_WINDOW]
+            matched_release = None
+            matched_names: list[str] = []
+            for release in candidates:
+                names = [
+                    str(asset.get("name") or "")
+                    for asset in release.get("assets") or []
+                    if isinstance(asset, dict)
+                ]
+                hits = [name for name in names if pattern.search(name)]
+                if hits:
+                    matched_release = release
+                    matched_names = hits
+                    break
+            if matched_release is None:
                 problems.add(
                     f"Obtainium entry '{label}' ({target[0]}/{target[1]}) matches "
-                    "no asset in the plausible target releases; the registration "
-                    "would never find an update."
+                    f"no asset in the newest {len(candidates)} release(s) "
+                    "scanned newest-first with its own fallback/prerelease "
+                    "settings; the registration would never find an update "
+                    "(on a device this is 'Needs attention')."
                 )
                 continue
-            for name in matched:
+            for name in matched_names:
                 parsed = parse_asset({"name": name, "browser_download_url": "x"})
                 if parsed is None or (parsed.app, parsed.source) != target:
                     problems.add(
@@ -506,13 +556,20 @@ def verify(
     today: date | None = None,
 ) -> Problems:
     problems = Problems()
+    all_releases = [
+        release
+        for release in _flatten_releases(history_payload)
+        if not release.get("draft")
+    ]
     releases = _stable_releases(
-        _flatten_releases(history_payload), include_prereleases=include_prereleases
+        all_releases, include_prereleases=include_prereleases
     )
     _check_direct(root, releases, repair, problems)
-    catalog_text = _check_obtainium(root, repair, problems)
+    catalog_text = _check_obtainium(root, repair, problems, releases=all_releases)
     if catalog_text is not None:
-        _simulate_obtainium(catalog_text, releases, root, problems)
+        # Simulation sees prereleases too: each entry's own
+        # includePrereleases setting decides, as on a device.
+        _simulate_obtainium(catalog_text, all_releases, root, problems)
     _check_unmatched(releases, root, problems)
     _check_pending(root, releases, problems, today=today or datetime.now(timezone.utc).date())
     if url_checker is not None:

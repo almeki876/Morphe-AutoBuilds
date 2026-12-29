@@ -6,9 +6,14 @@ import urllib.parse
 from pathlib import Path
 
 from scripts.generate_obtainium_md import (
+    REQUIRED_SETTINGS,
     _encode_href,
+    _entry_filter,
+    _with_filter,
+    _with_required_settings,
     _without_virustotal_scan,
     apk_filter,
+    detect_migrations,
     parse_catalog,
     render,
     render_import_files,
@@ -390,6 +395,232 @@ class PublishedGateTests(unittest.TestCase):
                     self._seed(), config_path=self._config(tmp),
                     source_root=ROOT / "sources",
                 )
+
+
+class RequiredSettingsTests(unittest.TestCase):
+    """2026-12-29: required settings are forced, not just preserved.
+
+    A template button whose fallback/prerelease/pseudo-version
+    settings drifted used to propagate that drift to every new
+    button and survive regeneration on existing ones; on a device
+    with incremental releases that is a registration that can never
+    see an update.
+    """
+
+    def test_broken_settings_are_repaired(self):
+        broken = {
+            "additionalSettings": json.dumps(
+                {
+                    "apkFilterRegEx": r"^github-.*-amfakh-.*\.apk$",
+                    "includePrereleases": False,
+                    "fallbackToOlderReleases": False,
+                    "sortMethodChoice": "version",
+                    "versionDetection": "standard",
+                    "autoApkFilterByArch": False,
+                    "enableVirusTotalScan": True,
+                }
+            )
+        }
+        fixed = _settings(_with_required_settings(broken))
+        for key, required in REQUIRED_SETTINGS.items():
+            self.assertEqual(fixed[key], required, key)
+        self.assertEqual(fixed["apkFilterRegEx"], r"^github-.*-amfakh-.*\.apk$")
+
+    def test_missing_settings_are_added_and_correct_is_byte_stable(self):
+        missing = {"additionalSettings": '{"apkFilterRegEx":"^x$"}'}
+        fixed = _settings(_with_required_settings(missing))
+        for key, required in REQUIRED_SETTINGS.items():
+            self.assertEqual(fixed[key], required, key)
+        correct = {
+            "additionalSettings": json.dumps(
+                {"apkFilterRegEx": "^x$", **REQUIRED_SETTINGS}
+            )
+        }
+        self.assertIs(_with_required_settings(correct), correct)
+
+    def test_missing_additional_settings_does_not_crash(self):
+        payload: dict = {}
+        self.assertEqual(_entry_filter(payload), "")
+        fixed = _with_required_settings(_with_filter(payload, "^x$"))
+        settings = _settings(fixed)
+        self.assertEqual(settings["apkFilterRegEx"], "^x$")
+        for key, required in REQUIRED_SETTINGS.items():
+            self.assertEqual(settings[key], required, key)
+
+    def test_all_committed_entries_carry_required_settings(self):
+        text = (ROOT / "Morphe-AutoBuilds-Obtainium.md").read_text(encoding="utf-8")
+        _header, sections = parse_catalog(text)
+        payloads = [e["payload"] for s in sections for e in s["entries"]]
+        payloads += json.loads(
+            (ROOT / "obtainium-apps.json").read_text(encoding="utf-8")
+        )["apps"]
+        self.assertTrue(payloads)
+        for payload in payloads:
+            settings = _settings(payload)
+            for key, required in REQUIRED_SETTINGS.items():
+                self.assertEqual(settings.get(key), required, (payload["name"], key))
+
+
+def _release(tag, when, names, draft=False):
+    return {
+        "tag_name": tag,
+        "draft": draft,
+        "prerelease": False,
+        "published_at": when,
+        "assets": [
+            {"name": name, "browser_download_url": f"https://example.invalid/{name}"}
+            for name in names
+        ],
+    }
+
+
+class MigrationTests(unittest.TestCase):
+    """Source replacements must reach existing registrations as data."""
+
+    HISTORY = [
+        _release(
+            "2026.12.28.2315",
+            "2026-12-28T15:01:48Z",
+            [
+                "github-arm64-v8a-amfakh-v1.289.1.apk",
+                "wps-office-arm64-v8a-gindoki19-v26.12.1.apk",
+            ],
+        ),
+        _release(
+            "2026.11.18.2134",
+            "2026-11-18T12:59:06Z",
+            [
+                "github-arm64-v8a-hoo-dles-v1.271.1.apk",
+                "wps-office-arm64-v8a-hoo-dles-v18.24.apk",
+            ],
+        ),
+        _release(
+            "draft",
+            "2026-12-29T00:00:00Z",
+            ["github-arm64-v8a-ghost-v9.apk"],
+            draft=True,
+        ),
+    ]
+    TARGETS = [("github", "amfakh"), ("wps-office", "gindoki19")]
+
+    def test_detects_replaced_sources_from_history(self):
+        records = detect_migrations(self.HISTORY, self.TARGETS)
+        self.assertEqual(
+            [(r["app"], r["oldSource"], r["lastSeenReleaseTag"]) for r in records],
+            [
+                ("github", "hoo-dles", "2026.11.18.2134"),
+                ("wps-office", "hoo-dles", "2026.11.18.2134"),
+            ],
+        )
+
+    def test_migration_table_and_json_are_generated_and_persist(self):
+        text = (ROOT / "Morphe-AutoBuilds-Obtainium.md").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            config_path = Path(tmp) / "my-patch-config.json"
+            config_path.write_text(
+                json.dumps(
+                    {
+                        "patch_list": [
+                            {"app_name": app, "source": source}
+                            for app, source in self.TARGETS
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            files = render_import_files(
+                text,
+                config_path=config_path,
+                source_root=ROOT / "sources",
+                published_targets=set(self.TARGETS),
+                releases=self.HISTORY,
+            )
+            catalog = files["Morphe-AutoBuilds-Obtainium.md"]
+            self.assertIn("Needs attention", catalog)
+            self.assertIn("hoo-dles (2026.11.18.2134)", catalog)
+            self.assertIn(r"`^github-.*-amfakh-.*\.apk$`", catalog)
+            self.assertIn(r"`^wps\-office-.*-gindoki19-.*\.apk$`", catalog)
+            document = json.loads(files["obtainium-migrations.json"])
+            by_app = {r["app"]: r for r in document["migrations"]}
+            self.assertEqual(
+                by_app["github"]["oldFilter"], r"^github-.*-hoo\-dles-.*\.apk$"
+            )
+            self.assertEqual(
+                by_app["wps-office"]["replacements"][0]["source"], "gindoki19"
+            )
+            # Persistence: with the records on disk and no history
+            # supplied, regeneration keeps the guidance (idempotent).
+            (Path(tmp) / "obtainium-migrations.json").write_text(
+                files["obtainium-migrations.json"], encoding="utf-8"
+            )
+            again = render_import_files(
+                catalog,
+                config_path=config_path,
+                source_root=ROOT / "sources",
+                published_targets=set(self.TARGETS),
+            )
+            self.assertEqual(again["Morphe-AutoBuilds-Obtainium.md"], catalog)
+            self.assertEqual(
+                again["obtainium-migrations.json"], files["obtainium-migrations.json"]
+            )
+
+    def test_revived_source_is_not_a_migration(self):
+        # Stored record for a pair that is current again must vanish
+        # from table and JSON instead of advising a self-replacement.
+        text = (ROOT / "Morphe-AutoBuilds-Obtainium.md").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            config_path = Path(tmp) / "my-patch-config.json"
+            config_path.write_text(
+                json.dumps(
+                    {
+                        "patch_list": [
+                            {"app_name": app, "source": source}
+                            for app, source in self.TARGETS
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            files = render_import_files(
+                text,
+                config_path=config_path,
+                source_root=ROOT / "sources",
+                published_targets=set(self.TARGETS),
+                migrations=[
+                    {
+                        "app": "github",
+                        "oldSource": "amfakh",
+                        "lastSeenReleaseTag": "2026.12.28.2315",
+                        "lastSeenAt": "2026-12-28T15:01:48Z",
+                    }
+                ],
+            )
+            self.assertEqual(json.loads(files["obtainium-migrations.json"])["migrations"], [])
+            self.assertNotIn("amfakh (2026.12.28.2315)", files["Morphe-AutoBuilds-Obtainium.md"])
+
+    def test_committed_migrations_cover_the_real_device_case(self):
+        document = json.loads(
+            (ROOT / "obtainium-migrations.json").read_text(encoding="utf-8")
+        )
+        records = {
+            (r["app"], r["oldSource"]): r for r in document["migrations"]
+        }
+        github = records[("github", "hoo-dles")]
+        self.assertEqual(github["lastSeenReleaseTag"], "2026.11.18.2134")
+        self.assertEqual(github["replacements"][0]["source"], "amfakh")
+        wps = records[("wps-office", "hoo-dles")]
+        self.assertEqual(wps["replacements"][0]["source"], "gindoki19")
+        # No record may claim a current pair is a migration.
+        from scripts.generate_direct_download_md import configured_target_order
+
+        current = {
+            (a.casefold(), s.casefold())
+            for a, s in configured_target_order(ROOT / "my-patch-config.json")
+        }
+        for record in document["migrations"]:
+            self.assertNotIn(
+                (record["app"].casefold(), record["oldSource"].casefold()), current
+            )
 
 
 if __name__ == "__main__":

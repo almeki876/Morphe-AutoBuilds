@@ -1059,9 +1059,10 @@ def _validate_no_deps_scripts(validation: Validation) -> None:
 def _validate_docs(validation: Validation) -> None:
     """User-facing docs and catalogs must not link to the retired repo."""
     paths = sorted(ROOT.glob("*.md"))
-    import_file = ROOT / "obtainium-apps.json"
-    if import_file.is_file():
-        paths.append(import_file)
+    for name in ("obtainium-apps.json", "obtainium-migrations.json"):
+        import_file = ROOT / name
+        if import_file.is_file():
+            paths.append(import_file)
     obtainium_dir = ROOT / "obtainium"
     if obtainium_dir.is_dir():
         paths.extend(sorted(obtainium_dir.glob("*.json")))
@@ -1078,6 +1079,62 @@ def _validate_docs(validation: Validation) -> None:
             )
 
 
+def _validate_obtainium_migrations(validation: Validation) -> None:
+    """The persisted migration records must stay machine-readable.
+
+    A corrupt obtainium-migrations.json otherwise surfaces only as a
+    generator crash in a later workflow; validation names it here,
+    in the same problem format as every other repository defect.
+    """
+    path = ROOT / "obtainium-migrations.json"
+    if not path.is_file():
+        validation.error("obtainium-migrations.json is missing")
+        return
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+        records = document["migrations"]
+        if (
+            document.get("schemaVersion") != 1
+            or isinstance(document.get("schemaVersion"), bool)
+            or not isinstance(records, list)
+        ):
+            raise ValueError("expected schemaVersion 1 with a migrations list")
+        config = json.loads((ROOT / "my-patch-config.json").read_text(encoding="utf-8"))
+        current = {
+            (str(item.get("app_name", "")).casefold(), str(item.get("source", "")).casefold())
+            for item in config.get("patch_list", [])
+            if isinstance(item, dict)
+        }
+        seen: set[tuple[str, str]] = set()
+        for record in records:
+            for key in ("app", "oldSource", "oldFilter", "replacements"):
+                if key not in record:
+                    raise ValueError(f"migration record lacks {key}: {record!r}")
+            for key in ("app", "oldSource", "oldFilter"):
+                if not isinstance(record[key], str) or not record[key].strip():
+                    raise ValueError(f"migration {key} is empty: {record!r}")
+            identity = (record["app"].casefold(), record["oldSource"].casefold())
+            if identity in seen:
+                raise ValueError(f"duplicate migration record: {identity}")
+            if identity in current:
+                raise ValueError(f"current pair recorded as migration: {identity}")
+            seen.add(identity)
+            if not isinstance(record["replacements"], list):
+                raise ValueError(f"replacements is not a list: {record!r}")
+            for replacement in record["replacements"]:
+                if not isinstance(replacement, dict):
+                    raise ValueError(f"replacement is not an object: {replacement!r}")
+                for key in ("source", "name", "filter"):
+                    if key not in replacement:
+                        raise ValueError(f"replacement lacks {key}: {replacement!r}")
+                    if not isinstance(replacement[key], str) or not replacement[key].strip():
+                        raise ValueError(
+                            f"replacement {key} is empty: {replacement!r}"
+                        )
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        validation.error(f"obtainium-migrations.json is invalid: {error}")
+
+
 def validate() -> Validation:
     result = Validation()
     packages = _configured_packages(result)
@@ -1091,6 +1148,7 @@ def validate() -> Validation:
     _validate_workflows(result)
     _validate_no_deps_scripts(result)
     _validate_docs(result)
+    _validate_obtainium_migrations(result)
     return result
 
 

@@ -32,6 +32,125 @@ ObtainX reads the same import format as Obtainium, so both methods above work th
 
 Check the [latest release](https://github.com/almeki876/Morphe-AutoBuilds/releases/latest) for the APK source, version, SHA-256 hash, and scan results for the original, unpatched APK.
 
+<!-- BEGIN GENERATED MIGRATIONS -->
+
+## Needs attention: a version or file filter no longer matches a release
+
+If Obtainium / ObtainX shows this for an app below, the patch source
+changed after you registered it, so the APK filter stored on your
+device still names the old source and matches no current release.
+Fix it either way:
+
+1. Edit the existing registration and replace its APK filter
+   (regular expression) with the current filter from the table.
+   Keep **fallback to older releases** and **include prereleases**
+   on: releases here are incremental, so the newest release usually
+   does not contain every app.
+2. Or register again from the app's current button below, update,
+   and then delete the old registration that shows the warning.
+
+The same mapping is persisted as data in
+[obtainium-migrations.json](obtainium-migrations.json) and is
+regenerated from the release history, never hand-edited.  Its
+`oldFilter` is the canonical reconstruction of the old filter and
+may differ from the exact string on a device in escapes or
+lookaheads; match on the app and old source, not byte equality.
+
+When an app lists several current sources, pick any one of them:
+each row is a complete replacement, not a set to combine.  An app
+that no longer appears in the table or the buttons below is no
+longer published; delete its registration.
+
+| App | Old source (last shipped) | Current source | Current APK filter |
+| --- | --- | --- | --- |
+| adguard | hoo (2026-08-17_19-22-JST) | rushiranpise | `^adguard-.*-rushiranpise-.*\.apk$` |
+| adguard | hoo (2026-08-17_19-22-JST) | heval | `^adguard-.*-heval-.*\.apk$` |
+| adguard | morphe-patches (2026-04-27_07-10-JST) | rushiranpise | `^adguard-.*-rushiranpise-.*\.apk$` |
+| adguard | morphe-patches (2026-04-27_07-10-JST) | heval | `^adguard-.*-heval-.*\.apk$` |
+| amazon-shopping | rookie (2026-08-20_23-55-JST) | rushiranpise | `^amazon\-shopping-.*-rushiranpise-.*\.apk$` |
+| bitwarden | patch (2026.12.03.2334) | zimza1abim | `^bitwarden-.*-zimza1abim-.*\.apk$` |
+| camscanner | patch (2026.11.29.0908) | rushiranpise | `^camscanner-.*-rushiranpise-.*\.apk$` |
+| camscanner | patch (2026.11.29.0908) | dyno | `^camscanner-.*-dyno-.*\.apk$` |
+| capcut | kazexor (2026.12.27.2316) | kveld9 | `^capcut-.*-kveld9-.*\.apk$` |
+| chatgpt | patch (2026.11.29.0908) | proteus | `^chatgpt-.*-proteus-.*\.apk$` |
+| chatgpt | patch (2026.11.29.0908) | loki | `^chatgpt-.*-loki-.*\.apk$` |
+| crunchyroll | hoo (2026-08-17_19-22-JST) | nekogryphou | `^crunchyroll-.*-nekogryphou-.*\.apk$` |
+| crunchyroll | hoo (2026-08-17_19-22-JST) | onmitsu | `^crunchyroll-.*-onmitsu-.*\.apk$` |
+| crunchyroll | morphe-patches (2026-04-27_07-10-JST) | nekogryphou | `^crunchyroll-.*-nekogryphou-.*\.apk$` |
+| crunchyroll | morphe-patches (2026-04-27_07-10-JST) | onmitsu | `^crunchyroll-.*-onmitsu-.*\.apk$` |
+| discord | patch (2026.11.29.0908) | venus | `^discord-.*-venus-.*\.apk$` |
+| discord | patch (2026.11.29.0908) | bettercord | `^discord-.*-bettercord-.*\.apk$` |
+| disney-plus | morphe-patches (2026-04-27_07-10-JST) | ajstrick81 | `^disney\-plus-.*-ajstrick81-.*\.apk$` |
+| disney-plus | patch (2026.12.03.2334) | ajstrick81 | `^disney\-plus-.*-ajstrick81-.*\.apk$` |
+| disney-plus | rookie (2026-08-17_19-22-JST) | ajstrick81 | `^disney\-plus-.*-ajstrick81-.*\.apk$` |
+| duolingo | hoo (2026-08-17_19-22-JST) | hxreborn | `^duolingo-.*-hxreborn-.*\.apk$` |
+| duolingo | hoo-dles (2026.11.18.2134) | hxreborn | `^duolingo-.*-hxreborn-.*\.apk$` |
+| duolingo | morphe-patches (2026-04-27_07-10-JST) | hxreborn | `^duolingo-.*-hxreborn-.*\.apk$` |
+| github | hoo (2026-08-17_19-22-JST) | amfakh | `^github-.*-amfakh-.*\.apk$` |
+| github | hoo-dles (2026.11.18.2134) | amfakh | `^github-.*-amfakh-.*\.apk$` |
+| google-news | hoo-dles (2026.11.18.2134) | docbt | `^google\-news-.*-docbt-.*\.apk$` |
+| google-news | rookie (2026-08-17_19-22-JST) | docbt | `^google\-news-.*-docbt-.*\.apk$` |
+| lightroom | hoo (2026-08-10_19-59-JST) | mightymichs | `^lightroom-.*-mightymichs-.*\.apk$` |
+| lightroom | hoo-dles (2026.11.18.2134) | mightymichs | `^lightroom-.*-mightymichs-.*\.apk$` |
+| mega | revanced-patches (2026-04-27_07-10-JST) | rushiranpise | `^mega-.*-rushiranpise-.*\.apk$` |
+| mega | tosox (2026-08-17_19-22-JST) | rushiranpise | `^mega-.*-rushiranpise-.*\.apk$` |
+| nova | hoo (2026-08-17_19-22-JST) | morning-entree | `^nova-.*-morning\-entree-.*\.apk$` |
+| nova | hoo (2026-08-17_19-22-JST) | hyzor | `^nova-.*-hyzor-.*\.apk$` |
+| nova | morphe-patches (2026-04-27_07-10-JST) | morning-entree | `^nova-.*-morning\-entree-.*\.apk$` |
+| nova | morphe-patches (2026-04-27_07-10-JST) | hyzor | `^nova-.*-hyzor-.*\.apk$` |
+| photomath | morphe-patches (2026-04-27_07-10-JST) | rookie | `^photomath-.*-rookie-.*\.apk$` |
+| pixiv | morphe-patches (2026-04-27_07-10-JST) | rookie | `^pixiv-.*-rookie-.*\.apk$` |
+| prime-video | hoo (2026-08-17_19-22-JST) | semicoloncolonel | `^prime\-video-.*-semicoloncolonel-.*\.apk$` |
+| prime-video | hoo-dles (2026.11.18.2134) | semicoloncolonel | `^prime\-video-.*-semicoloncolonel-.*\.apk$` |
+| prime-video | morphe-patches (2026-04-27_07-10-JST) | semicoloncolonel | `^prime\-video-.*-semicoloncolonel-.*\.apk$` |
+| proton-mail | morphe-patches (2026-04-27_07-10-JST) | hxreborn | `^proton\-mail-.*-hxreborn-.*\.apk$` |
+| proton-mail | rookie (2026-08-17_19-22-JST) | hxreborn | `^proton\-mail-.*-hxreborn-.*\.apk$` |
+| proton-vpn | hoo (2026-08-17_19-22-JST) | rushiranpise | `^proton\-vpn-.*-rushiranpise-.*\.apk$` |
+| proton-vpn | morphe-patches (2026-04-27_07-10-JST) | rushiranpise | `^proton\-vpn-.*-rushiranpise-.*\.apk$` |
+| proton-vpn | paresh (2026-08-25_16-00-JST) | rushiranpise | `^proton\-vpn-.*-rushiranpise-.*\.apk$` |
+| slack | patch (2026.11.29.0908) | slick | `^slack-.*-slick-.*\.apk$` |
+| smart_launcher | hoo (2026-08-16_19-02-JST) | heval | `^smart_launcher-.*-heval-.*\.apk$` |
+| smart_launcher | hoo-dles (2026.11.18.2134) | heval | `^smart_launcher-.*-heval-.*\.apk$` |
+| smart_launcher | morphe-patches (2026-04-27_07-10-JST) | heval | `^smart_launcher-.*-heval-.*\.apk$` |
+| smart_launcher | patch (2026.11.18.2134) | heval | `^smart_launcher-.*-heval-.*\.apk$` |
+| smartnews | patch (2026.11.29.0908) | haukist | `^smartnews-.*-haukist-.*\.apk$` |
+| soundcloud | hoo (2026-08-17_19-22-JST) | v4n1x | `^soundcloud-.*-v4n1x-.*\.apk$` |
+| soundcloud | hoo (2026-08-17_19-22-JST) | 2kshoka | `^soundcloud-.*-2kshoka-.*\.apk$` |
+| soundcloud | hoo-dles (2026.11.18.2134) | v4n1x | `^soundcloud-.*-v4n1x-.*\.apk$` |
+| soundcloud | hoo-dles (2026.11.18.2134) | 2kshoka | `^soundcloud-.*-2kshoka-.*\.apk$` |
+| soundcloud | morphe-patches (2026-04-27_07-10-JST) | v4n1x | `^soundcloud-.*-v4n1x-.*\.apk$` |
+| soundcloud | morphe-patches (2026-04-27_07-10-JST) | 2kshoka | `^soundcloud-.*-2kshoka-.*\.apk$` |
+| tasker | dropped (2026-04-28_21-37-JST) | heval | `^tasker-.*-heval-.*\.apk$` |
+| threads | rookie (2026-08-17_19-22-JST) | durgesh0505 | `^threads-.*-durgesh0505-.*\.apk$` |
+| tiktok | rookie (2026-08-17_19-22-JST) | icysymmetra | `^tiktok-.*-icysymmetra-.*\.apk$` |
+| tiktok | rookie (2026-08-17_19-22-JST) | hushfeed | `^tiktok-.*-hushfeed-.*\.apk$` |
+| tumblr | rookie (2026-08-17_19-22-JST) | hoomans | `^tumblr-.*-hoomans-.*\.apk$` |
+| twitch | rookie (2026-08-17_19-22-JST) | hoomans | `^twitch-.*-hoomans-.*\.apk$` |
+| twitch | rookie (2026-08-17_19-22-JST) | lurk | `^twitch-.*-lurk-.*\.apk$` |
+| windscribe-vpn | patch (2026.11.29.0908) | rushiranpise | `^windscribe\-vpn-.*-rushiranpise-.*\.apk$` |
+| windy | hoo (2026-08-17_19-22-JST) | amfakh | `^windy-.*-amfakh-.*\.apk$` |
+| windy | hoo-dles (2026.11.18.2134) | amfakh | `^windy-.*-amfakh-.*\.apk$` |
+| wps-office | hoo (2026-08-17_19-22-JST) | gindoki19 | `^wps\-office-.*-gindoki19-.*\.apk$` |
+| wps-office | hoo-dles (2026.11.18.2134) | gindoki19 | `^wps\-office-.*-gindoki19-.*\.apk$` |
+| wps-office | morphe-patches (2026-04-27_07-10-JST) | gindoki19 | `^wps\-office-.*-gindoki19-.*\.apk$` |
+| xodo | gindoki19 (2026.12.23.0527) | bholey | `^xodo-.*-bholey-.*\.apk$` |
+| xodo | hoo (2026-08-17_19-22-JST) | bholey | `^xodo-.*-bholey-.*\.apk$` |
+| xodo | hoo-dles (2026.11.18.2134) | bholey | `^xodo-.*-bholey-.*\.apk$` |
+| xrecorder | hoo (2026-08-17_19-22-JST) | rimixyz | `^xrecorder-.*-rimixyz-.*\.apk$` |
+| xrecorder | hoo (2026-08-17_19-22-JST) | hoodles | `^xrecorder-.*-hoodles-.*\.apk$` |
+| xrecorder | hoo-dles (2026.11.18.2134) | rimixyz | `^xrecorder-.*-rimixyz-.*\.apk$` |
+| xrecorder | hoo-dles (2026.11.18.2134) | hoodles | `^xrecorder-.*-hoodles-.*\.apk$` |
+| yuucho-ninsho | github (2026-04-26_21-58-JST) | rushiranpise-universal | `^yuucho\-ninsho-.*-rushiranpise\-universal-.*\.apk$` |
+| yuucho-ninsho | revanced-patches (2026-04-26_22-14-JST) | rushiranpise-universal | `^yuucho\-ninsho-.*-rushiranpise\-universal-.*\.apk$` |
+| yuucho-ninsho | rushiranpise (2026-09-09_06-32-JST) | rushiranpise-universal | `^yuucho\-ninsho-.*-rushiranpise\-universal-.*\.apk$` |
+| yuucho-ninsho | yuzu (2026-08-08_14-11-JST) | rushiranpise-universal | `^yuucho\-ninsho-.*-rushiranpise\-universal-.*\.apk$` |
+| yuucho-tsucho | github (2026-04-26_21-58-JST) | rushiranpise-universal | `^yuucho\-tsucho-.*-rushiranpise\-universal-.*\.apk$` |
+| yuucho-tsucho | revanced-patches (2026-04-26_22-14-JST) | rushiranpise-universal | `^yuucho\-tsucho-.*-rushiranpise\-universal-.*\.apk$` |
+| yuucho-tsucho | rushiranpise (2026-09-09_06-32-JST) | rushiranpise-universal | `^yuucho\-tsucho-.*-rushiranpise\-universal-.*\.apk$` |
+| yuucho-tsucho | yuzu (2026-08-08_14-11-JST) | rushiranpise-universal | `^yuucho\-tsucho-.*-rushiranpise\-universal-.*\.apk$` |
+
+<!-- END GENERATED MIGRATIONS -->
+
 <!-- BEGIN GENERATED INDEX -->
 
 ## Index

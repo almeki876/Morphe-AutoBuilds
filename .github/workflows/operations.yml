@@ -1262,7 +1262,7 @@ jobs:
             --output Morphe-AutoBuilds-Direct-Download.ja.md
 
       - name: Generate Obtainium Catalog and Import Files
-        run: python3 scripts/generate_obtainium_md.py --json
+        run: python3 scripts/generate_obtainium_md.py --json --history release-history.json
 
       - name: Generate App Status Pages
         run: python3 scripts/generate_app_status_md.py
@@ -1272,7 +1272,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          files="Morphe-AutoBuilds-Direct-Download.md Morphe-AutoBuilds-Direct-Download.ja.md Morphe-AutoBuilds-Obtainium.md obtainium-apps.json obtainium Morphe-AutoBuilds-App-Status.md Morphe-AutoBuilds-App-Status.ja.md"
+          files="Morphe-AutoBuilds-Direct-Download.md Morphe-AutoBuilds-Direct-Download.ja.md Morphe-AutoBuilds-Obtainium.md obtainium-apps.json obtainium-migrations.json obtainium Morphe-AutoBuilds-App-Status.md Morphe-AutoBuilds-App-Status.ja.md"
           if [ -z "$(git status --porcelain -- $files)" ]; then
             echo "Download catalogs are already current."
             exit 0
@@ -1382,7 +1382,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          files="Morphe-AutoBuilds-Direct-Download.md Morphe-AutoBuilds-Direct-Download.ja.md Morphe-AutoBuilds-Obtainium.md obtainium-apps.json obtainium"
+          files="Morphe-AutoBuilds-Direct-Download.md Morphe-AutoBuilds-Direct-Download.ja.md Morphe-AutoBuilds-Obtainium.md obtainium-apps.json obtainium-migrations.json obtainium"
           if [ -z "$(git status --porcelain -- $files)" ]; then
             echo "No repairs to publish."
             exit 0

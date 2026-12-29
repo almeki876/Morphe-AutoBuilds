@@ -600,5 +600,56 @@ class LegAdmissionGateTests(unittest.TestCase):
         self.assertTrue(any("review_after" in e for e in result.errors), result.errors)
 
 
+class ObtainiumMigrationValidationTests(unittest.TestCase):
+    def _validate(self, replacements: list) -> validate_repository.Validation:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "my-patch-config.json").write_text(
+                json.dumps({"patch_list": [{"app_name": "github", "source": "amfakh"}]}),
+                encoding="utf-8",
+            )
+            (root / "obtainium-migrations.json").write_text(
+                json.dumps(
+                    {
+                        "schemaVersion": 1,
+                        "migrations": [
+                            {
+                                "app": "github",
+                                "oldSource": "hoo-dles",
+                                "oldFilter": r"^github-.*-hoo\-dles-.*\.apk$",
+                                "replacements": replacements,
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            result = validate_repository.Validation()
+            with mock.patch.object(validate_repository, "ROOT", root):
+                validate_repository._validate_obtainium_migrations(result)
+            return result
+
+    def test_valid_replacement_is_accepted(self) -> None:
+        result = self._validate(
+            [{"source": "amfakh", "name": "GitHub", "filter": r"^github-.*-amfakh-.*\.apk$"}]
+        )
+        self.assertEqual(result.errors, [])
+
+    def test_replacement_value_types_are_rejected(self) -> None:
+        # Judicial re-audit 2026-12-29: this exact record used to pass.
+        result = self._validate([{"source": 123, "name": None, "filter": ""}])
+        self.assertTrue(
+            any("obtainium-migrations.json is invalid" in e for e in result.errors),
+            result.errors,
+        )
+
+    def test_non_object_replacement_is_rejected(self) -> None:
+        result = self._validate(["amfakh"])
+        self.assertTrue(
+            any("obtainium-migrations.json is invalid" in e for e in result.errors),
+            result.errors,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
