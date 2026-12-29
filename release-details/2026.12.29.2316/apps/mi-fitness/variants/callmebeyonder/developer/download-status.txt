@@ -1,0 +1,39 @@
+app=mi-fitness
+source=callmebeyonder
+source_name=callMeBeyonder + d3vv3
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52538351039
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-29 14:21:01 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/callmebeyonder/morphe-data (JAR-adjacent)
+2026-12-29 14:21:02 cli: INFO: Package name: com.xiaomi.wearable
+2026-12-29 14:21:02 cli: Most common compatible versions:
+2026-12-29 14:21:02 cli: 	3.60.0i [versionCodes: ARM64_V8A=360000, ARMEABI_V7A=360000, X86_64=360000, X86=360000] (5 patches)
+2026-12-29 14:21:02 cli: 
+2026-12-29 14:21:02 list-versions for com.xiaomi.wearable took 1.5s
+2026-12-29 14:21:02 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/callmebeyonder/morphe-data (JAR-adjacent)', 'INFO: Package name: com.xiaomi.wearable', 'Most common compatible versions:', '\t3.60.0i [versionCodes: ARM64_V8A=360000, ARMEABI_V7A=360000, X86_64=360000, X86=360000] (5 patches)']
+2026-12-29 14:21:02 CLI parsed compatible versions: ['360000 (3.60.0i)']
+2026-12-29 14:21:03 📦 Using pre-downloaded tools from tools/callmebeyonder (2 files)
+2026-12-29 14:21:04 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-29 14:21:04 cli: INFO: Package name: com.xiaomi.wearable
+2026-12-29 14:21:04 cli: Most common compatible versions:
+2026-12-29 14:21:04 cli: 	3.60.0i [versionCodes: ARM64_V8A=360000, ARMEABI_V7A=360000, X86_64=360000, X86=360000] (5 patches)
+2026-12-29 14:21:04 cli: 
+2026-12-29 14:21:05 list-versions for com.xiaomi.wearable took 1.4s
+2026-12-29 14:21:05 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.xiaomi.wearable', 'Most common compatible versions:', '\t3.60.0i [versionCodes: ARM64_V8A=360000, ARMEABI_V7A=360000, X86_64=360000, X86=360000] (5 patches)']
+2026-12-29 14:21:05 CLI parsed compatible versions: ['360000 (3.60.0i)']
+2026-12-29 14:21:15 APKPure history metadata status=200 package=com.xiaomi.wearable
+2026-12-29 14:21:15 APKPure history metadata found 20 release row(s) for com.xiaomi.wearable
+2026-12-29 14:21:15 ✓ APKPure resolved patch-required Android identity 360000 (3.60.0i) -> 360000 (3.60.0i) via history API
+2026-12-29 14:21:15 🧩 Patch-compatible release identities for mi-fitness: 360000 (3.60.0i)
+2026-12-29 14:21:19 📦 APK cache hit (GitHub): com.xiaomi.wearable 3.60.0i profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-29 14:21:21 Observed signer certificate SHA-256 for cached-mi-fitness-v3.60.0i.apks: 3fb18466b99ce7dcf5b85d4c326d88b04e076671a01259a143969905d54e0f1a, b031fe98a4dbb0d4d82661787f25de643182b378e9ef632d8adea75aab58f2d8
+2026-12-29 14:21:21 SIGNER_FIRST_OBSERVATION app=mi-fitness provider=unknown signer=3fb18466b99ce7dcf5b85d4c326d88b04e076671a01259a143969905d54e0f1a,b031fe98a4dbb0d4d82661787f25de643182b378e9ef632d8adea75aab58f2d8 date=2026-12-29: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-29 14:21:24 Japanese resources: present (aapt resource configuration)
+2026-12-29 14:21:25 🪪 Verified APK identity: package=com.xiaomi.wearable versionName=3.60.0i versionCode=360000
+2026-12-29 14:21:27 🧾 Recorded base APK source: mi-fitness 3.60.0i -> GitHub Base APK Cache (restored from cache)
+2026-12-29 14:21:27 ⚡ Exact Base APK cache hit for mi-fitness v3.60.0i; skipping Google Play, Tailscale, and mirror providers
+2026-12-29 14:21:28 Downloaded mi-fitness v3.60.0i from the provider chain into base-apk-input/mi-fitness-callmebeyonder-arm64-v8a.apks
+EOF

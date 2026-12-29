@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "claude-toidicakhia-arm64-v8a.apks",
+      "sha256": "bfc18c8c0f49c607c2bbca5db5ad3621d3be017cef003ddf9020ca19ab238ac3",
+      "size": 41293733,
+      "analysis_id": "MTViZjk4YzY5ODU5NmI5ZjQwMzViODhiZmNkZjg1NmE6MTc5ODM4MTc2Mg==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 51,
+      "timeout": 14,
+      "failure": 1,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/bfc18c8c0f49c607c2bbca5db5ad3621d3be017cef003ddf9020ca19ab238ac3/detection",
+      "last_analysis_date": 1798381762,
+      "reanalyzed": false
+    }
+  ]
+}

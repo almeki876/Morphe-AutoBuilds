@@ -1,0 +1,43 @@
+app=apple-music
+source=nich87
+source_name=nich87
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52538351039
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-29 14:18:39 📦 Using pre-downloaded tools from tools/nich87 (2 files)
+2026-12-29 14:18:40 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-29 14:18:41 cli: INFO: Package name: com.apple.android.music
+2026-12-29 14:18:41 cli: Most common compatible versions:
+2026-12-29 14:18:41 cli: 	7.1.0 [versionCodes: ARM64_V8A=1635, ARMEABI_V7A=1635, X86_64=1635, X86=1635] (14 patches)
+2026-12-29 14:18:41 cli: 	7.1.0-beta [versionCodes: ARM64_V8A=1629, ARMEABI_V7A=1629, X86_64=1629, X86=1629] (14 patches)
+2026-12-29 14:18:41 cli: 	7.0.3 [versionCodes: ARM64_V8A=1626, ARMEABI_V7A=1626, X86_64=1626, X86=1626] (13 patches)
+2026-12-29 14:18:41 cli: 	7.0.2 [versionCodes: ARM64_V8A=1624, ARMEABI_V7A=1624, X86_64=1624, X86=1624] (13 patches)
+2026-12-29 14:18:41 cli: 	7.0.1 [versionCodes: ARM64_V8A=1622, ARMEABI_V7A=1622, X86_64=1622, X86=1622] (13 patches)
+2026-12-29 14:18:41 cli: 	7.0.0 [versionCodes: ARM64_V8A=1614, ARMEABI_V7A=1614, X86_64=1614, X86=1614] (13 patches)
+2026-12-29 14:18:41 cli: 
+2026-12-29 14:18:41 list-versions for com.apple.android.music took 1.1s
+2026-12-29 14:18:41 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.apple.android.music', 'Most common compatible versions:', '\t7.1.0 [versionCodes: ARM64_V8A=1635, ARMEABI_V7A=1635, X86_64=1635, X86=1635] (14 patches)', '\t7.1.0-beta [versionCodes: ARM64_V8A=1629, ARMEABI_V7A=1629, X86_64=1629, X86=1629] (14 patches)', '\t7.0.3 [versionCodes: ARM64_V8A=1626, ARMEABI_V7A=1626, X86_64=1626, X86=1626] (13 patches)', '\t7.0.2 [versionCodes: ARM64_V8A=1624, ARMEABI_V7A=1624, X86_64=1624, X86=1624] (13 patches)', '\t7.0.1 [versionCodes: ARM64_V8A=1622, ARMEABI_V7A=1622, X86_64=1622, X86=1622] (13 patches)', '\t7.0.0 [versionCodes: ARM64_V8A=1614, ARMEABI_V7A=1614, X86_64=1614, X86=1614] (13 patches)']
+2026-12-29 14:18:41 CLI parsed compatible versions: ['1635 (7.1.0)', '1629 (7.1.0-beta)', '1626 (7.0.3)', '1624 (7.0.2)', '1622 (7.0.1)', '1614 (7.0.0)']
+2026-12-29 14:19:03 APKPure history metadata status=200 package=com.apple.android.music
+2026-12-29 14:19:03 APKPure history metadata found 20 release row(s) for com.apple.android.music
+2026-12-29 14:19:03 ✓ APKPure resolved patch-required Android identity 1635 (7.1.0) -> 1635 (7.1.0) via history API
+2026-12-29 14:19:03 ✓ APKPure resolved patch-required Android identity 1626 (7.0.3) -> 1626 (7.0.3) via history API
+2026-12-29 14:19:03 ✓ APKPure resolved patch-required Android identity 1624 (7.0.2) -> 1624 (7.0.2) via history API
+2026-12-29 14:19:03 ✓ APKPure resolved patch-required Android identity 1622 (7.0.1) -> 1622 (7.0.1) via history API
+2026-12-29 14:19:03 ✓ APKPure resolved patch-required Android identity 1614 (7.0.0) -> 1614 (7.0.0) via history API
+2026-12-29 14:19:04 APKPure CMS archive found 47 release row(s) for com.apple.android.music
+2026-12-29 14:19:04 Uptodown API byPackagename status=526 package=com.apple.android.music
+2026-12-29 14:19:04 Uptodown API package search status=526 package=com.apple.android.music
+2026-12-29 14:19:06 🧩 Patch-compatible release identities for apple-music: 1635 (7.1.0), 1629 (7.1.0-beta), 1626 (7.0.3), 1624 (7.0.2), 1622 (7.0.1), 1614 (7.0.0)
+2026-12-29 14:19:08 📦 APK cache hit (GitHub): com.apple.android.music 7.1.0 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-29 14:19:09 Observed signer certificate SHA-256 for cached-apple-music-v7.1.0.apks: 771d8674d3d9837c9edf11b11873443998f19105abcecab425ed9b8e6fefff9b, 88ba590ec2e1ea33c4458daf59489faee2cef297a9b4071e18cf82ef531100aa
+2026-12-29 14:19:09 SIGNER_FIRST_OBSERVATION app=apple-music provider=unknown signer=771d8674d3d9837c9edf11b11873443998f19105abcecab425ed9b8e6fefff9b,88ba590ec2e1ea33c4458daf59489faee2cef297a9b4071e18cf82ef531100aa date=2026-12-29: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-29 14:19:11 Japanese resources: present (aapt resource configuration)
+2026-12-29 14:19:12 🪪 Verified APK identity: package=com.apple.android.music versionName=7.1.0 versionCode=1635
+2026-12-29 14:19:13 🧾 Recorded base APK source: apple-music 7.1.0 -> GitHub Base APK Cache (restored from cache)
+2026-12-29 14:19:13 ⚡ Exact Base APK cache hit for apple-music v7.1.0; skipping Google Play, Tailscale, and mirror providers
+2026-12-29 14:19:13 Downloaded apple-music v7.1.0 from the provider chain into base-apk-input/apple-music-nich87-arm64-v8a.apks
+EOF
