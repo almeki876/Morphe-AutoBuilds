@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column cross-checks `run-outcomes-history.jsonl` against publication evidence: OK requires a version and a successful release, intentional holds read Skipped with their reason, and failure/withheld rows are never overwritten by older publication evidence.
 
-- Generated: 2026-12-29 09:38 JST
+- Generated: 2026-12-29 14:17 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -15,13 +15,13 @@ Last built version and last successful release (date and time, JST) for every co
 | YouTube Music | Anddea | `9.45.51` | 2026-12-26 19:24 | OK |
 | YouTube Music | lavinhoque33 | `9.50.51` | 2026-12-28 23:15 | OK |
 | AdGuard | rushiranpise | `4.14.68` | 2026-12-28 23:15 | OK |
-| Prime Video | semicoloncolonel | `3.0.485.4147` | 2026-12-29 09:18 | OK |
+| Prime Video | semicoloncolonel | `3.0.485.4147` | 2026-12-29 14:05 | OK |
 | Duolingo | hxreborn | `6.109.5` | 2026-12-28 23:15 | OK |
 | Nova Launcher | Entree3k | `88600 (8.8.6)` | 2026-12-23 05:27 | OK |
 | Proton VPN | rushiranpise | `5.19.78.0` | 2026-12-28 23:15 | OK |
 | Smart Launcher | heval99 | `6.6 build 031` | 2026-12-28 23:15 | OK |
 | SoundCloud | V4n1X | `2026.11.20-release` | 2026-12-22 07:18 | OK |
-| WPS Office | ginDoki19 | `26.12.1` | 2026-12-28 23:15 | OK |
+| WPS Office | ginDoki19 | `26.12.1` | 2026-12-29 14:05 | OK |
 | MEGA | rushiranpise | `16.12(262370820)(dcdf0a7f27)` | 2026-12-28 23:15 | OK |
 | Proton Mail | hxreborn | `7.12.14` | 2026-12-28 23:15 | OK |
 | ゆうちょ通帳 | rushiranpise universal | `24.0.0` | 2026-12-25 13:07 | OK |
@@ -70,7 +70,7 @@ Last built version and last successful release (date and time, JST) for every co
 | Gboard | vortexnode | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-28 23:15 | OK |
 | Prime Video (Android TV) | ajstrick81 | `6.24.7+v16.0.0.332-allAbis` | 2026-12-28 23:15 | OK |
 | Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.7+v16.0.0.332-allAbis` | 2026-12-28 23:15 | OK |
-| Poweramp | mwbra130 | `build-1031-bundle-play` | 2026-12-28 23:15 | OK |
+| Poweramp | mwbra130 | `build-1031-bundle-play` | 2026-12-29 14:05 | OK |
 | Ninja VPN | rushiranpise | `1.4.7` | 2026-12-28 23:15 | OK |
 | Netflix | ajstrick81 | `13.0.1 build 25028` | 2026-12-28 23:15 | OK |
 | LINE | andrewliang25 | `26.20.0` | 2026-12-26 02:35 | OK |
@@ -103,12 +103,12 @@ Last built version and last successful release (date and time, JST) for every co
 | TimeTree | rico | `15.40.1` | 2026-12-22 07:18 | OK |
 | Audio Editor | mightymichs | `2.01.65.1014` | 2026-12-27 23:16 | OK |
 | Musicolet Cast Plugin | hxreborn | `1.9` | 2026-12-28 23:15 | OK |
-| Tasker | heval99 | `6.6.18` | 2026-12-29 09:18 | OK |
+| Tasker | heval99 | `6.6.18` | 2026-12-29 14:05 | OK |
 | FFmpeg Media Encoder | shuhaibnc | `6.1.3_1` | 2026-12-25 13:07 | OK |
 | Video to MP3 | shuhaibnc | `2.2.7.1` | 2026-12-25 13:07 | OK |
 | XRecorder | hoodles | `2.5.1.1` | 2026-12-24 08:59 | OK |
-| Mi Fitness | callMeBeyonder | `3.60.0i` | 2026-12-29 09:18 | OK |
-| Mi Fitness | d3vv3 | `3.60.0i` | 2026-12-29 09:18 | Included in the callMeBeyonder build |
+| Mi Fitness | callMeBeyonder | `3.60.0i` | 2026-12-29 14:05 | OK |
+| Mi Fitness | d3vv3 | `3.60.0i` | 2026-12-29 14:05 | Included in the callMeBeyonder build |
 | Discord | bettercord | `359.24 - Stable` | 2026-12-26 22:29 | OK |
 | Twitch | lurk | `32.5.0` | 2026-12-26 20:35 | OK |
 | TikTok | hushfeed | `48.3.3` | 2026-12-26 20:35 | OK |
@@ -128,26 +128,26 @@ Last built version and last successful release (date and time, JST) for every co
 | Capcut | kveld9 | `20.8.0` | 2026-12-29 08:41 | OK |
 | Grok | grok-morphe | `1.2.66-release.00` | 2026-12-26 20:35 | OK |
 | Swiftkey | swiftkey-gigaam | `9.13.21.4` | 2026-12-29 09:18 | OK |
-| SoundCloud | 2kshoka | `2026.12.04-release` | 2026-12-29 09:18 | OK |
+| SoundCloud | 2kshoka | `2026.12.04-release` | 2026-12-29 14:05 | OK |
 | Samsung Internet | sbrowserx | `31.0.2.62` | 2026-12-27 10:18 | OK |
-| ChatGPT | loki | `1.2026.349` | 2026-12-29 09:18 | OK |
-| Claude | toidicakhia | `1.261225.19` | 2026-12-28 23:15 | OK |
+| ChatGPT | loki | `1.2026.349` | 2026-12-29 14:05 | OK |
+| Claude | toidicakhia | `1.261225.19` | 2026-12-29 14:05 | OK |
 | Gmail | bearinmindcat | `2026.11.02.1012472355.Release` | 2026-12-29 09:18 | OK |
 | Niconico | al-smilepatch | `9.22.1` | 2026-12-26 20:35 | OK |
 | Nova Launcher | hyzor | `90900 (9.0.9)` | 2026-12-28 23:15 | OK |
 | Simeji | ayufa | `24.0.1` | 2026-12-28 23:15 | OK |
-| Truth Social | semicoloncolonel | `1.29.1` | 2026-12-29 09:18 | OK |
+| Truth Social | semicoloncolonel | `1.29.1` | 2026-12-29 14:05 | OK |
 | Outlook | hxreborn | `5.2647.1` | 2026-12-28 23:15 | OK |
 | Tver | yuubinnkyoku | `7.8.0` | 2026-12-26 20:35 | OK |
-| 1dm | loki | `21.0` | 2026-12-29 09:18 | OK |
-| Swift Backup | okish | `5.1.1` | 2026-12-28 23:15 | OK |
+| 1dm | loki | `21.0` | 2026-12-29 14:05 | OK |
+| Swift Backup | okish | `5.1.1` | 2026-12-29 14:05 | OK |
 | Google Docs | jofslash | `2.26.492.0.all.alldpi` | 2026-12-28 23:15 | OK |
 | Gemini | gemini-microg | `1.0.1029085851` | 2026-12-28 23:15 | OK |
 | Gta San Andreas | gtasa-de | `1.87.0` | — | Skipped — Paid app with no legitimate free APK route; Play build is split-APK + PairIP and the bundle requires a single complete base APK (bundle README). Re-check if a legitimate route appears. |
 | Kimi | madushas | `3.2.6` | 2026-12-29 09:18 | OK |
 | Ninja VPN | madushas | `1.4.8` | 2026-12-29 09:18 | OK |
 | Perplexity | hxreborn | `2.107.0` | 2026-12-28 23:15 | OK |
-| Shein | onemorekyra | `15.0.1` | 2026-12-27 23:16 | OK |
+| Shein | onemorekyra | `15.0.1` | 2026-12-29 14:05 | OK |
 | Meta AI | muse-patches | `21.0.0.28.138` | 2026-12-26 22:29 | OK |
 | AdGuard | heval99 | `4.16.3` | 2026-12-28 23:15 | OK |
 | Minecraft | hajs110208 | — | — | Skipped — Paid app with no legitimate free APK route for com.mojang.minecraftpe; Trial/Education are different packages the bundle does not declare. Re-check if a legitimate route appears. |
@@ -228,7 +228,7 @@ Last built version and last successful release (date and time, JST) for every co
 - **Musicolet**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Bitwarden**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Discord**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Softonic → APKCombo / Last successful: Google Play / Basis: Google Play ok 2 / fail 0 / gate-rejected 0
-- **ChatGPT**: Order: Google Play → GitHub → APKMirror → Softonic → F-Droid → APKPure → Uptodown → Aptoide → APKCombo / Last successful: Google Play / Basis: APKCombo ok 0 / fail 2 / gate-rejected 0; APKMirror ok 0 / fail 2 / gate-rejected 0; APKPure ok 0 / fail 2 / gate-rejected 0; Aptoide ok 0 / fail 2 / gate-rejected 0; F-Droid ok 0 / fail 2 / gate-rejected 0; Google Play ok 1 / fail 2 / gate-rejected 0; Uptodown ok 0 / fail 2 / gate-rejected 0
+- **ChatGPT**: Order: Google Play → GitHub → Softonic → APKMirror → F-Droid → APKPure → Uptodown → Aptoide → APKCombo / Last successful: Google Play / Basis: APKCombo ok 0 / fail 3 / gate-rejected 0; APKMirror ok 0 / fail 3 / gate-rejected 0; APKPure ok 0 / fail 3 / gate-rejected 0; Aptoide ok 0 / fail 3 / gate-rejected 0; F-Droid ok 0 / fail 3 / gate-rejected 0; Google Play ok 1 / fail 2 / gate-rejected 0; Uptodown ok 0 / fail 3 / gate-rejected 0
 - **Claude**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 2 / fail 0 / gate-rejected 0
 - **Yahoo! Transit**: Order: Google Play → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Slack**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 3 / fail 0 / gate-rejected 0
@@ -236,7 +236,7 @@ Last built version and last successful release (date and time, JST) for every co
 - **TimeTree**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 6 / fail 0 / gate-rejected 0
 - **Audio Editor**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Musicolet Cast Plugin**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
-- **Tasker**: Order: Google Play → GitHub → APKMirror → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid / Last successful: APKPure / Basis: APKMirror ok 0 / fail 11 / gate-rejected 0; APKPure ok 11 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 3 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
+- **Tasker**: Order: Google Play → GitHub → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid → APKMirror / Last successful: APKPure / Basis: APKMirror ok 0 / fail 12 / gate-rejected 0; APKPure ok 11 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 3 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
 - **FFmpeg Media Encoder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 0 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 1 / gate-rejected 0; Google Play ok 14 / fail 0 / gate-rejected 0
 - **Video to MP3**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Mi Fitness**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
