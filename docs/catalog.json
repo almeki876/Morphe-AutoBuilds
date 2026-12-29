@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-29T23:33:53+09:00",
+ "generatedAt": "2026-12-30T06:27:55+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -1697,7 +1697,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "ajstrick81",
@@ -1711,7 +1711,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "akshayykadam",
@@ -1719,13 +1719,13 @@
    "url": "https://github.com/Akshayykadam/PixelBoard",
    "repo": "Akshayykadam/PixelBoard",
    "author": "Akshayykadam",
-   "stars": 2373,
+   "stars": 2397,
    "description": "Unlock Google 11's Gemini \"Rambler\" Natural Voice Dictation & AI Writing Tools on ANY Android phone. No root required.",
    "avatar": "https://avatars.githubusercontent.com/u/97009989?u=039f7c737c4d2a97a201052e6a448a9caabc3abb&v=4&s=128",
    "accent": "#31375c",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "al-smilepatch",
@@ -1739,7 +1739,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "amfakh",
@@ -1753,7 +1753,7 @@
    "accent": "#828688",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "anddea",
@@ -1761,13 +1761,13 @@
    "url": "https://github.com/anddea/revanced-patches",
    "repo": "anddea/revanced-patches",
    "author": "anddea",
-   "stars": 1986,
+   "stars": 1987,
    "description": "🧩 Patches for ReVanced",
    "avatar": "https://avatars.githubusercontent.com/u/70171475?v=4&s=128",
    "accent": "#d88ad5",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "andrewliang25",
@@ -1775,13 +1775,13 @@
    "url": "https://github.com/andrewliang25/morphe-patches",
    "repo": "andrewliang25/morphe-patches",
    "author": "andrewliang25",
-   "stars": 204,
+   "stars": 203,
    "description": "Andrew's Patches",
    "avatar": "https://avatars.githubusercontent.com/u/47963624?u=66a914474115321cabcf2bde830ff44fcaa82d5e&v=4&s=128",
    "accent": "#5876c2",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "ayufa",
@@ -1795,7 +1795,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "bearinmindcat",
@@ -1803,13 +1803,13 @@
    "url": "https://github.com/bearinmindcat/morphe-patches",
    "repo": "bearinmindcat/morphe-patches",
    "author": "bearinmindcat",
-   "stars": 478,
+   "stars": 479,
    "description": "",
    "avatar": null,
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "bettercord",
@@ -1823,7 +1823,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "bholeykabhakt",
@@ -1837,7 +1837,7 @@
    "accent": "#b19977",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "callmebeyonder",
@@ -1851,7 +1851,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "dh6k",
@@ -1865,7 +1865,7 @@
    "accent": "#665d8d",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "dieroboter",
@@ -1873,13 +1873,13 @@
    "url": "https://github.com/dieroboter/morphe-patches",
    "repo": "dieroboter/morphe-patches",
    "author": "dieroboter",
-   "stars": 13,
+   "stars": 14,
    "description": "Personal patch bundle for Morphe",
    "avatar": "https://avatars.githubusercontent.com/u/87614015?u=0ec62e84082c5ffd18f269b0d2d0faeb82149036&v=4&s=128",
    "accent": "#85748b",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "docbt",
@@ -1893,7 +1893,7 @@
    "accent": "#6e4e20",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "durgesh0505",
@@ -1907,7 +1907,7 @@
    "accent": "#e284dc",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "dyno0311",
@@ -1921,7 +1921,7 @@
    "accent": "#9881df",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "entree3k",
@@ -1935,7 +1935,7 @@
    "accent": "#92b4a8",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "euthopiar",
@@ -1949,7 +1949,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "fluffy",
@@ -1963,7 +1963,7 @@
    "accent": "#22c79f",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "gemini-microg",
@@ -1977,7 +1977,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "gindoki19",
@@ -1991,7 +1991,7 @@
    "accent": "#9e8063",
    "host": "gitlab",
    "starsSource": "gitlab API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "grok-morphe",
@@ -2005,7 +2005,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "gtasa-de",
@@ -2019,7 +2019,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "hajs110208",
@@ -2033,7 +2033,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "haukist",
@@ -2047,7 +2047,7 @@
    "accent": "#d19cd8",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "heval99",
@@ -2055,13 +2055,13 @@
    "url": "https://github.com/heval99/Heval-Morphe-Patches",
    "repo": "heval99/Heval-Morphe-Patches",
    "author": "heval99",
-   "stars": 175,
+   "stars": 176,
    "description": "Custom Morphe patches by heval99",
    "avatar": "https://avatars.githubusercontent.com/u/111246900?u=76c5b490a6dcaeabd629fed61f335a904cc31acb&v=4&s=128",
    "accent": "#93a160",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "hoodles",
@@ -2075,7 +2075,7 @@
    "accent": "#68975a",
    "host": "codeberg",
    "starsSource": "codeberg API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "hoomans",
@@ -2089,7 +2089,7 @@
    "accent": "#966e52",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "hushfeed",
@@ -2097,13 +2097,13 @@
    "url": "https://github.com/SysAdminDoc/HushFeed",
    "repo": "SysAdminDoc/HushFeed",
    "author": "SysAdminDoc",
-   "stars": 571,
+   "stars": 573,
    "description": "",
    "avatar": null,
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "hushtelegram",
@@ -2117,7 +2117,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "hxreborn",
@@ -2125,13 +2125,13 @@
    "url": "https://github.com/hxreborn/morphe-patches",
    "repo": "hxreborn/morphe-patches",
    "author": "hxreborn",
-   "stars": 971,
+   "stars": 976,
    "description": "🧩 Android patches for Viber, BeReal, MovieBox, Proton Mail, Proton VPN, TeraBox and more. AMOLED themes, ad removal and premium unlocks for 200+ apps with Morphe.",
    "avatar": "https://avatars.githubusercontent.com/u/32096750?u=bf4c96a47acdd191b477547787010f0bf310c017&v=4&s=128",
    "accent": "#b0beb3",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "hyzor",
@@ -2145,7 +2145,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "icysymmetra",
@@ -2159,7 +2159,7 @@
    "accent": "#512f40",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "jasonwu1994",
@@ -2167,13 +2167,13 @@
    "url": "https://github.com/jasonwu1994/Gboard-patches",
    "repo": "jasonwu1994/Gboard-patches",
    "author": "jasonwu1994",
-   "stars": 1512,
+   "stars": 1511,
    "description": "Morphe patches for Gboard with practical upgrades for global users and Taiwan-focused enhancements.",
    "avatar": "https://avatars.githubusercontent.com/u/21318815?v=4&s=128",
    "accent": "#d781a3",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "jofslash",
@@ -2187,7 +2187,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "kazexor",
@@ -2201,7 +2201,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "kiraio-moe",
@@ -2215,7 +2215,7 @@
    "accent": "#ac8467",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "lavinhoque33",
@@ -2229,7 +2229,7 @@
    "accent": "#9ce5cb",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "loki",
@@ -2237,13 +2237,13 @@
    "url": "https://github.com/lokesh-sparrow/loki-patches",
    "repo": "lokesh-sparrow/loki-patches",
    "author": "lokesh-sparrow",
-   "stars": 162,
+   "stars": 164,
    "description": "",
    "avatar": null,
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "lurk",
@@ -2257,7 +2257,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "madushas",
@@ -2271,7 +2271,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "mightymichs",
@@ -2285,7 +2285,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "morphe",
@@ -2293,13 +2293,13 @@
    "url": "https://github.com/MorpheApp/morphe-patches",
    "repo": "MorpheApp/morphe-patches",
    "author": "MorpheApp",
-   "stars": 5942,
+   "stars": 5945,
    "description": "Morphe Patches",
    "avatar": "https://avatars.githubusercontent.com/u/246280111?v=4&s=128",
    "accent": "#53a6c2",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "muse-patches",
@@ -2313,7 +2313,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "mwbra130",
@@ -2327,7 +2327,7 @@
    "accent": "#dfb18a",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "nanbeimerco",
@@ -2341,7 +2341,7 @@
    "accent": "#dc9dc2",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "nekogryphou",
@@ -2355,7 +2355,7 @@
    "accent": "#bc7c6e",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "nich87",
@@ -2369,7 +2369,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "okish",
@@ -2383,7 +2383,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "onemorekyra",
@@ -2397,7 +2397,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "onmitsu",
@@ -2411,7 +2411,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "paresh-maheshwari",
@@ -2425,7 +2425,7 @@
    "accent": "#acada4",
    "host": "gitlab",
    "starsSource": "gitlab API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "patchlab",
@@ -2439,7 +2439,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "proteus",
@@ -2453,7 +2453,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "quantro100",
@@ -2467,7 +2467,7 @@
    "accent": "#d6a57e",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "rico957",
@@ -2481,7 +2481,7 @@
    "accent": "#d8a7e0",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "rimixyz",
@@ -2495,7 +2495,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "rookieenough",
@@ -2509,7 +2509,7 @@
    "accent": "#39752f",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "rushiranpise",
@@ -2523,7 +2523,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "rushiranpise-universal",
@@ -2537,7 +2537,7 @@
    "accent": "#3053ca",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "sbrowserx",
@@ -2551,7 +2551,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "semicoloncolonel",
@@ -2565,7 +2565,7 @@
    "accent": "#a17b53",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "shaun-the-sheep-patches",
@@ -2579,7 +2579,7 @@
    "accent": "#69dcd9",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "shuhaibnc",
@@ -2593,7 +2593,7 @@
    "accent": "#1c447b",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "slick-morphe",
@@ -2607,7 +2607,7 @@
    "accent": "#24658a",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "spicetify",
@@ -2621,7 +2621,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "swiftkey-gigaam",
@@ -2635,7 +2635,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "toidicakhia",
@@ -2649,7 +2649,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "v4n1x",
@@ -2663,7 +2663,7 @@
    "accent": "#53019e",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "venusisjaded",
@@ -2677,7 +2677,7 @@
    "accent": "#98cde5",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "vortexnode",
@@ -2685,13 +2685,13 @@
    "url": "https://github.com/vortexnode/GboardSamsung",
    "repo": "vortexnode/GboardSamsung",
    "author": "vortexnode",
-   "stars": 96,
+   "stars": 97,
    "description": "The best of Google. The feel of Samsung.",
    "avatar": "https://avatars.githubusercontent.com/u/270004956?u=26fa9de3146755719f547d19c18271971701101a&v=4&s=128",
    "accent": "#5c5b56",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "yuubinnkyoku",
@@ -2705,7 +2705,7 @@
    "accent": null,
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "zimza1abim",
@@ -2719,7 +2719,7 @@
    "accent": "#cc8dc2",
    "host": "github",
    "starsSource": "github API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   },
   {
    "id": "kveld9",
@@ -2733,7 +2733,7 @@
    "accent": null,
    "host": "codeberg",
    "starsSource": "codeberg API (direct)",
-   "starsUpdatedAt": "2026-12-29"
+   "starsUpdatedAt": "2026-12-30"
   }
  ],
  "legs": [
