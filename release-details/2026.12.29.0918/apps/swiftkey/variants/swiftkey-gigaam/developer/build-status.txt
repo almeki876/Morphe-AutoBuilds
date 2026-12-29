@@ -1,0 +1,95 @@
+app=swiftkey
+source=swiftkey-gigaam
+source_name=swiftkey-gigaam
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52415330874
+apk=swiftkey-arm64-v8a-swiftkey-gigaam-v9.13.21.4.apk
+
+traceback_or_error_tail<<EOF
+INFO: Skipping disabled: Clipboard with Mac (default)
+INFO: Skipping disabled: iOS emoji (default)
+INFO: Skipping disabled: Custom layouts (Tanh / Kirhe / space arrows) (default)
+INFO: Skipping disabled: Extra symbols on layouts (default)
+INFO: Skipping disabled: Layout Studio (visual layout editor) (default)
+INFO: Skipping disabled: Install alongside the original (default)
+INFO: Skipping disabled: Hide space bar logo (default)
+INFO: Skipping disabled: Key press ripple (default)
+INFO: Skipping disabled: Keys Cafe effects (default)
+INFO: Skipping disabled: Debug: export mod screens for ADB (default)
+INFO: Skipping disabled: Capital I (default)
+INFO: Skipping disabled: Rainbow swipe trail (default)
+INFO: Skipping disabled: Two-finger input (default)
+INFO: Skipping disabled: Hint watermarks (default)
+INFO: Skipping disabled: iOS key sounds (default)
+INFO: Skipping disabled: GigaAM Ukrainian (default)
+INFO: Applying 10 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 4521 files can be decoded
+INFO: Executing patches
+INFO: Building instruction indexes for 22024 classes...
+INFO: Applied: Disable telemetry and tracking
+INFO: Applied: Extra keyboard themes
+INFO: Applied: Keep clipboard history forever
+INFO: Applied: Keyboard height limit
+INFO: Applied: Legacy Arabic 123 layout
+INFO: Applied: Offline GigaAM v4 voice input
+INFO: Applied: SwiftKey Reborn branding
+INFO: Applied: Text editing panel
+INFO: Applied: Theme Studio (live style.json editor)
+INFO: Applied: Toolbar settings
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 3380 unchanged extension classes to 1 DEX files
+INFO: Changed 46 of 25407 classes to mutable
+INFO: Writing 46 new classes to new DEX files
+INFO: Processing 46 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-swiftkey-arm64-v8a/patching-1798504172008/patcher/patched/newDex
+INFO: Stripped 43 modified and 0 removed classes from 2 original DEX files
+INFO: Carried the baseline profile over to 3 DEX files
+INFO: Compiling modified resources
+INFO: extractNativeLibs changed to true, restaging native libraries
+INFO: Decoded 13 of 4521 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 1491 of 7199 values in 6 files, 15 resource files and 0 configurations of patches for com.touchtype.swiftkey
+INFO: Reusing 4436 unchanged archive entries, rebuilding 17 entries, dropping 13 entries, leaving out 8 replaced entries
+INFO: Resource APK scan: 200ms write: 1.9s
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/swiftkey-arm64-v8a-patch-v9.13.21.4.apk
+INFO: Patching took 6.7 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-swiftkey-arm64-v8a.json
+2026-12-29 00:29:39 Anddea custom icon proof skipped for swiftkey-arm64-v8a-patch-v9.13.21.4.apk (APP_NAME='swiftkey', SOURCE='swiftkey-gigaam')
+2026-12-29 00:29:39 Validated patched APK: 114681164 bytes (ABIs: arm64-v8a)
+2026-12-29 00:29:43 Normalized patched APK ZIP headers
+2026-12-29 00:29:44 Anddea custom icon proof skipped for swiftkey-arm64-v8a-patch-v9.13.21.4.apk (APP_NAME='swiftkey', SOURCE='swiftkey-gigaam')
+2026-12-29 00:29:44 Japanese resources: present (aapt resource configuration)
+2026-12-29 00:29:44 patched output identity mismatch: verified com.touchtype.swiftkey 9.13.21.4 (1236598848)
+2026-12-29 00:29:44 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-29 00:29:44 [SIZE] patched: 111163369 bytes (swiftkey-arm64-v8a-patch-v9.13.21.4.apk)
+2026-12-29 00:29:44 versionCode floor for com.touchtype.swiftkey: 1236598848 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-29 00:29:47 Japanese resources: present (aapt resource configuration)
+2026-12-29 00:29:47 signed output identity mismatch: verified com.touchtype.swiftkey 9.13.21.4 (1236598848)
+2026-12-29 00:29:48 [SIZE] signed: 112172728 bytes (swiftkey-arm64-v8a-swiftkey-gigaam-v9.13.21.4.apk)
+✅ APK built: swiftkey-arm64-v8a-swiftkey-gigaam-v9.13.21.4.apk
+✅ Built arm64-v8a: swiftkey-arm64-v8a-swiftkey-gigaam-v9.13.21.4.apk
+
+🎯 1 APK(s) built for 'swiftkey':
+   📱 swiftkey-arm64-v8a-swiftkey-gigaam-v9.13.21.4.apk
+EOF
+
+error_lines<<EOF
+Description: Stops first-level telemetry recording and upload, Adjust attribution, Crashlytics, Firebase Sessions, legacy Google Analytics and exception reports. Push notifications and the multi-purpose background service keep working.
+2026-12-29 00:29:30 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

@@ -1,0 +1,77 @@
+app=kimi
+source=madushas
+source_name=madushas
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52415330874
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-29 00:19:48 📦 Using pre-downloaded tools from tools/madushas (2 files)
+2026-12-29 00:19:52 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-29 00:19:53 cli: INFO: Package name: com.moonshot.kimichat
+2026-12-29 00:19:53 cli: Most common compatible versions:
+2026-12-29 00:19:53 cli: 	3.2.3 [versionCodes: ARM64_V8A=395] (10 patches)
+2026-12-29 00:19:53 cli: 	3.2.5 [versionCodes: ARM64_V8A=397] (10 patches)
+2026-12-29 00:19:53 cli: 	3.2.6 [versionCodes: ARM64_V8A=398] (10 patches)
+2026-12-29 00:19:53 cli: 
+2026-12-29 00:19:53 list-versions for com.moonshot.kimichat took 5.1s
+2026-12-29 00:19:53 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.moonshot.kimichat', 'Most common compatible versions:', '\t3.2.3 [versionCodes: ARM64_V8A=395] (10 patches)', '\t3.2.5 [versionCodes: ARM64_V8A=397] (10 patches)', '\t3.2.6 [versionCodes: ARM64_V8A=398] (10 patches)']
+2026-12-29 00:19:53 CLI parsed compatible versions: ['398 (3.2.6)', '397 (3.2.5)', '395 (3.2.3)']
+2026-12-29 00:20:26 APKPure history metadata status=200 package=com.moonshot.kimichat
+2026-12-29 00:20:26 APKPure history metadata found 20 release row(s) for com.moonshot.kimichat
+2026-12-29 00:20:26 ✓ APKPure resolved patch-required Android identity 398 (3.2.6) -> 398 (3.2.6) via history API
+2026-12-29 00:20:26 ✓ APKPure resolved patch-required Android identity 397 (3.2.5) -> 397 (3.2.5) via history API
+2026-12-29 00:20:26 ✓ APKPure resolved patch-required Android identity 395 (3.2.3) -> 395 (3.2.3) via history API
+2026-12-29 00:20:26 🧩 Patch-compatible release identities for kimi: 398 (3.2.6), 397 (3.2.5), 395 (3.2.3)
+2026-12-29 00:20:26 🧩 kimi: latest compatible 3.2.6 is not cached but an older compatible version is; trying the bundle-specified latest through the providers first
+2026-12-29 00:20:26 versionCode resolution source for com.moonshot.kimichat 3.2.6: explicit-candidate
+2026-12-29 00:20:26 🔐 Trying fast gplaydl Google Play path: package=com.moonshot.kimichat exact-versionCode=398 (3.2.6)
+2026-12-29 00:20:27 ⚠️  Fast gplaydl failed for com.moonshot.kimichat: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-29 00:20:27 🔐 Downloading current release through playfetch Google Play: package=com.moonshot.kimichat device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-29 00:20:28 📥 playfetch payload progress: files=1 bytes=0
+2026-12-29 00:20:29 📥 playfetch payload progress: files=1 bytes=18874224
+2026-12-29 00:20:29 📥 playfetch payload progress: files=1 bytes=46136992
+2026-12-29 00:20:30 📥 playfetch payload progress: files=2 bytes=60955082
+2026-12-29 00:20:30 📥 playfetch payload progress: files=3 bytes=83657454
+2026-12-29 00:20:31 📥 playfetch payload progress: files=4 bytes=83751916
+2026-12-29 00:20:40 Observed signer certificate SHA-256 for com.moonshot.kimichat-google-play.apks: 12d315dfaf119f44a08b9c2255d795722cc4850fd80024a27b977cdf87f0a69a, ffe237c0e032ca5d2ee217d685edf253382ac7c54316b5b7b7b099e40dbbec3b
+2026-12-29 00:20:40 SIGNER_FIRST_OBSERVATION app=kimi provider=google-play signer=12d315dfaf119f44a08b9c2255d795722cc4850fd80024a27b977cdf87f0a69a,ffe237c0e032ca5d2ee217d685edf253382ac7c54316b5b7b7b099e40dbbec3b date=2026-12-29: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-29 00:20:41 Japanese resources: present (aapt resource configuration)
+2026-12-29 00:20:41 ✅ playfetch Google Play hashes and manifest verified: package=com.moonshot.kimichat versionName=3.2.5 versionCode=397 files=3
+2026-12-29 00:20:43 Observed signer certificate SHA-256 for com.moonshot.kimichat-google-play.apks: 12d315dfaf119f44a08b9c2255d795722cc4850fd80024a27b977cdf87f0a69a, ffe237c0e032ca5d2ee217d685edf253382ac7c54316b5b7b7b099e40dbbec3b
+2026-12-29 00:20:43 ⚠️  playfetch current release did not satisfy exact 398 (3.2.6) for com.moonshot.kimichat; trying apkeep
+2026-12-29 00:20:43 🔐 Downloading current release through apkeep Google Play: package=com.moonshot.kimichat device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2026-12-29 00:20:45 📥 apkeep payload progress: files=3 bytes=67338441
+2026-12-29 00:20:46 📥 apkeep payload progress: files=3 bytes=83749405
+2026-12-29 00:20:54 Observed signer certificate SHA-256 for com.moonshot.kimichat-google-play.apks: 12d315dfaf119f44a08b9c2255d795722cc4850fd80024a27b977cdf87f0a69a, ffe237c0e032ca5d2ee217d685edf253382ac7c54316b5b7b7b099e40dbbec3b
+2026-12-29 00:20:55 Japanese resources: present (aapt resource configuration)
+2026-12-29 00:20:55 ✅ apkeep Google Play manifest verified: package=com.moonshot.kimichat versionName=3.2.5 versionCode=397
+2026-12-29 00:20:57 Observed signer certificate SHA-256 for com.moonshot.kimichat-google-play.apks: 12d315dfaf119f44a08b9c2255d795722cc4850fd80024a27b977cdf87f0a69a, ffe237c0e032ca5d2ee217d685edf253382ac7c54316b5b7b7b099e40dbbec3b
+2026-12-29 00:20:57 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2026-12-29 00:21:22    clone/patch/build finished in 25s
+2026-12-29 00:21:29    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 7s
+2026-12-29 00:21:32 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2026-12-29 00:21:32 🔐 Retrying Google Play with a fresh local JP device profile: package=com.moonshot.kimichat exact-versionCode=398 (3.2.6)
+2026-12-29 00:21:34 📥 gplaydl payload progress: files=3 bytes=6246917
+2026-12-29 00:21:34 📥 gplaydl payload progress: files=3 bytes=13676865
+2026-12-29 00:21:35 📥 gplaydl payload progress: files=3 bytes=29823974
+2026-12-29 00:21:35 📥 gplaydl payload progress: files=3 bytes=39861060
+2026-12-29 00:21:36 📥 gplaydl payload progress: files=3 bytes=57814861
+2026-12-29 00:21:36 📥 gplaydl payload progress: files=3 bytes=66283121
+2026-12-29 00:21:37 📥 gplaydl payload progress: files=3 bytes=76947137
+2026-12-29 00:21:37 📥 gplaydl payload progress: files=3 bytes=81470681
+2026-12-29 00:21:38 📥 gplaydl payload progress: files=3 bytes=85508143
+2026-12-29 00:21:38 gplaydl collected 3 APK file(s) for com.moonshot.kimichat: com.moonshot.kimichat-398-config.arm64_v8a.apk, com.moonshot.kimichat-398-config.xxhdpi.apk, com.moonshot.kimichat-398.apk
+2026-12-29 00:21:47 Observed signer certificate SHA-256 for com.moonshot.kimichat-google-play.apks: 12d315dfaf119f44a08b9c2255d795722cc4850fd80024a27b977cdf87f0a69a, ffe237c0e032ca5d2ee217d685edf253382ac7c54316b5b7b7b099e40dbbec3b
+2026-12-29 00:21:47 Japanese resources: present (aapt resource configuration)
+2026-12-29 00:21:48 🪪 Verified APK identity: package=com.moonshot.kimichat versionName=3.2.6 versionCode=398
+2026-12-29 00:21:48 📥 Staged integrity-checked APK cache candidate: com.moonshot.kimichat 3.2.6 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-29 00:21:49 🧾 Recorded base APK source: kimi 3.2.6 -> aurora-google-play
+2026-12-29 00:21:49 ✅ Google Play selected as APK origin for kimi v3.2.6
+2026-12-29 00:21:50 Downloaded kimi v3.2.6 from the provider chain into base-apk-input/kimi-madushas-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-29 00:20:27 ⚠️  Fast gplaydl failed for com.moonshot.kimichat: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurat
+EOF

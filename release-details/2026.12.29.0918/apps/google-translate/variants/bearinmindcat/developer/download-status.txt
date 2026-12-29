@@ -1,0 +1,31 @@
+app=google-translate
+source=bearinmindcat
+source_name=bearinmindcat
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52415330874
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-29 00:21:19 📦 Using pre-downloaded tools from tools/bearinmindcat (2 files)
+2026-12-29 00:21:22 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-29 00:21:24 cli: INFO: Package name: com.google.android.apps.translate
+2026-12-29 00:21:24 cli: Most common compatible versions:
+2026-12-29 00:21:24 cli: 	10.44.66.1019099605.2-release (3 patches)
+2026-12-29 00:21:24 cli: 
+2026-12-29 00:21:24 list-versions for com.google.android.apps.translate took 4.3s
+2026-12-29 00:21:24 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.translate', 'Most common compatible versions:', '\t10.44.66.1019099605.2-release (3 patches)']
+2026-12-29 00:21:24 CLI parsed compatible versions: ['10.44.66.1019099605.2-release']
+2026-12-29 00:21:30 APKPure history metadata status=200 package=com.google.android.apps.translate
+2026-12-29 00:21:30 APKPure history metadata found 20 release row(s) for com.google.android.apps.translate
+2026-12-29 00:21:30 ✓ APKPure resolved patch-required Android identity 10.44.66.1019099605.2-release -> 701136002 (10.44.66.1019099605.2-release) via history API
+2026-12-29 00:21:30 🧩 Patch-compatible release identities for google-translate: 701136002 (10.44.66.1019099605.2-release)
+2026-12-29 00:21:32 📦 APK cache hit (GitHub): com.google.android.apps.translate 10.44.66.1019099605.2-release profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-29 00:21:33 Observed signer certificate SHA-256 for cached-google-translate-v10.44.66.1019099605.2-release.apk: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a
+2026-12-29 00:21:33 SIGNER_FIRST_OBSERVATION app=google-translate provider=unknown signer=3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a date=2026-12-29: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-29 00:21:34 Japanese resources: present (aapt resource configuration)
+2026-12-29 00:21:34 🪪 Verified APK identity: package=com.google.android.apps.translate versionName=10.44.66.1019099605.2-release versionCode=701136002
+2026-12-29 00:21:34 🧾 Recorded base APK source: google-translate 10.44.66.1019099605.2-release -> GitHub Base APK Cache (restored from cache)
+2026-12-29 00:21:34 ⚡ Exact Base APK cache hit for google-translate v10.44.66.1019099605.2-release; skipping Google Play, Tailscale, and mirror providers
+2026-12-29 00:21:34 Downloaded google-translate v10.44.66.1019099605.2-release from the provider chain into base-apk-input/google-translate-bearinmindcat-arm64-v8a.apk
+EOF

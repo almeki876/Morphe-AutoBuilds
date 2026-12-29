@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "google-translate-bearinmindcat-arm64-v8a.apk",
+      "sha256": "143f5ae9c73359d1f839ab09370396e10077e168900b734eee4b5922f591d54b",
+      "size": 57000542,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 66,
+      "timeout": 1,
+      "failure": 0,
+      "unsupported": 7,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/143f5ae9c73359d1f839ab09370396e10077e168900b734eee4b5922f591d54b/detection",
+      "last_analysis_date": 1798216432,
+      "reanalyzed": false
+    }
+  ]
+}

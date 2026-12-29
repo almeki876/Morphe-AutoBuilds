@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "swiftkey-swiftkey-gigaam-arm64-v8a.apks",
+      "sha256": "b90a9e230050df90bc5c715f8c43f4bcf756143599d9d80c4fb6c77eb7c36f83",
+      "size": 28171540,
+      "analysis_id": "NzdjNjFiNzdjZjdhNWJhMWJjOWMwZTRhNjBmMWQwNDY6MTc5ODMzNTkzNQ==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 61,
+      "timeout": 5,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/b90a9e230050df90bc5c715f8c43f4bcf756143599d9d80c4fb6c77eb7c36f83/detection",
+      "last_analysis_date": 1798335935,
+      "reanalyzed": false
+    }
+  ]
+}

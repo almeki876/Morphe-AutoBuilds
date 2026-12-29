@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "google-maps-bearinmindcat-arm64-v8a.apks",
+      "sha256": "212801a728c2b91e8fd8130b5f29a4f9cd37c79f7501e4f9e83ce613ee5e9c07",
+      "size": 57780464,
+      "analysis_id": "MzM0NmUyNGQ4MTljZThmZjVjYzIzMzEyNmE5YzdkNGU6MTc5ODI4NTE2NA==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 58,
+      "timeout": 8,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/212801a728c2b91e8fd8130b5f29a4f9cd37c79f7501e4f9e83ce613ee5e9c07/detection",
+      "last_analysis_date": 1798285164,
+      "reanalyzed": false
+    }
+  ]
+}

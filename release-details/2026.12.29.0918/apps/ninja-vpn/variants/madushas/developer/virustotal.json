@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "ninja-vpn-madushas-arm64-v8a.apks",
+      "sha256": "9653e78814022001fb870ed591373985b2311f5c39b3e26d72e88c67e304b562",
+      "size": 16974102,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 63,
+      "timeout": 2,
+      "failure": 1,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/9653e78814022001fb870ed591373985b2311f5c39b3e26d72e88c67e304b562",
+      "last_analysis_date": 1798285998,
+      "reanalyzed": false
+    }
+  ]
+}
