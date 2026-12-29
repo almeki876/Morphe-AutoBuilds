@@ -807,13 +807,44 @@ def successful_builds(root: Path = BUILD_RESULTS_DIR) -> tuple[set[str], set[str
     return successful_sources, successful_apps
 
 
+def _recorded_source_release_withdrawn(source: str, recorded: str) -> bool:
+    """Host proof that a source's recorded release was withdrawn.
+
+    Reuses check_upstream_sources' release-by-tag probe (404 only);
+    an unknown source or any probe failure is ambiguous and returns
+    False, so the monotonicity guard below keeps the recorded tag.
+    """
+    try:
+        from scripts import check_upstream_sources
+
+        sources, _failures = (
+            check_upstream_sources.iter_sources_with_errors()
+        )
+        for spec in sources:
+            if spec["name"] == source:
+                return check_upstream_sources._recorded_release_withdrawn(
+                    spec, recorded
+                )
+    except Exception:
+        return False
+    return False
+
+
 def advance_successful_source_tags(
     state: dict,
     resolved_tags: dict,
     successful_sources: set[str],
     failed_sources: set[str],
+    recorded_withdrawn=None,
 ) -> None:
-    """Persist only exact patch tags used by successful matrix builds."""
+    """Persist only exact patch tags used by successful matrix builds.
+
+    ``recorded_withdrawn(source, recorded)`` may prove the recorded
+    release was withdrawn upstream; only then may a successful build
+    on an older resolved tag rewind the record (2026-12-29
+    #1784/#1787 -- otherwise the dead tag stays recorded and every
+    later check re-detects the same withdrawal as an update).
+    """
     for source in sorted(successful_sources - failed_sources - {"morphe"}):
         raw_value = resolved_tags.get(source)
         value = str(raw_value or "").strip()
@@ -830,13 +861,33 @@ def advance_successful_source_tags(
                 # revert, stale SOURCE_TAGS_JSON, pinned manual run)
                 # must not silently rewind the recorded anchor —
                 # the old tag would resurrect ghost rebuilds and a
-                # superseded toolchain fallback.
+                # superseded toolchain fallback.  The one exception
+                # is a recorded release proven withdrawn upstream
+                # (host 404, re-proved here at persist time): the
+                # successful build on the older tag is the new
+                # anchor, and keeping the dead tag would re-detect
+                # the withdrawal as an update every cycle.
+                withdrawn = False
+                if recorded_withdrawn is not None:
+                    try:
+                        withdrawn = bool(
+                            recorded_withdrawn(source, str(existing))
+                        )
+                    except Exception:
+                        withdrawn = False
+                if not withdrawn:
+                    print(
+                        f"::warning::Resolved patch tag {value!r} for source "
+                        f"{source} is older than the recorded {existing!r}; "
+                        "keeping the recorded tag."
+                    )
+                    continue
                 print(
-                    f"::warning::Resolved patch tag {value!r} for source "
-                    f"{source} is older than the recorded {existing!r}; "
-                    "keeping the recorded tag."
+                    f"Recorded patch tag {existing!r} for source "
+                    f"{source} was withdrawn upstream (release lookup "
+                    f"returned 404); recording the successful build's "
+                    f"tag {value!r}."
                 )
-                continue
             state[source] = value
         else:
             print(
@@ -1698,6 +1749,7 @@ def main(argv: list[str] | None = None) -> None:
         resolved_source_tags,
         successful_sources,
         failed_sources | blocked_sources,
+        recorded_withdrawn=_recorded_source_release_withdrawn,
     )
 
     withheld = withheld_pairs()

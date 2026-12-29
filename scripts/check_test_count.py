@@ -367,7 +367,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2026-12-29 capcut kazexor -> kveld9 source switch (+3:
 # test_capcut_kveld_20261229 registration coherence)
 # -- floor 3405 + 3 = 3408.
-MINIMUM_DISCOVERED_TESTS = 3408
+# 2026-12-29 #1784/#1787 withdrawn recorded release adoption +
+# parse_candidate letter-name round-trip (+11:
+# test_fix1784_20261229)
+# -- floor 3408 + 11 = 3419.
+MINIMUM_DISCOVERED_TESTS = 3419
 
 
 def count_discovered(root: Path = ROOT) -> int:

@@ -344,6 +344,14 @@ class OlderUpstreamTagTests(unittest.TestCase):
                     "resolve_source_tag",
                     return_value="v1.9.1",
                 ),
+                # Recorded release still exists (no proven
+                # withdrawal): the fail-loud path below.  Without
+                # this mock the probe would hit the real host.
+                mock.patch.object(
+                    check_upstream_sources,
+                    "_recorded_release_withdrawn",
+                    return_value=False,
+                ),
                 mock.patch.dict(
                     os.environ,
                     {

@@ -206,6 +206,12 @@ class DetectionHealthTests(unittest.TestCase):
                 mock.patch.object(
                     check_upstream_sources, "resolve_source_tag", side_effect=resolve
                 ),
+                # No proven withdrawal by default: older-than-
+                # recorded stays fail-loud and no test hits a host.
+                mock.patch.object(
+                    check_upstream_sources, "_recorded_release_withdrawn",
+                    return_value=False,
+                ),
                 mock.patch.dict(os.environ, env),
             ):
                 rc = check_upstream_sources.main()

@@ -41,7 +41,13 @@ def cli_version_codes(raw: str | None) -> tuple[str, ...]:
             codes.append(code)
     return tuple(codes)
 _CODE_AND_NAME_RE = re.compile(
-    r"^(?P<code>\d+)\s+\((?P<name>\d[^()]*)\)(?:\s+.*)?$"
+    # The name may start with a letter: non-digit versionNames are
+    # general (Poweramp ``1031004 (build-1031-bundle-play)`` is the
+    # recorded describe() form).  Requiring a digit made that form
+    # fail to round-trip -- the whole string became the name with
+    # code=None, its order key folded in both numbers, and a newer
+    # build read as a downgrade (2026-12-29 #1784/#1787).
+    r"^(?P<code>\d+)\s+\((?P<name>[A-Za-z0-9][^()]*)\)(?:\s+.*)?$"
 )
 _NAME_AND_CODE_RE = re.compile(
     r"^(?P<name>\d[\w.+ -]*?)\((?P<code>\d+)\)\s*$"

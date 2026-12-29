@@ -291,6 +291,7 @@ class CatalogConsistencyTests(unittest.TestCase):
                     "google-docs×jofslash",
                     "gemini×gemini-microg",
                     "meta-ai×muse-patches",
+                    "capcut×kveld9",
                     "discord×bettercord"):
             self.assertNotIn(f"未リリース?: {leg}", site.WARN_ALLOW)
             self.assertNotIn(f"パッチ記録なし: {leg}", site.WARN_ALLOW)

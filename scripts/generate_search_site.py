@@ -56,11 +56,6 @@ WARN_ALLOW = {
     "パッチ記録なし: minecraft×hajs110208",
     "未リリース?: swift-backup×okish",
     "パッチ記録なし: swift-backup×okish",
-    # capcut×kveld9: source switched 2026-12-29 (kazexor dropped
-    # the package); remove these two entries once the first kveld9
-    # build publishes and the catalog shows the leg OK.
-    "未リリース?: capcut×kveld9",
-    "パッチ記録なし: capcut×kveld9",
     # Samsung Keyboard is not listed on Google Play (Galaxy Store
     # only), so no Play icon can be fetched.
     "アイコンなし: Samsung Keyboard",

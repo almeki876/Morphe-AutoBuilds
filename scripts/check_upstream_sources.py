@@ -33,15 +33,25 @@ issue + recorded exclusion; detected updates still dispatch):
 a newer plain-version release with no accepted patch bundle (asset
 format/naming change, e.g. revanced-anddea v5.0.0 shipping only
 ``.reseam`` while detection kept reporting the old bundle tag as
-UNCHANGED), a resolved tag older than the recorded tag (withdrawn
-release, channel/test tag stuck, ordering mismatch), an upstream
+UNCHANGED), a resolved tag older than the recorded tag whose
+recorded release still exists or whose withdrawal cannot be proven
+(channel/test tag stuck, ordering mismatch), an upstream
 tag held back by a tools-manifest pin the auto-follow did not move
 (pin lag), an upstream repository that redirects to a different
 owner/repo than ``sources/*.json`` registers (moved/renamed; the
 issue names the exact correction, identity is never guessed), and
 duplicate registered source names.  Safe auto-correction stays with
 the existing mechanisms (pin auto-follow, state persist); ambiguous
-identity changes surface as errors for a decision.
+identity changes surface as errors for a decision.  One proven
+exception (2026-12-29 #1784/#1787): when the resolved tag is older
+than the recorded tag AND the recorded release is proven withdrawn
+(the host's release-by-tag endpoint answers 404 for the recorded
+tag, while the same repository just resolved a bundle release), the
+resolved tag is adopted as an update with a health note instead of
+a failure -- keeping the dead recorded tag in ``source_tags`` made
+every downstream download 404, excluded the source, and degraded
+version-pinned detection.  A recorded release that exists, or any
+ambiguous probe result, keeps the fail-loud behaviour above.
 
 Reseam bundles (owner decision 2026-12-26): ``.reseam`` is an
 accepted patch bundle format (anddea legs build through the
@@ -119,6 +129,53 @@ def _release_order_key(tag: object, published_at: object) -> tuple:
     plain = re.match(r"v?\d", text, re.IGNORECASE) is not None
     key = version_name_order_key(text)
     return (plain, key is not None, key or ((0,), 0, 0), str(published_at or ""))
+
+
+def _recorded_release_withdrawn(source: dict, previous: str) -> bool:
+    """True only when the host proves the recorded release is gone.
+
+    The release-by-tag endpoint for the recorded tag must answer
+    404.  That is proof of withdrawal only in context: the caller
+    reaches here after the same repository successfully resolved a
+    bundle release, so the repository itself is reachable and the
+    404 is about this tag, not a private/renamed repository.  A
+    release that exists (200, draft or not), any other HTTP status,
+    and any transport error are ambiguous and return False, keeping
+    the fail-loud older-than-recorded failure.
+    """
+    owner = str(source.get("owner") or "")
+    repo = str(source.get("repo") or "")
+    if not owner or not repo or not previous:
+        return False
+    tag = quote(previous, safe="")
+    headers = {"User-Agent": "Morphe-AutoBuilds"}
+    if source.get("codeberg"):
+        url = (
+            f"https://codeberg.org/api/v1/repos/{owner}/{repo}"
+            f"/releases/tags/{tag}"
+        )
+    elif source.get("gitlab"):
+        project = quote(f"{owner}/{repo}", safe="")
+        url = (
+            f"https://gitlab.com/api/v4/projects/{project}"
+            f"/releases/{tag}"
+        )
+    else:
+        url = (
+            f"https://api.github.com/repos/{owner}/{repo}"
+            f"/releases/tags/{tag}"
+        )
+        headers["Accept"] = "application/vnd.github+json"
+        token = os.environ.get("GITHUB_TOKEN", "").strip()
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+    try:
+        _urlopen_json(Request(url, headers=headers))
+    except HTTPError as error:
+        return error.code == 404
+    except Exception:
+        return False
+    return False
 
 
 def _is_older_than_recorded(current: str, previous: str) -> bool:
@@ -688,29 +745,47 @@ def _run() -> int:
                 "reason": "no published release with a patch bundle found",
             })
         elif _is_older_than_recorded(current, previous):
-            # PDCA P-37: a resolved tag older than the recorded one
-            # (old-line hotfix, withdrawn release) is not an update.
-            # Marking it UPDATED rebuilt the source every cycle while
-            # the persist guard refused to rewind the record.  The
-            # recorded tag still goes into source_tags (reaudit-2
-            # M-2): omitting the source made downstream resolution
-            # re-resolve it and revive the old bundle in any build
-            # dispatched for other reasons.
-            source_tags[source] = previous
-            # Not an update, but not silent either (2026-12-25):
-            # a resolved tag older than recorded means the recorded
-            # release was withdrawn/renamed, a channel/test tag is
-            # stuck in state, or ordering disagrees with upstream.
-            # Every such cycle used to pass green while the source
-            # never updated again.
-            reason = (
-                f"resolved tag {current} is older than recorded "
-                f"{previous}; recorded release may be withdrawn or "
-                "renamed, or a channel/test tag is stuck in state; "
-                "not treating as an update"
-            )
-            print(f"ERROR: {source}: {reason}")
-            failures.append({"source": source, "reason": reason})
+            if _recorded_release_withdrawn(source_spec, previous):
+                # Proven withdrawal (2026-12-29 #1784/#1787): the
+                # recorded release is gone (host 404) and the
+                # resolved tag carries a patch bundle, so adopt it
+                # as an update: the rebuild proves it, and the
+                # persist guard re-proves the withdrawal before
+                # rewinding the record.  A health note, not a
+                # failure -- nothing is broken once the dead tag
+                # stops being handed downstream.
+                source_tags[source] = current
+                updated_sources.append(source)
+                note = (
+                    f"recorded release {previous} was withdrawn "
+                    f"upstream (release lookup returned 404); "
+                    f"adopting resolved tag {current} as an update"
+                )
+                print(f"UPDATED: {source}: {previous} -> {current} ({note})")
+                health_notes.append({"source": source, "note": note})
+            else:
+                # PDCA P-37: a resolved tag older than the recorded
+                # one (old-line hotfix, channel/test tag stuck,
+                # ordering mismatch, or a withdrawal that could not
+                # be proven) is not an update.  Marking it UPDATED
+                # rebuilt the source every cycle while the persist
+                # guard refused to rewind the record.  The recorded
+                # tag still goes into source_tags (reaudit-2 M-2):
+                # omitting the source made downstream resolution
+                # re-resolve it and revive the old bundle in any
+                # build dispatched for other reasons.
+                source_tags[source] = previous
+                # Not an update, but not silent either (2026-12-25):
+                # every such cycle used to pass green while the
+                # source never updated again.
+                reason = (
+                    f"resolved tag {current} is older than recorded "
+                    f"{previous}; recorded release may be withdrawn or "
+                    "renamed, or a channel/test tag is stuck in state; "
+                    "not treating as an update"
+                )
+                print(f"ERROR: {source}: {reason}")
+                failures.append({"source": source, "reason": reason})
         elif current != previous:
             source_tags[source] = current
             updated_sources.append(source)
