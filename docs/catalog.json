@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-29T08:55:25+09:00",
+ "generatedAt": "2026-12-29T09:39:00+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -1719,7 +1719,7 @@
    "url": "https://github.com/Akshayykadam/PixelBoard",
    "repo": "Akshayykadam/PixelBoard",
    "author": "Akshayykadam",
-   "stars": 2317,
+   "stars": 2322,
    "description": "Unlock Google 11's Gemini \"Rambler\" Natural Voice Dictation & AI Writing Tools on ANY Android phone. No root required.",
    "avatar": "https://avatars.githubusercontent.com/u/97009989?u=039f7c737c4d2a97a201052e6a448a9caabc3abb&v=4&s=128",
    "accent": "#31375c",
@@ -2829,14 +2829,14 @@
    "app": "1dm",
    "bundle": "loki",
    "version": "21.0",
-   "updatedAt": "2026-12-27T23:52:10+09:00",
+   "updatedAt": "2026-12-29T09:37:29+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.2316/1dm-arm64-v8a-loki-v21.0.apk",
-     "releaseTag": "2026.12.27.2316",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/1dm-arm64-v8a-loki-v21.0.apk",
+     "releaseTag": "2026.12.29.0918",
      "isOld": false
     }
    ],
@@ -2845,16 +2845,16 @@
      "name": "Remove 1DM+ promotions",
      "source": "loki",
      "sourceUrl": "https://github.com/lokesh-sparrow/loki-patches",
-     "sourceTag": "v3.12.0",
-     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.0",
+     "sourceTag": "v3.12.1",
+     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
      "description": null
     },
     {
      "name": "Remove ads (1DM)",
      "source": "loki",
      "sourceUrl": "https://github.com/lokesh-sparrow/loki-patches",
-     "sourceTag": "v3.12.0",
-     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.0",
+     "sourceTag": "v3.12.1",
+     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
      "description": null
     }
    ],
@@ -2882,13 +2882,13 @@
    "patchCount": 2,
    "availablePatchCount": 2,
    "outputPackage": "idm.internet.download.manager",
-   "patchRecordTag": "2026.12.27.2316",
+   "patchRecordTag": "2026.12.29.0918",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v3.12.0",
-   "bundleReleaseUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.0",
-   "releaseTag": "2026.12.27.2316",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.27.2316",
+   "bundleVersion": "v3.12.1",
+   "bundleReleaseUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
+   "releaseTag": "2026.12.29.0918",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
    "belowSupported": false
   },
   {
@@ -4261,16 +4261,16 @@
   {
    "app": "brave-nightly",
    "bundle": "dh6k",
-   "version": "1.104.11",
-   "updatedAt": "2026-12-25T16:23:26+09:00",
+   "version": "1.104.31",
+   "updatedAt": "2026-12-29T09:37:29+09:00",
    "status": "OK",
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.59cbfa2feb58ea622da9640d%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22Brave%20Nightly%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ebrave%5C%5C%5C%5C-nightly-.%2A-dh6k-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/brave-nightly-arm64-v8a-dh6k-v1.104.11.apk",
-     "releaseTag": "2026.12.25.1547",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/brave-nightly-arm64-v8a-dh6k-v1.104.31.apk",
+     "releaseTag": "2026.12.29.0918",
      "isOld": false
     }
    ],
@@ -4278,8 +4278,8 @@
    "supportedVersion": null,
    "bundleUpdatedAt": "2026-12-17T18:01:19+09:00",
    "availablePatchCount": 2,
-   "releaseTag": "2026.12.25.1547",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.25.1547",
+   "releaseTag": "2026.12.29.0918",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
    "patches": [
     {
      "name": "Brave Origin",
@@ -4328,7 +4328,7 @@
    "outputPackage": "com.brave.browser_nightly",
    "bundleVersion": "v1.10.0",
    "bundleReleaseUrl": "https://github.com/dh6k/morphe-patches/releases/tag/v1.10.0",
-   "patchRecordTag": "2026.12.25.1547",
+   "patchRecordTag": "2026.12.29.0918",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "excludedSummary": {
@@ -4782,14 +4782,14 @@
    "app": "chatgpt",
    "bundle": "loki",
    "version": "1.2026.349",
-   "updatedAt": "2026-12-27T23:52:10+09:00",
+   "updatedAt": "2026-12-29T09:37:29+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.2316/chatgpt-arm64-v8a-loki-v1.2026.349.apk",
-     "releaseTag": "2026.12.27.2316",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/chatgpt-arm64-v8a-loki-v1.2026.349.apk",
+     "releaseTag": "2026.12.29.0918",
      "isOld": false
     }
    ],
@@ -4798,40 +4798,40 @@
      "name": "Export chats as Markdown (ChatGPT)",
      "source": "loki",
      "sourceUrl": "https://github.com/lokesh-sparrow/loki-patches",
-     "sourceTag": "v3.12.0",
-     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.0",
+     "sourceTag": "v3.12.1",
+     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
      "description": null
     },
     {
      "name": "Hide ads (ChatGPT)",
      "source": "loki",
      "sourceUrl": "https://github.com/lokesh-sparrow/loki-patches",
-     "sourceTag": "v3.12.0",
-     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.0",
+     "sourceTag": "v3.12.1",
+     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
      "description": null
     },
     {
      "name": "Hide upgrade prompts (ChatGPT)",
      "source": "loki",
      "sourceUrl": "https://github.com/lokesh-sparrow/loki-patches",
-     "sourceTag": "v3.12.0",
-     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.0",
+     "sourceTag": "v3.12.1",
+     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
      "description": null
     },
     {
      "name": "Remove screenshot detection (ChatGPT)",
      "source": "loki",
      "sourceUrl": "https://github.com/lokesh-sparrow/loki-patches",
-     "sourceTag": "v3.12.0",
-     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.0",
+     "sourceTag": "v3.12.1",
+     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
      "description": null
     },
     {
      "name": "Remove telemetry (ChatGPT)",
      "source": "loki",
      "sourceUrl": "https://github.com/lokesh-sparrow/loki-patches",
-     "sourceTag": "v3.12.0",
-     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.0",
+     "sourceTag": "v3.12.1",
+     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
      "description": null
     }
    ],
@@ -4879,13 +4879,13 @@
    "patchCount": 11,
    "availablePatchCount": 11,
    "outputPackage": "com.openai.chatgpt",
-   "patchRecordTag": "2026.12.27.2316",
+   "patchRecordTag": "2026.12.29.0918",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v3.12.0",
-   "bundleReleaseUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.0",
-   "releaseTag": "2026.12.27.2316",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.27.2316",
+   "bundleVersion": "v3.12.1",
+   "bundleReleaseUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
+   "releaseTag": "2026.12.29.0918",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
    "belowSupported": false
   },
   {
@@ -8608,15 +8608,15 @@
    "app": "gboard",
    "bundle": "jasonwu1994",
    "version": "18.8.3.1022711984-release-arm64-v8a",
-   "updatedAt": "2026-12-29T00:01:48+09:00",
+   "updatedAt": "2026-12-29T09:37:29+09:00",
    "status": "OK",
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.b6624ff18963f71b25728a0b%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22Gboard%20%28Jason%20%2B%20Adobo%20%2B%20Morning-Entree%29%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3A%20true%2C%20%5C%22verifyLatestTag%5C%22%3A%20false%2C%20%5C%22fallbackToOlderReleases%5C%22%3A%20true%2C%20%5C%22filterReleaseTitlesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22filterReleaseNotesByRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22githubBuildVerificationMode%5C%22%3A%20%5C%22off%5C%22%2C%20%5C%22sortMethodChoice%5C%22%3A%20%5C%22date%5C%22%2C%20%5C%22useLatestAssetDateAsReleaseDate%5C%22%3A%20false%2C%20%5C%22trackOnly%5C%22%3A%20false%2C%20%5C%22onDemandOnly%5C%22%3A%20false%2C%20%5C%22exemptFromBackgroundUpdates%5C%22%3A%20false%2C%20%5C%22skipUpdateNotifications%5C%22%3A%20false%2C%20%5C%22versionStringSource%5C%22%3A%20%5C%22default%5C%22%2C%20%5C%22versionExtractionRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22matchGroupToUse%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22versionDetection%5C%22%3A%20%5C%22pseudo%5C%22%2C%20%5C%22invertAPKFilter%5C%22%3A%20false%2C%20%5C%22autoApkFilterByArch%5C%22%3A%20true%2C%20%5C%22shizukuPretendToBeGooglePlay%5C%22%3A%20false%2C%20%5C%22allowInsecure%5C%22%3A%20false%2C%20%5C%22refreshBeforeDownload%5C%22%3A%20false%2C%20%5C%22enableVirusTotalScan%5C%22%3A%20false%2C%20%5C%22includeZips%5C%22%3A%20false%2C%20%5C%22zippedApkFilterRegEx%5C%22%3A%20%5C%22%5C%22%2C%20%5C%22includeTarballs%5C%22%3A%20false%2C%20%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%20%5C%22enforceGitHubAttestations%5C%22%3A%20false%2C%20%5C%22releaseDateAsVersion%5C%22%3A%20false%2C%20%5C%22releaseTitleAsVersion%5C%22%3A%20false%2C%20%5C%22extractVersionFromAssetName%5C%22%3A%20false%2C%20%5C%22releaseCommitShaAsVersion%5C%22%3A%20false%2C%20%5C%22useVersionCodeAsOSVersion%5C%22%3A%20false%2C%20%5C%22apkFilterRegEx%5C%22%3A%20%5C%22%5Egboard-.%2A-jason-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk",
-     "releaseTag": "2026.12.28.2315",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/gboard-arm64-v8a-jason-v18.8.3.1022711984-release-arm64-v8a.apk",
+     "releaseTag": "2026.12.29.0918",
      "isOld": false
     }
    ],
@@ -8624,543 +8624,543 @@
    "supportedVersion": "18.8.3.1022711984-release-arm64-v8a",
    "bundleUpdatedAt": "2026-12-24T08:41:03+09:00",
    "availablePatchCount": 111,
-   "releaseTag": "2026.12.28.2315",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.28.2315",
+   "releaseTag": "2026.12.29.0918",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
    "patches": [
     {
      "name": "AI Writing Tools",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Add Gboard Signature Bypass",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Advanced Voice Typing",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Backspace Repeat Haptic Feedback",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Backup & Restore",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Block tracking and analytics",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Clipboard Custom Character Limit",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Clipboard Enhancements",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Close Proactive Suggestions",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Custom Keyboard Colors",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Custom Symbols",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Custom Theme",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Developer options",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Dictionaries & Predictions",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Disable One-Handed Mode on Long-Press Enter",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Disable telemetry & federated learning",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Emoji Kitchen Browse",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Emojis, stickers & GIFs Tab Order",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Enable Inline Autofill Suggestions",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Enable OCR / Scan Text",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Enable Undo feature",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Enable accessibility layout",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Enable cursor trackpad mode",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Enable split keyboard",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "English QWERTY Up-Flick Uppercase",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Enter Key Tasker Event",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "FTP Server",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Floating Web Search",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Frosted Glass",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "G Logo on Spacebar",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Glide Trail Customization",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Grammar Checker",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Hide Long-Press Accents",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Incognito Mode Toggle",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Inline Suggestions",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Key Shape Selection",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Keypress Vibration Intensity Control",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Latin Globe Key Ignore Interval",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Long-Press Editing Shortcuts",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Modern Keypress Haptics",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Rambler AI Write & Saved Prompts",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Rambler App Context",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Rambler Contact Names",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Rambler Cursor-Aware Editing",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Rambler Custom Instructions",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Rambler Personal Dictionary",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Rambler Productivity Tools",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Rambler Waveform Animation",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Remove promotional banners",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Rounded Keyboard Panel",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Second Toolbar Row",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Settings Homepage Override",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Shift + Backspace Forward Delete",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Show All Emoji",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Simple Calculator",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Snippets & Scripts",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Swipe Down to Dismiss Keyboard",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "SwipeSelection",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Toolbar Editing Buttons",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Top Toolbar Item Count",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Use Bluetooth Microphone",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Web Clipboard",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Zhuyin Bottom Row Key Sizes",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Zhuyin Quick Traditional/Simplified Toggle",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Zhuyin Slide Input",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Package Rename",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     },
     {
      "name": "Favemoji",
      "source": "jason",
      "sourceUrl": "https://github.com/jasonwu1994/Gboard-patches",
-     "sourceTag": "v5.3.0-dev.2",
-     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
+     "sourceTag": "v5.3.0",
+     "sourceTagUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
      "description": null
     }
    ],
@@ -9344,9 +9344,9 @@
     }
    ],
    "outputPackage": "dev.jason.com.google.android.inputmethod.latin",
-   "bundleVersion": "v5.3.0-dev.2",
-   "bundleReleaseUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0-dev.2",
-   "patchRecordTag": "2026.12.28.2315",
+   "bundleVersion": "v5.3.0",
+   "bundleReleaseUrl": "https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.3.0",
+   "patchRecordTag": "2026.12.29.0918",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "excludedSummary": {
@@ -10287,14 +10287,14 @@
    "app": "gmail",
    "bundle": "bearinmindcat",
    "version": "2026.11.02.1012472355.Release",
-   "updatedAt": "2026-12-27T19:13:51+09:00",
+   "updatedAt": "2026-12-29T09:37:29+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.1901/gmail-arm64-v8a-bearinmindcat-v2026.11.02.1012472355.Release.apk",
-     "releaseTag": "2026.12.27.1901",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/gmail-arm64-v8a-bearinmindcat-v2026.11.02.1012472355.Release.apk",
+     "releaseTag": "2026.12.29.0918",
      "isOld": false
     }
    ],
@@ -10303,80 +10303,104 @@
      "name": "Block remote images",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
+     "description": null
+    },
+    {
+     "name": "Block tracking pixels",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Extra compact list",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Hide AI",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
+     "description": null
+    },
+    {
+     "name": "Hide Compose button",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Hide ads",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
+     "description": null
+    },
+    {
+     "name": "Hide sender pictures",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Hide upsells",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Mark as read in notifications",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Open to All inboxes",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Remove telemetry",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Strip link trackers",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Turn off Smart Compose",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     }
    ],
@@ -10404,17 +10428,17 @@
     "defaultOff": 4,
     "other": 0
    },
-   "appliedPatchCount": 10,
-   "patchCount": 10,
-   "availablePatchCount": 10,
+   "appliedPatchCount": 13,
+   "patchCount": 13,
+   "availablePatchCount": 13,
    "outputPackage": "com.google.android.gm",
-   "patchRecordTag": "2026.12.27.1901",
+   "patchRecordTag": "2026.12.29.0918",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v2.10.8",
-   "bundleReleaseUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
-   "releaseTag": "2026.12.27.1901",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.27.1901",
+   "bundleVersion": "v2.11.0",
+   "bundleReleaseUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
+   "releaseTag": "2026.12.29.0918",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
    "belowSupported": false
   },
   {
@@ -10538,14 +10562,14 @@
    "app": "google-maps",
    "bundle": "bearinmindcat",
    "version": "26.44.06.1006895251",
-   "updatedAt": "2026-12-26T22:37:12+09:00",
+   "updatedAt": "2026-12-29T09:37:29+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2229/google-maps-arm64-v8a-bearinmindcat-v26.44.06.1006895251.apk",
-     "releaseTag": "2026.12.26.2229",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/google-maps-arm64-v8a-bearinmindcat-v26.44.06.1006895251.apk",
+     "releaseTag": "2026.12.29.0918",
      "isOld": false
     }
    ],
@@ -10554,280 +10578,304 @@
      "name": "120 refresh rate",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Account sheet cleanup",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Any media app",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Avoid Flock cameras",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Better offline maps",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Black theme",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Blue pin",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Bypass Play Services checks",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Change app name",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Change package name",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
+     "description": null
+    },
+    {
+     "name": "Current locality",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Customization screen",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Don't duck media for voice guidance",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
+     "description": null
+    },
+    {
+     "name": "Drive with Waze",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Flock cameras",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Follow playing media",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Hide ads and clutter",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Hide reviews",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Legacy icon",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Light map",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Location provider toggle",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Map region",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Media panel can be closed",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Offline saved places",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Proxy",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Rectangle shapes",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Remove permissions",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Remove sign-in prompts",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Remove telemetry",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Review counts in navigation search",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Speed cameras",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Speeding chime",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
+     "description": null
+    },
+    {
+     "name": "Swipe to switch media app",
+     "source": "bearinmindcat",
+     "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Trim account menu",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Waze alerts",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "WhatsApp button",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Zoom controls in navigation",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Power saving mode",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     }
    ],
@@ -10847,17 +10895,17 @@
     "defaultOff": 2,
     "other": 0
    },
-   "appliedPatchCount": 35,
-   "patchCount": 35,
-   "availablePatchCount": 35,
+   "appliedPatchCount": 38,
+   "patchCount": 38,
+   "availablePatchCount": 38,
    "outputPackage": "org.ungoogled.android.apps.maps",
-   "patchRecordTag": "2026.12.26.2229",
+   "patchRecordTag": "2026.12.29.0918",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v2.10.8",
-   "bundleReleaseUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
-   "releaseTag": "2026.12.26.2229",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2229",
+   "bundleVersion": "v2.11.0",
+   "bundleReleaseUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
+   "releaseTag": "2026.12.29.0918",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
    "belowSupported": false
   },
   {
@@ -11362,14 +11410,14 @@
    "app": "google-translate",
    "bundle": "bearinmindcat",
    "version": "10.44.66.1019099605.2-release",
-   "updatedAt": "2026-12-26T21:24:14+09:00",
+   "updatedAt": "2026-12-29T09:37:29+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2035/google-translate-arm64-v8a-bearinmindcat-v10.44.66.1019099605.2-release.apk",
-     "releaseTag": "2026.12.26.2035",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/google-translate-arm64-v8a-bearinmindcat-v10.44.66.1019099605.2-release.apk",
+     "releaseTag": "2026.12.29.0918",
      "isOld": false
     }
    ],
@@ -11378,24 +11426,24 @@
      "name": "Hide AI",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Remove sign-in prompts",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     },
     {
      "name": "Remove telemetry",
      "source": "bearinmindcat",
      "sourceUrl": "https://github.com/bearinmindcat/morphe-patches",
-     "sourceTag": "v2.10.8",
-     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
+     "sourceTag": "v2.11.0",
+     "sourceTagUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
      "description": null
     }
    ],
@@ -11419,13 +11467,13 @@
    "patchCount": 3,
    "availablePatchCount": 3,
    "outputPackage": "com.google.android.apps.translate",
-   "patchRecordTag": "2026.12.26.2035",
+   "patchRecordTag": "2026.12.29.0918",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v2.10.8",
-   "bundleReleaseUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.10.8",
-   "releaseTag": "2026.12.26.2035",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2035",
+   "bundleVersion": "v2.11.0",
+   "bundleReleaseUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.0",
+   "releaseTag": "2026.12.29.0918",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
    "belowSupported": false
   },
   {
@@ -12398,15 +12446,15 @@
   {
    "app": "kimi",
    "bundle": "madushas",
-   "version": "3.2.5",
-   "updatedAt": "2026-12-26T21:24:14+09:00",
+   "version": "3.2.6",
+   "updatedAt": "2026-12-29T09:37:29+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2035/kimi-arm64-v8a-madushas-v3.2.5.apk",
-     "releaseTag": "2026.12.26.2035",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/kimi-arm64-v8a-madushas-v3.2.6.apk",
+     "releaseTag": "2026.12.29.0918",
      "isOld": false
     }
    ],
@@ -12415,80 +12463,80 @@
      "name": "Bypass PairIP license check",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     },
     {
      "name": "Disable trackers",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     },
     {
      "name": "Enable debug panels",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     },
     {
      "name": "Google Sign-In support",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     },
     {
      "name": "Morphe settings",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     },
     {
      "name": "Morphe settings entry",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     },
     {
      "name": "Show gated models (UI only)",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     },
     {
      "name": "Strip ad identifiers",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     },
     {
      "name": "Suppress premium promotions",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     },
     {
      "name": "Unlock AB features (UI only)",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     }
    ],
@@ -12532,25 +12580,29 @@
     {
      "name": "Disable root checks",
      "reason": "[runtime-skipped] RootBeer"
+    },
+    {
+     "name": "Block Play Store updates",
+     "reason": "[runtime-skipped-default] default"
     }
    ],
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.7fd072326ba90720e14f278e%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Kimi%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ekimi-.%2A-madushas-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D",
    "excludedSummary": {
-    "total": 10,
-    "defaultOff": 8,
+    "total": 11,
+    "defaultOff": 9,
     "other": 2
    },
    "appliedPatchCount": 10,
    "patchCount": 12,
    "availablePatchCount": 12,
    "outputPackage": "com.moonshot.kimichat",
-   "patchRecordTag": "2026.12.26.2035",
+   "patchRecordTag": "2026.12.29.0918",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v1.4.3",
-   "bundleReleaseUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
-   "releaseTag": "2026.12.26.2035",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2035",
+   "bundleVersion": "v1.5.0",
+   "bundleReleaseUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
+   "releaseTag": "2026.12.29.0918",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
    "belowSupported": false
   },
   {
@@ -13391,15 +13443,15 @@
    "app": "mi-fitness",
    "bundle": "callmebeyonder",
    "version": "3.60.0i",
-   "updatedAt": "2026-12-29T00:01:48+09:00",
+   "updatedAt": "2026-12-29T09:37:29+09:00",
    "status": "OK",
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.f0a9fa0413617f4e686affab%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22Mi%20Fitness%20%28callMeBeyonder%20%2B%20d3vv3%29%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Emi%5C%5C%5C%5C-fitness-.%2A-callmebeyonder-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/mi-fitness-arm64-v8a-callmebeyonder-v3.60.0i.apk",
-     "releaseTag": "2026.12.28.2315",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/mi-fitness-arm64-v8a-callmebeyonder-v3.60.0i.apk",
+     "releaseTag": "2026.12.29.0918",
      "isOld": false
     }
    ],
@@ -13407,8 +13459,8 @@
    "supportedVersion": "3.60.0i",
    "bundleUpdatedAt": "2026-12-25T01:37:10+09:00",
    "availablePatchCount": 9,
-   "releaseTag": "2026.12.28.2315",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.28.2315",
+   "releaseTag": "2026.12.29.0918",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
    "patches": [
     {
      "name": "Disable Crashlytics",
@@ -13488,7 +13540,7 @@
    "bundleVersion": "v1.47.0",
    "bundleReleaseUrl": "https://github.com/callMeBeyonder/morphe-patches/releases/tag/v1.47.0",
    "outputPackage": "com.xiaomi.wearable",
-   "patchRecordTag": "2026.12.28.2315",
+   "patchRecordTag": "2026.12.29.0918",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "excludedSummary": {
@@ -14216,14 +14268,14 @@
    "app": "ninja-vpn",
    "bundle": "madushas",
    "version": "1.4.8",
-   "updatedAt": "2026-12-26T21:24:14+09:00",
+   "updatedAt": "2026-12-29T09:37:29+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.2035/ninja-vpn-arm64-v8a-madushas-v1.4.8.apk",
-     "releaseTag": "2026.12.26.2035",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/ninja-vpn-arm64-v8a-madushas-v1.4.8.apk",
+     "releaseTag": "2026.12.29.0918",
      "isOld": false
     }
    ],
@@ -14232,64 +14284,64 @@
      "name": "Debloat manifest",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     },
     {
      "name": "Disable prompts",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     },
     {
      "name": "Disable trackers",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     },
     {
      "name": "Hide Pro servers",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     },
     {
      "name": "Morphe settings",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     },
     {
      "name": "Remove ads",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     },
     {
      "name": "Server favourites & hidden",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     },
     {
      "name": "Subscription UI only (cosmetic)",
      "source": "madushas",
      "sourceUrl": "https://github.com/madushas/morphe-patches-custom",
-     "sourceTag": "v1.4.3",
-     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
+     "sourceTag": "v1.5.0",
+     "sourceTagUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
      "description": null
     }
    ],
@@ -14333,25 +14385,29 @@
     {
      "name": "Disable root checks",
      "reason": "[runtime-skipped] RootBeer"
+    },
+    {
+     "name": "Block Play Store updates",
+     "reason": "[runtime-skipped-default] default"
     }
    ],
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.f0e482a2123de9e08cd4ee12%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Ninja%20VPN%20%28madushas%29%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eninja%5C%5C%5C%5C-vpn-.%2A-madushas-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D",
    "excludedSummary": {
-    "total": 10,
-    "defaultOff": 8,
+    "total": 11,
+    "defaultOff": 9,
     "other": 2
    },
    "appliedPatchCount": 8,
    "patchCount": 10,
    "availablePatchCount": 10,
    "outputPackage": "app.ninjavpn.android",
-   "patchRecordTag": "2026.12.26.2035",
+   "patchRecordTag": "2026.12.29.0918",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v1.4.3",
-   "bundleReleaseUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.4.3",
-   "releaseTag": "2026.12.26.2035",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.26.2035",
+   "bundleVersion": "v1.5.0",
+   "bundleReleaseUrl": "https://github.com/madushas/morphe-patches-custom/releases/tag/v1.5.0",
+   "releaseTag": "2026.12.29.0918",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
    "belowSupported": false
   },
   {
@@ -15564,15 +15620,15 @@
    "app": "prime-video",
    "bundle": "semicoloncolonel",
    "version": "3.0.485.4147",
-   "updatedAt": "2026-12-27T23:52:10+09:00",
+   "updatedAt": "2026-12-29T09:37:29+09:00",
    "status": "OK",
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.3fce94d30abd844d7f2c104f%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22Prime%20Video%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eprime%5C%5C%5C%5C-video-.%2A-semicoloncolonel-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.2316/prime-video-arm64-v8a-semicoloncolonel-v3.0.485.4147.apk",
-     "releaseTag": "2026.12.27.2316",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/prime-video-arm64-v8a-semicoloncolonel-v3.0.485.4147.apk",
+     "releaseTag": "2026.12.29.0918",
      "isOld": false
     }
    ],
@@ -15580,39 +15636,39 @@
    "supportedVersion": "3.0.485.4147",
    "bundleUpdatedAt": "2026-12-26T10:50:17+09:00",
    "availablePatchCount": 7,
-   "releaseTag": "2026.12.27.2316",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.27.2316",
+   "releaseTag": "2026.12.29.0918",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
    "patches": [
     {
      "name": "Block Prime Video analytics & tracking",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.15",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.15",
+     "sourceTag": "v1.5.0-dev.16",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
      "description": null
     },
     {
      "name": "Hide rating prompt",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.15",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.15",
+     "sourceTag": "v1.5.0-dev.16",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
      "description": null
     },
     {
      "name": "Rename shared permissions",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.15",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.15",
+     "sourceTag": "v1.5.0-dev.16",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
      "description": null
     },
     {
      "name": "Skip ads",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.15",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.15",
+     "sourceTag": "v1.5.0-dev.16",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
      "description": null
     }
    ],
@@ -15656,9 +15712,9 @@
     }
    ],
    "outputPackage": "com.amazon.avod.thirdpartyclient",
-   "bundleVersion": "v1.5.0-dev.15",
-   "bundleReleaseUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.15",
-   "patchRecordTag": "2026.12.27.2316",
+   "bundleVersion": "v1.5.0-dev.16",
+   "bundleReleaseUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
+   "patchRecordTag": "2026.12.29.0918",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "excludedSummary": {
@@ -17737,14 +17793,14 @@
    "app": "soundcloud",
    "bundle": "2kshoka",
    "version": "2026.12.04-release",
-   "updatedAt": "2026-12-29T00:01:48+09:00",
+   "updatedAt": "2026-12-29T09:37:29+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/soundcloud-arm64-v8a-2kshoka-v2026.12.04-release.apk",
-     "releaseTag": "2026.12.28.2315",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/soundcloud-arm64-v8a-2kshoka-v2026.12.04-release.apk",
+     "releaseTag": "2026.12.29.0918",
      "isOld": false
     }
    ],
@@ -17753,96 +17809,96 @@
      "name": "AMOLED theme & colors",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.4",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.4",
+     "sourceTag": "v1.12.1-dev.6",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
      "description": null
     },
     {
      "name": "Advanced audio settings",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.4",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.4",
+     "sourceTag": "v1.12.1-dev.6",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
      "description": null
     },
     {
      "name": "Disable analytics",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.4",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.4",
+     "sourceTag": "v1.12.1-dev.6",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
      "description": null
     },
     {
      "name": "Disable consent popup",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.4",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.4",
+     "sourceTag": "v1.12.1-dev.6",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
      "description": null
     },
     {
      "name": "Download tracks from anywhere",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.4",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.4",
+     "sourceTag": "v1.12.1-dev.6",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
      "description": null
     },
     {
      "name": "Enable SoundCloud Go",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.4",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.4",
+     "sourceTag": "v1.12.1-dev.6",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
      "description": null
     },
     {
      "name": "Glass player widget",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.4",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.4",
+     "sourceTag": "v1.12.1-dev.6",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
      "description": null
     },
     {
      "name": "Home in Android Auto",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.4",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.4",
+     "sourceTag": "v1.12.1-dev.6",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
      "description": null
     },
     {
      "name": "Remove ads and upsells",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.4",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.4",
+     "sourceTag": "v1.12.1-dev.6",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
      "description": null
     },
     {
      "name": "Sleep timer in track menu",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.4",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.4",
+     "sourceTag": "v1.12.1-dev.6",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
      "description": null
     },
     {
      "name": "Smooth Waveform",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.4",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.4",
+     "sourceTag": "v1.12.1-dev.6",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
      "description": null
     },
     {
      "name": "Synced Lyrics Overlay",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.4",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.4",
+     "sourceTag": "v1.12.1-dev.6",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
      "description": null
     }
    ],
@@ -17894,13 +17950,13 @@
    "patchCount": 12,
    "availablePatchCount": 12,
    "outputPackage": "com.soundcloud.android",
-   "patchRecordTag": "2026.12.28.2315",
+   "patchRecordTag": "2026.12.29.0918",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v1.12.1-dev.4",
-   "bundleReleaseUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.4",
-   "releaseTag": "2026.12.28.2315",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.28.2315",
+   "bundleVersion": "v1.12.1-dev.6",
+   "bundleReleaseUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
+   "releaseTag": "2026.12.29.0918",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
    "belowSupported": false
   },
   {
@@ -18318,14 +18374,14 @@
    "app": "swiftkey",
    "bundle": "swiftkey-gigaam",
    "version": "9.13.21.4",
-   "updatedAt": "2026-12-27T10:50:43+09:00",
+   "updatedAt": "2026-12-29T09:37:29+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.1042/swiftkey-arm64-v8a-swiftkey-gigaam-v9.13.21.4.apk",
-     "releaseTag": "2026.12.27.1042",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/swiftkey-arm64-v8a-swiftkey-gigaam-v9.13.21.4.apk",
+     "releaseTag": "2026.12.29.0918",
      "isOld": false
     }
    ],
@@ -18334,56 +18390,80 @@
      "name": "Disable telemetry and tracking",
      "source": "swiftkey-gigaam",
      "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
-     "sourceTag": "v0.7.27-gigaam-mods",
-     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.7.27-gigaam-mods",
+     "sourceTag": "v0.8.1",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.8.1",
      "description": null
     },
     {
      "name": "Extra keyboard themes",
      "source": "swiftkey-gigaam",
      "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
-     "sourceTag": "v0.7.27-gigaam-mods",
-     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.7.27-gigaam-mods",
+     "sourceTag": "v0.8.1",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.8.1",
      "description": null
     },
     {
      "name": "Keep clipboard history forever",
      "source": "swiftkey-gigaam",
      "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
-     "sourceTag": "v0.7.27-gigaam-mods",
-     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.7.27-gigaam-mods",
+     "sourceTag": "v0.8.1",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.8.1",
+     "description": null
+    },
+    {
+     "name": "Keyboard height limit",
+     "source": "swiftkey-gigaam",
+     "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
+     "sourceTag": "v0.8.1",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.8.1",
      "description": null
     },
     {
      "name": "Legacy Arabic 123 layout",
      "source": "swiftkey-gigaam",
      "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
-     "sourceTag": "v0.7.27-gigaam-mods",
-     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.7.27-gigaam-mods",
+     "sourceTag": "v0.8.1",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.8.1",
      "description": null
     },
     {
      "name": "Offline GigaAM v4 voice input",
      "source": "swiftkey-gigaam",
      "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
-     "sourceTag": "v0.7.27-gigaam-mods",
-     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.7.27-gigaam-mods",
+     "sourceTag": "v0.8.1",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.8.1",
+     "description": null
+    },
+    {
+     "name": "SwiftKey Reborn branding",
+     "source": "swiftkey-gigaam",
+     "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
+     "sourceTag": "v0.8.1",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.8.1",
      "description": null
     },
     {
      "name": "Text editing panel",
      "source": "swiftkey-gigaam",
      "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
-     "sourceTag": "v0.7.27-gigaam-mods",
-     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.7.27-gigaam-mods",
+     "sourceTag": "v0.8.1",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.8.1",
+     "description": null
+    },
+    {
+     "name": "Theme Studio (live style.json editor)",
+     "source": "swiftkey-gigaam",
+     "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
+     "sourceTag": "v0.8.1",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.8.1",
      "description": null
     },
     {
      "name": "Toolbar settings",
      "source": "swiftkey-gigaam",
      "sourceUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice",
-     "sourceTag": "v0.7.27-gigaam-mods",
-     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.7.27-gigaam-mods",
+     "sourceTag": "v0.8.1",
+     "sourceTagUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.8.1",
      "description": null
     }
    ],
@@ -18397,12 +18477,20 @@
      "reason": "[runtime-skipped-default] default"
     },
     {
+     "name": "iOS emoji",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
      "name": "Custom layouts",
      "reason": "[runtime-skipped] Tanh / Kirhe / space arrows"
     },
     {
      "name": "Extra symbols on layouts",
      "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Layout Studio",
+     "reason": "[runtime-skipped] visual layout editor"
     },
     {
      "name": "Install alongside the original",
@@ -18414,6 +18502,14 @@
     },
     {
      "name": "Key press ripple",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Keys Cafe effects",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Debug: export mod screens for ADB",
      "reason": "[runtime-skipped-default] default"
     },
     {
@@ -18435,40 +18531,44 @@
     {
      "name": "iOS key sounds",
      "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "GigaAM Ukrainian",
+     "reason": "[runtime-skipped-default] default"
     }
    ],
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.f0e590180c0ea1c54ef8d433%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Swiftkey%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eswiftkey-.%2A-swiftkey%5C%5C%5C%5C-gigaam-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D",
    "excludedSummary": {
-    "total": 12,
-    "defaultOff": 11,
-    "other": 1
+    "total": 17,
+    "defaultOff": 15,
+    "other": 2
    },
-   "appliedPatchCount": 7,
-   "patchCount": 8,
-   "availablePatchCount": 8,
+   "appliedPatchCount": 10,
+   "patchCount": 12,
+   "availablePatchCount": 12,
    "outputPackage": "com.touchtype.swiftkey",
-   "patchRecordTag": "2026.12.27.1042",
+   "patchRecordTag": "2026.12.29.0918",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v0.7.27-gigaam-mods",
-   "bundleReleaseUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.7.27-gigaam-mods",
-   "releaseTag": "2026.12.27.1042",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.27.1042",
+   "bundleVersion": "v0.8.1",
+   "bundleReleaseUrl": "https://github.com/ElectroUndead/SwiftKey-GigaAM-Offline-Voice/releases/tag/v0.8.1",
+   "releaseTag": "2026.12.29.0918",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
    "belowSupported": false
   },
   {
    "app": "tasker",
    "bundle": "heval99",
    "version": "6.6.18",
-   "updatedAt": "2026-12-29T00:01:48+09:00",
+   "updatedAt": "2026-12-29T09:37:29+09:00",
    "status": "OK",
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.99e1076d9b77fcb01e7ab1%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22Tasker%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Etasker-.%2A-heval-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/tasker-arm64-v8a-heval-v6.6.18.apk",
-     "releaseTag": "2026.12.28.2315",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/tasker-arm64-v8a-heval-v6.6.18.apk",
+     "releaseTag": "2026.12.29.0918",
      "isOld": false
     }
    ],
@@ -18476,8 +18576,8 @@
    "supportedVersion": null,
    "bundleUpdatedAt": null,
    "availablePatchCount": 1,
-   "releaseTag": "2026.12.28.2315",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.28.2315",
+   "releaseTag": "2026.12.29.0918",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
    "patches": [
     {
      "name": "Remove screenshot restriction",
@@ -18498,7 +18598,7 @@
    "outputPackage": "net.dinglisch.android.taskerm",
    "bundleVersion": "v4.0.0-dev.12",
    "bundleReleaseUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.12",
-   "patchRecordTag": "2026.12.28.2315",
+   "patchRecordTag": "2026.12.29.0918",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "excludedSummary": {
@@ -21885,14 +21985,14 @@
    "app": "truth-social",
    "bundle": "semicoloncolonel",
    "version": "1.29.1",
-   "updatedAt": "2026-12-27T23:52:10+09:00",
+   "updatedAt": "2026-12-29T09:37:29+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.2316/truth-social-arm64-v8a-semicoloncolonel-v1.29.1.apk",
-     "releaseTag": "2026.12.27.2316",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/truth-social-arm64-v8a-semicoloncolonel-v1.29.1.apk",
+     "releaseTag": "2026.12.29.0918",
      "isOld": false
     }
    ],
@@ -21901,72 +22001,72 @@
      "name": "Block Truth Social analytics & tracking",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.15",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.15",
+     "sourceTag": "v1.5.0-dev.16",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
      "description": null
     },
     {
      "name": "Disable AI",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.15",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.15",
+     "sourceTag": "v1.5.0-dev.16",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
      "description": null
     },
     {
      "name": "Disable forced updates",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.15",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.15",
+     "sourceTag": "v1.5.0-dev.16",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
      "description": null
     },
     {
      "name": "Fix pictures shown as videos",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.15",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.15",
+     "sourceTag": "v1.5.0-dev.16",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
      "description": null
     },
     {
      "name": "Hide Truth+",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.15",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.15",
+     "sourceTag": "v1.5.0-dev.16",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
      "description": null
     },
     {
      "name": "Hide crypto and prediction markets",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.15",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.15",
+     "sourceTag": "v1.5.0-dev.16",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
      "description": null
     },
     {
      "name": "Hide update and rating prompts",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.15",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.15",
+     "sourceTag": "v1.5.0-dev.16",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
      "description": null
     },
     {
      "name": "Save videos",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.15",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.15",
+     "sourceTag": "v1.5.0-dev.16",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
      "description": null
     },
     {
      "name": "Skip ads",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.15",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.15",
+     "sourceTag": "v1.5.0-dev.16",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
      "description": null
     }
    ],
@@ -22010,13 +22110,13 @@
    "patchCount": 9,
    "availablePatchCount": 9,
    "outputPackage": "com.truthsocial.android.app",
-   "patchRecordTag": "2026.12.27.2316",
+   "patchRecordTag": "2026.12.29.0918",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v1.5.0-dev.15",
-   "bundleReleaseUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.15",
-   "releaseTag": "2026.12.27.2316",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.27.2316",
+   "bundleVersion": "v1.5.0-dev.16",
+   "bundleReleaseUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
+   "releaseTag": "2026.12.29.0918",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
    "belowSupported": false
   },
   {
