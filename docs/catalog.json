@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-29T13:38:34+09:00",
+ "generatedAt": "2026-12-29T14:18:11+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -1719,7 +1719,7 @@
    "url": "https://github.com/Akshayykadam/PixelBoard",
    "repo": "Akshayykadam/PixelBoard",
    "author": "Akshayykadam",
-   "stars": 2338,
+   "stars": 2339,
    "description": "Unlock Google 11's Gemini \"Rambler\" Natural Voice Dictation & AI Writing Tools on ANY Android phone. No root required.",
    "avatar": "https://avatars.githubusercontent.com/u/97009989?u=039f7c737c4d2a97a201052e6a448a9caabc3abb&v=4&s=128",
    "accent": "#31375c",
@@ -1761,7 +1761,7 @@
    "url": "https://github.com/anddea/revanced-patches",
    "repo": "anddea/revanced-patches",
    "author": "anddea",
-   "stars": 1984,
+   "stars": 1985,
    "description": "🧩 Patches for ReVanced",
    "avatar": "https://avatars.githubusercontent.com/u/70171475?v=4&s=128",
    "accent": "#d88ad5",
@@ -2097,7 +2097,7 @@
    "url": "https://github.com/SysAdminDoc/HushFeed",
    "repo": "SysAdminDoc/HushFeed",
    "author": "SysAdminDoc",
-   "stars": 567,
+   "stars": 568,
    "description": "",
    "avatar": null,
    "accent": null,
@@ -2829,14 +2829,14 @@
    "app": "1dm",
    "bundle": "loki",
    "version": "21.0",
-   "updatedAt": "2026-12-29T09:37:29+09:00",
+   "updatedAt": "2026-12-29T14:16:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/1dm-arm64-v8a-loki-v21.0.apk",
-     "releaseTag": "2026.12.29.0918",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.1405/1dm-arm64-v8a-loki-v21.0.apk",
+     "releaseTag": "2026.12.29.1405",
      "isOld": false
     }
    ],
@@ -2845,16 +2845,16 @@
      "name": "Remove 1DM+ promotions",
      "source": "loki",
      "sourceUrl": "https://github.com/lokesh-sparrow/loki-patches",
-     "sourceTag": "v3.12.1",
-     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
+     "sourceTag": "v3.12.2",
+     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.2",
      "description": null
     },
     {
      "name": "Remove ads (1DM)",
      "source": "loki",
      "sourceUrl": "https://github.com/lokesh-sparrow/loki-patches",
-     "sourceTag": "v3.12.1",
-     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
+     "sourceTag": "v3.12.2",
+     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.2",
      "description": null
     }
    ],
@@ -2882,13 +2882,13 @@
    "patchCount": 2,
    "availablePatchCount": 2,
    "outputPackage": "idm.internet.download.manager",
-   "patchRecordTag": "2026.12.29.0918",
+   "patchRecordTag": "2026.12.29.1405",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v3.12.1",
-   "bundleReleaseUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
-   "releaseTag": "2026.12.29.0918",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
+   "bundleVersion": "v3.12.2",
+   "bundleReleaseUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.2",
+   "releaseTag": "2026.12.29.1405",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.1405",
    "belowSupported": false
   },
   {
@@ -4782,14 +4782,14 @@
    "app": "chatgpt",
    "bundle": "loki",
    "version": "1.2026.349",
-   "updatedAt": "2026-12-29T09:37:29+09:00",
+   "updatedAt": "2026-12-29T14:16:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/chatgpt-arm64-v8a-loki-v1.2026.349.apk",
-     "releaseTag": "2026.12.29.0918",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.1405/chatgpt-arm64-v8a-loki-v1.2026.349.apk",
+     "releaseTag": "2026.12.29.1405",
      "isOld": false
     }
    ],
@@ -4798,40 +4798,40 @@
      "name": "Export chats as Markdown (ChatGPT)",
      "source": "loki",
      "sourceUrl": "https://github.com/lokesh-sparrow/loki-patches",
-     "sourceTag": "v3.12.1",
-     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
+     "sourceTag": "v3.12.2",
+     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.2",
      "description": null
     },
     {
      "name": "Hide ads (ChatGPT)",
      "source": "loki",
      "sourceUrl": "https://github.com/lokesh-sparrow/loki-patches",
-     "sourceTag": "v3.12.1",
-     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
+     "sourceTag": "v3.12.2",
+     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.2",
      "description": null
     },
     {
      "name": "Hide upgrade prompts (ChatGPT)",
      "source": "loki",
      "sourceUrl": "https://github.com/lokesh-sparrow/loki-patches",
-     "sourceTag": "v3.12.1",
-     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
+     "sourceTag": "v3.12.2",
+     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.2",
      "description": null
     },
     {
      "name": "Remove screenshot detection (ChatGPT)",
      "source": "loki",
      "sourceUrl": "https://github.com/lokesh-sparrow/loki-patches",
-     "sourceTag": "v3.12.1",
-     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
+     "sourceTag": "v3.12.2",
+     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.2",
      "description": null
     },
     {
      "name": "Remove telemetry (ChatGPT)",
      "source": "loki",
      "sourceUrl": "https://github.com/lokesh-sparrow/loki-patches",
-     "sourceTag": "v3.12.1",
-     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
+     "sourceTag": "v3.12.2",
+     "sourceTagUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.2",
      "description": null
     }
    ],
@@ -4879,13 +4879,13 @@
    "patchCount": 11,
    "availablePatchCount": 11,
    "outputPackage": "com.openai.chatgpt",
-   "patchRecordTag": "2026.12.29.0918",
+   "patchRecordTag": "2026.12.29.1405",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v3.12.1",
-   "bundleReleaseUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1",
-   "releaseTag": "2026.12.29.0918",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
+   "bundleVersion": "v3.12.2",
+   "bundleReleaseUrl": "https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.2",
+   "releaseTag": "2026.12.29.1405",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.1405",
    "belowSupported": false
   },
   {
@@ -5195,14 +5195,14 @@
    "app": "claude",
    "bundle": "toidicakhia",
    "version": "1.261225.19",
-   "updatedAt": "2026-12-29T00:01:48+09:00",
+   "updatedAt": "2026-12-29T14:16:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/claude-arm64-v8a-toidicakhia-v1.261225.19.apk",
-     "releaseTag": "2026.12.28.2315",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.1405/claude-arm64-v8a-toidicakhia-v1.261225.19.apk",
+     "releaseTag": "2026.12.29.1405",
      "isOld": false
     }
    ],
@@ -5211,8 +5211,8 @@
      "name": "Spoof Firebase signing certificate",
      "source": "toidicakhia",
      "sourceUrl": "https://github.com/toidicakhia/morphe-app-patches",
-     "sourceTag": "v1.16.5-dev.3",
-     "sourceTagUrl": "https://github.com/toidicakhia/morphe-app-patches/releases/tag/v1.16.5-dev.3",
+     "sourceTag": "v1.16.5-dev.8",
+     "sourceTagUrl": "https://github.com/toidicakhia/morphe-app-patches/releases/tag/v1.16.5-dev.8",
      "description": null
     }
    ],
@@ -5272,13 +5272,13 @@
    "patchCount": 1,
    "availablePatchCount": 1,
    "outputPackage": "com.anthropic.claude",
-   "patchRecordTag": "2026.12.28.2315",
+   "patchRecordTag": "2026.12.29.1405",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v1.16.5-dev.3",
-   "bundleReleaseUrl": "https://github.com/toidicakhia/morphe-app-patches/releases/tag/v1.16.5-dev.3",
-   "releaseTag": "2026.12.28.2315",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.28.2315",
+   "bundleVersion": "v1.16.5-dev.8",
+   "bundleReleaseUrl": "https://github.com/toidicakhia/morphe-app-patches/releases/tag/v1.16.5-dev.8",
+   "releaseTag": "2026.12.29.1405",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.1405",
    "belowSupported": false
   },
   {
@@ -13443,15 +13443,15 @@
    "app": "mi-fitness",
    "bundle": "callmebeyonder",
    "version": "3.60.0i",
-   "updatedAt": "2026-12-29T09:37:29+09:00",
+   "updatedAt": "2026-12-29T14:16:47+09:00",
    "status": "OK",
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.f0a9fa0413617f4e686affab%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22Mi%20Fitness%20%28callMeBeyonder%20%2B%20d3vv3%29%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Emi%5C%5C%5C%5C-fitness-.%2A-callmebeyonder-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/mi-fitness-arm64-v8a-callmebeyonder-v3.60.0i.apk",
-     "releaseTag": "2026.12.29.0918",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.1405/mi-fitness-arm64-v8a-callmebeyonder-v3.60.0i.apk",
+     "releaseTag": "2026.12.29.1405",
      "isOld": false
     }
    ],
@@ -13459,8 +13459,8 @@
    "supportedVersion": "3.60.0i",
    "bundleUpdatedAt": "2026-12-25T01:37:10+09:00",
    "availablePatchCount": 9,
-   "releaseTag": "2026.12.29.0918",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
+   "releaseTag": "2026.12.29.1405",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.1405",
    "patches": [
     {
      "name": "Disable Crashlytics",
@@ -13540,7 +13540,7 @@
    "bundleVersion": "v1.47.0",
    "bundleReleaseUrl": "https://github.com/callMeBeyonder/morphe-patches/releases/tag/v1.47.0",
    "outputPackage": "com.xiaomi.wearable",
-   "patchRecordTag": "2026.12.29.0918",
+   "patchRecordTag": "2026.12.29.1405",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "excludedSummary": {
@@ -15565,15 +15565,15 @@
    "app": "poweramp",
    "bundle": "mwbra130",
    "version": "build-1031-bundle-play",
-   "updatedAt": "2026-12-29T00:01:48+09:00",
+   "updatedAt": "2026-12-29T14:16:47+09:00",
    "status": "OK",
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.f2a3779d1f60b902ab4ee83f%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22Poweramp%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Epoweramp-.%2A-mwbra130-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/poweramp-arm64-v8a-mwbra130-vbuild-1031-bundle-play.apk",
-     "releaseTag": "2026.12.28.2315",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.1405/poweramp-arm64-v8a-mwbra130-vbuild-1031-bundle-play.apk",
+     "releaseTag": "2026.12.29.1405",
      "isOld": false
     }
    ],
@@ -15581,32 +15581,32 @@
    "supportedVersion": "build-1031-bundle-play",
    "bundleUpdatedAt": "2026-12-15T13:10:47+09:00",
    "availablePatchCount": 2,
-   "releaseTag": "2026.12.28.2315",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.28.2315",
+   "releaseTag": "2026.12.29.1405",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.1405",
    "patches": [
     {
      "name": "Bypass signature check",
      "source": "mwbra130",
      "sourceUrl": "https://github.com/mwbra130/Retro-Bowl-College",
-     "sourceTag": "v0.0.8",
-     "sourceTagUrl": "https://github.com/mwbra130/Retro-Bowl-College/releases/tag/v0.0.8",
+     "sourceTag": "v0.0.4",
+     "sourceTagUrl": "https://github.com/mwbra130/Retro-Bowl-College/releases/tag/v0.0.4",
      "description": null
     },
     {
      "name": "Unlock premium",
      "source": "mwbra130",
      "sourceUrl": "https://github.com/mwbra130/Retro-Bowl-College",
-     "sourceTag": "v0.0.8",
-     "sourceTagUrl": "https://github.com/mwbra130/Retro-Bowl-College/releases/tag/v0.0.8",
+     "sourceTag": "v0.0.4",
+     "sourceTagUrl": "https://github.com/mwbra130/Retro-Bowl-College/releases/tag/v0.0.4",
      "description": null
     }
    ],
    "appliedPatchCount": 2,
    "excludedPatches": [],
    "outputPackage": "com.maxmpz.audioplayer",
-   "bundleVersion": "v0.0.8",
-   "bundleReleaseUrl": "https://github.com/mwbra130/Retro-Bowl-College/releases/tag/v0.0.8",
-   "patchRecordTag": "2026.12.28.2315",
+   "bundleVersion": "v0.0.4",
+   "bundleReleaseUrl": "https://github.com/mwbra130/Retro-Bowl-College/releases/tag/v0.0.4",
+   "patchRecordTag": "2026.12.29.1405",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "excludedSummary": {
@@ -15620,15 +15620,15 @@
    "app": "prime-video",
    "bundle": "semicoloncolonel",
    "version": "3.0.485.4147",
-   "updatedAt": "2026-12-29T09:37:29+09:00",
+   "updatedAt": "2026-12-29T14:16:47+09:00",
    "status": "OK",
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.3fce94d30abd844d7f2c104f%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22Prime%20Video%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Eprime%5C%5C%5C%5C-video-.%2A-semicoloncolonel-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/prime-video-arm64-v8a-semicoloncolonel-v3.0.485.4147.apk",
-     "releaseTag": "2026.12.29.0918",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.1405/prime-video-arm64-v8a-semicoloncolonel-v3.0.485.4147.apk",
+     "releaseTag": "2026.12.29.1405",
      "isOld": false
     }
    ],
@@ -15636,39 +15636,39 @@
    "supportedVersion": "3.0.485.4147",
    "bundleUpdatedAt": "2026-12-26T10:50:17+09:00",
    "availablePatchCount": 7,
-   "releaseTag": "2026.12.29.0918",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
+   "releaseTag": "2026.12.29.1405",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.1405",
    "patches": [
     {
      "name": "Block Prime Video analytics & tracking",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.16",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
+     "sourceTag": "v1.5.0-dev.17",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.17",
      "description": null
     },
     {
      "name": "Hide rating prompt",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.16",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
+     "sourceTag": "v1.5.0-dev.17",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.17",
      "description": null
     },
     {
      "name": "Rename shared permissions",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.16",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
+     "sourceTag": "v1.5.0-dev.17",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.17",
      "description": null
     },
     {
      "name": "Skip ads",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.16",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
+     "sourceTag": "v1.5.0-dev.17",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.17",
      "description": null
     }
    ],
@@ -15712,9 +15712,9 @@
     }
    ],
    "outputPackage": "com.amazon.avod.thirdpartyclient",
-   "bundleVersion": "v1.5.0-dev.16",
-   "bundleReleaseUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
-   "patchRecordTag": "2026.12.29.0918",
+   "bundleVersion": "v1.5.0-dev.17",
+   "bundleReleaseUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.17",
+   "patchRecordTag": "2026.12.29.1405",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "excludedSummary": {
@@ -17042,14 +17042,14 @@
    "app": "shein",
    "bundle": "onemorekyra",
    "version": "15.0.1",
-   "updatedAt": "2026-12-27T23:52:10+09:00",
+   "updatedAt": "2026-12-29T14:16:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.2316/shein-arm64-v8a-onemorekyra-v15.0.1.apk",
-     "releaseTag": "2026.12.27.2316",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.1405/shein-arm64-v8a-onemorekyra-v15.0.1.apk",
+     "releaseTag": "2026.12.29.1405",
      "isOld": false
     }
    ],
@@ -17058,112 +17058,104 @@
      "name": "Automatic coupons",
      "source": "onemorekyra",
      "sourceUrl": "https://github.com/OneMoreKyra/Morphe_Shein",
-     "sourceTag": "v1.7.0-dev.18",
-     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.18",
-     "description": null
-    },
-    {
-     "name": "Automatic dog nursery care",
-     "source": "onemorekyra",
-     "sourceUrl": "https://github.com/OneMoreKyra/Morphe_Shein",
-     "sourceTag": "v1.7.0-dev.18",
-     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.18",
+     "sourceTag": "v1.7.0-dev.22",
+     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.22",
      "description": null
     },
     {
      "name": "Cart price history",
      "source": "onemorekyra",
      "sourceUrl": "https://github.com/OneMoreKyra/Morphe_Shein",
-     "sourceTag": "v1.7.0-dev.18",
-     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.18",
+     "sourceTag": "v1.7.0-dev.22",
+     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.22",
      "description": null
     },
     {
      "name": "Cleaner home screen",
      "source": "onemorekyra",
      "sourceUrl": "https://github.com/OneMoreKyra/Morphe_Shein",
-     "sourceTag": "v1.7.0-dev.18",
-     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.18",
+     "sourceTag": "v1.7.0-dev.22",
+     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.22",
      "description": null
     },
     {
      "name": "Customize home and profile",
      "source": "onemorekyra",
      "sourceUrl": "https://github.com/OneMoreKyra/Morphe_Shein",
-     "sourceTag": "v1.7.0-dev.18",
-     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.18",
+     "sourceTag": "v1.7.0-dev.22",
+     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.22",
      "description": null
     },
     {
      "name": "Daily rewards",
      "source": "onemorekyra",
      "sourceUrl": "https://github.com/OneMoreKyra/Morphe_Shein",
-     "sourceTag": "v1.7.0-dev.18",
-     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.18",
+     "sourceTag": "v1.7.0-dev.22",
+     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.22",
      "description": null
     },
     {
      "name": "Disable promo popups",
      "source": "onemorekyra",
      "sourceUrl": "https://github.com/OneMoreKyra/Morphe_Shein",
-     "sourceTag": "v1.7.0-dev.18",
-     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.18",
+     "sourceTag": "v1.7.0-dev.22",
+     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.22",
      "description": null
     },
     {
      "name": "Hide link-your-email banner",
      "source": "onemorekyra",
      "sourceUrl": "https://github.com/OneMoreKyra/Morphe_Shein",
-     "sourceTag": "v1.7.0-dev.18",
-     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.18",
+     "sourceTag": "v1.7.0-dev.22",
+     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.22",
      "description": null
     },
     {
      "name": "Hide promoted products",
      "source": "onemorekyra",
      "sourceUrl": "https://github.com/OneMoreKyra/Morphe_Shein",
-     "sourceTag": "v1.7.0-dev.18",
-     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.18",
+     "sourceTag": "v1.7.0-dev.22",
+     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.22",
      "description": null
     },
     {
      "name": "Hide reward and widget popups",
      "source": "onemorekyra",
      "sourceUrl": "https://github.com/OneMoreKyra/Morphe_Shein",
-     "sourceTag": "v1.7.0-dev.18",
-     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.18",
+     "sourceTag": "v1.7.0-dev.22",
+     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.22",
      "description": null
     },
     {
      "name": "In-app settings",
      "source": "onemorekyra",
      "sourceUrl": "https://github.com/OneMoreKyra/Morphe_Shein",
-     "sourceTag": "v1.7.0-dev.18",
-     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.18",
+     "sourceTag": "v1.7.0-dev.22",
+     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.22",
      "description": null
     },
     {
      "name": "Leave checkout without the popup",
      "source": "onemorekyra",
      "sourceUrl": "https://github.com/OneMoreKyra/Morphe_Shein",
-     "sourceTag": "v1.7.0-dev.18",
-     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.18",
+     "sourceTag": "v1.7.0-dev.22",
+     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.22",
      "description": null
     },
     {
      "name": "No telemetry",
      "source": "onemorekyra",
      "sourceUrl": "https://github.com/OneMoreKyra/Morphe_Shein",
-     "sourceTag": "v1.7.0-dev.18",
-     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.18",
+     "sourceTag": "v1.7.0-dev.22",
+     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.22",
      "description": null
     },
     {
      "name": "Shipping protection off by default",
      "source": "onemorekyra",
      "sourceUrl": "https://github.com/OneMoreKyra/Morphe_Shein",
-     "sourceTag": "v1.7.0-dev.18",
-     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.18",
+     "sourceTag": "v1.7.0-dev.22",
+     "sourceTagUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.22",
      "description": null
     }
    ],
@@ -17174,17 +17166,17 @@
     "defaultOff": 0,
     "other": 0
    },
-   "appliedPatchCount": 14,
-   "patchCount": 14,
-   "availablePatchCount": 14,
+   "appliedPatchCount": 13,
+   "patchCount": 13,
+   "availablePatchCount": 13,
    "outputPackage": "com.zzkko",
-   "patchRecordTag": "2026.12.27.2316",
+   "patchRecordTag": "2026.12.29.1405",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v1.7.0-dev.18",
-   "bundleReleaseUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.18",
-   "releaseTag": "2026.12.27.2316",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.27.2316",
+   "bundleVersion": "v1.7.0-dev.22",
+   "bundleReleaseUrl": "https://github.com/OneMoreKyra/Morphe_Shein/releases/tag/v1.7.0-dev.22",
+   "releaseTag": "2026.12.29.1405",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.1405",
    "belowSupported": false
   },
   {
@@ -17793,14 +17785,14 @@
    "app": "soundcloud",
    "bundle": "2kshoka",
    "version": "2026.12.04-release",
-   "updatedAt": "2026-12-29T09:37:29+09:00",
+   "updatedAt": "2026-12-29T14:16:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/soundcloud-arm64-v8a-2kshoka-v2026.12.04-release.apk",
-     "releaseTag": "2026.12.29.0918",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.1405/soundcloud-arm64-v8a-2kshoka-v2026.12.04-release.apk",
+     "releaseTag": "2026.12.29.1405",
      "isOld": false
     }
    ],
@@ -17809,96 +17801,96 @@
      "name": "AMOLED theme & colors",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.6",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
+     "sourceTag": "v1.12.1-dev.8",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.8",
      "description": null
     },
     {
      "name": "Advanced audio settings",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.6",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
+     "sourceTag": "v1.12.1-dev.8",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.8",
      "description": null
     },
     {
      "name": "Disable analytics",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.6",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
+     "sourceTag": "v1.12.1-dev.8",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.8",
      "description": null
     },
     {
      "name": "Disable consent popup",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.6",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
+     "sourceTag": "v1.12.1-dev.8",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.8",
      "description": null
     },
     {
      "name": "Download tracks from anywhere",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.6",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
+     "sourceTag": "v1.12.1-dev.8",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.8",
      "description": null
     },
     {
      "name": "Enable SoundCloud Go",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.6",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
+     "sourceTag": "v1.12.1-dev.8",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.8",
      "description": null
     },
     {
      "name": "Glass player widget",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.6",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
+     "sourceTag": "v1.12.1-dev.8",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.8",
      "description": null
     },
     {
      "name": "Home in Android Auto",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.6",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
+     "sourceTag": "v1.12.1-dev.8",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.8",
      "description": null
     },
     {
      "name": "Remove ads and upsells",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.6",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
+     "sourceTag": "v1.12.1-dev.8",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.8",
      "description": null
     },
     {
      "name": "Sleep timer in track menu",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.6",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
+     "sourceTag": "v1.12.1-dev.8",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.8",
      "description": null
     },
     {
      "name": "Smooth Waveform",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.6",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
+     "sourceTag": "v1.12.1-dev.8",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.8",
      "description": null
     },
     {
      "name": "Synced Lyrics Overlay",
      "source": "2kshoka",
      "sourceUrl": "https://github.com/2kshoka/morphe-patches",
-     "sourceTag": "v1.12.1-dev.6",
-     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
+     "sourceTag": "v1.12.1-dev.8",
+     "sourceTagUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.8",
      "description": null
     }
    ],
@@ -17950,13 +17942,13 @@
    "patchCount": 12,
    "availablePatchCount": 12,
    "outputPackage": "com.soundcloud.android",
-   "patchRecordTag": "2026.12.29.0918",
+   "patchRecordTag": "2026.12.29.1405",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v1.12.1-dev.6",
-   "bundleReleaseUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.6",
-   "releaseTag": "2026.12.29.0918",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
+   "bundleVersion": "v1.12.1-dev.8",
+   "bundleReleaseUrl": "https://github.com/2kshoka/morphe-patches/releases/tag/v1.12.1-dev.8",
+   "releaseTag": "2026.12.29.1405",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.1405",
    "belowSupported": false
   },
   {
@@ -18284,14 +18276,14 @@
    "app": "swift-backup",
    "bundle": "okish",
    "version": "5.1.1",
-   "updatedAt": "2026-12-29T00:01:48+09:00",
+   "updatedAt": "2026-12-29T14:16:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/swift-backup-arm64-v8a-okish-v5.1.1.apk",
-     "releaseTag": "2026.12.28.2315",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.1405/swift-backup-arm64-v8a-okish-v5.1.1.apk",
+     "releaseTag": "2026.12.29.1405",
      "isOld": false
     }
    ],
@@ -18300,48 +18292,48 @@
      "name": "Swift Backup Cloud Backup Without Sign-In",
      "source": "okish",
      "sourceUrl": "https://github.com/byehi98/okish-morphe-patches",
-     "sourceTag": "v1.59.0-dev.4",
-     "sourceTagUrl": "https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.0-dev.4",
+     "sourceTag": "v1.59.0",
+     "sourceTagUrl": "https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.0",
      "description": null
     },
     {
      "name": "Swift Backup Local Account Backup",
      "source": "okish",
      "sourceUrl": "https://github.com/byehi98/okish-morphe-patches",
-     "sourceTag": "v1.59.0-dev.4",
-     "sourceTagUrl": "https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.0-dev.4",
+     "sourceTag": "v1.59.0",
+     "sourceTagUrl": "https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.0",
      "description": null
     },
     {
      "name": "Swift Backup Local Cloud Metadata",
      "source": "okish",
      "sourceUrl": "https://github.com/byehi98/okish-morphe-patches",
-     "sourceTag": "v1.59.0-dev.4",
-     "sourceTagUrl": "https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.0-dev.4",
+     "sourceTag": "v1.59.0",
+     "sourceTagUrl": "https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.0",
      "description": null
     },
     {
      "name": "Swift Backup Premium Unlock",
      "source": "okish",
      "sourceUrl": "https://github.com/byehi98/okish-morphe-patches",
-     "sourceTag": "v1.59.0-dev.4",
-     "sourceTagUrl": "https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.0-dev.4",
+     "sourceTag": "v1.59.0",
+     "sourceTagUrl": "https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.0",
      "description": null
     },
     {
      "name": "Swift Backup Tamper Protection",
      "source": "okish",
      "sourceUrl": "https://github.com/byehi98/okish-morphe-patches",
-     "sourceTag": "v1.59.0-dev.4",
-     "sourceTagUrl": "https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.0-dev.4",
+     "sourceTag": "v1.59.0",
+     "sourceTagUrl": "https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.0",
      "description": null
     },
     {
      "name": "Swift Backup Web Login",
      "source": "okish",
      "sourceUrl": "https://github.com/byehi98/okish-morphe-patches",
-     "sourceTag": "v1.59.0-dev.4",
-     "sourceTagUrl": "https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.0-dev.4",
+     "sourceTag": "v1.59.0",
+     "sourceTagUrl": "https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.0",
      "description": null
     }
    ],
@@ -18361,13 +18353,13 @@
    "patchCount": 6,
    "availablePatchCount": 6,
    "outputPackage": "org.swiftapps.swiftbackup",
-   "patchRecordTag": "2026.12.28.2315",
+   "patchRecordTag": "2026.12.29.1405",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v1.59.0-dev.4",
-   "bundleReleaseUrl": "https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.0-dev.4",
-   "releaseTag": "2026.12.28.2315",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.28.2315",
+   "bundleVersion": "v1.59.0",
+   "bundleReleaseUrl": "https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.0",
+   "releaseTag": "2026.12.29.1405",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.1405",
    "belowSupported": false
   },
   {
@@ -18560,15 +18552,15 @@
    "app": "tasker",
    "bundle": "heval99",
    "version": "6.6.18",
-   "updatedAt": "2026-12-29T09:37:29+09:00",
+   "updatedAt": "2026-12-29T14:16:47+09:00",
    "status": "OK",
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.99e1076d9b77fcb01e7ab1%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22Tasker%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Etasker-.%2A-heval-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/tasker-arm64-v8a-heval-v6.6.18.apk",
-     "releaseTag": "2026.12.29.0918",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.1405/tasker-arm64-v8a-heval-v6.6.18.apk",
+     "releaseTag": "2026.12.29.1405",
      "isOld": false
     }
    ],
@@ -18576,8 +18568,8 @@
    "supportedVersion": null,
    "bundleUpdatedAt": null,
    "availablePatchCount": 1,
-   "releaseTag": "2026.12.29.0918",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
+   "releaseTag": "2026.12.29.1405",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.1405",
    "patches": [
     {
      "name": "Remove screenshot restriction",
@@ -18598,7 +18590,7 @@
    "outputPackage": "net.dinglisch.android.taskerm",
    "bundleVersion": "v4.0.0-dev.12",
    "bundleReleaseUrl": "https://github.com/heval99/Heval-Morphe-Patches/releases/tag/v4.0.0-dev.12",
-   "patchRecordTag": "2026.12.29.0918",
+   "patchRecordTag": "2026.12.29.1405",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "excludedSummary": {
@@ -21985,14 +21977,14 @@
    "app": "truth-social",
    "bundle": "semicoloncolonel",
    "version": "1.29.1",
-   "updatedAt": "2026-12-29T09:37:29+09:00",
+   "updatedAt": "2026-12-29T14:16:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/truth-social-arm64-v8a-semicoloncolonel-v1.29.1.apk",
-     "releaseTag": "2026.12.29.0918",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.1405/truth-social-arm64-v8a-semicoloncolonel-v1.29.1.apk",
+     "releaseTag": "2026.12.29.1405",
      "isOld": false
     }
    ],
@@ -22001,72 +21993,72 @@
      "name": "Block Truth Social analytics & tracking",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.16",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
+     "sourceTag": "v1.5.0-dev.17",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.17",
      "description": null
     },
     {
      "name": "Disable AI",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.16",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
+     "sourceTag": "v1.5.0-dev.17",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.17",
      "description": null
     },
     {
      "name": "Disable forced updates",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.16",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
+     "sourceTag": "v1.5.0-dev.17",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.17",
      "description": null
     },
     {
      "name": "Fix pictures shown as videos",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.16",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
+     "sourceTag": "v1.5.0-dev.17",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.17",
      "description": null
     },
     {
      "name": "Hide Truth+",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.16",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
+     "sourceTag": "v1.5.0-dev.17",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.17",
      "description": null
     },
     {
      "name": "Hide crypto and prediction markets",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.16",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
+     "sourceTag": "v1.5.0-dev.17",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.17",
      "description": null
     },
     {
      "name": "Hide update and rating prompts",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.16",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
+     "sourceTag": "v1.5.0-dev.17",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.17",
      "description": null
     },
     {
      "name": "Save videos",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.16",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
+     "sourceTag": "v1.5.0-dev.17",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.17",
      "description": null
     },
     {
      "name": "Skip ads",
      "source": "semicoloncolonel",
      "sourceUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches",
-     "sourceTag": "v1.5.0-dev.16",
-     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
+     "sourceTag": "v1.5.0-dev.17",
+     "sourceTagUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.17",
      "description": null
     }
    ],
@@ -22110,13 +22102,13 @@
    "patchCount": 9,
    "availablePatchCount": 9,
    "outputPackage": "com.truthsocial.android.app",
-   "patchRecordTag": "2026.12.29.0918",
+   "patchRecordTag": "2026.12.29.1405",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
-   "bundleVersion": "v1.5.0-dev.16",
-   "bundleReleaseUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.16",
-   "releaseTag": "2026.12.29.0918",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.0918",
+   "bundleVersion": "v1.5.0-dev.17",
+   "bundleReleaseUrl": "https://github.com/semicoloncolonel/mobile-enhancement-patches/releases/tag/v1.5.0-dev.17",
+   "releaseTag": "2026.12.29.1405",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.1405",
    "belowSupported": false
   },
   {
@@ -23455,15 +23447,15 @@
    "app": "wps-office",
    "bundle": "gindoki19",
    "version": "26.12.1",
-   "updatedAt": "2026-12-29T00:01:48+09:00",
+   "updatedAt": "2026-12-29T14:16:47+09:00",
    "status": "OK",
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.b5b74f92201c1b565b824647%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22WPS%20Office%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Ewps%5C%5C%5C%5C-office-.%2A-gindoki19-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/wps-office-arm64-v8a-gindoki19-v26.12.1.apk",
-     "releaseTag": "2026.12.28.2315",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.1405/wps-office-arm64-v8a-gindoki19-v26.12.1.apk",
+     "releaseTag": "2026.12.29.1405",
      "isOld": false
     }
    ],
@@ -23471,23 +23463,23 @@
    "supportedVersion": "26.12.1",
    "bundleUpdatedAt": "2026-12-26T11:07:11+09:00",
    "availablePatchCount": 2,
-   "releaseTag": "2026.12.28.2315",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.28.2315",
+   "releaseTag": "2026.12.29.1405",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.29.1405",
    "patches": [
     {
      "name": "Reduce WPS ad and promo clutter",
      "source": "gindoki19",
      "sourceUrl": "https://gitlab.com/ginDoki19/gin-patches",
-     "sourceTag": "v0.4.0-dev.4",
-     "sourceTagUrl": "https://gitlab.com/ginDoki19/gin-patches/-/releases/v0.4.0-dev.4",
+     "sourceTag": "v0.4.0",
+     "sourceTagUrl": "https://gitlab.com/ginDoki19/gin-patches/-/releases/v0.4.0",
      "description": null
     },
     {
      "name": "Unlock premium features",
      "source": "gindoki19",
      "sourceUrl": "https://gitlab.com/ginDoki19/gin-patches",
-     "sourceTag": "v0.4.0-dev.4",
-     "sourceTagUrl": "https://gitlab.com/ginDoki19/gin-patches/-/releases/v0.4.0-dev.4",
+     "sourceTag": "v0.4.0",
+     "sourceTagUrl": "https://gitlab.com/ginDoki19/gin-patches/-/releases/v0.4.0",
      "description": null
     }
    ],
@@ -23499,9 +23491,9 @@
     }
    ],
    "outputPackage": "cn.wps.moffice_eng",
-   "bundleVersion": "v0.4.0-dev.4",
-   "bundleReleaseUrl": "https://gitlab.com/ginDoki19/gin-patches/-/releases/v0.4.0-dev.4",
-   "patchRecordTag": "2026.12.28.2315",
+   "bundleVersion": "v0.4.0",
+   "bundleReleaseUrl": "https://gitlab.com/ginDoki19/gin-patches/-/releases/v0.4.0",
+   "patchRecordTag": "2026.12.29.1405",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "excludedSummary": {
