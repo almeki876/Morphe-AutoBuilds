@@ -1,0 +1,31 @@
+app=swift-backup
+source=okish
+source_name=okish
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52453069516
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-29 05:06:29 📦 Using pre-downloaded tools from tools/okish (2 files)
+2026-12-29 05:06:30 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-29 05:06:31 cli: INFO: Package name: org.swiftapps.swiftbackup
+2026-12-29 05:06:31 cli: Most common compatible versions:
+2026-12-29 05:06:31 cli: 	5.1.1 (6 patches)
+2026-12-29 05:06:31 cli: 
+2026-12-29 05:06:31 list-versions for org.swiftapps.swiftbackup took 1.3s
+2026-12-29 05:06:31 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: org.swiftapps.swiftbackup', 'Most common compatible versions:', '\t5.1.1 (6 patches)']
+2026-12-29 05:06:31 CLI parsed compatible versions: ['5.1.1']
+2026-12-29 05:07:31 APKPure history metadata status=200 package=org.swiftapps.swiftbackup
+2026-12-29 05:07:31 APKPure history metadata found 20 release row(s) for org.swiftapps.swiftbackup
+2026-12-29 05:07:31 ✓ APKPure resolved patch-required Android identity 5.1.1 -> 635 (5.1.1) via history API
+2026-12-29 05:07:31 🧩 Patch-compatible release identities for swift-backup: 635 (5.1.1)
+2026-12-29 05:07:33 📦 APK cache hit (GitHub): org.swiftapps.swiftbackup 5.1.1 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-29 05:07:33 Observed signer certificate SHA-256 for cached-swift-backup-v5.1.1.apk: 6e87d8d34d55d88d3fe5b96b6b0de14b117d91c57a007c06a969d45b3d920136
+2026-12-29 05:07:33 SIGNER_FIRST_OBSERVATION app=swift-backup provider=unknown signer=6e87d8d34d55d88d3fe5b96b6b0de14b117d91c57a007c06a969d45b3d920136 date=2026-12-29: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-29 05:07:34 Japanese resources: present (aapt resource configuration)
+2026-12-29 05:07:34 🪪 Verified APK identity: package=org.swiftapps.swiftbackup versionName=5.1.1 versionCode=635
+2026-12-29 05:07:34 🧾 Recorded base APK source: swift-backup 5.1.1 -> GitHub Base APK Cache (restored from cache)
+2026-12-29 05:07:34 ⚡ Exact Base APK cache hit for swift-backup v5.1.1; skipping Google Play, Tailscale, and mirror providers
+2026-12-29 05:07:34 Downloaded swift-backup v5.1.1 from the provider chain into base-apk-input/swift-backup-okish-arm64-v8a.apk
+EOF

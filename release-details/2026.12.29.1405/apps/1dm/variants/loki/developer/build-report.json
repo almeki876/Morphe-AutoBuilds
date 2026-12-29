@@ -1,0 +1,47 @@
+{
+  "app_name": "1dm",
+  "source": "loki",
+  "patch_source": "loki",
+  "source_name": "loki",
+  "version": "21.0",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 2,
+  "applied_patches": [
+    "Remove 1DM+ promotions",
+    "Remove ads (1DM)"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Rename to IDM+",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Change package name",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Remove ads and trackers",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "1dm-arm64-v8a-loki-v21.0.apk"
+  ],
+  "output_package": "idm.internet.download.manager",
+  "output_version_code": 30271
+}

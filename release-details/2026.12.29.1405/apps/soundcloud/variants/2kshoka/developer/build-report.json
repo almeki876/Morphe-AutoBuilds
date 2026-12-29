@@ -1,0 +1,81 @@
+{
+  "app_name": "soundcloud",
+  "source": "2kshoka",
+  "patch_source": "2kshoka",
+  "source_name": "2kshoka",
+  "version": "2026.12.04-release",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 12,
+  "applied_patches": [
+    "AMOLED theme & colors",
+    "Advanced audio settings",
+    "Disable analytics",
+    "Disable consent popup",
+    "Download tracks from anywhere",
+    "Enable SoundCloud Go",
+    "Glass player widget",
+    "Home in Android Auto",
+    "Remove ads and upsells",
+    "Sleep timer in track menu",
+    "Smooth Waveform",
+    "Synced Lyrics Overlay"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Dynamic cover theme",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide Cast icon",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide Message icon",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide plus icon",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Japanese language",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Liquid glass tab bar",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Realtime miniplayer audio visualizer",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Russian language",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Vietnamese language",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "soundcloud-arm64-v8a-2kshoka-v2026.12.04-release.apk"
+  ],
+  "output_package": "com.soundcloud.android",
+  "output_version_code": 384070
+}
