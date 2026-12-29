@@ -4,26 +4,26 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` と公開実績を突き合わせて表示します。OKはバージョンと成功リリースの両方がある場合のみで、意図的な保留は理由付きでスキップと表示し、失敗・差し止めは過去の公開実績で上書きしません。
 
-- 生成日時: 2026-12-29 14:17 JST
+- 生成日時: 2026-12-29 23:33 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
-| YouTube | Morphe | `21.23.492` | 2026-12-28 23:15 | OK |
+| YouTube | Morphe | `21.23.492` | 2026-12-29 23:16 | OK |
 | YouTube | Anddea | `21.13.164` | 2026-12-26 19:24 | OK |
 | YouTube | lavinhoque33 | `21.49.128` | 2026-12-28 23:15 | OK |
-| YouTube Music | Morphe | `9.40.51` | 2026-12-28 23:15 | OK |
+| YouTube Music | Morphe | `9.40.51` | 2026-12-29 23:16 | OK |
 | YouTube Music | Anddea | `9.45.51` | 2026-12-26 19:24 | OK |
 | YouTube Music | lavinhoque33 | `9.50.51` | 2026-12-28 23:15 | OK |
 | AdGuard | rushiranpise | `4.14.68` | 2026-12-28 23:15 | OK |
 | Prime Video | semicoloncolonel | `3.0.485.4147` | 2026-12-29 14:05 | OK |
-| Duolingo | hxreborn | `6.109.5` | 2026-12-28 23:15 | OK |
+| Duolingo | hxreborn | `6.109.5` | 2026-12-29 23:16 | OK |
 | Nova Launcher | Entree3k | `88600 (8.8.6)` | 2026-12-23 05:27 | OK |
 | Proton VPN | rushiranpise | `5.19.78.0` | 2026-12-28 23:15 | OK |
 | Smart Launcher | heval99 | `6.6 build 031` | 2026-12-28 23:15 | OK |
 | SoundCloud | V4n1X | `2026.11.20-release` | 2026-12-22 07:18 | OK |
 | WPS Office | ginDoki19 | `26.12.1` | 2026-12-29 14:05 | OK |
 | MEGA | rushiranpise | `16.12(262370820)(dcdf0a7f27)` | 2026-12-28 23:15 | OK |
-| Proton Mail | hxreborn | `7.12.14` | 2026-12-28 23:15 | OK |
+| Proton Mail | hxreborn | `7.12.14` | 2026-12-29 23:16 | OK |
 | ゆうちょ通帳 | rushiranpise universal | `24.0.0` | 2026-12-25 13:07 | OK |
 | ゆうちょ認証 | rushiranpise universal | `18.0.0` | 2026-12-25 13:07 | OK |
 | Crunchyroll | NekoGryphou | `3.125.0` | 2026-12-25 13:07 | OK |
@@ -59,14 +59,14 @@
 | Kahoot! | rushiranpise | `6.6.7` | 2026-12-28 23:15 | OK |
 | InShot | arandomhooman | `2.214.1539` | 2026-12-27 23:16 | OK |
 | iLovePDF | kiraio-moe | `4.0.1` | 2026-12-15 22:20 | OK |
-| Gboard | jasonwu1994 | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-29 09:18 | OK |
-| Gboard | jkennethcarino | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-29 09:18 | jasonwu1994版に統合 |
-| Gboard | Entree3k | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-29 09:18 | jasonwu1994版に統合 |
-| Gboard | abotmaker | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-29 09:18 | jasonwu1994版に統合 |
-| Gboard | leverageinventions | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-29 09:18 | jasonwu1994版に統合 |
-| Gboard | encarnian | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-29 09:18 | jasonwu1994版に統合 |
+| Gboard | jasonwu1994 | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-29 23:16 | OK |
+| Gboard | jkennethcarino | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-29 23:16 | jasonwu1994版に統合 |
+| Gboard | Entree3k | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-29 23:16 | jasonwu1994版に統合 |
+| Gboard | abotmaker | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-29 23:16 | jasonwu1994版に統合 |
+| Gboard | leverageinventions | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-29 23:16 | jasonwu1994版に統合 |
+| Gboard | encarnian | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-29 23:16 | jasonwu1994版に統合 |
 | Gboard | Akshayykadam | `18.8.4.1022711984-release-arm64-v8a` | 2026-12-28 23:15 | OK |
-| Gboard | nanbeimerco | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-28 23:15 | OK |
+| Gboard | nanbeimerco | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-29 23:16 | OK |
 | Gboard | vortexnode | `18.8.3.1022711984-release-arm64-v8a` | 2026-12-28 23:15 | OK |
 | Prime Video (Android TV) | ajstrick81 | `6.24.7+v16.0.0.332-allAbis` | 2026-12-28 23:15 | OK |
 | Prime Video (Android TV) | ajstrick81 (Clone) | `6.24.7+v16.0.0.332-allAbis` | 2026-12-28 23:15 | OK |
@@ -83,14 +83,14 @@
 | Excel | rushiranpise | `16.0.20228.20090` | 2026-12-28 23:15 | OK |
 | Amazon Music | RookieEnough | `26.36.1` | 2026-12-27 23:16 | OK |
 | Brave | dh6k | `1.101.68` | 2026-12-25 15:47 | OK |
-| Brave Beta | dh6k | `1.103.53` | 2026-12-25 15:47 | OK |
+| Brave Beta | dh6k | `1.103.58` | 2026-12-29 23:16 | OK |
 | Brave Nightly | dh6k | `1.104.31` | 2026-12-29 09:18 | OK |
 | Call Recorder | rushiranpise | `2.4.281` | 2026-12-28 23:15 | OK |
 | CamScanner | rushiranpise | `7.24.5.2608200000` | 2026-12-28 23:15 | OK |
 | Countdown Widget | rushiranpise | `3.2.0` | 2026-12-28 23:15 | OK |
 | Disney+ | ajstrick81 | `26.16.0+rc2-2026.09.08` | 2026-12-28 23:15 | OK |
-| Musicolet | hxreborn | `6.14.1 build540` | 2026-12-28 23:15 | OK |
-| Bitwarden | zimza1abim | `2026.12.0` | 2026-12-28 23:15 | OK |
+| Musicolet | hxreborn | `6.14.1 build540` | 2026-12-29 23:16 | OK |
+| Bitwarden | zimza1abim | `2026.12.0` | 2026-12-29 23:16 | OK |
 | Discord | venus | `351.11 - Stable` | 2026-12-26 22:29 | OK |
 | CamScanner | dyno | `7.27.0.2609220000` | 2026-12-15 22:20 | OK |
 | ChatGPT | proteus | `1.2026.293` | 2026-12-18 04:03 | OK |
@@ -102,13 +102,13 @@
 | Poweramp | arandomhooman | `build-1025-bundle-play` | 2026-12-27 23:16 | OK |
 | TimeTree | rico | `15.40.1` | 2026-12-22 07:18 | OK |
 | Audio Editor | mightymichs | `2.01.65.1014` | 2026-12-27 23:16 | OK |
-| Musicolet Cast Plugin | hxreborn | `1.9` | 2026-12-28 23:15 | OK |
-| Tasker | heval99 | `6.6.18` | 2026-12-29 14:05 | OK |
+| Musicolet Cast Plugin | hxreborn | `1.9` | 2026-12-29 23:16 | OK |
+| Tasker | heval99 | `6.6.18` | 2026-12-29 23:16 | OK |
 | FFmpeg Media Encoder | shuhaibnc | `6.1.3_1` | 2026-12-25 13:07 | OK |
 | Video to MP3 | shuhaibnc | `2.2.7.1` | 2026-12-25 13:07 | OK |
 | XRecorder | hoodles | `2.5.1.1` | 2026-12-24 08:59 | OK |
-| Mi Fitness | callMeBeyonder | `3.60.0i` | 2026-12-29 14:05 | OK |
-| Mi Fitness | d3vv3 | `3.60.0i` | 2026-12-29 14:05 | callMeBeyonder版に統合 |
+| Mi Fitness | callMeBeyonder | `3.60.0i` | 2026-12-29 23:16 | OK |
+| Mi Fitness | d3vv3 | `3.60.0i` | 2026-12-29 23:16 | callMeBeyonder版に統合 |
 | Discord | bettercord | `359.24 - Stable` | 2026-12-26 22:29 | OK |
 | Twitch | lurk | `32.5.0` | 2026-12-26 20:35 | OK |
 | TikTok | hushfeed | `48.3.3` | 2026-12-26 20:35 | OK |
@@ -119,47 +119,47 @@
 | Netflix | kazexor | `9.96.1 build 16 74920` | 2026-12-28 23:15 | OK |
 | Obsidian | patchlab | `1.16.2` | 2026-12-26 20:35 | OK |
 | Spotify | spicetify | `9.2.4.2644` | 2026-12-26 20:35 | OK |
-| Apple Music | nich87 | `7.1.0` | 2026-12-28 23:15 | OK |
+| Apple Music | nich87 | `7.1.0` | 2026-12-29 23:16 | OK |
 | Samsung Keyboard | heval99 | `5.9.50.48` | 2026-12-28 23:15 | OK |
 | Google Camera | euthopiar | `11.3.038.1025013078.20` | — | スキップ — Supported build is a 2.73GB .apkm bundle, above the 2GiB APK/release-asset limit (APK_TOO_LARGE). Re-check if a device-profile split set under the limit or a split-selection design lands. |
-| Deepseek | hxreborn | `2.11.1` | 2026-12-28 23:15 | OK |
-| Crunchyroll | onmitsu | `3.132.2` | 2026-12-28 23:15 | OK |
-| Readera | hxreborn | `26.11.06+2360` | 2026-12-28 23:15 | OK |
+| Deepseek | hxreborn | `2.11.1` | 2026-12-29 23:16 | OK |
+| Crunchyroll | onmitsu | `3.132.2` | 2026-12-29 23:16 | OK |
+| Readera | hxreborn | `26.11.06+2360` | 2026-12-29 23:16 | OK |
 | Capcut | kveld9 | `20.8.0` | 2026-12-29 08:41 | OK |
 | Grok | grok-morphe | `1.2.66-release.00` | 2026-12-26 20:35 | OK |
 | Swiftkey | swiftkey-gigaam | `9.13.21.4` | 2026-12-29 09:18 | OK |
-| SoundCloud | 2kshoka | `2026.12.04-release` | 2026-12-29 14:05 | OK |
+| SoundCloud | 2kshoka | `2026.12.04-release` | 2026-12-29 23:16 | OK |
 | Samsung Internet | sbrowserx | `31.0.2.62` | 2026-12-27 10:18 | OK |
 | ChatGPT | loki | `1.2026.349` | 2026-12-29 14:05 | OK |
-| Claude | toidicakhia | `1.261225.19` | 2026-12-29 14:05 | OK |
+| Claude | toidicakhia | `1.261225.19` | 2026-12-29 23:16 | OK |
 | Gmail | bearinmindcat | `2026.11.02.1012472355.Release` | 2026-12-29 09:18 | OK |
 | Niconico | al-smilepatch | `9.22.1` | 2026-12-26 20:35 | OK |
 | Nova Launcher | hyzor | `90900 (9.0.9)` | 2026-12-28 23:15 | OK |
 | Simeji | ayufa | `24.0.1` | 2026-12-28 23:15 | OK |
 | Truth Social | semicoloncolonel | `1.29.1` | 2026-12-29 14:05 | OK |
-| Outlook | hxreborn | `5.2647.1` | 2026-12-28 23:15 | OK |
+| Outlook | hxreborn | `5.2647.1` | 2026-12-29 23:16 | OK |
 | Tver | yuubinnkyoku | `7.8.0` | 2026-12-26 20:35 | OK |
 | 1dm | loki | `21.0` | 2026-12-29 14:05 | OK |
 | Swift Backup | okish | `5.1.1` | 2026-12-29 14:05 | OK |
-| Google Docs | jofslash | `2.26.492.0.all.alldpi` | 2026-12-28 23:15 | OK |
+| Google Docs | jofslash | `2.26.492.0.all.alldpi` | 2026-12-29 23:16 | OK |
 | Gemini | gemini-microg | `1.0.1029085851` | 2026-12-28 23:15 | OK |
 | Gta San Andreas | gtasa-de | `1.87.0` | — | スキップ — Paid app with no legitimate free APK route; Play build is split-APK + PairIP and the bundle requires a single complete base APK (bundle README). Re-check if a legitimate route appears. |
 | Kimi | madushas | `3.2.6` | 2026-12-29 09:18 | OK |
 | Ninja VPN | madushas | `1.4.8` | 2026-12-29 09:18 | OK |
-| Perplexity | hxreborn | `2.107.0` | 2026-12-28 23:15 | OK |
-| Shein | onemorekyra | `15.0.1` | 2026-12-29 14:05 | OK |
+| Perplexity | hxreborn | `2.107.0` | 2026-12-29 23:16 | OK |
+| Shein | onemorekyra | `15.0.1` | 2026-12-29 23:16 | OK |
 | Meta AI | muse-patches | `21.0.0.28.138` | 2026-12-26 22:29 | OK |
 | AdGuard | heval99 | `4.16.3` | 2026-12-28 23:15 | OK |
 | Minecraft | hajs110208 | — | — | スキップ — Paid app with no legitimate free APK route for com.mojang.minecraftpe; Trial/Education are different packages the bundle does not declare. Re-check if a legitimate route appears. |
 | Shazam | heval99 | `17.3.0-261203` | 2026-12-28 23:15 | OK |
 | Google Translate | bearinmindcat | `10.44.66.1019099605.2-release` | 2026-12-29 09:18 | OK |
-| Keepa | hxreborn | `6.9.1` | 2026-12-28 23:15 | OK |
+| Keepa | hxreborn | `6.9.1` | 2026-12-29 23:16 | OK |
 | Macrodroid | rushiranpise | `5.66.9` | 2026-12-28 23:15 | OK |
 
 ## 取得元の順位 (Provider order)
 
-- **YouTube**: 順位: Google Play → APKMirror → GitHub → Softonic → APKPure → F-Droid → APKCombo → Uptodown → Aptoide / 最後に成功: Google Play / 根拠: APKCombo 成功0・失敗3・ゲート却下0; APKMirror 成功0・失敗4・ゲート却下0; APKPure 成功0・失敗6・ゲート却下0; Aptoide 成功0・失敗6・ゲート却下0; F-Droid 成功0・失敗4・ゲート却下0; Google Play 成功1・失敗6・ゲート却下0; Uptodown 成功0・失敗6・ゲート却下0
-- **YouTube Music**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功7・失敗0・ゲート却下4
+- **YouTube**: 順位: Google Play → GitHub → Softonic → APKMirror → F-Droid → APKCombo → APKPure → Uptodown → Aptoide / 最後に成功: Google Play / 根拠: APKCombo 成功0・失敗3・ゲート却下0; APKMirror 成功0・失敗5・ゲート却下0; APKPure 成功0・失敗7・ゲート却下0; Aptoide 成功0・失敗7・ゲート却下0; F-Droid 成功0・失敗5・ゲート却下0; Google Play 成功1・失敗7・ゲート却下0; Uptodown 成功0・失敗7・ゲート却下0
+- **YouTube Music**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功8・失敗0・ゲート却下5
 - **AdGuard**: 順位: GitHub → APKMirror → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功1・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; GitHub 成功1・失敗1・ゲート却下0
 - **Prime Video**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Duolingo**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
@@ -219,7 +219,7 @@
 - **Excel**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Amazon Music**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Brave**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功10・失敗0・ゲート却下0
-- **Brave Beta**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功1・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功5・失敗0・ゲート却下0
+- **Brave Beta**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功1・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功6・失敗0・ゲート却下0
 - **Brave Nightly**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功8・失敗0・ゲート却下0
 - **Call Recorder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **CamScanner**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
@@ -255,7 +255,7 @@
 - **Grok**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Swiftkey**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Samsung Internet**: 順位: Google Play → APKMirror → GitHub → Uptodown → Softonic → APKPure → F-Droid → Aptoide → APKCombo / 最後に成功: APKMirror / 根拠: APKCombo 成功0・失敗3・ゲート却下0; APKMirror 成功2・失敗3・ゲート却下0; APKPure 成功0・失敗3・ゲート却下0; Aptoide 成功0・失敗3・ゲート却下0; F-Droid 成功0・失敗3・ゲート却下0; Google Play 成功0・失敗5・ゲート却下0
-- **Gmail**: 順位: APKMirror → GitHub → Softonic → F-Droid → Uptodown → APKPure → Aptoide → APKCombo → Google Play / 最後に成功: APKMirror / 根拠: APKCombo 成功0・失敗9・ゲート却下0; APKMirror 成功2・失敗9・ゲート却下1; APKPure 成功0・失敗8・ゲート却下0; Aptoide 成功0・失敗8・ゲート却下0; F-Droid 成功0・失敗9・ゲート却下0; Google Play 成功0・失敗9・ゲート却下0; Uptodown 成功0・失敗6・ゲート却下0
+- **Gmail**: 順位: Google Play → APKMirror → GitHub → Softonic → F-Droid → Uptodown → APKPure → Aptoide → APKCombo / 最後に成功: APKMirror / 根拠: APKCombo 成功0・失敗9・ゲート却下0; APKMirror 成功2・失敗9・ゲート却下1; APKPure 成功0・失敗8・ゲート却下0; Aptoide 成功0・失敗8・ゲート却下0; F-Droid 成功0・失敗9・ゲート却下0; Google Play 成功0・失敗9・ゲート却下0; Uptodown 成功0・失敗6・ゲート却下0
 - **Niconico**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功1・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功0・失敗0・ゲート却下0
 - **Simeji**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功2・失敗0・ゲート却下0
 - **Truth Social**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
