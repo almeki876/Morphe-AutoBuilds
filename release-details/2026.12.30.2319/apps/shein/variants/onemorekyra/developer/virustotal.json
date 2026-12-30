@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "shein-onemorekyra-arm64-v8a.apks",
+      "sha256": "0377c30036ad549e924f0b8aa3298d9a6ef0a45a34c100a387e9a79003483666",
+      "size": 36155272,
+      "analysis_id": "OWMxZGQ3N2M3NWQ5NDBkMjA0MWQ2OTc1NzkyYWQyOWQ6MTc5ODI4NjEzNA==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 56,
+      "timeout": 7,
+      "failure": 2,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/0377c30036ad549e924f0b8aa3298d9a6ef0a45a34c100a387e9a79003483666/detection",
+      "last_analysis_date": 1798286134,
+      "reanalyzed": false
+    }
+  ]
+}

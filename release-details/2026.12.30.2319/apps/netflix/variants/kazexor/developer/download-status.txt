@@ -1,0 +1,31 @@
+app=netflix
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52767392783
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-30 14:23:04 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2026-12-30 14:23:06 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-30 14:23:07 cli: INFO: Package name: com.netflix.mediaclient
+2026-12-30 14:23:07 cli: Most common compatible versions:
+2026-12-30 14:23:07 cli: 	9.96.1 build 16 74920 (47 patches)
+2026-12-30 14:23:07 cli: 
+2026-12-30 14:23:07 list-versions for com.netflix.mediaclient took 3.1s
+2026-12-30 14:23:07 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.netflix.mediaclient', 'Most common compatible versions:', '\t9.96.1 build 16 74920 (47 patches)']
+2026-12-30 14:23:07 CLI parsed compatible versions: ['9.96.1 build 16 74920']
+2026-12-30 14:23:16 APKPure history metadata status=200 package=com.netflix.mediaclient
+2026-12-30 14:23:16 APKPure history metadata found 20 release row(s) for com.netflix.mediaclient
+2026-12-30 14:23:16 ✓ APKPure resolved patch-required Android identity 9.96.1 build 16 74920 -> 74920 (9.96.1 build 16 74920) via history API
+2026-12-30 14:23:16 🧩 Patch-compatible release identities for netflix: 74920 (9.96.1 build 16 74920)
+2026-12-30 14:23:18 📦 APK cache hit (GitHub): com.netflix.mediaclient 9.96.1 build 16 74920 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-30 14:23:20 Observed signer certificate SHA-256 for cached-netflix-v9.96.1-build-16-74920.apks: 363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b, 86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91
+2026-12-30 14:23:20 SIGNER_FIRST_OBSERVATION app=netflix provider=unknown signer=363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b,86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91 date=2026-12-30: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-30 14:23:21 Japanese resources: present (aapt resource configuration)
+2026-12-30 14:23:21 🪪 Verified APK identity: package=com.netflix.mediaclient versionName=9.96.1 build 16 74920 versionCode=74920
+2026-12-30 14:23:22 🧾 Recorded base APK source: netflix 9.96.1 build 16 74920 -> GitHub Base APK Cache (restored from cache)
+2026-12-30 14:23:22 ⚡ Exact Base APK cache hit for netflix v9.96.1 build 16 74920; skipping Google Play, Tailscale, and mirror providers
+2026-12-30 14:23:22 Downloaded netflix v9.96.1 build 16 74920 from the provider chain into base-apk-input/netflix-kazexor-arm64-v8a.apks
+EOF

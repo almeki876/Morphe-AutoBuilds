@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "niconico-al-smilepatch-arm64-v8a.apk",
+      "sha256": "922873dc86c5e6946803d58f196a430aa98e4e6e0a7c36280e3eb11bbf53e37f",
+      "size": 70099756,
+      "analysis_id": "NjNlYmNkNjBhZmQ1ZjZlMDBhOWU3OGMxOTY2YzNiNTE6MTc5ODI4NTc2NQ==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 64,
+      "timeout": 1,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/922873dc86c5e6946803d58f196a430aa98e4e6e0a7c36280e3eb11bbf53e37f/detection",
+      "last_analysis_date": 1798285765,
+      "reanalyzed": false
+    }
+  ]
+}

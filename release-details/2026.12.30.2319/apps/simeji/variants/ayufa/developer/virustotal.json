@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "simeji-ayufa-arm64-v8a.apks",
+      "sha256": "8026ebfde9030d91f5baa535ce81baf8d64bebc3f7cb3433f63600ebac5dab6b",
+      "size": 78780375,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 54,
+      "timeout": 11,
+      "failure": 2,
+      "unsupported": 7,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/8026ebfde9030d91f5baa535ce81baf8d64bebc3f7cb3433f63600ebac5dab6b",
+      "last_analysis_date": 1798468139,
+      "reanalyzed": false
+    }
+  ]
+}

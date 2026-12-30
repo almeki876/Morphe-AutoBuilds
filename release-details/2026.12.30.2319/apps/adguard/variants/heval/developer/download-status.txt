@@ -1,0 +1,41 @@
+app=adguard
+source=heval
+source_name=heval
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52767392783
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-30 14:25:19 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)
+2026-12-30 14:25:21 cli: INFO: Package name: com.adguard.android
+2026-12-30 14:25:21 cli: Most common compatible versions:
+2026-12-30 14:25:21 cli: 	4.16.3 [versionCodes: ARM64_V8A=42423001, ARMEABI_V7A=42423001, X86_64=42423001, X86=42423001] (6 patches)
+2026-12-30 14:25:21 cli: 
+2026-12-30 14:25:21 list-versions for com.adguard.android took 3.4s
+2026-12-30 14:25:21 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/heval/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adguard.android', 'Most common compatible versions:', '\t4.16.3 [versionCodes: ARM64_V8A=42423001, ARMEABI_V7A=42423001, X86_64=42423001, X86=42423001] (6 patches)']
+2026-12-30 14:25:21 CLI parsed compatible versions: ['42423001 (4.16.3)']
+2026-12-30 14:25:21 📦 Using pre-downloaded tools from tools/heval (2 files)
+2026-12-30 14:25:22 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-30 14:25:23 cli: INFO: Package name: com.adguard.android
+2026-12-30 14:25:23 cli: Most common compatible versions:
+2026-12-30 14:25:23 cli: 	4.16.3 [versionCodes: ARM64_V8A=42423001, ARMEABI_V7A=42423001, X86_64=42423001, X86=42423001] (6 patches)
+2026-12-30 14:25:23 cli: 
+2026-12-30 14:25:23 list-versions for com.adguard.android took 1.4s
+2026-12-30 14:25:23 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adguard.android', 'Most common compatible versions:', '\t4.16.3 [versionCodes: ARM64_V8A=42423001, ARMEABI_V7A=42423001, X86_64=42423001, X86=42423001] (6 patches)']
+2026-12-30 14:25:23 CLI parsed compatible versions: ['42423001 (4.16.3)']
+2026-12-30 14:25:32 APKPure history metadata status=200 package=com.adguard.android
+2026-12-30 14:25:32 APKPure history metadata found 20 release row(s) for com.adguard.android
+2026-12-30 14:25:32 APKPure CMS archive found 36 release row(s) for com.adguard.android
+2026-12-30 14:25:33 Uptodown API byPackagename status=526 package=com.adguard.android
+2026-12-30 14:25:33 Uptodown API package search status=526 package=com.adguard.android
+2026-12-30 14:25:35 Uptodown exact current metadata status=200 package=com.adguard.android
+2026-12-30 14:25:37 🧩 Patch-compatible release identities for adguard: 42423001 (4.16.3)
+2026-12-30 14:25:41 📦 APK cache hit (GitHub): com.adguard.android 4.16.3 profile=github-arm64-v8a-generic-v1
+2026-12-30 14:25:41 Observed signer certificate SHA-256 for cached-adguard-v4.16.3.apk: bdcc3c69c26d4627773ae6d7e7e5b2c89e94ed8dc02261525ff80ac4c9412db7
+2026-12-30 14:25:42 Japanese resources: present (aapt resource configuration)
+2026-12-30 14:25:42 🪪 Verified APK identity: package=com.adguard.android versionName=4.16.3 versionCode=42423001
+2026-12-30 14:25:43 🧾 Recorded base APK source: adguard 4.16.3 -> GitHub Base APK Cache (restored from cache)
+2026-12-30 14:25:43 ⚡ Exact Base APK cache hit for adguard v4.16.3; skipping Google Play, Tailscale, and mirror providers
+2026-12-30 14:25:43 Downloaded adguard v4.16.3 from the provider chain into base-apk-input/adguard-heval-arm64-v8a.apk
+EOF

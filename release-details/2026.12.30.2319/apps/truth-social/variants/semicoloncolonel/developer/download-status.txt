@@ -1,0 +1,37 @@
+app=truth-social
+source=semicoloncolonel
+source_name=semicoloncolonel
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52767392783
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-30 14:24:36 📦 Using pre-downloaded tools from tools/semicoloncolonel (2 files)
+2026-12-30 14:24:39 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-30 14:24:40 cli: INFO: Package name: com.truthsocial.android.app
+2026-12-30 14:24:40 cli: Most common compatible versions:
+2026-12-30 14:24:40 cli: 	1.29.0 [versionCodes: ARM64_V8A=1282, ARMEABI_V7A=1282, X86_64=1282, X86=1282] (9 patches)
+2026-12-30 14:24:40 cli: 	1.29.1 [versionCodes: ARM64_V8A=1283, ARMEABI_V7A=1283, X86_64=1283, X86=1283] (9 patches)
+2026-12-30 14:24:40 cli: 	1.28.3 [versionCodes: ARM64_V8A=1279, ARMEABI_V7A=1279, X86_64=1279, X86=1279] (9 patches)
+2026-12-30 14:24:40 cli: 	1.28.4 [versionCodes: ARM64_V8A=1281, ARMEABI_V7A=1281, X86_64=1281, X86=1281] (9 patches)
+2026-12-30 14:24:40 cli: 
+2026-12-30 14:24:40 list-versions for com.truthsocial.android.app took 4.3s
+2026-12-30 14:24:40 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.truthsocial.android.app', 'Most common compatible versions:', '\t1.29.0 [versionCodes: ARM64_V8A=1282, ARMEABI_V7A=1282, X86_64=1282, X86=1282] (9 patches)', '\t1.29.1 [versionCodes: ARM64_V8A=1283, ARMEABI_V7A=1283, X86_64=1283, X86=1283] (9 patches)', '\t1.28.3 [versionCodes: ARM64_V8A=1279, ARMEABI_V7A=1279, X86_64=1279, X86=1279] (9 patches)', '\t1.28.4 [versionCodes: ARM64_V8A=1281, ARMEABI_V7A=1281, X86_64=1281, X86=1281] (9 patches)']
+2026-12-30 14:24:40 CLI parsed compatible versions: ['1283 (1.29.1)', '1282 (1.29.0)', '1281 (1.28.4)', '1279 (1.28.3)']
+2026-12-30 14:24:47 APKPure history metadata status=200 package=com.truthsocial.android.app
+2026-12-30 14:24:47 APKPure history metadata found 20 release row(s) for com.truthsocial.android.app
+2026-12-30 14:24:47 ✓ APKPure resolved patch-required Android identity 1283 (1.29.1) -> 1283 (1.29.1) via history API
+2026-12-30 14:24:47 ✓ APKPure resolved patch-required Android identity 1282 (1.29.0) -> 1282 (1.29.0) via history API
+2026-12-30 14:24:47 ✓ APKPure resolved patch-required Android identity 1281 (1.28.4) -> 1281 (1.28.4) via history API
+2026-12-30 14:24:47 ✓ APKPure resolved patch-required Android identity 1279 (1.28.3) -> 1279 (1.28.3) via history API
+2026-12-30 14:24:47 🧩 Patch-compatible release identities for truth-social: 1283 (1.29.1), 1282 (1.29.0), 1281 (1.28.4), 1279 (1.28.3)
+2026-12-30 14:24:51 📦 APK cache hit (GitHub): com.truthsocial.android.app 1.29.1 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-30 14:24:53 Observed signer certificate SHA-256 for cached-truth-social-v1.29.1.apks: aa76b99562402c60ede1b36dd2b6807fc9f280bf5884cbb167694c227d7171e7
+2026-12-30 14:24:53 SIGNER_FIRST_OBSERVATION app=truth-social provider=unknown signer=aa76b99562402c60ede1b36dd2b6807fc9f280bf5884cbb167694c227d7171e7 date=2026-12-30: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-30 14:24:54 Japanese resources: present (aapt resource configuration)
+2026-12-30 14:24:55 🪪 Verified APK identity: package=com.truthsocial.android.app versionName=1.29.1 versionCode=1283
+2026-12-30 14:24:55 🧾 Recorded base APK source: truth-social 1.29.1 -> GitHub Base APK Cache (restored from cache)
+2026-12-30 14:24:55 ⚡ Exact Base APK cache hit for truth-social v1.29.1; skipping Google Play, Tailscale, and mirror providers
+2026-12-30 14:24:56 Downloaded truth-social v1.29.1 from the provider chain into base-apk-input/truth-social-semicoloncolonel-arm64-v8a.apks
+EOF

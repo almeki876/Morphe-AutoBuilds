@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "capcut-kveld9-arm64-v8a.apks",
+      "sha256": "8fae2726da20aeb411822bf615f2406850e1ee4bc91ea37bab19d42eedaf5b84",
+      "size": 199942260,
+      "analysis_id": "ZTk2OWMzMTAyZmI0OWNlMTgzOWJhNzM3NzYwZjZkNTA6MTc5ODUwMTUwMA==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 44,
+      "timeout": 19,
+      "failure": 2,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/8fae2726da20aeb411822bf615f2406850e1ee4bc91ea37bab19d42eedaf5b84/detection",
+      "last_analysis_date": 1798501500,
+      "reanalyzed": false
+    }
+  ]
+}

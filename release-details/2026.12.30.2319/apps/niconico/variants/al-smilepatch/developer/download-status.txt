@@ -1,0 +1,37 @@
+app=niconico
+source=al-smilepatch
+source_name=al-smilepatch
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52767392783
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-30 14:24:19 📦 Using pre-downloaded tools from tools/al-smilepatch (2 files)
+2026-12-30 14:24:22 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-30 14:24:23 cli: INFO: Package name: jp.nicovideo.android
+2026-12-30 14:24:23 cli: Most common compatible versions:
+2026-12-30 14:24:23 cli: 	9.20.0 (6 patches)
+2026-12-30 14:24:23 cli: 	9.21.0 (6 patches)
+2026-12-30 14:24:23 cli: 	9.22.0 (6 patches)
+2026-12-30 14:24:23 cli: 	9.22.1 (6 patches)
+2026-12-30 14:24:23 cli: 
+2026-12-30 14:24:23 list-versions for jp.nicovideo.android took 3.7s
+2026-12-30 14:24:23 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: jp.nicovideo.android', 'Most common compatible versions:', '\t9.20.0 (6 patches)', '\t9.21.0 (6 patches)', '\t9.22.0 (6 patches)', '\t9.22.1 (6 patches)']
+2026-12-30 14:24:23 CLI parsed compatible versions: ['9.22.1', '9.22.0', '9.21.0', '9.20.0']
+2026-12-30 14:24:30 APKPure history metadata status=200 package=jp.nicovideo.android
+2026-12-30 14:24:30 APKPure history metadata found 20 release row(s) for jp.nicovideo.android
+2026-12-30 14:24:30 ✓ APKPure resolved patch-required Android identity 9.22.1 -> 488 (9.22.1) via history API
+2026-12-30 14:24:30 ✓ APKPure resolved patch-required Android identity 9.22.0 -> 487 (9.22.0) via history API
+2026-12-30 14:24:30 ✓ APKPure resolved patch-required Android identity 9.21.0 -> 486 (9.21.0) via history API
+2026-12-30 14:24:30 ✓ APKPure resolved patch-required Android identity 9.20.0 -> 485 (9.20.0) via history API
+2026-12-30 14:24:30 🧩 Patch-compatible release identities for niconico: 488 (9.22.1), 487 (9.22.0), 486 (9.21.0), 485 (9.20.0)
+2026-12-30 14:24:36 📦 APK cache hit (GitHub): jp.nicovideo.android 9.22.1 profile=apkpure-arm64-v8a-generic-v1
+2026-12-30 14:24:42 Observed signer certificate SHA-256 for cached-niconico-v9.22.1.apk: 3539778e94bb31d6ed0e6b067149339436ffd89c3f932ec8760994536dc7720d, 47e3154e4210ddd9d2e6abcc353cf49cdfb8d2734b32970dc41e97468853cfae
+2026-12-30 14:24:42 SIGNER_FIRST_OBSERVATION app=niconico provider=unknown signer=3539778e94bb31d6ed0e6b067149339436ffd89c3f932ec8760994536dc7720d,47e3154e4210ddd9d2e6abcc353cf49cdfb8d2734b32970dc41e97468853cfae date=2026-12-30: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-30 14:24:43 Japanese resources: present (aapt resource configuration)
+2026-12-30 14:24:43 🪪 Verified APK identity: package=jp.nicovideo.android versionName=9.22.1 versionCode=488
+2026-12-30 14:24:43 🧾 Recorded base APK source: niconico 9.22.1 -> GitHub Base APK Cache (restored from cache)
+2026-12-30 14:24:43 ⚡ Exact Base APK cache hit for niconico v9.22.1; skipping Google Play, Tailscale, and mirror providers
+2026-12-30 14:24:43 Downloaded niconico v9.22.1 from the provider chain into base-apk-input/niconico-al-smilepatch-arm64-v8a.apk
+EOF

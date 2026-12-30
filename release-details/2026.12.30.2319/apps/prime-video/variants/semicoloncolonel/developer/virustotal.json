@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "prime-video-semicoloncolonel-arm64-v8a.apk",
+      "sha256": "57aaf4cbbbdfd029e8fb580f6b3e8c73ce3b27fa515831764a8bbe2c361a3606",
+      "size": 192120153,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 61,
+      "timeout": 6,
+      "failure": 0,
+      "unsupported": 7,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/57aaf4cbbbdfd029e8fb580f6b3e8c73ce3b27fa515831764a8bbe2c361a3606/detection",
+      "last_analysis_date": 1798042878,
+      "reanalyzed": false
+    }
+  ]
+}

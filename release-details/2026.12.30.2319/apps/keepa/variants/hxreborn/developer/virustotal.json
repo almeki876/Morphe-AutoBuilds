@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "keepa-hxreborn-arm64-v8a.apks",
+      "sha256": "1b0b3b65890981b1ca3d380378291be8a5630845eb3e8be6227944146660e04e",
+      "size": 23368900,
+      "analysis_id": "ODdkNmZkODYzODFiZjk1YTU5NWIzMTM1ZTVlMmY0ZDI6MTc5ODI4NjE5Mg==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 51,
+      "timeout": 15,
+      "failure": 1,
+      "unsupported": 7,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/1b0b3b65890981b1ca3d380378291be8a5630845eb3e8be6227944146660e04e/detection",
+      "last_analysis_date": 1798286192,
+      "reanalyzed": false
+    }
+  ]
+}

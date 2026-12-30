@@ -1,0 +1,61 @@
+app=outlook
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52767392783
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-30 14:25:03 📦 Using pre-downloaded tools from tools/hxreborn (2 files)
+2026-12-30 14:25:07 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-30 14:25:08 cli: INFO: Package name: com.microsoft.office.outlook
+2026-12-30 14:25:08 cli: Most common compatible versions:
+2026-12-30 14:25:08 cli: 	5.2647.1 [versionCodes: ARM64_V8A=72647119, ARMEABI_V7A=72647119, X86_64=72647119, X86=72647119] (14 patches)
+2026-12-30 14:25:08 cli: 	5.2649.2 [versionCodes: ARM64_V8A=72649146, ARMEABI_V7A=72649146, X86_64=72649146, X86=72649146] (14 patches)
+2026-12-30 14:25:08 cli: 
+2026-12-30 14:25:08 list-versions for com.microsoft.office.outlook took 5.4s
+2026-12-30 14:25:08 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.microsoft.office.outlook', 'Most common compatible versions:', '\t5.2647.1 [versionCodes: ARM64_V8A=72647119, ARMEABI_V7A=72647119, X86_64=72647119, X86=72647119] (14 patches)', '\t5.2649.2 [versionCodes: ARM64_V8A=72649146, ARMEABI_V7A=72649146, X86_64=72649146, X86=72649146] (14 patches)']
+2026-12-30 14:25:08 CLI parsed compatible versions: ['72649146 (5.2649.2)', '72647119 (5.2647.1)']
+2026-12-30 14:25:17 APKPure history metadata status=200 package=com.microsoft.office.outlook
+2026-12-30 14:25:17 APKPure history metadata found 20 release row(s) for com.microsoft.office.outlook
+2026-12-30 14:25:17 ✓ APKPure resolved patch-required Android identity 72649146 (5.2649.2) -> 72649146 (5.2649.2) via history API
+2026-12-30 14:25:17 ✓ APKPure resolved patch-required Android identity 72647119 (5.2647.1) -> 72647119 (5.2647.1) via history API
+2026-12-30 14:25:17 🧩 Patch-compatible release identities for outlook: 72649146 (5.2649.2), 72647119 (5.2647.1)
+2026-12-30 14:25:17 🧩 outlook: latest compatible 5.2649.2 is not cached but an older compatible version is; trying the bundle-specified latest through the providers first
+2026-12-30 14:25:17 versionCode resolution source for com.microsoft.office.outlook 5.2649.2: explicit-candidate
+2026-12-30 14:25:17 🔐 Trying fast gplaydl Google Play path: package=com.microsoft.office.outlook exact-versionCode=72649146 (5.2649.2)
+2026-12-30 14:25:18 ⚠️  Fast gplaydl failed for com.microsoft.office.outlook: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2026-12-30 14:25:18 🔐 Downloading current release through playfetch Google Play: package=com.microsoft.office.outlook device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2026-12-30 14:25:19 📥 playfetch payload progress: files=1 bytes=0
+2026-12-30 14:25:19 📥 playfetch payload progress: files=1 bytes=262144
+2026-12-30 14:25:20 📥 playfetch payload progress: files=1 bytes=25165632
+2026-12-30 14:25:20 📥 playfetch payload progress: files=1 bytes=60407360
+2026-12-30 14:25:21 📥 playfetch payload progress: files=1 bytes=101481728
+2026-12-30 14:25:21 📥 playfetch payload progress: files=1 bytes=140508112
+2026-12-30 14:25:22 📥 playfetch payload progress: files=2 bytes=155089333
+2026-12-30 14:25:22 📥 playfetch payload progress: files=2 bytes=158398885
+2026-12-30 14:25:23 📥 playfetch payload progress: files=3 bytes=173523268
+2026-12-30 14:25:23 📥 playfetch payload progress: files=3 bytes=173625936
+2026-12-30 14:25:24 📥 playfetch payload progress: files=4 bytes=174543382
+2026-12-30 14:25:24 📥 playfetch payload progress: files=4 bytes=175854102
+2026-12-30 14:25:25 📥 playfetch payload progress: files=5 bytes=175871138
+2026-12-30 14:25:41 Observed signer certificate SHA-256 for com.microsoft.office.outlook-google-play.apks: cc66de496bc68a04cfcdc4db906b602a1a3ee916af6c4b3e772ac2755190f50f
+2026-12-30 14:25:41 SIGNER_FIRST_OBSERVATION app=outlook provider=google-play signer=cc66de496bc68a04cfcdc4db906b602a1a3ee916af6c4b3e772ac2755190f50f date=2026-12-30: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-30 14:25:43 Japanese resources: present (aapt resource configuration)
+2026-12-30 14:25:43 ✅ playfetch Google Play hashes and manifest verified: package=com.microsoft.office.outlook versionName=5.2649.2 versionCode=72649146 files=4
+2026-12-30 14:25:45 Observed signer certificate SHA-256 for com.microsoft.office.outlook-google-play.apks: cc66de496bc68a04cfcdc4db906b602a1a3ee916af6c4b3e772ac2755190f50f
+2026-12-30 14:25:47 Japanese resources: present (aapt resource configuration)
+2026-12-30 14:25:47 ✅ playfetch current Play release exactly matches requested candidate: package=com.microsoft.office.outlook versionName=5.2649.2 versionCode=72649146
+2026-12-30 14:25:49 Observed signer certificate SHA-256 for com.microsoft.office.outlook-google-play.apks: cc66de496bc68a04cfcdc4db906b602a1a3ee916af6c4b3e772ac2755190f50f
+2026-12-30 14:25:51 Japanese resources: present (aapt resource configuration)
+2026-12-30 14:25:52 🪪 Verified APK identity: package=com.microsoft.office.outlook versionName=5.2649.2 versionCode=72649146
+2026-12-30 14:25:53 📥 Staged integrity-checked APK cache candidate: com.microsoft.office.outlook 5.2649.2 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2026-12-30 14:25:54 🧾 Recorded base APK source: outlook 5.2649.2 -> aurora-google-play
+2026-12-30 14:25:54 ✅ Google Play selected as APK origin for outlook v5.2649.2
+2026-12-30 14:25:55 Downloaded outlook v5.2649.2 from the provider chain into base-apk-input/outlook-hxreborn-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2026-12-30 14:25:18 ⚠️  Fast gplaydl failed for com.microsoft.office.outlook: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the con
+EOF

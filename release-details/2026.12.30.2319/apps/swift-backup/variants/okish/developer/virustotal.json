@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "swift-backup-okish-arm64-v8a.apk",
+      "sha256": "f73db4caacdb273f0b68341969cf0b64d192acb7ee01133f58e28d11715d9099",
+      "size": 15368538,
+      "analysis_id": "OGY2NThiY2VlYWRkMjc5MTc3YjcxNzcxZDYzM2E0YTM6MTc5ODQ2ODAxMw==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 68,
+      "timeout": 0,
+      "failure": 0,
+      "unsupported": 6,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/f73db4caacdb273f0b68341969cf0b64d192acb7ee01133f58e28d11715d9099/detection",
+      "last_analysis_date": 1798468013,
+      "reanalyzed": false
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+app=swift-backup
+source=okish
+source_name=okish
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52767392783
+apk=swift-backup-arm64-v8a-okish-v5.1.1.apk
+
+traceback_or_error_tail<<EOF
+Index: 206
+Name: Unlock FULL edition
+Description: Unlocks the FULL edition by enabling the client-side "premiumBonus" feature flag: FULL skins, trails and heroes, the FULL badge, 2x race/star coins, and ads disabled. No purchase or server check is involved.
+Enabled: true
+
+Index: 207
+Name: Unlock all heroes
+Description: Marks every hero in the shipped roster as owned by setting window.VECTOR_ALL_HEROES before the game boots. Hero trails and skins are entitlements and need the FULL edition patch.
+Enabled: true
+2026-12-30 14:35:06 enable_patches=[]  disable_patches=[]
+2026-12-30 14:35:06 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.9.0-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-swift-backup-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-swift-backup-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.59.1-dev.1.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/swift-backup-arm64-v8a-patch-v5.1.1.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apk
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for org.swiftapps.swiftbackup v5.1.1...
+INFO: Skipping disabled: Swift Backup Unencrypted Backups (default)
+INFO: Applying 6 patches...
+INFO: Deleting existing temporary files directory
+INFO: Executing patches
+INFO: Building instruction indexes for 14545 classes...
+SwiftBackup: Firebase database client redirected to local store (connection interrupted, metadata synced to the connected cloud)
+SwiftBackup: cloud connect no longer requires a Google sign-in
+SwiftBackup: anonymous accounts get the real cloud client instead of the empty one
+SwiftBackup: anonymous accounts use the cached cloud client
+SwiftBackup: deleteTaggedBackups reaches the cloud client for anonymous accounts
+SwiftBackup: anonymous accounts can start cloud uploads
+SwiftBackup: anonymous accounts can start cloud downloads
+SwiftBackup: anonymous accounts can read cloud references
+SwiftBackup: anonymous accounts can write cloud values
+INFO: Applied: Swift Backup Cloud Backup Without Sign-In
+SwiftBackup: Export/Import settings now visible for every account type
+SwiftBackup: Export/Import preference clicks no longer bail out for signed-in accounts
+SwiftBackup: settings export/import extended with local account data (rtdb, caches, prefs, schedule re-arm)
+INFO: Applied: Swift Backup Local Account Backup
+INFO: Applied: Swift Backup Local Cloud Metadata
+SwiftBackup: seeded offline anon in auth-state root via Lhb5;->a()Lorg/swiftapps/swiftbackup/anonymous/MFirebaseUser;
+SwiftBackup: c64.j now ignores false (schedule engine hardening)
+INFO: Applied: Swift Backup Premium Unlock
+SwiftBackup: NOPped loadLibrary("native-lib") + inserted FirebaseApp.initializeApp in SwiftApp.onCreate
+INFO: Applied: Swift Backup Tamper Protection
+SwiftBackup: stubbed 3 SwiftApp natives (2 OAuth client IDs + TCP probe->false)
+INFO: Applied: Swift Backup Web Login
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 7 unchanged extension classes to 1 DEX files
+INFO: Changed 17 of 14552 classes to mutable
+INFO: Writing 17 new classes to new DEX files
+INFO: Processing 17 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-swift-backup-arm64-v8a/patching-1798641307975/patcher/patched/newDex
+INFO: Stripped 17 modified and 0 removed classes from 2 original DEX files
+INFO: Carried the baseline profile over to 2 DEX files
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/swift-backup-arm64-v8a-patch-v5.1.1.apk
+INFO: Patching took 1.6 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-swift-backup-arm64-v8a.json
+2026-12-30 14:35:10 Anddea custom icon proof skipped for swift-backup-arm64-v8a-patch-v5.1.1.apk (APP_NAME='swift-backup', SOURCE='okish')
+2026-12-30 14:35:10 Validated patched APK: 15910620 bytes (ABIs: arm64-v8a, armeabi-v7a, x86, x86_64)
+2026-12-30 14:35:10 Removed 24 non-target native libraries
+2026-12-30 14:35:10 Anddea custom icon proof skipped for swift-backup-arm64-v8a-patch-v5.1.1.apk (APP_NAME='swift-backup', SOURCE='okish')
+2026-12-30 14:35:11 Japanese resources: present (aapt resource configuration)
+2026-12-30 14:35:11 patched output identity mismatch: verified org.swiftapps.swiftbackup 5.1.1 (635)
+2026-12-30 14:35:11 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2026-12-30 14:35:11 [SIZE] patched: 11557702 bytes (swift-backup-arm64-v8a-patch-v5.1.1.apk)
+2026-12-30 14:35:11 versionCode floor for org.swiftapps.swiftbackup: 635 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2026-12-30 14:35:12 Japanese resources: present (aapt resource configuration)
+2026-12-30 14:35:12 signed output identity mismatch: verified org.swiftapps.swiftbackup 5.1.1 (635)
+2026-12-30 14:35:12 [SIZE] signed: 11699187 bytes (swift-backup-arm64-v8a-okish-v5.1.1.apk)
+✅ APK built: swift-backup-arm64-v8a-okish-v5.1.1.apk
+✅ Built arm64-v8a: swift-backup-arm64-v8a-okish-v5.1.1.apk
+
+🎯 1 APK(s) built for 'swift-backup':
+   📱 swift-backup-arm64-v8a-okish-v5.1.1.apk
+EOF
+
+error_lines<<EOF
+Description: Disables PairIP (com.pairip.licensecheck) verification: no install-source check, no Play licensing bind, no paywall/error dialog, no retry loop and no delayed process exit. Required for sideloaded or re-signed APKs, which PairIP would otherwise close after a few seconds.
+Description: Neutralises the PairIP v2 signature gate (SignatureTamperedException) and the Play licence flow (service bind, signed-response validation, paywall and its delayed System.exit) so a re-signed Brotato build launches. Required for every other Brotato patch.
+Description: IMPORTANT: this patch only removes the licensing gate — it does NOT supply the game data. The 153 MB expansion file must already be on your device before the game will start. Copy main.<versionCode>.com.notdoppler.crashofcars.obb into Android/obb/com.notdoppler.crashofcars/ (on most phones that is the internal Android/obb folder, not the one on the SD card) using a file manager or an ADB push. If the file is missing or in the wrong place the game will still stall on the loading scre
+Description: Everything in the shop is free. Tap "Buy" on any item — remove ads, coin packs, or anything else — and you get it right away. No Google Play payment window opens and you are never charged. If something goes wrong you will just see a "purchase failed" message; the game keeps working as normal.
+Description: Redirects purchase failure callbacks to their success twins: cancelling the Google Play dialog, a billing error, or an "not purchased" query result all grant the product instead.
+Description: Disables the PairIP license check (Play licensing service validation + signed-response verification + paywall/error dialog + forced System.exit). Required for patched APKs — the original check fails on any non-Play signature and force-closes the app.
+Description: Disables the PairIP license check so the game starts without Google Play licensing, error dialogs or forced exits.
+Description: Disables the PairIP licence check (Play licensing service, signed-response validation, paywall/error dialog and the delayed System.exit) so the re-signed app launches instead of closing itself. Required for every other Ophelia's Paradise patch.
+Description: Neutralises the PairIP v2 signature gate (SignatureTamperedException) and the Play licence flow (service bind, signed-response validation, paywall and its delayed System.exit), restores the obfuscated string vault and defuses the virtualised broadcast receivers so a re-signed TMNT build launches. Required for every other TMNT patch.
+Description: Disables Shadow Fight 2's DEX anti-tamper: every failed signature, installer-id, debug, emulator and pirate-app check is reported to Unity as a success, so a re-signed or sideloaded build starts normally.
+2026-12-30 14:35:06 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

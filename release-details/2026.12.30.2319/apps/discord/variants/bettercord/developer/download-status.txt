@@ -1,0 +1,37 @@
+app=discord
+source=bettercord
+source_name=bettercord
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52767392783
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-30 14:22:53 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bettercord/morphe-data (JAR-adjacent)
+2026-12-30 14:22:53 cli: INFO: Package name: com.discord
+2026-12-30 14:22:53 cli: Most common compatible versions:
+2026-12-30 14:22:53 cli: 	359.24 - Stable [versionCodes: ARM64_V8A=359024, ARMEABI_V7A=359024, X86_64=359024, X86=359024] (134 patches)
+2026-12-30 14:22:53 cli: 
+2026-12-30 14:22:53 list-versions for com.discord took 1.5s
+2026-12-30 14:22:53 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bettercord/morphe-data (JAR-adjacent)', 'INFO: Package name: com.discord', 'Most common compatible versions:', '\t359.24 - Stable [versionCodes: ARM64_V8A=359024, ARMEABI_V7A=359024, X86_64=359024, X86=359024] (134 patches)']
+2026-12-30 14:22:53 CLI parsed compatible versions: ['359024 (359.24 - Stable)']
+2026-12-30 14:22:54 📦 Using pre-downloaded tools from tools/bettercord (2 files)
+2026-12-30 14:22:55 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-30 14:22:56 cli: INFO: Package name: com.discord
+2026-12-30 14:22:56 cli: Most common compatible versions:
+2026-12-30 14:22:56 cli: 	359.24 - Stable [versionCodes: ARM64_V8A=359024, ARMEABI_V7A=359024, X86_64=359024, X86=359024] (134 patches)
+2026-12-30 14:22:56 cli: 
+2026-12-30 14:22:56 list-versions for com.discord took 1.2s
+2026-12-30 14:22:56 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.discord', 'Most common compatible versions:', '\t359.24 - Stable [versionCodes: ARM64_V8A=359024, ARMEABI_V7A=359024, X86_64=359024, X86=359024] (134 patches)']
+2026-12-30 14:22:56 CLI parsed compatible versions: ['359024 (359.24 - Stable)']
+2026-12-30 14:23:02 APKPure history metadata status=200 package=com.discord
+2026-12-30 14:23:02 APKPure history metadata found 20 release row(s) for com.discord
+2026-12-30 14:23:02 ✓ APKPure resolved patch-required Android identity 359024 (359.24 - Stable) -> 359024 (359.24 - Stable) via history API
+2026-12-30 14:23:02 🧩 Patch-compatible release identities for discord: 359024 (359.24 - Stable)
+2026-12-30 14:23:06 📦 APK cache hit (GitHub): com.discord 359.24 - Stable profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-30 14:23:15 Japanese resources: present (aapt resource configuration)
+2026-12-30 14:23:17 🪪 Verified APK identity: package=com.discord versionName=359.24 - Stable versionCode=359024
+2026-12-30 14:23:18 🧾 Recorded base APK source: discord 359.24 - Stable -> GitHub Base APK Cache (restored from cache)
+2026-12-30 14:23:18 ⚡ Exact Base APK cache hit for discord v359.24 - Stable; skipping Google Play, Tailscale, and mirror providers
+2026-12-30 14:23:20 Downloaded discord v359.24 - Stable from the provider chain into base-apk-input/discord-bettercord-arm64-v8a.apks
+EOF

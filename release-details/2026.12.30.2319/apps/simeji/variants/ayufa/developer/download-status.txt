@@ -1,0 +1,31 @@
+app=simeji
+source=ayufa
+source_name=ayufa
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52767392783
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-30 14:24:38 📦 Using pre-downloaded tools from tools/ayufa (2 files)
+2026-12-30 14:24:42 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-30 14:24:43 cli: INFO: Package name: com.adamrocker.android.input.simeji
+2026-12-30 14:24:43 cli: Most common compatible versions:
+2026-12-30 14:24:43 cli: 	24.0.1 (15 patches)
+2026-12-30 14:24:43 cli: 
+2026-12-30 14:24:43 list-versions for com.adamrocker.android.input.simeji took 4.3s
+2026-12-30 14:24:43 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adamrocker.android.input.simeji', 'Most common compatible versions:', '\t24.0.1 (15 patches)']
+2026-12-30 14:24:43 CLI parsed compatible versions: ['24.0.1']
+2026-12-30 14:24:48 APKPure history metadata status=200 package=com.adamrocker.android.input.simeji
+2026-12-30 14:24:48 APKPure history metadata found 20 release row(s) for com.adamrocker.android.input.simeji
+2026-12-30 14:24:48 ✓ APKPure resolved patch-required Android identity 24.0.1 -> 973 (24.0.1) via history API
+2026-12-30 14:24:48 🧩 Patch-compatible release identities for simeji: 973 (24.0.1)
+2026-12-30 14:24:52 📦 APK cache hit (GitHub): com.adamrocker.android.input.simeji 24.0.1 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-30 14:24:54 Observed signer certificate SHA-256 for cached-simeji-v24.0.1.apks: 4e5a78c0450316e38afab3ecb6bac9932c095f2b34360c40129857b78657e24f
+2026-12-30 14:24:54 SIGNER_FIRST_OBSERVATION app=simeji provider=unknown signer=4e5a78c0450316e38afab3ecb6bac9932c095f2b34360c40129857b78657e24f date=2026-12-30: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-30 14:24:55 Japanese resources: present (aapt resource configuration)
+2026-12-30 14:24:55 🪪 Verified APK identity: package=com.adamrocker.android.input.simeji versionName=24.0.1 versionCode=973
+2026-12-30 14:24:56 🧾 Recorded base APK source: simeji 24.0.1 -> GitHub Base APK Cache (restored from cache)
+2026-12-30 14:24:56 ⚡ Exact Base APK cache hit for simeji v24.0.1; skipping Google Play, Tailscale, and mirror providers
+2026-12-30 14:24:56 Downloaded simeji v24.0.1 from the provider chain into base-apk-input/simeji-ayufa-arm64-v8a.apks
+EOF
