@@ -35,6 +35,12 @@ TV_SUPPORTED = {
 # Reseam compatible list (youtube/anddea up to 21.45.90,
 # youtube-music/anddea up to 9.45.51).
 LEG_SUPPORTED = {
+    # 2026-12-30 catalog audit: PixelBoard bundle compatible maximum
+    # is 18.8.4 (CLI parsed compatible list in
+    # release-details/2026.12.28.2315 gboard/pixelboard
+    # download-status); the built 18.8.4 leg equalled the maximum
+    # while the seed still said 18.8.3.
+    ("gboard", "akshayykadam"): "18.8.4.1022711984-release-arm64-v8a",
     ("youtube", "morphe"): "21.40.166",
     ("youtube-music", "morphe"): "9.40.51",
     ("youtube", "anddea"): "21.45.90",
