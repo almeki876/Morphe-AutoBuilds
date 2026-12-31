@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "bitwarden-zimza1abim-arm64-v8a.apks",
+      "sha256": "847785c8325366a247741fae3aa1b1b9b7d837e88b680981b59969abbf3be6e7",
+      "size": 23086832,
+      "analysis_id": "MmJlYWY4YmFmZTFhZmU2NmE0ZWQ1ZDEyYTkyMGQ0N2M6MTc5ODIyMDIyOA==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 62,
+      "timeout": 3,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/847785c8325366a247741fae3aa1b1b9b7d837e88b680981b59969abbf3be6e7/detection",
+      "last_analysis_date": 1798220228,
+      "reanalyzed": false
+    }
+  ]
+}

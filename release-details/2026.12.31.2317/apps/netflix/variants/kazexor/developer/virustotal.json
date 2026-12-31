@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "netflix-kazexor-arm64-v8a.apks",
+      "sha256": "ad13d5a2148bd9348acaeb55da30f8970d4df8924ca813bf42814ca4426630bc",
+      "size": 43297865,
+      "analysis_id": "YmQyNDgxMjFmYjQwNTY4ZTlmZDcyYjFkNGRkZTYzNzk6MTc5ODI4NTExNQ==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 59,
+      "timeout": 6,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/ad13d5a2148bd9348acaeb55da30f8970d4df8924ca813bf42814ca4426630bc/detection",
+      "last_analysis_date": 1798285115,
+      "reanalyzed": false
+    }
+  ]
+}

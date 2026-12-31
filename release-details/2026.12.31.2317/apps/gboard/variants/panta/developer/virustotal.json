@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "gboard-panta-arm64-v8a.apks",
+      "sha256": "7ed4e45811413cfe6428a0d5334b5d95680d4223e8a241fc202a27e247653ee3",
+      "size": 46621195,
+      "analysis_id": "ZmM3ZjkwZjRkMzMyNGZjNGY0NGZlZGI2M2FhMzE0OTI6MTc5ODQ2NzcyMQ==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 59,
+      "timeout": 7,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/7ed4e45811413cfe6428a0d5334b5d95680d4223e8a241fc202a27e247653ee3/detection",
+      "last_analysis_date": 1798467721,
+      "reanalyzed": false
+    }
+  ]
+}

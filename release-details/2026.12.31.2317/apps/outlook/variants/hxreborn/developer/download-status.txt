@@ -1,0 +1,33 @@
+app=outlook
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52979105619
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-31 14:22:29 📦 Using pre-downloaded tools from tools/hxreborn (2 files)
+2026-12-31 14:22:32 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-31 14:22:34 cli: INFO: Package name: com.microsoft.office.outlook
+2026-12-31 14:22:34 cli: Most common compatible versions:
+2026-12-31 14:22:34 cli: 	5.2647.1 [versionCodes: ARM64_V8A=72647119, ARMEABI_V7A=72647119, X86_64=72647119, X86=72647119] (14 patches)
+2026-12-31 14:22:34 cli: 	5.2649.2 [versionCodes: ARM64_V8A=72649146, ARMEABI_V7A=72649146, X86_64=72649146, X86=72649146] (14 patches)
+2026-12-31 14:22:34 cli: 
+2026-12-31 14:22:34 list-versions for com.microsoft.office.outlook took 4.7s
+2026-12-31 14:22:34 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.microsoft.office.outlook', 'Most common compatible versions:', '\t5.2647.1 [versionCodes: ARM64_V8A=72647119, ARMEABI_V7A=72647119, X86_64=72647119, X86=72647119] (14 patches)', '\t5.2649.2 [versionCodes: ARM64_V8A=72649146, ARMEABI_V7A=72649146, X86_64=72649146, X86=72649146] (14 patches)']
+2026-12-31 14:22:34 CLI parsed compatible versions: ['72649146 (5.2649.2)', '72647119 (5.2647.1)']
+2026-12-31 14:22:41 APKPure history metadata status=200 package=com.microsoft.office.outlook
+2026-12-31 14:22:41 APKPure history metadata found 20 release row(s) for com.microsoft.office.outlook
+2026-12-31 14:22:41 ✓ APKPure resolved patch-required Android identity 72649146 (5.2649.2) -> 72649146 (5.2649.2) via history API
+2026-12-31 14:22:41 ✓ APKPure resolved patch-required Android identity 72647119 (5.2647.1) -> 72647119 (5.2647.1) via history API
+2026-12-31 14:22:41 🧩 Patch-compatible release identities for outlook: 72649146 (5.2649.2), 72647119 (5.2647.1)
+2026-12-31 14:22:44 📦 APK cache hit (GitHub): com.microsoft.office.outlook 5.2649.2 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-31 14:22:47 Observed signer certificate SHA-256 for cached-outlook-v5.2649.2.apks: cc66de496bc68a04cfcdc4db906b602a1a3ee916af6c4b3e772ac2755190f50f
+2026-12-31 14:22:47 SIGNER_FIRST_OBSERVATION app=outlook provider=unknown signer=cc66de496bc68a04cfcdc4db906b602a1a3ee916af6c4b3e772ac2755190f50f date=2026-12-31: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-31 14:22:49 Japanese resources: present (aapt resource configuration)
+2026-12-31 14:22:50 🪪 Verified APK identity: package=com.microsoft.office.outlook versionName=5.2649.2 versionCode=72649146
+2026-12-31 14:22:51 🧾 Recorded base APK source: outlook 5.2649.2 -> GitHub Base APK Cache (restored from cache)
+2026-12-31 14:22:51 ⚡ Exact Base APK cache hit for outlook v5.2649.2; skipping Google Play, Tailscale, and mirror providers
+2026-12-31 14:22:52 Downloaded outlook v5.2649.2 from the provider chain into base-apk-input/outlook-hxreborn-arm64-v8a.apks
+EOF

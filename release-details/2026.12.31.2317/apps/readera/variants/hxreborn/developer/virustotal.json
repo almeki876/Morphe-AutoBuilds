@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "readera-hxreborn-arm64-v8a.apks",
+      "sha256": "53646144f93d665d0e3310ae8dd3517b5072a77055d27eaa70c59d792cb8d851",
+      "size": 12463623,
+      "analysis_id": "ODIxNDc5YjQ0ODhmZTJjNmFlMGIwNWM2NGNhN2E4Y2I6MTc5ODI4NTQzOA==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 66,
+      "timeout": 0,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/53646144f93d665d0e3310ae8dd3517b5072a77055d27eaa70c59d792cb8d851/detection",
+      "last_analysis_date": 1798285438,
+      "reanalyzed": false
+    }
+  ]
+}

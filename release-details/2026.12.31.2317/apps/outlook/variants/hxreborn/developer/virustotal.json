@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "outlook-hxreborn-arm64-v8a.apks",
+      "sha256": "109a0a19c4b8178e2296a8b5983a8a16365ae42c126819040c274f81ed9a3b08",
+      "size": 86158623,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 62,
+      "timeout": 4,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/109a0a19c4b8178e2296a8b5983a8a16365ae42c126819040c274f81ed9a3b08",
+      "last_analysis_date": 1798640777,
+      "reanalyzed": false
+    }
+  ]
+}

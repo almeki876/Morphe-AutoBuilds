@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "photomath-rookie-arm64-v8a.apks",
+      "sha256": "a4551a5ac41bbb424b6a3fe184311b71936e46c49fcd1f388b48272c9dfd66df",
+      "size": 8939699,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 62,
+      "timeout": 3,
+      "failure": 0,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/a4551a5ac41bbb424b6a3fe184311b71936e46c49fcd1f388b48272c9dfd66df/detection",
+      "last_analysis_date": 1796800819,
+      "reanalyzed": false
+    }
+  ]
+}

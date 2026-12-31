@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "chatgpt-loki-arm64-v8a.apks",
+      "sha256": "2ecfe408bf52508c2a5d2fa4fe1933bd7a39019d15039cedd69f0d07125592f7",
+      "size": 70561521,
+      "analysis_id": "YzE1MTI5NTExYTRhNWM4MjJhYmU4YTFmODcwZWFmZjQ6MTc5ODI4NTUyOQ==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 59,
+      "timeout": 5,
+      "failure": 1,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/2ecfe408bf52508c2a5d2fa4fe1933bd7a39019d15039cedd69f0d07125592f7/detection",
+      "last_analysis_date": 1798285529,
+      "reanalyzed": false
+    }
+  ]
+}

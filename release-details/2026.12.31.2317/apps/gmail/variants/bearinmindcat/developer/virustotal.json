@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "gmail-bearinmindcat-arm64-v8a.apk",
+      "sha256": "3a8ca96df15ca581e952d58df60940a59e0967bd730d21b67aaa36aa399647df",
+      "size": 217622031,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 52,
+      "timeout": 12,
+      "failure": 2,
+      "unsupported": 7,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/3a8ca96df15ca581e952d58df60940a59e0967bd730d21b67aaa36aa399647df/detection",
+      "last_analysis_date": 1795479271,
+      "reanalyzed": false
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+app=gmail
+source=bearinmindcat
+source_name=bearinmindcat
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52979105619
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-31 14:22:08 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bearinmindcat/morphe-data (JAR-adjacent)
+2026-12-31 14:22:09 cli: INFO: Package name: com.google.android.gm
+2026-12-31 14:22:09 cli: Most common compatible versions:
+2026-12-31 14:22:09 cli: 	2026.11.02.1012472355.Release (13 patches)
+2026-12-31 14:22:09 cli: 
+2026-12-31 14:22:09 list-versions for com.google.android.gm took 2.3s
+2026-12-31 14:22:09 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bearinmindcat/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.gm', 'Most common compatible versions:', '\t2026.11.02.1012472355.Release (13 patches)']
+2026-12-31 14:22:09 CLI parsed compatible versions: ['2026.11.02.1012472355.Release']
+2026-12-31 14:22:10 📦 Using pre-downloaded tools from tools/bearinmindcat (2 files)
+2026-12-31 14:22:11 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-31 14:22:12 cli: INFO: Package name: com.google.android.gm
+2026-12-31 14:22:12 cli: Most common compatible versions:
+2026-12-31 14:22:12 cli: 	2026.11.02.1012472355.Release (13 patches)
+2026-12-31 14:22:12 cli: 
+2026-12-31 14:22:12 list-versions for com.google.android.gm took 1.7s
+2026-12-31 14:22:12 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.gm', 'Most common compatible versions:', '\t2026.11.02.1012472355.Release (13 patches)']
+2026-12-31 14:22:12 CLI parsed compatible versions: ['2026.11.02.1012472355.Release']
+2026-12-31 14:22:18 APKPure history metadata status=200 package=com.google.android.gm
+2026-12-31 14:22:18 APKPure history metadata found 20 release row(s) for com.google.android.gm
+2026-12-31 14:22:19 APKPure CMS archive found 41 release row(s) for com.google.android.gm
+2026-12-31 14:22:19 Uptodown API byPackagename status=526 package=com.google.android.gm
+2026-12-31 14:22:19 Uptodown API package search status=526 package=com.google.android.gm
+2026-12-31 14:22:20 Uptodown exact current metadata status=200 package=com.google.android.gm
+2026-12-31 14:22:20 Patch identity lookup via androidapksfree failed for gmail: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2026-12-31 14:22:23 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/gmail/gmail-2026-11-02-1012472355-release-release/
+2026-12-31 14:22:24 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/gmail/gmail-2026-11-02-1012472355-release/
+2026-12-31 14:22:28 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/gmail/gmail-2026-11-02-release/
+2026-12-31 14:22:31 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/google-inc/gmail/
+2026-12-31 14:22:35 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.gm+2026.11.02.1012472355.Release
+2026-12-31 14:22:39 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=gmail+2026.11.02.1012472355.Release
+2026-12-31 14:22:40 🧩 Patch-compatible release identities for gmail: 2026.11.02.1012472355.Release
+2026-12-31 14:22:45 📦 APK cache hit (GitHub): com.google.android.gm 2026.11.02.1012472355.Release profile=apkmirror-arm64-v8a-generic-v1
+2026-12-31 14:22:46 Observed signer certificate SHA-256 for cached-gmail-v2026.11.02.1012472355.Release.apk: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2026-12-31 14:22:46 SIGNER_FIRST_OBSERVATION app=gmail provider=unknown signer=7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053,f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83 date=2026-12-31: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-31 14:22:51 Japanese resources: present (aapt resource configuration)
+2026-12-31 14:22:51 🪪 Verified APK identity: package=com.google.android.gm versionName=2026.11.02.1012472355.Release versionCode=66160055
+2026-12-31 14:22:55 🧾 Recorded base APK source: gmail 2026.11.02.1012472355.Release -> GitHub Base APK Cache (restored from cache)
+2026-12-31 14:22:55 ⚡ Exact Base APK cache hit for gmail v2026.11.02.1012472355.Release; skipping Google Play, Tailscale, and mirror providers
+2026-12-31 14:22:55 Downloaded gmail v2026.11.02.1012472355.Release from the provider chain into base-apk-input/gmail-bearinmindcat-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2026-12-31 14:22:20 Patch identity lookup via androidapksfree failed for gmail: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+EOF

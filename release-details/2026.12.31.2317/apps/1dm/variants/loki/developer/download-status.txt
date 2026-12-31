@@ -1,0 +1,33 @@
+app=1dm
+source=loki
+source_name=loki
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52979105619
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-31 14:22:41 📦 Using pre-downloaded tools from tools/loki (2 files)
+2026-12-31 14:22:41 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-31 14:22:42 cli: INFO: Package name: idm.internet.download.manager
+2026-12-31 14:22:42 cli: Most common compatible versions:
+2026-12-31 14:22:42 cli: 	20.0 (2 patches)
+2026-12-31 14:22:42 cli: 	21.0 (2 patches)
+2026-12-31 14:22:42 cli: 
+2026-12-31 14:22:42 list-versions for idm.internet.download.manager took 1.4s
+2026-12-31 14:22:42 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: idm.internet.download.manager', 'Most common compatible versions:', '\t20.0 (2 patches)', '\t21.0 (2 patches)']
+2026-12-31 14:22:42 CLI parsed compatible versions: ['21.0', '20.0']
+2026-12-31 14:22:49 APKPure history metadata status=200 package=idm.internet.download.manager
+2026-12-31 14:22:49 APKPure history metadata found 20 release row(s) for idm.internet.download.manager
+2026-12-31 14:22:49 ✓ APKPure resolved patch-required Android identity 21.0 -> 30271 (21.0) via history API
+2026-12-31 14:22:49 ✓ APKPure resolved patch-required Android identity 20.0 -> 30257 (20.0) via history API
+2026-12-31 14:22:49 🧩 Patch-compatible release identities for 1dm: 30271 (21.0), 30257 (20.0)
+2026-12-31 14:22:53 📦 APK cache hit (GitHub): idm.internet.download.manager 21.0 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-31 14:22:54 Observed signer certificate SHA-256 for cached-1dm-v21.0.apks: 9f48b6b2741fe7e4f78ea7375f469e99086c07f45a6c7f38407f0483d2451ce7
+2026-12-31 14:22:54 SIGNER_FIRST_OBSERVATION app=1dm provider=unknown signer=9f48b6b2741fe7e4f78ea7375f469e99086c07f45a6c7f38407f0483d2451ce7 date=2026-12-31: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-31 14:22:56 Japanese resources: present (aapt resource configuration)
+2026-12-31 14:22:57 🪪 Verified APK identity: package=idm.internet.download.manager versionName=21.0 versionCode=30271
+2026-12-31 14:22:58 🧾 Recorded base APK source: 1dm 21.0 -> GitHub Base APK Cache (restored from cache)
+2026-12-31 14:22:58 ⚡ Exact Base APK cache hit for 1dm v21.0; skipping Google Play, Tailscale, and mirror providers
+2026-12-31 14:22:58 Downloaded 1dm v21.0 from the provider chain into base-apk-input/1dm-loki-arm64-v8a.apks
+EOF

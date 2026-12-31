@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "apple-music-nich87-arm64-v8a.apks",
+      "sha256": "9f58c37b9dfcd60501807b13adbb4704f9b60461cc694c4b5b20c3db473ec833",
+      "size": 86459972,
+      "analysis_id": "NGZhODU0YWViYjQ4MDdiNWI2MDRiY2Y0M2Q3NTk4NTk6MTc5ODI4NTEyMg==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 60,
+      "timeout": 5,
+      "failure": 1,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/9f58c37b9dfcd60501807b13adbb4704f9b60461cc694c4b5b20c3db473ec833/detection",
+      "last_analysis_date": 1798285122,
+      "reanalyzed": false
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+app=gemini
+source=gemini-microg
+source_name=gemini-microg
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/52979105619
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2026-12-31 14:22:51 📦 Using pre-downloaded tools from tools/gemini-microg (2 files)
+2026-12-31 14:22:52 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2026-12-31 14:22:53 cli: INFO: Package name: com.google.android.apps.bard
+2026-12-31 14:22:53 cli: Most common compatible versions:
+2026-12-31 14:22:53 cli: 	1.0.995038376 [versionCodes: ARM64_V8A=345, ARMEABI_V7A=345, X86_64=345, X86=345] (7 patches)
+2026-12-31 14:22:53 cli: 	1.0.1009090390 [versionCodes: ARM64_V8A=353, ARMEABI_V7A=353, X86_64=353, X86=353] (7 patches)
+2026-12-31 14:22:53 cli: 	1.0.1029085851 [versionCodes: ARM64_V8A=361, ARMEABI_V7A=361, X86_64=361, X86=361] (7 patches)
+2026-12-31 14:22:53 cli: 	1.0.411.1041356000.0-release [versionCodes: ARM64_V8A=444, ARMEABI_V7A=444, X86_64=444, X86=444] (7 patches)
+2026-12-31 14:22:53 cli: 
+2026-12-31 14:22:53 list-versions for com.google.android.apps.bard took 2.4s
+2026-12-31 14:22:53 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.bard', 'Most common compatible versions:', '\t1.0.995038376 [versionCodes: ARM64_V8A=345, ARMEABI_V7A=345, X86_64=345, X86=345] (7 patches)', '\t1.0.1009090390 [versionCodes: ARM64_V8A=353, ARMEABI_V7A=353, X86_64=353, X86=353] (7 patches)', '\t1.0.1029085851 [versionCodes: ARM64_V8A=361, ARMEABI_V7A=361, X86_64=361, X86=361] (7 patches)', '\t1.0.411.1041356000.0-release [versionCodes: ARM64_V8A=444, ARMEABI_V7A=444, X86_64=444, X86=444] (7 patches)']
+2026-12-31 14:22:53 CLI parsed compatible versions: ['361 (1.0.1029085851)', '353 (1.0.1009090390)', '345 (1.0.995038376)', '444 (1.0.411.1041356000.0-release)']
+2026-12-31 14:23:00 APKPure history metadata status=200 package=com.google.android.apps.bard
+2026-12-31 14:23:00 APKPure history metadata found 20 release row(s) for com.google.android.apps.bard
+2026-12-31 14:23:00 ✓ APKPure resolved patch-required Android identity 361 (1.0.1029085851) -> 361 (1.0.1029085851) via history API
+2026-12-31 14:23:00 ✓ APKPure resolved patch-required Android identity 353 (1.0.1009090390) -> 353 (1.0.1009090390) via history API
+2026-12-31 14:23:00 ✓ APKPure resolved patch-required Android identity 345 (1.0.995038376) -> 345 (1.0.995038376) via history API
+2026-12-31 14:23:00 ✓ APKPure resolved patch-required Android identity 444 (1.0.411.1041356000.0-release) -> 444 (1.0.411.1041356000.0-release) via history API
+2026-12-31 14:23:00 🧩 Patch-compatible release identities for gemini: 361 (1.0.1029085851), 353 (1.0.1009090390), 345 (1.0.995038376), 444 (1.0.411.1041356000.0-release)
+2026-12-31 14:23:03 📦 APK cache hit (GitHub): com.google.android.apps.bard 1.0.1029085851 profile=aurora-google-play-arm64-v8a-generic-v1
+2026-12-31 14:23:04 Observed signer certificate SHA-256 for cached-gemini-v1.0.1029085851.apks: 997c9c5d63e84a5024f308a615c4e4a87773a52073b0e1547a4d3b8b1081efa7
+2026-12-31 14:23:04 SIGNER_FIRST_OBSERVATION app=gemini provider=unknown signer=997c9c5d63e84a5024f308a615c4e4a87773a52073b0e1547a4d3b8b1081efa7 date=2026-12-31: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2026-12-31 14:23:05 Japanese resources: present (aapt resource configuration)
+2026-12-31 14:23:05 🪪 Verified APK identity: package=com.google.android.apps.bard versionName=1.0.1029085851 versionCode=361
+2026-12-31 14:23:05 🧾 Recorded base APK source: gemini 1.0.1029085851 -> GitHub Base APK Cache (restored from cache)
+2026-12-31 14:23:05 ⚡ Exact Base APK cache hit for gemini v1.0.1029085851; skipping Google Play, Tailscale, and mirror providers
+2026-12-31 14:23:05 Downloaded gemini v1.0.1029085851 from the provider chain into base-apk-input/gemini-gemini-microg-arm64-v8a.apks
+EOF

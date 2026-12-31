@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "proton-mail-hxreborn-arm64-v8a.apk",
+      "sha256": "17b9c8d24aa933b4d7d055377230f44d290ff7d3e54f6b27f080b4b0fb2556c2",
+      "size": 178384220,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 57,
+      "timeout": 4,
+      "failure": 7,
+      "unsupported": 6,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/17b9c8d24aa933b4d7d055377230f44d290ff7d3e54f6b27f080b4b0fb2556c2/detection",
+      "last_analysis_date": 1798044565,
+      "reanalyzed": false
+    }
+  ]
+}
