@@ -71,6 +71,22 @@ class Kazexor12AppsRegistrationTests(unittest.TestCase):
         spec.loader.exec_module(module)
         self.assertEqual(module.TOTAL_LEGS, len(config["patch_list"]))
 
+        # Every other full-run leg registry must move with it.
+        # Validation run 53068327920 failed because dispatch_build
+        # alone was raised to 157 while these stayed at 138
+        # (= the stale 141 total minus the 3 skipped legs), so the
+        # quota budget silently under-counted the full run.
+        full = module.FULL_RUN_LEGS
+        quota = (ROOT / "scripts" / "check_dispatch_quota.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(f"default={full}", quota)
+        for workflow in ("build.yml", "operations.yml"):
+            text = (
+                ROOT / ".github" / "workflows" / workflow
+            ).read_text(encoding="utf-8")
+            self.assertIn(f"print({full} if", text, workflow)
+
     def test_no_incumbent_leg_removed(self):
         config = _json("my-patch-config.json")
         legs = {(e["app_name"], e["source"]) for e in config["patch_list"]}
