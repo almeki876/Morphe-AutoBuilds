@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "google-maps-kazexor-arm64-v8a.apks",
+      "sha256": "d9a6509dd87c38a1a07084db4b7305a0afa257ecf5daf2d6ccb28c328ce8a89f",
+      "size": 57609357,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 59,
+      "timeout": 5,
+      "failure": 1,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/d9a6509dd87c38a1a07084db4b7305a0afa257ecf5daf2d6ccb28c328ce8a89f",
+      "last_analysis_date": 1798769092,
+      "reanalyzed": false
+    }
+  ]
+}
