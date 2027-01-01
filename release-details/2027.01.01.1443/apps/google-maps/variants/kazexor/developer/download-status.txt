@@ -1,0 +1,31 @@
+app=google-maps
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53095652368
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 05:45:18 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-01 05:45:21 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 05:45:23 cli: INFO: Package name: com.google.android.apps.maps
+2027-01-01 05:45:23 cli: Most common compatible versions:
+2027-01-01 05:45:23 cli: 	26.50.01.1037654286 [versionCodes: ARM64_V8A=1068929364, ARMEABI_V7A=1068929364, X86_64=1068929364, X86=1068929364] (45 patches)
+2027-01-01 05:45:23 cli: 
+2027-01-01 05:45:23 list-versions for com.google.android.apps.maps took 5.2s
+2027-01-01 05:45:23 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.maps', 'Most common compatible versions:', '\t26.50.01.1037654286 [versionCodes: ARM64_V8A=1068929364, ARMEABI_V7A=1068929364, X86_64=1068929364, X86=1068929364] (45 patches)']
+2027-01-01 05:45:23 CLI parsed compatible versions: ['1068929364 (26.50.01.1037654286)']
+2027-01-01 05:45:31 APKPure history metadata status=200 package=com.google.android.apps.maps
+2027-01-01 05:45:31 APKPure history metadata found 20 release row(s) for com.google.android.apps.maps
+2027-01-01 05:45:31 ✓ APKPure resolved patch-required Android identity 1068929364 (26.50.01.1037654286) -> 1068929364 (26.50.01.1037654286) via history API
+2027-01-01 05:45:31 🧩 Patch-compatible release identities for google-maps: 1068929364 (26.50.01.1037654286)
+2027-01-01 05:45:38 📦 APK cache hit (GitHub): com.google.android.apps.maps 26.50.01.1037654286 profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-01 05:45:41 Observed signer certificate SHA-256 for cached-google-maps-v26.50.01.1037654286.apks: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2027-01-01 05:45:41 SIGNER_FIRST_OBSERVATION app=google-maps provider=unknown signer=7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053,f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83 date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 05:45:43 Japanese resources: present (aapt resource configuration)
+2027-01-01 05:45:44 🪪 Verified APK identity: package=com.google.android.apps.maps versionName=26.50.01.1037654286 versionCode=1068929364
+2027-01-01 05:45:45 🧾 Recorded base APK source: google-maps 26.50.01.1037654286 -> GitHub Base APK Cache (restored from cache)
+2027-01-01 05:45:45 ⚡ Exact Base APK cache hit for google-maps v26.50.01.1037654286; skipping Google Play, Tailscale, and mirror providers
+2027-01-01 05:45:46 Downloaded google-maps v26.50.01.1037654286 from the provider chain into base-apk-input/google-maps-kazexor-arm64-v8a.apks
+EOF

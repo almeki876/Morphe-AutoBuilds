@@ -1,0 +1,98 @@
+app=instagram
+source=kazexor
+source_name=kazexor
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53095652368
+apk=instagram-arm64-v8a-kazexor-v459.1.0.56.68.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: Instagram Notification Channel Customizer
+INFO: Applied: Instagram OLED Bedtime Comfort Veil
+INFO: Applied: Instagram Per-App HTTP & SOCKS5 Proxy Router
+INFO: Applied: Instagram Per-Session Reels Quota Limiter
+INFO: Applied: Instagram Pinch-to-Zoom & Full-Res Photo Viewer
+INFO: Applied: Instagram Recalled DM Vault & View-Once Archive
+INFO: Applied: Instagram Recents Thumbnail Privacy Shield
+INFO: Applied: Instagram Reels Auto-Mute & Volume Guard
+INFO: Applied: Instagram Reels Scroll Lock & Session Quota Guard
+INFO: Applied: Instagram Reels Seekbar, Speed (0.5x–2.5x) & Story Freeze
+INFO: Applied: Instagram Reels Tab & Distraction Declutter
+INFO: Applied: Instagram Reels Touch Lock & Volume-Key Controls
+INFO: Applied: Instagram Save Comment Photos & GIFs
+INFO: Applied: Instagram Save DM Photos & Videos
+INFO: Applied: Instagram Save DM Voice Notes
+INFO: Applied: Instagram Save Instants to Device Gallery
+INFO: Applied: Instagram Screenshot & Flag-Secure Unlocker
+INFO: Applied: Instagram Single-Reel Vertical Scroll Lock
+INFO: Applied: Instagram Smart Keyword & Bot Comment Filter
+INFO: Applied: Instagram Smart Media Naming & Batch Carousel Saver
+INFO: Applied: Instagram Sponsored Feed & Reels Stripper
+INFO: Applied: Instagram Stealth Active Status & Online Ledger
+INFO: Applied: Instagram Stealth DM Typing Blocker
+INFO: Applied: Instagram Story Priority Queue & Zoom-Safe Playback
+INFO: Applied: Instagram Suggested Posts & Follow-Button Hider
+INFO: Applied: Instagram Suppress Background Wake-Up Syncs
+INFO: Applied: Instagram Suppress Build Expired Nag
+INFO: Applied: Instagram Threads Cross-Promo Suppressor
+INFO: Applied: Instagram True Black OLED Surface
+INFO: Applied: Instagram Upload Instants From Gallery
+INFO: Applied: Instagram VP9 Codec & Playback Quality Lock
+INFO: Applied: Instagram Virtual GPS Location Spoofer
+INFO: Applied: Instagram Watch & Feed History Blocker
+INFO: Applied: Instagram Zero Advertising ID & Telemetry Guard
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 652 unchanged extension classes to 1 DEX files
+INFO: Changed 142 of 259647 classes to mutable
+INFO: Writing 142 new classes to new DEX files
+INFO: Processing 142 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-instagram-arm64-v8a/patching-1798782744551/patcher/patched/newDex
+INFO: Stripped 142 modified and 0 removed classes from 27 original DEX files
+INFO: Carried the baseline profile over to 33 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 0 of 13015 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 12760 unchanged archive entries, rebuilding 2 entries, dropping 0 entries, leaving out 37 replaced entries
+INFO: Resource APK scan: 100ms write: 1.7s
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/instagram-arm64-v8a-patch-v459.1.0.56.68.apk
+INFO: Patching took 12.7 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-instagram-arm64-v8a.json
+2027-01-01 05:52:39 Anddea custom icon proof skipped for instagram-arm64-v8a-patch-v459.1.0.56.68.apk (APP_NAME='instagram', SOURCE='kazexor')
+2027-01-01 05:52:39 Validated patched APK: 207815146 bytes (ABIs: arm64-v8a)
+2027-01-01 05:52:50 Normalized patched APK ZIP headers
+2027-01-01 05:52:51 Anddea custom icon proof skipped for instagram-arm64-v8a-patch-v459.1.0.56.68.apk (APP_NAME='instagram', SOURCE='kazexor')
+2027-01-01 05:52:52 Japanese resources: present (aapt resource configuration)
+2027-01-01 05:52:52 patched output identity mismatch: verified com.instagram.android 459.1.0.56.68 (386614008)
+2027-01-01 05:52:52 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2027-01-01 05:52:52 [SIZE] patched: 201153112 bytes (instagram-arm64-v8a-patch-v459.1.0.56.68.apk)
+2027-01-01 05:52:52 versionCode floor for com.instagram.android: 386614008 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2027-01-01 05:52:57 Japanese resources: present (aapt resource configuration)
+2027-01-01 05:52:57 signed output identity mismatch: verified com.instagram.android 459.1.0.56.68 (386614008)
+2027-01-01 05:52:58 [SIZE] signed: 202193742 bytes (instagram-arm64-v8a-kazexor-v459.1.0.56.68.apk)
+✅ APK built: instagram-arm64-v8a-kazexor-v459.1.0.56.68.apk
+✅ Built arm64-v8a: instagram-arm64-v8a-kazexor-v459.1.0.56.68.apk
+
+🎯 1 APK(s) built for 'instagram':
+   📱 instagram-arm64-v8a-kazexor-v459.1.0.56.68.apk
+EOF
+
+error_lines<<EOF
+Description: Namespaces shared Meta signature permissions so re-signed Facebook Lite installs cleanly alongside stock Facebook, Messenger, Instagram, and WhatsApp without duplicate-permission errors.
+Name: Artwork Cache Cleaner & Error 12001 Fix
+Description: Symlink-safe artwork cache cleaner preserving DRM & offline downloads, plus 1-tap Soft Reload for Error 12001.
+Description: Restores Spotify's official signing certificate for self-package signature checks on re-signed builds (fixing blank Home & auth errors) and adds update nag guard.
+2027-01-01 05:52:20 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

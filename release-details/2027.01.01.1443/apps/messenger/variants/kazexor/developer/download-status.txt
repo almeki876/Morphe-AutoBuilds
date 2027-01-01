@@ -1,0 +1,124 @@
+app=messenger
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53095652368
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 05:45:07 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-01 05:45:08 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 05:45:09 cli: INFO: Package name: com.facebook.orca
+2027-01-01 05:45:09 cli: Most common compatible versions:
+2027-01-01 05:45:09 cli: 	591.1.0.72.94 (195 patches)
+2027-01-01 05:45:09 cli: 	590.0.0.61.199 (195 patches)
+2027-01-01 05:45:09 cli: 
+2027-01-01 05:45:09 list-versions for com.facebook.orca took 2.4s
+2027-01-01 05:45:09 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.facebook.orca', 'Most common compatible versions:', '\t591.1.0.72.94 (195 patches)', '\t590.0.0.61.199 (195 patches)']
+2027-01-01 05:45:09 CLI parsed compatible versions: ['591.1.0.72.94', '590.0.0.61.199']
+2027-01-01 05:45:16 APKPure history metadata status=200 package=com.facebook.orca
+2027-01-01 05:45:16 APKPure history metadata found 20 release row(s) for com.facebook.orca
+2027-01-01 05:45:16 ✓ APKPure resolved patch-required Android identity 591.1.0.72.94 -> 348119572 (591.1.0.72.94) via history API
+2027-01-01 05:45:16 ✓ APKPure resolved patch-required Android identity 590.0.0.61.199 -> 348023597 (590.0.0.61.199) via history API
+2027-01-01 05:45:16 🧩 Patch-compatible release identities for messenger: 348119572 (591.1.0.72.94), 348023597 (590.0.0.61.199)
+2027-01-01 05:45:16 🧩 messenger: latest compatible 591.1.0.72.94 is not cached but an older compatible version is; trying the bundle-specified latest through the providers first
+2027-01-01 05:45:16 versionCode resolution source for com.facebook.orca 591.1.0.72.94: explicit-candidate
+2027-01-01 05:45:16 🔐 Trying fast gplaydl Google Play path: package=com.facebook.orca exact-versionCode=348119572 (591.1.0.72.94)
+2027-01-01 05:45:16 ⚠️  Fast gplaydl failed for com.facebook.orca: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2027-01-01 05:45:16 🔐 Downloading current release through playfetch Google Play: package=com.facebook.orca device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2027-01-01 05:45:17 📥 playfetch payload progress: files=1 bytes=0
+2027-01-01 05:45:18 📥 playfetch payload progress: files=1 bytes=14679952
+2027-01-01 05:45:18 📥 playfetch payload progress: files=1 bytes=35651312
+2027-01-01 05:45:19 📥 playfetch payload progress: files=1 bytes=54910976
+2027-01-01 05:45:19 📥 playfetch payload progress: files=1 bytes=81788304
+2027-01-01 05:45:20 📥 playfetch payload progress: files=1 bytes=100662528
+2027-01-01 05:45:20 📥 playfetch payload progress: files=1 bytes=127925296
+2027-01-01 05:45:21 📥 playfetch payload progress: files=1 bytes=152730496
+2027-01-01 05:45:21 📥 playfetch payload progress: files=1 bytes=174062288
+2027-01-01 05:45:22 📥 playfetch payload progress: files=2 bytes=183170204
+2027-01-01 05:45:23 Observed signer certificate SHA-256 for com.facebook.orca-google-play.apk: 911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27, e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1
+2027-01-01 05:45:23 SIGNER_FIRST_OBSERVATION app=messenger provider=google-play signer=911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27,e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1 date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 05:45:24 Japanese resources: present (aapt resource configuration)
+2027-01-01 05:45:24 ✅ playfetch Google Play hashes and manifest verified: package=com.facebook.orca versionName=591.1.0.72.94 versionCode=348119553 files=1
+2027-01-01 05:45:25 Observed signer certificate SHA-256 for com.facebook.orca-google-play.apk: 911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27, e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1
+2027-01-01 05:45:25 ⚠️  playfetch current release did not satisfy exact 348119572 (591.1.0.72.94) for com.facebook.orca; trying apkeep
+2027-01-01 05:45:25 🔐 Downloading current release through apkeep Google Play: package=com.facebook.orca device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2027-01-01 05:45:26 📥 apkeep payload progress: files=1 bytes=16384
+2027-01-01 05:45:27 📥 apkeep payload progress: files=1 bytes=14679952
+2027-01-01 05:45:27 📥 apkeep payload progress: files=1 bytes=35651312
+2027-01-01 05:45:28 📥 apkeep payload progress: files=1 bytes=60816944
+2027-01-01 05:45:28 📥 apkeep payload progress: files=1 bytes=77594032
+2027-01-01 05:45:29 📥 apkeep payload progress: files=1 bytes=96468256
+2027-01-01 05:45:29 📥 apkeep payload progress: files=1 bytes=111148208
+2027-01-01 05:45:30 📥 apkeep payload progress: files=1 bytes=123731024
+2027-01-01 05:45:30 📥 apkeep payload progress: files=1 bytes=140508112
+2027-01-01 05:45:31 📥 apkeep payload progress: files=1 bytes=164723488
+2027-01-01 05:45:31 📥 apkeep payload progress: files=1 bytes=174062288
+2027-01-01 05:45:32 📥 apkeep payload progress: files=1 bytes=183164643
+2027-01-01 05:45:32 Observed signer certificate SHA-256 for com.facebook.orca-google-play.apk: 911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27, e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1
+2027-01-01 05:45:33 Japanese resources: present (aapt resource configuration)
+2027-01-01 05:45:33 ✅ apkeep Google Play manifest verified: package=com.facebook.orca versionName=591.1.0.72.94 versionCode=348119574
+2027-01-01 05:45:33 Observed signer certificate SHA-256 for com.facebook.orca-google-play.apk: 911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27, e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1
+2027-01-01 05:45:33 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2027-01-01 05:45:52    clone/patch/build finished in 19s
+2027-01-01 05:45:59    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 6s
+2027-01-01 05:46:01 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2027-01-01 05:46:01 🔐 Retrying Google Play with a fresh local JP device profile: package=com.facebook.orca exact-versionCode=348119572 (591.1.0.72.94)
+2027-01-01 05:46:09 ⚠️  Google Play rescue download failed for messenger (348119572 (591.1.0.72.94)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; playfetch-current-probe: APK version mismatch: expected 348119572 (591.1.0.72.94), actual 348119553 (591.1.0.72.94); actual versionName=591.1.0.72.94, actual versionCode=348119553; apkeep-current-probe: APK version mismatch: expected 348119572 (591.1.0.72.94), actual 348119574 (591.1.0.72.94); actual versionName=591.1.0.72.94, actual versionCode=348119574; fresh-profile-gplaydl: fresh-profile gplaydl exited non-zero: 2027-01-01 05:46:05 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2027-01-01 05:46:05 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=com.facebook.orca&ot=1&vc=348119572&dtok=ADKrdrVuyzRYRj6W118kYI8Ps82EdHh-sUXC4xXen-fO-_e764JovKvDBCDZu_z-vgvFAyNS_8ka5CA360equMBBwuDVA-Qd3ItrpPutIZTl-7cYrjvwGF0 "HTTP/1.1 200 OK"
+2027-01-01 05:46:06 HTTP Request: POST http://127.0.0.1:32957/api/auth?email=*** "HTTP/1.1 200 OK"
+2027-01-01 05:46:06 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=com.facebook.orca "HTTP/1.1 200 OK"
+2027-01-01 05:46:06 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2027-01-01 05:46:06 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=com.facebook.orca&ot=1&vc=348119572&dtok=ADKrdrVai-9lHpGYFWBnnQKmT5BZ5GG8cW31ddrNgJq26orp-b6CbJWdmL1P5_hmxK_EuMzRGIvWGfa-zXdsSrSbBaqYYwEj9OC7-hv2Y7sLOVbuKOEJPV4 "HTTP/1.1 200 OK"
+2027-01-01 05:46:07 HTTP Request: POST http://127.0.0.1:32957/api/auth?email=*** "HTTP/1.1 200 OK"
+2027-01-01 05:46:07 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=com.facebook.orca "HTTP/1.1 200 OK"
+2027-01-01 05:46:07 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2027-01-01 05:46:07 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=com.facebook.orca&ot=1&vc=348119572&dtok=ADKrdrVZO4-kAnfpvrM1hdbP6k3_d8JdCsjh0_Sbfy3-SHO-OxrDQcyPR5z9h3YZ6SKOG_wkoivcUbwyajH15BE3nCrKuVpd0IPBj3JLriyGaZ3lDB0UXdE "HTTP/1.1 200 OK"
+2027-01-01 05:46:08 HTTP Request: POST http://127.0.0.1:32957/api/auth?email=*** "HTTP/1.1 200 OK"
+2027-01-01 05:46:08 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=com.facebook.orca "HTTP/1.1 200 OK"
+2027-01-01 05:46:08 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2027-01-01 05:46:08 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=com.facebook.orca&ot=1&vc=348119572&dtok=ADKrdrWv7BnCegqEXG8s3TNqayfUr5Ay0DmHcnD0JwmalukGK1083z3FR3P-jv8QyQQC5DvQhXofzR2kRQ8zcbBWtoePNHOkqck6hibVxWHOfoAASsteOq8 "HTTP/1.1 200 OK"
+2027-01-01 05:46:08 HTTP Request: POST http://127.0.0.1:32957/api/auth?email=*** "HTTP/1.1 200 OK"
+2027-01-01 05:46:08 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=com.facebook.orca "HTTP/1.1 200 OK"
+2027-01-01 05:46:09 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2027-01-01 05:46:09 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=com.facebook.orca&ot=1&vc=348119572&dtok=ADKrdrWtmFipwmmUISW0MLq4bC42Fp5m0p7zkOWUPeHfGjI5QcUn6ARJUBBCBQMN7K5AxCHX6sGzS0WMEhQNutUsefIO8cbhj897JBFA7-S9iCjIBiFgbIo "HTTP/1.1 200 OK"
+Google Play does not serve version 348119572 of com.facebook.orca to the current
+device profile.; trying next candidate or fallback downloaders
+2027-01-01 05:46:09 🛟 apkmirror: derived fallback config for messenger from package com.facebook.orca
+2027-01-01 05:46:09 🔍 apkmirror: trying compatible version 348119572 (591.1.0.72.94) for messenger
+2027-01-01 05:46:18 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.facebook.orca+591.1.0.72.94
+2027-01-01 05:46:19 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=messenger+591.1.0.72.94
+2027-01-01 05:46:19 APKMirror release not found for messenger 591.1.0.72.94
+2027-01-01 05:46:19 ⚠️  apkmirror: compatible version 591.1.0.72.94 failed for messenger after 9.6s: ValueError: provider returned no download link
+2027-01-01 05:46:19 ❌ apkmirror: exhausted 1 compatible version candidate(s) for messenger in 9.6s
+2027-01-01 05:46:19 🛟 fdroid: derived fallback config for messenger from package com.facebook.orca
+2027-01-01 05:46:19 🔍 fdroid: trying compatible version 348119572 (591.1.0.72.94) for messenger
+2027-01-01 05:46:19 ⚠️  fdroid: compatible version 591.1.0.72.94 failed for messenger after 0.3s: ValueError: fdroid: version '348119572 (591.1.0.72.94)' not found for messenger (com.facebook.orca)
+2027-01-01 05:46:19 ❌ fdroid: exhausted 1 compatible version candidate(s) for messenger in 0.3s
+2027-01-01 05:46:19 🛟 apkpure: derived fallback config for messenger from package com.facebook.orca
+2027-01-01 05:46:19 🔍 apkpure: trying compatible version 348119572 (591.1.0.72.94) for messenger
+2027-01-01 05:46:20 APKPure history metadata status=200 package=com.facebook.orca
+2027-01-01 05:46:20 APKPure history metadata found 20 release row(s) for com.facebook.orca
+2027-01-01 05:46:20 APKPure history API matched 348119572 (591.1.0.72.94) for messenger
+2027-01-01 05:46:25 URL: https://data.winudf.com/APK/Y29tLmZhY2Vib29rLm9yY2FfMzQ4MTE5NTcyXzM0MmI3ZmQw [181628239/181628239] -> "messenger-apkpure-591.1.0.72.94.apk" [1]
+2027-01-01 05:46:26 Observed signer certificate SHA-256 for messenger-apkpure-591.1.0.72.94.apk: 911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27, e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1
+2027-01-01 05:46:26 Japanese resources: present (aapt resource configuration)
+2027-01-01 05:46:27 📥 Staged integrity-checked APK cache candidate: com.facebook.orca 591.1.0.72.94 (apkpure, profile=apkpure-arm64-v8a-generic-v1)
+2027-01-01 05:46:28 🧾 Recorded base APK source: messenger 591.1.0.72.94 -> APKPure
+2027-01-01 05:46:28 ✅ apkpure: downloaded messenger v591.1.0.72.94 -> messenger-apkpure-591.1.0.72.94.apk
+2027-01-01 05:46:28 ⏱️  apkpure: candidate 591.1.0.72.94 for messenger succeeded in 8.7s
+2027-01-01 05:46:28 Observed signer certificate SHA-256 for messenger-apkpure-591.1.0.72.94.apk: 911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27, e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1
+2027-01-01 05:46:29 Japanese resources: present (aapt resource configuration)
+2027-01-01 05:46:29 🪪 Verified APK identity: package=com.facebook.orca versionName=591.1.0.72.94 versionCode=348119572
+2027-01-01 05:46:29 Downloaded messenger v591.1.0.72.94 from the provider chain into base-apk-input/messenger-kazexor-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2027-01-01 05:45:16 ⚠️  Fast gplaydl failed for com.facebook.orca: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration:
+2027-01-01 05:46:09 ⚠️  Google Play rescue download failed for messenger (348119572 (591.1.0.72.94)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured;
+2027-01-01 05:46:19 ⚠️  apkmirror: compatible version 591.1.0.72.94 failed for messenger after 9.6s: ValueError: provider returned no download link
+2027-01-01 05:46:19 ❌ apkmirror: exhausted 1 compatible version candidate(s) for messenger in 9.6s
+2027-01-01 05:46:19 ⚠️  fdroid: compatible version 591.1.0.72.94 failed for messenger after 0.3s: ValueError: fdroid: version '348119572 (591.1.0.72.94)' not found for messenger (com.facebook.orca)
+2027-01-01 05:46:19 ❌ fdroid: exhausted 1 compatible version candidate(s) for messenger in 0.3s
+EOF

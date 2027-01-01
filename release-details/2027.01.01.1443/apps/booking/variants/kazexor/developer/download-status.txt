@@ -1,0 +1,31 @@
+app=booking
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53095652368
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 05:45:18 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-01 05:45:19 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 05:45:21 cli: INFO: Package name: com.booking
+2027-01-01 05:45:21 cli: Most common compatible versions:
+2027-01-01 05:45:21 cli: 	71.8.1 [versionCodes: ARM64_V8A=32257] (8 patches)
+2027-01-01 05:45:21 cli: 
+2027-01-01 05:45:21 list-versions for com.booking took 2.9s
+2027-01-01 05:45:21 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.booking', 'Most common compatible versions:', '\t71.8.1 [versionCodes: ARM64_V8A=32257] (8 patches)']
+2027-01-01 05:45:21 CLI parsed compatible versions: ['32257 (71.8.1)']
+2027-01-01 05:45:28 APKPure history metadata status=200 package=com.booking
+2027-01-01 05:45:28 APKPure history metadata found 20 release row(s) for com.booking
+2027-01-01 05:45:28 ✓ APKPure resolved patch-required Android identity 32257 (71.8.1) -> 32257 (71.8.1) via history API
+2027-01-01 05:45:28 🧩 Patch-compatible release identities for booking: 32257 (71.8.1)
+2027-01-01 05:45:33 📦 APK cache hit (GitHub): com.booking 71.8.1 profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-01 05:45:35 Observed signer certificate SHA-256 for cached-booking-v71.8.1.apks: 6ac8c8a9e6f36e14e52a0a0515a36b7066e720a1b0c8a1b059e0781750a87199
+2027-01-01 05:45:35 SIGNER_FIRST_OBSERVATION app=booking provider=unknown signer=6ac8c8a9e6f36e14e52a0a0515a36b7066e720a1b0c8a1b059e0781750a87199 date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 05:45:39 Japanese resources: present (aapt resource configuration)
+2027-01-01 05:45:40 🪪 Verified APK identity: package=com.booking versionName=71.8.1 versionCode=32257
+2027-01-01 05:45:44 🧾 Recorded base APK source: booking 71.8.1 -> GitHub Base APK Cache (restored from cache)
+2027-01-01 05:45:44 ⚡ Exact Base APK cache hit for booking v71.8.1; skipping Google Play, Tailscale, and mirror providers
+2027-01-01 05:45:45 Downloaded booking v71.8.1 from the provider chain into base-apk-input/booking-kazexor-arm64-v8a.apks
+EOF

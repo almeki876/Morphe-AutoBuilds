@@ -1,0 +1,31 @@
+app=instagram
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53095652368
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 05:45:15 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-01 05:45:17 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 05:45:18 cli: INFO: Package name: com.instagram.android
+2027-01-01 05:45:18 cli: Most common compatible versions:
+2027-01-01 05:45:18 cli: 	459.1.0.56.68 (110 patches)
+2027-01-01 05:45:18 cli: 
+2027-01-01 05:45:18 list-versions for com.instagram.android took 3.6s
+2027-01-01 05:45:18 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.instagram.android', 'Most common compatible versions:', '\t459.1.0.56.68 (110 patches)']
+2027-01-01 05:45:18 CLI parsed compatible versions: ['459.1.0.56.68']
+2027-01-01 05:45:26 APKPure history metadata status=200 package=com.instagram.android
+2027-01-01 05:45:26 APKPure history metadata found 20 release row(s) for com.instagram.android
+2027-01-01 05:45:26 ✓ APKPure resolved patch-required Android identity 459.1.0.56.68 -> 386614008 (459.1.0.56.68) via history API
+2027-01-01 05:45:26 🧩 Patch-compatible release identities for instagram: 386614008 (459.1.0.56.68)
+2027-01-01 05:45:33 📦 APK cache hit (GitHub): com.instagram.android 459.1.0.56.68 profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-01 05:45:36 Observed signer certificate SHA-256 for cached-instagram-v459.1.0.56.68.apks: 3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014, 5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305
+2027-01-01 05:45:36 SIGNER_FIRST_OBSERVATION app=instagram provider=unknown signer=3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014,5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305 date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 05:45:40 Japanese resources: present (aapt resource configuration)
+2027-01-01 05:45:41 🪪 Verified APK identity: package=com.instagram.android versionName=459.1.0.56.68 versionCode=386614008
+2027-01-01 05:45:43 🧾 Recorded base APK source: instagram 459.1.0.56.68 -> GitHub Base APK Cache (restored from cache)
+2027-01-01 05:45:43 ⚡ Exact Base APK cache hit for instagram v459.1.0.56.68; skipping Google Play, Tailscale, and mirror providers
+2027-01-01 05:45:44 Downloaded instagram v459.1.0.56.68 from the provider chain into base-apk-input/instagram-kazexor-arm64-v8a.apks
+EOF

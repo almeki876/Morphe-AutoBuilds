@@ -1,0 +1,98 @@
+app=gmail
+source=kazexor
+source_name=kazexor
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53095652368
+apk=gmail-arm64-v8a-kazexor-v2026.11.09.1019722178.Release.apk
+
+traceback_or_error_tail<<EOF
+INFO: Found modules: 5
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=false
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-gmail-arm64-v8a/patching-1798782748148/merge/.build-input-arm64-v8a-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for com.google.android.gm v2026.11.09.1019722178.Release...
+INFO: Skipping disabled: Add microG-RE support (default)
+INFO: Skipping disabled: External link safety guard (default)
+INFO: Skipping disabled: Hide bottom Meet & Chat tabs (default)
+INFO: Skipping disabled: Confirm before Send & Delete (default)
+INFO: Skipping disabled: Privacy recents shield (default)
+INFO: Skipping disabled: Biometric & PIN mail lock (default)
+INFO: Skipping disabled: Extra compact list (default)
+INFO: Skipping disabled: Black theme (default)
+INFO: Skipping disabled: Change app name (default)
+INFO: Applying 11 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 10599 files can be decoded
+INFO: Executing patches
+INFO: Building instruction indexes for 75071 classes...
+INFO: Applied: Account switcher visibility
+INFO: Applied: Block remote images
+INFO: Applied: Display comfort & Floating X0R pill
+INFO: Applied: Hide AI
+INFO: Applied: Hide ads
+INFO: Applied: Hide upsells
+INFO: Applied: Mark as read in notifications
+INFO: Applied: Remove telemetry
+INFO: Applied: Settings menu
+INFO: Applied: Strip link trackers
+INFO: Applied: Turn off Smart Compose
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 556 unchanged extension classes to 1 DEX files
+INFO: Changed 28 of 75628 classes to mutable
+INFO: Writing 28 new classes to new DEX files
+INFO: Processing 28 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-gmail-arm64-v8a/patching-1798782748148/patcher/patched/newDex
+INFO: Stripped 27 modified and 0 removed classes from 8 original DEX files
+INFO: Carried the baseline profile over to 11 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 0 of 10599 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 10409 unchanged archive entries, rebuilding 2 entries, dropping 4 entries, leaving out 12 replaced entries
+INFO: Resource APK scan: 100ms write: 700ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/gmail-arm64-v8a-patch-v2026.11.09.1019722178.Release.apk
+INFO: Patching took 7.2 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-gmail-arm64-v8a.json
+2027-01-01 05:52:36 Anddea custom icon proof skipped for gmail-arm64-v8a-patch-v2026.11.09.1019722178.Release.apk (APP_NAME='gmail', SOURCE='kazexor')
+2027-01-01 05:52:36 Validated patched APK: 100215907 bytes (ABIs: arm64-v8a)
+2027-01-01 05:52:40 Normalized patched APK ZIP headers
+2027-01-01 05:52:41 Anddea custom icon proof skipped for gmail-arm64-v8a-patch-v2026.11.09.1019722178.Release.apk (APP_NAME='gmail', SOURCE='kazexor')
+2027-01-01 05:52:41 Japanese resources: present (aapt resource configuration)
+2027-01-01 05:52:41 patched output identity mismatch: verified com.google.android.gm 2026.11.09.1019722178.Release (66177385)
+2027-01-01 05:52:41 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2027-01-01 05:52:41 [SIZE] patched: 97410237 bytes (gmail-arm64-v8a-patch-v2026.11.09.1019722178.Release.apk)
+2027-01-01 05:52:42 versionCode floor for com.google.android.gm: 66177385 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2027-01-01 05:52:45 Japanese resources: present (aapt resource configuration)
+2027-01-01 05:52:45 signed output identity mismatch: verified com.google.android.gm 2026.11.09.1019722178.Release (66177385)
+2027-01-01 05:52:45 [SIZE] signed: 98313442 bytes (gmail-arm64-v8a-kazexor-v2026.11.09.1019722178.Release.apk)
+✅ APK built: gmail-arm64-v8a-kazexor-v2026.11.09.1019722178.Release.apk
+✅ Built arm64-v8a: gmail-arm64-v8a-kazexor-v2026.11.09.1019722178.Release.apk
+
+🎯 1 APK(s) built for 'gmail':
+   📱 gmail-arm64-v8a-kazexor-v2026.11.09.1019722178.Release.apk
+EOF
+
+error_lines<<EOF
+Description: Namespaces shared Meta signature permissions so re-signed Facebook Lite installs cleanly alongside stock Facebook, Messenger, Instagram, and WhatsApp without duplicate-permission errors.
+Name: Artwork Cache Cleaner & Error 12001 Fix
+Description: Symlink-safe artwork cache cleaner preserving DRM & offline downloads, plus 1-tap Soft Reload for Error 12001.
+Description: Restores Spotify's official signing certificate for self-package signature checks on re-signed builds (fixing blank Home & auth errors) and adds update nag guard.
+2027-01-01 05:52:26 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

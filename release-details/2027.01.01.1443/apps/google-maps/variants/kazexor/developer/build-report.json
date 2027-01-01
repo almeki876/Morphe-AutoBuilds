@@ -1,0 +1,98 @@
+{
+  "app_name": "google-maps",
+  "source": "kazexor",
+  "patch_source": "kazexor",
+  "source_name": "kazexor",
+  "version": "26.50.01.1037654286",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 45,
+  "applied_patches": [
+    "120Hz Refresh Rate, Keep Awake & Cockpit Night-Vision",
+    "AMOLED Black, Light Map & Mono Power-Saving Filter",
+    "Ad, Ask Maps & Sign-In Prompt Declutter + Debug Export",
+    "Android Auto Two-Wheeler, C5 Display & BYD DiLink EV Suite",
+    "Any Android Auto / Open Car Host & EV Telemetry",
+    "Average Speed Section Control, Weather & Sun-Glare Compass",
+    "Battery Thermal Shield, Nav Governor & GPS Saver Pill",
+    "Biometric App Lock & Recents Privacy Shield",
+    "Collapsed Search, Elevated Nav Controls & Full POI Discovery",
+    "Crisp Rectangular Card Corners & Blue Pin Reticle",
+    "Deep Outbound Telemetry & Analytics Blocker",
+    "Double-Back to Exit Navigation Guard",
+    "Floating GPS Joystick, Ephemeral Privacy & Rain Touch Lock",
+    "Fuel/EV Range Guardian, Trip Computer & Split-Fare Studio",
+    "G-Force Telemetry, Impact Guard & 1-Tap Emergency SOS",
+    "GNSS Satellite Skyplot Radar, Anti-Spoof & Tunnel Dead-Reckoning",
+    "Hardware GPS-Only / Network Location Switcher",
+    "High-Contrast Turn Cards, Orientation & Font/DPI Tuner",
+    "Live GPS Cockpit HUD, Speed Alert & Fatigue Guard",
+    "Live Online Speed Cameras (OSM/Blitzer) & ElevenLabs AI Voice",
+    "Local Saved Places Vault, Multi-Stop Optimizer & Arrival Alarm",
+    "Map Region Override & Per-App HTTP/SOCKS5 Proxy Router",
+    "Maps Aurora Control Hub & Android 18 Guard",
+    "Maps Phenotype & Hidden Features Lab",
+    "Multi-Touch Navigation Zoom Controls (+/-)",
+    "Mute Map Touch & Navigation UI Haptics",
+    "Native Media Panel, Morphe YTM, Account Vault & Send to Car",
+    "Navigation Audio Channel Router & System TTS Pro",
+    "Offline GPX Recorder, Importer & Waypoint Notes Vault",
+    "Offline Map Cache Expiry Guard",
+    "Offline Parked-Car Saver, Meter & Digital Compass Radar",
+    "Offline Speed Camera Radar, Waze Alerts & Flock Detour",
+    "Picture-in-Picture (PiP) Guard & Live-Update Suppressor",
+    "Third-Party Speed & Camera Alert Receiver",
+    "Timeline Region, Ultra-Clean Canvas & Smart Auto-Recenter",
+    "Tracking-Free Clean Share, Link Expander & External Maps",
+    "True-Black OLED Driving Power-Saver Cockpit",
+    "Universal Nav Vehicle Avatar, Hybrid Theme & Freeform Status",
+    "Universal OBD-II Telemetry, Odometer & Pro Survey Toolkit",
+    "Update Prompt Guard, Play Installer Spoof & Telemetry Hygiene",
+    "VietMap Live & WYN Non-Root Alert Widget Companion",
+    "Virtual GPS Mask & Location Privacy Jitter Shield",
+    "Windshield HUD Mirror Projection & Quick Cockpit Sheet",
+    "Zero-Permission Now-Playing Floating Media Strip",
+    "Maps Side-by-Side Clone Package"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Manifest Permission Trimmer & Android 9/10 Cert Backport",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Maps GmsCore / MicroG-RE Compatibility Bridge",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Maps Custom App Name & Vector Adaptive Icon Studio",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Maps Play Store Auto-Update Version Lock",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Maps HTTPS Proxy & User CA Certificate Trust",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "google-maps-arm64-v8a-kazexor-v26.50.01.1037654286.apk"
+  ],
+  "output_package": "com.google.android.apps.maps.x0r",
+  "output_version_code": 1068929364
+}
