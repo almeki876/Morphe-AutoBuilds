@@ -136,6 +136,10 @@ class FakeLookup:
     def analysis(self, analysis_id):
         self.analysis_calls.append(analysis_id)
         self.request_count += 1
+        if analysis_id not in self.analyses:
+            # Fresh rule: recovery always reanalyses; by default
+            # that analysis completes clean.
+            return _analysis()
         return self._next(self.analyses.get(analysis_id))
 
 
@@ -161,6 +165,7 @@ class RecoverHarness(unittest.TestCase):
                         "run_id": "1",
                         "run_attempt": "1",
                         "release_tag": "2026-test",
+                        "scan_started_at": int(time.time()) - 3600,
                     },
                 }
             ),
@@ -334,11 +339,18 @@ class BudgetTests(RecoverHarness):
         class Kill(BaseException):
             pass
 
+        # Fresh rule: both lookups/reanalyses happen before the
+        # analysis polls; kill on the second poll, after the
+        # first recovered entry was written back.
         fake = FakeLookup(
             {
                 SHA_BRAVE: _attributes(),
-                SHA_TASKER: Kill(),
-            }
+                SHA_TASKER: _attributes(),
+            },
+            analyses={
+                "analysis-1": [_analysis()],
+                "analysis-2": [Kill()],
+            },
         )
         with self.assertRaises(Kill):
             self._recover(fake)
@@ -412,6 +424,8 @@ class GateFreshnessTests(unittest.TestCase):
             "failure": 0,
             "timeout": 0,
             "engines": {},
+            "method": "uploaded",
+            "analysis_id": "analysis-1",
             "last_analysis_date": int(time.time()) - 60,
         }
         item.update(overrides)
@@ -419,7 +433,9 @@ class GateFreshnessTests(unittest.TestCase):
 
     def test_fresh_clean_passes(self):
         self.assertEqual(
-            virustotal_gate.effective_verdict(self._item()), "clean"
+            virustotal_gate.effective_verdict(
+                self._item(), int(time.time()) - 3600),
+            "clean",
         )
 
     def test_stale_clean_is_unknown(self):
@@ -463,6 +479,8 @@ class InspectionEvidenceGapTests(unittest.TestCase):
                     "result": "PUP/Android.Malct.1228668",
                 }
             },
+            "method": "uploaded",
+            "analysis_id": "analysis-1",
             "last_analysis_date": int(time.time()) - 60,
         }
 
@@ -478,6 +496,13 @@ class InspectionEvidenceGapTests(unittest.TestCase):
         return {"release_tag": "2026-test", "inspections": [item]}
 
     def _gaps(self, report, evidence, shipping=(("brave", "dh6k"),)):
+        # Production merged reports carry scan-start provenance;
+        # tolerated rows date 60s ago, after this scan start.
+        report = {
+            **report,
+            "provenance": {
+                "scan_started_at": int(time.time()) - 3600},
+        }
         return virustotal_gate.inspection_evidence_gaps(
             report,
             evidence,
@@ -566,8 +591,9 @@ class UsageLedgerTests(RecoverHarness):
             datetime.timezone.utc
         ).strftime("%Y-%m-%d")
         usage = self.root / "usage.json"
+        # Fresh recovery spends lookup + reanalyse + poll = 3.
         record_vt_api_usage(
-            usage, 399, source="scan", day=today, threshold=400
+            usage, 397, source="scan", day=today, threshold=400
         )
         self._write_report([])
         fake = FakeLookup({SHA_BRAVE: _attributes()})

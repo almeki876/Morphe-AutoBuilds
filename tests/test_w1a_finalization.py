@@ -388,7 +388,7 @@ class ResumePublishedReleaseTests(unittest.TestCase):
                             "malicious": 0, "suspicious": 0,
                             "harmless": 25, "undetected": 45,
                             "timeout": 0, "failure": 0, "unsupported": 0,
-                            "method": "cache",
+                            "method": "uploaded",
                             "engines": {},
                             "permalink": "https://example.invalid/vt",
                             "last_analysis_date": int(time.time()),
@@ -398,6 +398,7 @@ class ResumePublishedReleaseTests(unittest.TestCase):
                         "provenance": {
                             "run_id": "1", "run_attempt": "1",
                             "release_tag": "t",
+                            "scan_started_at": int(time.time()) - 3600,
                         },
                     }), encoding="utf-8")
                 elif "resume-integrity" in str(dest):

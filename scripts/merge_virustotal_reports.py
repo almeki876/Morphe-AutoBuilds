@@ -17,11 +17,12 @@ if str(REPOSITORY_ROOT) not in sys.path:
 
 from scripts.virustotal_report import (
     ScanResult,
-    cache_max_age_seconds,
+    analysis_date_in_run,
     derive_verdict,
     effective_max_age_seconds,
+    is_fresh_analysis_in_run,
     markdown_report,
-    parse_cache_entry,
+    provenance_scan_started_at,
 )
 
 CACHE_VERSION = 1
@@ -130,7 +131,6 @@ def load_chunk_results(directory: Path) -> tuple[list[dict[str, Any]], list[str]
     combined_failures: set[str] = set()
     combined_cache: dict[str, Any] = {}
     now = time.time()
-    max_age = cache_max_age_seconds()
 
     for path in _chunk_files(directory):
         try:
@@ -154,6 +154,12 @@ def load_chunk_results(directory: Path) -> tuple[list[dict[str, Any]], list[str]
             continue
 
         if not _is_cache_only(data):
+            # Fresh date proof is per chunk: rows must date at or
+            # after THIS chunk's scan start (minus clock skew).
+            # A chunk whose provenance carries no scan_started_at
+            # proves nothing about when its analyses started, so
+            # every row in it drops as a failure (withhold).
+            scan_started_at = provenance_scan_started_at(data)
             raw_results = data.get("results")
             if not isinstance(raw_results, list):
                 combined_failures.add(
@@ -174,20 +180,30 @@ def load_chunk_results(directory: Path) -> tuple[list[dict[str, Any]], list[str]
                     and math.isfinite(float(date))
                     and 0 <= float(date) <= now + 300
                     and obj is not None
+                    # Fresh rule: only rows proving an analysis
+                    # started this run (uploaded/reanalyzed +
+                    # analysis_id + last_analysis_date at/after
+                    # the chunk's scan_started_at minus skew)
+                    # enter the merged report; hash-lookup, cache,
+                    # previous-run and scan-start-less rows drop
+                    # as failures so the gate withholds unknown.
+                    and is_fresh_analysis_in_run(item, scan_started_at)
                     and now - float(date)
-                    # Evidence window: this run's just-obtained
-                    # unsafe row must survive as withholding
-                    # evidence; cache reuse of unsafe is blocked
-                    # separately (parse_cache_entry drops it).
+                    # Evidence window (separate from zero reuse):
+                    # same-run rows survive merge/gate for 2 days
+                    # (unsafe 1 day) as withholding/passing proof.
                     <= effective_max_age_seconds(
-                        obj.verdict, max_age, evidence=True
+                        obj.verdict, evidence=True
                     )
                 )
                 if obj is None or not fresh:
                     reason = (
                         "unparseable scan result"
                         if obj is None
-                        else "scan result date is missing, future-dated or expired"
+                        else "scan result has no fresh-analysis proof "
+                        "(method/analysis_id/scan-start date) or its "
+                        "date is missing, future-dated or past the "
+                        "evidence window"
                     )
                     print(
                         f"::warning::Dropping {reason} for {label} "
@@ -233,54 +249,9 @@ def load_chunk_results(directory: Path) -> tuple[list[dict[str, Any]], list[str]
                     if failure.strip():
                         combined_failures.add(failure.strip())
 
-        cache_data = data.get("cache") if not _is_cache_only(data) else data
-        if isinstance(cache_data, dict):
-            if cache_data.get("version") != CACHE_VERSION:
-                print(
-                    f"::warning::Ignoring VirusTotal cache in {path}: "
-                    f"unsupported version {cache_data.get('version')!r}",
-                    flush=True,
-                )
-            else:
-                cache_results = cache_data.get("results")
-                if isinstance(cache_results, dict):
-                    for sha, entry in cache_results.items():
-                        # Apply the scanner loader's validation
-                        # (C3-05/C5-13, HQ2 #19/#20): entries the
-                        # loader would drop — incomplete, keyed
-                        # under a different hash, verdict-inconsistent,
-                        # unknown, future-dated or expired — are not
-                        # perpetuated into the published cache.
-                        parsed = (
-                            parse_cache_entry(
-                                sha, entry, now=now, max_age_seconds=max_age
-                            )
-                            if isinstance(sha, str)
-                            else None
-                        )
-                        if parsed is None:
-                            print(
-                                f"::warning::Dropping invalid or expired "
-                                f"VirusTotal cache entry {sha!r} from {path}.",
-                                flush=True,
-                            )
-                            continue
-                        existing = combined_cache.get(sha)
-                        if existing is None:
-                            combined_cache[sha] = entry
-                        else:
-                            new_rank = (
-                                _VERDICT_SEVERITY.get(parsed.verdict, 2),
-                                _analysis_date(entry),
-                            )
-                            old_rank = (
-                                _VERDICT_SEVERITY.get(
-                                    str(existing.get("verdict")), 2
-                                ),
-                                _analysis_date(existing),
-                            )
-                            if new_rank >= old_rank:
-                                combined_cache[sha] = entry
+        # Verdict cache is never perpetuated (fresh rule): any
+        # cache object in a chunk is ignored, so combined_cache
+        # stays empty and no later run can reuse these verdicts.
 
     sorted_results = sorted(
         combined_results.values(),
@@ -353,7 +324,8 @@ def load_chunk_provenance(directory: Path) -> dict[str, Any] | None:
     """Consensus provenance of the scan chunks (audit D4, HQ2 #5).
 
     Every report chunk must carry complete provenance
-    (run_id/run_attempt/release_tag) and all chunks must agree.
+    (run_id/run_attempt/release_tag/scan_started_at) and all
+    chunks must agree on run/attempt/tag.
     Missing, partial, mixed, or unreadable-chunk provenance returns
     None, and the gate withholds every pair for a provenance-less
     merged report — chunks from different runs/attempts, or of
@@ -388,7 +360,35 @@ def load_chunk_provenance(directory: Path) -> dict[str, Any] | None:
         )
         seen[key] = provenance
     if report_chunks and len(seen) == 1:
-        return next(iter(seen.values()))
+        provenance = dict(next(iter(seen.values())))
+        # Carry the earliest scan start.  A chunk without a
+        # valid scan_started_at makes the whole provenance
+        # incomplete (its rows already dropped in
+        # load_chunk_results); returning provenance without the
+        # field would let the gate judge rows with no scan-start
+        # proof, so return None and withhold every pair.
+        starts = []
+        for path in _chunk_files(directory):
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return None
+            if not isinstance(data, dict) or _is_cache_only(data):
+                continue
+            start = provenance_scan_started_at(data)
+            if start is None:
+                print(
+                    f"::warning::VirusTotal chunk {path} carries no "
+                    "valid provenance.scan_started_at; the merged "
+                    "report will carry no provenance and the gate "
+                    "will withhold every pair.",
+                    flush=True,
+                )
+                return None
+            starts.append(int(start))
+        if starts:
+            provenance["scan_started_at"] = min(starts)
+        return provenance
     if len(seen) > 1:
         print(
             "::warning::VirusTotal chunks carry conflicting "
@@ -399,6 +399,55 @@ def load_chunk_provenance(directory: Path) -> dict[str, Any] | None:
     return None
 
 
+def load_chunk_pending(directory: Path) -> dict[str, Any]:
+    """Pending analyses (hash -> analysis_id) from scan chunks.
+
+    A leg terminated before polling leaves a pending chunk; the
+    merged report carries those IDs so release-gate recovery polls
+    the analyses this run started instead of re-analysing.  Only
+    records proving they were queued in this run
+    (first_queued_at at/after the chunk's scan_started_at minus
+    clock skew) are carried: a previous run's pending analysis_id
+    must never be seeded into recovery (2027-01-01 judicial
+    order), and malformed records are dropped the same way --
+    recovery then starts a fresh reanalysis instead.
+    """
+    pending: dict[str, Any] = {}
+    for path in _chunk_files(directory):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(data, dict) or _is_cache_only(data):
+            continue
+        raw = data.get("pending_analyses")
+        if not isinstance(raw, dict):
+            continue
+        scan_started_at = provenance_scan_started_at(data)
+        for sha, record in raw.items():
+            if (
+                isinstance(sha, str)
+                and len(sha) == 64
+                and isinstance(record, dict)
+                and isinstance(record.get("analysis_id"), str)
+                and record["analysis_id"].strip()
+                and analysis_date_in_run(
+                    record.get("first_queued_at"), scan_started_at
+                )
+            ):
+                pending.setdefault(sha, record)
+            elif isinstance(record, dict) and record.get("analysis_id"):
+                print(
+                    "::warning::Dropping pending VirusTotal analysis "
+                    f"for {str(sha)[:12]}... from {path}: no proof "
+                    "it was queued in this run (first_queued_at "
+                    "missing or before scan_started_at); recovery "
+                    "will reanalyse instead of polling it.",
+                    flush=True,
+                )
+    return pending
+
+
 def merge_reports(
     directory: Path,
     output_json: Path,
@@ -406,7 +455,8 @@ def merge_reports(
     title: str,
 ) -> int:
     results, failures, cache = load_chunk_results(directory)
-    if not results and not failures:
+    pending = load_chunk_pending(directory)
+    if not results and not failures and not pending:
         # Remove stale outputs: a previous report left in place
         # would be uploaded/trusted as this run's verdicts.
         for stale in (output_json, output_markdown):
@@ -453,6 +503,8 @@ def merge_reports(
     provenance = load_chunk_provenance(directory)
     if provenance is not None:
         payload["provenance"] = provenance
+    if pending:
+        payload["pending_analyses"] = pending
 
     _atomic_write_text(
         output_json,

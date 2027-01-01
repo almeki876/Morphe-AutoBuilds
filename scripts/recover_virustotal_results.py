@@ -17,19 +17,33 @@ an inconclusive entry is not a verdict, and treating it as
 recorded made recovery depend on how the unknown happened to
 surface.  When every leg's scan was cut off (the
 single-leg case) the merge produces no report at all; recovery then
-starts from an empty report stamped with this run's provenance, so
-the manifest hashes alone are enough to re-query.  Every entry in
-such a report was recovered in this job, which is what the
-provenance attests.  For every expected base file that has neither
-a scan entry nor a recorded failure in the merged report, it re-queries
-VirusTotal by hash -- no base APK bytes are present in this job, and
-none are needed: the download leg already uploaded the file.  A
-conclusive, fresh verdict is appended to the merged report (and its
-portable cache) in the same schema the merge produces, so the gate,
-the release notes and the cache export all see it.  Anything still
-inconclusive after the bounded budget is left missing and the gate
-withholds the pair exactly as before (fail-closed); this script never
-fabricates a verdict and never fails the job.
+starts from an empty report stamped with this run's provenance
+(including scan_started_at), so the manifest hashes alone are
+enough to recover.  Every entry in such a report was recovered
+in this job, which is what the provenance attests.
+
+Fresh rule (2027-01-01, all legs): no verdict is ever adopted
+from a hash lookup of VirusTotal's existing record, however
+recent or clean, and no verdict is reused across runs.  For
+every expected base file that has neither a conclusive scan
+entry nor a recorded failure in the merged report, recovery
+first requests a fresh reanalysis (POST /analyse; no base APK
+bytes are present in this job and none are needed) and adopts
+only the completed analysis it started, proven by analysis_id
+and a last_analysis_date at/after provenance.scan_started_at
+(minus clock skew).  The one exception is a pending analysis
+this same run started in a download leg (first_queued_at
+at/after scan_started_at): recovery polls that analysis_id
+instead of re-analysing.  A pending analysis_id from a
+previous run is never seeded -- it is dropped and a fresh
+reanalysis is requested.  A conclusive fresh verdict is
+appended to the merged report (never to a portable cache:
+verdict reuse is abolished) in the same schema the merge
+produces, so the gate and the release notes see it.  Anything
+still inconclusive after the bounded budget is left missing
+and the gate withholds the pair exactly as before
+(fail-closed); this script never fabricates a verdict and
+never fails the job.
 
 Standard library only: the Create Integrated Release job does not
 install third-party dependencies.
@@ -58,10 +72,12 @@ from scripts.merge_virustotal_reports import dict_to_scan_result
 from src.virustotal_keys import ApiKeyRing, api_keys_from_env, is_quota_error, parse_api_keys
 from scripts.virustotal_report import (
     ScanResult,
-    cache_max_age_seconds,
+    EVIDENCE_MAX_ANALYSIS_AGE_SECONDS,
+    analysis_date_in_run,
     derive_verdict,
     effective_max_age_seconds,
     markdown_report,
+    provenance_scan_started_at,
     record_vt_api_usage,
 )
 
@@ -213,7 +229,7 @@ def _effective_max_age(attributes: dict[str, Any], max_age: float) -> float:
         failure=stats["failure"],
         timeout=stats["timeout"],
     )
-    return effective_max_age_seconds(verdict, max_age)
+    return effective_max_age_seconds(verdict, max_age, evidence=True)
 
 
 def _error_code(payload: dict[str, Any]) -> str:
@@ -437,14 +453,18 @@ def _entry_for(
 ) -> dict[str, Any] | None:
     """A merged-report result entry, or None when not conclusive/fresh.
 
-    An unsafe verdict is accepted only with proof it came from
-    the fresh analysis this recovery requested: a completed
-    ``analysis_id``, or a file-record date newer than
-    ``baseline_date`` (the unsafe record that triggered
-    reanalysis).  A plain lookup of an unsafe record, however
-    recent, is never accepted as settled.  A clean record within
-    the clean freshness window is accepted (including a
-    same-date retraction flip noticed by the fresh query).
+    Fresh rule (2027-01-01): NO verdict -- clean, tolerated or
+    unsafe -- is adopted from a plain hash lookup, however
+    recent.  Adoption requires proof of an analysis started
+    for this recovery/run: a completed ``analysis_id`` poll, or
+    (409-queued path only) a file-record date strictly newer
+    than ``baseline_date``, the record seen before reanalysis
+    was requested -- and even then the caller withholds the
+    id-less entry until a follow-up reanalysis supplies an
+    analysis_id, because gate fresh proof requires one.  The
+    date must also fall inside the evidence window; the gate
+    additionally requires it at/after provenance
+    scan_started_at (minus clock skew).
     """
     stats = _stats(attributes)
     if not stats or sum(stats.values()) == 0:
@@ -469,7 +489,7 @@ def _entry_for(
             failure=stats["failure"],
             timeout=stats["timeout"],
         ),
-        "method": "hash lookup (recovered at release gate)",
+        "method": "reanalyzed (recovered at release gate)",
         "engines": engines,
         "permalink": f"https://www.virustotal.com/gui/file/{sha256}",
         "last_analysis_date": date,
@@ -482,7 +502,12 @@ def _entry_for(
     # anything else stays missing (fail-closed at the gate).
     if entry["verdict"] == "unknown":
         return None
-    if entry["verdict"] == "unsafe" and not (
+    # Fresh rule: no verdict -- clean, tolerated or unsafe -- is
+    # adopted from a plain hash lookup.  Adoption requires proof
+    # of an analysis started for this recovery: a completed
+    # analysis_id poll, or a file-record date strictly newer than
+    # the baseline record seen before reanalysis was requested.
+    if not (
         analysis_id
         or (baseline_date is not None and date > baseline_date)
     ):
@@ -497,32 +522,19 @@ def _entry_for(
 def _needs_reanalysis(
     attributes: dict[str, Any], *, now: float, max_age: float
 ) -> bool:
-    """True when polling the file record alone cannot conclude.
+    """True when a fresh reanalysis must be requested.
 
-    A missing/stale date or missing stats never becomes fresh by
-    polling, and a fresh-but-unknown verdict (too few completed
-    engines, failure/timeout majority) needs a new analysis.  An
-    all-zero stats record is a queued/running analysis: polling is
-    the right wait, and re-requesting would only burn quota.
+    Fresh rule: every existing record needs one, however recent
+    or clean -- polling the file record alone can never adopt a
+    verdict.  The sole exception is an all-zero stats record (an
+    analysis already queued/running): polling is the right wait
+    and re-requesting would only burn quota.
     """
+    del now, max_age
     stats = _stats(attributes)
-    if not stats:
-        return True
-    if sum(stats.values()) == 0:
+    if stats and sum(stats.values()) == 0:
         return False
-    if _fresh_date(attributes, now=now, max_age=_effective_max_age(attributes, max_age)) is None:
-        return True
-    # Unsafe is never reused, even a future-dated (clock-skew)
-    # record whose age is still negative under the zero cap.
-    return derive_verdict(
-        malicious=stats["malicious"],
-        suspicious=stats["suspicious"],
-        harmless=stats["harmless"],
-        undetected=stats["undetected"],
-        engines=_engines(attributes),
-        failure=stats["failure"],
-        timeout=stats["timeout"],
-    ) in ("unknown", "unsafe")
+    return True
 
 
 def _missing_files(
@@ -544,11 +556,13 @@ def _missing_files(
     expected_hashes = virustotal_gate.expected_base_hashes(base_inputs)
     results = payload.get("results") if isinstance(payload.get("results"), list) else []
     failures = payload.get("failures") if isinstance(payload.get("failures"), list) else []
+    scan_started_at = provenance_scan_started_at(payload)
     conclusive = {
         (str(item.get("file") or ""), str(item.get("sha256") or "").casefold())
         for item in results
         if isinstance(item, dict)
-        and virustotal_gate.effective_verdict(item) != "unknown"
+        and virustotal_gate.effective_verdict(item, scan_started_at)
+        != "unknown"
     }
     missing: dict[str, list[str]] = {}
     for pair, names in expected_files.items():
@@ -569,15 +583,16 @@ def _missing_files(
     return missing
 
 
-def _provenance_from_env() -> dict[str, str] | None:
+def _provenance_from_env() -> dict[str, object] | None:
     """This run's provenance, or None when any part is unknown."""
-    provenance = {
+    provenance: dict[str, object] = {
         "run_id": os.environ.get("GITHUB_RUN_ID", "").strip(),
         "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", "").strip(),
         "release_tag": os.environ.get("RELEASE_TAG", "").strip(),
     }
     if not all(provenance.values()):
         return None
+    provenance["scan_started_at"] = int(time.time())
     return provenance
 
 
@@ -640,7 +655,10 @@ def _append_recovered(
                 isinstance(item, dict)
                 and str(item.get("file") or "") == filename
                 and str(item.get("sha256") or "").casefold() == sha256
-                and virustotal_gate.effective_verdict(item) == "unknown"
+                and virustotal_gate.effective_verdict(
+                    item, provenance_scan_started_at(payload)
+                )
+                == "unknown"
             )
         ]
         results.append(dict(entry, file=filename))
@@ -651,17 +669,8 @@ def _append_recovered(
             f"suspicious={entry['suspicious']})",
             flush=True,
         )
-    if entry["verdict"] not in ("unknown", "unsafe"):
-        # Same shape the scanner persists: detected engines only,
-        # never an inconclusive verdict (HQ2 #19) and never an
-        # unsafe verdict (always re-analysed next scan).
-        cache_entry = dict(entry)
-        cache_entry["engines"] = {
-            engine: details
-            for engine, details in entry["engines"].items()
-            if details.get("category") in CACHE_ENGINE_CATEGORIES
-        }
-        cache_results[sha256] = cache_entry
+    # Fresh rule: recovered verdicts are never written into the
+    # portable cache for a later run to reuse.
     return appended
 
 
@@ -816,7 +825,15 @@ def recover(
         }
         stamp = provenance if provenance is not None else _provenance_from_env()
         if stamp:
-            payload["provenance"] = dict(stamp)
+            stamp = dict(stamp)
+            # Recovery-start proof: analyses this job starts date
+            # at/after here, so recovered rows pass the gate's
+            # scan-start date proof.  A caller-supplied stamp
+            # without it gets recovery start, never a fabricated
+            # earlier time.
+            if provenance_scan_started_at({"provenance": stamp}) is None:
+                stamp["scan_started_at"] = int(wall_clock())
+            payload["provenance"] = stamp
         else:
             print(
                 "::warning::VirusTotal recovery: run provenance is "
@@ -867,7 +884,7 @@ def recover(
         if lookup_factory is not None
         else VirusTotalLookup(api_key, request_interval=request_interval)
     )
-    max_age = cache_max_age_seconds()
+    max_age = EVIDENCE_MAX_ANALYSIS_AGE_SECONDS
     started_at = clock()
     deadline = started_at + max(0.0, budget_seconds)
     set_deadline = getattr(client, "set_deadline", None)
@@ -878,11 +895,16 @@ def recover(
     reanalysis_next_at: dict[str, float] = {}
     not_found_attempts: dict[str, int] = {}
     analysis_ids: dict[str, str] = {}
-    # Cross-run recovery: analysis IDs + first-queued times persist
-    # in the report payload, so a later run polls the same analysis
-    # instead of re-POSTing /analyse into a stuck 409 queue with no
-    # ID (Prime Video, 2026-12-25).  Seeded only for hashes still
-    # missing; stale entries for settled hashes are dropped below.
+    # Pending seeding (2027-01-01 judicial order): an analysis_id
+    # is seeded ONLY when it proves it was queued in this run
+    # (first_queued_at at/after provenance.scan_started_at minus
+    # clock skew) -- e.g. a download leg of this run uploaded and
+    # was terminated before polling.  A previous run's pending
+    # analysis_id is never polled as this run's fresh proof: the
+    # record is dropped and the normal path below requests a
+    # fresh reanalysis instead.  Seeded only for hashes still
+    # missing; entries for settled hashes are dropped too.
+    scan_started_at = provenance_scan_started_at(payload)
     pending_analyses = payload.get("pending_analyses")
     if not isinstance(pending_analyses, dict):
         pending_analyses = {}
@@ -892,13 +914,30 @@ def recover(
             continue
         seeded = record.get("analysis_id")
         if isinstance(seeded, str) and seeded:
-            analysis_ids[sha256] = seeded
-            print(
-                f"VirusTotal recovery: resuming persisted analysis "
-                f"for {sha256[:12]}... (first queued "
-                f"{record.get('first_queued_at')!r}).",
-                flush=True,
-            )
+            if analysis_date_in_run(
+                record.get("first_queued_at"), scan_started_at
+            ):
+                analysis_ids[sha256] = seeded
+                print(
+                    f"VirusTotal recovery: resuming this run's "
+                    f"pending analysis for {sha256[:12]}... "
+                    f"(first queued "
+                    f"{record.get('first_queued_at')!r}).",
+                    flush=True,
+                )
+            else:
+                pending_analyses.pop(sha256, None)
+                print(
+                    "::warning::VirusTotal recovery: dropping "
+                    f"pending analysis for {sha256[:12]}... with "
+                    "no proof it was queued in this run "
+                    f"(first_queued_at="
+                    f"{record.get('first_queued_at')!r}, "
+                    f"scan_started_at={scan_started_at!r}); "
+                    "requesting a fresh reanalysis instead of "
+                    "polling a previous run's analysis.",
+                    flush=True,
+                )
     payload["pending_analyses"] = pending_analyses
 
     def persist_pending(sha256: str, analysis_id: str | None) -> None:
@@ -908,12 +947,20 @@ def recover(
             pending_analyses[sha256] = record
         if analysis_id:
             record["analysis_id"] = analysis_id
+            # This analysis started now, in this run: stamp it so
+            # a later recovery pass can prove same-run queueing
+            # instead of dropping it as a previous run's pending.
+            record["first_queued_at"] = int(wall_clock())
         _write_report(payload, report_path, markdown_path, title)
     last_attributes: dict[str, dict[str, Any]] = {}
     # Date of the unsafe record that triggered reanalysis, per
     # hash: only a strictly newer file record proves the fresh
     # analysis completed (the triggering record is never reused).
     baseline_dates: dict[str, int] = {}
+    # Hashes whose baseline-newer record already triggered the
+    # one follow-up reanalysis that obtains an analysis_id (the
+    # 409-queued path has none, and gate fresh proof requires it).
+    baseline_followup_done: set[str] = set()
     last_reason: dict[str, str] = {}
     # Per-hash exclusion category for the gate/issue reason, so a
     # withheld pair names 409-queued vs quota vs stale vs no-verdict
@@ -1186,6 +1233,35 @@ def recover(
                     ),
                     baseline_date=baseline_dates.get(sha256),
                 )
+                if entry is not None and not entry.get("analysis_id"):
+                    # Baseline-newer record (409-queued analysis
+                    # completed) but no analysis_id: gate fresh
+                    # proof requires one, so request one follow-up
+                    # reanalysis and poll it by ID.  Bounded to a
+                    # single follow-up per hash (quota care); if VT
+                    # queues again (409) the pair stays withheld
+                    # as unknown rather than shipping id-less.
+                    if sha256 not in baseline_followup_done:
+                        queued_hashes.discard(sha256)
+                        reanalysis_next_at[sha256] = 0.0
+                        if maybe_reanalyze(sha256):
+                            baseline_followup_done.add(sha256)
+                            continue
+                        if sha256 in queued_hashes:
+                            baseline_followup_done.add(sha256)
+                    note_reason(
+                        sha256,
+                        "fresh record is newer than baseline but "
+                        "carries no analysis_id; withholding "
+                        "fail-closed",
+                    )
+                    last_category[sha256] = (
+                        "no-fresh-proof: the completed analysis "
+                        "carried no analysis_id (409-queued), so "
+                        "the verdict cannot prove a same-run "
+                        "analysis"
+                    )
+                    continue
                 if entry is not None:
                     accept(sha256, entry)
                     continue
@@ -1216,7 +1292,7 @@ def recover(
                         last_category[sha256] = (
                             "stale-verdict: the recorded VirusTotal "
                             "verdict is unsafe (never reused) or older "
-                            f"than {max_age / 86400:.0f} days and the "
+                            f"than the {max_age / 86400:.0f}-day evidence window and the "
                             "fresh analysis did not complete within "
                             "the recovery budget"
                         )
@@ -1225,10 +1301,13 @@ def recover(
                     )
                 elif sha256 not in last_category:
                     last_category[sha256] = f"no-verdict: {reason}"
-                if _needs_reanalysis(
-                    attributes, now=wall_clock(), max_age=max_age
-                ):
-                    maybe_reanalyze(sha256)
+                # Fresh rule: reanalysis is requested before any
+                # record adoption, even when the existing record
+                # looks fresh and clean -- the first hash lookup
+                # only establishes the baseline date, it is never
+                # adopted.  maybe_reanalyze's attempt cap, backoff
+                # and 409-queue guards bound the request count.
+                maybe_reanalyze(sha256)
             if not pending or clock() >= deadline:
                 break
             # Back off between rounds (30s -> 60s -> 120s cap) so
@@ -1280,7 +1359,7 @@ def recover(
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Recover missing VirusTotal verdicts by hash lookup."
+        description="Recover missing VirusTotal verdicts by fresh reanalysis."
     )
     parser.add_argument(
         "--report",

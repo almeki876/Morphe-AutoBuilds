@@ -12,6 +12,7 @@ exclusion reasons that distinguish 409/quota/stale/no-verdict.
 
 from __future__ import annotations
 
+import concurrent.futures
 import io
 import json
 import tempfile
@@ -45,10 +46,8 @@ class LegClient409Tests(unittest.TestCase):
         # 2026-12-25 PDCA: POST /analyse stayed 409-queued 5+ hours
         # with no analysis ID.  A stale verdict now re-uploads the
         # file itself; the upload returns an ID to poll.
-        old_date = int(time.time()) - 97 * 86400
         client = FakeClient(
             [
-                clean_report(old_date),
                 FakeResponse(200, {"data": {"id": "analysis-reupload"}}),
                 FakeResponse(200, {"data": {"attributes": {
                     "status": "completed",
@@ -58,7 +57,6 @@ class LegClient409Tests(unittest.TestCase):
                     "results": {},
                 }}}),
             ],
-            max_analysis_age_days=90,
         )
         with tempfile.NamedTemporaryFile(suffix=".apk") as stream:
             result = client.scan_lookup(
@@ -66,12 +64,11 @@ class LegClient409Tests(unittest.TestCase):
                 client.lookup_hash(Path(stream.name), "a" * 64),
             )
         self.assertEqual(result.verdict, "clean")
-        self.assertTrue(result.reanalyzed)
+        self.assertEqual(result.method, "uploaded")
         self.assertEqual(result.analysis_id, "analysis-reupload")
         self.assertEqual(
             client.calls,
             [
-                ("GET", f"https://www.virustotal.com/api/v3/files/{'a' * 64}"),
                 ("POST", "https://www.virustotal.com/api/v3/files"),
                 ("GET", "https://www.virustotal.com/api/v3/analyses/analysis-reupload"),
             ],
@@ -81,12 +78,45 @@ class LegClient409Tests(unittest.TestCase):
         )
 
     def test_same_hash_lookup_is_deduped(self):
-        client = FakeClient([clean_report(int(time.time()))])
+        # Same-hash legs share one fresh upload (quota care).
+        client = FakeClient([])
         with tempfile.NamedTemporaryFile(suffix=".apk") as stream:
             first = client.lookup_hash(Path(stream.name), "b" * 64)
             second = client.lookup_hash(Path(stream.name), "b" * 64)
         self.assertIs(first, second)
-        self.assertEqual(len(client.calls), 1)
+        self.assertEqual(client.calls, [])
+
+    def test_same_hash_concurrent_prepare_uploads_once(self):
+        # Quota care: concurrent prepare_lookup for one hash must
+        # upload once and share the analysis_id, even when both
+        # threads miss the lookup cache.  Different hashes still
+        # upload separately.
+        client = FakeClient(
+            [
+                FakeResponse(200, {"data": {"id": "analysis-shared"}}),
+                FakeResponse(200, {"data": {"id": "analysis-other"}}),
+            ],
+        )
+        with tempfile.NamedTemporaryFile(suffix=".apk") as stream:
+            path = Path(stream.name)
+            lookup = HashLookup(
+                "d" * 64, None, {}, {}, "uploaded", None, False)
+            with concurrent.futures.ThreadPoolExecutor(4) as pool:
+                prepared = list(pool.map(
+                    lambda _i: client.prepare_lookup(path, lookup),
+                    range(4),
+                ))
+            other = client.prepare_lookup(
+                path,
+                HashLookup("e" * 64, None, {}, {}, "uploaded",
+                           None, False),
+            )
+        self.assertEqual(
+            {item.analysis_id for item in prepared},
+            {"analysis-shared"})
+        self.assertEqual(other.analysis_id, "analysis-other")
+        posts = [call for call in client.calls if call[0] == "POST"]
+        self.assertEqual(len(posts), 2)
 
     def test_409_timeout_names_the_category_and_never_reuses_stale(self):
         client = FakeClient([], analysis_timeout=0)
@@ -138,7 +168,11 @@ class Recovery409Tests(unittest.TestCase):
             sleeper=sleeper or (lambda _seconds: None),
         )
 
-    def test_409_queued_then_fresh_record_recovers(self):
+    def test_409_queued_then_fresh_record_recovers_via_followup_id(self):
+        # 409-queued analysis completes (record newer than
+        # baseline) but carries no analysis_id; recovery requests
+        # one follow-up reanalysis, polls it by ID, and only then
+        # adopts -- gate fresh proof requires the ID.
         stale = _attributes(
             last_analysis_date=int(time.time()) - 97 * 86400
         )
@@ -146,14 +180,52 @@ class Recovery409Tests(unittest.TestCase):
         class QueuedLookup(FakeLookup):
             def reanalyze(self, sha256):
                 self.reanalyzed.append(sha256)
-                return None  # 409: already queued
+                if len(self.reanalyzed) == 1:
+                    return None  # 409: already queued
+                return "analysis-followup"
+
+            def analysis(self, analysis_id):
+                return {"status": "completed", "date": int(time.time()),
+                        "stats": {"malicious": 0, "suspicious": 0,
+                                  "harmless": 0, "undetected": 66,
+                                  "timeout": 0, "failure": 0,
+                                  "type-unsupported": 8},
+                        "results": {}}
 
         fake = QueuedLookup({SHA_BRAVE: [stale, _attributes()]})
         appended = self._recover(fake)
         self.assertEqual(appended, 1)
-        self.assertEqual(fake.reanalyzed, [SHA_BRAVE])
+        self.assertEqual(fake.reanalyzed, [SHA_BRAVE, SHA_BRAVE])
         payload = json.loads(self.report.read_text(encoding="utf-8"))
         self.assertTrue(payload["results"][0]["reanalyzed"])
+        self.assertEqual(
+            payload["results"][0]["analysis_id"], "analysis-followup")
+        self.assertEqual(
+            payload["results"][0]["method"],
+            "reanalyzed (recovered at release gate)")
+
+    def test_409_idless_fresh_record_withholds_fail_closed(self):
+        stale = _attributes(
+            last_analysis_date=int(time.time()) - 97 * 86400
+        )
+
+        class QueuedLookup(FakeLookup):
+            def reanalyze(self, sha256):
+                self.reanalyzed.append(sha256)
+                return None
+
+        fake = QueuedLookup({SHA_BRAVE: [stale, _attributes()]})
+        now = [1000.0]
+        appended = self._recover(
+            fake, budget=10.0, stale_budget=200.0,
+            clock=lambda: now[0],
+            sleeper=lambda s: now.__setitem__(0, now[0] + s),
+        )
+        self.assertEqual(appended, 0)
+        payload = json.loads(self.report.read_text(encoding="utf-8"))
+        self.assertEqual(payload["results"], [])
+        notes = payload.get("recovery_notes") or []
+        self.assertTrue(any("no-fresh-proof" in n for n in notes), notes)
 
     def test_stale_409_extends_budget_and_reason_is_recorded(self):
         stale = _attributes(
@@ -251,7 +323,8 @@ class Recovery409Tests(unittest.TestCase):
             )
 
         client = recover_module.VirusTotalLookup(
-            "test-key", request_interval=0, opener=opener
+            "test-key", request_interval=0, opener=opener,
+            sleeper=lambda _seconds: None,
         )
         with self.assertRaises(
             recover_module.VirusTotalApiError

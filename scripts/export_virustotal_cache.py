@@ -1,8 +1,11 @@
 """Export the portable VirusTotal SHA cache from a scan report.
 
-The workflow owns artifact transport and release upload. This module owns only
-report validation and deterministic cache serialization so it can be tested
-without GitHub Actions.
+Fresh rule (2027-01-01): verdicts are never reused across runs, so
+no verdict is ever exported.  The export always writes an empty
+v1 cache object (count 0); the shape is kept so release asset
+handling that expects the file keeps working, and any verdict a
+stale report still carries is dropped here instead of being
+perpetuated into the next release's cache asset.
 """
 
 from __future__ import annotations
@@ -10,45 +13,59 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-import time
+import sys
 from typing import Any
-
-from scripts.virustotal_report import cache_max_age_seconds, parse_cache_entry
 
 
 CACHE_VERSION = 1
 
 
-def portable_cache(payload: dict[str, Any]) -> dict[str, Any]:
+def _payload_problems(payload: object) -> list[str]:
+    """Shape defects in a report payload (empty list when valid).
+
+    A missing cache/results is valid (nothing to export); a
+    present-but-malformed one is not, and must not be silently
+    indistinguishable from a clean empty report.
+    """
+    if not isinstance(payload, dict):
+        return [f"report root is {type(payload).__name__}, not an object"]
+    problems: list[str] = []
+    if "results" in payload and not isinstance(payload["results"], list):
+        problems.append("results is not a list")
+    if "failures" in payload and not isinstance(payload["failures"], list):
+        problems.append("failures is not a list")
     cache = payload.get("cache")
-    if not isinstance(cache, dict) or cache.get("version") != CACHE_VERSION:
-        raise ValueError("VirusTotal report does not contain a v1 portable cache")
-    results = cache.get("results")
-    if not isinstance(results, dict):
-        raise ValueError("VirusTotal portable cache has no results map")
-    # Apply the scanner loader's per-entry validation (C3-05/C5-13):
-    # the export is re-uploaded as the next release's cache asset, so
-    # exporting entries the loader would drop — incomplete, keyed
-    # under a different hash, verdict-inconsistent or expired —
-    # would perpetuate evidence no run actually validated.
-    validated: dict[str, Any] = {}
-    dropped = 0
-    now = time.time()
-    max_age = cache_max_age_seconds()
-    for sha256, entry in results.items():
-        if not isinstance(sha256, str) or parse_cache_entry(
-            sha256, entry, now=now, max_age_seconds=max_age
-        ) is None:
-            dropped += 1
-            continue
-        validated[sha256] = entry
-    if dropped:
+    if cache is not None:
+        if not isinstance(cache, dict):
+            problems.append("cache is not an object")
+        else:
+            if cache.get("version") != CACHE_VERSION:
+                problems.append(
+                    f"cache version {cache.get('version')!r} is not "
+                    f"{CACHE_VERSION}"
+                )
+            if not isinstance(cache.get("results"), dict):
+                problems.append("cache.results is missing or not an object")
+    return problems
+
+
+def portable_cache(payload: dict[str, Any]) -> dict[str, Any]:
+    """The portable cache for a report: always empty (fresh rule).
+
+    An invalid payload still exports the empty cache (fail-closed:
+    no verdict can leak), but never silently -- each shape defect
+    is logged as a warning so a corrupt report is distinguishable
+    from a clean empty one (2027-01-01 judicial order).
+    """
+    for problem in _payload_problems(payload):
         print(
-            f"::warning::Dropped {dropped} invalid or expired "
-            "VirusTotal cache entry(ies) during export.",
+            "::warning::export_virustotal_cache: invalid VirusTotal "
+            f"report payload ({problem}); exporting an empty cache "
+            "and dropping any verdicts it carries.",
+            file=sys.stderr,
             flush=True,
         )
-    return {"version": CACHE_VERSION, "results": validated}
+    return {"version": CACHE_VERSION, "results": {}}
 
 
 def export_cache(report_path: Path, output_path: Path) -> int:
@@ -62,7 +79,7 @@ def export_cache(report_path: Path, output_path: Path) -> int:
         encoding="utf-8",
     )
     temporary.replace(output_path)
-    return len(cache["results"])
+    return 0
 
 
 def main() -> int:
@@ -72,7 +89,7 @@ def main() -> int:
     args = parser.parse_args()
 
     count = export_cache(args.report, args.output)
-    print(f"Prepared {count} cached SHA-256 result(s)")
+    print(f"Prepared {count} cached SHA-256 result(s) (verdict reuse abolished)")
     return 0
 
 

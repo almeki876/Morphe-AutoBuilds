@@ -11,17 +11,27 @@ import unittest
 from scripts.merge_virustotal_reports import load_chunk_results, merge_reports
 
 
-def _cache_entry(sha: str, file: str = "app.apk", **overrides) -> dict:
-    """A full, fresh, verdict-consistent cache entry (C3-05/C5-13).
+def _provenance(scan_started_at: int | None = None) -> dict:
+    """Production chunk provenance, scan start before the rows."""
+    return {
+        "run_id": "1",
+        "run_attempt": "1",
+        "release_tag": "2027.01.01.0000",
+        "scan_started_at": (
+            int(time.time()) - 3600
+            if scan_started_at is None
+            else scan_started_at
+        ),
+    }
 
-    The merge validates cache entries with the scanner loader's
-    rules, so stubs like {"sha256": sha} no longer survive.
-    """
+
+def _cache_entry(sha: str, file: str = "app.apk", **overrides) -> dict:
+    """A full fresh-analysis result row (uploaded + analysis_id)."""
     entry = {
         "file": file,
         "sha256": sha,
         "size": 100,
-        "analysis_id": "",
+        "analysis_id": "analysis-row",
         "malicious": 0,
         "suspicious": 0,
         "harmless": 10,
@@ -30,7 +40,7 @@ def _cache_entry(sha: str, file: str = "app.apk", **overrides) -> dict:
         "failure": 0,
         "unsupported": 0,
         "verdict": "clean",
-        "method": "hash lookup",
+        "method": "uploaded",
         "engines": {},
         "permalink": f"https://www.virustotal.com/gui/file/{sha}",
         "last_analysis_date": int(time.time()),
@@ -54,12 +64,11 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
         self.assertEqual(failures, [])
         self.assertEqual(cache, {})
 
-    def test_unsafe_older_than_1_day_dropped_clean_kept(self) -> None:
-        # Unsafe evidence expires after 1 day in merge: a
-        # 2-day-old unsafe row is dropped with a recorded failure;
-        # a 12-hour unsafe row survives as this run's withholding
-        # evidence but never enters the cache, so the next scan
-        # re-analyses instead of reusing it.  30-day clean kept.
+    def test_evidence_window_unsafe_1day_clean_2days(self) -> None:
+        # Evidence limit (separate from zero reuse): same-run
+        # unsafe rows survive merge for 1 day, clean rows for
+        # 2 days; older rows drop with a recorded failure and
+        # nothing enters the cache.
         now = int(time.time())
         unsafe = {
             "malicious": 1, "verdict": "unsafe",
@@ -73,8 +82,11 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
                          last_analysis_date=now - 12 * 3600, **unsafe),
             _cache_entry("3" * 64, "old-clean.apk",
                          last_analysis_date=now - 30 * 86400),
+            _cache_entry("4" * 64, "recent-clean.apk",
+                         last_analysis_date=now - 86400),
         ]
         chunk = {"results": rows, "failures": [],
+                 "provenance": _provenance(now - 2 * 86400),
                  "cache": {"version": 1, "results": {
                      row["sha256"]: row for row in rows}}}
         (self.root / "chunk.json").write_text(
@@ -82,9 +94,113 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
         results, failures, cache = load_chunk_results(self.root)
         self.assertEqual(
             {row["file"] for row in results},
-            {"recent-unsafe.apk", "old-clean.apk"})
+            {"recent-unsafe.apk", "recent-clean.apk"})
         self.assertTrue(any("old-unsafe.apk" in f for f in failures))
-        self.assertEqual(set(cache), {"3" * 64})
+        self.assertTrue(any("old-clean.apk" in f for f in failures))
+        self.assertEqual(cache, {})
+
+    def test_non_fresh_rows_dropped_with_failure(self) -> None:
+        # Hash-lookup, cache-labelled and id-less rows have no
+        # fresh-analysis proof: dropped, pair withheld unknown.
+        rows = [
+            _cache_entry("1" * 64, "lookup.apk", method="hash lookup"),
+            _cache_entry("2" * 64, "cache.apk",
+                         method="persistent hash cache"),
+            _cache_entry("3" * 64, "idless.apk", analysis_id=""),
+            _cache_entry("4" * 64, "dedupe.apk",
+                         method="uploaded (same-hash dedupe)"),
+        ]
+        chunk = {"results": rows, "failures": [],
+                 "provenance": _provenance()}
+        (self.root / "chunk.json").write_text(
+            json.dumps(chunk), encoding="utf-8")
+        results, failures, cache = load_chunk_results(self.root)
+        self.assertEqual([r["file"] for r in results], ["dedupe.apk"])
+        for name in ("lookup.apk", "cache.apk", "idless.apk"):
+            self.assertTrue(any(name in f for f in failures), name)
+        self.assertEqual(cache, {})
+
+    def test_row_dated_before_scan_start_dropped(self) -> None:
+        # Judicial negative: method + analysis_id present, but
+        # last_analysis_date is before provenance.scan_started_at
+        # (previous run's analysis) -> dropped with failure.
+        now = int(time.time())
+        row = _cache_entry(
+            "5" * 64, "previous-run.apk",
+            last_analysis_date=now - 7200)
+        chunk = {"results": [row], "failures": [],
+                 "provenance": _provenance(now - 3600)}
+        (self.root / "chunk.json").write_text(
+            json.dumps(chunk), encoding="utf-8")
+        results, failures, _cache = load_chunk_results(self.root)
+        self.assertEqual(results, [])
+        self.assertTrue(
+            any("previous-run.apk" in f for f in failures), failures)
+
+    def test_row_without_scan_started_at_dropped(self) -> None:
+        # Judicial negative: no scan_started_at in provenance ->
+        # no scan-start proof -> row withholds even with
+        # method + analysis_id + recent date.
+        row = _cache_entry("6" * 64, "no-start.apk")
+        for provenance in (
+            None,
+            {"run_id": "1", "run_attempt": "1",
+             "release_tag": "2027.01.01.0000"},
+        ):
+            chunk = {"results": [row], "failures": []}
+            if provenance is not None:
+                chunk["provenance"] = provenance
+            (self.root / "chunk.json").write_text(
+                json.dumps(chunk), encoding="utf-8")
+            results, failures, _cache = load_chunk_results(self.root)
+            self.assertEqual(results, [], provenance)
+            self.assertTrue(
+                any("no-start.apk" in f for f in failures), failures)
+
+    def test_previous_run_pending_not_merged(self) -> None:
+        # Judicial negative: pending first_queued_at before the
+        # chunk scan start is a previous run's analysis; it must
+        # not reach recovery (recovery reanalyses instead).
+        now = int(time.time())
+        sha = "7" * 64
+        chunk = {
+            "results": [], "failures": [],
+            "pending_analyses": {sha: {
+                "analysis_id": "analysis-previous-run",
+                "first_queued_at": now - 86400, "file": "app.apk"}},
+            "provenance": _provenance(now - 3600),
+        }
+        (self.root / "chunk.json").write_text(
+            json.dumps(chunk), encoding="utf-8")
+        output_json = self.root / "merged.json"
+        output_md = self.root / "merged.md"
+        # Nothing survives: no report is fabricated from it.
+        self.assertEqual(
+            merge_reports(self.root, output_json, output_md, "t"), 0)
+        self.assertFalse(output_json.exists())
+
+    def test_pending_chunk_merges_for_recovery(self) -> None:
+        sha = "9" * 64
+        chunk = {
+            "results": [], "failures": [],
+            "pending_analyses": {sha: {
+                "analysis_id": "analysis-pending",
+                "first_queued_at": 123, "file": "app.apk"}},
+            "provenance": {"run_id": "1", "run_attempt": "1",
+                           "release_tag": "2027.01.01.0000",
+                           "scan_started_at": 100},
+        }
+        (self.root / "chunk.json").write_text(
+            json.dumps(chunk), encoding="utf-8")
+        output_json = self.root / "merged.json"
+        output_md = self.root / "merged.md"
+        self.assertEqual(
+            merge_reports(self.root, output_json, output_md, "t"), 0)
+        data = json.loads(output_json.read_text(encoding="utf-8"))
+        self.assertEqual(
+            data["pending_analyses"][sha]["analysis_id"],
+            "analysis-pending")
+        self.assertEqual(data["provenance"]["scan_started_at"], 100)
 
     def test_merge_multiple_chunks_deduplicates(self) -> None:
         # Fixture corrected to production shape (D6 adjudication):
@@ -104,7 +220,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
                     "size": 111,
                     "analysis_id": "analysis-app1",
                     "permalink": f"https://virustotal.com/gui/file/{sha1}",
-                    "method": "sha256",
+                    "method": "uploaded",
                     "last_analysis_date": int(time.time()) - 100,
                     "reanalyzed": False,
                     "malicious": 0,
@@ -119,6 +235,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
                 }
             ],
             "failures": [],
+            "provenance": _provenance(),
             "cache": {
                 "version": 1,
                 "results": {
@@ -134,7 +251,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
                     "size": 222,
                     "analysis_id": "analysis-app2",
                     "permalink": f"https://virustotal.com/gui/file/{sha2}",
-                    "method": "sha256",
+                    "method": "uploaded",
                     "last_analysis_date": int(time.time()) - 99,
                     "reanalyzed": False,
                     "malicious": 0,
@@ -149,6 +266,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
                 }
             ],
             "failures": ["error downloading foo"],
+            "provenance": _provenance(),
             "cache": {
                 "version": 1,
                 "results": {
@@ -171,8 +289,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
         data = json.loads(output_json.read_text(encoding="utf-8"))
         self.assertEqual(len(data["results"]), 2)
         self.assertEqual(data["failures"], ["error downloading foo"])
-        self.assertIn(sha1, data["cache"]["results"])
-        self.assertIn(sha2, data["cache"]["results"])
+        self.assertEqual(data["cache"]["results"], {})
 
         md_content = output_md.read_text(encoding="utf-8")
         self.assertIn("app1.apk", md_content)
@@ -200,7 +317,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
                         "file": file_name,
                         "sha256": shared_sha,
                         "size": 74431248,
-                        "analysis_id": "",
+                        "analysis_id": "analysis-shared",
                         "malicious": 0,
                         "suspicious": 0,
                         "harmless": 0,
@@ -209,7 +326,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
                         "failure": 0,
                         "unsupported": 0,
                         "verdict": "clean",
-                        "method": "persistent hash cache",
+                        "method": "uploaded (same-hash dedupe)",
                         "engines": {},
                         "permalink": (
                             "https://www.virustotal.com/gui/file/"
@@ -220,6 +337,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
                     }
                 ],
                 "failures": [],
+                "provenance": _provenance(),
                 "cache": {
                     "version": 1,
                     "results": {
@@ -250,19 +368,20 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
                 "youtube-music-revanced-anddea-arm64-v8a.apk",
             ],
         )
-        self.assertIn(shared_sha, cache)
+        self.assertEqual(cache, {})
 
         # The release gate matches by "{app}-{source}-" file prefix, so
         # both pairs must resolve as publishable from the merged payload.
         from scripts.virustotal_gate import compute_exclusions
 
         exclusions = compute_exclusions(
-            {"results": results, "failures": failures},
+            {"results": results, "failures": failures,
+             "provenance": _provenance()},
             [("youtube-music", "morphe"), ("youtube-music", "revanced-anddea")],
         )
         self.assertEqual(exclusions, [])
 
-    def test_invalid_and_expired_cache_entries_are_dropped(self) -> None:
+    def test_all_cache_entries_are_dropped(self) -> None:
         # C3-05/C5-13: the merge applies the scanner loader's
         # validation — incomplete stubs, key mismatches,
         # verdict-inconsistent and expired entries must not be
@@ -273,6 +392,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
         chunk = {
             "results": [],
             "failures": [],
+            "provenance": _provenance(),
             "cache": {
                 "version": 1,
                 "results": {
@@ -290,9 +410,7 @@ class MergeVirusTotalReportsTests(unittest.TestCase):
         (sub / "report.json").write_text(json.dumps(chunk), encoding="utf-8")
 
         _results, _failures, cache = load_chunk_results(self.root)
-        self.assertIn(good_sha, cache)
-        self.assertNotIn(stub_sha, cache)
-        self.assertNotIn(expired_sha, cache)
+        self.assertEqual(cache, {})
 
 
 
@@ -326,7 +444,7 @@ def _production_result(
         "failure": 0,
         "unsupported": 0,
         "verdict": verdict,
-        "method": "sha256",
+        "method": "uploaded",
         "engines": {},
         "permalink": f"https://www.virustotal.com/gui/file/{DEDUP_SHA}",
         "last_analysis_date": last_analysis_date,
@@ -356,7 +474,9 @@ class DeduplicationFreshnessTests(unittest.TestCase):
             sub.mkdir()
             (sub / "report.json").write_text(
                 json.dumps(
-                    {"results": [entry], "failures": [], "cache": {"version": 1, "results": {}}}
+                    {"results": [entry], "failures": [],
+                     "provenance": _provenance(_NOW - 20000),
+                     "cache": {"version": 1, "results": {}}}
                 ),
                 encoding="utf-8",
             )

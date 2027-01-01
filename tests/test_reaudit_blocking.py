@@ -48,6 +48,8 @@ def _vt_item(filename, engine=None, result="PUP/Android.Generic", **kw):
         "timeout": 0,
         "failure": 0,
         "engines": engines,
+        "method": "uploaded",
+        "analysis_id": "analysis-1",
         "permalink": "https://www.virustotal.com/gui/file/" + "a" * 64,
         "last_analysis_date": int(time.time()) - 60,
     }
@@ -70,7 +72,10 @@ class BaseDuplicateCandidateTests(unittest.TestCase):
     def _run(self, items):
         inspections = []
         exclusions = virustotal_gate.compute_exclusions(
-            {"results": items, "failures": []}, PAIR,
+            {"results": items, "failures": [],
+             "provenance": {
+                 "scan_started_at": int(time.time()) - 3600}},
+            PAIR,
             inspections_out=inspections,
         )
         return exclusions, inspections
@@ -117,7 +122,10 @@ class GenericPupAnchorTests(unittest.TestCase):
             "gateapp-morphe-arm64-v8a.apk", engine, result=result
         )
         exclusions = virustotal_gate.compute_exclusions(
-            {"results": [item], "failures": []}, PAIR,
+            {"results": [item], "failures": [],
+             "provenance": {
+                 "scan_started_at": int(time.time()) - 3600}},
+            PAIR,
             inspections_out=inspections,
         )
         return exclusions, inspections
@@ -181,7 +189,11 @@ class InspectionEvidenceTests(unittest.TestCase):
         report = root / "virustotal_base_results.json"
         item = _vt_item("gateapp-morphe-arm64-v8a.apk", "MaxSecure")
         report.write_text(
-            json.dumps({"results": [item], "failures": []}),
+            json.dumps({
+                "results": [item], "failures": [],
+                "provenance": {
+                    "scan_started_at": int(time.time()) - 3600},
+            }),
             encoding="utf-8",
         )
         inspections = root / "virustotal_inspections.json"

@@ -1,8 +1,11 @@
 """Scan release APKs with VirusTotal before publishing them.
 
-The client is intentionally fail-closed. It uses SHA-256 lookups before uploads,
-thread-local HTTP sessions, adaptive request pacing, and a two-phase API that lets
-callers start every required analysis before spending quota polling for results.
+The client is intentionally fail-closed. Every verdict comes from
+an analysis started in the current run: the file itself is always
+uploaded (a hash lookup of VT's existing record is never adopted,
+however recent), with thread-local HTTP sessions, adaptive
+request pacing, and a two-phase API that lets callers start every
+required analysis before spending quota polling for results.
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ from scripts.virustotal_report import (  # noqa: F401  (re-exported for existing
     ScanResult,
     derive_verdict,
     effective_max_age_seconds,
+    is_fresh_analysis,
     markdown_report,
 )
 
@@ -113,6 +117,17 @@ class VirusTotalClient:
         # across jobs the 409 handling below is the dedupe.
         self._lookup_cache: dict[str, HashLookup] = {}
         self._lookup_cache_lock = threading.Lock()
+        # Same-hash upload dedupe: prepare_lookup is called from
+        # worker threads, and the lookup cache alone does not stop
+        # two threads that both miss it from uploading the same
+        # hash twice (quota).  One lock per hash serialises only
+        # that hash's upload; different hashes still upload in
+        # parallel.  Across legs/jobs no in-process dedupe is
+        # possible -- each leg uploads its own base APK, and the
+        # release-gate recovery groups by hash so reanalysis is
+        # requested once per hash there.
+        self._upload_locks: dict[str, threading.Lock] = {}
+        self._prepared_cache: dict[str, HashLookup] = {}
         self._last_request = 0.0
         self._current_request_interval = self.request_interval
         self._successful_requests = 0
@@ -468,89 +483,23 @@ class VirusTotalClient:
         return lookup
 
     def _lookup_hash_uncached(self, path: Path, sha256: str) -> HashLookup:
-        report_url = f"{API_BASE}/files/{quote(sha256)}"
-        response = self.request("GET", report_url, expected=(200, 404))
-        if response.status_code == 404:
-            return HashLookup(sha256, None, {}, {}, "uploaded", None, False)
-
-        attributes = response.json().get("data", {}).get("attributes", {})
-        stats = self._stats(attributes)
-        if not stats:
-            # No conclusive stats: re-upload the file itself
-            # (prepare_lookup).  POST /analyse can sit in VT's
-            # reanalysis queue indefinitely (409 AlreadyExistsError
-            # for 5+ hours, Prime Video 2026-12-25) and yields no
-            # analysis ID to poll; an upload returns one directly.
-            print(
-                f"VirusTotal record for {path.name} has no conclusive "
-                f"stats ({self._record_diagnostic(attributes)}); "
-                "re-uploading the file for a fresh analysis.",
-                flush=True,
-            )
-            return HashLookup(sha256, None, {}, {}, "reanalyzed", None, True)
-
-        engines = self._engine_results(attributes, "last_analysis_results")
-        last_analysis_date = self._strict_date(
-            attributes.get("last_analysis_date")
-        )
-        # The freshness rule applies to every verdict (C5-01): a clean
-        # result older than the limit is just as untrustworthy as a
-        # malicious one, because engine signatures change over time.
-        # It used to fire only when malware was already detected, so
-        # an ancient "clean" was conclusive forever.
-        # HQ2 #20: a future-dated analysis never goes stale under an
-        # age check and would beat every real re-analysis forever.
-        # Unsafe (malicious/suspicious) verdicts are never reused
-        # from the record, however recent (2026-12-28, Swift
-        # Backup / Huorong): a retracted false positive must be
-        # noticed by a fresh query/re-analysis on every scan, not
-        # served until an expiry cap passes.  Still-unsafe after
-        # re-analysis stays withheld.
-        verdict = self._verdict_for_stats(stats, engines)
-        max_age_seconds = effective_max_age_seconds(
-            verdict, self.max_analysis_age_seconds
-        )
-        is_stale = (
-            verdict == "unsafe"
-            or last_analysis_date is None
-            or last_analysis_date < 0
-            or last_analysis_date > time.time() + 300
-            or time.time() - last_analysis_date > max_age_seconds
-        )
-        if is_stale:
-            reason = (
-                "is unsafe and unsafe verdicts are never reused"
-                if verdict == "unsafe"
-                else "has no analysis date or is older than "
-                f"{max_age_seconds / 86400:.0f} days"
-            )
-            print(
-                f"Existing VirusTotal result for {path.name} {reason} "
-                f"(verdict={verdict}) "
-                f"({self._record_diagnostic(attributes)}); "
-                "re-uploading the file for a fresh analysis "
-                "(POST /analyse queues can stall at 409 with no "
-                "analysis ID; an upload returns one).",
-                flush=True,
-            )
-            return HashLookup(
-                sha256,
-                None,
-                stats,
-                engines,
-                "reanalyzed",
-                last_analysis_date,
-                True,
-            )
-
+        # Fresh rule (2027-01-01, all legs): never adopt VT's
+        # existing record for this hash -- no GET /files/{sha256}
+        # verdict adoption at all, clean or unsafe, however
+        # recent.  Every scan uploads the file itself and polls
+        # the analysis that upload started (method "uploaded",
+        # analysis_id set by prepare_lookup), so the verdict is
+        # provably from this run.  Skipping the lookup GET also
+        # saves one API request per hash against the quota that
+        # the mandatory upload now spends.  Same-hash legs still
+        # share one upload via the lookup cache above.
         print(
-            f"Using existing VirusTotal result for {path.name} "
-            f"(SHA-256 {sha256[:12]}...); no upload required.",
+            f"VirusTotal: uploading {path.name} for a fresh "
+            f"analysis (SHA-256 {sha256[:12]}...); existing "
+            "records are never reused.",
             flush=True,
         )
-        return HashLookup(
-            sha256, None, stats, engines, "hash lookup", last_analysis_date, False
-        )
+        return HashLookup(sha256, None, {}, {}, "uploaded", None, False)
 
     def prepare_lookup(self, path: Path, lookup: HashLookup) -> HashLookup:
         """Start an upload when needed, but never poll for completion here.
@@ -558,14 +507,37 @@ class VirusTotalClient:
         "reanalyzed" with no analysis ID means the recorded verdict
         was stale/inconclusive: re-upload the file itself instead
         of POST /analyse (see _lookup_hash_uncached).  Same-hash
-        legs share one lookup/upload via the lookup cache and the
-        caller's hash grouping.
+        files in this process share ONE upload: the per-hash lock
+        plus prepared cache make concurrent prepare_lookup calls
+        for one hash upload once and share the analysis_id (the
+        caller's hash grouping in scan_virustotal already dedupes
+        per leg; this closes the race for other callers).
         """
         if lookup.method not in ("uploaded", "reanalyzed"):
             return lookup
         if lookup.analysis_id is not None:
             return lookup
-        return replace(lookup, analysis_id=self._start_upload(path))
+        with self._lookup_cache_lock:
+            lock = self._upload_locks.setdefault(
+                lookup.sha256, threading.Lock()
+            )
+        with lock:
+            with self._lookup_cache_lock:
+                prepared = self._prepared_cache.get(lookup.sha256)
+            if prepared is not None:
+                print(
+                    f"VirusTotal: reusing the in-flight upload for "
+                    f"{path.name} (same base APK hash "
+                    f"{lookup.sha256[:12]}...); no duplicate upload.",
+                    flush=True,
+                )
+                return prepared
+            prepared = replace(
+                lookup, analysis_id=self._start_upload(path)
+            )
+            with self._lookup_cache_lock:
+                self._prepared_cache[lookup.sha256] = prepared
+            return prepared
 
     def start_analysis(
         self,
@@ -602,8 +574,16 @@ class VirusTotalClient:
             deadline = min(deadline, self.global_deadline)
         encoded_id = quote(analysis_id, safe="")
         first_poll = True
+        # Quota care (2027-01-01): every leg now uploads, so
+        # polling must not multiply requests.  Back off between
+        # polls (poll_interval, x1.5 each round, capped at 120s)
+        # instead of polling at a fixed short interval for the
+        # whole analysis; the deadline still fails closed.
+        poll_delay = self.poll_interval
         while time.monotonic() < deadline:
-            delay = self.initial_poll_delay if first_poll else self.poll_interval
+            delay = self.initial_poll_delay if first_poll else poll_delay
+            if not first_poll:
+                poll_delay = min(120.0, max(poll_delay, poll_delay * 1.5))
             first_poll = False
             if delay > 0:
                 remaining = deadline - time.monotonic()
@@ -713,7 +693,8 @@ class VirusTotalClient:
             is_fresh = (
                 date is not None
                 and 0 <= date <= time.time() + 300
-                and time.time() - date <= self.max_analysis_age_seconds
+                and time.time() - date
+                <= effective_max_age_seconds(verdict_now, evidence=True)
                 and (
                     after_date is None
                     or date > after_date

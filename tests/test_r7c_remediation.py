@@ -65,7 +65,7 @@ def _result(*, verdict: str, malicious: int, engines: dict) -> ScanResult:
         failure=0,
         unsupported=0,
         verdict=verdict,
-        method="hash lookup",
+        method="uploaded",
         engines=engines,
         permalink="https://www.virustotal.com/gui/file/abc",
         last_analysis_date=NOW,
@@ -87,7 +87,7 @@ def _cache_entry(*, verdict: str, malicious: int, engines: dict) -> dict:
         "failure": 0,
         "unsupported": 0,
         "verdict": verdict,
-        "method": "hash lookup",
+        "method": "uploaded",
         "engines": engines,
         "permalink": "https://www.virustotal.com/gui/file/abc",
         "last_analysis_date": NOW,
@@ -197,7 +197,8 @@ class ToleratedVerdictTests(unittest.TestCase):
             malicious=1,
             engines={"MaxSecure": {"category": "malicious"}},
         )
-        self.assertIsNotNone(
+        # Fresh rule: even the new-shape entry is not cached.
+        self.assertIsNone(
             parse_cache_entry(
                 "a" * 64, new, now=float(NOW), max_age_seconds=90 * 86400
             )
@@ -214,16 +215,20 @@ class ToleratedVerdictTests(unittest.TestCase):
             "timeout": 0,
             "failure": 0,
             "verdict": TOLERATED_VERDICT,
+            "method": "uploaded",
+            "analysis_id": "analysis-1",
             "engines": {"MaxSecure": {"category": "malicious", "result": "PUP/Android.Generic"}},
             "permalink": "https://www.virustotal.com/gui/file/bbb",
             "last_analysis_date": NOW,
         }
         self.assertEqual(
-            virustotal_gate._effective_verdict(row), TOLERATED_VERDICT
+            virustotal_gate._effective_verdict(
+                row, NOW - 3600), TOLERATED_VERDICT
         )
         self.assertEqual(
             virustotal_gate.compute_exclusions(
-                {"results": [row], "failures": []},
+                {"results": [row], "failures": [],
+                 "provenance": {"scan_started_at": NOW - 3600}},
                 [("gateapp", "morphe")],
             ),
             [],
@@ -237,7 +242,7 @@ class ReleaseDetailsVerdictTests(unittest.TestCase):
             "sha256": "c" * 64,
             "malicious": malicious,
             "suspicious": 0,
-            "method": "hash lookup",
+            "method": "uploaded",
             "permalink": "https://www.virustotal.com/gui/file/ccc",
             "verdict": verdict,
             "engines": engines,

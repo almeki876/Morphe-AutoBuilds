@@ -260,6 +260,8 @@ def _vt_item(filename, engine=None, result="PUP/Android.Generic", **kw):
         "timeout": 0,
         "failure": 0,
         "engines": engines,
+        "method": "uploaded",
+        "analysis_id": "analysis-1",
         "permalink": "https://www.virustotal.com/gui/file/" + "a" * 64,
         "last_analysis_date": int(time.time()) - 60,
     }
@@ -274,7 +276,10 @@ class ToleratedInspectionAllPathsTests(unittest.TestCase):
         inspections = []
         item = _vt_item("gateapp-morphe-arm64-v8a.apk", "MaxSecure")
         exclusions = virustotal_gate.compute_exclusions(
-            {"results": [item], "failures": []}, self.PAIR,
+            {"results": [item], "failures": [],
+             "provenance": {
+                 "scan_started_at": int(time.time()) - 3600}},
+            self.PAIR,
             inspections_out=inspections,
         )
         self.assertEqual(exclusions, [])
@@ -290,7 +295,10 @@ class ToleratedInspectionAllPathsTests(unittest.TestCase):
             result="Trojan.Android.Agent",
         )
         exclusions = virustotal_gate.compute_exclusions(
-            {"results": [item], "failures": []}, self.PAIR,
+            {"results": [item], "failures": [],
+             "provenance": {
+                 "scan_started_at": int(time.time()) - 3600}},
+            self.PAIR,
             inspections_out=inspections,
         )
         self.assertEqual(len(exclusions), 1)
@@ -303,7 +311,10 @@ class ToleratedInspectionAllPathsTests(unittest.TestCase):
         )
         item["harmless"] = 0
         exclusions = virustotal_gate.compute_exclusions(
-            {"results": [item], "failures": []}, self.PAIR,
+            {"results": [item], "failures": [],
+             "provenance": {
+                 "scan_started_at": int(time.time()) - 3600}},
+            self.PAIR,
             inspections_out=[],
         )
         self.assertEqual(len(exclusions), 1)

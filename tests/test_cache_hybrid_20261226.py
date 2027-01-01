@@ -7,6 +7,7 @@ warning log + download-status note.  Old secondary-arch catalog
 links are all dropped by the generator, not labelled.
 """
 
+import contextlib
 import json
 import os
 import tempfile
@@ -250,6 +251,279 @@ class CacheHybridTests(unittest.TestCase):
             ),
         ):
             return download_apks._download("example", "source", "arm64-v8a")
+
+
+class CandidateMajorOrderTests(unittest.TestCase):
+    """Candidate-major route ordering (2027-01-01, messenger).
+
+    Every route for the latest candidate must be exhausted before
+    an older candidate may win: Play latest failing must reach the
+    providers scoped to the latest candidate before Play is asked
+    for the older one (and symmetrically on the provider-first
+    route).  Only when every latest route fails may the older
+    version publish, with the fresh-download warning wording.
+    """
+
+    def setUp(self) -> None:
+        state_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(state_dir.cleanup)
+        env = mock.patch.dict(
+            os.environ,
+            {"PROVIDER_HEALTH_STATE_PATH": str(
+                Path(state_dir.name) / "provider-health-state.json")},
+        )
+        env.start()
+        self.addCleanup(env.stop)
+        provider_breaker.reset_for_tests()
+        self.addCleanup(provider_breaker.reset_for_tests)
+
+    def _run(self, root, *, play_first, play_ok, provider_ok,
+             fallback_ok=frozenset(), browser_ok=frozenset()):
+        order = []
+
+        def play_download(package, candidate, out, arch=None, **kw):
+            order.append(("play", candidate.name))
+            if candidate.name not in play_ok:
+                raise RuntimeError(f"play cannot serve {candidate.name}")
+            path = root / f"play-{candidate.name}.apk"
+            path.write_bytes(b"play")
+            return path
+
+        def platform(app, plat, cli, bundle, arch, version_candidates=None):
+            scope = [c.name for c in version_candidates or []]
+            order.append(("provider", tuple(scope)))
+            if not scope or scope[0] not in provider_ok:
+                return (None, None)
+            path = root / f"provider-{scope[0]}.apk"
+            path.write_bytes(b"provider")
+            return (path, scope[0])
+
+        def validate(app, path, package, candidate, **kw):
+            name = candidate.name if candidate else "2.0"
+            code = candidate.code if candidate else "200"
+            return ApkIdentity(package, name, code)
+
+        def fallback_download(package, version, out, arch=None):
+            order.append(("fallback", version))
+            if version not in fallback_ok:
+                raise RuntimeError(f"fallback cannot serve {version}")
+            path = root / f"fallback-{version}.apk"
+            path.write_bytes(b"fallback")
+            return path
+
+        def browser_download(app, package, candidate, out):
+            order.append(("browser", candidate.name))
+            if candidate.name not in browser_ok:
+                raise RuntimeError(
+                    f"browser cannot serve {candidate.name}")
+            path = root / f"browser-{candidate.name}.apk"
+            path.write_bytes(b"browser")
+            return path, "browser-apkmirror"
+
+        patches = [
+            mock.patch.object(download_apks.providers,
+                              "configured_package",
+                              return_value="com.example.app"),
+            mock.patch.object(download_apks.providers,
+                              "resolve_patch_candidates",
+                              side_effect=lambda a, p, c: c),
+            mock.patch.object(download_apks, "_find_tools",
+                              return_value=([], Path("cli.jar"),
+                                            Path("patches.mpp"))),
+            mock.patch.object(download_apks.utils,
+                              "get_supported_version_candidates",
+                              return_value=[LATEST, OLDER]),
+            mock.patch.object(download_apks, "_restore_cached_candidate",
+                              return_value=None),
+            mock.patch.object(download_apks.apk_cache, "has_cached",
+                              return_value=False),
+            mock.patch.object(download_apks.providers,
+                              "google_play_first",
+                              return_value=play_first),
+            mock.patch.object(download_apks.providers, "provider_order",
+                              return_value=(
+                                  ("aurora-google-play",)
+                                  if play_first else ("first",))),
+            mock.patch.object(download_apks.providers,
+                              "google_play_only", return_value=False),
+            mock.patch.object(download_apks.providers,
+                              "download_priority",
+                              return_value=["first"]),
+            mock.patch.object(download_apks.providers,
+                              "signing_cert_sha256", return_value=None),
+            mock.patch.object(download_apks.aurora_play,
+                              "google_play_enabled", return_value=True),
+            mock.patch.object(download_apks.aurora_play,
+                              "download_candidate",
+                              side_effect=play_download),
+            mock.patch.object(download_apks.apk_cache,
+                              "is_valid_apk_archive", return_value=True),
+            mock.patch.object(download_apks, "_record_play_download"),
+            mock.patch.object(download_apks, "_validate_downloaded_identity",
+                              side_effect=validate),
+            mock.patch.object(download_apks.downloader,
+                              "download_platform", side_effect=platform),
+            mock.patch.object(download_apks, "_cache_snapshot",
+                              return_value=set()),
+            # Final fallback + browser routes, scoped per
+            # candidate; failing unless the test opts a version in.
+            mock.patch.object(download_apks, "_final_fallback_routes",
+                              return_value=("justapk",)),
+            mock.patch.object(download_apks.downloader,
+                              "download_with_justapk",
+                              side_effect=fallback_download),
+            mock.patch.object(download_apks.downloader,
+                              "call_with_budget",
+                              side_effect=lambda fn, _label: fn()),
+            mock.patch.object(download_apks,
+                              "_download_browser_candidate",
+                              side_effect=browser_download),
+            mock.patch.object(download_apks.apk_cache, "stage"),
+            mock.patch("src.provenance.record"),
+        ]
+        with contextlib.ExitStack() as stack:
+            for patch in patches:
+                stack.enter_context(patch)
+            result = download_apks._download("example", "source", "arm64-v8a")
+        return result, order
+
+    def test_play_latest_fails_provider_latest_wins_over_play_older(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (path, version), order = self._run(
+                Path(directory), play_first=True,
+                play_ok={"1.0"}, provider_ok={"2.0"},
+            )
+        self.assertEqual(version, "2.0")
+        self.assertEqual(
+            order, [("play", "2.0"), ("provider", ("2.0",))])
+
+    def test_all_latest_routes_fail_then_older_with_fresh_warning(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertLogs(level="WARNING") as logs:
+                (path, version), order = self._run(
+                    Path(directory), play_first=True,
+                    play_ok={"1.0"}, provider_ok=set(),
+                )
+        self.assertEqual(version, "1.0")
+        self.assertEqual(order, [
+            ("play", "2.0"), ("provider", ("2.0",)),
+            ("fallback", "2.0"), ("browser", "2.0"), ("play", "1.0"),
+        ])
+        joined = "\n".join(logs.output)
+        self.assertIn("published below compatible maximum: 1.0 < 2.0", joined)
+        self.assertIn("fresh download of an older compatible version", joined)
+        self.assertNotIn("older cached version restored", joined)
+        self.assertIn(
+            "below_compatible_maximum=1.0 compatible_maximum=2.0", joined)
+
+    def test_fallback_latest_wins_over_play_older(self):
+        # Judicial negative: Play succeeds only for the OLDER
+        # candidate, but the final fallback serves the LATEST.
+        # The latest must win -- fallback is inside the candidate
+        # scope, before any older candidate is tried.
+        with tempfile.TemporaryDirectory() as directory:
+            (path, version), order = self._run(
+                Path(directory), play_first=True,
+                play_ok={"1.0"}, provider_ok=set(),
+                fallback_ok={"2.0"},
+            )
+        self.assertEqual(version, "2.0")
+        self.assertEqual(order, [
+            ("play", "2.0"), ("provider", ("2.0",)),
+            ("fallback", "2.0"),
+        ])
+
+    def test_browser_latest_wins_over_play_older(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (path, version), order = self._run(
+                Path(directory), play_first=True,
+                play_ok={"1.0"}, provider_ok=set(),
+                browser_ok={"2.0"},
+            )
+        self.assertEqual(version, "2.0")
+        self.assertEqual(order, [
+            ("play", "2.0"), ("provider", ("2.0",)),
+            ("fallback", "2.0"), ("browser", "2.0"),
+        ])
+
+    def test_fallback_and_browser_latest_fail_then_older(self):
+        # Judicial negative: fallback AND browser fail for the
+        # latest candidate; only then may the older candidate win
+        # (here via Play), with the fresh below-maximum warning.
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertLogs(level="WARNING") as logs:
+                (path, version), order = self._run(
+                    Path(directory), play_first=False,
+                    play_ok={"1.0"}, provider_ok=set(),
+                    fallback_ok={"1.0"}, browser_ok={"1.0"},
+                )
+        self.assertEqual(version, "1.0")
+        self.assertEqual(order, [
+            ("provider", ("2.0",)), ("play", "2.0"),
+            ("fallback", "2.0"), ("browser", "2.0"),
+            ("provider", ("1.0",)), ("play", "1.0"),
+        ])
+        joined = "\n".join(logs.output)
+        self.assertIn(
+            "below_compatible_maximum=1.0 compatible_maximum=2.0",
+            joined)
+
+    def test_restore_current_play_cache_scope_equivalence(self):
+        # _restore_current_play_cache keeps its old scope: with
+        # patch candidates it never consults Play metadata (the
+        # candidate cache path owns those versions); unrestricted
+        # (no candidates) it checks the current Play release.
+        with mock.patch.object(
+            download_apks.google_play_metadata,
+            "current_release_identity",
+        ) as identity:
+            self.assertIsNone(
+                download_apks._restore_current_play_cache(
+                    "example", "com.example.app", "arm64-v8a",
+                    [LATEST, OLDER]))
+            identity.assert_not_called()
+        current = VersionCandidate(name="3.0", code="300")
+        with (
+            mock.patch.object(
+                download_apks.google_play_metadata,
+                "current_release_identity", return_value=current),
+            mock.patch.object(
+                download_apks, "_restore_cached_candidate",
+                return_value=(Path("current.apk"), "3.0")) as restore,
+        ):
+            self.assertEqual(
+                download_apks._restore_current_play_cache(
+                    "example", "com.example.app", "arm64-v8a", []),
+                (Path("current.apk"), "3.0"))
+            restore.assert_called_once_with(
+                "example", "com.example.app", "arm64-v8a",
+                [current], explicit_version=False)
+
+    def test_provider_first_latest_fails_play_latest_wins(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (path, version), order = self._run(
+                Path(directory), play_first=False,
+                play_ok={"2.0"}, provider_ok={"1.0"},
+            )
+        self.assertEqual(version, "2.0")
+        self.assertEqual(
+            order, [("provider", ("2.0",)), ("play", "2.0")])
+
+    def test_cache_warning_wording_distinguished(self):
+        with self.assertLogs(level="WARNING") as logs:
+            download_apks._warn_below_compatible_maximum(
+                "example", "1.0", LATEST, origin="cache")
+        joined = "\n".join(logs.output)
+        self.assertIn("older cached version restored", joined)
+        self.assertIn(
+            "below_compatible_maximum=1.0 compatible_maximum=2.0", joined)
+        # Marker tail still parses with the status regex.
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "download.log"
+            log.write_text(joined + "\n", encoding="utf-8")
+            fields = record_download_status.below_compatible_maximum_fields(log)
+        self.assertEqual(fields["below_compatible_maximum"], "1.0")
+        self.assertEqual(fields["compatible_maximum"], "2.0")
 
 
 class HasCachedTests(unittest.TestCase):

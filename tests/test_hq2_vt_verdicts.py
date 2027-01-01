@@ -26,7 +26,11 @@ from scripts.virustotal import VirusTotalClient
 from scripts.virustotal_report import derive_verdict, parse_cache_entry
 
 NOW = int(time.time())
-PROVENANCE = {"run_id": "42", "run_attempt": "1", "release_tag": "2026-test"}
+PROVENANCE = {
+    "run_id": "42", "run_attempt": "1", "release_tag": "2026-test",
+    # Scan started before every row date below (oldest NOW-3600).
+    "scan_started_at": NOW - 7200,
+}
 
 
 def _result(file="youtube-morphe-arm64-v8a.apk", sha="a" * 64, **over):
@@ -43,7 +47,7 @@ def _result(file="youtube-morphe-arm64-v8a.apk", sha="a" * 64, **over):
         "failure": 0,
         "unsupported": 0,
         "verdict": "clean",
-        "method": "hash lookup",
+        "method": "uploaded",
         "engines": {},
         "permalink": f"https://www.virustotal.com/gui/file/{sha}",
         "last_analysis_date": NOW - 60,
@@ -469,7 +473,8 @@ class UnknownCacheTests(unittest.TestCase):
             {"a" * 64: make("unknown", "a" * 64),
              "b" * 64: make("clean", "b" * 64)}
         )
-        self.assertEqual(list(payload["results"]), ["b" * 64])
+        # Fresh rule: no verdict (unknown or clean) is cached.
+        self.assertEqual(payload["results"], {})
 
 
 class PruneOverDeleteTests(unittest.TestCase):

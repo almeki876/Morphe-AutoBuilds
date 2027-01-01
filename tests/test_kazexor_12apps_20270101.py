@@ -201,18 +201,23 @@ class Kazexor12AppsRegistrationTests(unittest.TestCase):
             f"{leg['app']}×{leg['bundle']}": leg["status"]
             for leg in catalog["legs"]
         }
-        app_names = {a["name"] for a in catalog["apps"]}
+        app_icons = {a["name"]: a.get("icon") for a in catalog["apps"]}
         for warning in site.WARN_ALLOW:
-            for prefix in ("未リリース?: ", "パッチ記録なし: "):
-                if warning.startswith(prefix):
-                    leg = warning[len(prefix):]
-                    # A vanished leg must not slip through as None.
-                    self.assertIn(leg, status, warning)
-                    self.assertNotEqual(status[leg], "OK", warning)
-            if warning.startswith("アイコンなし: "):
-                self.assertIn(
-                    warning[len("アイコンなし: "):], app_names, warning
-                )
+            if warning.startswith(("未リリース?: ", "パッチ記録なし: ")):
+                leg = warning.split(": ", 1)[1]
+                # A vanished leg must not slip through as None.
+                self.assertIn(leg, status, warning)
+                self.assertNotEqual(status[leg], "OK", warning)
+            elif warning.startswith("アイコンなし: "):
+                name = warning[len("アイコンなし: "):]
+                self.assertIn(name, app_icons, warning)
+                # Stale allowance: the app now HAS an icon, so the
+                # WARN_ALLOW entry must be removed (2027-01-01).
+                self.assertFalse(app_icons[name], warning)
+            else:
+                # An unknown WARN_ALLOW prefix must fail loudly,
+                # never slip past this staleness check unexamined.
+                self.fail(f"unknown WARN_ALLOW prefix: {warning}")
         # Deliberate pin for this addition (2027-01-01): all twelve
         # kazexor legs published.  If a leg is later withheld, this
         # failure is the prompt to update the pin and WARN_ALLOW
@@ -329,6 +334,82 @@ class Kazexor12AppsRegistrationTests(unittest.TestCase):
                     "messenger", "zalo"):
             metadata = _json(f"app-metadata/{app}.json")
             self.assertEqual(metadata["package"], KAZEXOR_APPS[app][0], app)
+
+
+class DisableOnlyNonMorpheTests(unittest.TestCase):
+    """Disable-only selection is proven only on the Morphe CLI.
+
+    Bundle-default and txt routes both used to emit disables with
+    no enables for every CLI kind; on v5plus/v4/legacy/reseam that
+    shape is unproven (reseam selects explicitly, v4 spells disable
+    as exclude -e) and must fail closed instead of silently
+    widening to bundle defaults or narrowing to nothing.
+    """
+
+    def _flags(self, cli_ver, *, config_disable=(), txt=None):
+        import os
+        import tempfile
+
+        from src.__main__ import PatchConfig, _build_patch_flags
+
+        config = PatchConfig(
+            app_name="zalo", source="kazexor",
+            disable=list(config_disable),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            if txt is not None:
+                patches = Path(directory) / "patches"
+                patches.mkdir()
+                (patches / "zalo-kazexor.txt").write_text(
+                    txt, encoding="utf-8")
+            previous = os.getcwd()
+            os.chdir(directory)
+            try:
+                return _build_patch_flags(
+                    "zalo", "kazexor", cli_ver, config,
+                    Path(directory),
+                )
+            finally:
+                os.chdir(previous)
+
+    def test_bundle_default_disable_only_non_morphe_fails(self):
+        from src.__main__ import BuildFailure
+
+        for cli_ver in ("v5plus", "v4", "legacy", "reseam"):
+            with self.subTest(cli_ver=cli_ver):
+                with self.assertRaises(BuildFailure) as caught:
+                    self._flags(cli_ver, config_disable=["Off Patch"])
+                self.assertEqual(
+                    caught.exception.category, "PATCH_SELECTION_FAILED")
+
+    def test_bundle_default_disable_only_morphe_unchanged(self):
+        enables, disables = self._flags(
+            "morphe", config_disable=["Off Patch"])
+        self.assertEqual(enables, [])
+        self.assertEqual(disables, ["-d", "Off Patch"])
+
+    def test_bundle_default_no_disable_non_morphe_unchanged(self):
+        for cli_ver in ("v5plus", "v4", "legacy", "reseam"):
+            with self.subTest(cli_ver=cli_ver):
+                self.assertEqual(self._flags(cli_ver), ([], []))
+
+    def test_txt_disable_only(self):
+        from src.__main__ import BuildFailure
+
+        enables, disables = self._flags("morphe", txt="- Off Patch\n")
+        self.assertEqual((enables, disables), ([], ["-d", "Off Patch"]))
+        for cli_ver in ("v5plus", "v4", "legacy", "reseam"):
+            with self.subTest(cli_ver=cli_ver):
+                with self.assertRaises(BuildFailure):
+                    self._flags(cli_ver, txt="- Off Patch\n")
+
+    def test_v4_enable_and_disable_coexist_unchanged(self):
+        # v4 include -i / exclude -e coexisting is the historical
+        # shape and must not be caught by the disable-only guard.
+        enables, disables = self._flags(
+            "v4", txt="+ Kept Patch\n- Off Patch\n")
+        self.assertEqual(enables, ["-i", "Kept Patch"])
+        self.assertEqual(disables, ["-e", "Off Patch"])
 
 
 if __name__ == "__main__":

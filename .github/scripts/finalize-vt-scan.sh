@@ -4,13 +4,15 @@
 # Base APK Scan" records its PID in $VT_PID via $GITHUB_ENV).
 #
 # The in-job wait is capped (VT_IN_JOB_WAIT_SECONDS). When it expires,
-# the scanner may still be writing vt-results/* and the hash cache;
-# saving the cache or uploading the report in that state could persist
-# a partially written file (audit AO-WF-03). This script therefore:
+# the scanner may still be writing vt-results/*; uploading the
+# report in that state could persist a partially written file
+# (audit AO-WF-03). This script therefore:
 #   * reports vt_completed=true when no scanner is running, and
-#   * otherwise terminates the scanner's whole process tree, waits for
-#     it to exit, and reports vt_completed=false so the caller skips
-#     the cache save and the report upload for this matrix job.
+#   * otherwise terminates the scanner's whole process tree, waits
+#     for it to exit, and reports vt_completed=false.  The caller
+#     still uploads the atomically-written pending vt-report chunk
+#     (analysis_id+hash records written before polling) so
+#     release-gate recovery can poll this run's analyses.
 # Mere file existence is never treated as completion. The
 # create-release VirusTotal gate remains authoritative either way.
 set -u
@@ -47,7 +49,7 @@ wait_gone() {
 }
 
 if [ -n "$pid" ] && is_running "$pid"; then
-  echo "::warning::VirusTotal scan (PID $pid) still running at finalization; terminating it. Cache save and report upload will be skipped for this job."
+  echo "::warning::VirusTotal scan (PID $pid) still running at finalization; terminating it. The pending vt-report chunk will still upload for recovery polling."
   kill_tree "$pid"
   if ! wait_gone "$pid" 10; then
     for child in $(pgrep -P "$pid" 2>/dev/null || true); do

@@ -24,37 +24,41 @@ from tests.test_virustotal import FakeClient, FakeResponse, clean_report
 
 
 class LegReuploadTests(unittest.TestCase):
-    def test_no_stats_record_reuploads(self):
+    """Fresh rule: the leg client always uploads the file itself;
+    no hash-record GET, no POST /analyse, no adopted verdict."""
+
+    def test_uploads_without_hash_lookup(self):
         client = FakeClient([
-            FakeResponse(200, {"data": {"attributes": {
-                "size": 21849734, "times_submitted": 3,
-                "last_submission_date": 123,
-            }}}),
             FakeResponse(200, {"data": {"id": "analysis-1"}}),
         ])
         with tempfile.NamedTemporaryFile(suffix=".apk") as stream:
-            out = io.StringIO()
-            with redirect_stdout(out):
-                lookup = client.lookup_hash(Path(stream.name), "a" * 64)
-                prepared = client.prepare_lookup(Path(stream.name), lookup)
+            lookup = client.lookup_hash(Path(stream.name), "a" * 64)
+            self.assertEqual(client.calls, [])
+            prepared = client.prepare_lookup(Path(stream.name), lookup)
         self.assertEqual(prepared.analysis_id, "analysis-1")
+        self.assertEqual(prepared.method, "uploaded")
         self.assertTrue(
             any(url.endswith("/files") for _m, url in client.calls))
         self.assertFalse(
-            any(url.endswith("/analyse") for _m, url in client.calls))
-        log = out.getvalue()
-        for field in ("size=21849734", "times_submitted=3",
-                      "last_submission_date=123", "last_analysis_date=None"):
-            self.assertIn(field, log)
+            any("/files/" in url for _m, url in client.calls))
 
-    def test_fresh_verdict_never_uploads(self):
-        client = FakeClient([clean_report(int(time.time()))])
+    def test_fresh_existing_verdict_still_uploads(self):
+        client = FakeClient([
+            FakeResponse(200, {"data": {"id": "analysis-fresh"}}),
+            FakeResponse(200, {"data": {"attributes": {
+                "status": "completed", "date": int(time.time()),
+                "stats": {"malicious": 0, "suspicious": 0,
+                          "undetected": 11},
+                "results": {},
+            }}}),
+        ])
         with tempfile.NamedTemporaryFile(suffix=".apk") as stream:
             result = client.scan_lookup(
                 Path(stream.name),
                 client.lookup_hash(Path(stream.name), "b" * 64))
-        self.assertEqual(result.method, "hash lookup")
-        self.assertEqual([c[0] for c in client.calls], ["GET"])
+        self.assertEqual(result.method, "uploaded")
+        self.assertEqual(result.analysis_id, "analysis-fresh")
+        self.assertEqual([c[0] for c in client.calls], ["POST", "GET"])
 
 
 class RecoveryPersistTests(unittest.TestCase):
@@ -67,8 +71,18 @@ class RecoveryPersistTests(unittest.TestCase):
         self.base_inputs = root / "base-apk-inputs"
         _manifest(self.base_inputs, "brave", "dh6k",
                   "brave-dh6k-arm64-v8a.apks", SHA_BRAVE)
+        # Production merged report: provenance with this run's
+        # scan start, before the pending analysis is queued.
         self.report.write_text(
-            json.dumps({"results": [], "failures": []}), encoding="utf-8")
+            json.dumps({
+                "results": [], "failures": [],
+                "provenance": {
+                    "run_id": "1", "run_attempt": "1",
+                    "release_tag": "2026-test",
+                    "scan_started_at": int(time.time()) - 3600,
+                },
+            }),
+            encoding="utf-8")
 
     def _recover(self, fake, budget=5.0):
         now = [1000.0]
@@ -104,7 +118,10 @@ class RecoveryPersistTests(unittest.TestCase):
         self.assertEqual(record["analysis_id"], "analysis-pending")
         self.assertGreater(record["first_queued_at"], 0)
 
-        # Next run resumes the persisted ID without re-POSTing.
+        # A later recovery pass in the SAME run resumes the
+        # persisted ID without re-POSTing (first_queued_at is
+        # at/after scan_started_at; a previous run's pending
+        # would be dropped and reanalysed instead).
         class Resumed(FakeLookup):
             def analysis(self, analysis_id):
                 assert analysis_id == "analysis-pending"

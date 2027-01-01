@@ -110,24 +110,23 @@ class OperationsWiringTests(unittest.TestCase):
 
 
 class VirusTotalCacheKeyTests(unittest.TestCase):
-    """A2-F01: the VT hash-cache key must be unique per matrix leg."""
+    """Fresh rule (2027-01-01): no VT verdict cache at all, so
+    there is no per-leg cache key to collide (supersedes A2-F01)."""
 
     @classmethod
     def setUpClass(cls) -> None:
         build = _load("build.yml")
-        # AC-01: the base scan (and its hash cache) moved to the
-        # download-apps legs.
         cls.build_apps = build["jobs"]["download-apps"]
 
-    def test_restore_key_includes_source(self) -> None:
-        step = _step(self.build_apps, step_id="vt-cache-restore")
-        self.assertIn("matrix.source", step["with"]["key"])
-        self.assertIn("matrix.source", step["with"]["restore-keys"])
+    def test_no_vt_cache_restore_step(self) -> None:
+        ids = [s.get("id") for s in self.build_apps["steps"]]
+        self.assertNotIn("vt-cache-restore", ids)
+        names = [s.get("name") for s in self.build_apps["steps"]]
+        self.assertNotIn("Restore VirusTotal Hash Cache", names)
 
-    def test_save_key_includes_source(self) -> None:
-        step = _step(self.build_apps, name="Save VirusTotal Hash Cache")
-        self.assertIn("matrix.source", step["with"]["key"])
-        self.assertIn("matrix.app_name", step["with"]["key"])
+    def test_no_vt_cache_save_step(self) -> None:
+        names = [s.get("name") for s in self.build_apps["steps"]]
+        self.assertNotIn("Save VirusTotal Hash Cache", names)
 
 
 class IssueLabelGuardTests(unittest.TestCase):

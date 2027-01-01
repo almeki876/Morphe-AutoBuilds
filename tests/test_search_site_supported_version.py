@@ -97,6 +97,37 @@ class SupportedVersionTests(unittest.TestCase):
         )
 
 
+class StaleWarnAllowIconTests(unittest.TestCase):
+    def _cat(self, apps):
+        return {"apps": apps, "bundles": [], "legs": []}
+
+    def test_icon_allowance_stale_when_app_has_icon(self):
+        # WARN_ALLOW carries "アイコンなし: Samsung Keyboard"; if
+        # the catalog app gains an icon the allowance is stale and
+        # validate() must error so it gets removed.
+        cat = self._cat([{"id": "samsung-keyboard",
+                          "name": "Samsung Keyboard", "icon": "x",
+                          "package": "com.example.kb"}])
+        errs, _warns = site.validate(cat)
+        self.assertTrue(
+            any("陳腐化したWARN_ALLOW" in e for e in errs), errs)
+
+    def test_icon_allowance_absent_app_is_not_an_error(self):
+        cat = self._cat([])
+        errs, _warns = site.validate(cat)
+        self.assertFalse(
+            any("陳腐化したWARN_ALLOW" in e for e in errs), errs)
+
+    def test_icon_allowance_still_needed_without_icon(self):
+        cat = self._cat([{"id": "samsung-keyboard",
+                          "name": "Samsung Keyboard", "icon": None,
+                          "package": "com.example.kb"}])
+        errs, warns = site.validate(cat)
+        self.assertIn("アイコンなし: Samsung Keyboard", warns)
+        self.assertFalse(
+            any("陳腐化したWARN_ALLOW" in e for e in errs), errs)
+
+
 class SkippedLegTests(unittest.TestCase):
     def _config(self, root: Path) -> Path:
         config = root / "my-patch-config.json"

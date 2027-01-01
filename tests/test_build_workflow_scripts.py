@@ -1512,7 +1512,7 @@ class ResumeReportsExclusionsTests(unittest.TestCase):
             "timeout": 0,
             "failure": 0,
             "unsupported": 0,
-            "method": "cache",
+            "method": "uploaded",
             "engines": {},
             "permalink": "https://example.invalid/vt",
             "last_analysis_date": int(time.time()),
@@ -1521,6 +1521,7 @@ class ResumeReportsExclusionsTests(unittest.TestCase):
         "failures": [],
         "provenance": {
             "run_id": "4242", "run_attempt": "1", "release_tag": "t",
+            "scan_started_at": int(time.time()) - 3600,
         },
     }
 
@@ -2501,19 +2502,15 @@ class VtFinalizeScanTests(unittest.TestCase):
         block = _build_job_block(workflow, "download-apps")
         wait = block.index("- name: Wait for Concurrent VirusTotal Scan")
         finalize = block.index("- name: Finalize VirusTotal Scan")
-        save = block.index("- name: Save VirusTotal Hash Cache")
         upload = block.index("- name: Upload Download Leg Outputs")
         self.assertLess(wait, finalize)
-        self.assertLess(finalize, save)
         self.assertLess(finalize, upload)
-        save_step = block.split(
-            "- name: Save VirusTotal Hash Cache", 1
-        )[1].split("- name:", 1)[0]
-        self.assertIn(
-            "steps.vt-finalize.outputs.vt_completed == 'true'", save_step
-        )
-        # The leg upload always runs (status must land even when VT
-        # did not complete); only its VT entries gate on completion.
+        # Fresh rule: no VT hash-cache save step exists.
+        self.assertNotIn("Save VirusTotal Hash Cache", block)
+        self.assertNotIn("Restore VirusTotal Hash Cache", block)
+        # The leg upload always runs; the VT chunk (which carries
+        # pending analysis_ids) rides whenever it exists, even
+        # when the scan was terminated at the cap.
         upload_step = block.split(
             "- name: Upload Download Leg Outputs", 1
         )[1].split("- name:", 1)[0]
@@ -2521,7 +2518,10 @@ class VtFinalizeScanTests(unittest.TestCase):
             "VT_COMPLETED: ${{ steps.vt-finalize.outputs.vt_completed }}",
             upload_step,
         )
-        self.assertIn('"$VT_COMPLETED" = "true"', upload_step)
+        self.assertIn(
+            "if [ -f vt-results/virustotal_base_results.json ]; then",
+            upload_step,
+        )
 
 
 def _load_dispatch_coverage():

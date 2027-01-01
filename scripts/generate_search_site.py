@@ -880,6 +880,19 @@ def validate(cat: dict) -> tuple[list[str], list[str]]:
     for w in warns:
         if w not in WARN_ALLOW:
             errs.append(f"許容リスト外の警告: {w}")
+    # Stale WARN_ALLOW icon entries (2027-01-01 judicial finding):
+    # an "アイコンなし" allowance whose app is in the catalog AND
+    # now has an icon is dead weight that would silently tolerate
+    # the icon vanishing again later only if re-added -- remove it.
+    # Absence from the catalog is NOT an error here (the app may
+    # legitimately not be catalogued yet); only a present app with
+    # a present icon proves the allowance stale.
+    apps_by_name = {a.get("name"): a for a in cat["apps"]}
+    for w in WARN_ALLOW:
+        if w.startswith("アイコンなし: "):
+            app = apps_by_name.get(w[len("アイコンなし: "):])
+            if app is not None and app.get("icon"):
+                errs.append(f"陳腐化したWARN_ALLOW（アイコンあり）: {w}")
     return errs, warns
 
 

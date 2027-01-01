@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import math
 import os
 import re
 import time
@@ -390,65 +391,165 @@ class ScanResult:
 _SCAN_RESULT_FIELDS = {field.name for field in fields(ScanResult)}
 
 
-# An "unsafe" (malicious/suspicious) verdict is never reused
-# (2026-12-28, Swift Backup): a single-engine false positive
-# (Huorong) withheld the app, and reusing that verdict meant a
-# vendor retraction could go unnoticed -- re-scanning was a cache
-# hit, never a re-analysis.  The 7-day and then 1-day caps still
-# served a retracted detection from cache/record until expiry
-# (the 19:37 JST build reused a <1-day unsafe cache entry), so
-# the reuse limit is zero: every scan/recovery of an unsafe hash
-# makes a fresh VirusTotal query and re-analysis.  If the fresh
-# analysis is still unsafe the app stays withheld (fail-closed,
-# no engine is newly tolerated).  Clean / clean-tolerated keep
-# the 90-day limit unchanged.
+# Fresh-analysis rule (2027-01-01, all legs): a VirusTotal verdict
+# may only be USED when it comes from an analysis started in the
+# current run -- method "uploaded" or "reanalyzed" (same-hash
+# dedupe keeps that prefix) with a non-empty analysis_id.  No
+# verdict is ever REUSED across runs: not from the persistent hash
+# cache, not from the release cache asset, and not from a hash
+# lookup of VT's existing record, however recent or clean.  (The
+# unsafe-only zero-reuse rule of 2026-12-28, Swift Backup, is
+# subsumed: clean verdicts are re-analysed every run too, so a
+# retracted or newly-added detection is always noticed.)
+# Reuse limit and evidence limit are separate: reuse is zero for
+# every verdict, while a same-run report row remains usable
+# EVIDENCE for merge/gate for a short window (2 days; unsafe rows
+# 1 day, since unsafe only ever withholds and a stale unsafe row
+# must not masquerade as current evidence either).
+REUSE_MAX_ANALYSIS_AGE_SECONDS = 0
 UNSAFE_MAX_ANALYSIS_AGE_SECONDS = 0
-# Same-run report evidence is different from reuse: an unsafe
-# row the current run just obtained must survive merge/gate so
-# the pair is withheld as malicious with its engine evidence,
-# not degraded to unknown.  Unsafe never ships either way, so
-# this 1-day evidence window cannot weaken fail-closed; reuse
-# across runs is blocked at the cache/record entry points above.
+EVIDENCE_MAX_ANALYSIS_AGE_SECONDS = 2 * 86400
 UNSAFE_EVIDENCE_MAX_ANALYSIS_AGE_SECONDS = 86400
+
+_FRESH_METHODS = ("uploaded", "reanalyzed")
+
+# Clock-skew allowance for the scan-start proof below: the runner
+# clock that stamps provenance.scan_started_at and VirusTotal's
+# server clock that stamps last_analysis_date can disagree, and
+# scan_started_at is truncated to whole seconds.  300s matches the
+# future-date tolerance the gate/merge already apply; it is far
+# too small to let a previous run's analysis (hours earlier) pass.
+FRESH_ANALYSIS_CLOCK_SKEW_SECONDS = 300
+
+
+def valid_scan_started_at(value: object) -> float | None:
+    """A provenance scan-start epoch, or None when absent/invalid."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    start = float(value)
+    if not math.isfinite(start) or start <= 0:
+        return None
+    return start
+
+
+def provenance_scan_started_at(payload: object) -> float | None:
+    """provenance.scan_started_at of a report payload, or None."""
+    if not isinstance(payload, dict):
+        return None
+    provenance = payload.get("provenance")
+    if not isinstance(provenance, dict):
+        return None
+    return valid_scan_started_at(provenance.get("scan_started_at"))
+
+
+def analysis_date_in_run(
+    date: object, scan_started_at: object
+) -> bool:
+    """True when an analysis date proves it started in this run.
+
+    Judicial order 2027-01-01: method + analysis_id alone do not
+    prove WHEN the analysis started -- a row copied from a
+    previous run carries both.  The completion date must be at
+    or after the run's scan start (minus the clock-skew
+    allowance), and a missing/invalid scan_started_at in
+    provenance proves nothing, so the row withholds.
+    """
+    start = valid_scan_started_at(scan_started_at)
+    if start is None:
+        return False
+    if isinstance(date, bool) or not isinstance(date, (int, float)):
+        return False
+    value = float(date)
+    if not math.isfinite(value):
+        return False
+    return value >= start - FRESH_ANALYSIS_CLOCK_SKEW_SECONDS
+
+
+def is_fresh_analysis_in_run(
+    item: object, scan_started_at: object
+) -> bool:
+    """Fresh proof including the scan-start date proof.
+
+    is_fresh_analysis (method + analysis_id) AND
+    last_analysis_date >= scan_started_at - skew.  Merge and
+    gate both require this; a row whose provenance carries no
+    scan_started_at is never fresh.
+    """
+    if not is_fresh_analysis(item):
+        return False
+    if isinstance(item, ScanResult):
+        date = item.last_analysis_date
+    elif isinstance(item, dict):
+        date = item.get("last_analysis_date")
+    else:
+        return False
+    return analysis_date_in_run(date, scan_started_at)
+
+
+def is_fresh_analysis(item: object) -> bool:
+    """True when a result row proves a same-run-started analysis.
+
+    Accepts a ScanResult or a report dict.  Fresh means the method
+    is "uploaded"/"reanalyzed" (optionally suffixed, e.g.
+    "uploaded (same-hash dedupe)" or "reanalyzed (recovered at
+    release gate)") AND analysis_id is a non-empty string.  Hash
+    lookup, persistent/release cache, and id-less rows are never
+    fresh, whatever their date or verdict.
+    """
+    if isinstance(item, ScanResult):
+        method, analysis_id = item.method, item.analysis_id
+    elif isinstance(item, dict):
+        method, analysis_id = item.get("method"), item.get("analysis_id")
+    else:
+        return False
+    if not isinstance(method, str) or not isinstance(analysis_id, str):
+        return False
+    if not analysis_id.strip():
+        return False
+    base = method.strip().casefold()
+    return any(
+        base == fresh or base.startswith(fresh + " ")
+        or base.startswith(fresh + "(")
+        for fresh in _FRESH_METHODS
+    )
 
 
 def effective_max_age_seconds(
     verdict: object,
-    max_age_seconds: float,
+    max_age_seconds: float | None = None,
     *,
     evidence: bool = False,
 ) -> float:
-    """Freshness limit for one verdict.
+    """Age limit for one verdict: reuse (default) or evidence.
 
-    Unsafe reuse limit is zero (always re-analyse); with
-    ``evidence=True`` (merge/gate judging this run's report) an
-    unsafe row is accepted as withholding evidence for 1 day.
-    Never above the configured (clean) limit.
+    Reuse is always zero (see above), whatever limit a caller
+    configured historically.  With ``evidence=True`` (merge/gate
+    judging this run's report rows) the limit is the evidence
+    window: 1 day for unsafe, 2 days otherwise, never above a
+    smaller caller-supplied cap.
     """
-    if verdict == "unsafe":
-        cap = (
-            UNSAFE_EVIDENCE_MAX_ANALYSIS_AGE_SECONDS
-            if evidence
-            else UNSAFE_MAX_ANALYSIS_AGE_SECONDS
-        )
-        return min(max_age_seconds, cap)
-    return max_age_seconds
+    if not evidence:
+        return REUSE_MAX_ANALYSIS_AGE_SECONDS
+    cap = (
+        UNSAFE_EVIDENCE_MAX_ANALYSIS_AGE_SECONDS
+        if verdict == "unsafe"
+        else EVIDENCE_MAX_ANALYSIS_AGE_SECONDS
+    )
+    if max_age_seconds is None:
+        return cap
+    return min(max_age_seconds, cap)
 
 
 def cache_max_age_seconds() -> float:
-    """How old a cached analysis may be before it stops being trusted.
+    """Reuse limit for a cached/recorded analysis: always zero.
 
-    Mirrors the client's ``VT_MAX_ANALYSIS_AGE_DAYS`` (default 90
-    days).  This is the single freshness limit for every cache
-    consumer — the scanner's loader, the report merge and the cache
-    export all apply it, so an entry one leg would drop cannot be
-    perpetuated by another (C5-13).
+    Kept as the single shared definition every former cache
+    consumer calls, so no leg can resurrect a reuse window by
+    configuration (VT_MAX_ANALYSIS_AGE_DAYS no longer widens it).
+    Same-run evidence windows are effective_max_age_seconds(...,
+    evidence=True), a separate limit.
     """
-    try:
-        days = float(os.environ.get("VT_MAX_ANALYSIS_AGE_DAYS", "90"))
-    except ValueError:
-        days = 90.0
-    return max(0.0, days) * 86400
+    return REUSE_MAX_ANALYSIS_AGE_SECONDS
 
 
 def parse_cache_entry(
@@ -458,92 +559,19 @@ def parse_cache_entry(
     now: float,
     max_age_seconds: float,
 ) -> ScanResult | None:
-    """Validate one portable-cache entry; return it or ``None``.
+    """Validate one portable-cache entry: never trusted, always None.
 
-    This is the single validation rule for cache entries, shared by
-    the scanner's loader, the report merge and the cache export
-    (C3-05/C5-13 — the merge/export legs used to accept entries the
-    loader would drop).  An entry is valid only when it is a complete
-    ScanResult-shaped dict, its ``sha256`` agrees with the key it is
-    stored under, its stored verdict recomputes exactly from its own
-    counts via :func:`derive_verdict`, and its analysis date is
-    present and within the freshness limit.
+    A cached verdict is by definition not an analysis started in
+    the current run, so no cache entry -- clean, tolerated, unsafe
+    or unknown, however fresh or well-formed -- may pass as scan
+    evidence (2027-01-01 fresh rule).  The function stays as the
+    single choke point every cache consumer (scanner loader,
+    report merge, cache export) calls, so each of them drops
+    verdict-cache entries instead of perpetuating them; callers
+    must start a fresh upload/reanalysis instead.
     """
-    if not isinstance(raw, dict):
-        return None
-    # Audit D6: validate field types explicitly BEFORE deriving
-    # anything.  The old code let a list-valued ``engines`` through to
-    # derive_verdict, whose .items() raised an uncaught AttributeError
-    # and aborted the whole scan/merge/export on one malformed entry.
-    count_keys = (
-        "malicious", "suspicious", "harmless", "undetected",
-        "timeout", "failure", "unsupported", "size",
-    )
-    for key in count_keys:
-        value = raw.get(key)
-        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-            return None
-    engines = raw.get("engines")
-    if not isinstance(engines, dict) or any(
-        not isinstance(details, dict) for details in engines.values()
-    ):
-        return None
-    date = raw.get("last_analysis_date")
-    # A future-dated entry never expires under an age check and, under
-    # freshest-wins restore rules, beats every real re-analysis
-    # forever.  Reject future dates (beyond a small clock skew),
-    # negative dates, and non-numeric dates.
-    if (
-        isinstance(date, bool)
-        or not isinstance(date, (int, float))
-        or not 0 <= float(date) <= now + 300
-        or now - float(date) > max_age_seconds
-    ):
-        return None
-    try:
-        result = ScanResult(
-            **{key: raw[key] for key in _SCAN_RESULT_FIELDS}
-        )
-    except (KeyError, TypeError, ValueError):
-        return None
-    if result.sha256 != sha256:
-        return None
-    try:
-        derived = derive_verdict(
-            malicious=result.malicious,
-            suspicious=result.suspicious,
-            harmless=result.harmless,
-            undetected=result.undetected,
-            engines=result.engines,
-            failure=result.failure,
-            timeout=result.timeout,
-        )
-    except Exception:
-        # Backstop: a validator must never raise on untrusted input.
-        return None
-    if derived != result.verdict:
-        return None
-    # HQ2 #19: an inconclusive ("unknown") analysis is not cacheable
-    # evidence.  Caching it served the non-verdict for up to the
-    # 90-day freshness limit without ever re-querying VirusTotal;
-    # dropping it here also forces re-scan of already-poisoned
-    # entries on every consumer (loader, merge, export).
-    if result.verdict == "unknown":
-        return None
-    # Unsafe verdicts are never cacheable (reuse limit zero, see
-    # UNSAFE_MAX_ANALYSIS_AGE_SECONDS): dropping the entry here
-    # forces every cache consumer (loader, merge, export) to make
-    # a fresh query/re-analysis instead of serving a
-    # possibly-retracted detection, however recent it is.
-    if result.verdict == "unsafe":
-        return None
-    if now - float(date) > effective_max_age_seconds(
-        result.verdict, max_age_seconds
-    ):
-        return None
-    return result
-
-
+    del sha256, raw, now, max_age_seconds
+    return None
 
 
 # --- VirusTotal API consumption telemetry (PDCA P-63) -------------------

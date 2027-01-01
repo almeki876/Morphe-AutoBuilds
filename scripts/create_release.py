@@ -1484,11 +1484,20 @@ def _inspection_evidence_gaps(
             shipping_pairs=shipping_pairs,
         )
     tolerated: set[tuple[str, str]] = set()
+    provenance = (report_payload or {}).get("provenance")
+    scan_started_at = (
+        provenance.get("scan_started_at")
+        if isinstance(provenance, dict)
+        else None
+    )
     results = (report_payload or {}).get("results")
     for item in results if isinstance(results, list) else []:
         if not isinstance(item, dict):
             continue
-        if virustotal_gate._effective_verdict(item) != "clean-tolerated":
+        if (
+            virustotal_gate._effective_verdict(item, scan_started_at)
+            != "clean-tolerated"
+        ):
             continue
         filename = str(item.get("file") or "")
         if shipping_pairs is not None and not any(

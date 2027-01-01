@@ -152,7 +152,7 @@ def _cache_entry(sha: str, **overrides) -> dict:
         "file": "app.apk",
         "sha256": sha,
         "size": 10,
-        "analysis_id": "",
+        "analysis_id": "analysis-1",
         "malicious": 0,
         "suspicious": 0,
         "harmless": 10,
@@ -161,7 +161,7 @@ def _cache_entry(sha: str, **overrides) -> dict:
         "failure": 0,
         "unsupported": 0,
         "verdict": "clean",
-        "method": "hash lookup",
+        "method": "uploaded",
         "engines": {},
         "permalink": f"https://www.virustotal.com/gui/file/{sha}",
         "last_analysis_date": int(time.time()),
@@ -183,9 +183,11 @@ class ScanCacheTrustTests(unittest.TestCase):
             )
             return scan_virustotal._load_cache(path)
 
-    def test_consistent_fresh_entry_is_kept(self) -> None:
+    def test_consistent_fresh_entry_is_still_dropped(self) -> None:
+        # Fresh rule: even a consistent, recent cache entry is
+        # never reused; every leg re-uploads.
         sha = "a" * 64
-        self.assertIn(sha, self._load({sha: _cache_entry(sha)}))
+        self.assertNotIn(sha, self._load({sha: _cache_entry(sha)}))
 
     def test_stored_verdict_contradicting_counts_is_quarantined(self) -> None:
         sha = "b" * 64
@@ -238,7 +240,12 @@ class MergeTrustTests(unittest.TestCase):
                 chunk = root / f"chunk-{index}"
                 chunk.mkdir()
                 (chunk / "virustotal_base_results.json").write_text(
-                    json.dumps({"results": [item], "failures": []}),
+                    json.dumps({
+                        "results": [item], "failures": [],
+                        "provenance": {
+                            "scan_started_at":
+                                int(time.time()) - 3600},
+                    }),
                     encoding="utf-8",
                 )
             results, _failures, _cache = merge_virustotal_reports.load_chunk_results(root)
@@ -280,6 +287,8 @@ def _vt_item(file: str, **overrides) -> dict:
         "harmless": 20,
         "undetected": 40,
         "engines": {},
+        "method": "uploaded",
+        "analysis_id": "analysis-1",
         "permalink": "https://www.virustotal.com/gui/file/aaa",
         "last_analysis_date": int(time.time()) - 60,
     }
@@ -299,6 +308,8 @@ class GatePairMatchingTests(unittest.TestCase):
                 )
             ],
             "failures": [],
+            "provenance": {
+                "scan_started_at": int(time.time()) - 3600},
         }
         exclusions = virustotal_gate.compute_exclusions(
             payload, [("prime-video-android-tv", "ajstrick81")]
@@ -317,6 +328,8 @@ class GatePairMatchingTests(unittest.TestCase):
                 _vt_item("youtube-morphe-arm64-v8a.apk", malicious=2)
             ],
             "failures": [],
+            "provenance": {
+                "scan_started_at": int(time.time()) - 3600},
         }
         exclusions = virustotal_gate.compute_exclusions(
             payload, [("youtube", "morphe")]

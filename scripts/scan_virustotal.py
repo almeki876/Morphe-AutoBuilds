@@ -1,9 +1,11 @@
-"""Orchestrate fail-closed VirusTotal scanning with durable SHA-256 reuse.
+"""Orchestrate fail-closed VirusTotal scanning, fresh every run.
 
-The scanner hashes/deduplicates locally, serves conclusive SHA-256 hits from a
-persistent cache without VirusTotal requests, can recover that cache from the
-latest GitHub Release, starts every new lookup/upload before polling analyses,
-and emits performance telemetry for tuning the pipeline.
+The scanner hashes/deduplicates locally (same-hash files share one
+upload), starts a fresh upload analysis for every unique hash --
+no persistent-cache hit, no release-cache verdict, and no hash
+lookup is ever adopted (2027-01-01 fresh rule, all legs) -- writes
+pending analysis IDs out before polling so release-gate recovery
+can poll the same analyses, and emits performance telemetry.
 """
 
 from __future__ import annotations
@@ -200,7 +202,8 @@ def parse_args() -> argparse.Namespace:
         "--cache",
         type=Path,
         default=Path(".cache/virustotal/hash-results.json"),
-        help="Persistent SHA-256 -> conclusive VirusTotal result cache.",
+        help="Legacy hash-cache path; verdicts are never reused "
+            "(fresh rule), so it is only checked and ignored.",
     )
     parser.add_argument(
         "--title",
@@ -251,7 +254,6 @@ def _client(
         initial_poll_delay=float(os.environ.get("VT_INITIAL_POLL_DELAY_SECONDS", "20")),
         analysis_timeout=float(os.environ.get("VT_ANALYSIS_TIMEOUT_SECONDS", "2700")),
         max_retries=int(os.environ.get("VT_MAX_RETRIES", "6")),
-        max_analysis_age_days=float(os.environ.get("VT_MAX_ANALYSIS_AGE_DAYS", "90")),
         global_deadline=global_deadline,
     )
 
@@ -267,15 +269,15 @@ def _atomic_write_json(path: Path, payload: object) -> None:
 
 
 def _cache_max_age_seconds() -> float:
-    """How old a cached analysis may be before it stops being trusted.
+    """Verdict-reuse limit for any cached analysis: always zero.
 
-    Delegates to the single shared definition in
-    ``scripts.virustotal_report`` so the loader, the report merge and
-    the cache export all enforce the same freshness limit.  The
-    freshness policy used to apply only to live lookups — and there
-    only to results already marked malicious — so a hash once cached
-    "clean" was served forever, and a cached "unsafe" withheld its app
-    from every future release even after a retraction.
+    Fresh rule (2027-01-01): no cached verdict -- clean,
+    tolerated, unsafe or unknown, however recent -- is ever
+    reused; every unique hash is uploaded and analysed in the
+    current run.  Delegates to the single shared definition in
+    ``scripts.virustotal_report`` (reuse limit zero; the 2-day /
+    1-day windows there are evidence limits for same-run rows at
+    merge/gate, not reuse windows).
     """
     return cache_max_age_seconds()
 
@@ -294,12 +296,10 @@ def _parse_cache_payload(payload: object) -> dict[str, ScanResult]:
     for sha256, raw in raw_results.items():
         if not isinstance(sha256, str):
             continue
-        # Never trust a stored entry verbatim (shared validation in
-        # parse_cache_entry): an entry that is incomplete, keyed
-        # under a different hash, whose stored verdict disagrees
-        # with its own counts, or that is past the freshness limit
-        # is corrupt, tampered with or stale; dropping it forces a
-        # fresh lookup.
+        # Fresh rule: parse_cache_entry always returns None -- a
+        # cached verdict is by definition not an analysis started
+        # in this run, so every stored entry drops here and the
+        # hash is uploaded for a fresh analysis instead.
         result = parse_cache_entry(
             sha256, raw, now=now, max_age_seconds=max_age
         )
@@ -310,7 +310,8 @@ def _parse_cache_payload(payload: object) -> dict[str, ScanResult]:
     if dropped:
         print(
             f"::warning::Dropped {dropped} invalid or expired "
-            "VirusTotal cache entry(ies); they will be looked up again.",
+            "VirusTotal cache entry(ies); verdict reuse is abolished, "
+            "so each hash is uploaded for a fresh analysis.",
             flush=True,
         )
     return cache
@@ -340,20 +341,13 @@ def _cache_result(result: ScanResult) -> ScanResult:
 
 
 def _cache_payload(cache: dict[str, ScanResult]) -> dict[str, object]:
-    # HQ2 #19: never persist an inconclusive verdict.  An "unknown"
-    # entry was served from cache for up to 90 days without
-    # re-querying VirusTotal, withholding its pair the whole time.
-    # Unsafe verdicts are likewise never persisted: every later
-    # scan must make a fresh query/re-analysis so a vendor
-    # retraction is noticed immediately, not at cache expiry.
-    return {
-        "version": CACHE_VERSION,
-        "results": {
-            sha256: asdict(_cache_result(result))
-            for sha256, result in sorted(cache.items())
-            if result.verdict not in ("unknown", "unsafe")
-        },
-    }
+    # Fresh rule: verdicts are never persisted for reuse, so the
+    # portable cache payload is always empty.  The shape is kept
+    # so report consumers that expect a v1 cache object keep
+    # working; parse_cache_entry drops any entry a stale report
+    # still carries.
+    del cache
+    return {"version": CACHE_VERSION, "results": {}}
 
 
 def _save_cache(path: Path, cache: dict[str, ScanResult]) -> None:
@@ -370,56 +364,30 @@ def _analysis_date(result: ScanResult) -> float:
 
 
 def _restore_release_cache(cache: dict[str, ScanResult]) -> int:
-    """Merge a portable cache from the latest Release, freshest wins.
+    """Release-cache verdict restore: abolished (fresh rule).
 
-    This is the same freshness policy the report merge applies
-    (C5-13): the restore used to keep any local entry over the
-    release one, so an 80-day-old local "clean" beat a 5-day-old
-    "unsafe" re-analysis for up to 90 days.
+    The latest Release's portable cache asset must never supply a
+    verdict for this run, so nothing is fetched or merged,
+    whatever VT_RELEASE_CACHE/GITHUB_REPOSITORY say.  Kept as a
+    no-op choke point so callers/tests pin the abolition.
     """
-    if os.environ.get("VT_RELEASE_CACHE", "true").casefold() == "false":
-        return 0
-    repository = os.environ.get("GITHUB_REPOSITORY", "").strip()
-    if not repository or "/" not in repository:
-        return 0
-
-    request = Request(
-        _release_cache_url(repository),
-        headers={"User-Agent": "Morphe-AutoBuilds-VirusTotal-cache/1"},
-    )
-    try:
-        with urlopen(request, timeout=20) as response:
-            payload = json.loads(response.read().decode("utf-8"))
-    except HTTPError as error:
-        if error.code != 404:
-            print(f"::warning::VirusTotal Release cache HTTP {error.code}; continuing without it", flush=True)
-        return 0
-    except (URLError, TimeoutError, OSError, ValueError) as error:
-        print(f"::warning::Could not restore VirusTotal Release cache: {error}", flush=True)
-        return 0
-
-    release_cache = _parse_cache_payload(payload)
-    added = 0
-    for sha256, result in release_cache.items():
-        existing = cache.get(sha256)
-        if existing is None or _analysis_date(result) > _analysis_date(existing):
-            cache[sha256] = result
-            added += 1
-    if added:
-        print(
-            f"Recovered {added} additional VirusTotal SHA result(s) from the latest Release.",
-            flush=True,
-        )
-    return added
+    del cache
+    return 0
 
 
-def _cached_result_for_path(result: ScanResult, path: Path) -> ScanResult:
+def _dedupe_result_for_path(result: ScanResult, path: Path) -> ScanResult:
+    """Same-hash sibling row sharing this run's fresh analysis.
+
+    The label keeps the fresh method prefix and the analysis_id
+    ("uploaded (same-hash dedupe)"), so the row still proves an
+    analysis started in this run; the old "persistent hash cache"
+    label destroyed that proof and is abolished.
+    """
     return replace(
         result,
         file=path.name,
         size=path.stat().st_size,
-        method="persistent hash cache",
-        reanalyzed=False,
+        method=f"{result.method} (same-hash dedupe)",
     )
 
 
@@ -455,6 +423,7 @@ def _scan_all(
     cache: dict[str, ScanResult],
     cache_path: Path,
     on_progress: Callable[[list[ScanResult], list[str]], None] | None = None,
+    on_pending: Callable[[dict[str, dict[str, object]]], None] | None = None,
     telemetry: ScanTelemetry | None = None,
     deadline: float | None = None,
 ) -> tuple[list[ScanResult], list[str]]:
@@ -479,6 +448,12 @@ def _scan_all(
                 continue
             hash_groups.setdefault(digest, []).append(apk)
 
+    # Deterministic representative per hash: hash completion
+    # order (as_completed) must not decide which file is the
+    # uploaded representative and which carry the same-hash
+    # dedupe label.
+    for paths in hash_groups.values():
+        paths.sort()
     duplicate_count = len(apk_files) - len(hash_groups)
     if telemetry:
         telemetry.unique_hashes = len(hash_groups)
@@ -486,23 +461,18 @@ def _scan_all(
     if duplicate_count:
         print(f"Deduplicated {duplicate_count} duplicate artifact(s) by SHA-256.", flush=True)
 
-    misses: list[tuple[str, Path]] = []
-    cache_hits = 0
-    for digest, paths in sorted(hash_groups.items()):
-        cached = cache.get(digest)
-        if cached is None:
-            misses.append((digest, paths[0]))
-            continue
-        cache_hits += 1
-        for path in paths:
-            result = _cached_result_for_path(cached, path)
-            results.append(result)
-            _report_result(path, result)
-
+    # Fresh rule: every unique hash starts a new upload analysis
+    # this run.  The cache argument is retained for call-shape
+    # compatibility but never consulted for a verdict (a cache hit
+    # adoption is exactly what the fresh rule abolishes).
+    del cache, cache_path
+    misses = [
+        (digest, paths[0]) for digest, paths in sorted(hash_groups.items())
+    ]
     if telemetry:
-        telemetry.cache_hits = cache_hits
+        telemetry.cache_hits = 0
         telemetry.new_hashes = len(misses)
-    print(f"Persistent cache: {cache_hits} unique hash hit(s), {len(misses)} new hash(es).", flush=True)
+    print(f"Fresh scan: {len(misses)} unique hash(es) to upload; no cache reuse.", flush=True)
     if not misses:
         results.sort(key=lambda result: result.file)
         failures.sort()
@@ -520,23 +490,33 @@ def _scan_all(
         progress()
 
     def accept_result(digest: str, representative: Path, scanned: ScanResult) -> None:
-        # HQ2 #19: only conclusive verdicts enter the persistent
-        # cache; an unknown result is reported for this run (and
-        # withholds its pair) but re-queried next run.  Unsafe
-        # verdicts likewise never enter the cache: every later
-        # scan makes a fresh query/re-analysis.
-        if scanned.verdict not in ("unknown", "unsafe"):
-            cache[digest] = scanned
-            _save_cache(cache_path, cache)
-        else:
-            cache.pop(digest, None)
+        # Verdicts are never persisted for reuse (fresh rule);
+        # same-hash siblings share this run's analysis under a
+        # fresh-preserving dedupe label.
         for path in hash_groups[digest]:
-            result = scanned if path == representative else _cached_result_for_path(scanned, path)
+            result = scanned if path == representative else _dedupe_result_for_path(scanned, path)
             results.append(result)
             _report_result(path, result)
         progress()
 
     prepared: list[tuple[str, Path, HashLookup]] = []
+    pending_analyses: dict[str, dict[str, object]] = {}
+
+    def note_pending(digest: str, representative: Path, lookup: HashLookup) -> None:
+        # Write analysis_id+hash out BEFORE polling (and as each
+        # upload starts): if this leg is terminated at the in-job
+        # wait cap, the pending chunk lets release-gate recovery
+        # poll the very analysis this run started instead of
+        # re-analysing or adopting a record.
+        if not lookup.analysis_id:
+            return
+        pending_analyses[digest] = {
+            "analysis_id": lookup.analysis_id,
+            "first_queued_at": int(time.time()),
+            "file": representative.name,
+        }
+        if on_pending:
+            on_pending(dict(pending_analyses))
 
     def prepare_unique(item: tuple[str, Path]) -> tuple[str, Path, HashLookup]:
         digest, apk = item
@@ -548,7 +528,7 @@ def _scan_all(
 
     outstanding = {digest for digest, _ in misses}
 
-    print("Starting all required VirusTotal lookups/uploads before analysis polling.", flush=True)
+    print("Starting all required VirusTotal uploads before analysis polling.", flush=True)
     pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="vt-start")
     try:
         pending = {pool.submit(prepare_unique, item): item for item in misses}
@@ -564,6 +544,7 @@ def _scan_all(
                     if telemetry:
                         telemetry.analyses_started += 1
                     prepared.append((digest, representative, lookup))
+                    note_pending(digest, representative, lookup)
             except (VirusTotalError, OSError, ValueError) as error:
                 fail_hash(digest, error)
             outstanding.discard(digest)
@@ -639,6 +620,8 @@ def _write_reports(
     cache: dict[str, ScanResult] | None = None,
     telemetry: ScanTelemetry | None = None,
     client_metrics: dict[str, int | float] | None = None,
+    pending_analyses: dict[str, dict[str, object]] | None = None,
+    scan_started_at: int | None = None,
 ) -> None:
     markdown = markdown_report(results).replace("## VirusTotal scan results", f"## {title}", 1)
     payload: dict[str, object] = {
@@ -648,7 +631,7 @@ def _write_reports(
     # Provenance (C5-05): record which run produced this report so
     # the release gate can refuse a stale report left on a draft by
     # a different run (minute-granular tags can collide).
-    provenance: dict[str, str] = {}
+    provenance: dict[str, object] = {}
     for key, env_name in (
         ("run_id", "GITHUB_RUN_ID"),
         ("run_attempt", "GITHUB_RUN_ATTEMPT"),
@@ -657,8 +640,15 @@ def _write_reports(
         value = os.environ.get(env_name, "").strip()
         if value:
             provenance[key] = value
+    if scan_started_at is not None:
+        # Fresh-rule provenance: when this run's scan started, so
+        # merge/gate can see analyses were started in this run
+        # (last_analysis_date at/after this, within evidence age).
+        provenance["scan_started_at"] = int(scan_started_at)
     if provenance:
         payload["provenance"] = provenance
+    if pending_analyses:
+        payload["pending_analyses"] = pending_analyses
     if telemetry is not None:
         payload["telemetry"] = asdict(telemetry)
     if client_metrics is not None:
@@ -715,6 +705,7 @@ def main() -> int:
         return 2
 
     started = time.monotonic()
+    scan_started_at = int(time.time())
     telemetry = ScanTelemetry()
     supported_suffixes = {".apk", ".apkm", ".apks", ".xapk", ".zip"}
     apk_files = sorted(
@@ -723,16 +714,16 @@ def main() -> int:
         if path.is_file() and path.suffix.casefold() in supported_suffixes
     )
 
+    # Fresh rule: no cache verdict is loaded or restored for
+    # reuse; _load_cache/_restore_release_cache are abolition
+    # choke points that always yield nothing.
     cache = _load_cache(args.cache)
     telemetry.local_cache_entries = len(cache)
     telemetry.release_cache_entries_added = _restore_release_cache(cache)
-    if cache:
-        _save_cache(args.cache, cache)
-        print(f"Loaded {len(cache)} reusable VirusTotal hash result(s).", flush=True)
 
     if not apk_files:
         telemetry.elapsed_seconds = time.monotonic() - started
-        _write_reports(args.markdown, args.json, [], [], args.title, cache=cache, telemetry=telemetry)
+        _write_reports(args.markdown, args.json, [], [], args.title, cache=cache, telemetry=telemetry, scan_started_at=scan_started_at)
         print("::warning::No APK files were produced; skipping VirusTotal scanning because the build failure is reported separately.")
         return 0
 
@@ -779,7 +770,12 @@ def main() -> int:
                 recorded_requests = total
                 record_scan_vt_usage(delta)
 
+    pending_state: dict[str, dict[str, object]] = {}
+    progress_state: dict[str, list] = {"results": [], "failures": []}
+
     def save_progress(current_results: list[ScanResult], current_failures: list[str]) -> None:
+        progress_state["results"] = list(current_results)
+        progress_state["failures"] = list(current_failures)
         flush_vt_usage()
         _write_reports(
             args.markdown,
@@ -790,7 +786,17 @@ def main() -> int:
             cache=cache,
             telemetry=telemetry,
             client_metrics=client.telemetry_snapshot(),
+            pending_analyses=dict(pending_state),
+            scan_started_at=scan_started_at,
         )
+
+    def save_pending(pending: dict[str, dict[str, object]]) -> None:
+        # Pending chunk: analysis_id+hash on disk before polling,
+        # so a leg terminated at the wait cap still hands recovery
+        # the analyses this run started.
+        pending_state.clear()
+        pending_state.update(pending)
+        save_progress(progress_state["results"], progress_state["failures"])
 
     results, failures = _scan_all(
         client,
@@ -798,12 +804,12 @@ def main() -> int:
         cache,
         args.cache,
         on_progress=save_progress,
+        on_pending=save_pending,
         telemetry=telemetry,
         deadline=deadline,
     )
     telemetry.elapsed_seconds = time.monotonic() - started
     flush_vt_usage()
-    _save_cache(args.cache, cache)
     client_metrics = client.telemetry_snapshot()
     _write_reports(
         args.markdown,
@@ -814,6 +820,8 @@ def main() -> int:
         cache=cache,
         telemetry=telemetry,
         client_metrics=client_metrics,
+        pending_analyses=dict(pending_state),
+        scan_started_at=scan_started_at,
     )
     _write_github_summary(telemetry, client_metrics)
 

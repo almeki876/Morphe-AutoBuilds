@@ -410,11 +410,14 @@ class BaseGateHashBindingTests(unittest.TestCase):
                     "unsupported": 0,
                     "size": 10,
                     "engines": {"e": {"category": "malicious"}},
-                    "method": "sha256",
+                    "method": "uploaded",
+                    "analysis_id": "analysis-1",
                     "last_analysis_date": int(time.time()),
                 }
             ],
             "failures": [],
+            "provenance": {
+                "scan_started_at": int(time.time()) - 3600},
         }
 
     def test_hash_mismatch_withholds_pair(self) -> None:
@@ -796,6 +799,7 @@ class MergeProvenanceTests(unittest.TestCase):
             "run_id": "42",
             "run_attempt": "1",
             "release_tag": "2026.12.09.0000",
+            "scan_started_at": int(time.time()) - 3600,
         }
         chunk = {"results": [], "failures": [], "provenance": provenance}
         with tempfile.TemporaryDirectory() as directory:

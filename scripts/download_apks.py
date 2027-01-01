@@ -735,22 +735,39 @@ def _download_browser_candidate(
 
 
 def _warn_below_compatible_maximum(
-    app_name: str, version: str, latest: VersionCandidate
+    app_name: str,
+    version: str,
+    latest: VersionCandidate,
+    *,
+    origin: str = "fresh",
 ) -> None:
     """Make a below-maximum publication loud, never silent.
 
     The marker tail is machine-readable: record_download_status.py
     copies it into the per-leg download-status artifact, so the
     published-below-maximum fact survives outside the job log.
+    The wording distinguishes a fresh download of an older
+    compatible version (every route failed for the latest, then an
+    older candidate was fetched) from an older cached version
+    restored as the hybrid fallback; the marker tail itself is
+    unchanged so record_download_status.py keeps parsing it.
     """
+    detail = (
+        "older cached version restored as the cache-first hybrid "
+        "fallback"
+        if origin == "cache"
+        else "fresh download of an older compatible version after "
+        "every route failed for the latest"
+    )
     logging.warning(
         "⚠️ published below compatible maximum: %s < %s for %s "
-        "(cache-first hybrid fallback; the bundle-specified latest "
-        "compatible version could not be fetched) "
+        "(%s; the bundle-specified latest compatible version "
+        "could not be fetched) "
         "below_compatible_maximum=%s compatible_maximum=%s",
         version,
         latest.canonical,
         app_name,
+        detail,
         version,
         latest.canonical,
     )
@@ -873,7 +890,7 @@ def _download(
             )
             if restored_old is not None:
                 _warn_below_compatible_maximum(
-                    app_name, restored_old[1], latest
+                    app_name, restored_old[1], latest, origin="cache"
                 )
                 return restored_old
             logging.warning(
@@ -920,7 +937,7 @@ def _download(
             if restored_old is None:
                 raise
             _warn_below_compatible_maximum(
-                app_name, restored_old[1], latest
+                app_name, restored_old[1], latest, origin="cache"
             )
             return restored_old
         if _is_below_compatible_maximum(result[1], latest):
@@ -956,7 +973,17 @@ def _download(
             parts.append(f"Identity errors: {'; '.join(identity_errors)}")
         return (" " + ". ".join(parts)) if parts else ""
 
-    def try_providers() -> tuple[Path, str] | None:
+    def try_providers(
+        scope_candidates: list[VersionCandidate] | None = None,
+    ) -> tuple[Path, str] | None:
+        # Candidate-major ordering (2027-01-01, messenger): the
+        # caller scopes each provider round to ONE candidate, so a
+        # provider success for an older candidate can never beat a
+        # not-yet-tried route for the latest candidate.  The scope
+        # is passed through to download_platform (its internal
+        # candidate walk and cache restore obey it) and to the
+        # identity gate below.
+        scoped = candidates if scope_candidates is None else scope_candidates
         # W2-01: circuit-open providers (dead in recent runs/passes)
         # are skipped so the chain does not re-walk their full
         # failure path; the breaker can only skip, never succeed.
@@ -971,7 +998,7 @@ def _download(
                 str(cli),
                 str(bundle),
                 arch,
-                version_candidates=candidates,
+                version_candidates=scoped,
             )
             input_apk, version = result
             if not input_apk:
@@ -1013,7 +1040,7 @@ def _download(
                 continue
             version = str(version)
             try:
-                candidate = _expected_candidate(app_name, platform, version, candidates)
+                candidate = _expected_candidate(app_name, platform, version, scoped)
                 if candidate is None:
                     raise apk_identity.ApkIdentityError(
                         f"downloaded version {version} is not a patch-compatible "
@@ -1027,7 +1054,7 @@ def _download(
                     arch=arch,
                     # Explicit when the patch bundle declares versions,
                     # or a configured pin selected this version.
-                    explicit_version=bool(candidates)
+                    explicit_version=bool(scoped)
                     or _pinned_version_matches(app_name, platform, version),
                     provider=platform,
                 )
@@ -1084,34 +1111,19 @@ def _download(
         if restored_current is not None:
             return restored_current
 
-    # Provider-chain apps prefer public providers; Play-first/only apps skip
-    # this block and enter the common Google Play path below.
-    if not play_first and not skip_play:
-        provider_result = try_providers()
-        if provider_result is not None:
-            return provider_result
-
-        if play_enabled:
-            restored_current = _restore_current_play_cache(
-                app_name, package, arch, candidates
-            )
-            if restored_current is not None:
-                return restored_current
-
-    # Known region-bound apps should not spend time on a network route that is
-    # known to be unusable. The workflow owns Tailscale setup; this process only
-    # requests the handoff. Once Tailscale is active the same common code runs.
-    if play_enabled and not skip_play:
-        _request_japan_first_handoff(app_name)
-
-    if play_enabled and not skip_play:
+    def try_play(
+        scope_candidates: list[VersionCandidate] | None,
+    ) -> tuple[Path, str] | None:
+        """Try Google Play for ONE candidate scope (candidate-major)."""
+        if not play_enabled or skip_play:
+            return None
         # A candidate may carry alternate_codes: sibling versionCodes a
         # provider listed without ABI metadata (threads). Try each
         # sibling as its own exact-versionCode candidate; the identity
         # validation below (code + arch) rejects a wrong-ABI sibling
         # and the loop moves on to the next code.
         play_candidates_to_try = []
-        for candidate in candidates:
+        for candidate in scope_candidates or []:
             play_candidates_to_try.append(candidate)
             for alternate in candidate.alternate_codes:
                 play_candidates_to_try.append(
@@ -1224,11 +1236,282 @@ def _download(
                     type(error).__name__,
                     error,
                 )
+        return None
 
-    if play_first and not play_only and not skip_play:
-        provider_result = try_providers()
+    # Candidate-major ordering (2027-01-01, messenger below-maximum
+    # defect): every route for one candidate is exhausted before
+    # the next (older) candidate is tried.  The old route-major
+    # order let Play succeed on an older candidate before the
+    # providers were ever asked for the latest (play-first), and
+    # let providers succeed on an older candidate before Play was
+    # asked for the latest (provider-first) -- publishing below
+    # the compatible maximum while a latest route remained untried.
+    # Within one candidate the per-app Play position still decides
+    # which route goes first (HQ-PORD).
+    scopes: list[list[VersionCandidate] | None] = (
+        [[candidate] for candidate in candidates] if candidates else [None]
+    )
+    japan_handoff_requested = False
+
+    def request_japan_handoff_once() -> None:
+        # Known region-bound apps should not spend time on a network
+        # route that is known to be unusable. The workflow owns
+        # Tailscale setup; this process only requests the handoff.
+        # Once Tailscale is active the same common code runs.  The
+        # request point is preserved per ordering: provider-first
+        # apps run their first provider round before it, play-first
+        # apps request it before Play.
+        nonlocal japan_handoff_requested
+        if japan_handoff_requested or not play_enabled or skip_play:
+            return
+        japan_handoff_requested = True
+        _request_japan_first_handoff(app_name)
+
+    # Final fallbacks (justapk/apkeep/fdroid-archive, then the
+    # browser routes) live INSIDE the candidate scope
+    # (2027-01-01 judicial order): for each candidate the order
+    # is Play -> providers -> final fallback -> browser (with the
+    # per-app Play position preserved), and only when every route
+    # for the latest candidate has failed may an older candidate
+    # win.  The old placement after the candidate loop let an
+    # older candidate succeed via Play/providers while the latest
+    # candidate's fallback/browser routes were never tried.
+    # Play-only apps never reach the fallbacks (source policy),
+    # and a disabled Play policy keeps refusing mirror fallback
+    # after the loop, exactly as before.
+    fallback_errors: list[str] = []
+    fallback_version_unresolved = False
+
+    def try_final_fallback(
+        scope: list[VersionCandidate] | None,
+    ) -> tuple[Path, str] | None:
+        nonlocal fallback_version_unresolved
+        if play_only or not play_enabled:
+            return None
+        scoped = scope or []
+        version = (
+            scoped[0].canonical
+            if scoped
+            else _resolve_fallback_version(app_name, package, candidates)
+        )
+        if not version:
+            fallback_version_unresolved = True
+            return None
+        # HQ #7: route through _expected_candidate so the fallback
+        # gate gets the same code resolution (candidate code,
+        # discovered code, live Play resolution, raw dropped) as
+        # the provider gate; the strict gate below then stops the
+        # leg if no code resolved.  Scoped to THIS candidate, so a
+        # fallback success can only ever serve the candidate whose
+        # Play/provider routes just failed.
+        fallback_candidate = _expected_candidate(
+            app_name, "fallback", version, scoped or candidates
+        ) or VersionCandidate(name=version)
+        # PDCA P-85: excluded_providers binds the last-resort routes
+        # too, including the opaque justapk/apkeep tools.
+        allowed_routes = _final_fallback_routes(app_name)
+        for fallback_name, fallback_downloader in (
+            (
+                "justapk",
+                lambda pkg, ver, out: downloader.download_with_justapk(
+                    pkg, ver, out, arch=arch
+                ),
+            ),
+            ("apkeep", downloader.download_with_apkeep),
+            ("fdroid-archive", downloader.download_from_fdroid_archive),
+        ):
+            if fallback_name not in allowed_routes:
+                logging.info(
+                    "⏭️  %s fallback barred by excluded_providers for %s",
+                    fallback_name,
+                    app_name,
+                )
+                continue
+            input_apk: Path | None = None
+            try:
+                # These tools were called with no shared budget: justapk had
+                # no timeout at all and apkeep's own default (1800s) exceeds
+                # the download phase. Run each under the common attempt/run
+                # budget seam (C1-03 leg 2); a TimeoutError lands in the
+                # generic handler below like any other fallback failure.
+                input_apk = downloader.call_with_budget(
+                    lambda: fallback_downloader(package, version, Path(".")),
+                    f"{fallback_name} fallback for {app_name}",
+                )
+                if not apk_cache.is_valid_apk_archive(input_apk):
+                    input_apk.unlink(missing_ok=True)
+                    raise RuntimeError("returned HTML or a corrupt APK archive")
+                _validate_downloaded_identity(
+                    app_name,
+                    input_apk,
+                    package,
+                    fallback_candidate,
+                    arch=arch,
+                    explicit_version=True,
+                    # justapk/apkeep hide their internal origin, so a
+                    # signer seen through them proves nothing about a
+                    # concrete provider; the F-Droid routes are concrete
+                    # (and need their name for the provider-aware pin).
+                    provider=(
+                        fallback_name
+                        if fallback_name in {"fdroid", "fdroid-archive"}
+                        else "unknown"
+                    ),
+                )
+            except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
+                if input_apk is not None:
+                    input_apk.unlink(missing_ok=True)
+                identity_errors.append(f"{fallback_name}: {error}")
+                identity_error_codes.append(getattr(error, "code", "APK_VALIDATION_FAILED"))
+                fallback_errors.append(f"{fallback_name}: {error}")
+                logging.warning("⚠️  %s fallback returned a mismatched APK for %s: %s", fallback_name, app_name, error)
+                continue
+            except Exception as error:
+                if input_apk is not None:
+                    input_apk.unlink(missing_ok=True)
+                fallback_errors.append(f"{fallback_name}: {type(error).__name__}: {error}")
+                logging.warning("⚠️  %s fallback failed for %s: %s", fallback_name, app_name, error)
+                continue
+
+            apk_cache.stage(
+                input_apk,
+                package,
+                version,
+                fallback_name,
+            )
+            from src import provenance
+            provenance.record(
+                app_name,
+                version,
+                fallback_name,
+                input_apk,
+                arch,
+                config={"package": package},
+            )
+            return input_apk, version
+
+        # The browser helper applies excluded_providers per route, so an
+        # Uptodown exclusion no longer suppresses the APKMirror route. Until a
+        # route resolves, errors are attributed to the generic browser stage;
+        # afterwards browser_name is the serving route's own source.
+        browser_name = "browser"
+        browser_input: Path | None = None
+        try:
+            browser_input, browser_name = downloader.call_with_budget(
+                lambda: _download_browser_candidate(
+                    app_name,
+                    package,
+                    fallback_candidate,
+                    Path("."),
+                ),
+                f"browser fallback for {app_name}",
+            )
+            if not apk_cache.is_valid_apk_archive(browser_input):
+                browser_input.unlink(missing_ok=True)
+                raise RuntimeError("returned HTML or a corrupt APK archive")
+            _validate_downloaded_identity(
+                app_name,
+                browser_input,
+                package,
+                fallback_candidate,
+                arch=arch,
+                explicit_version=True,
+                provider=browser_name,
+            )
+            apk_cache.stage(
+                browser_input,
+                package,
+                version,
+                browser_name,
+            )
+            from src import provenance
+            provenance.record(
+                app_name,
+                version,
+                browser_name,
+                browser_input,
+                arch,
+                config={"package": package},
+            )
+            logging.info("✅ %s selected as final APK origin for %s v%s", browser_name, app_name, version)
+            return browser_input, version
+        except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
+            if browser_input is not None:
+                browser_input.unlink(missing_ok=True)
+            identity_errors.append(f"{browser_name}: {error}")
+            identity_error_codes.append(getattr(error, "code", "APK_VALIDATION_FAILED"))
+            fallback_errors.append(f"{browser_name}: {error}")
+            logging.warning("⚠️  %s returned a mismatched APK for %s: %s", browser_name, app_name, error)
+        except Exception as error:
+            if browser_input is not None:
+                browser_input.unlink(missing_ok=True)
+            fallback_errors.append(
+                f"{browser_name}: {type(error).__name__}: {utils.safe_text_for_log(error)}"
+            )
+            logging.warning(
+                "⚠️  %s fallback failed for %s: %s",
+                browser_name,
+                app_name,
+                utils.safe_text_for_log(error),
+            )
+        return None
+
+    for scope in scopes:
+        if play_only:
+            request_japan_handoff_once()
+            play_result = try_play(scope)
+            if play_result is not None:
+                return play_result
+            continue
+        if skip_play:
+            provider_result = try_providers(scope)
+            if provider_result is not None:
+                return provider_result
+            fallback_result = try_final_fallback(scope)
+            if fallback_result is not None:
+                return fallback_result
+            continue
+        if not play_first:
+            # Provider-chain apps prefer public providers for this
+            # candidate; Play is the rescue for the same candidate,
+            # before any older candidate is considered.
+            provider_result = try_providers(scope)
+            if provider_result is not None:
+                return provider_result
+            if play_enabled:
+                # Same condition as the pre-candidate-major code
+                # (provider-first, after the provider round, when
+                # Play is enabled): _restore_current_play_cache
+                # itself returns None whenever patch candidates
+                # exist, so calling it per scope is equivalent to
+                # the old single call -- the unrestricted scope
+                # (candidates empty) is the only one that can hit.
+                restored_current = _restore_current_play_cache(
+                    app_name, package, arch, candidates
+                )
+                if restored_current is not None:
+                    return restored_current
+            request_japan_handoff_once()
+            play_result = try_play(scope)
+            if play_result is not None:
+                return play_result
+            fallback_result = try_final_fallback(scope)
+            if fallback_result is not None:
+                return fallback_result
+            continue
+        # Play-first: Play for this candidate, then every provider
+        # scoped to this same candidate; only when both fail may
+        # the next (older) candidate be tried.
+        request_japan_handoff_once()
+        play_result = try_play(scope)
+        if play_result is not None:
+            return play_result
+        provider_result = try_providers(scope)
         if provider_result is not None:
             return provider_result
+        fallback_result = try_final_fallback(scope)
+        if fallback_result is not None:
+            return fallback_result
 
     if skip_play:
         logging.info(
@@ -1241,177 +1524,14 @@ def _download(
             app_name,
         )
 
-    if skip_play:
-        provider_result = try_providers()
-        if provider_result is not None:
-            return provider_result
-
     if not play_enabled:
         raise RuntimeError(
             f"Configured GitHub-only provider failed for {app_name}; "
             f"refusing mirror fallback.{_error_suffix()}"
         )
-
-    version = _resolve_fallback_version(app_name, package, candidates)
-    if not version:
+    if fallback_version_unresolved:
         raise RuntimeError(
             f"Could not resolve a fallback version for {app_name}.{_error_suffix()}"
-        )
-
-    # HQ #7: route through _expected_candidate so the fallback gate
-    # gets the same code resolution (candidate code, discovered code,
-    # live Play resolution, raw dropped) as the provider gate; the
-    # strict gate below then stops the leg if no code resolved.
-    fallback_candidate = _expected_candidate(
-        app_name, "fallback", version, candidates
-    ) or VersionCandidate(name=version)
-    fallback_errors: list[str] = []
-    # PDCA P-85: excluded_providers binds the last-resort routes
-    # too, including the opaque justapk/apkeep tools.
-    allowed_routes = _final_fallback_routes(app_name)
-    for fallback_name, fallback_downloader in (
-        (
-            "justapk",
-            lambda pkg, ver, out: downloader.download_with_justapk(
-                pkg, ver, out, arch=arch
-            ),
-        ),
-        ("apkeep", downloader.download_with_apkeep),
-        ("fdroid-archive", downloader.download_from_fdroid_archive),
-    ):
-        if fallback_name not in allowed_routes:
-            logging.info(
-                "⏭️  %s fallback barred by excluded_providers for %s",
-                fallback_name,
-                app_name,
-            )
-            continue
-        input_apk: Path | None = None
-        try:
-            # These tools were called with no shared budget: justapk had
-            # no timeout at all and apkeep's own default (1800s) exceeds
-            # the download phase. Run each under the common attempt/run
-            # budget seam (C1-03 leg 2); a TimeoutError lands in the
-            # generic handler below like any other fallback failure.
-            input_apk = downloader.call_with_budget(
-                lambda: fallback_downloader(package, version, Path(".")),
-                f"{fallback_name} fallback for {app_name}",
-            )
-            if not apk_cache.is_valid_apk_archive(input_apk):
-                input_apk.unlink(missing_ok=True)
-                raise RuntimeError("returned HTML or a corrupt APK archive")
-            _validate_downloaded_identity(
-                app_name,
-                input_apk,
-                package,
-                fallback_candidate,
-                arch=arch,
-                explicit_version=True,
-                # justapk/apkeep hide their internal origin, so a
-                # signer seen through them proves nothing about a
-                # concrete provider; the F-Droid routes are concrete
-                # (and need their name for the provider-aware pin).
-                provider=(
-                    fallback_name
-                    if fallback_name in {"fdroid", "fdroid-archive"}
-                    else "unknown"
-                ),
-            )
-        except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
-            if input_apk is not None:
-                input_apk.unlink(missing_ok=True)
-            identity_errors.append(f"{fallback_name}: {error}")
-            identity_error_codes.append(getattr(error, "code", "APK_VALIDATION_FAILED"))
-            fallback_errors.append(f"{fallback_name}: {error}")
-            logging.warning("⚠️  %s fallback returned a mismatched APK for %s: %s", fallback_name, app_name, error)
-            continue
-        except Exception as error:
-            if input_apk is not None:
-                input_apk.unlink(missing_ok=True)
-            fallback_errors.append(f"{fallback_name}: {type(error).__name__}: {error}")
-            logging.warning("⚠️  %s fallback failed for %s: %s", fallback_name, app_name, error)
-            continue
-
-        apk_cache.stage(
-            input_apk,
-            package,
-            version,
-            fallback_name,
-        )
-        from src import provenance
-        provenance.record(
-            app_name,
-            version,
-            fallback_name,
-            input_apk,
-            arch,
-            config={"package": package},
-        )
-        return input_apk, version
-
-    # The browser helper applies excluded_providers per route, so an
-    # Uptodown exclusion no longer suppresses the APKMirror route. Until a
-    # route resolves, errors are attributed to the generic browser stage;
-    # afterwards browser_name is the serving route's own source.
-    browser_name = "browser"
-    browser_input: Path | None = None
-    try:
-        browser_input, browser_name = downloader.call_with_budget(
-            lambda: _download_browser_candidate(
-                app_name,
-                package,
-                fallback_candidate,
-                Path("."),
-            ),
-            f"browser fallback for {app_name}",
-        )
-        if not apk_cache.is_valid_apk_archive(browser_input):
-            browser_input.unlink(missing_ok=True)
-            raise RuntimeError("returned HTML or a corrupt APK archive")
-        _validate_downloaded_identity(
-            app_name,
-            browser_input,
-            package,
-            fallback_candidate,
-            arch=arch,
-            explicit_version=True,
-            provider=browser_name,
-        )
-        apk_cache.stage(
-            browser_input,
-            package,
-            version,
-            browser_name,
-        )
-        from src import provenance
-        provenance.record(
-            app_name,
-            version,
-            browser_name,
-            browser_input,
-            arch,
-            config={"package": package},
-        )
-        logging.info("✅ %s selected as final APK origin for %s v%s", browser_name, app_name, version)
-        return browser_input, version
-    except (apk_identity.ApkIdentityError, apk_validation.ApkValidationError) as error:
-        if browser_input is not None:
-            browser_input.unlink(missing_ok=True)
-        identity_errors.append(f"{browser_name}: {error}")
-        identity_error_codes.append(getattr(error, "code", "APK_VALIDATION_FAILED"))
-        fallback_errors.append(f"{browser_name}: {error}")
-        logging.warning("⚠️  %s returned a mismatched APK for %s: %s", browser_name, app_name, error)
-    except Exception as error:
-        if browser_input is not None:
-            browser_input.unlink(missing_ok=True)
-        fallback_errors.append(
-            f"{browser_name}: {type(error).__name__}: {utils.safe_text_for_log(error)}"
-        )
-        logging.warning(
-            "⚠️  %s fallback failed for %s: %s",
-            browser_name,
-            app_name,
-            utils.safe_text_for_log(error),
         )
 
     detail_parts: list[str] = []

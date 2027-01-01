@@ -43,7 +43,7 @@ def _scan_item(filename, *, malicious=0, suspicious=0, verdict="clean", sha=None
         "failure": 0,
         "unsupported": 0,
         "verdict": verdict,
-        "method": "hash lookup",
+        "method": "uploaded",
         "engines": {},
         "permalink": f"https://www.virustotal.com/gui/file/{sha or 'a' * 64}",
         "last_analysis_date": int(time.time()) - 60,
@@ -80,6 +80,7 @@ def _base_payload() -> dict:
             "run_id": os.environ.get("GITHUB_RUN_ID") or "1",
             "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT") or "1",
             "release_tag": "2026-test",
+            "scan_started_at": int(time.time()) - 3600,
         },
     }
 
@@ -399,7 +400,7 @@ def _scan_result(*, filename, malicious=0, verdict="clean"):
         failure=0,
         unsupported=0,
         verdict=verdict,
-        method="hash lookup",
+        method="uploaded",
         engines={},
         permalink="https://www.virustotal.com/gui/file/" + "a" * 64,
         last_analysis_date=int(time.time()) - 60,

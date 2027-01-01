@@ -25,6 +25,8 @@ def _vt_payload() -> dict:
                 "undetected": 40,
                 "permalink": "https://www.virustotal.com/gui/file/aaa",
                 "engines": {},
+                "method": "uploaded",
+                "analysis_id": "analysis-fixture",
                 "last_analysis_date": int(time.time()) - 60,
             },
             {
@@ -37,6 +39,8 @@ def _vt_payload() -> dict:
                 "undetected": 45,
                 "permalink": "https://www.virustotal.com/gui/file/bbb",
                 "engines": {},
+                "method": "uploaded",
+                "analysis_id": "analysis-fixture",
                 "last_analysis_date": int(time.time()) - 60,
             },
         ],
@@ -51,6 +55,8 @@ def _vt_payload() -> dict:
             "run_id": os.environ.get("GITHUB_RUN_ID") or "1",
             "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT") or "1",
             "release_tag": "2026-test",
+            # Rows date 60s ago; the scan started before them.
+            "scan_started_at": int(time.time()) - 3600,
         },
     }
 
@@ -61,6 +67,43 @@ class ComputeExclusionsTests(unittest.TestCase):
             _vt_payload(), [("gboard", "jason")]
         )
         self.assertEqual(exclusions, [])
+
+    def test_non_fresh_clean_row_withholds_as_unknown(self) -> None:
+        # Fresh rule: hash-lookup/cache/id-less clean rows never
+        # ship, however recent.
+        for mutate in (
+            lambda r: r.update(method="hash lookup"),
+            lambda r: r.update(method="persistent hash cache"),
+            lambda r: r.update(analysis_id=""),
+            lambda r: r.pop("method"),
+        ):
+            payload = _vt_payload()
+            row = next(r for r in payload["results"]
+                       if r["file"].startswith("gboard-"))
+            mutate(row)
+            exclusions = virustotal_gate.compute_exclusions(
+                payload, [("gboard", "jason")])
+            self.assertEqual(len(exclusions), 1)
+            self.assertEqual(exclusions[0].verdict, "unknown")
+
+    def test_row_before_scan_start_or_without_it_withholds(self) -> None:
+        # Judicial negative: clean row with method + analysis_id
+        # dated BEFORE provenance.scan_started_at (previous run),
+        # and the same row with no scan_started_at at all, both
+        # withhold as unknown.
+        payload = _vt_payload()
+        payload["provenance"]["scan_started_at"] = (
+            int(time.time()) + 3600)
+        exclusions = virustotal_gate.compute_exclusions(
+            payload, [("gboard", "jason")])
+        self.assertEqual(len(exclusions), 1)
+        self.assertEqual(exclusions[0].verdict, "unknown")
+        payload = _vt_payload()
+        del payload["provenance"]["scan_started_at"]
+        exclusions = virustotal_gate.compute_exclusions(
+            payload, [("gboard", "jason")])
+        self.assertEqual(len(exclusions), 1)
+        self.assertEqual(exclusions[0].verdict, "unknown")
 
     def test_malicious_pair_is_excluded_with_details(self) -> None:
         exclusions = virustotal_gate.compute_exclusions(
@@ -148,6 +191,8 @@ class ComputeExclusionsTests(unittest.TestCase):
                 "undetected": 45,
                 "permalink": "https://www.virustotal.com/gui/file/ccc",
                 "engines": {},
+                "method": "uploaded",
+                "analysis_id": "analysis-fixture",
                 "last_analysis_date": int(time.time()) - 60,
             }
         )
@@ -708,7 +753,7 @@ def _production_row(
         "failure": 0,
         "unsupported": 0,
         "verdict": verdict,
-        "method": "sha256",
+        "method": "uploaded",
         "engines": engines if engines is not None else {},
         "permalink": f"https://www.virustotal.com/gui/file/{sha256}",
         "last_analysis_date": int(time.time()) - 60,
@@ -736,38 +781,54 @@ class DecisiveConfigurationTests(unittest.TestCase):
     """
 
     PAIR = [("gateapp", "morphe")]
+    # Scan start before every row date below (oldest is 3 days):
+    # the evidence window, not the scan-start proof, decides
+    # those cases.
+    SCAN_STARTED_AT = int(time.time()) - 4 * 86400
 
     def _exclusions(self, row: dict):
         return virustotal_gate.compute_exclusions(
-            {"results": [row], "failures": []}, self.PAIR
+            {"results": [row], "failures": [],
+             "provenance": {"scan_started_at": self.SCAN_STARTED_AT}},
+            self.PAIR,
         )
 
+    def _verdict(self, row: dict) -> str:
+        return virustotal_gate._effective_verdict(
+            row, self.SCAN_STARTED_AT)
+
     def test_unsafe_older_than_1_day_is_unknown_not_malicious(self) -> None:
-        # Gate freshness is verdict-dependent: 2-day unsafe is
-        # stale evidence (unknown, withheld for re-analysis),
-        # 12-hour unsafe is malicious-withheld, 30-day clean passes.
+        # Evidence window: 2-day unsafe is stale evidence
+        # (unknown), 12-hour unsafe is malicious-withheld,
+        # 1-day clean passes, 3-day clean is unknown.
         now = int(time.time())
         old_unsafe = _production_row(
             verdict="unsafe", malicious=1, suspicious=0,
             engines={"Huorong": _engine("malicious")})
         old_unsafe["last_analysis_date"] = now - 2 * 86400
         self.assertEqual(
-            virustotal_gate._effective_verdict(old_unsafe), "unknown")
+            self._verdict(old_unsafe), "unknown")
         self.assertEqual(len(self._exclusions(old_unsafe)), 1)
         recent_unsafe = _production_row(
             verdict="unsafe", malicious=1, suspicious=0,
             engines={"Huorong": _engine("malicious")})
         recent_unsafe["last_analysis_date"] = now - 12 * 3600
         self.assertEqual(
-            virustotal_gate._effective_verdict(recent_unsafe), "unsafe")
+            self._verdict(recent_unsafe), "unsafe")
         self.assertEqual(
             self._exclusions(recent_unsafe)[0].verdict, "malicious")
         old_clean = _production_row(verdict="clean", malicious=0,
                                     suspicious=0, engines={})
-        old_clean["last_analysis_date"] = now - 30 * 86400
+        old_clean["last_analysis_date"] = now - 86400
         self.assertEqual(
-            virustotal_gate._effective_verdict(old_clean), "clean")
+            self._verdict(old_clean), "clean")
         self.assertEqual(self._exclusions(old_clean), [])
+        stale_clean = _production_row(verdict="clean", malicious=0,
+                                      suspicious=0, engines={})
+        stale_clean["last_analysis_date"] = now - 3 * 86400
+        self.assertEqual(
+            self._verdict(stale_clean), "unknown")
+        self.assertEqual(len(self._exclusions(stale_clean)), 1)
 
     def test_single_low_confidence_malicious_is_not_excluded(self) -> None:
         # (a) Exactly 1 malicious from a low-confidence engine only.
@@ -782,7 +843,7 @@ class DecisiveConfigurationTests(unittest.TestCase):
                     engines={engine_name: _engine("malicious", "PUP/Android.Generic")},
                 )
                 self.assertEqual(
-                    virustotal_gate._effective_verdict(row), "clean-tolerated"
+                    self._verdict(row), "clean-tolerated"
                 )
                 self.assertEqual(self._exclusions(row), [])
 
@@ -797,7 +858,7 @@ class DecisiveConfigurationTests(unittest.TestCase):
                     engines={engine_name: _engine("malicious")},
                 )
                 self.assertEqual(
-                    virustotal_gate._effective_verdict(row), "unsafe"
+                    self._verdict(row), "unsafe"
                 )
                 exclusions = self._exclusions(row)
                 self.assertEqual(len(exclusions), 1)
@@ -811,7 +872,7 @@ class DecisiveConfigurationTests(unittest.TestCase):
         row = _production_row(
             verdict="unsafe", malicious=3, suspicious=0, engines={}
         )
-        self.assertEqual(virustotal_gate._effective_verdict(row), "unsafe")
+        self.assertEqual(self._verdict(row), "unsafe")
         exclusions = self._exclusions(row)
         self.assertEqual(len(exclusions), 1)
         self.assertEqual(exclusions[0].verdict, "malicious")
@@ -822,7 +883,7 @@ class DecisiveConfigurationTests(unittest.TestCase):
         row = _production_row(
             verdict="clean", malicious=3, suspicious=1, engines={}
         )
-        self.assertEqual(virustotal_gate._effective_verdict(row), "unsafe")
+        self.assertEqual(self._verdict(row), "unsafe")
         exclusions = self._exclusions(row)
         self.assertEqual(len(exclusions), 1)
         self.assertEqual(exclusions[0].verdict, "malicious")
@@ -837,7 +898,7 @@ class DecisiveConfigurationTests(unittest.TestCase):
         row = _production_row(
             verdict="malicious", malicious=0, suspicious=0, engines={}
         )
-        self.assertEqual(virustotal_gate._effective_verdict(row), "clean")
+        self.assertEqual(self._verdict(row), "clean")
         self.assertEqual(self._exclusions(row), [])
 
 

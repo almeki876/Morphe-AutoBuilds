@@ -394,7 +394,15 @@ ROOT = Path(__file__).resolve().parents[1]
 # -- floor 3444 + 3 = 3447, plus judicial no-ship fixes
 # (+2: disable-cancels-every-enable fail-closed, txt-route
 # conflict/name-cleaning) -- floor 3447 + 2 = 3449.
-MINIMUM_DISCOVERED_TESTS = 3449
+# 2027-01-01 kazexor fix-all (+8: candidate-major ordering,
+# VT fresh all legs, icon staleness, disable-only CLI)
+# -- floor 3449 + 8 = 3457, plus judicial no-ship 72/100
+# remediation (+13: fallback/browser candidate scope and
+# restore-scope equivalence x4, scan-start date proof x3,
+# previous-run pending x3, export invalid-payload warning
+# x2, same-hash concurrent upload dedupe x1)
+# -- floor 3457 + 13 = 3470.
+MINIMUM_DISCOVERED_TESTS = 3470
 
 
 def count_discovered(root: Path = ROOT) -> int:

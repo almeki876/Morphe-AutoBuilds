@@ -23,12 +23,12 @@ from scripts.scan_virustotal import (
 from scripts.virustotal import HashLookup, ScanResult
 
 
-def result(name: str, sha256: str, method: str = "hash lookup") -> ScanResult:
+def result(name: str, sha256: str, method: str = "uploaded") -> ScanResult:
     return ScanResult(
         file=name,
         sha256=sha256,
         size=123,
-        analysis_id="",
+        analysis_id="analysis-1",
         malicious=0,
         suspicious=0,
         harmless=10,
@@ -40,8 +40,6 @@ def result(name: str, sha256: str, method: str = "hash lookup") -> ScanResult:
         method=method,
         engines={},
         permalink=f"https://www.virustotal.com/gui/file/{sha256}/detection",
-        # Fresh: the cache loader drops analyses older than
-        # VT_MAX_ANALYSIS_AGE_DAYS (default 90).
         last_analysis_date=int(time.time()),
         reanalyzed=False,
     )
@@ -62,62 +60,31 @@ class FakeResponse:
 
 
 class VirusTotalDurableCacheTests(unittest.TestCase):
-    def test_cache_payload_round_trip(self) -> None:
+    """Fresh rule: durable/release verdict cache is abolished."""
+
+    def test_cache_payload_is_always_empty(self) -> None:
         digest = "a" * 64
         payload = _cache_payload({digest: result("sample.apk", digest)})
-        self.assertEqual(payload["version"], CACHE_VERSION)
-        parsed = _parse_cache_payload(payload)
-        self.assertEqual(set(parsed), {digest})
-        self.assertEqual(parsed[digest].verdict, "clean")
+        self.assertEqual(payload, {"version": CACHE_VERSION, "results": {}})
+        self.assertEqual(_parse_cache_payload(payload), {})
 
-    def test_fresher_release_entry_replaces_stale_local(self) -> None:
-        # C5-13: restore uses the same freshest-wins policy as the
-        # report merge.  Local-preference let an 80-day-old local
-        # "clean" beat a 5-day-old "unsafe" re-analysis for up to
-        # 90 days.
+    def test_release_cache_restore_never_fetches_or_merges(self) -> None:
         sha = "a" * 64
-        now = int(time.time())
-        local = dc_replace(
-            result("local.apk", sha, method="local"),
-            last_analysis_date=now - 10 * 86400,
-        )
-        remote = dc_replace(
-            result("remote.apk", sha, method="remote"),
-            last_analysis_date=now - 1 * 86400,
-        )
-        cache = {sha: local}
-        payload = _cache_payload({sha: remote})
+        cache = {}
+        with patch.dict(os.environ,
+                        {"GITHUB_REPOSITORY": "owner/repo",
+                         "VT_RELEASE_CACHE": "true"}, clear=False):
+            with patch("scripts.scan_virustotal.urlopen",
+                       side_effect=AssertionError("must not fetch")):
+                self.assertEqual(_restore_release_cache(cache), 0)
+        self.assertEqual(cache, {})
 
-        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}, clear=False):
-            with patch("scripts.scan_virustotal.urlopen", return_value=FakeResponse(payload)):
-                _restore_release_cache(cache)
-
-        self.assertEqual(cache[sha].method, "remote")
-        self.assertEqual(cache[sha].last_analysis_date, now - 1 * 86400)
-
-    def test_fresher_local_entry_is_kept_and_missing_filled(self) -> None:
-        local_sha = "a" * 64
-        remote_sha = "b" * 64
-        now = int(time.time())
-        local = dc_replace(
-            result("local.apk", local_sha, method="local"),
-            last_analysis_date=now - 1 * 86400,
-        )
-        stale_remote = dc_replace(
-            result("remote-copy.apk", local_sha, method="remote"),
-            last_analysis_date=now - 10 * 86400,
-        )
-        remote = result("remote.apk", remote_sha, method="remote")
-        cache = {local_sha: local}
-        payload = _cache_payload({local_sha: stale_remote, remote_sha: remote})
-
-        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}, clear=False):
-            with patch("scripts.scan_virustotal.urlopen", return_value=FakeResponse(payload)):
-                added = _restore_release_cache(cache)
-
-        self.assertEqual(added, 1)
-        self.assertIs(cache[local_sha], local)
-        self.assertEqual(cache[remote_sha].method, "remote")
+    def test_release_cache_restore_disabled_env_also_noop(self) -> None:
+        cache = {"a" * 64: result("local.apk", "a" * 64)}
+        with patch.dict(os.environ, {"VT_RELEASE_CACHE": "false"},
+                        clear=False):
+            self.assertEqual(_restore_release_cache(cache), 0)
+        self.assertEqual(set(cache), {"a" * 64})
 
     def test_scan_all_past_deadline_fails_everything_without_polling(self) -> None:
         # C5-08: with the global deadline already exceeded, every
@@ -160,53 +127,47 @@ class VirusTotalDurableCacheTests(unittest.TestCase):
 
     def test_invalid_release_cache_is_ignored(self) -> None:
         cache = {}
-        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}, clear=False):
-            with patch(
-                "scripts.scan_virustotal.urlopen",
-                return_value=FakeResponse({"version": 999, "results": {}}),
-            ):
-                self.assertEqual(_restore_release_cache(cache), 0)
+        self.assertEqual(_restore_release_cache(cache), 0)
         self.assertEqual(cache, {})
 
-    def test_json_report_contains_portable_cache_and_telemetry(self) -> None:
+    def test_json_report_empty_cache_pending_and_provenance(self) -> None:
         digest = "c" * 64
         scan_result = result("sample.apk", digest)
         telemetry = ScanTelemetry(
-            total_files=1,
-            unique_hashes=1,
-            cache_hits=1,
-            elapsed_seconds=1.25,
-        )
+            total_files=1, unique_hashes=1, cache_hits=0,
+            elapsed_seconds=1.25)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             markdown = root / "report.md"
             report_json = root / "report.json"
-            _write_reports(
-                markdown,
-                report_json,
-                [scan_result],
-                [],
-                "Test",
-                cache={digest: scan_result},
-                telemetry=telemetry,
-                client_metrics={"logical_requests": 0},
-            )
+            with patch.dict(os.environ,
+                            {"GITHUB_RUN_ID": "1",
+                             "GITHUB_RUN_ATTEMPT": "1",
+                             "RELEASE_TAG": "2027.01.01.0000"},
+                            clear=False):
+                _write_reports(
+                    markdown, report_json, [scan_result], [], "Test",
+                    cache={digest: scan_result}, telemetry=telemetry,
+                    client_metrics={"logical_requests": 0},
+                    pending_analyses={digest: {
+                        "analysis_id": "analysis-1",
+                        "first_queued_at": 123}},
+                    scan_started_at=456,
+                )
             payload = json.loads(report_json.read_text(encoding="utf-8"))
-
-        self.assertEqual(payload["cache"]["version"], CACHE_VERSION)
-        self.assertIn(digest, payload["cache"]["results"])
-        self.assertEqual(payload["telemetry"]["cache_hits"], 1)
-        self.assertEqual(payload["api_metrics"]["logical_requests"], 0)
+        self.assertEqual(payload["cache"],
+                         {"version": CACHE_VERSION, "results": {}})
+        self.assertEqual(payload["telemetry"]["cache_hits"], 0)
+        self.assertEqual(
+            payload["pending_analyses"][digest]["analysis_id"],
+            "analysis-1")
+        self.assertEqual(payload["provenance"]["scan_started_at"], 456)
 
 
 class DurableCacheDropRuleTests(unittest.TestCase):
-    """RC-D D2: the loader was only ever fed fresh, self-consistent
-    entries, so its two drop rules had zero coverage.  Production
-    (_parse_cache_payload) drops (1) entries whose stored verdict
-    disagrees with the verdict derived from their own counts/engines,
-    and (2) entries stale or dateless past max_age (default 90 days).
-    Deleting either rule must fail these tests: rule (1) is what stops
-    a poisoned "clean" entry from bypassing scanning entirely."""
+    """Fresh rule: _parse_cache_payload drops EVERY entry --
+    inconsistent, stale, boundary-age, clean and good alike --
+    because a cached verdict is never same-run evidence."""
 
     def _payload(self, entries: dict[str, dict]) -> dict:
         return {"version": CACHE_VERSION, "results": entries}
@@ -249,7 +210,7 @@ class DurableCacheDropRuleTests(unittest.TestCase):
         )
         self.assertEqual(parsed, {})
 
-    def test_exactly_max_age_is_kept_one_second_more_is_dropped(self) -> None:
+    def test_boundary_age_entries_are_dropped_too(self) -> None:
         now = 1_800_000_000
         kept_sha, dropped_sha = "3" * 64, "4" * 64
         kept = self._entry(
@@ -262,13 +223,10 @@ class DurableCacheDropRuleTests(unittest.TestCase):
             parsed = _parse_cache_payload(
                 self._payload({kept_sha: kept, dropped_sha: dropped})
             )
-        self.assertEqual(set(parsed), {kept_sha})
+        self.assertEqual(parsed, {})
 
-    def test_unsafe_entry_never_reused_clean_keeps_90(self) -> None:
-        # 2026-12-28 (Swift Backup): a cached unsafe verdict must
-        # never be served, however recent; dropping it forces a
-        # fresh query/re-analysis every scan.  Clean at 30 days
-        # is still reused.
+    def test_no_entry_is_reused_clean_included(self) -> None:
+        # Unsafe and clean alike: never served from cache.
         now = int(time.time())
         unsafe_old, unsafe_recent, clean_old = (
             "8" * 64, "9" * 64, "a" * 64)
@@ -289,9 +247,9 @@ class DurableCacheDropRuleTests(unittest.TestCase):
                 "clean-old.apk", clean_old,
                 last_analysis_date=now - 30 * 86400),
         }))
-        self.assertEqual(set(parsed), {clean_old})
+        self.assertEqual(parsed, {})
 
-    def test_mixed_payload_keeps_only_the_valid_entry(self) -> None:
+    def test_mixed_payload_keeps_nothing(self) -> None:
         good_sha, bad_sha, old_sha = "5" * 64, "6" * 64, "7" * 64
         good = self._entry("good.apk", good_sha)
         bad = self._entry(
@@ -311,8 +269,7 @@ class DurableCacheDropRuleTests(unittest.TestCase):
                 encoding="utf-8",
             )
             loaded = _load_cache(cache_path)
-        self.assertEqual(set(loaded), {good_sha})
-        self.assertEqual(loaded[good_sha].verdict, "clean")
+        self.assertEqual(loaded, {})
 
 
 if __name__ == "__main__":

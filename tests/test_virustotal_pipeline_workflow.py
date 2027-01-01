@@ -111,6 +111,25 @@ class VirusTotalPipelineWorkflowTests(unittest.TestCase):
         self.assertIn('"gh", "release", "upload"', upload_segment)
         self.assertFalse(Path(".github/workflows/publish-virustotal-cache.yml").exists())
 
+    def test_no_vt_cache_restore_save_and_pending_chunk_uploads(self) -> None:
+        # Fresh rule (2027-01-01): no VT hash-cache restore/save,
+        # release cache disabled, and the pending vt-report chunk
+        # uploads even when the scan was terminated at the cap.
+        workflow = Path(".github/workflows/build.yml").read_text(
+            encoding="utf-8")
+        self.assertNotIn("Restore VirusTotal Hash Cache", workflow)
+        self.assertNotIn("Save VirusTotal Hash Cache", workflow)
+        self.assertNotIn("virustotal-hash-v1", workflow)
+        self.assertNotIn("VT_MAX_ANALYSIS_AGE_DAYS", workflow)
+        self.assertIn("VT_RELEASE_CACHE: 'false'", workflow)
+        download_section = _build_job_block(workflow, "download-apps")
+        self.assertIn(
+            "if [ -f vt-results/virustotal_base_results.json ]; then",
+            download_section)
+        self.assertNotIn(
+            'VT_COMPLETED" = "true" ] && [ -f vt-results',
+            download_section)
+
     def test_merge_reports_runs_without_installed_dependencies(self) -> None:
         """Regression test for run 45084059347.
 

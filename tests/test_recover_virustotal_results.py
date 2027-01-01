@@ -135,7 +135,7 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
                             "file": "tasker-heval-arm64-v8a.apk",
                             "sha256": SHA_TASKER,
                             "size": 999,
-                            "analysis_id": "",
+                            "analysis_id": "analysis-tasker",
                             "malicious": 0,
                             "suspicious": 0,
                             "harmless": 0,
@@ -144,7 +144,7 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
                             "failure": 0,
                             "unsupported": 0,
                             "verdict": "clean",
-                            "method": "hash lookup",
+                            "method": "uploaded",
                             "engines": {},
                             "permalink": "https://www.virustotal.com/gui/file/" + SHA_TASKER,
                             "last_analysis_date": int(time.time()) - 120,
@@ -157,6 +157,9 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
                         "run_id": "1",
                         "run_attempt": "1",
                         "release_tag": "2026.12.14.1712",
+                        # Tasker row dates 120s ago; scan started
+                        # before it (production chunk shape).
+                        "scan_started_at": int(time.time()) - 3600,
                     },
                 }
             ),
@@ -164,29 +167,39 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
         )
 
     def _recover(self, fake, budget=60.0):
+        now = [1000.0]
         return recover_module.recover(
             self.report,
             self.markdown,
             self.base_inputs,
             api_key="test-key",
             budget_seconds=budget,
+            stale_budget_seconds=budget,
             request_interval=0,
             title="VirusTotal base APK scan results (before patching)",
             lookup_factory=lambda: fake,
-            sleeper=lambda _seconds: None,
+            clock=lambda: now[0],
+            sleeper=lambda s: now.__setitem__(0, now[0] + s),
         )
 
     def test_recovers_missing_verdict_and_gate_passes(self):
-        fake = FakeLookup({SHA_BRAVE: _attributes()})
+        # Fresh rule: the first hash lookup is never adopted;
+        # recovery reanalyses first and adopts the completed
+        # analysis_id poll.
+        fake = FakeLookup(
+            {SHA_BRAVE: _attributes()},
+            analyses={f"analysis-{SHA_BRAVE[:12]}": _analysis()},
+        )
         appended = self._recover(fake)
         self.assertEqual(appended, 1)
         self.assertEqual(fake.calls, [SHA_BRAVE])
+        self.assertEqual(fake.reanalyzed, [SHA_BRAVE])
         payload = json.loads(self.report.read_text(encoding="utf-8"))
         files = {item["file"]: item for item in payload["results"]}
         self.assertEqual(files["brave-dh6k-arm64-v8a.apks"]["verdict"], "clean")
         self.assertEqual(files["brave-dh6k-arm64-v8a.apks"]["timeout"], 3)
         self.assertEqual(files["brave-dh6k-arm64-v8a.apks"]["unsupported"], 4)
-        self.assertIn(SHA_BRAVE, payload["cache"]["results"])
+        self.assertEqual(payload["cache"]["results"], {})
         self.assertTrue(self.markdown.is_file())
         exclusions = virustotal_gate.compute_exclusions(
             payload,
@@ -195,6 +208,60 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
             expected_hashes=virustotal_gate.expected_base_hashes(self.base_inputs),
         )
         self.assertEqual(exclusions, [])
+
+    def _with_pending(self, *, first_queued_at, analysis_id):
+        payload = json.loads(self.report.read_text(encoding="utf-8"))
+        payload["pending_analyses"] = {
+            SHA_BRAVE: {
+                "analysis_id": analysis_id,
+                "first_queued_at": first_queued_at,
+                "file": "brave-dh6k-arm64-v8a.apks",
+            }
+        }
+        self.report.write_text(json.dumps(payload), encoding="utf-8")
+        return payload["provenance"]["scan_started_at"]
+
+    def test_previous_run_pending_reanalyses_instead_of_polling(self):
+        # Judicial negative: pending analysis_id queued BEFORE
+        # this run's scan start is a previous run's analysis.  It
+        # must not be seeded/polled; recovery reanalyses fresh.
+        scan_started_at = self._with_pending(
+            first_queued_at=int(time.time()) - 86400,
+            analysis_id="analysis-previous-run",
+        )
+        self.assertLess(
+            int(time.time()) - 86400, scan_started_at)
+        fake = FakeLookup(
+            {SHA_BRAVE: _attributes()},
+            analyses={
+                "analysis-previous-run": _analysis(),
+                f"analysis-{SHA_BRAVE[:12]}": _analysis(),
+            },
+        )
+        appended = self._recover(fake)
+        self.assertEqual(appended, 1)
+        self.assertEqual(fake.reanalyzed, [SHA_BRAVE])
+        self.assertNotIn("analysis-previous-run", fake.analysis_calls)
+        self.assertEqual(
+            fake.analysis_calls, [f"analysis-{SHA_BRAVE[:12]}"])
+
+    def test_same_run_pending_is_polled_without_reanalysis(self):
+        # Pending queued after this run's scan start (download
+        # leg uploaded, then was terminated): poll it, no new
+        # reanalysis request spent.
+        self._with_pending(
+            first_queued_at=int(time.time()) - 1800,
+            analysis_id="analysis-this-run",
+        )
+        fake = FakeLookup(
+            {SHA_BRAVE: _attributes()},
+            analyses={"analysis-this-run": _analysis()},
+        )
+        appended = self._recover(fake)
+        self.assertEqual(appended, 1)
+        self.assertEqual(fake.reanalyzed, [])
+        self.assertEqual(fake.analysis_calls, ["analysis-this-run"])
+        self.assertEqual(fake.calls, [])
 
     def test_unknown_hash_stays_missing_fail_closed(self):
         fake = FakeLookup({SHA_BRAVE: None})
@@ -216,10 +283,13 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
                 "type-unsupported": 0,
             }
         )
-        fake = FakeLookup({SHA_BRAVE: [queued, _attributes()]})
+        fake = FakeLookup(
+            {SHA_BRAVE: [queued, _attributes()]},
+            analyses={f"analysis-{SHA_BRAVE[:12]}": _analysis()},
+        )
         appended = self._recover(fake)
         self.assertEqual(appended, 1)
-        self.assertEqual(len(fake.calls), 2)
+        self.assertEqual(fake.reanalyzed, [SHA_BRAVE])
 
     def test_stale_analysis_requests_reanalysis(self):
         stale = _attributes(last_analysis_date=int(time.time()) - 200 * 86400)
@@ -228,7 +298,7 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
             {SHA_BRAVE: [stale]},
             {analysis_id: [_analysis("queued"), _analysis()]},
         )
-        appended = self._recover(fake)
+        appended = self._recover(fake, budget=600.0)
         self.assertEqual(appended, 1)
         self.assertEqual(fake.reanalyzed, [SHA_BRAVE])
         self.assertEqual(fake.analysis_calls, [analysis_id, analysis_id])
@@ -308,7 +378,11 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
         # manifests instead of skipping.
         self.report.unlink()
         fake = FakeLookup(
-            {SHA_BRAVE: _attributes(), SHA_TASKER: _attributes()}
+            {SHA_BRAVE: _attributes(), SHA_TASKER: _attributes()},
+            analyses={
+                f"analysis-{SHA_BRAVE[:12]}": _analysis(),
+                f"analysis-{SHA_TASKER[:12]}": _analysis(),
+            },
         )
         appended = recover_module.recover(
             self.report,
@@ -436,7 +510,10 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
                 "type-unsupported": 0,
             }
         )
-        fake = FakeLookup({SHA_BRAVE: [queued, _attributes()]})
+        fake = FakeLookup(
+            {SHA_BRAVE: [queued, _attributes()]},
+            analyses={f"analysis-{SHA_BRAVE[:12]}": _analysis()},
+        )
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             appended = self._recover(fake)
@@ -446,11 +523,10 @@ class RecoverVirusTotalResultsTests(unittest.TestCase):
 
 
 class UnsafeFreshnessRecoveryTests(unittest.TestCase):
-    """Unsafe records are never reused in recovery: even a
-    12-hour-old unsafe record is rejected and needs re-analysis;
-    only proof of the fresh analysis (completed analysis ID or
-    a record newer than the triggering baseline) accepts an
-    unsafe verdict.  30-day clean is accepted as conclusive."""
+    """No record is reused in recovery (fresh rule): unsafe and
+    clean alike need proof of the fresh analysis (completed
+    analysis ID or a record newer than the baseline), within
+    the evidence window."""
 
     def _attrs(self, age_seconds: int, malicious: int):
         return _attributes(
@@ -471,7 +547,7 @@ class UnsafeFreshnessRecoveryTests(unittest.TestCase):
 
     def test_stale_unsafe_rejected_and_needs_reanalysis(self) -> None:
         now = time.time()
-        max_age = 90 * 86400
+        max_age = recover_module.EVIDENCE_MAX_ANALYSIS_AGE_SECONDS
         stale = self._attrs(2 * 86400, 1)
         self.assertIsNone(recover_module._entry_for(
             "swift-backup.apk", SHA_BRAVE, stale,
@@ -506,11 +582,22 @@ class UnsafeFreshnessRecoveryTests(unittest.TestCase):
         self.assertIsNotNone(entry)
         self.assertEqual(entry["verdict"], "unsafe")
         old_clean = self._attrs(30 * 86400, 0)
-        entry = recover_module._entry_for(
+        self.assertIsNone(recover_module._entry_for(
             "app.apk", SHA_TASKER, old_clean,
-            now=now, max_age=max_age, reanalyzed=False)
+            now=now, max_age=max_age, reanalyzed=True,
+            analysis_id="analysis-1"))
+        recent_clean = self._attrs(3600, 0)
+        self.assertIsNone(recover_module._entry_for(
+            "app.apk", SHA_TASKER, recent_clean,
+            now=now, max_age=max_age, reanalyzed=False))
+        entry = recover_module._entry_for(
+            "app.apk", SHA_TASKER, recent_clean,
+            now=now, max_age=max_age, reanalyzed=True,
+            analysis_id="analysis-1")
         self.assertIsNotNone(entry)
         self.assertEqual(entry["verdict"], "clean")
+        self.assertEqual(
+            entry["method"], "reanalyzed (recovered at release gate)")
 
 
 

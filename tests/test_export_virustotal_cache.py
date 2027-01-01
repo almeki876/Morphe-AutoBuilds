@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import tempfile
 import time
@@ -83,101 +85,85 @@ def _production_cache() -> dict[str, ScanResult]:
 
 
 class ExportVirusTotalCacheTests(unittest.TestCase):
-    def test_exports_only_portable_cache(self):
-        # Production shape (D7): full ScanResult dicts built via
-        # _cache_payload, keyed by real 64-hex SHA-256 -- not the
-        # {"verdict": "clean"} stubs keyed "abc"/"def" used before,
-        # which no production loader could ever have accepted.
-        cache = _production_cache()
-        portable = _cache_payload(cache)
-        payload = {"title": "scan", "cache": portable}
+    """Fresh rule: export never carries a verdict, whatever the
+    report contains; the empty v1 shape is kept for asset handling."""
+
+    def _export(self, payload):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             report = root / "report.json"
             output = root / "cache.json"
             report.write_text(json.dumps(payload), encoding="utf-8")
-
             count = export_virustotal_cache.export_cache(report, output)
             exported = json.loads(output.read_text(encoding="utf-8"))
+        return count, exported
 
-        # Unsafe verdicts are never persisted/exported: every
-        # later scan must make a fresh query/re-analysis.
-        self.assertEqual(count, 1)
-        self.assertEqual(exported, portable)
-        self.assertEqual(
-            exported,
-            {
-                "version": 1,
-                "results": {SHA_CLEAN: asdict(cache[SHA_CLEAN])},
-            },
-        )
-
-    def test_exported_cache_round_trips_through_parse_cache_payload(self):
-        # The contract the old stub test could not catch violations
-        # of: every exported entry must survive the production cache
-        # loader (_parse_cache_payload requires all ScanResult
-        # fields, sha/key agreement, a self-consistent verdict, and
-        # a fresh last_analysis_date).
+    def test_exports_no_verdicts(self):
         cache = _production_cache()
-        payload = {"cache": _cache_payload(cache)}
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            report = root / "report.json"
-            output = root / "cache.json"
-            report.write_text(json.dumps(payload), encoding="utf-8")
+        payload = {"title": "scan", "cache": _cache_payload(cache)}
+        count, exported = self._export(payload)
+        self.assertEqual(count, 0)
+        self.assertEqual(exported, {"version": 1, "results": {}})
 
-            count = export_virustotal_cache.export_cache(report, output)
-            exported = json.loads(output.read_text(encoding="utf-8"))
-
-        self.assertEqual(count, 1)
-        loaded = _parse_cache_payload(exported)
-        self.assertEqual(set(loaded), {SHA_CLEAN})
-        self.assertEqual(len(loaded), 1)
-        for sha, original in ((SHA_CLEAN, cache[SHA_CLEAN]),):
-            parsed = loaded[sha]
-            self.assertEqual(parsed, original)
-            self.assertEqual(asdict(parsed), asdict(original))
-            self.assertEqual(parsed.verdict, original.verdict)
-            self.assertEqual(parsed.malicious, original.malicious)
-            self.assertEqual(parsed.suspicious, original.suspicious)
-            self.assertEqual(parsed.last_analysis_date, original.last_analysis_date)
-
-    def test_invalid_and_expired_entries_are_filtered_out(self):
-        # C3-05/C5-13: the export is re-uploaded as the next release's
-        # cache asset, so it applies the loader's validation instead
-        # of perpetuating entries no loader would accept.
+    def test_stale_report_entries_are_dropped(self):
+        # A stale report still carrying cache entries (clean,
+        # unsafe, expired, stub) exports none of them.
         cache = _production_cache()
-        portable = _cache_payload(cache)
-        stale = _scan_result(
-            sha256="3" * 64, file="oldapp-morphe-arm64-v8a.apk",
-            malicious=0, suspicious=0,
-        )
-        stale_entry = asdict(stale)
-        stale_entry["last_analysis_date"] = int(time.time()) - 200 * 86400
-        portable["results"]["3" * 64] = stale_entry
-        portable["results"]["4" * 64] = {"sha256": "4" * 64}  # stub
-        payload = {"cache": portable}
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            report = root / "report.json"
-            output = root / "cache.json"
-            report.write_text(json.dumps(payload), encoding="utf-8")
+        results = {sha: asdict(r) for sha, r in cache.items()}
+        results["3" * 64] = {"sha256": "3" * 64}
+        count, exported = self._export(
+            {"cache": {"version": 1, "results": results}})
+        self.assertEqual(count, 0)
+        self.assertEqual(exported, {"version": 1, "results": {}})
+        self.assertEqual(_parse_cache_payload(exported), {})
 
-            count = export_virustotal_cache.export_cache(report, output)
-            exported = json.loads(output.read_text(encoding="utf-8"))
+    def test_missing_cache_exports_empty(self):
+        count, exported = self._export({"results": []})
+        self.assertEqual(count, 0)
+        self.assertEqual(exported, {"version": 1, "results": {}})
 
-        self.assertEqual(count, 1)
-        self.assertEqual(set(exported["results"]), {SHA_CLEAN})
+    def test_portable_cache_always_empty(self):
+        # cache without results is a malformed payload: empty
+        # export, but with a warning, never silent.
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            exported = export_virustotal_cache.portable_cache(
+                {"cache": {"version": 1}})
+        self.assertEqual(exported, {"version": 1, "results": {}})
+        self.assertIn("::warning::", stderr.getvalue())
+        self.assertIn("invalid VirusTotal report payload",
+                      stderr.getvalue())
 
-    def test_rejects_missing_results_map(self):
-        with self.assertRaisesRegex(ValueError, "results map"):
-            export_virustotal_cache.portable_cache({"cache": {"version": 1}})
+    def test_portable_cache_ignores_unknown_version(self):
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            exported = export_virustotal_cache.portable_cache(
+                {"cache": {"version": 2, "results": {"x": {}}}})
+        self.assertEqual(exported, {"version": 1, "results": {}})
+        self.assertIn("::warning::", stderr.getvalue())
 
-    def test_rejects_unknown_cache_version(self):
-        with self.assertRaisesRegex(ValueError, "v1 portable cache"):
-            export_virustotal_cache.portable_cache(
-                {"cache": {"version": 2, "results": {}}}
-            )
+    def test_portable_cache_invalid_payload_warns(self):
+        for payload in (
+            ["not", "an", "object"],
+            {"results": {"not": "a list"}},
+            {"cache": "not-an-object"},
+            {"cache": {"version": 1, "results": []}},
+        ):
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                exported = export_virustotal_cache.portable_cache(payload)
+            self.assertEqual(
+                exported, {"version": 1, "results": {}}, payload)
+            self.assertIn("::warning::", stderr.getvalue(), payload)
+
+    def test_portable_cache_valid_payload_no_warning(self):
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            exported = export_virustotal_cache.portable_cache(
+                {"results": [], "failures": [],
+                 "cache": {"version": 1, "results": {}}})
+        self.assertEqual(exported, {"version": 1, "results": {}})
+        self.assertEqual(stderr.getvalue(), "")
 
 
 if __name__ == "__main__":

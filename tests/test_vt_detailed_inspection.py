@@ -29,6 +29,8 @@ def _item(filename, *, malicious=0, suspicious=0, undetected=65,
         "timeout": timeout,
         "failure": failure,
         "engines": engines or {},
+        "method": "uploaded",
+        "analysis_id": "analysis-1",
         "permalink": "https://www.virustotal.com/gui/file/" + sha,
         "last_analysis_date": int(time.time()) - 60,
     }
@@ -100,7 +102,9 @@ class BaseGateInspectionTests(unittest.TestCase):
     def _run_gate(self, item):
         inspections = []
         exclusions = virustotal_gate.compute_exclusions(
-            {"results": [item], "failures": []},
+            {"results": [item], "failures": [],
+             "provenance": {
+                 "scan_started_at": int(time.time()) - 3600}},
             [("youtube", "morphe")],
             inspections_out=inspections,
         )

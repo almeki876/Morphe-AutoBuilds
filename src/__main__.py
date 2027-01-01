@@ -405,6 +405,35 @@ def _resolve_patch_flags(
     return enables, disables
 
 
+def _reject_disable_only_on_non_morphe(
+    cli_ver: str,
+    enables: list[str],
+    disables: list[str],
+    app_name: str,
+) -> None:
+    """Fail closed on a disable-only selection for non-Morphe CLIs.
+
+    Disable-only (no enables, some disables) is proven only on the
+    Morphe CLI (run 53082850062, zalo/kazexor: -d alone kept the
+    bundle defaults minus the disabled patch).  On every other CLI
+    kind the same flag shape is unproven and plausibly wrong:
+    v5plus/reseam select explicitly (reseam is --preset none plus
+    --enable, so disable-only would select nothing), and v4/legacy
+    spell disable as the exclude flag -e next to include -i.
+    Silently emitting it could widen the selection to bundle
+    defaults (the disabled patch runs) or narrow it to nothing;
+    neither may ship unnoticed (2027-01-01 judicial finding).
+    """
+    if not enables and disables and cli_ver != "morphe":
+        raise BuildFailure(
+            "PATCH_SELECTION_FAILED",
+            f"disable-only patch selection for {app_name} is only "
+            f"proven on the Morphe CLI, not on {cli_ver!r}; refusing "
+            "to guess whether it keeps bundle defaults minus the "
+            "disabled patch(es)",
+        )
+
+
 def _build_patch_flags(
     app_name: str,
     source: str,
@@ -623,6 +652,7 @@ def _build_patch_flags(
         _, disables = _resolve_patch_flags(
             [], list(patch_config.disable), enable_flag, disable_flag
         )
+        _reject_disable_only_on_non_morphe(cli_ver, [], disables, app_name)
         logging.info(
             "ℹ️  No explicit patch allowlist for %s; using patch bundle "
             "defaults with %d disable(s)",
@@ -658,6 +688,9 @@ def _build_patch_flags(
             f"{patches_txt.name} for {app_name}; refusing to "
             "fall back to bundle-default patch selection",
         )
+    _reject_disable_only_on_non_morphe(
+        cli_ver, enables_fb, disables_fb, app_name
+    )
 
     logging.info(
         "📋 Patch selection from %s (fallback): %d enable(s), %d disable(s)",

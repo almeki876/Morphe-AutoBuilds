@@ -39,11 +39,12 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 from scripts.virustotal_report import (
-    cache_max_age_seconds,
     derive_verdict,
     effective_max_age_seconds,
     inspect_tolerated_pup,
+    is_fresh_analysis_in_run,
     is_passing_verdict,
+    provenance_scan_started_at,
 )
 
 
@@ -144,20 +145,32 @@ def _counts_parseable(item: dict[str, Any]) -> bool:
     return True
 
 
-def _effective_verdict(item: dict[str, Any]) -> str:
+def _effective_verdict(
+    item: dict[str, Any], scan_started_at: object = None
+) -> str:
     """A report item's verdict, recomputed — never the stored string.
 
     Freshness is enforced where results ENTER the pipeline (scanner,
-    cache loader, report merge) AND re-applied here as defence in
-    depth (PDCA P-88): a report that reaches the gate without the
-    merge -- a stripped draft's recovered report, a manual run, a
-    future route -- must not let a stale or dateless clean verdict
-    ship.  The limit is the same cache_max_age_seconds() every
-    other consumer applies, so an entry the merge would drop cannot
-    pass the gate; the merge-to-gate gap is minutes against a
-    90-day default limit.
+    report merge) AND re-applied here as defence in depth
+    (PDCA P-88): a report that reaches the gate without the merge
+    -- a stripped draft's recovered report, a manual run, a future
+    route -- must not let a stale or dateless clean verdict ship.
+    Fresh proof is method uploaded/reanalyzed + analysis_id AND
+    last_analysis_date >= provenance.scan_started_at - clock skew
+    (2027-01-01 judicial order): method/id alone do not prove the
+    analysis started in this run, and a report whose provenance
+    carries no scan_started_at withholds every row.  Callers pass
+    the payload's scan_started_at; omitting it withholds.
     """
     if not _counts_parseable(item):
+        return "unknown"
+    # Fresh rule (2027-01-01): a row without proof of an analysis
+    # started in this run (method uploaded/reanalyzed + non-empty
+    # analysis_id + last_analysis_date at/after the provenance
+    # scan start, minus clock skew) is unknown and withholds,
+    # whatever its counts -- hash-lookup, cache, previous-run and
+    # scan-start-less rows never ship.
+    if not is_fresh_analysis_in_run(item, scan_started_at):
         return "unknown"
     # HQ2 #20 + P-88: a missing, malformed, future-dated, or stale
     # analysis date is not evidence.  A future date never expires
@@ -176,19 +189,18 @@ def _effective_verdict(item: dict[str, Any]) -> str:
         timeout=_count(item, "timeout"),
     )
     date = item.get("last_analysis_date")
-    # Unsafe evidence expires after 1 day, not the 90-day clean
-    # window: an older unsafe row is not evidence either way.
-    # (Reuse of an unsafe verdict across runs is blocked at the
-    # scanner/cache/recovery entry points, which always make a
-    # fresh query/re-analysis; here unsafe only ever withholds.)
+    # Evidence windows (separate from zero reuse): unsafe rows
+    # expire after 1 day, other rows after 2 days; an older row
+    # is not evidence either way.  Reuse across runs is blocked
+    # at the scanner/merge/recovery entry points, which always
+    # start a fresh upload/reanalysis; here unsafe only ever
+    # withholds.
     if (
         isinstance(date, bool)
         or not isinstance(date, (int, float))
         or not 0 <= float(date) <= time.time() + 300
         or time.time() - float(date)
-        > effective_max_age_seconds(
-            verdict, cache_max_age_seconds(), evidence=True
-        )
+        > effective_max_age_seconds(verdict, evidence=True)
     ):
         return "unknown"
     return verdict
@@ -212,7 +224,9 @@ _VERDICT_WEIGHT = {
 }
 
 
-def _descriptive_verdict(item: dict[str, Any]) -> str:
+def _descriptive_verdict(
+    item: dict[str, Any], scan_started_at: object = None
+) -> str:
     """The verdict recorded for a withheld pair, in report vocabulary.
 
     The gate decision itself uses :func:`derive_verdict`'s
@@ -222,7 +236,7 @@ def _descriptive_verdict(item: dict[str, Any]) -> str:
     (A clean-tolerated item passes the gate and never reaches this
     function as a non-clean item.)
     """
-    derived = _effective_verdict(item)
+    derived = _effective_verdict(item, scan_started_at)
     if derived == "unsafe":
         if _count(item, "malicious") > 0:
             return "malicious"
@@ -390,6 +404,7 @@ def _inspect_tolerated_items(
     base_items: list[dict[str, Any]],
     require_base_evidence: bool,
     inspections_out: list[dict[str, Any]] | None,
+    scan_started_at: object = None,
 ) -> list[str]:
     """Detailed-inspect every clean-tolerated item (B-4, all paths).
 
@@ -400,7 +415,7 @@ def _inspect_tolerated_items(
     failures: list[str] = []
     seen: set[str] = set()
     for item in matched:
-        if _effective_verdict(item) != "clean-tolerated":
+        if _effective_verdict(item, scan_started_at) != "clean-tolerated":
             continue
         # Identical duplicate entries are one detection, inspected
         # and recorded once; distinct duplicates (different engine
@@ -596,11 +611,12 @@ def inspection_evidence_gaps(
         else [(str(app), str(source)) for app, source in shipping_pairs]
     )
     tolerated: set[tuple[str, str]] = set()
+    scan_started_at = provenance_scan_started_at(report_payload)
     results = (report_payload or {}).get("results")
     for item in results if isinstance(results, list) else []:
         if not isinstance(item, dict):
             continue
-        if _effective_verdict(item) != "clean-tolerated":
+        if _effective_verdict(item, scan_started_at) != "clean-tolerated":
             continue
         filename = str(item.get("file") or "")
         if pairs is not None and not any(
@@ -672,6 +688,9 @@ def compute_exclusions(
     recovery_notes = payload.get("recovery_notes")
     if not isinstance(recovery_notes, list):
         recovery_notes = []
+    # Fresh date proof: every row must date at/after this run's
+    # scan start; no scan_started_at in provenance withholds all.
+    scan_started_at = provenance_scan_started_at(payload)
 
     exclusions: list[Exclusion] = []
     for app_name, source in pairs:
@@ -763,7 +782,11 @@ def compute_exclusions(
             continue
 
         non_clean = [
-            item for item in matched if not is_passing_verdict(_effective_verdict(item))
+            item
+            for item in matched
+            if not is_passing_verdict(
+                _effective_verdict(item, scan_started_at)
+            )
         ]
         # B-4: a tolerated single-engine generic PUP on the base
         # gate needs detailed inspection before it may ship
@@ -776,6 +799,7 @@ def compute_exclusions(
             base_items=[],
             require_base_evidence=False,
             inspections_out=inspections_out,
+            scan_started_at=scan_started_at,
         )
         if inspection_failures:
             non_clean = non_clean or matched[:1]
@@ -783,7 +807,7 @@ def compute_exclusions(
             verdict = (
                 "unsafe"
                 if inspection_failures
-                else _descriptive_verdict(non_clean[0])
+                else _descriptive_verdict(non_clean[0], scan_started_at)
                 if non_clean
                 else "unknown"
             )

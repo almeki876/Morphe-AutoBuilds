@@ -892,20 +892,9 @@ jobs:
       # on the downstream jobs).  The leg's outputs upload in
       # ONE step after the VT finalize step (Upload Download Leg
       # Outputs below).
-      - name: Restore VirusTotal Hash Cache
-        if: success() && github.event.inputs.verify_mode != 'download-probe'
-        id: vt-cache-restore
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: .cache/virustotal
-          # The key must be unique per matrix leg (A2-F01): the matrix
-          # is (app x source) and Actions caches are immutable, so two
-          # sources of one app saving under one app-only key raced and
-          # silently lost each other's hash-cache updates.
-          key: virustotal-hash-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.app_name }}-${{ matrix.source }}
-          restore-keys: |
-            virustotal-hash-v1-${{ runner.os }}-${{ matrix.app_name }}-${{ matrix.source }}-
-
+      # No VirusTotal hash-cache restore (2027-01-01 fresh rule:
+      # every leg uploads and analyses fresh this run; a cached
+      # verdict is never reused).
       - name: Start Concurrent VirusTotal Base APK Scan
         if: success() && github.event.inputs.verify_mode != 'download-probe'
         env:
@@ -923,7 +912,7 @@ jobs:
           VT_POLL_INTERVAL_SECONDS: '30'
           VT_ANALYSIS_TIMEOUT_SECONDS: '2700'
           VT_MAX_RETRIES: '6'
-          VT_MAX_ANALYSIS_AGE_DAYS: '90'
+          VT_RELEASE_CACHE: 'false'
           # Daily VT API usage ledger (committed state file). The
           # scanner records its consumption here; the create-release
           # recovery step records into the same ledger, which the
@@ -939,7 +928,6 @@ jobs:
             (
               python3 -m scripts.scan_virustotal \
                 --directory base-apk-input \
-                --cache ./.cache/virustotal/hash-results.json \
                 --title "VirusTotal base APK scan results (before patching)" \
                 --markdown vt-results/virustotal_base_results.md \
                 --json vt-results/virustotal_base_results.json > vt-scan.log 2>&1
@@ -992,27 +980,17 @@ jobs:
       # its outputs (AO-WF-03): file existence is not completion. If
       # the scanner is still running past the capped wait, the finalize
       # script terminates its process tree and reports
-      # vt_completed=false, which skips the cache save and the report
-      # upload below for this matrix job (the app is then withheld by
-      # the create-release VT gate, fail-closed).
+      # vt_completed=false; the pending vt-report chunk (analysis IDs
+      # written before polling) still uploads below so recovery can
+      # poll this run's analyses, and the create-release VT gate
+      # withholds the app if no fresh verdict lands (fail-closed).
       - name: Finalize VirusTotal Scan
         id: vt-finalize
         if: always() && steps.download-apk.outcome == 'success' && github.event.inputs.verify_mode != 'download-probe'
         run: bash .github/scripts/finalize-vt-scan.sh
 
-      - name: Save VirusTotal Hash Cache
-        if: always() && steps.vt-finalize.outputs.vt_completed == 'true' && hashFiles('.cache/virustotal/hash-results.json') != '' && github.event.inputs.verify_mode != 'download-probe'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: .cache/virustotal
-          # Content-addressed (E7-L5): the key commits to the cache
-          # file's contents, so an unchanged cache saves under an
-          # already-existing key (a no-op) and a changed cache creates
-          # exactly one new entry — instead of one new entry per leg
-          # per run churning the 10 GB cache quota. The `if:` above
-          # already requires hash-results.json to exist, so hashFiles
-          # never evaluates empty here.
-          key: virustotal-hash-v1-${{ runner.os }}-${{ matrix.app_name }}-${{ matrix.source }}-${{ hashFiles('.cache/virustotal/hash-results.json') }}
+      # No VirusTotal hash-cache save (fresh rule: verdicts are
+      # never persisted for reuse by a later run).
 
       # API-call reduction (2026-12-11): the leg's download
       # status, provider outcomes, base-input metadata,
@@ -1024,8 +1002,7 @@ jobs:
       # process re-resolving the draft against the installation
       # quota.  Base entries ride only on a successful download
       # (and then the base APK asset is required); VT entries
-      # only when the scan completed, exactly as the separate
-      # steps gated them.  The download status is always required.
+      # whenever the pending/report chunk exists (see below).  The download status is always required.
       - name: Upload Download Leg Outputs
         if: always() && github.event.inputs.verify_mode != 'download-probe'
         env:
@@ -1058,7 +1035,13 @@ jobs:
               --asset-glob-required
             )
           fi
-          if [ "$VT_COMPLETED" = "true" ] && [ -f vt-results/virustotal_base_results.json ]; then
+          # The vt-report chunk rides even when the scan was
+          # terminated at the wait cap: it carries the pending
+          # analysis_id+hash records written before polling, so
+          # release-gate recovery can poll the analyses this run
+          # started.  The scanner writes it atomically, and the
+          # finalize step above already stopped the scanner.
+          if [ -f vt-results/virustotal_base_results.json ]; then
             args+=(--optional-entry-glob 'vt-report=vt-results/*')
           fi
           python3 -m scripts.draft_release upload-bundle "${args[@]}"

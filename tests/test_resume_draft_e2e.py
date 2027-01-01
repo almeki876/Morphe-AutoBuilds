@@ -250,7 +250,7 @@ def _vt_entry(app: str, source: str, *, verdict: str = "clean",
         "timeout": 0,
         "failure": 0,
         "unsupported": 0,
-        "method": "cache",
+        "method": "uploaded",
         "engines": {},
         "permalink": "https://example.invalid/vt",
         "last_analysis_date": int(time.time()),
@@ -288,6 +288,7 @@ def _leg_assets(
             "run_id": "4242",
             "run_attempt": "1",
             "release_tag": TAG,
+            "scan_started_at": int(time.time()) - 3600,
         },
     }
     manifest = {
@@ -580,6 +581,7 @@ class ResumeDraftE2ETests(unittest.TestCase):
             "provenance": {
                 "run_id": "4242", "run_attempt": "1",
                 "release_tag": TAG,
+                "scan_started_at": int(time.time()) - 3600,
             },
         }
         harness.add_assets({
@@ -724,6 +726,7 @@ class PublishedResumeVtTests(unittest.TestCase):
                 "provenance": {
                     "run_id": "4242", "run_attempt": "1",
                     "release_tag": TAG,
+                    "scan_started_at": int(time.time()) - 3600,
                 },
             },
         }
@@ -815,6 +818,7 @@ class InspectionEvidenceTests(unittest.TestCase):
             "provenance": {
                 "run_id": "1", "run_attempt": "1",
                 "release_tag": TAG,
+                "scan_started_at": int(time.time()) - 3600,
             },
         }), encoding="utf-8")
         evidence = root / "virustotal_inspections.json"
