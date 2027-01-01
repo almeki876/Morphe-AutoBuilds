@@ -45,7 +45,9 @@ from scripts import check_dispatch_quota  # noqa: E402
 # All configured legs, including the 3 paid/oversize legs skipped
 # with recorded reasons (2026-12-26).  The Obtainium bulk catalog
 # lists every leg; a full build only builds the unskipped ones.
-TOTAL_LEGS = 141
+# 2027-01-01: 147 + 10 kazexor legs (12-app comparison) = 157.
+# tests/test_kazexor_12apps_20270101.py pins this to the config.
+TOTAL_LEGS = 157
 FULL_RUN_LEGS = TOTAL_LEGS - 3
 
 

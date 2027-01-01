@@ -199,6 +199,20 @@
    "aliases": []
   },
   {
+   "id": "booking",
+   "name": "Booking",
+   "package": "com.booking",
+   "icon": null,
+   "accent": null,
+   "category": "Travel",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.booking",
+   "searchUrl": "https://morphe-patches.software/?app=com.booking",
+   "aliases": []
+  },
+  {
    "id": "brave",
    "name": "Brave",
    "package": "com.brave.browser",
@@ -420,6 +434,20 @@
    "description": "Use powerful, industry-leading AI tools to generate visual charts from any data",
    "playStoreUrl": "https://play.google.com/store/apps/details?id=com.microsoft.office.excel",
    "searchUrl": "https://morphe-patches.software/?app=com.microsoft.office.excel",
+   "aliases": []
+  },
+  {
+   "id": "facebook-lite",
+   "name": "Facebook Lite",
+   "package": "com.facebook.lite",
+   "icon": null,
+   "accent": null,
+   "category": "Social",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.facebook.lite",
+   "searchUrl": "https://morphe-patches.software/?app=com.facebook.lite",
    "aliases": []
   },
   {
@@ -695,6 +723,20 @@
    "aliases": []
   },
   {
+   "id": "instagram",
+   "name": "Instagram",
+   "package": "com.instagram.android",
+   "icon": null,
+   "accent": null,
+   "category": "Social",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.instagram.android",
+   "searchUrl": "https://morphe-patches.software/?app=com.instagram.android",
+   "aliases": []
+  },
+  {
    "id": "kahoot",
    "name": "Kahoot!",
    "package": "no.mobitroll.kahoot.android",
@@ -807,6 +849,20 @@
    "aliases": []
   },
   {
+   "id": "locket",
+   "name": "Locket Widget",
+   "package": "com.locket.Locket",
+   "icon": null,
+   "accent": null,
+   "category": "Social",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.locket.Locket",
+   "searchUrl": "https://morphe-patches.software/?app=com.locket.Locket",
+   "aliases": []
+  },
+  {
    "id": "macrodroid",
    "name": "Macrodroid",
    "package": "com.arlosoft.macrodroid",
@@ -832,6 +888,20 @@
    "description": "MEGA is Cloud Storage with secure always-on privacy.",
    "playStoreUrl": "https://play.google.com/store/apps/details?id=mega.privacy.android.app",
    "searchUrl": "https://morphe-patches.software/?app=mega.privacy.android.app",
+   "aliases": []
+  },
+  {
+   "id": "messenger",
+   "name": "Messenger",
+   "package": "com.facebook.orca",
+   "icon": null,
+   "accent": null,
+   "category": "Communication",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.facebook.orca",
+   "searchUrl": "https://morphe-patches.software/?app=com.facebook.orca",
    "aliases": []
   },
   {
@@ -1647,6 +1717,20 @@
    "searchUrl": "https://morphe-patches.software/?app=jp.japanpost.jp_bank.bankbookapp",
    "aliases": [],
    "iconSource": "Google Play og:image"
+  },
+  {
+   "id": "zalo",
+   "name": "Zalo",
+   "package": "com.zing.zalo",
+   "icon": null,
+   "accent": null,
+   "category": "Communication",
+   "installs": null,
+   "androidTv": false,
+   "description": "",
+   "playStoreUrl": "https://play.google.com/store/apps/details?id=com.zing.zalo",
+   "searchUrl": "https://morphe-patches.software/?app=com.zing.zalo",
+   "aliases": []
   }
  ],
  "bundles": [
@@ -17195,6 +17279,126 @@
    "patchRecordTag": "2026.12.25.1307",
    "patchRecordExact": true,
    "patchRecordStatus": "exact"
+  },
+  {
+   "app": "booking",
+   "bundle": "kazexor",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": null,
+   "supportedVersion": "71.8.1"
+  },
+  {
+   "app": "facebook-lite",
+   "bundle": "kazexor",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": null,
+   "supportedVersion": "543.0.0.6.108"
+  },
+  {
+   "app": "gmail",
+   "bundle": "kazexor",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": null,
+   "supportedVersion": "2026.11.09.1019722178.Release"
+  },
+  {
+   "app": "google-maps",
+   "bundle": "kazexor",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": null,
+   "supportedVersion": "26.50.01.1037654286"
+  },
+  {
+   "app": "instagram",
+   "bundle": "kazexor",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": null,
+   "supportedVersion": "459.1.0.56.68"
+  },
+  {
+   "app": "locket",
+   "bundle": "kazexor",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": null,
+   "supportedVersion": "2.6.2"
+  },
+  {
+   "app": "messenger",
+   "bundle": "kazexor",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": null,
+   "supportedVersion": "591.1.0.72.94"
+  },
+  {
+   "app": "soundcloud",
+   "bundle": "kazexor",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": null,
+   "supportedVersion": "2026.12.04-release"
+  },
+  {
+   "app": "spotify",
+   "bundle": "kazexor",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": null,
+   "supportedVersion": "9.2.8.2987"
+  },
+  {
+   "app": "zalo",
+   "bundle": "kazexor",
+   "version": null,
+   "updatedAt": null,
+   "status": "Not yet built",
+   "downloads": [],
+   "patches": [],
+   "excludedPatches": [],
+   "obtainium": null,
+   "supportedVersion": "26.12.01"
   }
  ]
 }

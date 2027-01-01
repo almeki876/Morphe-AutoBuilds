@@ -59,6 +59,30 @@ WARN_ALLOW = {
     # Samsung Keyboard is not listed on Google Play (Galaxy Store
     # only), so no Play icon can be fetched.
     "アイコンなし: Samsung Keyboard",
+    # 2027-01-01 kazexor 12-app addition: ten new legs are
+    # unreleased until their first target build publishes.
+    # Remove each pair once its leg shows OK in the catalog
+    # (capcut x kveld9 precedent, removed 2026-12-29).
+    "未リリース?: booking×kazexor",
+    "パッチ記録なし: booking×kazexor",
+    "未リリース?: facebook-lite×kazexor",
+    "パッチ記録なし: facebook-lite×kazexor",
+    "未リリース?: gmail×kazexor",
+    "パッチ記録なし: gmail×kazexor",
+    "未リリース?: google-maps×kazexor",
+    "パッチ記録なし: google-maps×kazexor",
+    "未リリース?: instagram×kazexor",
+    "パッチ記録なし: instagram×kazexor",
+    "未リリース?: locket×kazexor",
+    "パッチ記録なし: locket×kazexor",
+    "未リリース?: messenger×kazexor",
+    "パッチ記録なし: messenger×kazexor",
+    "未リリース?: soundcloud×kazexor",
+    "パッチ記録なし: soundcloud×kazexor",
+    "未リリース?: spotify×kazexor",
+    "パッチ記録なし: spotify×kazexor",
+    "未リリース?: zalo×kazexor",
+    "パッチ記録なし: zalo×kazexor",
 }
 
 

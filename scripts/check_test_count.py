@@ -371,7 +371,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # parse_candidate letter-name round-trip (+11:
 # test_fix1784_20261229)
 # -- floor 3408 + 11 = 3419.
-MINIMUM_DISCOVERED_TESTS = 3419
+# 2027-01-01 kazexor 12-app leg addition (+4:
+# test_kazexor_12apps_20270101 registration coherence)
+# -- floor 3419 + 4 = 3423.
+MINIMUM_DISCOVERED_TESTS = 3423
 
 
 def count_discovered(root: Path = ROOT) -> int:

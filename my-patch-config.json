@@ -1267,6 +1267,56 @@
       "app_name": "macrodroid",
       "source": "rushiranpise",
       "disable": []
+    },
+    {
+      "app_name": "booking",
+      "source": "kazexor",
+      "disable": []
+    },
+    {
+      "app_name": "facebook-lite",
+      "source": "kazexor",
+      "disable": []
+    },
+    {
+      "app_name": "gmail",
+      "source": "kazexor",
+      "disable": []
+    },
+    {
+      "app_name": "google-maps",
+      "source": "kazexor",
+      "disable": []
+    },
+    {
+      "app_name": "instagram",
+      "source": "kazexor",
+      "disable": []
+    },
+    {
+      "app_name": "locket",
+      "source": "kazexor",
+      "disable": []
+    },
+    {
+      "app_name": "messenger",
+      "source": "kazexor",
+      "disable": []
+    },
+    {
+      "app_name": "soundcloud",
+      "source": "kazexor",
+      "disable": []
+    },
+    {
+      "app_name": "spotify",
+      "source": "kazexor",
+      "disable": []
+    },
+    {
+      "app_name": "zalo",
+      "source": "kazexor",
+      "disable": []
     }
   ]
 }
