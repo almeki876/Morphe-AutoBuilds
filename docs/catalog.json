@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2027-01-01T11:19:27+09:00",
+ "generatedAt": "2027-01-01T11:34:52+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -2243,7 +2243,7 @@
    "url": "https://github.com/icysymmetra/tiktok-patches-for-morphe",
    "repo": "icysymmetra/tiktok-patches-for-morphe",
    "author": "icysymmetra",
-   "stars": 513,
+   "stars": 514,
    "description": "This repository is a Morphe patch source for TikTok.  It continues the work from earlier community TikTok patch sets, including ReVanced, with the patches adapted for Morphe and tested against newer TikTok builds. The current target version is TikTok 46.2.3",
    "avatar": "https://avatars.githubusercontent.com/u/131003867?v=4&s=128",
    "accent": "#512f40",
