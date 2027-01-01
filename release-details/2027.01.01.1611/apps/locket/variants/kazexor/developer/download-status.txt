@@ -1,0 +1,33 @@
+app=locket
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53104598875
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 07:12:40 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-01 07:12:41 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 07:12:43 cli: INFO: Package name: com.locket.Locket
+2027-01-01 07:12:43 cli: Most common compatible versions:
+2027-01-01 07:12:43 cli: 	2.6.2 [versionCodes: ARM64_V8A=688] (135 patches)
+2027-01-01 07:12:43 cli: 	2.6.0 (119 patches)
+2027-01-01 07:12:43 cli: 
+2027-01-01 07:12:43 list-versions for com.locket.Locket took 3.2s
+2027-01-01 07:12:43 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.locket.Locket', 'Most common compatible versions:', '\t2.6.2 [versionCodes: ARM64_V8A=688] (135 patches)', '\t2.6.0 (119 patches)']
+2027-01-01 07:12:43 CLI parsed compatible versions: ['688 (2.6.2)', '2.6.0']
+2027-01-01 07:12:51 APKPure history metadata status=200 package=com.locket.Locket
+2027-01-01 07:12:51 APKPure history metadata found 20 release row(s) for com.locket.Locket
+2027-01-01 07:12:51 ✓ APKPure resolved patch-required Android identity 688 (2.6.2) -> 688 (2.6.2) via history API
+2027-01-01 07:12:51 ✓ APKPure resolved patch-required Android identity 2.6.0 -> 684 (2.6.0) via history API
+2027-01-01 07:12:51 🧩 Patch-compatible release identities for locket: 688 (2.6.2), 684 (2.6.0)
+2027-01-01 07:12:54 📦 APK cache hit (GitHub): com.locket.Locket 2.6.2 profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-01 07:12:55 Observed signer certificate SHA-256 for cached-locket-v2.6.2.apks: f7dd2c755cbbdf342b216c453e76e2ffcb34d688e5f91499bec0341648cbcb16
+2027-01-01 07:12:55 SIGNER_FIRST_OBSERVATION app=locket provider=unknown signer=f7dd2c755cbbdf342b216c453e76e2ffcb34d688e5f91499bec0341648cbcb16 date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 07:12:56 Japanese resources: present (aapt resource configuration)
+2027-01-01 07:12:56 🪪 Verified APK identity: package=com.locket.Locket versionName=2.6.2 versionCode=688
+2027-01-01 07:12:56 🧾 Recorded base APK source: locket 2.6.2 -> GitHub Base APK Cache (restored from cache)
+2027-01-01 07:12:56 ⚡ Exact Base APK cache hit for locket v2.6.2; skipping Google Play, Tailscale, and mirror providers
+2027-01-01 07:12:56 Downloaded locket v2.6.2 from the provider chain into base-apk-input/locket-kazexor-arm64-v8a.apks
+EOF
