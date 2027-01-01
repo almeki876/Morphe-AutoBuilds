@@ -34,6 +34,15 @@ APP_STATUS_FILE = Path("Morphe-AutoBuilds-App-Status.md")
 APP_STATUS_JA_FILE = Path("Morphe-AutoBuilds-App-Status.ja.md")
 BUILD_RESULTS_DIR = Path("build-results")
 VERSION_CODE_FLOORS_FILE = Path("version-code-floors.json")
+VT_USAGE_LEDGER_FILE = Path("virustotal-api-usage.json")
+SIGNER_REGISTRY_FILE = Path("signer-observations.json")
+# Committed-state files the create-release job updated and handed
+# over via persist-inputs.  The publish loop below resets the tree
+# to origin/main, which used to wipe the unpacked copies before
+# any commit step could see them (2027-01-01: the VT ledger fold
+# of +46 and 10 signer first-observations were silently lost and
+# persist reported "State already current").
+COMMITTED_STATE_HANDOFF_FILES = (VT_USAGE_LEDGER_FILE, SIGNER_REGISTRY_FILE)
 _RECORDED_WITHHELD: set[tuple[str, str]] | None = None
 _RECORDED_EXCLUDED: set[tuple[str, str]] | None = None
 _MISSING = object()
@@ -1515,6 +1524,428 @@ def _git(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
     )
 
 
+def _read_json_object(path: Path) -> dict | None:
+    if not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise RuntimeError(
+            f"committed-state handoff file {path} is unreadable: "
+            f"{error}; refusing to drop it silently"
+        ) from error
+    if not isinstance(payload, dict):
+        raise RuntimeError(
+            f"committed-state handoff file {path} is not a JSON object"
+        )
+    return payload
+
+
+def _head_json_object(path: Path, ref: str = "HEAD") -> dict:
+    """The committed (``ref``) version of ``path``; {} when absent."""
+    shown = _git("show", f"{ref}:{path}", check=False)
+    if shown.returncode != 0:
+        return {}
+    try:
+        payload = json.loads(shown.stdout or "{}")
+    except ValueError:
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def _ledger_counts(payload: dict) -> dict[tuple[str, str], int]:
+    counts: dict[tuple[str, str], int] = {}
+    days = payload.get("days")
+    if not isinstance(days, dict):
+        return counts
+    for day, entry in days.items():
+        if not isinstance(entry, dict):
+            continue
+        by_source = entry.get("by_source")
+        if not isinstance(by_source, dict):
+            continue
+        for source, count in by_source.items():
+            if isinstance(count, int) and not isinstance(count, bool):
+                counts[(str(day), str(source))] = count
+    return counts
+
+
+def _merge_history_chronological(
+    fresh: dict, snapshot_history: set[str], cap: int
+) -> list:
+    """Append snapshot records after fresh history (time order).
+
+    Sorted-string merge + cap drops records by count/hash order,
+    not age, and can evict the current run's records.
+    """
+    existing = fresh.get("fold_history")
+    merged: list = list(existing) if isinstance(existing, list) else []
+    seen = {
+        json.dumps(record, sort_keys=True)
+        for record in merged
+        if isinstance(record, (dict, str))
+    }
+    for record in sorted(snapshot_history):
+        if record not in seen:
+            merged.append(json.loads(record))
+    return merged[-cap:]
+
+
+def _history_keys(payload: dict) -> set[str]:
+    history = payload.get("fold_history") if isinstance(payload, dict) else None
+    if not isinstance(history, list):
+        return set()
+    return {
+        json.dumps(record, sort_keys=True)
+        for record in history
+        if isinstance(record, (dict, str))
+    }
+
+
+def _capture_committed_state_handoff() -> dict:
+    """Capture this run's ledger/signer delta before any reset.
+
+    The persist job unpacks the create-release copies over the
+    checkout, so the working tree holds base+delta while HEAD holds
+    the base.  The delta (not the whole file) is what must survive
+    the publish loop's reset to fresh origin/main, so a concurrent
+    ledger/signer commit on main is merged, not overwritten.
+    """
+    handoff: dict = {
+        "ledger_delta": {},
+        "ledger_snapshot": {},
+        "ledger_fold_tag": "",
+        "ledger_history": set(),
+        "signer": None,
+        "signer_fold_tag": "",
+        "signer_history": set(),
+    }
+    # The create-release ledger commit runs before persist: when
+    # it succeeded, origin/main already carries base+delta and
+    # re-applying the HEAD-based delta would double-count
+    # (judicial reproduction 2027-01-01: 52 -> 98).  Fetch first
+    # and treat origin/main as the landed truth per key: a key
+    # origin already covers needs no delta; a key it does not
+    # cover gets the full snapshot-minus-base delta (the commit
+    # is atomic, so partial inclusion cannot happen).
+    _git("fetch", "origin", "main", check=False)
+    ledger = _read_json_object(VT_USAGE_LEDGER_FILE)
+    if ledger is not None:
+        base_payload = _head_json_object(VT_USAGE_LEDGER_FILE)
+        base = _ledger_counts(base_payload)
+        origin_payload = _head_json_object(
+            VT_USAGE_LEDGER_FILE, "origin/main"
+        )
+        snapshot_counts = _ledger_counts(ledger)
+        handoff["ledger_snapshot"] = snapshot_counts
+        # Only this run's fold records: subset判定 against the
+        # whole history breaks once the cap drops old records.
+        handoff["ledger_history"] = (
+            _history_keys(ledger) - _history_keys(base_payload)
+        )
+        if isinstance(ledger.get("last_fold_tag"), str):
+            handoff["ledger_fold_tag"] = ledger["last_fold_tag"]
+        # Landed判定 is fold history, never counts: a concurrent
+        # run can push origin's count past our snapshot without
+        # our delta in it (judicial reproduction: snapshot 52,
+        # origin 56 from another run, true total 102).
+        landed = bool(handoff["ledger_history"]) and (
+            handoff["ledger_history"] <= _history_keys(origin_payload)
+        )
+        if not landed:
+            for key, count in snapshot_counts.items():
+                delta = count - base.get(key, 0)
+                if delta > 0:
+                    handoff["ledger_delta"][key] = delta
+    signer = _read_json_object(SIGNER_REGISTRY_FILE)
+    if signer is not None:
+        handoff["signer"] = (
+            _head_json_object(SIGNER_REGISTRY_FILE),
+            signer,
+        )
+        if isinstance(signer.get("last_fold_tag"), str):
+            handoff["signer_fold_tag"] = signer["last_fold_tag"]
+        handoff["signer_history"] = _history_keys(signer) - _history_keys(
+            handoff["signer"][0]
+        )
+    return handoff
+
+
+def _apply_committed_state_handoff(handoff: dict) -> bool:
+    """Merge the captured delta into the post-reset files.
+
+    Returns True when a file changed.  Raises when a positive
+    ledger delta does not land -- delta present, ledger unchanged
+    must fail loudly, never publish green with accounting lost.
+    """
+    changed = False
+    delta: dict[tuple[str, str], int] = handoff.get("ledger_delta") or {}
+    snapshot_counts: dict[tuple[str, str], int] = (
+        handoff.get("ledger_snapshot") or {}
+    )
+    if delta:
+        fresh = _read_json_object(VT_USAGE_LEDGER_FILE) or {
+            "version": 1,
+            "days": {},
+        }
+        days = fresh.get("days")
+        if not isinstance(days, dict):
+            raise RuntimeError(
+                f"{VT_USAGE_LEDGER_FILE} on main has an unknown shape; "
+                "refusing to drop the VT usage delta silently"
+            )
+        before = _ledger_counts(fresh)
+        # Idempotence by fold history, never counts: fresh
+        # already carrying the snapshot's fold records means our
+        # commit landed; a concurrent run's larger count without
+        # our records must still receive the delta.
+        snapshot_history = handoff.get("ledger_history") or set()
+        if snapshot_history and snapshot_history <= _history_keys(fresh):
+            delta = {}
+        for (day, source), count in sorted(delta.items()):
+            entry = days.setdefault(day, {"by_source": {}, "total": 0})
+            if not isinstance(entry, dict) or not isinstance(
+                entry.get("by_source"), dict
+            ):
+                raise RuntimeError(
+                    f"{VT_USAGE_LEDGER_FILE} day {day} has an unknown "
+                    "shape; refusing to drop the VT usage delta"
+                )
+            entry["by_source"][source] = (
+                int(entry["by_source"].get(source) or 0) + count
+            )
+            entry["total"] = sum(
+                value
+                for value in entry["by_source"].values()
+                if isinstance(value, int)
+            )
+        # Retention parity with record_vt_api_usage (31 days):
+        # never resurrect a pruned day via an old delta.
+        if days:
+            import datetime
+
+            newest = max(
+                datetime.date.fromisoformat(day) for day in days
+            )
+            cutoff = newest - datetime.timedelta(days=30)
+            for day in list(days):
+                if datetime.date.fromisoformat(day) < cutoff:
+                    del days[day]
+        fold_tag = handoff.get("ledger_fold_tag") or ""
+        if fold_tag:
+            fresh["last_fold_tag"] = fold_tag
+        snapshot_history = handoff.get("ledger_history") or set()
+        if snapshot_history:
+            fresh["fold_history"] = _merge_history_chronological(
+                fresh, set(snapshot_history), 500
+            )
+        VT_USAGE_LEDGER_FILE.write_text(
+            json.dumps(fresh, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        after = _ledger_counts(
+            _read_json_object(VT_USAGE_LEDGER_FILE) or {}
+        )
+        # Retention-pruned days legitimately do not land.
+        import datetime as _datetime
+
+        newest_day = max(
+            (day for day, _ in list(delta) + list(after)),
+            default=None,
+        )
+        cutoff_day = None
+        if newest_day is not None:
+            cutoff_day = (
+                _datetime.date.fromisoformat(newest_day)
+                - _datetime.timedelta(days=30)
+            ).isoformat()
+        for key, count in delta.items():
+            if cutoff_day is not None and key[0] < cutoff_day:
+                continue
+            if after.get(key, 0) - before.get(key, 0) < count:
+                raise RuntimeError(
+                    f"VT usage delta {key} +{count} did not land in "
+                    f"{VT_USAGE_LEDGER_FILE}"
+                )
+        if delta:
+            changed = True
+    signer_pair = handoff.get("signer")
+    if signer_pair:
+        base, snapshot = signer_pair
+        fresh = _read_json_object(SIGNER_REGISTRY_FILE) or {"apps": {}}
+        signer_history = handoff.get("signer_history") or set()
+        if signer_history and signer_history <= _history_keys(fresh):
+            return changed  # already landed; never double-count
+        merged = _merge_signer_registry(base, snapshot, fresh)
+        if signer_history:
+            fresh["fold_history"] = _merge_history_chronological(
+                fresh, set(signer_history), 2000
+            )
+            merged = True
+        fold_tag = handoff.get("signer_fold_tag") or ""
+        if fold_tag and fresh.get("last_fold_tag") != fold_tag:
+            # Only stamp when the snapshot fold is represented;
+            # _merge_signer_registry is idempotent, so stamping a
+            # no-op merge still records that this tag landed.
+            fresh["last_fold_tag"] = fold_tag
+            merged = True
+        if merged:
+            SIGNER_REGISTRY_FILE.write_text(
+                json.dumps(fresh, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+            changed = True
+    return changed
+
+
+def _signer_list(record: dict) -> list[str]:
+    signers = record.get("signer_sha256")
+    if isinstance(signers, str):
+        signers = [signers]
+    if not isinstance(signers, list):
+        return []
+    return sorted(
+        {str(value) for value in signers if isinstance(value, str)}
+    )
+
+
+def _obs_count(record: dict) -> int | None:
+    value = record.get("observations")
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value
+
+
+def _merge_signer_registry(base: dict, snapshot: dict, fresh: dict) -> bool:
+    """Fold snapshot-minus-base signer observations into ``fresh``.
+
+    Only providers the snapshot actually changed against ``base``
+    are merged, so a provider deleted on main is not resurrected
+    by an unchanged snapshot copy.  A provider whose signer set
+    the snapshot replaced (record_signer_observation resets the
+    entry) wins wholesale when fresh still holds the base record;
+    when fresh already covers the snapshot (create-release commit
+    landed, persist re-run) the merge is a no-op instead of
+    double-counting observations.  The ``changes`` SIGNER_CHANGE
+    records merge by deduplicated union.
+    """
+    changed = False
+    fresh_apps = fresh.setdefault("apps", {})
+    if not isinstance(fresh_apps, dict):
+        raise RuntimeError(
+            f"{SIGNER_REGISTRY_FILE} on main has an unknown shape; "
+            "refusing to drop signer observations silently"
+        )
+    # changes: union of snapshot records not already in fresh.
+    snap_changes = snapshot.get("changes") if isinstance(snapshot, dict) else None
+    if isinstance(snap_changes, list) and snap_changes:
+        fresh_changes = fresh.setdefault("changes", [])
+        if not isinstance(fresh_changes, list):
+            raise RuntimeError(
+                f"{SIGNER_REGISTRY_FILE} changes is not a list; "
+                "refusing to drop SIGNER_CHANGE records silently"
+            )
+        for record in snap_changes:
+            if record not in fresh_changes:
+                fresh_changes.append(record)
+                changed = True
+    base_apps = base.get("apps") if isinstance(base, dict) else {}
+    snap_apps = snapshot.get("apps") if isinstance(snapshot, dict) else {}
+    if not isinstance(snap_apps, dict):
+        return changed
+    if not isinstance(base_apps, dict):
+        base_apps = {}
+    for app, snap_entry in snap_apps.items():
+        if not isinstance(snap_entry, dict):
+            continue
+        snap_providers = snap_entry.get("providers")
+        if not isinstance(snap_providers, dict):
+            continue
+        base_entry = base_apps.get(app)
+        base_providers = (
+            base_entry.get("providers")
+            if isinstance(base_entry, dict)
+            else {}
+        )
+        if not isinstance(base_providers, dict):
+            base_providers = {}
+        for provider, snap_record in snap_providers.items():
+            if not isinstance(snap_record, dict):
+                continue
+            base_record = base_providers.get(provider)
+            if not isinstance(base_record, dict):
+                base_record = {}
+            if snap_record == base_record:
+                continue  # unchanged: never resurrect deletions
+            fresh_entry = fresh_apps.setdefault(app, {"providers": {}})
+            if not isinstance(fresh_entry, dict):
+                continue
+            fresh_providers = fresh_entry.setdefault("providers", {})
+            if not isinstance(fresh_providers, dict):
+                continue
+            fresh_record = fresh_providers.get(provider)
+            if not isinstance(fresh_record, dict):
+                fresh_record = {}
+            snap_signers = _signer_list(snap_record)
+            base_signers = _signer_list(base_record)
+            fresh_signers = _signer_list(fresh_record)
+            snap_obs = _obs_count(snap_record)
+            base_obs = _obs_count(base_record)
+            fresh_obs = _obs_count(fresh_record)
+            # Already landed (create-release commit / re-run):
+            # fresh covers the snapshot, adding delta would
+            # double-count.
+            if fresh_record == snap_record:
+                continue  # identical record already on main
+            replaced = bool(base_record) and snap_signers != base_signers
+            if replaced and fresh_signers == base_signers:
+                # Snapshot replaced the recorded signer and fresh
+                # still holds the base: snapshot record wins
+                # wholesale (old signer must not be unioned back).
+                if fresh_providers.get(provider) != snap_record:
+                    fresh_providers[provider] = dict(snap_record)
+                    changed = True
+                continue
+            if not fresh_record:
+                fresh_providers[provider] = dict(snap_record)
+                changed = True
+                continue
+            delta_obs = (
+                snap_obs - base_obs
+                if snap_obs is not None and base_obs is not None
+                else snap_obs
+                if snap_obs is not None and not base_record
+                else 0
+            )
+            if delta_obs and delta_obs > 0:
+                merged_obs = (fresh_obs or 0) + delta_obs
+                if fresh_record.get("observations") != merged_obs:
+                    fresh_record["observations"] = merged_obs
+                    changed = True
+            merged_signers = sorted(set(fresh_signers) | set(snap_signers))
+            if fresh_record.get("signer_sha256") != merged_signers:
+                fresh_record["signer_sha256"] = merged_signers
+                changed = True
+            for field, pick in (("first_seen", min), ("last_seen", max)):
+                values = [
+                    str(value)
+                    for value in (
+                        fresh_record.get(field),
+                        snap_record.get(field),
+                    )
+                    if isinstance(value, str) and value
+                ]
+                if values and fresh_record.get(field) != pick(values):
+                    fresh_record[field] = pick(values)
+                    changed = True
+            if "seeded_from" not in fresh_record and (
+                "seeded_from" in snap_record
+            ):
+                fresh_record["seeded_from"] = snap_record["seeded_from"]
+                changed = True
+    return changed
+
+
 def _publish_success_outputs_to_main(
     baseline: dict,
     desired: dict,
@@ -1529,6 +1960,9 @@ def _publish_success_outputs_to_main(
     """
     _git("config", "user.name", "github-actions[bot]")
     _git("config", "user.email", "github-actions[bot]@users.noreply.github.com")
+    # Capture the create-release ledger/signer delta BEFORE the
+    # first reset wipes the unpacked copies (2027-01-01 loss).
+    handoff = _capture_committed_state_handoff()
 
     last_error = ""
     for attempt in range(1, attempts + 1):
@@ -1543,6 +1977,7 @@ def _publish_success_outputs_to_main(
         # directory is untracked and survives the reset).
         _advance_provider_health()
         _advance_version_code_floors()
+        _apply_committed_state_handoff(handoff)
         releases = _refresh_direct_download_catalog()
         _refresh_obtainium_catalog(releases=releases)
         _refresh_app_status_catalog()
@@ -1560,6 +1995,7 @@ def _publish_success_outputs_to_main(
             str(APP_STATUS_FILE),
             str(APP_STATUS_JA_FILE),
             str(VERSION_CODE_FLOORS_FILE),
+            *(str(path) for path in COMMITTED_STATE_HANDOFF_FILES if path.exists()),
         )
 
         staged = _git(
@@ -1578,6 +2014,7 @@ def _publish_success_outputs_to_main(
             str(APP_STATUS_FILE),
             str(APP_STATUS_JA_FILE),
             str(VERSION_CODE_FLOORS_FILE),
+            *(str(path) for path in COMMITTED_STATE_HANDOFF_FILES if path.exists()),
             check=False,
         )
         if staged.returncode == 0:

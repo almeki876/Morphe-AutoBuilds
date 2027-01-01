@@ -76,35 +76,103 @@ def _load_events(path: Path) -> list[dict]:
     return events
 
 
+def _event_fingerprint(event: dict, fold_tag: str = "") -> str:
+    import hashlib
+
+    canonical = json.dumps(
+        {
+            "app": event["app"],
+            "provider": event["provider"],
+            "signer_sha256": sorted(event["signer_sha256"]),
+            "date": event["date"] or "",
+            "fold_tag": fold_tag,
+        },
+        sort_keys=True,
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def aggregate(
-    delta_dir: Path = DELTA_DIR, registry: Path = REGISTRY
+    delta_dir: Path = DELTA_DIR,
+    registry: Path = REGISTRY,
+    fold_tag: str | None = None,
 ) -> int:
-    """Fold every delta under ``delta_dir``; return events folded."""
+    """Fold every delta under ``delta_dir``; return events folded.
+
+    Idempotence is per event: the registry carries a
+    ``fold_history`` of event fingerprints.  A re-run / resume
+    re-dispatch folds only events history has not recorded, so
+    the same tag with a genuinely new observation still lands,
+    and a zero-event fold stamps nothing.  All deltas are
+    validated before any fold, and the fold lands atomically
+    via a temp copy, so a malformed delta cannot leave a
+    partial fold that a re-run would double-count.
+    """
+    if fold_tag is None:
+        fold_tag = os.environ.get("RELEASE_TAG", "").strip()
     if not delta_dir.is_dir():
         print("No signer observation deltas collected; registry untouched.")
         return 0
+    # Validate everything before folding anything.
+    events: list[dict] = []
+    for path in sorted(delta_dir.rglob("*.json")):
+        events.extend(_load_events(path))
+    payload: dict = {}
+    if registry.is_file():
+        try:
+            loaded = json.loads(registry.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            raise ValueError(
+                f"signer registry {registry} is unreadable: {error}"
+            ) from error
+        if isinstance(loaded, dict):
+            payload = loaded
+    history = payload.get("fold_history")
+    if not isinstance(history, list):
+        history = []
+    recorded = {
+        str(record.get("fp") or "")
+        if isinstance(record, dict)
+        else str(record)
+        for record in history
+    }
+    pending: list[dict] = []
+    seen: set[str] = set()
+    for event in events:
+        fingerprint = _event_fingerprint(event, fold_tag)
+        if fingerprint in recorded or fingerprint in seen:
+            continue
+        seen.add(fingerprint)
+        pending.append(event)
+    if pending and not fold_tag:
+        raise ValueError(
+            "RELEASE_TAG is unset but signer observation deltas "
+            "exist; refusing to fold without a fold tag "
+            "(fail-closed gate evidence)."
+        )
+    if not pending:
+        print(
+            "No un-folded signer observation deltas; registry "
+            "untouched (idempotent re-run)."
+        )
+        return 0
     # The fold must not re-emit deltas into this job's workspace.
     os.environ.pop("MORPHE_SIGNER_DELTA_PATH", None)
-    seen: set[tuple[str, str, tuple[str, ...], str]] = set()
+    temporary = registry.with_name(registry.name + ".fold-tmp")
+    if registry.is_file():
+        temporary.write_text(
+            registry.read_text(encoding="utf-8"), encoding="utf-8"
+        )
+    elif temporary.exists():
+        temporary.unlink()
     folded = 0
-    for path in sorted(delta_dir.rglob("*.json")):
-        for event in _load_events(path):
-            key = (
-                event["app"],
-                event["provider"],
-                tuple(sorted(event["signer_sha256"])),
-                event["date"] or "",
-            )
-            if key in seen:
-                # The same leg delta restored twice (artifact plus
-                # draft fallback) must not double-count.
-                continue
-            seen.add(key)
+    try:
+        for event in pending:
             decision = record_signer_observation(
                 event["app"],
                 event["provider"],
                 event["signer_sha256"],
-                path=registry,
+                path=temporary,
                 today=event["date"],
             )
             folded += 1
@@ -112,8 +180,26 @@ def aggregate(
                 f"Signer observation folded: app={decision.app_name} "
                 f"provider={decision.provider} action={decision.action}"
             )
+        updated = json.loads(temporary.read_text(encoding="utf-8"))
+        updated["fold_history"] = (
+            list(history)
+            + [
+                {"tag": fold_tag, "fp": fingerprint}
+                for fingerprint in sorted(seen)
+            ]
+        )[-2000:]
+        if fold_tag:
+            updated["last_fold_tag"] = fold_tag
+        temporary.write_text(
+            json.dumps(updated, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        temporary.replace(registry)
+    except BaseException:
+        if temporary.exists():
+            temporary.unlink()
+        raise
     return folded
-
 
 def main() -> int:
     try:

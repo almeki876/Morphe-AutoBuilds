@@ -39,19 +39,93 @@ from scripts.virustotal_report import (
 )
 
 def _write_vt_usage_delta(delta_path: Path, requests: int) -> None:
-    """Write the per-leg VT usage delta file (PDCA P-63)."""
+    """Accumulate the per-leg VT usage delta file (PDCA P-63).
+
+    ``record_scan_vt_usage`` is called once per flush with only the
+    increment since the previous flush.  Overwriting the delta file
+    with that increment (the old behaviour) silently dropped every
+    earlier flush from the tail aggregation, undercounting the
+    ledger.  Accumulate per (day, source) instead; the entries
+    shape also survives a scan crossing UTC midnight.
+    """
     try:
         import datetime
 
+        day = datetime.datetime.now(datetime.timezone.utc).strftime(
+            "%Y-%m-%d"
+        )
+        entries: dict[tuple[str, str], int] = {}
+        if delta_path.is_file():
+            try:
+                payload = json.loads(
+                    delta_path.read_text(encoding="utf-8")
+                )
+                raw_entries = (
+                    payload.get("entries")
+                    if isinstance(payload, dict)
+                    else None
+                )
+                if isinstance(raw_entries, list):
+                    iterable = raw_entries
+                elif isinstance(payload, dict) and "requests" in payload:
+                    iterable = [payload]  # legacy version-1 shape
+                else:
+                    raise ValueError("unknown delta shape")
+                for item in iterable:
+                    if not isinstance(item, dict):
+                        raise ValueError("delta entry is not an object")
+                    count = item["requests"]
+                    if (
+                        isinstance(count, bool)
+                        or not isinstance(count, int)
+                        or count < 0
+                    ):
+                        raise ValueError(f"bad requests value {count!r}")
+                    key = (
+                        str(item["day"]),
+                        str(item.get("source") or "scan"),
+                    )
+                    entries[key] = entries.get(key, 0) + count
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                # Fail closed: resetting accumulated consumption
+                # with a warning silently undercounts the ledger.
+                # Quarantine a marker the aggregate step raises on,
+                # then fail loudly here too.
+                quarantine = delta_path.with_name(
+                    delta_path.stem + ".corrupt.json"
+                )
+                try:
+                    quarantine.write_text(
+                        json.dumps(
+                            {"corrupt_delta": str(delta_path),
+                             "error": str(error)},
+                            indent=2,
+                        ) + "\n",
+                        encoding="utf-8",
+                    )
+                except OSError:
+                    pass
+                raise RuntimeError(
+                    f"Existing VT usage delta {delta_path} is "
+                    f"unreadable ({error}); refusing to reset "
+                    "accumulated consumption silently."
+                ) from error
+        key = (day, "scan")
+        entries[key] = entries.get(key, 0) + requests
         delta_path.write_text(
             json.dumps(
                 {
-                    "version": 1,
-                    "day": datetime.datetime.now(
-                        datetime.timezone.utc
-                    ).strftime("%Y-%m-%d"),
-                    "requests": requests,
-                    "source": "scan",
+                    "version": 2,
+                    "entries": [
+                        {
+                            "day": entry_day,
+                            "requests": count,
+                            "source": source,
+                        }
+                        for (entry_day, source), count in sorted(
+                            entries.items()
+                        )
+                    ],
                 },
                 indent=2,
             )
@@ -69,9 +143,10 @@ def record_scan_vt_usage(requests: int) -> None:
     file the workflow points at the repository root) and is shared
     with the recovery path. ``record_vt_api_usage`` is provided by
     ``scripts.virustotal_report``; when it is not present yet (the
-    batches land separately), warn once and continue — usage
-    accounting must never block or fail a scan. A corrupt ledger is
-    likewise a warning, never a silent reset.
+    batches land separately), warn once and continue.  A corrupt
+    per-leg delta is fail-closed (2027-01-01): it quarantines a
+    marker for the aggregate step and raises, withholding the
+    leg instead of silently undercounting the ledger.
     """
     if requests <= 0:
         return

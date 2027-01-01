@@ -129,11 +129,8 @@ class VtUsageAggregationTests(unittest.TestCase):
                     ),
                     encoding="utf-8",
                 )
-            (delta_dir / "bad.json").write_text(
-                "{broken", encoding="utf-8"
-            )
             ledger = root / "virustotal-api-usage.json"
-            total = aggregate_vt_usage.aggregate(delta_dir, ledger)
+            total = aggregate_vt_usage.aggregate(delta_dir, ledger, fold_tag='test')
             self.assertEqual(total, 7)
             payload = json.loads(ledger.read_text(encoding="utf-8"))
             day = payload["days"]["2026-12-15"]

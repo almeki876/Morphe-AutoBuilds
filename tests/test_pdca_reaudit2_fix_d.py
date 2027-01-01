@@ -83,7 +83,7 @@ class SignerDeltaTransportTests(unittest.TestCase):
             delta_dir.mkdir(parents=True)
             (delta_dir / delta.name).write_bytes(delta.read_bytes())
             folded = aggregate_signer_observations.aggregate(
-                root / "signer-observations", tail_registry
+                root / "signer-observations", tail_registry, fold_tag="test"
             )
             self.assertEqual(folded, 1)
             registry = json.loads(tail_registry.read_text())
@@ -134,7 +134,7 @@ class SignerDeltaTransportTests(unittest.TestCase):
                     ),
                     encoding="utf-8",
                 )
-            aggregate_signer_observations.aggregate(delta_dir, registry)
+            aggregate_signer_observations.aggregate(delta_dir, registry, fold_tag='test')
             data = json.loads(registry.read_text())
             entry = data["apps"]["example"]["providers"]["apkmirror"]
             # Deterministic order (sorted paths): first delta wins,
@@ -159,7 +159,7 @@ class SignerDeltaTransportTests(unittest.TestCase):
             )
             with self.assertRaises(ValueError):
                 aggregate_signer_observations.aggregate(
-                    root / "signer-observations", registry
+                    root / "signer-observations", registry, fold_tag="test"
                 )
 
     def test_delta_rides_leg_meta_bundle(self) -> None:
@@ -406,7 +406,7 @@ class WorkflowWiringTests(unittest.TestCase):
         # Create-release and resume collect + fold the deltas.
         self.assertIn("vt-usage,signer-observations", workflow)
         self.assertIn(
-            "download-results,signer-observations", workflow
+            "download-results,vt-usage,signer-observations", workflow
         )
         self.assertEqual(
             workflow.count(

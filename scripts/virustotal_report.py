@@ -639,6 +639,8 @@ def record_vt_api_usage(
     recorded = datetime.date.fromisoformat(day)
     limit = vt_daily_warn_threshold() if threshold is None else threshold
     days: dict[str, Any] = {}
+    last_fold_tag = ""
+    fold_history: list = []
     if path.is_file():
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
@@ -655,6 +657,10 @@ def record_vt_api_usage(
                 f"VirusTotal API usage ledger {path} has an unknown shape"
             )
         days = payload["days"]
+        if isinstance(payload.get("last_fold_tag"), str):
+            last_fold_tag = payload["last_fold_tag"]
+        if isinstance(payload.get("fold_history"), list):
+            fold_history = payload["fold_history"]
     cutoff = recorded - datetime.timedelta(
         days=VT_API_USAGE_RETENTION_DAYS - 1
     )
@@ -695,7 +701,20 @@ def record_vt_api_usage(
     temporary = path.with_name(path.name + ".tmp")
     temporary.write_text(
         json.dumps(
-            {"version": VT_API_USAGE_VERSION, "days": pruned},
+            {
+                "version": VT_API_USAGE_VERSION,
+                "days": pruned,
+                **(
+                    {"last_fold_tag": last_fold_tag}
+                    if last_fold_tag
+                    else {}
+                ),
+                **(
+                    {"fold_history": fold_history}
+                    if fold_history
+                    else {}
+                ),
+            },
             ensure_ascii=False,
             indent=2,
             sort_keys=True,

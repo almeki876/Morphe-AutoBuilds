@@ -1020,6 +1020,7 @@ jobs:
             --entry-glob 'download-status=download-status/*.txt'
             --optional-entry-glob 'provider-outcomes=provider-outcomes/*.json'
             --optional-entry-glob 'vt-usage=vt-usage-delta.json'
+            --optional-entry-glob 'vt-usage=vt-usage-delta.corrupt.json'
             --optional-entry-glob 'signer-observations=signer-observations-delta.json'
           )
           if [ "$DOWNLOAD_OUTCOME" = "success" ]; then
@@ -2122,9 +2123,14 @@ jobs:
 
       # PDCA P-63: fold every download leg's scan-side VT delta
       # into the daily ledger once, here in the tail job that
-      # commits it.  Best-effort telemetry: never blocks publish.
+      # commits it.  No continue-on-error: a positive delta that
+      # does not land in the ledger fails this step loudly
+      # (2027-01-01 the fold landed and the commit paths then
+      # silently lost it; delta-present/ledger-unchanged must
+      # never publish green).
       - name: Aggregate VirusTotal Scan Usage
-        continue-on-error: true
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
         run: python3 scripts/aggregate_vt_usage.py
 
       # Reaudit-2 P-05: fold every download leg's signer
@@ -2135,6 +2141,8 @@ jobs:
       # a malformed delta stops finalization instead of silently
       # dropping the observation.
       - name: Aggregate Signer Observations
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
         run: python3 scripts/aggregate_signer_observations.py
 
       - name: Mark Collect Phase Done
@@ -2327,26 +2335,39 @@ jobs:
           EXPECTED_MATRIX: ${{ needs.prepare-matrix.outputs.matrix }}
         run: python3 -m scripts.create_release
 
-      # No persist job runs after a resume, so commit the VT API
-      # usage ledger update here. Best-effort: a push race warns
-      # instead of failing the publish.
+      # Commit the VT API usage ledger and signer registry updates
+      # here as well as via persist: on 2027-01-01 this step
+      # committed only the ledger, rebased without --autostash
+      # over the unstaged signer changes, failed, and warned the
+      # +46 fold away.  Both files, --autostash, bounded retry,
+      # and a visible ::error:: (never a silent warning) on loss.
       - name: Commit VirusTotal Usage Ledger
         if: always()
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ -z "$(git status --porcelain -- virustotal-api-usage.json)" ]; then
-            echo "VT usage ledger unchanged."
+          state_files="virustotal-api-usage.json signer-observations.json"
+          if [ -z "$(git status --porcelain -- $state_files)" ]; then
+            echo "VT usage ledger and signer registry unchanged."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local credential.helper '!f() { test "$1" = get && { echo username=x-access-token; echo "password=$GH_TOKEN"; }; }; f'
-          git add -- virustotal-api-usage.json
-          git commit -m "chore: record VirusTotal API usage [skip ci]"
-          git pull --rebase origin main && git push origin HEAD:main \
-            || echo "::warning::VT usage ledger push failed; usage accounting for this resume is lost."
+          for f in $state_files; do
+            if [ -f "$f" ]; then git add -- "$f"; fi
+          done
+          git commit -m "chore: record VirusTotal API usage and signer observations [skip ci]"
+          pushed=false
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then pushed=true; break; fi
+            echo "::warning::VT ledger push attempt $attempt rejected; rebasing and retrying."
+            git pull --rebase --autostash origin main || break
+          done
+          if [ "$pushed" != "true" ]; then
+            echo "::error::VT usage ledger / signer registry push failed after retries; the folded accounting is lost unless persist lands it."
+            exit 1
+          fi
 
       # Finalization deleted every ci-transfer-* asset from the draft,
       # so the persist job (which runs after this job) can no longer
@@ -2608,7 +2629,7 @@ jobs:
           RELEASE_TAG: ${{ github.event.inputs.resume_draft_tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 -m scripts.draft_release collect --root . --only apks,build-results,vt-chunks,base-manifests,download-results,signer-observations
+        run: python3 -m scripts.draft_release collect --root . --only apks,build-results,vt-chunks,base-manifests,download-results,vt-usage,signer-observations
 
       - name: Collect All APKs
         continue-on-error: true
@@ -2716,6 +2737,16 @@ jobs:
           python3 -m scripts.release_notes \
             --vt-results virustotal_base_results.json
 
+      # Fold the legs' scan-side VT deltas into the ledger here
+      # too: resume previously collected neither vt-usage nor
+      # committed the ledger its recovery step wrote, losing the
+      # accounting on every resume (same shape as the
+      # 2027-01-01 create-release loss).
+      - name: Aggregate VirusTotal Scan Usage
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.resume_draft_tag }}
+        run: python3 scripts/aggregate_vt_usage.py
+
       # Reaudit-2 P-05: fold the legs' signer observation deltas
       # into the registry and commit it.  Persist does not run
       # after a resume and finalization deletes the transfer
@@ -2727,6 +2758,7 @@ jobs:
         timeout-minutes: 15
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event.inputs.resume_draft_tag }}
         run: |
           python3 scripts/aggregate_signer_observations.py
           if [ -z "$(git status --porcelain -- signer-observations.json)" ]; then
@@ -2758,6 +2790,37 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: python3 -m scripts.create_release
 
+      # No persist job runs after a resume, so commit the VT API
+      # usage ledger and signer registry here (both files,
+      # --autostash, bounded retry, visible ::error:: on loss --
+      # the 2027-01-01 shape must not recur on this path either).
+      - name: Commit VirusTotal Usage Ledger
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state_files="virustotal-api-usage.json signer-observations.json"
+          if [ -z "$(git status --porcelain -- $state_files)" ]; then
+            echo "VT usage ledger and signer registry unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --local credential.helper '!f() { test "$1" = get && { echo username=x-access-token; echo "password=$GH_TOKEN"; }; }; f'
+          for f in $state_files; do
+            if [ -f "$f" ]; then git add -- "$f"; fi
+          done
+          git commit -m "chore: record VirusTotal API usage and signer observations [skip ci]"
+          pushed=false
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then pushed=true; break; fi
+            echo "::warning::VT ledger push attempt $attempt rejected; rebasing and retrying."
+            git pull --rebase --autostash origin main || break
+          done
+          if [ "$pushed" != "true" ]; then
+            echo "::error::VT usage ledger / signer registry push failed after retries; the folded accounting is lost."
+            exit 1
+          fi
 
   persist-successful-state:
     name: Persist Successful Upstream State
@@ -2905,6 +2968,20 @@ jobs:
         run: >-
           python3 scripts/save_successful_state.py
           --repair-floors-from-release-details
+
+      # 2027-01-01: the ledger/signer handoff was wiped by the
+      # state publisher's reset and this job reported "State
+      # already current".  Fail loudly if the snapshot delta is
+      # no longer in the working tree at commit time.  Placement
+      # note: this runs after Save Successful State published, so
+      # a failure here leaves state pushed and skips the seed
+      # commit; recovery is re-running this job (the apply is
+      # history-idempotent) or the next build's persist, never a
+      # manual ledger edit.
+      - name: Verify Committed-State Handoff Landed
+        env:
+          RELEASE_TAG: ${{ needs.prepare-release-tag.outputs.release_tag }}
+        run: python3 scripts/check_state_handoff.py
 
       - name: Commit State When Changed
         env:

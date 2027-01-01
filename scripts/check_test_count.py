@@ -401,8 +401,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # restore-scope equivalence x4, scan-start date proof x3,
 # previous-run pending x3, export invalid-payload warning
 # x2, same-hash concurrent upload dedupe x1)
-# -- floor 3457 + 13 = 3470.
-MINIMUM_DISCOVERED_TESTS = 3470
+# -- floor 3457 + 13 = 3470, +40 vt-ledger-handoff 2027-01-01 = 3510.
+MINIMUM_DISCOVERED_TESTS = 3510
 
 
 def count_discovered(root: Path = ROOT) -> int:

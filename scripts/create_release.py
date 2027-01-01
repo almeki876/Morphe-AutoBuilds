@@ -542,6 +542,17 @@ def snapshot_persist_inputs() -> Path:
     # PDCA P-02: the explicit excluded-pair hand-off rides the
     # snapshot so persist never advances an excluded leg.
     _snapshot_excluded_pairs()
+    # Committed-state files this job updated (VT usage ledger,
+    # signer registry) ride the snapshot from here, not only via
+    # the workflow's augment copy: on 2027-01-01 the fold landed
+    # (+46) but both commit paths lost it, and a snapshot that
+    # depends on a later workflow step copying these files is one
+    # skipped step away from the same silent loss.
+    for name in ("virustotal-api-usage.json", "signer-observations.json"):
+        source = Path(name)
+        if source.is_file():
+            PERSIST_INPUTS_DIR.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, PERSIST_INPUTS_DIR / name)
     return PERSIST_INPUTS_DIR
 
 

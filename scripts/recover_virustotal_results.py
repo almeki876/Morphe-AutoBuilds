@@ -699,6 +699,44 @@ def _record_usage(client: Any, usage_path: Path | None) -> None:
             flush=True,
         )
         return
+    # Fold-history record for the direct recovery delta: without
+    # it, a recovery-only run leaves last_fold_tag stale and the
+    # persist guard cannot tell this run's delta from a
+    # concurrent run's larger count.  Count is the cumulative
+    # (day, source) total after recording, so a same-tag
+    # re-recovery updates rather than double-counts landedness.
+    fold_tag = os.environ.get("RELEASE_TAG", "").strip()
+    if fold_tag:
+        try:
+            payload = json.loads(
+                usage_path.read_text(encoding="utf-8")
+            )
+            day_entry = payload["days"][summary["day"]]
+            cumulative = day_entry["by_source"]["recovery"]
+            history = payload.get("fold_history")
+            if not isinstance(history, list):
+                history = []
+            history.append(
+                {
+                    "tag": fold_tag,
+                    "file": "recovery-direct",
+                    "day": summary["day"],
+                    "source": "recovery",
+                    "count": cumulative,
+                }
+            )
+            payload["fold_history"] = history[-500:]
+            payload["last_fold_tag"] = fold_tag
+            usage_path.write_text(
+                json.dumps(payload, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print(
+                "::warning::VirusTotal recovery fold-history "
+                f"record not written: {error}",
+                flush=True,
+            )
     print(
         "VirusTotal API usage (daily ledger): "
         f"{summary['total']} request(s) on {summary['day']} "
