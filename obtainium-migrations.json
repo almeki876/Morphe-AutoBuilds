@@ -370,7 +370,13 @@
       "lastSeenReleaseTag": "2026-07-25_19-27-JST",
       "lastSeenAt": "2026-07-25T10:27:09Z",
       "oldFilter": "^instagram-.*-piko\\-patches-.*\\.apk$",
-      "replacements": []
+      "replacements": [
+        {
+          "source": "kazexor",
+          "name": "Instagram",
+          "filter": "^instagram-.*-kazexor-.*\\.apk$"
+        }
+      ]
     },
     {
       "app": "lightroom",
@@ -706,6 +712,11 @@
           "source": "2kshoka",
           "name": "SoundCloud (2kshoka)",
           "filter": "^soundcloud-.*-2kshoka-.*\\.apk$"
+        },
+        {
+          "source": "kazexor",
+          "name": "SoundCloud (kazexor)",
+          "filter": "^soundcloud-.*-kazexor-.*\\.apk$"
         }
       ]
     },
@@ -725,6 +736,11 @@
           "source": "2kshoka",
           "name": "SoundCloud (2kshoka)",
           "filter": "^soundcloud-.*-2kshoka-.*\\.apk$"
+        },
+        {
+          "source": "kazexor",
+          "name": "SoundCloud (kazexor)",
+          "filter": "^soundcloud-.*-kazexor-.*\\.apk$"
         }
       ]
     },
@@ -744,6 +760,11 @@
           "source": "2kshoka",
           "name": "SoundCloud (2kshoka)",
           "filter": "^soundcloud-.*-2kshoka-.*\\.apk$"
+        },
+        {
+          "source": "kazexor",
+          "name": "SoundCloud (kazexor)",
+          "filter": "^soundcloud-.*-kazexor-.*\\.apk$"
         }
       ]
     },

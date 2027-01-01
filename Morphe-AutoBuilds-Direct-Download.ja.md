@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2026-12-31 23:45 JST
+- 最終更新日時: 2027-01-01 11:17 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -68,7 +68,7 @@
 - [TikTok](#tiktok)
 - [Google Maps](#google-maps), [Gmail](#gmail), [Google Translate](#google-translate)
 - [Telegram](#telegram)
-- [Google Photos](#google-photos), [Netflix](#netflix)
+- [Google Photos](#google-photos), [Netflix](#netflix), [Booking](#booking), [Facebook Lite](#facebook-lite), [Gmail](#gmail), [Instagram](#instagram), [Locket Widget](#locket-widget), [Messenger](#messenger), [SoundCloud](#soundcloud), [Spotify](#spotify)
 - [Obsidian](#obsidian)
 - [Spotify](#spotify)
 - [Apple Music](#apple-music)
@@ -328,13 +328,13 @@
 
 ### Nova Launcher
 
-リリース `2026.12.23.0527`（8日前）
+リリース `2026.12.23.0527`（9日前）
 
 [Nova Launcher (arm64-v8a) v88600-8.8.6 · 2026-12-23](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/nova-arm64-v8a-morning-entree-v88600-8.8.6.apk)
 
 ### Sleep as Android
 
-リリース `2026.12.23.0527`（8日前）
+リリース `2026.12.23.0527`（9日前）
 
 [Sleep as Android (arm64-v8a) v20260616 · 2026-12-23](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.23.0527/sleep-as-android-arm64-v8a-morning-entree-v20260616.apk)
 
@@ -374,7 +374,7 @@
 
 ### SoundCloud
 
-リリース `2026.12.22.0718`（9日前）
+リリース `2026.12.22.0718`（10日前）
 
 [SoundCloud (arm64-v8a) v2026.11.20-release · 2026-12-22](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/soundcloud-arm64-v8a-v4n1x-v2026.11.20-release.apk)
 
@@ -572,13 +572,13 @@
 
 ### Xodo
 
-リリース `2026.12.24.0807`（7日前）
+リリース `2026.12.24.0807`（8日前）
 
 [Xodo (arm64-v8a) v11.5.0 · 2026-12-24](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0807/xodo-arm64-v8a-bholey-v11.5.0.apk)
 
 ### Speedtest
 
-リリース `2026.12.26.0235`（5日前）
+リリース `2026.12.26.0235`（6日前）
 
 [Speedtest (arm64-v8a) v7.1.6 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/speedtest-arm64-v8a-bholey-v7.1.6.apk)
 
@@ -586,7 +586,7 @@
 
 ### XRecorder
 
-リリース `2026.12.24.0859`（7日前）
+リリース `2026.12.24.0859`（8日前）
 
 [XRecorder (arm64-v8a) v2.5.6.1 · 2026-12-24](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0859/xrecorder-arm64-v8a-rimixyz-v2.5.6.1.apk)
 
@@ -674,7 +674,7 @@
 
 ### LINE
 
-リリース `2026.12.26.0235`（5日前）
+リリース `2026.12.26.0235`（6日前）
 
 [LINE (arm64-v8a) v26.20.0 · 2026-12-26](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.26.0235/line-arm64-v8a-andrewliang25-v26.20.0.apk)
 
@@ -682,7 +682,7 @@
 
 ### Fing
 
-リリース `2026.12.17.0750`（14日前）
+リリース `2026.12.17.0750`（15日前）
 
 [Fing (arm64-v8a) v12.12.0 · 2026-12-17](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.17.0750/fing-arm64-v8a-paresh-v12.12.0.apk)
 
@@ -702,7 +702,7 @@
 
 ### Brave Nightly
 
-リリース `2026.12.29.0918`（2日前）
+リリース `2026.12.29.0918`（3日前）
 
 [Brave Nightly (arm64-v8a) v1.104.31 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/brave-nightly-arm64-v8a-dh6k-v1.104.31.apk)
 
@@ -734,13 +734,13 @@
 
 ### ChatGPT
 
-リリース `2026.12.18.0403`（13日前）
+リリース `2026.12.18.0403`（14日前）
 
 [ChatGPT (universal) v1.2026.293 · 2026-11-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/chatgpt-universal-proteus-v1.2026.293.apk) · [ChatGPT (arm64-v8a) v1.2026.293 · 2026-12-18](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.18.0403/chatgpt-arm64-v8a-proteus-v1.2026.293.apk)
 
 ### Claude
 
-リリース `2026.12.18.0403`（13日前）
+リリース `2026.12.18.0403`（14日前）
 
 [Claude (arm64-v8a) v1.261023.20 · 2026-12-18](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.18.0403/claude-arm64-v8a-proteus-v1.261023.20.apk)
 
@@ -786,7 +786,7 @@
 
 ### TimeTree
 
-リリース `2026.12.22.0718`（9日前）
+リリース `2026.12.22.0718`（10日前）
 
 [TimeTree (arm64-v8a) v15.40.1 · 2026-12-22](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.22.0718/timetree-arm64-v8a-rico-v15.40.1.apk)
 
@@ -808,7 +808,7 @@
 
 ### XRecorder
 
-リリース `2026.12.24.0859`（7日前）
+リリース `2026.12.24.0859`（8日前）
 
 [XRecorder (arm64-v8a) v2.5.1.1 · 2026-12-24](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.24.0859/xrecorder-arm64-v8a-hoodles-v2.5.1.1.apk)
 
@@ -882,15 +882,63 @@
 
 ### Google Photos
 
-リリース `2026.12.31.2317`（0日前）
+リリース `2027.01.01.1102`（0日前）
 
-[Google Photos (arm64-v8a) v8.4.0.1038368332 · 2026-12-31](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.31.2317/google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk)
+[Google Photos (arm64-v8a) v8.4.0.1038368332 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk)
 
 ### Netflix
 
-リリース `2026.12.31.2317`（0日前）
+リリース `2027.01.01.1102`（0日前）
 
-[Netflix (arm64-v8a) v9.96.1-build-16-74920 · 2026-12-31](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.31.2317/netflix-arm64-v8a-kazexor-v9.96.1-build-16-74920.apk)
+[Netflix (arm64-v8a) v9.96.1-build-16-74920 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/netflix-arm64-v8a-kazexor-v9.96.1-build-16-74920.apk)
+
+### Booking
+
+リリース `2027.01.01.1102`（0日前）
+
+[Booking (arm64-v8a) v71.8.1 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/booking-arm64-v8a-kazexor-v71.8.1.apk)
+
+### Facebook Lite
+
+リリース `2027.01.01.1102`（0日前）
+
+[Facebook Lite (arm64-v8a) v543.0.0.6.108 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/facebook-lite-arm64-v8a-kazexor-v543.0.0.6.108.apk)
+
+### Gmail
+
+リリース `2027.01.01.1102`（0日前）
+
+[Gmail (arm64-v8a) v2026.11.09.1019722178.Release · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/gmail-arm64-v8a-kazexor-v2026.11.09.1019722178.Release.apk)
+
+### Instagram
+
+リリース `2027.01.01.1102`（0日前）
+
+[Instagram (arm64-v8a) v459.1.0.56.68 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/instagram-arm64-v8a-kazexor-v459.1.0.56.68.apk)
+
+### Locket Widget
+
+リリース `2027.01.01.1102`（0日前）
+
+[Locket Widget (arm64-v8a) v2.6.2 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/locket-arm64-v8a-kazexor-v2.6.2.apk)
+
+### Messenger
+
+リリース `2027.01.01.1102`（0日前）
+
+[Messenger (arm64-v8a) v590.0.0.61.199 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/messenger-arm64-v8a-kazexor-v590.0.0.61.199.apk)
+
+### SoundCloud
+
+リリース `2027.01.01.1102`（0日前）
+
+[SoundCloud (arm64-v8a) v2026.12.04-release · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/soundcloud-arm64-v8a-kazexor-v2026.12.04-release.apk)
+
+### Spotify
+
+リリース `2027.01.01.1102`（0日前）
+
+[Spotify (arm64-v8a) v9.2.8.2987 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/spotify-arm64-v8a-kazexor-v9.2.8.2987.apk)
 
 ## [patchlab](https://github.com/stivencop-lab/PatchLab)
 
@@ -944,7 +992,7 @@
 
 ### Swiftkey
 
-リリース `2026.12.29.0918`（2日前）
+リリース `2026.12.29.0918`（3日前）
 
 [Swiftkey (arm64-v8a) v9.13.21.4 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/swiftkey-arm64-v8a-swiftkey-gigaam-v9.13.21.4.apk)
 
@@ -960,7 +1008,7 @@
 
 ### Samsung Internet
 
-リリース `2026.12.27.1018`（4日前）
+リリース `2026.12.27.1018`（5日前）
 
 [Samsung Internet (arm64-v8a) v31.0.2.62 · 2026-12-27](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.27.1018/samsung-internet-arm64-v8a-sbrowserx-v31.0.2.62.apk)
 
@@ -1038,13 +1086,13 @@
 
 ### Kimi
 
-リリース `2026.12.29.0918`（2日前）
+リリース `2026.12.29.0918`（3日前）
 
 [Kimi (arm64-v8a) v3.2.6 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/kimi-arm64-v8a-madushas-v3.2.6.apk)
 
 ### Ninja VPN
 
-リリース `2026.12.29.0918`（2日前）
+リリース `2026.12.29.0918`（3日前）
 
 [Ninja VPN (arm64-v8a) v1.4.8 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.0918/ninja-vpn-arm64-v8a-madushas-v1.4.8.apk)
 

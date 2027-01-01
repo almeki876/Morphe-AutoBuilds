@@ -147,7 +147,7 @@
   "apk_shazam": "1700300 (17.3.0-261203)",
   "nich87": "v1.16.0-dev.1",
   "apk_kick": "60007012 (40.35.11)",
-  "apk_spotify": "148916300 (9.2.4.2644)",
+  "apk_spotify": "149442989 (9.2.8.2987)",
   "apk_tver": "561 (7.8.0)",
   "hushfeed": "v0.91.0",
   "apk_truth-social": "1283 (1.29.1)",
@@ -191,10 +191,15 @@
   "apk_swiftkey": "1236598848 (9.13.21.4)",
   "swiftkey-gigaam": "v0.8.1",
   "apk_samsung-keyboard": "595048400 (5.9.50.48)",
-  "apk_gmail": "66160055 (2026.11.02.1012472355.Release)",
+  "apk_gmail": "66177385 (2026.11.09.1019722178.Release)",
   "apk_telegram": "74219 (13.4.6)",
   "hushtelegram": "v0.0.29",
   "okish": "v1.59.1-dev.1",
   "apk_swift-backup": "635 (5.1.1)",
-  "kveld9": "v1.42.1"
+  "kveld9": "v1.42.1",
+  "apk_facebook-lite": "518002388 (543.0.0.6.108)",
+  "apk_instagram": "386614008 (459.1.0.56.68)",
+  "apk_messenger": "348023597 (590.0.0.61.199)",
+  "apk_booking": "32257 (71.8.1)",
+  "apk_locket": "688 (2.6.2)"
 }
