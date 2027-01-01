@@ -41,6 +41,13 @@ LEG_SUPPORTED = {
     # download-status); the built 18.8.4 leg equalled the maximum
     # while the seed still said 18.8.3.
     ("gboard", "akshayykadam"): "18.8.4.1022711984-release-arm64-v8a",
+    # 2027-01-01 catalog audit: Panta (nanbeimerco) compatible
+    # maximum is 18.8.4 and Proton Mail (hxreborn) maximum is
+    # 7.12.16 (CLI parsed compatible lists in
+    # release-details/2026.12.31.2317 download-status); both legs
+    # were built at the maximum while the seed lagged one step.
+    ("gboard", "nanbeimerco"): "18.8.4.1022711984-release-arm64-v8a",
+    ("proton-mail", "hxreborn"): "7.12.16",
     ("youtube", "morphe"): "21.40.166",
     ("youtube-music", "morphe"): "9.40.51",
     ("youtube", "anddea"): "21.45.90",
