@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2027-01-01 14:56 JST
+- 最終更新日時: 2027-01-01 16:18 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -924,9 +924,9 @@
 
 ### Locket Widget
 
-リリース `2027.01.01.1443`（0日前）
+リリース `2027.01.01.1611`（0日前）
 
-[Locket Widget (arm64-v8a) v2.6.2 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/locket-arm64-v8a-kazexor-v2.6.2.apk)
+[Locket Widget (arm64-v8a) v2.6.2 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1611/locket-arm64-v8a-kazexor-v2.6.2.apk)
 
 ### Messenger
 

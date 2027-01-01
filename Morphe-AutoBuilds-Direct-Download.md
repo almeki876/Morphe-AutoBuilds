@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2027-01-01 14:56 JST
+- Last updated: 2027-01-01 16:18 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -922,9 +922,9 @@ Release `2027.01.01.1443` (0 day(s) old)
 
 ### Locket Widget
 
-Release `2027.01.01.1443` (0 day(s) old)
+Release `2027.01.01.1611` (0 day(s) old)
 
-[Locket Widget (arm64-v8a) v2.6.2 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/locket-arm64-v8a-kazexor-v2.6.2.apk)
+[Locket Widget (arm64-v8a) v2.6.2 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1611/locket-arm64-v8a-kazexor-v2.6.2.apk)
 
 ### Messenger
 

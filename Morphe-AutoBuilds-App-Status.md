@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column cross-checks `run-outcomes-history.jsonl` against publication evidence: OK requires a version and a successful release, intentional holds read Skipped with their reason, and failure/withheld rows are never overwritten by older publication evidence.
 
-- Generated: 2027-01-01 14:57 JST
+- Generated: 2027-01-01 16:18 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -160,7 +160,7 @@ Last built version and last successful release (date and time, JST) for every co
 | Gmail | kazexor | `2026.11.09.1019722178.Release` | 2027-01-01 14:43 | OK |
 | Google Maps | kazexor | `26.50.01.1037654286` | 2027-01-01 14:43 | OK |
 | Instagram | kazexor | `459.1.0.56.68` | 2027-01-01 14:43 | OK |
-| Locket Widget | kazexor | `2.6.2` | 2027-01-01 14:43 | OK |
+| Locket Widget | kazexor | `2.6.2` | 2027-01-01 16:11 | OK |
 | Messenger | kazexor | `591.1.0.72.94` | 2027-01-01 14:43 | OK |
 | SoundCloud | kazexor | `2026.12.04-release` | 2027-01-01 14:43 | OK |
 | Spotify | kazexor | `9.2.8.2987` | 2027-01-01 14:43 | OK |
