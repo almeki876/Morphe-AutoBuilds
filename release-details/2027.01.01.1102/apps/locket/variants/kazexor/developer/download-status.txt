@@ -1,0 +1,53 @@
+app=locket
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53072173975
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 02:03:47 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-01 02:03:47 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 02:03:49 cli: INFO: Package name: com.locket.Locket
+2027-01-01 02:03:49 cli: Most common compatible versions:
+2027-01-01 02:03:49 cli: 	2.6.2 [versionCodes: ARM64_V8A=688] (135 patches)
+2027-01-01 02:03:49 cli: 	2.6.0 (119 patches)
+2027-01-01 02:03:49 cli: 
+2027-01-01 02:03:49 list-versions for com.locket.Locket took 2.1s
+2027-01-01 02:03:49 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.locket.Locket', 'Most common compatible versions:', '\t2.6.2 [versionCodes: ARM64_V8A=688] (135 patches)', '\t2.6.0 (119 patches)']
+2027-01-01 02:03:49 CLI parsed compatible versions: ['688 (2.6.2)', '2.6.0']
+2027-01-01 02:03:56 APKPure history metadata status=200 package=com.locket.Locket
+2027-01-01 02:03:56 APKPure history metadata found 20 release row(s) for com.locket.Locket
+2027-01-01 02:03:56 ✓ APKPure resolved patch-required Android identity 688 (2.6.2) -> 688 (2.6.2) via history API
+2027-01-01 02:03:56 ✓ APKPure resolved patch-required Android identity 2.6.0 -> 684 (2.6.0) via history API
+2027-01-01 02:03:56 🧩 Patch-compatible release identities for locket: 688 (2.6.2), 684 (2.6.0)
+2027-01-01 02:03:56 versionCode resolution source for com.locket.Locket 2.6.2: explicit-candidate
+2027-01-01 02:03:56 🔐 Trying fast gplaydl Google Play path: package=com.locket.Locket exact-versionCode=688 (2.6.2)
+2027-01-01 02:03:57 ⚠️  Fast gplaydl failed for com.locket.Locket: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2027-01-01 02:03:57 🔐 Downloading current release through playfetch Google Play: package=com.locket.Locket device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2027-01-01 02:03:58 📥 playfetch payload progress: files=1 bytes=0
+2027-01-01 02:03:59 📥 playfetch payload progress: files=1 bytes=10485680
+2027-01-01 02:03:59 📥 playfetch payload progress: files=1 bytes=31457040
+2027-01-01 02:04:00 📥 playfetch payload progress: files=2 bytes=40380764
+2027-01-01 02:04:00 📥 playfetch payload progress: files=4 bytes=44280945
+2027-01-01 02:04:01 📥 playfetch payload progress: files=5 bytes=46203079
+2027-01-01 02:04:05 Observed signer certificate SHA-256 for com.locket.Locket-google-play.apks: f7dd2c755cbbdf342b216c453e76e2ffcb34d688e5f91499bec0341648cbcb16
+2027-01-01 02:04:05 SIGNER_FIRST_OBSERVATION app=locket provider=google-play signer=f7dd2c755cbbdf342b216c453e76e2ffcb34d688e5f91499bec0341648cbcb16 date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 02:04:06 Japanese resources: present (aapt resource configuration)
+2027-01-01 02:04:06 ✅ playfetch Google Play hashes and manifest verified: package=com.locket.Locket versionName=2.6.2 versionCode=688 files=4
+2027-01-01 02:04:07 Observed signer certificate SHA-256 for com.locket.Locket-google-play.apks: f7dd2c755cbbdf342b216c453e76e2ffcb34d688e5f91499bec0341648cbcb16
+2027-01-01 02:04:07 Japanese resources: present (aapt resource configuration)
+2027-01-01 02:04:07 ✅ playfetch current Play release exactly matches requested candidate: package=com.locket.Locket versionName=2.6.2 versionCode=688
+2027-01-01 02:04:09 Observed signer certificate SHA-256 for com.locket.Locket-google-play.apks: f7dd2c755cbbdf342b216c453e76e2ffcb34d688e5f91499bec0341648cbcb16
+2027-01-01 02:04:09 Japanese resources: present (aapt resource configuration)
+2027-01-01 02:04:09 🪪 Verified APK identity: package=com.locket.Locket versionName=2.6.2 versionCode=688
+2027-01-01 02:04:10 📥 Staged integrity-checked APK cache candidate: com.locket.Locket 2.6.2 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2027-01-01 02:04:10 🧾 Recorded base APK source: locket 2.6.2 -> aurora-google-play
+2027-01-01 02:04:10 ✅ Google Play selected as APK origin for locket v2.6.2
+2027-01-01 02:04:11 Downloaded locket v2.6.2 from the provider chain into base-apk-input/locket-kazexor-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2027-01-01 02:03:57 ⚠️  Fast gplaydl failed for com.locket.Locket: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration:
+EOF

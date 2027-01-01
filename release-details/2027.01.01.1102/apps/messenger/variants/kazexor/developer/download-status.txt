@@ -1,0 +1,138 @@
+app=messenger
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53072173975
+below_compatible_maximum=590.0.0.61.199
+compatible_maximum=591.1.0.72.94
+note=published below compatible maximum: 590.0.0.61.199 < 591.1.0.72.94 (cache-first hybrid fallback)
+
+traceback_or_error_tail<<EOF
+2027-01-01 02:05:27 📥 gplaydl payload progress: files=1 bytes=19036843
+2027-01-01 02:05:28 📥 gplaydl payload progress: files=1 bytes=21133355
+2027-01-01 02:05:29 📥 gplaydl payload progress: files=1 bytes=21591967
+2027-01-01 02:05:29 📥 gplaydl payload progress: files=1 bytes=22443675
+2027-01-01 02:05:30 📥 gplaydl payload progress: files=1 bytes=22836771
+2027-01-01 02:05:30 📥 gplaydl payload progress: files=1 bytes=23229867
+2027-01-01 02:05:31 📥 gplaydl payload progress: files=1 bytes=24212607
+2027-01-01 02:05:31 📥 gplaydl payload progress: files=1 bytes=25260863
+2027-01-01 02:05:32 📥 gplaydl payload progress: files=1 bytes=25326379
+2027-01-01 02:05:36 📥 gplaydl payload progress: files=1 bytes=25522927
+2027-01-01 02:05:36 📥 gplaydl payload progress: files=1 bytes=26178087
+2027-01-01 02:05:37 📥 gplaydl payload progress: files=1 bytes=26964279
+2027-01-01 02:05:37 📥 gplaydl payload progress: files=1 bytes=27422891
+2027-01-01 02:05:38 📥 gplaydl payload progress: files=1 bytes=29519516
+2027-01-01 02:05:39 📥 gplaydl payload progress: files=1 bytes=29781580
+2027-01-01 02:05:39 📥 gplaydl payload progress: files=1 bytes=30176018
+2027-01-01 02:05:40 📥 gplaydl payload progress: files=1 bytes=30700189
+2027-01-01 02:05:40 📥 gplaydl payload progress: files=1 bytes=30831234
+2027-01-01 02:05:41 📥 gplaydl payload progress: files=1 bytes=31617503
+2027-01-01 02:05:43 📥 gplaydl payload progress: files=1 bytes=31814051
+2027-01-01 02:05:44 📥 gplaydl payload progress: files=1 bytes=32141638
+2027-01-01 02:05:44 📥 gplaydl payload progress: files=1 bytes=32665871
+2027-01-01 02:05:45 📥 gplaydl payload progress: files=1 bytes=33190088
+2027-01-01 02:05:45 📥 gplaydl payload progress: files=1 bytes=33715103
+2027-01-01 02:05:46 📥 gplaydl payload progress: files=1 bytes=35335998
+2027-01-01 02:05:46 📥 gplaydl payload progress: files=1 bytes=36374110
+2027-01-01 02:05:47 📥 gplaydl payload progress: files=1 bytes=39674874
+2027-01-01 02:05:47 📥 gplaydl payload progress: files=1 bytes=41211944
+2027-01-01 02:05:48 📥 gplaydl payload progress: files=1 bytes=45815570
+2027-01-01 02:05:48 📥 gplaydl payload progress: files=1 bytes=47331956
+2027-01-01 02:05:49 📥 gplaydl payload progress: files=1 bytes=48960073
+2027-01-01 02:05:49 📥 gplaydl payload progress: files=1 bytes=50140762
+2027-01-01 02:05:50 📥 gplaydl payload progress: files=1 bytes=54577367
+2027-01-01 02:05:50 📥 gplaydl payload progress: files=1 bytes=55169607
+2027-01-01 02:05:51 📥 gplaydl payload progress: files=1 bytes=59149192
+2027-01-01 02:05:51 📥 gplaydl payload progress: files=1 bytes=64460190
+2027-01-01 02:05:52 📥 gplaydl payload progress: files=1 bytes=65223494
+2027-01-01 02:05:52 📥 gplaydl payload progress: files=1 bytes=69195194
+2027-01-01 02:05:53 📥 gplaydl payload progress: files=1 bytes=70713344
+2027-01-01 02:05:53 📥 gplaydl payload progress: files=1 bytes=73363094
+2027-01-01 02:05:54 📥 gplaydl payload progress: files=1 bytes=73913542
+2027-01-01 02:05:54 📥 gplaydl payload progress: files=1 bytes=74133205
+2027-01-01 02:05:55 📥 gplaydl payload progress: files=1 bytes=75055926
+2027-01-01 02:05:55 📥 gplaydl payload progress: files=1 bytes=76066536
+2027-01-01 02:05:56 📥 gplaydl payload progress: files=1 bytes=77472506
+2027-01-01 02:05:56 📥 gplaydl payload progress: files=1 bytes=78801668
+2027-01-01 02:05:57 📥 gplaydl payload progress: files=1 bytes=79050584
+2027-01-01 02:05:57 📥 gplaydl payload progress: files=1 bytes=82456157
+2027-01-01 02:05:58 📥 gplaydl payload progress: files=1 bytes=88184337
+2027-01-01 02:05:58 📥 gplaydl payload progress: files=1 bytes=88834765
+2027-01-01 02:05:59 📥 gplaydl payload progress: files=1 bytes=89178955
+2027-01-01 02:06:00 📥 gplaydl payload progress: files=1 bytes=90365516
+2027-01-01 02:06:00 📥 gplaydl payload progress: files=1 bytes=92898413
+2027-01-01 02:06:01 📥 gplaydl payload progress: files=1 bytes=93515172
+2027-01-01 02:06:02 📥 gplaydl payload progress: files=1 bytes=93693848
+2027-01-01 02:06:03 📥 gplaydl payload progress: files=1 bytes=94059084
+2027-01-01 02:06:03 📥 gplaydl payload progress: files=1 bytes=94889981
+2027-01-01 02:06:04 📥 gplaydl payload progress: files=1 bytes=96592078
+2027-01-01 02:06:04 📥 gplaydl payload progress: files=1 bytes=99100410
+2027-01-01 02:06:06 📥 gplaydl payload progress: files=1 bytes=99198730
+2027-01-01 02:06:06 📥 gplaydl payload progress: files=1 bytes=99444905
+2027-01-01 02:06:07 📥 gplaydl payload progress: files=1 bytes=99674995
+2027-01-01 02:06:07 📥 gplaydl payload progress: files=1 bytes=101373322
+2027-01-01 02:06:08 📥 gplaydl payload progress: files=1 bytes=103770034
+2027-01-01 02:06:08 📥 gplaydl payload progress: files=1 bytes=105661069
+2027-01-01 02:06:09 📥 gplaydl payload progress: files=1 bytes=108057470
+2027-01-01 02:06:09 📥 gplaydl payload progress: files=1 bytes=109931344
+2027-01-01 02:06:10 📥 gplaydl payload progress: files=1 bytes=110139255
+2027-01-01 02:06:11 📥 gplaydl payload progress: files=1 bytes=111338793
+2027-01-01 02:06:11 📥 gplaydl payload progress: files=1 bytes=113179802
+2027-01-01 02:06:12 📥 gplaydl payload progress: files=1 bytes=114537300
+2027-01-01 02:06:12 📥 gplaydl payload progress: files=1 bytes=115154462
+2027-01-01 02:06:13 📥 gplaydl payload progress: files=1 bytes=116106043
+2027-01-01 02:06:13 📥 gplaydl payload progress: files=1 bytes=117212134
+2027-01-01 02:06:14 📥 gplaydl payload progress: files=1 bytes=118171834
+2027-01-01 02:06:14 📥 gplaydl payload progress: files=1 bytes=118818464
+2027-01-01 02:06:15 📥 gplaydl payload progress: files=1 bytes=118975088
+2027-01-01 02:06:15 📥 gplaydl payload progress: files=1 bytes=124015113
+2027-01-01 02:06:16 📥 gplaydl payload progress: files=1 bytes=129001024
+2027-01-01 02:06:16 📥 gplaydl payload progress: files=1 bytes=131709342
+2027-01-01 02:06:17 📥 gplaydl payload progress: files=1 bytes=133505808
+2027-01-01 02:06:17 📥 gplaydl payload progress: files=1 bytes=138573654
+2027-01-01 02:06:18 📥 gplaydl payload progress: files=1 bytes=139485153
+2027-01-01 02:06:18 📥 gplaydl payload progress: files=1 bytes=142157618
+2027-01-01 02:06:19 📥 gplaydl payload progress: files=1 bytes=142843353
+2027-01-01 02:06:19 📥 gplaydl payload progress: files=1 bytes=144900939
+2027-01-01 02:06:20 📥 gplaydl payload progress: files=1 bytes=147583052
+2027-01-01 02:06:20 📥 gplaydl payload progress: files=1 bytes=147710781
+2027-01-01 02:06:21 📥 gplaydl payload progress: files=1 bytes=148661752
+2027-01-01 02:06:21 📥 gplaydl payload progress: files=1 bytes=152131545
+2027-01-01 02:06:22 📥 gplaydl payload progress: files=1 bytes=153728661
+2027-01-01 02:06:22 📥 gplaydl payload progress: files=1 bytes=154231585
+2027-01-01 02:06:23 📥 gplaydl payload progress: files=1 bytes=154726016
+2027-01-01 02:06:23 📥 gplaydl payload progress: files=1 bytes=155034536
+2027-01-01 02:06:24 📥 gplaydl payload progress: files=1 bytes=155956139
+2027-01-01 02:06:24 📥 gplaydl payload progress: files=1 bytes=156841528
+2027-01-01 02:06:25 📥 gplaydl payload progress: files=1 bytes=157588963
+2027-01-01 02:06:25 📥 gplaydl payload progress: files=1 bytes=158069496
+2027-01-01 02:06:26 📥 gplaydl payload progress: files=1 bytes=158767867
+2027-01-01 02:06:26 📥 gplaydl payload progress: files=1 bytes=158988345
+2027-01-01 02:06:27 📥 gplaydl payload progress: files=1 bytes=163190313
+2027-01-01 02:06:27 📥 gplaydl payload progress: files=1 bytes=166236626
+2027-01-01 02:06:28 📥 gplaydl payload progress: files=1 bytes=168679287
+2027-01-01 02:06:28 📥 gplaydl payload progress: files=1 bytes=171138763
+2027-01-01 02:06:29 📥 gplaydl payload progress: files=1 bytes=171685088
+2027-01-01 02:06:30 📥 gplaydl payload progress: files=1 bytes=172386973
+2027-01-01 02:06:30 📥 gplaydl payload progress: files=1 bytes=173949847
+2027-01-01 02:06:31 📥 gplaydl payload progress: files=1 bytes=176229250
+2027-01-01 02:06:31 📥 gplaydl payload progress: files=1 bytes=177108952
+2027-01-01 02:06:32 📥 gplaydl payload progress: files=1 bytes=178557280
+2027-01-01 02:06:33 📥 gplaydl payload progress: files=1 bytes=183131040
+2027-01-01 02:06:33 gplaydl collected 1 APK file(s) for com.facebook.orca: com.facebook.orca-348023597.apk
+2027-01-01 02:06:34 Observed signer certificate SHA-256 for com.facebook.orca-google-play.apk: 911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27, e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1
+2027-01-01 02:06:35 Japanese resources: present (aapt resource configuration)
+2027-01-01 02:06:35 🪪 Verified APK identity: package=com.facebook.orca versionName=590.0.0.61.199 versionCode=348023597
+2027-01-01 02:06:36 📥 Staged integrity-checked APK cache candidate: com.facebook.orca 590.0.0.61.199 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2027-01-01 02:06:36 🧾 Recorded base APK source: messenger 590.0.0.61.199 -> aurora-google-play
+2027-01-01 02:06:36 ✅ Google Play selected as APK origin for messenger v590.0.0.61.199
+2027-01-01 02:06:36 ⚠️ published below compatible maximum: 590.0.0.61.199 < 591.1.0.72.94 for messenger (cache-first hybrid fallback; the bundle-specified latest compatible version could not be fetched) below_compatible_maximum=590.0.0.61.199 compatible_maximum=591.1.0.72.94
+2027-01-01 02:06:37 Downloaded messenger v590.0.0.61.199 from the provider chain into base-apk-input/messenger-kazexor-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2027-01-01 02:04:05 ⚠️  Fast gplaydl failed for com.facebook.orca: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration:
+2027-01-01 02:04:57 ⚠️  Google Play rescue download failed for messenger (348119572 (591.1.0.72.94)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured;
+2027-01-01 02:04:57 ⚠️  Fast gplaydl failed for com.facebook.orca: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration:
+EOF

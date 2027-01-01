@@ -1,0 +1,38 @@
+app=google-photos
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53072173975
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 02:03:52 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/kazexor/morphe-data (JAR-adjacent)
+2027-01-01 02:03:54 cli: INFO: Package name: com.google.android.apps.photos
+2027-01-01 02:03:54 cli: Most common compatible versions:
+2027-01-01 02:03:54 cli: 	8.4.0.1038368332 [versionCodes: ARM64_V8A=52841733] (33 patches)
+2027-01-01 02:03:54 cli: 
+2027-01-01 02:03:54 list-versions for com.google.android.apps.photos took 5.9s
+2027-01-01 02:03:54 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/kazexor/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.photos', 'Most common compatible versions:', '\t8.4.0.1038368332 [versionCodes: ARM64_V8A=52841733] (33 patches)']
+2027-01-01 02:03:54 CLI parsed compatible versions: ['52841733 (8.4.0.1038368332)']
+2027-01-01 02:03:55 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-01 02:03:56 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 02:03:57 cli: INFO: Package name: com.google.android.apps.photos
+2027-01-01 02:03:57 cli: Most common compatible versions:
+2027-01-01 02:03:57 cli: 	8.4.0.1038368332 [versionCodes: ARM64_V8A=52841733] (33 patches)
+2027-01-01 02:03:57 cli: 
+2027-01-01 02:03:57 list-versions for com.google.android.apps.photos took 1.6s
+2027-01-01 02:03:57 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.photos', 'Most common compatible versions:', '\t8.4.0.1038368332 [versionCodes: ARM64_V8A=52841733] (33 patches)']
+2027-01-01 02:03:57 CLI parsed compatible versions: ['52841733 (8.4.0.1038368332)']
+2027-01-01 02:04:02 APKPure history metadata status=200 package=com.google.android.apps.photos
+2027-01-01 02:04:02 APKPure history metadata found 20 release row(s) for com.google.android.apps.photos
+2027-01-01 02:04:02 ✓ APKPure resolved patch-required Android identity 52841733 (8.4.0.1038368332) -> 52841733 (8.4.0.1038368332) via history API
+2027-01-01 02:04:02 🧩 Patch-compatible release identities for google-photos: 52841733 (8.4.0.1038368332)
+2027-01-01 02:04:05 📦 APK cache hit (GitHub): com.google.android.apps.photos 8.4.0.1038368332 profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-01 02:04:07 Observed signer certificate SHA-256 for cached-google-photos-v8.4.0.1038368332.apks: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2027-01-01 02:04:09 Japanese resources: present (aapt resource configuration)
+2027-01-01 02:04:09 🪪 Verified APK identity: package=com.google.android.apps.photos versionName=8.4.0.1038368332 versionCode=52841733
+2027-01-01 02:04:10 🧾 Recorded base APK source: google-photos 8.4.0.1038368332 -> GitHub Base APK Cache (restored from cache)
+2027-01-01 02:04:10 ⚡ Exact Base APK cache hit for google-photos v8.4.0.1038368332; skipping Google Play, Tailscale, and mirror providers
+2027-01-01 02:04:11 Downloaded google-photos v8.4.0.1038368332 from the provider chain into base-apk-input/google-photos-kazexor-arm64-v8a.apks
+EOF

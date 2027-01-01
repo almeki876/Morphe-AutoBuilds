@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "soundcloud-kazexor-arm64-v8a.apks",
+      "sha256": "a4d48eea3d69756190dabe7e64c478f4283b65ea7b824235ecbd124697428272",
+      "size": 43728604,
+      "analysis_id": "MzQzNmRkMDM1ZTM2MzMwOGFiOTRlZDg4MDk5NjdiNWI6MTc5ODI4NTQ1MQ==",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 59,
+      "timeout": 6,
+      "failure": 0,
+      "unsupported": 9,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/a4d48eea3d69756190dabe7e64c478f4283b65ea7b824235ecbd124697428272/detection",
+      "last_analysis_date": 1798285451,
+      "reanalyzed": false
+    }
+  ]
+}

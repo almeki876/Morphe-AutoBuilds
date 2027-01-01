@@ -1,0 +1,113 @@
+app=booking
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53072173975
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 02:03:44 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-01 02:03:47 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 02:03:49 cli: INFO: Package name: com.booking
+2027-01-01 02:03:49 cli: Most common compatible versions:
+2027-01-01 02:03:49 cli: 	71.8.1 [versionCodes: ARM64_V8A=32257] (8 patches)
+2027-01-01 02:03:49 cli: 
+2027-01-01 02:03:49 list-versions for com.booking took 4.5s
+2027-01-01 02:03:49 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.booking', 'Most common compatible versions:', '\t71.8.1 [versionCodes: ARM64_V8A=32257] (8 patches)']
+2027-01-01 02:03:49 CLI parsed compatible versions: ['32257 (71.8.1)']
+2027-01-01 02:03:56 APKPure history metadata status=200 package=com.booking
+2027-01-01 02:03:56 APKPure history metadata found 20 release row(s) for com.booking
+2027-01-01 02:03:56 ✓ APKPure resolved patch-required Android identity 32257 (71.8.1) -> 32257 (71.8.1) via history API
+2027-01-01 02:03:56 🧩 Patch-compatible release identities for booking: 32257 (71.8.1)
+2027-01-01 02:03:56 versionCode resolution source for com.booking 71.8.1: explicit-candidate
+2027-01-01 02:03:56 🔐 Trying fast gplaydl Google Play path: package=com.booking exact-versionCode=32257 (71.8.1)
+2027-01-01 02:03:57 ⚠️  Fast gplaydl failed for com.booking: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2027-01-01 02:03:57 🔐 Downloading current release through playfetch Google Play: package=com.booking device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2027-01-01 02:03:58 📥 playfetch payload progress: files=1 bytes=0
+2027-01-01 02:03:59 📥 playfetch payload progress: files=1 bytes=2097136
+2027-01-01 02:03:59 📥 playfetch payload progress: files=1 bytes=8388544
+2027-01-01 02:04:00 📥 playfetch payload progress: files=1 bytes=20971360
+2027-01-01 02:04:00 📥 playfetch payload progress: files=1 bytes=39845584
+2027-01-01 02:04:01 📥 playfetch payload progress: files=1 bytes=58719808
+2027-01-01 02:04:01 📥 playfetch payload progress: files=1 bytes=75496896
+2027-01-01 02:04:02 📥 playfetch payload progress: files=1 bytes=96468256
+2027-01-01 02:04:02 📥 playfetch payload progress: files=1 bytes=113245344
+2027-01-01 02:04:03 📥 playfetch payload progress: files=1 bytes=127925296
+2027-01-01 02:04:03 📥 playfetch payload progress: files=1 bytes=150993792
+2027-01-01 02:04:04 📥 playfetch payload progress: files=1 bytes=169062400
+2027-01-01 02:04:04 📥 playfetch payload progress: files=1 bytes=182450832
+2027-01-01 02:04:05 📥 playfetch payload progress: files=1 bytes=192936512
+2027-01-01 02:04:05 📥 playfetch payload progress: files=1 bytes=211810736
+2027-01-01 02:04:06 📥 playfetch payload progress: files=1 bytes=218102144
+2027-01-01 02:04:06 📥 playfetch payload progress: files=2 bytes=219032389
+2027-01-01 02:04:07 📥 playfetch payload progress: files=2 bytes=219458373
+2027-01-01 02:04:07 📥 playfetch payload progress: files=3 bytes=227520411
+2027-01-01 02:04:08 📥 playfetch payload progress: files=3 bytes=228274075
+2027-01-01 02:04:08 📥 playfetch payload progress: files=4 bytes=242290268
+2027-01-01 02:04:37 Observed signer certificate SHA-256 for com.booking-google-play.apks: 6ac8c8a9e6f36e14e52a0a0515a36b7066e720a1b0c8a1b059e0781750a87199
+2027-01-01 02:04:37 SIGNER_FIRST_OBSERVATION app=booking provider=google-play signer=6ac8c8a9e6f36e14e52a0a0515a36b7066e720a1b0c8a1b059e0781750a87199 date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 02:04:43 Japanese resources: present (aapt resource configuration)
+2027-01-01 02:04:43 ✅ playfetch Google Play hashes and manifest verified: package=com.booking versionName=71.8.2 versionCode=32263 files=3
+2027-01-01 02:04:45 Observed signer certificate SHA-256 for com.booking-google-play.apks: 6ac8c8a9e6f36e14e52a0a0515a36b7066e720a1b0c8a1b059e0781750a87199
+2027-01-01 02:04:46 ⚠️  playfetch current release did not satisfy exact 32257 (71.8.1) for com.booking; trying apkeep
+2027-01-01 02:04:46 🔐 Downloading current release through apkeep Google Play: package=com.booking device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2027-01-01 02:04:49 📥 apkeep payload progress: files=3 bytes=4964336
+2027-01-01 02:04:49 📥 apkeep payload progress: files=3 bytes=37520262
+2027-01-01 02:04:50 📥 apkeep payload progress: files=3 bytes=73466486
+2027-01-01 02:04:50 📥 apkeep payload progress: files=3 bytes=107708774
+2027-01-01 02:04:51 📥 apkeep payload progress: files=3 bytes=135708822
+2027-01-01 02:04:51 📥 apkeep payload progress: files=3 bytes=170409862
+2027-01-01 02:04:52 📥 apkeep payload progress: files=3 bytes=207421046
+2027-01-01 02:04:52 📥 apkeep payload progress: files=3 bytes=242287700
+2027-01-01 02:05:21 Observed signer certificate SHA-256 for com.booking-google-play.apks: 6ac8c8a9e6f36e14e52a0a0515a36b7066e720a1b0c8a1b059e0781750a87199
+2027-01-01 02:05:26 Japanese resources: present (aapt resource configuration)
+2027-01-01 02:05:26 ✅ apkeep Google Play manifest verified: package=com.booking versionName=71.8.2 versionCode=32263
+2027-01-01 02:05:28 Observed signer certificate SHA-256 for com.booking-google-play.apks: 6ac8c8a9e6f36e14e52a0a0515a36b7066e720a1b0c8a1b059e0781750a87199
+2027-01-01 02:05:29 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2027-01-01 02:05:54    clone/patch/build finished in 25s
+2027-01-01 02:05:58    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 4s
+2027-01-01 02:06:00 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2027-01-01 02:06:00 🔐 Retrying Google Play with a fresh local JP device profile: package=com.booking exact-versionCode=32257 (71.8.1)
+2027-01-01 02:06:03 📥 gplaydl payload progress: files=3 bytes=1633571
+2027-01-01 02:06:03 📥 gplaydl payload progress: files=3 bytes=12720374
+2027-01-01 02:06:04 📥 gplaydl payload progress: files=3 bytes=15324956
+2027-01-01 02:06:04 📥 gplaydl payload progress: files=3 bytes=22931838
+2027-01-01 02:06:05 📥 gplaydl payload progress: files=3 bytes=30266098
+2027-01-01 02:06:05 📥 gplaydl payload progress: files=3 bytes=42884426
+2027-01-01 02:06:06 📥 gplaydl payload progress: files=3 bytes=50018175
+2027-01-01 02:06:07 📥 gplaydl payload progress: files=3 bytes=52103471
+2027-01-01 02:06:07 📥 gplaydl payload progress: files=3 bytes=58019335
+2027-01-01 02:06:08 📥 gplaydl payload progress: files=3 bytes=68457085
+2027-01-01 02:06:08 📥 gplaydl payload progress: files=3 bytes=80517651
+2027-01-01 02:06:09 📥 gplaydl payload progress: files=3 bytes=85772663
+2027-01-01 02:06:09 📥 gplaydl payload progress: files=3 bytes=98966548
+2027-01-01 02:06:10 📥 gplaydl payload progress: files=3 bytes=108992438
+2027-01-01 02:06:10 📥 gplaydl payload progress: files=3 bytes=115036084
+2027-01-01 02:06:11 📥 gplaydl payload progress: files=3 bytes=129852917
+2027-01-01 02:06:11 📥 gplaydl payload progress: files=3 bytes=138155252
+2027-01-01 02:06:12 📥 gplaydl payload progress: files=3 bytes=151267633
+2027-01-01 02:06:12 📥 gplaydl payload progress: files=3 bytes=155760117
+2027-01-01 02:06:13 📥 gplaydl payload progress: files=3 bytes=161744663
+2027-01-01 02:06:13 📥 gplaydl payload progress: files=3 bytes=170979354
+2027-01-01 02:06:14 📥 gplaydl payload progress: files=3 bytes=178106195
+2027-01-01 02:06:14 📥 gplaydl payload progress: files=3 bytes=189430310
+2027-01-01 02:06:15 📥 gplaydl payload progress: files=3 bytes=191616117
+2027-01-01 02:06:15 📥 gplaydl payload progress: files=3 bytes=197374811
+2027-01-01 02:06:16 📥 gplaydl payload progress: files=3 bytes=206686191
+2027-01-01 02:06:16 📥 gplaydl payload progress: files=3 bytes=220214194
+2027-01-01 02:06:17 📥 gplaydl payload progress: files=3 bytes=235692748
+2027-01-01 02:06:17 📥 gplaydl payload progress: files=3 bytes=242156628
+2027-01-01 02:06:17 gplaydl collected 3 APK file(s) for com.booking: com.booking-32257-config.arm64_v8a.apk, com.booking-32257-config.xxhdpi.apk, com.booking-32257.apk
+2027-01-01 02:06:47 Observed signer certificate SHA-256 for com.booking-google-play.apks: 6ac8c8a9e6f36e14e52a0a0515a36b7066e720a1b0c8a1b059e0781750a87199
+2027-01-01 02:06:52 Japanese resources: present (aapt resource configuration)
+2027-01-01 02:06:53 🪪 Verified APK identity: package=com.booking versionName=71.8.1 versionCode=32257
+2027-01-01 02:06:54 📥 Staged integrity-checked APK cache candidate: com.booking 71.8.1 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2027-01-01 02:06:58 🧾 Recorded base APK source: booking 71.8.1 -> aurora-google-play
+2027-01-01 02:06:58 ✅ Google Play selected as APK origin for booking v71.8.1
+2027-01-01 02:06:59 Downloaded booking v71.8.1 from the provider chain into base-apk-input/booking-kazexor-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2027-01-01 02:03:57 ⚠️  Fast gplaydl failed for com.booking: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: regis
+EOF

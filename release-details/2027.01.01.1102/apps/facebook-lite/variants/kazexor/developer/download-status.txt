@@ -1,0 +1,87 @@
+app=facebook-lite
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53072173975
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 02:03:44 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-01 02:03:44 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 02:03:46 cli: INFO: Package name: com.facebook.lite
+2027-01-01 02:03:46 cli: Most common compatible versions:
+2027-01-01 02:03:46 cli: 	543.0.0.6.108 (45 patches)
+2027-01-01 02:03:46 cli: 
+2027-01-01 02:03:46 list-versions for com.facebook.lite took 2.2s
+2027-01-01 02:03:46 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.facebook.lite', 'Most common compatible versions:', '\t543.0.0.6.108 (45 patches)']
+2027-01-01 02:03:46 CLI parsed compatible versions: ['543.0.0.6.108']
+2027-01-01 02:03:55 APKPure history metadata status=200 package=com.facebook.lite
+2027-01-01 02:03:55 APKPure history metadata found 20 release row(s) for com.facebook.lite
+2027-01-01 02:03:55 ✓ APKPure resolved patch-required Android identity 543.0.0.6.108 -> 518002388 (543.0.0.6.108) via history API
+2027-01-01 02:03:55 🧩 Patch-compatible release identities for facebook-lite: 518002388 (543.0.0.6.108)
+2027-01-01 02:03:55 versionCode resolution source for com.facebook.lite 543.0.0.6.108: explicit-candidate
+2027-01-01 02:03:55 🔐 Trying fast gplaydl Google Play path: package=com.facebook.lite exact-versionCode=518002388 (543.0.0.6.108)
+2027-01-01 02:03:56 ⚠️  Fast gplaydl failed for com.facebook.lite: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2027-01-01 02:03:56 🔐 Downloading current release through playfetch Google Play: package=com.facebook.lite device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2027-01-01 02:03:57 📥 playfetch payload progress: files=1 bytes=0
+2027-01-01 02:03:58 📥 playfetch payload progress: files=2 bytes=3741755
+2027-01-01 02:03:58 Observed signer certificate SHA-256 for com.facebook.lite-google-play.apk: 911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27, e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1
+2027-01-01 02:03:58 SIGNER_FIRST_OBSERVATION app=facebook-lite provider=google-play signer=911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27,e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1 date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 02:03:58 Japanese resources: present (aapt resource configuration)
+2027-01-01 02:03:58 ✅ playfetch Google Play hashes and manifest verified: package=com.facebook.lite versionName=545.0.0.8.109 versionCode=518102753 files=1
+2027-01-01 02:03:59 Observed signer certificate SHA-256 for com.facebook.lite-google-play.apk: 911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27, e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1
+2027-01-01 02:03:59 ⚠️  playfetch current release did not satisfy exact 518002388 (543.0.0.6.108) for com.facebook.lite; trying apkeep
+2027-01-01 02:03:59 🔐 Downloading current release through apkeep Google Play: package=com.facebook.lite device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2027-01-01 02:04:00 📥 apkeep payload progress: files=1 bytes=3748571
+2027-01-01 02:04:00 Observed signer certificate SHA-256 for com.facebook.lite-google-play.apk: 911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27, e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1
+2027-01-01 02:04:00 Japanese resources: present (aapt resource configuration)
+2027-01-01 02:04:00 ✅ apkeep Google Play manifest verified: package=com.facebook.lite versionName=545.0.0.8.109 versionCode=518102737
+2027-01-01 02:04:01 Observed signer certificate SHA-256 for com.facebook.lite-google-play.apk: 911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27, e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1
+2027-01-01 02:04:01 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2027-01-01 02:04:25    clone/patch/build finished in 24s
+2027-01-01 02:04:31    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 6s
+2027-01-01 02:04:34 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2027-01-01 02:04:34 🔐 Retrying Google Play with a fresh local JP device profile: package=com.facebook.lite exact-versionCode=518002388 (543.0.0.6.108)
+2027-01-01 02:04:36 📥 gplaydl payload progress: files=1 bytes=3757914
+2027-01-01 02:04:36 gplaydl collected 1 APK file(s) for com.facebook.lite: com.facebook.lite-518002388.apk
+2027-01-01 02:04:36 Observed signer certificate SHA-256 for com.facebook.lite-google-play.apk: e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1
+2027-01-01 02:04:36 SIGNER_CHANGE app=facebook-lite provider=google-play recorded=911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27,e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1 observed=e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1 date=2027-01-01: signer changed for the same provider; holding this leg until the new signer is confirmed by two independent routes and pinned, or the registry is updated by a human
+2027-01-01 02:04:36 ⚠️  Google Play release does not match requested release 518002388 (543.0.0.6.108) for facebook-lite: APK signer changed for facebook-lite via google-play: recorded 911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27, e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1, observed e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1 in com.facebook.lite-google-play.apk; holding this leg until the new signer is confirmed by two independent routes; trying next candidate or fallback downloaders
+2027-01-01 02:04:36 🛟 apkmirror: derived fallback config for facebook-lite from package com.facebook.lite
+2027-01-01 02:04:36 🔍 apkmirror: trying compatible version 518002388 (543.0.0.6.108) for facebook-lite
+2027-01-01 02:04:39 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.facebook.lite+543.0.0.6.108
+2027-01-01 02:04:41 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=facebook-lite+543.0.0.6.108
+2027-01-01 02:04:41 APKMirror release not found for facebook-lite 543.0.0.6.108
+2027-01-01 02:04:41 ⚠️  apkmirror: compatible version 543.0.0.6.108 failed for facebook-lite after 4.8s: ValueError: provider returned no download link
+2027-01-01 02:04:41 ❌ apkmirror: exhausted 1 compatible version candidate(s) for facebook-lite in 4.8s
+2027-01-01 02:04:41 🛟 fdroid: derived fallback config for facebook-lite from package com.facebook.lite
+2027-01-01 02:04:41 🔍 fdroid: trying compatible version 518002388 (543.0.0.6.108) for facebook-lite
+2027-01-01 02:04:41 ⚠️  fdroid: compatible version 543.0.0.6.108 failed for facebook-lite after 0.4s: ValueError: fdroid: version '518002388 (543.0.0.6.108)' not found for facebook-lite (com.facebook.lite)
+2027-01-01 02:04:41 ❌ fdroid: exhausted 1 compatible version candidate(s) for facebook-lite in 0.4s
+2027-01-01 02:04:41 🛟 apkpure: derived fallback config for facebook-lite from package com.facebook.lite
+2027-01-01 02:04:41 🔍 apkpure: trying compatible version 518002388 (543.0.0.6.108) for facebook-lite
+2027-01-01 02:04:42 APKPure history metadata status=200 package=com.facebook.lite
+2027-01-01 02:04:42 APKPure history metadata found 20 release row(s) for com.facebook.lite
+2027-01-01 02:04:42 APKPure history API matched 518002388 (543.0.0.6.108) for facebook-lite
+2027-01-01 02:04:44 URL: https://data.winudf.com/APK/Y29tLmZhY2Vib29rLmxpdGVfNTE4MDAyMzg4X2UxOGNmYWQy [3757914/3757914] -> "facebook-lite-apkpure-543.0.0.6.108.apk" [1]
+2027-01-01 02:04:44 Observed signer certificate SHA-256 for facebook-lite-apkpure-543.0.0.6.108.apk: e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1
+2027-01-01 02:04:44 SIGNER_FIRST_OBSERVATION app=facebook-lite provider=apkpure signer=e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1 date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 02:04:44 Japanese resources: present (aapt resource configuration)
+2027-01-01 02:04:44 📥 Staged integrity-checked APK cache candidate: com.facebook.lite 543.0.0.6.108 (apkpure, profile=apkpure-arm64-v8a-generic-v1)
+2027-01-01 02:04:44 🧾 Recorded base APK source: facebook-lite 543.0.0.6.108 -> APKPure
+2027-01-01 02:04:44 ✅ apkpure: downloaded facebook-lite v543.0.0.6.108 -> facebook-lite-apkpure-543.0.0.6.108.apk
+2027-01-01 02:04:44 ⏱️  apkpure: candidate 543.0.0.6.108 for facebook-lite succeeded in 3.1s
+2027-01-01 02:04:44 Observed signer certificate SHA-256 for facebook-lite-apkpure-543.0.0.6.108.apk: e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1
+2027-01-01 02:04:44 Japanese resources: present (aapt resource configuration)
+2027-01-01 02:04:44 🪪 Verified APK identity: package=com.facebook.lite versionName=543.0.0.6.108 versionCode=518002388
+2027-01-01 02:04:45 Downloaded facebook-lite v543.0.0.6.108 from the provider chain into base-apk-input/facebook-lite-kazexor-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2027-01-01 02:03:56 ⚠️  Fast gplaydl failed for com.facebook.lite: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration:
+2027-01-01 02:04:41 ⚠️  apkmirror: compatible version 543.0.0.6.108 failed for facebook-lite after 4.8s: ValueError: provider returned no download link
+2027-01-01 02:04:41 ❌ apkmirror: exhausted 1 compatible version candidate(s) for facebook-lite in 4.8s
+2027-01-01 02:04:41 ⚠️  fdroid: compatible version 543.0.0.6.108 failed for facebook-lite after 0.4s: ValueError: fdroid: version '518002388 (543.0.0.6.108)' not found for facebook-lite (com.facebook.lite)
+2027-01-01 02:04:41 ❌ fdroid: exhausted 1 compatible version candidate(s) for facebook-lite in 0.4s
+EOF

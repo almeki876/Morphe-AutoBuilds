@@ -1,0 +1,124 @@
+app=instagram
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53072173975
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 02:03:42 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-01 02:03:44 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 02:03:45 cli: INFO: Package name: com.instagram.android
+2027-01-01 02:03:45 cli: Most common compatible versions:
+2027-01-01 02:03:45 cli: 	459.1.0.56.68 (110 patches)
+2027-01-01 02:03:45 cli: 
+2027-01-01 02:03:45 list-versions for com.instagram.android took 3.1s
+2027-01-01 02:03:45 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.instagram.android', 'Most common compatible versions:', '\t459.1.0.56.68 (110 patches)']
+2027-01-01 02:03:45 CLI parsed compatible versions: ['459.1.0.56.68']
+2027-01-01 02:03:52 APKPure history metadata status=200 package=com.instagram.android
+2027-01-01 02:03:52 APKPure history metadata found 20 release row(s) for com.instagram.android
+2027-01-01 02:03:52 ✓ APKPure resolved patch-required Android identity 459.1.0.56.68 -> 386614008 (459.1.0.56.68) via history API
+2027-01-01 02:03:52 🧩 Patch-compatible release identities for instagram: 386614008 (459.1.0.56.68)
+2027-01-01 02:03:52 versionCode resolution source for com.instagram.android 459.1.0.56.68: explicit-candidate
+2027-01-01 02:03:52 🔐 Trying fast gplaydl Google Play path: package=com.instagram.android exact-versionCode=386614008 (459.1.0.56.68)
+2027-01-01 02:03:53 ⚠️  Fast gplaydl failed for com.instagram.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2027-01-01 02:03:53 🔐 Downloading current release through playfetch Google Play: package=com.instagram.android device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2027-01-01 02:03:54 📥 playfetch payload progress: files=1 bytes=0
+2027-01-01 02:03:55 📥 playfetch payload progress: files=1 bytes=16777088
+2027-01-01 02:03:55 📥 playfetch payload progress: files=1 bytes=39845584
+2027-01-01 02:03:56 📥 playfetch payload progress: files=1 bytes=62914080
+2027-01-01 02:03:56 📥 playfetch payload progress: files=1 bytes=83885440
+2027-01-01 02:03:57 📥 playfetch payload progress: files=1 bytes=104856800
+2027-01-01 02:03:57 📥 playfetch payload progress: files=1 bytes=125828160
+2027-01-01 02:03:58 📥 playfetch payload progress: files=1 bytes=144702384
+2027-01-01 02:03:58 📥 playfetch payload progress: files=1 bytes=165673744
+2027-01-01 02:03:59 📥 playfetch payload progress: files=1 bytes=190839376
+2027-01-01 02:03:59 📥 playfetch payload progress: files=1 bytes=209713600
+2027-01-01 02:04:00 📥 playfetch payload progress: files=1 bytes=234879232
+2027-01-01 02:04:00 📥 playfetch payload progress: files=1 bytes=262142000
+2027-01-01 02:04:01 📥 playfetch payload progress: files=1 bytes=283113360
+2027-01-01 02:04:01 📥 playfetch payload progress: files=3 bytes=295385872
+2027-01-01 02:04:28 Observed signer certificate SHA-256 for com.instagram.android-google-play.apks: 3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014, 5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305
+2027-01-01 02:04:28 SIGNER_FIRST_OBSERVATION app=instagram provider=google-play signer=3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014,5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305 date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 02:04:31 Japanese resources: present (aapt resource configuration)
+2027-01-01 02:04:31 ✅ playfetch Google Play hashes and manifest verified: package=com.instagram.android versionName=460.0.0.45.74 versionCode=386614099 files=2
+2027-01-01 02:04:34 Observed signer certificate SHA-256 for com.instagram.android-google-play.apks: 3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014, 5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305
+2027-01-01 02:04:35 ⚠️  playfetch current release did not satisfy exact 386614008 (459.1.0.56.68) for com.instagram.android; trying apkeep
+2027-01-01 02:04:35 🔐 Downloading current release through apkeep Google Play: package=com.instagram.android device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2027-01-01 02:04:36 📥 apkeep payload progress: files=2 bytes=23601397
+2027-01-01 02:04:37 📥 apkeep payload progress: files=2 bytes=52961301
+2027-01-01 02:04:37 📥 apkeep payload progress: files=2 bytes=94904021
+2027-01-01 02:04:38 📥 apkeep payload progress: files=2 bytes=130940357
+2027-01-01 02:04:38 📥 apkeep payload progress: files=2 bytes=166206645
+2027-01-01 02:04:39 📥 apkeep payload progress: files=2 bytes=208149365
+2027-01-01 02:04:39 📥 apkeep payload progress: files=2 bytes=247994949
+2027-01-01 02:04:40 📥 apkeep payload progress: files=2 bytes=279451989
+2027-01-01 02:04:40 📥 apkeep payload progress: files=2 bytes=295383925
+2027-01-01 02:05:07 Observed signer certificate SHA-256 for com.instagram.android-google-play.apks: 3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014, 5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305
+2027-01-01 02:05:10 Japanese resources: present (aapt resource configuration)
+2027-01-01 02:05:10 ✅ apkeep Google Play manifest verified: package=com.instagram.android versionName=460.0.0.45.74 versionCode=386614099
+2027-01-01 02:05:12 Observed signer certificate SHA-256 for com.instagram.android-google-play.apks: 3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014, 5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305
+2027-01-01 02:05:13 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2027-01-01 02:05:31    clone/patch/build finished in 18s
+2027-01-01 02:05:37    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 6s
+2027-01-01 02:05:40 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2027-01-01 02:05:40 🔐 Retrying Google Play with a fresh local JP device profile: package=com.instagram.android exact-versionCode=386614008 (459.1.0.56.68)
+2027-01-01 02:05:42 📥 gplaydl payload progress: files=2 bytes=4329542
+2027-01-01 02:05:42 📥 gplaydl payload progress: files=2 bytes=10433794
+2027-01-01 02:05:43 📥 gplaydl payload progress: files=2 bytes=13304303
+2027-01-01 02:05:43 📥 gplaydl payload progress: files=2 bytes=20145329
+2027-01-01 02:05:44 📥 gplaydl payload progress: files=2 bytes=24631396
+2027-01-01 02:05:44 📥 gplaydl payload progress: files=2 bytes=28306130
+2027-01-01 02:05:45 📥 gplaydl payload progress: files=2 bytes=30926770
+2027-01-01 02:05:45 📥 gplaydl payload progress: files=2 bytes=35119794
+2027-01-01 02:05:46 📥 gplaydl payload progress: files=2 bytes=38133712
+2027-01-01 02:05:46 📥 gplaydl payload progress: files=2 bytes=41409512
+2027-01-01 02:05:47 📥 gplaydl payload progress: files=2 bytes=45602536
+2027-01-01 02:05:47 📥 gplaydl payload progress: files=2 bytes=49795565
+2027-01-01 02:05:48 📥 gplaydl payload progress: files=2 bytes=53989793
+2027-01-01 02:05:48 📥 gplaydl payload progress: files=2 bytes=58195758
+2027-01-01 02:05:49 📥 gplaydl payload progress: files=2 bytes=64429484
+2027-01-01 02:05:49 📥 gplaydl payload progress: files=2 bytes=72129525
+2027-01-01 02:05:50 📥 gplaydl payload progress: files=2 bytes=82107420
+2027-01-01 02:05:50 📥 gplaydl payload progress: files=2 bytes=91017276
+2027-01-01 02:05:51 📥 gplaydl payload progress: files=2 bytes=98148748
+2027-01-01 02:05:51 📥 gplaydl payload progress: files=2 bytes=106107891
+2027-01-01 02:05:52 📥 gplaydl payload progress: files=2 bytes=114712611
+2027-01-01 02:05:52 📥 gplaydl payload progress: files=2 bytes=118510781
+2027-01-01 02:05:53 📥 gplaydl payload progress: files=2 bytes=127941900
+2027-01-01 02:05:53 📥 gplaydl payload progress: files=2 bytes=137094904
+2027-01-01 02:05:54 📥 gplaydl payload progress: files=2 bytes=147174633
+2027-01-01 02:05:54 📥 gplaydl payload progress: files=2 bytes=156397639
+2027-01-01 02:05:55 📥 gplaydl payload progress: files=2 bytes=165847431
+2027-01-01 02:05:55 📥 gplaydl payload progress: files=2 bytes=175806872
+2027-01-01 02:05:56 📥 gplaydl payload progress: files=2 bytes=190138758
+2027-01-01 02:05:56 📥 gplaydl payload progress: files=2 bytes=195923327
+2027-01-01 02:05:57 📥 gplaydl payload progress: files=2 bytes=205942139
+2027-01-01 02:05:57 📥 gplaydl payload progress: files=2 bytes=209963517
+2027-01-01 02:05:58 📥 gplaydl payload progress: files=2 bytes=215643972
+2027-01-01 02:05:58 📥 gplaydl payload progress: files=2 bytes=224924049
+2027-01-01 02:05:59 📥 gplaydl payload progress: files=2 bytes=230133224
+2027-01-01 02:05:59 📥 gplaydl payload progress: files=2 bytes=234372709
+2027-01-01 02:06:00 📥 gplaydl payload progress: files=2 bytes=239524245
+2027-01-01 02:06:00 📥 gplaydl payload progress: files=2 bytes=245376280
+2027-01-01 02:06:01 📥 gplaydl payload progress: files=2 bytes=257646167
+2027-01-01 02:06:01 📥 gplaydl payload progress: files=2 bytes=266663743
+2027-01-01 02:06:02 📥 gplaydl payload progress: files=2 bytes=268786640
+2027-01-01 02:06:03 📥 gplaydl payload progress: files=2 bytes=273076266
+2027-01-01 02:06:03 📥 gplaydl payload progress: files=2 bytes=279965037
+2027-01-01 02:06:04 📥 gplaydl payload progress: files=2 bytes=284231230
+2027-01-01 02:06:04 📥 gplaydl payload progress: files=2 bytes=294505497
+2027-01-01 02:06:05 gplaydl collected 2 APK file(s) for com.instagram.android: com.instagram.android-386614008-config.xxhdpi.apk, com.instagram.android-386614008.apk
+2027-01-01 02:06:31 Observed signer certificate SHA-256 for com.instagram.android-google-play.apks: 3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014, 5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305
+2027-01-01 02:06:34 Japanese resources: present (aapt resource configuration)
+2027-01-01 02:06:35 🪪 Verified APK identity: package=com.instagram.android versionName=459.1.0.56.68 versionCode=386614008
+2027-01-01 02:06:37 📥 Staged integrity-checked APK cache candidate: com.instagram.android 459.1.0.56.68 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2027-01-01 02:06:39 🧾 Recorded base APK source: instagram 459.1.0.56.68 -> aurora-google-play
+2027-01-01 02:06:39 ✅ Google Play selected as APK origin for instagram v459.1.0.56.68
+2027-01-01 02:06:41 Downloaded instagram v459.1.0.56.68 from the provider chain into base-apk-input/instagram-kazexor-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2027-01-01 02:03:53 ⚠️  Fast gplaydl failed for com.instagram.android: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurat
+EOF

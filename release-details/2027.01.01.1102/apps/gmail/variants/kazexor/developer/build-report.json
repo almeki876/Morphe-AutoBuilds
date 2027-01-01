@@ -1,0 +1,80 @@
+{
+  "app_name": "gmail",
+  "source": "kazexor",
+  "patch_source": "kazexor",
+  "source_name": "kazexor",
+  "version": "2026.11.09.1019722178.Release",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 11,
+  "applied_patches": [
+    "Account switcher visibility",
+    "Block remote images",
+    "Display comfort & Floating X0R pill",
+    "Hide AI",
+    "Hide ads",
+    "Hide upsells",
+    "Mark as read in notifications",
+    "Remove telemetry",
+    "Settings menu",
+    "Strip link trackers",
+    "Turn off Smart Compose"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Add microG-RE support",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "External link safety guard",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Hide bottom Meet & Chat tabs",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Biometric & PIN mail lock",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Privacy recents shield",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Confirm before Send & Delete",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Extra compact list",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Black theme",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Change app name",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "gmail-arm64-v8a-kazexor-v2026.11.09.1019722178.Release.apk"
+  ],
+  "output_package": "com.google.android.gm",
+  "output_version_code": 66177385
+}
