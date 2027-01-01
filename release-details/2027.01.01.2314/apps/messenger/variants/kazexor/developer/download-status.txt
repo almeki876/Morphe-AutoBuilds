@@ -1,0 +1,33 @@
+app=messenger
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53149831662
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 14:26:54 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-01 14:26:57 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 14:26:59 cli: INFO: Package name: com.facebook.orca
+2027-01-01 14:26:59 cli: Most common compatible versions:
+2027-01-01 14:26:59 cli: 	591.1.0.72.94 (195 patches)
+2027-01-01 14:26:59 cli: 	590.0.0.61.199 (195 patches)
+2027-01-01 14:26:59 cli: 
+2027-01-01 14:26:59 list-versions for com.facebook.orca took 5.1s
+2027-01-01 14:26:59 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.facebook.orca', 'Most common compatible versions:', '\t591.1.0.72.94 (195 patches)', '\t590.0.0.61.199 (195 patches)']
+2027-01-01 14:26:59 CLI parsed compatible versions: ['591.1.0.72.94', '590.0.0.61.199']
+2027-01-01 14:27:05 APKPure history metadata status=200 package=com.facebook.orca
+2027-01-01 14:27:05 APKPure history metadata found 20 release row(s) for com.facebook.orca
+2027-01-01 14:27:05 ✓ APKPure resolved patch-required Android identity 591.1.0.72.94 -> 348119572 (591.1.0.72.94) via history API
+2027-01-01 14:27:05 ✓ APKPure resolved patch-required Android identity 590.0.0.61.199 -> 348023597 (590.0.0.61.199) via history API
+2027-01-01 14:27:05 🧩 Patch-compatible release identities for messenger: 348119572 (591.1.0.72.94), 348023597 (590.0.0.61.199)
+2027-01-01 14:27:10 📦 APK cache hit (GitHub): com.facebook.orca 591.1.0.72.94 profile=apkpure-arm64-v8a-generic-v1
+2027-01-01 14:27:12 Observed signer certificate SHA-256 for cached-messenger-v591.1.0.72.94.apk: 911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27, e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1
+2027-01-01 14:27:12 SIGNER_FIRST_OBSERVATION app=messenger provider=unknown signer=911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27,e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1 date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 14:27:13 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:27:13 🪪 Verified APK identity: package=com.facebook.orca versionName=591.1.0.72.94 versionCode=348119572
+2027-01-01 14:27:14 🧾 Recorded base APK source: messenger 591.1.0.72.94 -> GitHub Base APK Cache (restored from cache)
+2027-01-01 14:27:14 ⚡ Exact Base APK cache hit for messenger v591.1.0.72.94; skipping Google Play, Tailscale, and mirror providers
+2027-01-01 14:27:14 Downloaded messenger v591.1.0.72.94 from the provider chain into base-apk-input/messenger-kazexor-arm64-v8a.apk
+EOF

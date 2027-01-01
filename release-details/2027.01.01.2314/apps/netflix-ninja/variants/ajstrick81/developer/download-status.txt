@@ -1,0 +1,166 @@
+app=netflix-ninja
+source=ajstrick81
+source_name=ajstrick81
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53149831662
+below_compatible_maximum=13.0.1 build 25028
+compatible_maximum=13.2.2 build 27250
+note=published below compatible maximum: 13.0.1 build 25028 < 13.2.2 build 27250 (cache-first hybrid fallback)
+
+traceback_or_error_tail<<EOF
+  87.2/89.6 MB (97%)
+  87.3/89.6 MB (97%)
+  87.4/89.6 MB (97%)
+  87.4/89.6 MB (97%)
+  87.5/89.6 MB (97%)
+  87.6/89.6 MB (97%)
+  87.6/89.6 MB (97%)
+  87.7/89.6 MB (97%)
+  87.8/89.6 MB (97%)
+  87.8/89.6 MB (97%)
+  87.9/89.6 MB (98%)
+  87.9/89.6 MB (98%)
+  88.0/89.6 MB (98%)
+  88.1/89.6 MB (98%)
+  88.1/89.6 MB (98%)
+  88.2/89.6 MB (98%)
+  88.2/89.6 MB (98%)
+  88.3/89.6 MB (98%)
+  88.4/89.6 MB (98%)
+  88.4/89.6 MB (98%)
+  88.5/89.6 MB (98%)
+  88.6/89.6 MB (98%)
+  88.6/89.6 MB (98%)
+  88.7/89.6 MB (98%)
+  88.8/89.6 MB (99%)
+  88.8/89.6 MB (99%)
+  88.9/89.6 MB (99%)
+  88.9/89.6 MB (99%)
+  89.0/89.6 MB (99%)
+  89.1/89.6 MB (99%)
+  89.1/89.6 MB (99%)
+  89.2/89.6 MB (99%)
+  89.2/89.6 MB (99%)
+  89.3/89.6 MB (99%)
+  89.4/89.6 MB (99%)
+  89.4/89.6 MB (99%)
+  89.5/89.6 MB (99%)
+  89.6/89.6 MB (99%)
+  89.6/89.6 MB (99%)
+  89.6/89.6 MB (100%)
+2027-01-01 14:17:32 Observed signer certificate SHA-256 for com.netflix.ninja-13.2.2 build 27250.apk: 363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b
+2027-01-01 14:17:32 ⚠️  justapk fallback returned a mismatched APK for netflix-ninja: APK version mismatch: expected 27250 (13.2.2 build 27250), actual 19770 (11.0.1 build 19770); actual versionName=11.0.1 build 19770, actual versionCode=19770
+Email: *** Token (or AUTH Token): Could not log in to Google Play.  Please check your credentials and try again later. Invalid payload.
+2027-01-01 14:17:33 ⚠️  apkeep fallback failed for netflix-ninja: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.netflix.ninja@13.2.2 build 27250', '.']' returned non-zero exit status 1.
+2027-01-01 14:17:33 ⚠️  fdroid-archive fallback failed for netflix-ninja: com.netflix.ninja is not present in the F-Droid Archive index
+2027-01-01 14:17:35 🌐 browser fallback: rendering Uptodown history for netflix-ninja via https://netflix-inc-netflix.en.uptodown.com/android/versions
+2027-01-01 14:17:38 🌐 browser fallback: rendering Uptodown history for netflix-ninja via https://netflix-inc-netflix.id.uptodown.com/android/versions
+2027-01-01 14:17:44 🚫 browser fallback: bot challenge confirmed at netflix-inc-netflix.id.uptodown.com; locale id will not be retried
+2027-01-01 14:17:44 🌐 browser fallback: rendering Uptodown history for netflix-ninja via https://netflix-inc-netflix.jp.uptodown.com/android/versions
+2027-01-01 14:17:49 🚫 browser fallback: bot challenge confirmed at netflix-inc-netflix.jp.uptodown.com; locale jp will not be retried
+2027-01-01 14:17:49 🌐 browser fallback: rendering Uptodown history for netflix-ninja via https://netflix-inc-netflix.cn.uptodown.com/android/versions
+2027-01-01 14:17:54 🚫 browser fallback: bot challenge confirmed at netflix-inc-netflix.cn.uptodown.com; locale cn will not be retried
+2027-01-01 14:17:54 🌐 browser fallback: rendering Uptodown history for netflix-ninja via https://netflixincnetflix.en.uptodown.com/android/versions
+2027-01-01 14:17:57 ⏭️ browser fallback: skipping netflixincnetflix.id.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:17:57 ⏭️ browser fallback: skipping netflixincnetflix.jp.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:17:57 ⏭️ browser fallback: skipping netflixincnetflix.cn.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:17:57 🌐 browser fallback: rendering Uptodown history for netflix-ninja via https://netflix_inc_netflix.en.uptodown.com/android/versions
+2027-01-01 14:17:59 ⏭️ browser fallback: skipping netflix_inc_netflix.id.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:17:59 ⏭️ browser fallback: skipping netflix_inc_netflix.jp.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:17:59 ⏭️ browser fallback: skipping netflix_inc_netflix.cn.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:17:59 🌐 browser fallback: rendering Uptodown history for netflix-ninja via https://com-netflix-ninja.en.uptodown.com/android/versions
+2027-01-01 14:18:02 ⏭️ browser fallback: skipping com-netflix-ninja.id.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:02 ⏭️ browser fallback: skipping com-netflix-ninja.jp.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:02 ⏭️ browser fallback: skipping com-netflix-ninja.cn.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:02 🌐 browser fallback: rendering Uptodown history for netflix-ninja via https://netflix-ninja.en.uptodown.com/android/versions
+2027-01-01 14:18:04 ⏭️ browser fallback: skipping netflix-ninja.id.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:04 ⏭️ browser fallback: skipping netflix-ninja.jp.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:04 ⏭️ browser fallback: skipping netflix-ninja.cn.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:04 🌐 browser fallback: rendering Uptodown history for netflix-ninja via https://com-netflix.en.uptodown.com/android/versions
+2027-01-01 14:18:07 ⏭️ browser fallback: skipping com-netflix.id.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:07 ⏭️ browser fallback: skipping com-netflix.jp.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:07 ⏭️ browser fallback: skipping com-netflix.cn.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:07 🌐 browser fallback: rendering Uptodown history for netflix-ninja via https://netflix.en.uptodown.com/android/versions
+2027-01-01 14:18:10 ⏭️ browser fallback: skipping netflix.id.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:10 ⏭️ browser fallback: skipping netflix.jp.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:10 ⏭️ browser fallback: skipping netflix.cn.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:10 🌐 browser fallback: rendering Uptodown history for netflix-ninja via https://ninja.en.uptodown.com/android/versions
+2027-01-01 14:18:12 ⏭️ browser fallback: skipping ninja.id.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:12 ⏭️ browser fallback: skipping ninja.jp.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:12 ⏭️ browser fallback: skipping ninja.cn.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:12 🌐 browser fallback: rendering Uptodown history for netflix-ninja via https://com-netflixninja.en.uptodown.com/android/versions
+2027-01-01 14:18:15 ⏭️ browser fallback: skipping com-netflixninja.id.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:15 ⏭️ browser fallback: skipping com-netflixninja.jp.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:15 ⏭️ browser fallback: skipping com-netflixninja.cn.uptodown.com (bot challenge already confirmed there)
+2027-01-01 14:18:15 ⚠️  browser fallback failed for netflix-ninja: browser discovery failed: browser-apkmirror: no APKMirror release page found for netflix-ninja 27250 (13.2.2 build 27250); browser-uptodown: rendered Uptodown lookup failed: netflix-inc-netflix.en: requested version not present after bounded history expansion; netflix-inc-netflix.id: BrowserFallbackError: interactive browser challenge persisted at https://netflix-inc-netflix.id.uptodown.com/android/versions; netflix-inc-netflix.jp: BrowserFallbackError: interactive browser challenge persisted at
+2027-01-01 14:18:15 ❌ download_error_code=APK_DOWNLOAD_FAILED
+2027-01-01 14:18:15 ⚠️ netflix-ninja: fetching latest compatible 13.2.2 build 27250 failed (RuntimeError: all APK fallbacks failed for netflix-ninja: provider errors: apkmirror: exhausted 1 compatible version candidate(s) in 1.4s: 13.2.2 build 27250 (1.4s): ValueError: provider returned no download link; apkpure: exhausted 1 compatible version candidate(s) in 2.1s: 13.2.2 build 27250 (2.1s): ValueError: provider returned no download link; fdroid: exhausted 1 compatible version candidate(s) in 0.7s: 13.2.2 build 27250 (0.7s): ValueError: fdroid: version '27250 (13.2.2 build 27250)' not found for netflix-ninja (com.netflix.ninja); apkcombo: exhausted 1 compatible version candidate(s) in 0.6s: 13.2.2 build 27250 (0.6s): ValueError: apkcombo: version '27250 (13.2.2 build 27250)' not found for netflix-ninja; uptodown: exhausted 1 compatible version candidate(s) in 8.8s: 13.2.2 build 27250 (8.8s): ValueError: provider returned no download link; aptoide: exhausted 1 compatible version candidate(s) in 0.8s: 13.2.2 build 27250 (0.8s): HTTPError: HTTP Error 404: ; identity errors: aurora-google-play: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; playfetch-current-probe: playfetch Google Play download failed: error: com.netflix.ninja is not available to this account/device: delivery status 2 (1 = ok)
+
+hint: the package exists but this account/device cannot acquire it.
+  - region lock: anonymous dispenser accounts have an arbitrary storefront country.
+    Supply your own account instead: --email *** --aas-token <token>
+  - device fit: try a profile with a higher SDK, e.g. -sdk 35
+  - fresh account: it may not have accepted Play's terms yet, try -accept-tos -refresh; apkeep-current-probe: apkeep Google Play fallback produced no usable APKs: Downloading com.netflix.ninja from Google Play...; fresh-profile-gplaydl: fresh-profile gplaydl exited non-zero: 2027-01-01 14:17:09 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2027-01-01 14:17:09 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=com.netflix.ninja&ot=1&vc=27250&dtok=ADKrdrVe620tpt4_kz3Ac092_uNRiggy56Wb9lHXG8LEDsmm3g9XMNkf3-77c46-9Yz4wv4xBZ5CPVc_lnriZjXrix2A2CExSr79dH-DNGue2p9nCXlGB_k "HTTP/1.1 200 OK"
+2027-01-01 14:17:10 HTTP Request: POST http://127.0.0.1:48767/api/auth?email=*** "HTTP/1.1 200 OK"
+2027-01-01 14:17:10 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=com.netflix.ninja "HTTP/1.1 200 OK"
+2027-01-01 14:17:10 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2027-01-01 14:17:10 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=com.netflix.ninja&ot=1&vc=27250&dtok=ADKrdrUvq3aWRiV2Xbxs0mXM_Rwku3c2sral7swrpCqGhPrRmjpR8umtsLZdnvXGSUnipddSwXP0T3AI5Y673nW0BVwsdXKT4Wh19WLfSUTxijLoGycN78Q "HTTP/1.1 200 OK"
+2027-01-01 14:17:12 HTTP Request: POST http://127.0.0.1:48767/api/auth?email=*** "HTTP/1.1 200 OK"
+2027-01-01 14:17:12 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=com.netflix.ninja "HTTP/1.1 200 OK"
+2027-01-01 14:17:12 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2027-01-01 14:17:13 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=com.netflix.ninja&ot=1&vc=27250&dtok=ADKrdrXotEsKSCvi2jEUkLKix-RD3852cp2HhCrJNuIDHzUiauaJaySlnRnZyexSosabztHfZd0xas00A8boHWK4zqIXEv9bOcOkL421IRAb3SlxDJpzco8 "HTTP/1.1 200 OK"
+2027-01-01 14:17:13 HTTP Request: POST http://127.0.0.1:48767/api/auth?email=*** "HTTP/1.1 200 OK"
+2027-01-01 14:17:13 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=com.netflix.ninja "HTTP/1.1 200 OK"
+2027-01-01 14:17:13 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2027-01-01 14:17:13 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=com.netflix.ninja&ot=1&vc=27250&dtok=ADKrdrUwldZjihgw-exuYhbBt3-qCQkTRpmwxTEYHGKj91NzfXBjvpON9-2NJiMP7D4wiD0nDb68MkN2BzL4DECqrXovZw1h0ytD3iC49qLVygFM1zhS3bU "HTTP/1.1 200 OK"
+2027-01-01 14:17:14 HTTP Request: POST http://127.0.0.1:48767/api/auth?email=*** "HTTP/1.1 200 OK"
+2027-01-01 14:17:14 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=com.netflix.ninja "HTTP/1.1 200 OK"
+2027-01-01 14:17:14 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2027-01-01 14:17:14 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=com.netflix.ninja&ot=1&vc=27250&dtok=ADKrdrUm8squxnqqzSnaJENn_wrAzN9GGBrbtjs1bz6HMWukF2Y1qogjZoFdnTI8lkl7cVBYrxWwrNcqINHcKHRNzPy_chw8ogftu9qXcyRl9AFW7JRzeM8 "HTTP/1.1 200 OK"
+Google Play does not serve version 27250 of com.netflix.ninja to the current 
+device profile.; justapk: APK version mismatch: expected 27250 (13.2.2 build 27250), actual 19770 (11.0.1 build 19770); actual versionName=11.0.1 build 19770, actual versionCode=19770; justapk: APK version mismatch: expected 27250 (13.2.2 build 27250), actual 19770 (11.0.1 build 19770); actual versionName=11.0.1 build 19770, actual versionCode=19770; apkeep: CalledProcessError: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.netflix.ninja@13.2.2 build 27250', '.']' returned non-zero exit status 1.; fdroid-archive: ValueError: com.netflix.ninja is not present in the F-Droid Archive index; browser: BrowserFallbackError: browser discovery failed: browser-apkmirror: no APKMirror release page found for netflix-ninja 27250 (13.2.2 build 27250); browser-uptodown: rendered Uptodown lookup failed: netflix-inc-netflix.en: requested version not present after bounded history expansion; netflix-inc-netflix.id: BrowserFallbackError: interactive browser challenge persisted at https://netflix-inc-netflix.id.uptodown.com/android/versions; netflix-inc-netflix.jp: BrowserFallbackError: interactive browser challenge persisted at); falling back to the older cached version
+2027-01-01 14:18:18 📦 APK cache hit (GitHub): com.netflix.ninja 13.0.1 build 25028 profile=apkmirror-armeabi-v7a-generic-v1
+2027-01-01 14:18:19 Observed signer certificate SHA-256 for cached-netflix-ninja-v13.0.1-build-25028.apk: 363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b
+2027-01-01 14:18:20 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:18:21 🪪 Verified APK identity: package=com.netflix.ninja versionName=13.0.1 build 25028 versionCode=25028
+2027-01-01 14:18:21 🧾 Recorded base APK source: netflix-ninja 13.0.1 build 25028 -> GitHub Base APK Cache (restored from cache)
+2027-01-01 14:18:21 ⚡ Exact Base APK cache hit for netflix-ninja v13.0.1 build 25028; skipping Google Play, Tailscale, and mirror providers
+2027-01-01 14:18:21 ⚠️ published below compatible maximum: 13.0.1 build 25028 < 13.2.2 build 27250 for netflix-ninja (older cached version restored as the cache-first hybrid fallback; the bundle-specified latest compatible version could not be fetched) below_compatible_maximum=13.0.1 build 25028 compatible_maximum=13.2.2 build 27250
+2027-01-01 14:18:22 Downloaded netflix-ninja v13.0.1 build 25028 from the provider chain into base-apk-input/netflix-ninja-ajstrick81-armeabi-v7a.apk
+EOF
+
+error_lines<<EOF
+2027-01-01 14:16:14 Patch identity lookup via androidapksfree failed for netflix-ninja: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2027-01-01 14:16:32 ⚠️  Fast gplaydl failed for com.netflix.ninja: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration:
+2027-01-01 14:17:14 ⚠️  Google Play rescue download failed for netflix-ninja (27250 (13.2.2 build 27250)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is config
+2027-01-01 14:17:16 ⚠️  apkmirror: compatible version 13.2.2 build 27250 failed for netflix-ninja after 1.4s: ValueError: provider returned no download link
+2027-01-01 14:17:16 ❌ apkmirror: exhausted 1 compatible version candidate(s) for netflix-ninja in 1.4s
+2027-01-01 14:17:18 APKPure direct endpoints failed for netflix-ninja 27250 (13.2.2 build 27250): APK: interactive bot protection returned HTTP 403 for https://apkpure.com/netflix-1/com.netflix.ninja/versions; XAPK: interactive bot protection already detected for d.apkpure.net
+2027-01-01 14:17:18 Failed to fetch download link for netflix-ninja v27250: interactive bot protection already detected for apkpure.com
+2027-01-01 14:17:18 Failed to fetch download link for netflix-ninja v13.2.2 build 27250: interactive bot protection already detected for apkpure.com
+2027-01-01 14:17:18 ⚠️  apkpure: compatible version 13.2.2 build 27250 failed for netflix-ninja after 2.1s: ValueError: provider returned no download link
+2027-01-01 14:17:18 ❌ apkpure: exhausted 1 compatible version candidate(s) for netflix-ninja in 2.1s
+2027-01-01 14:17:19 ⚠️  fdroid: compatible version 13.2.2 build 27250 failed for netflix-ninja after 0.7s: ValueError: fdroid: version '27250 (13.2.2 build 27250)' not found for netflix-ninja (com.netflix.ninja)
+2027-01-01 14:17:19 ❌ fdroid: exhausted 1 compatible version candidate(s) for netflix-ninja in 0.7s
+2027-01-01 14:17:19 ⚠️  apkcombo: compatible version 13.2.2 build 27250 failed for netflix-ninja after 0.6s: ValueError: apkcombo: version '27250 (13.2.2 build 27250)' not found for netflix-ninja
+2027-01-01 14:17:19 ❌ apkcombo: exhausted 1 compatible version candidate(s) for netflix-ninja in 0.6s
+2027-01-01 14:17:28 ⚠️  uptodown: compatible version 13.2.2 build 27250 failed for netflix-ninja after 8.8s: ValueError: provider returned no download link
+2027-01-01 14:17:28 ❌ uptodown: exhausted 1 compatible version candidate(s) for netflix-ninja in 8.8s
+2027-01-01 14:17:29 aptoide: exact versionCode API lookup failed for com.netflix.ninja 27250 (13.2.2 build 27250): HTTP Error 404:
+2027-01-01 14:17:29 aptoide: public frontend lookup failed package=com.netflix.ninja locale=en: interactive bot protection returned HTTP 403 for https://netflix-ninja.en.aptoide.com/versions
+2027-01-01 14:17:29 aptoide: public frontend lookup failed package=com.netflix.ninja locale=en: interactive bot protection already detected for netflix-ninja.en.aptoide.com
+2027-01-01 14:17:29 aptoide: public frontend lookup failed package=com.netflix.ninja locale=en: interactive bot protection already detected for netflix-ninja.en.aptoide.com
+2027-01-01 14:17:29 aptoide: public frontend lookup failed package=com.netflix.ninja locale=en: interactive bot protection already detected for netflix-ninja.en.aptoide.com
+2027-01-01 14:17:29 ⚠️  aptoide: compatible version 13.2.2 build 27250 failed for netflix-ninja after 0.8s: HTTPError: HTTP Error 404: 
+2027-01-01 14:17:29 ❌ aptoide: exhausted 1 compatible version candidate(s) for netflix-ninja in 0.8s
+  apk20 failed: [apk20] Package not found: com.netflix.ninja
+  fdroid failed: [fdroid] Package not found: com.netflix.ninja
+2027-01-01 14:17:33 ⚠️  apkeep fallback failed for netflix-ninja: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.netflix.ninja@13.2.2 build 27250', '.']' returned non-zero exit status 1.
+2027-01-01 14:17:33 ⚠️  fdroid-archive fallback failed for netflix-ninja: com.netflix.ninja is not present in the F-Droid Archive index
+2027-01-01 14:18:15 ⚠️  browser fallback failed for netflix-ninja: browser discovery failed: browser-apkmirror: no APKMirror release page found for netflix-ninja 27250 (13.2.2 build 27250); browser-uptodown: rendered Uptodown lookup failed: netflix-inc-netflix.en: requested version not present after bounded history expansion; netflix-inc-netflix.id: BrowserFallbackError: interactive browser challenge persisted at https://netflix-inc-netflix.id.uptodown.com/android/versions; netflix-inc-netflix.j
+2027-01-01 14:18:15 ❌ download_error_code=APK_DOWNLOAD_FAILED
+2027-01-01 14:18:15 ⚠️ netflix-ninja: fetching latest compatible 13.2.2 build 27250 failed (RuntimeError: all APK fallbacks failed for netflix-ninja: provider errors: apkmirror: exhausted 1 compatible version candidate(s) in 1.4s: 13.2.2 build 27250 (1.4s): ValueError: provider returned no download link; apkpure: exhausted 1 compatible version candidate(s) in 2.1s: 13.2.2 build 27250 (2.1s): ValueError: provider returned no download link; fdroid: exhausted 1 compatible version candidate(s) in 0.
+device profile.; justapk: APK version mismatch: expected 27250 (13.2.2 build 27250), actual 19770 (11.0.1 build 19770); actual versionName=11.0.1 build 19770, actual versionCode=19770; justapk: APK version mismatch: expected 27250 (13.2.2 build 27250), actual 19770 (11.0.1 build 19770); actual versionName=11.0.1 build 19770, actual versionCode=19770; apkeep: CalledProcessError: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.netflix.ninja@13.2.2 bui
+EOF

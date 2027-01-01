@@ -1,0 +1,98 @@
+app=spotify
+source=kazexor
+source_name=kazexor
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53149831662
+apk=spotify-arm64-v8a-kazexor-v9.2.8.2987.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: Ear Health Guard & Low-Battery Eco Mode
+INFO: Applied: Enable third-party & MIUI launcher widgets
+INFO: Applied: Force internal audio capture policy (DSP / EQ)
+INFO: Applied: Hide Create (+) navigation entry
+INFO: Applied: Hide Home/Browse Brand Ads, Promos & Watch Feed
+INFO: Applied: Hide audiobooks upsell & podcast hero shelves
+INFO: Applied: Hide concerts, merch & live-event clutter
+INFO: Applied: Keep Screen Awake on Lyrics & LRCLIB Fetcher
+INFO: Applied: LAN Streamer, Songlink, Pomodoro & HD Saver
+INFO: Applied: Listening Stats, Mini Wrapped & Session M3U Backup
+INFO: Applied: Local Quick-Pins Dock & Double-Back Exit Guard
+INFO: Applied: Lyrics .LRC Exporter & Custom Speed Studio
+INFO: Applied: Mute heart & UI touch haptics
+INFO: Applied: Native Home feed pull-to-refresh
+INFO: Applied: Now Playing Touch Lock, Scroll Lock & Shake Gestures
+INFO: Applied: OLED Bedtime Veil & 120Hz Smooth Scroll Lock
+INFO: Applied: Per-Device Audio & Day/Night Profile Scheduler
+INFO: Applied: Playback, Karaoke & AutoMix Hidden Lab
+INFO: Applied: Podcast Sponsor Chapters
+INFO: Applied: Restore Spotify APK Signature & Update Guard
+INFO: Applied: Smart Sleep Timer Pro & Fade-In Morning Alarm
+INFO: Applied: Smart audio-ad automatic volume mute
+INFO: Applied: Spotify Aurora Settings Hub
+INFO: Applied: Spotify Remote Config & Flag Explorer
+INFO: Applied: Strip Premium tab & upgrade banners
+INFO: Applied: Suppress Player Upsells & Block Video Ad Pre-Cache
+INFO: Applied: Suppress Spotify in-app promo modals
+INFO: Applied: Track Notes, Podcast Bookmarks & Anki Flashcards
+INFO: Applied: Ultra-Lite Image Blocker & Safe Cache Cleaner
+INFO: Applied: Unlock Library 20-pin capacity
+INFO: Applied: Video, Lyrics & Transcripts Hidden Lab
+INFO: Applied: Visual, Snake Game, Import & Debug Hidden Lab
+INFO: Applied: Zero Advertising ID & telemetry hygiene
+INFO: Applied: Zero-wait Esperanto ad slot interceptor
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 681 unchanged extension classes to 1 DEX files
+INFO: Changed 563 of 114646 classes to mutable
+INFO: Writing 563 new classes to new DEX files
+INFO: Processing 563 classes in parallel (4 threads)
+INFO: Wrote 2 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-spotify-arm64-v8a/patching-1798814258476/patcher/patched/newDex
+INFO: Stripped 563 modified and 0 removed classes from 13 original DEX files
+INFO: Carried the baseline profile over to 15 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 0 of 4248 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 4150 unchanged archive entries, rebuilding 2 entries, dropping 0 entries, leaving out 19 replaced entries
+INFO: Resource APK scan: 0s write: 1.1s
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/spotify-arm64-v8a-patch-v9.2.8.2987.apk
+INFO: Patching took 17.9 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-spotify-arm64-v8a.json
+2027-01-01 14:37:58 Anddea custom icon proof skipped for spotify-arm64-v8a-patch-v9.2.8.2987.apk (APP_NAME='spotify', SOURCE='kazexor')
+2027-01-01 14:37:58 Validated patched APK: 92523622 bytes (ABIs: arm64-v8a)
+2027-01-01 14:38:03 Normalized patched APK ZIP headers
+2027-01-01 14:38:04 Anddea custom icon proof skipped for spotify-arm64-v8a-patch-v9.2.8.2987.apk (APP_NAME='spotify', SOURCE='kazexor')
+2027-01-01 14:38:04 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:38:04 patched output identity mismatch: verified com.spotify.music 9.2.8.2987 (149442989)
+2027-01-01 14:38:04 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2027-01-01 14:38:04 [SIZE] patched: 88944931 bytes (spotify-arm64-v8a-patch-v9.2.8.2987.apk)
+2027-01-01 14:38:04 versionCode floor for com.spotify.music: 149442989 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2027-01-01 14:38:08 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:38:08 signed output identity mismatch: verified com.spotify.music 9.2.8.2987 (149442989)
+2027-01-01 14:38:08 [SIZE] signed: 89399396 bytes (spotify-arm64-v8a-kazexor-v9.2.8.2987.apk)
+✅ APK built: spotify-arm64-v8a-kazexor-v9.2.8.2987.apk
+✅ Built arm64-v8a: spotify-arm64-v8a-kazexor-v9.2.8.2987.apk
+
+🎯 1 APK(s) built for 'spotify':
+   📱 spotify-arm64-v8a-kazexor-v9.2.8.2987.apk
+EOF
+
+error_lines<<EOF
+Description: Namespaces shared Meta signature permissions so re-signed Facebook Lite installs cleanly alongside stock Facebook, Messenger, Instagram, and WhatsApp without duplicate-permission errors.
+Name: Artwork Cache Cleaner & Error 12001 Fix
+Description: Symlink-safe artwork cache cleaner preserving DRM & offline downloads, plus 1-tap Soft Reload for Error 12001.
+Description: Restores Spotify's official signing certificate for self-package signature checks on re-signed builds (fixing blank Home & auth errors) and adds update nag guard.
+2027-01-01 14:37:35 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

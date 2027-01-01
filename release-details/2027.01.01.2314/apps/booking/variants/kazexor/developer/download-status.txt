@@ -1,0 +1,36 @@
+app=booking
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53149831662
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 14:24:58 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-01 14:25:01 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 14:25:03 cli: INFO: Package name: com.booking
+2027-01-01 14:25:03 cli: Most common compatible versions:
+2027-01-01 14:25:03 cli: 	71.8.1 [versionCodes: ARM64_V8A=32257] (8 patches)
+2027-01-01 14:25:03 cli: 
+2027-01-01 14:25:03 list-versions for com.booking took 4.4s
+2027-01-01 14:25:03 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.booking', 'Most common compatible versions:', '\t71.8.1 [versionCodes: ARM64_V8A=32257] (8 patches)']
+2027-01-01 14:25:03 CLI parsed compatible versions: ['32257 (71.8.1)']
+2027-01-01 14:26:03 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 9681133 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 9.4s
+2027-01-01 14:26:20 APKPure history metadata status=200 package=com.booking
+2027-01-01 14:26:20 APKPure history metadata found 20 release row(s) for com.booking
+2027-01-01 14:26:20 ✓ APKPure resolved patch-required Android identity 32257 (71.8.1) -> 32257 (71.8.1) via history API
+2027-01-01 14:26:20 🧩 Patch-compatible release identities for booking: 32257 (71.8.1)
+2027-01-01 14:26:23 📦 APK cache hit (GitHub): com.booking 71.8.1 profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-01 14:26:25 Observed signer certificate SHA-256 for cached-booking-v71.8.1.apks: 6ac8c8a9e6f36e14e52a0a0515a36b7066e720a1b0c8a1b059e0781750a87199
+2027-01-01 14:26:25 SIGNER_FIRST_OBSERVATION app=booking provider=unknown signer=6ac8c8a9e6f36e14e52a0a0515a36b7066e720a1b0c8a1b059e0781750a87199 date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 14:26:31 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:26:32 🪪 Verified APK identity: package=com.booking versionName=71.8.1 versionCode=32257
+2027-01-01 14:26:36 🧾 Recorded base APK source: booking 71.8.1 -> GitHub Base APK Cache (restored from cache)
+2027-01-01 14:26:36 ⚡ Exact Base APK cache hit for booking v71.8.1; skipping Google Play, Tailscale, and mirror providers
+2027-01-01 14:26:37 Downloaded booking v71.8.1 from the provider chain into base-apk-input/booking-kazexor-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2027-01-01 14:26:03 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 9681133 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 9.4s
+EOF

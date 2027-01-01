@@ -1,0 +1,98 @@
+app=google-maps
+source=kazexor
+source_name=kazexor
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53149831662
+apk=google-maps-arm64-v8a-kazexor-v26.50.01.1037654286.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: Floating GPS Joystick, Ephemeral Privacy & Rain Touch Lock
+INFO: Applied: Fuel/EV Range Guardian, Trip Computer & Split-Fare Studio
+INFO: Applied: G-Force Telemetry, Impact Guard & 1-Tap Emergency SOS
+INFO: Applied: GNSS Satellite Skyplot Radar, Anti-Spoof & Tunnel Dead-Reckoning
+INFO: Applied: Hardware GPS-Only / Network Location Switcher
+INFO: Applied: High-Contrast Turn Cards, Orientation & Font/DPI Tuner
+INFO: Applied: Live GPS Cockpit HUD, Speed Alert & Fatigue Guard
+INFO: Applied: Live Online Speed Cameras (OSM/Blitzer) & ElevenLabs AI Voice
+INFO: Applied: Local Saved Places Vault, Multi-Stop Optimizer & Arrival Alarm
+INFO: Applied: Map Region Override & Per-App HTTP/SOCKS5 Proxy Router
+INFO: Applied: Maps Aurora Control Hub & Android 18 Guard
+INFO: Applied: Maps Phenotype & Hidden Features Lab
+INFO: Applied: Multi-Touch Navigation Zoom Controls (+/-)
+INFO: Applied: Mute Map Touch & Navigation UI Haptics
+INFO: Applied: Native Media Panel, Morphe YTM, Account Vault & Send to Car
+INFO: Applied: Navigation Audio Channel Router & System TTS Pro
+INFO: Applied: Offline GPX Recorder, Importer & Waypoint Notes Vault
+INFO: Applied: Offline Map Cache Expiry Guard
+INFO: Applied: Offline Parked-Car Saver, Meter & Digital Compass Radar
+INFO: Applied: Offline Speed Camera Radar, Waze Alerts & Flock Detour
+INFO: Applied: Picture-in-Picture (PiP) Guard & Live-Update Suppressor
+INFO: Applied: Third-Party Speed & Camera Alert Receiver
+INFO: Applied: Timeline Region, Ultra-Clean Canvas & Smart Auto-Recenter
+INFO: Applied: Tracking-Free Clean Share, Link Expander & External Maps
+INFO: Applied: True-Black OLED Driving Power-Saver Cockpit
+INFO: Applied: Universal Nav Vehicle Avatar, Hybrid Theme & Freeform Status
+INFO: Applied: Universal OBD-II Telemetry, Odometer & Pro Survey Toolkit
+INFO: Applied: Update Prompt Guard, Play Installer Spoof & Telemetry Hygiene
+INFO: Applied: VietMap Live & WYN Non-Root Alert Widget Companion
+INFO: Applied: Virtual GPS Mask & Location Privacy Jitter Shield
+INFO: Applied: Windshield HUD Mirror Projection & Quick Cockpit Sheet
+INFO: Applied: Zero-Permission Now-Playing Floating Media Strip
+INFO: Applied: Maps Side-by-Side Clone Package
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 962 unchanged extension classes to 1 DEX files
+INFO: Changed 706 of 72764 classes to mutable
+INFO: Writing 706 new classes to new DEX files
+INFO: Processing 706 classes in parallel (4 threads)
+INFO: Wrote 2 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-google-maps-arm64-v8a/patching-1798814224966/patcher/patched/newDex
+INFO: Stripped 705 modified and 0 removed classes from 9 original DEX files
+INFO: Carried the baseline profile over to 12 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 0 of 5549 files on request
+INFO: Unescaping strings
+INFO: Post-processing package name change
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 5443 unchanged archive entries, rebuilding 2 entries, dropping 0 entries, leaving out 12 replaced entries
+INFO: Resource APK scan: 100ms write: 700ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/google-maps-arm64-v8a-patch-v26.50.01.1037654286.apk
+INFO: Patching took 22.8 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-google-maps-arm64-v8a.json
+2027-01-01 14:37:29 Anddea custom icon proof skipped for google-maps-arm64-v8a-patch-v26.50.01.1037654286.apk (APP_NAME='google-maps', SOURCE='kazexor')
+2027-01-01 14:37:29 Validated patched APK: 91706441 bytes (ABIs: arm64-v8a)
+2027-01-01 14:37:33 Normalized patched APK ZIP headers
+2027-01-01 14:37:34 Anddea custom icon proof skipped for google-maps-arm64-v8a-patch-v26.50.01.1037654286.apk (APP_NAME='google-maps', SOURCE='kazexor')
+2027-01-01 14:37:34 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:37:34 patched output identity mismatch: verified com.google.android.apps.maps.x0r 26.50.01.1037654286 (1068929364)
+2027-01-01 14:37:34 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2027-01-01 14:37:34 [SIZE] patched: 88683016 bytes (google-maps-arm64-v8a-patch-v26.50.01.1037654286.apk)
+2027-01-01 14:37:34 versionCode floor for com.google.android.apps.maps.x0r: 1068929364 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2027-01-01 14:37:38 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:37:38 signed output identity mismatch: verified com.google.android.apps.maps.x0r 26.50.01.1037654286 (1068929364)
+2027-01-01 14:37:38 [SIZE] signed: 89329668 bytes (google-maps-arm64-v8a-kazexor-v26.50.01.1037654286.apk)
+✅ APK built: google-maps-arm64-v8a-kazexor-v26.50.01.1037654286.apk
+✅ Built arm64-v8a: google-maps-arm64-v8a-kazexor-v26.50.01.1037654286.apk
+
+🎯 1 APK(s) built for 'google-maps':
+   📱 google-maps-arm64-v8a-kazexor-v26.50.01.1037654286.apk
+EOF
+
+error_lines<<EOF
+Description: Namespaces shared Meta signature permissions so re-signed Facebook Lite installs cleanly alongside stock Facebook, Messenger, Instagram, and WhatsApp without duplicate-permission errors.
+Name: Artwork Cache Cleaner & Error 12001 Fix
+Description: Symlink-safe artwork cache cleaner preserving DRM & offline downloads, plus 1-tap Soft Reload for Error 12001.
+Description: Restores Spotify's official signing certificate for self-package signature checks on re-signed builds (fixing blank Home & auth errors) and adds update nag guard.
+2027-01-01 14:37:02 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

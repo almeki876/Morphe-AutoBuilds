@@ -1,0 +1,90 @@
+{
+  "app_name": "deepseek",
+  "source": "hxreborn",
+  "patch_source": "hxreborn",
+  "source_name": "hxreborn",
+  "version": "2.11.1",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 37,
+  "applied_patches": [
+    "AMOLED dark theme",
+    "Animated reply text wave",
+    "Attach long pasted text as a file",
+    "Chat wallpaper",
+    "Clear old cached images",
+    "Continue in new chat",
+    "Continue paused replies automatically",
+    "Copy reply as Markdown",
+    "Copy reply reasoning",
+    "Custom accent color",
+    "Custom assistant avatar",
+    "Custom home greeting",
+    "Custom instructions",
+    "Custom user message color",
+    "Disable tracking",
+    "Disable update prompts",
+    "Emoji rain on keywords",
+    "Export chat database backup",
+    "Finish replies in the background",
+    "GmsCore support",
+    "Keep chats out of model training",
+    "Lift attachment limits",
+    "Lift edit and regenerate limits",
+    "Local API",
+    "Open patches from sign-in",
+    "Remove attachment prompt suggestions",
+    "Remove model switch suggestions",
+    "Save chat as Markdown file",
+    "Show chat statistics",
+    "Show copy button on code in reasoning",
+    "Show message details",
+    "Show standard home greeting",
+    "Spinning home whale logo",
+    "Swipe to open settings",
+    "Swipe up to start a new chat",
+    "Text, math and search defaults",
+    "Voice input timing and bitrate"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Override certificate pinning",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable Play Store updates",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Switch between saved accounts",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Choose launcher icon",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable root checks",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "deepseek-arm64-v8a-hxreborn-v2.11.1.apk"
+  ],
+  "output_package": "com.deepseek.chat",
+  "output_version_code": 314
+}

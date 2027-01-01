@@ -1,0 +1,61 @@
+app=lightroom
+source=mightymichs
+source_name=mightymichs
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53149831662
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 14:16:06 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/mightymichs/morphe-data (JAR-adjacent)
+2027-01-01 14:16:06 cli: INFO: Package name: com.adobe.lrmobile
+2027-01-01 14:16:06 cli: Most common compatible versions:
+2027-01-01 14:16:06 cli: 	12.0.11 (3 patches)
+2027-01-01 14:16:06 cli: 	12.0.02 (3 patches)
+2027-01-01 14:16:06 cli: 
+2027-01-01 14:16:06 list-versions for com.adobe.lrmobile took 1.4s
+2027-01-01 14:16:06 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/mightymichs/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adobe.lrmobile', 'Most common compatible versions:', '\t12.0.11 (3 patches)', '\t12.0.02 (3 patches)']
+2027-01-01 14:16:06 CLI parsed compatible versions: ['12.0.11', '12.0.02']
+2027-01-01 14:16:07 📦 Using pre-downloaded tools from tools/mightymichs (2 files)
+2027-01-01 14:16:08 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 14:16:08 cli: INFO: Package name: com.adobe.lrmobile
+2027-01-01 14:16:08 cli: Most common compatible versions:
+2027-01-01 14:16:08 cli: 	12.0.11 (3 patches)
+2027-01-01 14:16:08 cli: 	12.0.02 (3 patches)
+2027-01-01 14:16:08 cli: 
+2027-01-01 14:16:08 list-versions for com.adobe.lrmobile took 1.0s
+2027-01-01 14:16:08 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.adobe.lrmobile', 'Most common compatible versions:', '\t12.0.11 (3 patches)', '\t12.0.02 (3 patches)']
+2027-01-01 14:16:08 CLI parsed compatible versions: ['12.0.11', '12.0.02']
+2027-01-01 14:17:08 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 9566391 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 9.3s
+2027-01-01 14:18:18 F-Droid index fetch failed for https://f-droid.org/repo/index-v2.json: Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 20132692 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2027-01-01 14:19:18 Request to https://f-droid.org/archive/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 14628333 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 9.1s
+2027-01-01 14:19:31 Uptodown API byPackagename status=526 package=com.adobe.lrmobile
+2027-01-01 14:19:31 Uptodown API package search status=526 package=com.adobe.lrmobile
+2027-01-01 14:19:33 Uptodown exact current metadata status=200 package=com.adobe.lrmobile
+2027-01-01 14:19:33 Uptodown exact current metadata status=200 package=com.adobe.lrmobile
+2027-01-01 14:19:33 Patch identity lookup via androidapksfree failed for lightroom: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2027-01-01 14:19:44 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/adobe/lightroom/lightroom-photo-video-editor-12-0-11-release/
+2027-01-01 14:19:45 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/adobe/lightroom/
+2027-01-01 14:19:48 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.adobe.lrmobile+12.0.11
+2027-01-01 14:19:52 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=lightroom+12.0.11
+2027-01-01 14:19:55 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/adobe/lightroom/lightroom-photo-video-editor-12-0-02-release/
+2027-01-01 14:19:59 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.adobe.lrmobile+12.0.02
+2027-01-01 14:20:02 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=lightroom+12.0.02
+2027-01-01 14:20:03 ✓ Aptoide resolved patch-required Android identity 12.0.11 -> 711201110 (12.0.11)
+2027-01-01 14:20:03 Patch identity lookup via apkcombo failed for lightroom: interactive bot protection returned HTTP 403 for https://apkcombo.com/com.adobe.lrmobile/com.adobe.lrmobile/old-versions/
+2027-01-01 14:20:03 🧩 Patch-compatible release identities for lightroom: 711201110 (12.0.11), 12.0.02
+2027-01-01 14:20:13 📦 APK cache hit (GitHub): com.adobe.lrmobile 12.0.11 profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-01 14:20:18 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:20:19 🪪 Verified APK identity: package=com.adobe.lrmobile versionName=12.0.11 versionCode=711201110
+2027-01-01 14:20:21 🧾 Recorded base APK source: lightroom 12.0.11 -> GitHub Base APK Cache (restored from cache)
+2027-01-01 14:20:21 ⚡ Exact Base APK cache hit for lightroom v12.0.11; skipping Google Play, Tailscale, and mirror providers
+2027-01-01 14:20:22 Downloaded lightroom v12.0.11 from the provider chain into base-apk-input/lightroom-mightymichs-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2027-01-01 14:17:08 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 9566391 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 9.3s
+2027-01-01 14:18:18 F-Droid index fetch failed for https://f-droid.org/repo/index-v2.json: Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 20132692 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.
+2027-01-01 14:19:18 Request to https://f-droid.org/archive/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 14628333 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 9.1s
+2027-01-01 14:19:33 Patch identity lookup via androidapksfree failed for lightroom: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2027-01-01 14:20:03 Patch identity lookup via apkcombo failed for lightroom: interactive bot protection returned HTTP 403 for https://apkcombo.com/com.adobe.lrmobile/com.adobe.lrmobile/old-versions/
+EOF

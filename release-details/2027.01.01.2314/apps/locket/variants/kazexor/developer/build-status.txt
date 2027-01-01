@@ -1,0 +1,98 @@
+app=locket
+source=kazexor
+source_name=kazexor
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53149831662
+apk=locket-arm64-v8a-kazexor-v2.6.2.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: Locket Screen Fill Light
+INFO: Applied: Locket Screen and Notification Privacy
+INFO: Applied: Locket Seasonal Widget Frame
+INFO: Applied: Locket Selfie Camera Setting
+INFO: Applied: Locket Sentry Crash Telemetry Blocker
+INFO: Applied: Locket Shorter Shutter Delay
+INFO: Applied: Locket Silent Video Copy
+INFO: Applied: Locket Square Video Import
+INFO: Applied: Locket Status Bar Pure Black
+INFO: Applied: Locket Stealth Moment & Chat Ghost
+INFO: Applied: Locket Store Review Prompts Blocker
+INFO: Applied: Locket Streak Silencer
+INFO: Applied: Locket Studio Share Sheet
+INFO: Applied: Locket Text Size
+INFO: Applied: Locket Time Caption Offset
+INFO: Applied: Locket Two-Photo Collage
+INFO: Applied: Locket Ultra-Wide Lens
+INFO: Applied: Locket Upload Failure Notice
+INFO: Applied: Locket Upsell Features Blocker
+INFO: Applied: Locket Username Suggestions
+INFO: Applied: Locket Username Tip Banner
+INFO: Applied: Locket Video Upload Size
+INFO: Applied: Locket Viewfinder Rotation
+INFO: Applied: Locket Viewfinder Tools
+INFO: Applied: Locket Volume Key Countdown
+INFO: Applied: Locket Weather Location Override
+INFO: Applied: Locket Widget Double Tap Like
+INFO: Applied: Locket Widget Friend Filter
+INFO: Applied: Locket Widget Image Styling
+INFO: Applied: Locket Widget Night Dimmer
+INFO: Applied: Locket Widget Refresh & Battery Guard
+INFO: Applied: Locket Widget Rounded Corners
+INFO: Applied: Locket Year of the Horse Icon
+INFO: Applied: Locket reCAPTCHA Gates Bypass
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 948 unchanged extension classes to 1 DEX files
+INFO: Changed 83 of 24877 classes to mutable
+INFO: Writing 83 new classes to new DEX files
+INFO: Processing 83 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-locket-arm64-v8a/patching-1798814230284/patcher/patched/newDex
+INFO: Stripped 82 modified and 0 removed classes from 3 original DEX files
+INFO: Carried the baseline profile over to 4 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 0 of 2237 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 2217 unchanged archive entries, rebuilding 2 entries, dropping 0 entries, leaving out 5 replaced entries
+INFO: Resource APK scan: 0s write: 300ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/locket-arm64-v8a-patch-v2.6.2.apk
+INFO: Patching took 9.0 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-locket-arm64-v8a.json
+2027-01-01 14:37:20 Anddea custom icon proof skipped for locket-arm64-v8a-patch-v2.6.2.apk (APP_NAME='locket', SOURCE='kazexor')
+2027-01-01 14:37:20 Validated patched APK: 37901161 bytes (ABIs: arm64-v8a)
+2027-01-01 14:37:21 Normalized patched APK ZIP headers
+2027-01-01 14:37:21 Anddea custom icon proof skipped for locket-arm64-v8a-patch-v2.6.2.apk (APP_NAME='locket', SOURCE='kazexor')
+2027-01-01 14:37:21 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:37:21 patched output identity mismatch: verified com.locket.Locket 2.6.2 (688)
+2027-01-01 14:37:21 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2027-01-01 14:37:21 [SIZE] patched: 37004800 bytes (locket-arm64-v8a-patch-v2.6.2.apk)
+2027-01-01 14:37:21 versionCode floor for com.locket.Locket: 688 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2027-01-01 14:37:24 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:37:24 signed output identity mismatch: verified com.locket.Locket 2.6.2 (688)
+2027-01-01 14:37:24 [SIZE] signed: 37221247 bytes (locket-arm64-v8a-kazexor-v2.6.2.apk)
+✅ APK built: locket-arm64-v8a-kazexor-v2.6.2.apk
+✅ Built arm64-v8a: locket-arm64-v8a-kazexor-v2.6.2.apk
+
+🎯 1 APK(s) built for 'locket':
+   📱 locket-arm64-v8a-kazexor-v2.6.2.apk
+EOF
+
+error_lines<<EOF
+Description: Namespaces shared Meta signature permissions so re-signed Facebook Lite installs cleanly alongside stock Facebook, Messenger, Instagram, and WhatsApp without duplicate-permission errors.
+Name: Artwork Cache Cleaner & Error 12001 Fix
+Description: Symlink-safe artwork cache cleaner preserving DRM & offline downloads, plus 1-tap Soft Reload for Error 12001.
+Description: Restores Spotify's official signing certificate for self-package signature checks on re-signed builds (fixing blank Home & auth errors) and adds update nag guard.
+2027-01-01 14:37:08 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

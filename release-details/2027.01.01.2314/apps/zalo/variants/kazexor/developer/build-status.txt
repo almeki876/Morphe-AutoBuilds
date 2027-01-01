@@ -1,0 +1,98 @@
+app=zalo
+source=kazexor
+source_name=kazexor
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53149831662
+apk=zalo-arm64-v8a-kazexor-v26.12.01.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: Notification Quick Mark-Read, Promo & Stranger Filter
+INFO: Applied: OLED Night Comfort Dimmer & 120Hz Refresh Lock
+INFO: Applied: Official Accounts & zStyle Blocker
+INFO: Applied: Offline Chat Image Text Search
+INFO: Applied: Offline HTML/TXT Chat History Exporter
+INFO: Applied: Offline VietQR Invoice, Bill Splitter & Entity Studio
+INFO: Applied: On-Device Image OCR, QR Scanner & Media Inspector
+INFO: Applied: Passcode Relock Grace Timer
+INFO: Applied: Per-Contact Call Auto-Record & Auto-Mute
+INFO: Applied: Per-Conversation Notifications & Inbox Typing
+INFO: Applied: PrismGlass AGSL Nav Dock, Chat & Context Menu
+INFO: Applied: Pro Camera & 1080p Video Capture
+INFO: Applied: Protected Chat Screenshot & Copy Freedom
+INFO: Applied: Punycode Anti-Phishing & Link Redirect Sandbox
+INFO: Applied: Pure-Java 1:1 & Group Voice/Video Call Recorder
+INFO: Applied: Read-Only Composer Lock, Custom TTL & E2EE
+INFO: Applied: Recents Shield, Message Blur & Lockscreen Redactor
+INFO: Applied: Rich Text Toolbar, Inline VN Calculator & Quick Replies
+INFO: Applied: Scheduled Message Queue & Birthday Auto-Sender
+INFO: Applied: Sculpted Glass Chat Controls
+INFO: Applied: Smart Media & Cache Auto-Purge
+INFO: Applied: Smartwatch Call Notice & Bluetooth Audio Guard
+INFO: Applied: Stealth Hidden Chat Search & Biometric Shield
+INFO: Applied: Stealth Story Viewer, Online Status & Peek
+INFO: Applied: Sticker/GIF Saver, Hidden Packs & Compact Tray
+INFO: Applied: Timeline, Stories, zCloud & UI Clutter Blocker
+INFO: Applied: Unfriend & Group Leave Protection
+INFO: Applied: VN Notification Keyword Rules & @All Mute
+INFO: Applied: Video Call Beauty, Rotation, Volume Boost & HUD
+INFO: Applied: Visible Profile Image Export
+INFO: Applied: Voice Note Mic Gain & Noise Gate DSP
+INFO: Applied: Zero-Telemetry, Background Trackers & QoS Blocker
+INFO: Applied: Zalo Core & Aurora Hub
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 3430 unchanged extension classes to 1 DEX files
+INFO: Changed 388 of 57506 classes to mutable
+INFO: Writing 388 new classes to new DEX files
+INFO: Processing 388 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-zalo-arm64-v8a/patching-1798814265817/patcher/patched/newDex
+INFO: Stripped 322 modified and 0 removed classes from 6 original DEX files
+INFO: Carried the baseline profile over to 7 DEX files
+INFO: Compiling modified resources
+INFO: Decoded 6427 of 10979 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 3704 of 3704 values in 20 files, 192 resource files and 0 configurations of patches for com.zing.zalo
+INFO: Reusing 10820 unchanged archive entries, rebuilding 194 entries, dropping 1 entries, leaving out 8 replaced entries
+INFO: Resource APK scan: 400ms write: 400ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/zalo-arm64-v8a-patch-v26.12.01.apk
+INFO: Patching took 32.5 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-zalo-arm64-v8a.json
+2027-01-01 14:38:20 Anddea custom icon proof skipped for zalo-arm64-v8a-patch-v26.12.01.apk (APP_NAME='zalo', SOURCE='kazexor')
+2027-01-01 14:38:20 Validated patched APK: 130460089 bytes (ABIs: arm64-v8a)
+2027-01-01 14:38:25 Normalized patched APK ZIP headers
+2027-01-01 14:38:25 Anddea custom icon proof skipped for zalo-arm64-v8a-patch-v26.12.01.apk (APP_NAME='zalo', SOURCE='kazexor')
+2027-01-01 14:38:26 ⚠️  Japanese resources: absent (recorded only; not gated): aapt completed but no Japanese resource configuration was found
+2027-01-01 14:38:26 patched output identity mismatch: verified com.zing.zalo 26.12.01 (261201901)
+2027-01-01 14:38:26 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2027-01-01 14:38:26 [SIZE] patched: 127606193 bytes (zalo-arm64-v8a-patch-v26.12.01.apk)
+2027-01-01 14:38:26 versionCode floor for com.zing.zalo: 261201901 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2027-01-01 14:38:32 ⚠️  Japanese resources: absent (recorded only; not gated): aapt completed but no Japanese resource configuration was found
+2027-01-01 14:38:32 signed output identity mismatch: verified com.zing.zalo 26.12.01 (261201901)
+2027-01-01 14:38:32 [SIZE] signed: 128847709 bytes (zalo-arm64-v8a-kazexor-v26.12.01.apk)
+✅ APK built: zalo-arm64-v8a-kazexor-v26.12.01.apk
+✅ Built arm64-v8a: zalo-arm64-v8a-kazexor-v26.12.01.apk
+
+🎯 1 APK(s) built for 'zalo':
+   📱 zalo-arm64-v8a-kazexor-v26.12.01.apk
+EOF
+
+error_lines<<EOF
+Description: Namespaces shared Meta signature permissions so re-signed Facebook Lite installs cleanly alongside stock Facebook, Messenger, Instagram, and WhatsApp without duplicate-permission errors.
+Name: Artwork Cache Cleaner & Error 12001 Fix
+Description: Symlink-safe artwork cache cleaner preserving DRM & offline downloads, plus 1-tap Soft Reload for Error 12001.
+Description: Restores Spotify's official signing certificate for self-package signature checks on re-signed builds (fixing blank Home & auth errors) and adds update nag guard.
+2027-01-01 14:37:43 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

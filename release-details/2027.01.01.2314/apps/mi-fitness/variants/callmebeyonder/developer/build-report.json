@@ -1,0 +1,53 @@
+{
+  "app_name": "mi-fitness",
+  "source": "callmebeyonder",
+  "patch_source": "callmebeyonder",
+  "source_name": "callmebeyonder",
+  "version": "3.60.0i",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [
+    "Disable Crashlytics",
+    "Fix device connection (local core)",
+    "Remove analytics and telemetry",
+    "Unlock membership (client-side)",
+    "Use app-local Xiaomi account (non-root login)"
+  ],
+  "requested_options": [],
+  "applying_count": 9,
+  "applied_patches": [
+    "Disable Crashlytics",
+    "Enable calendar sync",
+    "Enable camera settings",
+    "Fix device connection (local core)",
+    "Fix login",
+    "Force English locale",
+    "Remove analytics and telemetry",
+    "Unlock membership (client-side)",
+    "Use app-local Xiaomi account (non-root login)"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [],
+  "failed_patches": [],
+  "required_patches": [
+    "Use app-local Xiaomi account (non-root login)",
+    "Disable Crashlytics",
+    "Remove analytics and telemetry",
+    "Fix device connection (local core)",
+    "Unlock membership (client-side)"
+  ],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "mi-fitness-arm64-v8a-callmebeyonder-v3.60.0i.apk"
+  ],
+  "output_package": "com.xiaomi.wearable",
+  "output_version_code": 360000
+}

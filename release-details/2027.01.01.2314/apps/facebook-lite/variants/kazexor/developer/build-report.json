@@ -1,0 +1,98 @@
+{
+  "app_name": "facebook-lite",
+  "source": "kazexor",
+  "patch_source": "kazexor",
+  "source_name": "kazexor",
+  "version": "543.0.0.6.108",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 45,
+  "applied_patches": [
+    "Facebook Lite Anti-Phishing Punycode Guard",
+    "Facebook Lite Anti-Unsend And Recalled Message Vault",
+    "Facebook Lite Aurora Control Hub",
+    "Facebook Lite Auto Cache Eco Cleaner",
+    "Facebook Lite Badge And Promo Notif Killer",
+    "Facebook Lite Biometric App Lock",
+    "Facebook Lite C2PA GenAI Provenance Stripper",
+    "Facebook Lite Call Confirmation Shield",
+    "Facebook Lite Cold-Start Developer Lab",
+    "Facebook Lite Custom Typography Scale",
+    "Facebook Lite Direct Creator Profile Router",
+    "Facebook Lite Doomscroll Focus Guard",
+    "Facebook Lite Double-Back Exit Guard",
+    "Facebook Lite Ear Safety Volume Ceiling",
+    "Facebook Lite Exclusive Text Copy Studio",
+    "Facebook Lite External Browser Redirect",
+    "Facebook Lite Flip-to-Hide Panic Shield",
+    "Facebook Lite Force SDR Anti-HDR Brightness",
+    "Facebook Lite High Refresh Rate Lock",
+    "Facebook Lite Keep Screen Awake",
+    "Facebook Lite Keyword Content Filter",
+    "Facebook Lite Link Tracking Stripper",
+    "Facebook Lite Media Downloader And Auto-Advance",
+    "Facebook Lite Meta AI Surface Purge",
+    "Facebook Lite Native System Font Override",
+    "Facebook Lite Navigation Bar Declutter",
+    "Facebook Lite Night Bedtime Dimmer",
+    "Facebook Lite PYMK And Suggestions Hider",
+    "Facebook Lite Protocol Ghost Read And Typing Shield",
+    "Facebook Lite Protocol Impression Telemetry Shield",
+    "Facebook Lite Protocol Meta AI Consent Blocker",
+    "Facebook Lite Protocol PYMK And Upsell Blocker",
+    "Facebook Lite Protocol Reels And Feed Ad Shield",
+    "Facebook Lite Pure Black OLED Surface",
+    "Facebook Lite Recents Privacy Veil",
+    "Facebook Lite Reels And Video Auto-Mute",
+    "Facebook Lite Reels Double-Tap Time Skip",
+    "Facebook Lite Screencast Reporter Guard",
+    "Facebook Lite Short Video Scrubber Bar",
+    "Facebook Lite Sponsored Surface Filter",
+    "Facebook Lite Stories And Reels Shelf Hider",
+    "Facebook Lite Telemetry And Oxygen Shield",
+    "Facebook Lite Update And Consent Silencer",
+    "Facebook Lite Upsell And Backup Nudge Blocker",
+    "Facebook Lite Zero-Rated And Silent Guard"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Facebook Lite Strict Permission Stripper",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Facebook Lite Side-by-Side Clone Package",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Facebook Lite Play Store Update Shield",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Facebook Lite Meta Ecosystem Coexistence",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Facebook Lite Custom Launcher Label",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "facebook-lite-arm64-v8a-kazexor-v543.0.0.6.108.apk"
+  ],
+  "output_package": "com.facebook.lite",
+  "output_version_code": 518002388
+}

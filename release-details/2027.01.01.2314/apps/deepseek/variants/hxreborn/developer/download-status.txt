@@ -1,0 +1,31 @@
+app=deepseek
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53149831662
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 14:21:30 📦 Using pre-downloaded tools from tools/hxreborn (2 files)
+2027-01-01 14:21:32 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 14:21:33 cli: INFO: Package name: com.deepseek.chat
+2027-01-01 14:21:33 cli: Most common compatible versions:
+2027-01-01 14:21:33 cli: 	2.11.1 [versionCodes: ARM64_V8A=314, ARMEABI_V7A=314, X86_64=314, X86=314] (36 patches)
+2027-01-01 14:21:33 cli: 
+2027-01-01 14:21:33 list-versions for com.deepseek.chat took 3.6s
+2027-01-01 14:21:33 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.deepseek.chat', 'Most common compatible versions:', '\t2.11.1 [versionCodes: ARM64_V8A=314, ARMEABI_V7A=314, X86_64=314, X86=314] (36 patches)']
+2027-01-01 14:21:33 CLI parsed compatible versions: ['314 (2.11.1)']
+2027-01-01 14:21:40 APKPure history metadata status=200 package=com.deepseek.chat
+2027-01-01 14:21:40 APKPure history metadata found 20 release row(s) for com.deepseek.chat
+2027-01-01 14:21:40 ✓ APKPure resolved patch-required Android identity 314 (2.11.1) -> 314 (2.11.1) via history API
+2027-01-01 14:21:40 🧩 Patch-compatible release identities for deepseek: 314 (2.11.1)
+2027-01-01 14:21:43 📦 APK cache hit (GitHub): com.deepseek.chat 2.11.1 profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-01 14:21:44 Observed signer certificate SHA-256 for cached-deepseek-v2.11.1.apks: 1eecc46fdc2173437d70140f163aaa97941d41b04d91da3eb689aec4f339abeb, c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa
+2027-01-01 14:21:44 SIGNER_FIRST_OBSERVATION app=deepseek provider=unknown signer=1eecc46fdc2173437d70140f163aaa97941d41b04d91da3eb689aec4f339abeb,c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 14:21:45 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:21:45 🪪 Verified APK identity: package=com.deepseek.chat versionName=2.11.1 versionCode=314
+2027-01-01 14:21:45 🧾 Recorded base APK source: deepseek 2.11.1 -> GitHub Base APK Cache (restored from cache)
+2027-01-01 14:21:45 ⚡ Exact Base APK cache hit for deepseek v2.11.1; skipping Google Play, Tailscale, and mirror providers
+2027-01-01 14:21:45 Downloaded deepseek v2.11.1 from the provider chain into base-apk-input/deepseek-hxreborn-arm64-v8a.apks
+EOF

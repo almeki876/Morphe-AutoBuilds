@@ -1,0 +1,48 @@
+app=meta-ai
+source=muse-patches
+source_name=muse-patches
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53149831662
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 14:24:48 📦 Using pre-downloaded tools from tools/muse-patches (2 files)
+2027-01-01 14:24:50 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 14:24:51 cli: INFO: Package name: com.facebook.aura
+2027-01-01 14:24:51 cli: Most common compatible versions:
+2027-01-01 14:24:51 cli: 	21.0.0.30.138 [versionCodes: ARM64_V8A=1062601843, ARMEABI_V7A=1062601843, X86_64=1062601843, X86=1062601843] (6 patches)
+2027-01-01 14:24:51 cli: 
+2027-01-01 14:24:51 list-versions for com.facebook.aura took 2.9s
+2027-01-01 14:24:51 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.facebook.aura', 'Most common compatible versions:', '\t21.0.0.30.138 [versionCodes: ARM64_V8A=1062601843, ARMEABI_V7A=1062601843, X86_64=1062601843, X86=1062601843] (6 patches)']
+2027-01-01 14:24:51 CLI parsed compatible versions: ['1062601843 (21.0.0.30.138)']
+2027-01-01 14:24:57 APKPure history metadata status=200 package=com.facebook.aura
+2027-01-01 14:24:57 APKPure history metadata found 20 release row(s) for com.facebook.aura
+2027-01-01 14:24:57 ✓ APKPure resolved patch-required Android identity 1062601843 (21.0.0.30.138) -> 1062601843 (21.0.0.30.138) via history API
+2027-01-01 14:24:57 🧩 Patch-compatible release identities for meta-ai: 1062601843 (21.0.0.30.138)
+2027-01-01 14:24:57 versionCode resolution source for com.facebook.aura 21.0.0.30.138: explicit-candidate
+2027-01-01 14:24:57 🔐 Trying fast gplaydl Google Play path: package=com.facebook.aura exact-versionCode=1062601843 (21.0.0.30.138)
+2027-01-01 14:24:58 ⚠️  Fast gplaydl failed for com.facebook.aura: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2027-01-01 14:24:58 🔐 Downloading current release through playfetch Google Play: package=com.facebook.aura device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2027-01-01 14:24:59 📥 playfetch payload progress: files=1 bytes=18874224
+2027-01-01 14:24:59 📥 playfetch payload progress: files=1 bytes=56000096
+2027-01-01 14:25:00 📥 playfetch payload progress: files=2 bytes=66220723
+2027-01-01 14:25:00 Observed signer certificate SHA-256 for com.facebook.aura-google-play.apk: a16bbe0247a738bc8f09fef50d890dc177ec875a83a121f877329b1b89667e99
+2027-01-01 14:25:00 SIGNER_FIRST_OBSERVATION app=meta-ai provider=google-play signer=a16bbe0247a738bc8f09fef50d890dc177ec875a83a121f877329b1b89667e99 date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 14:25:03 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:25:03 ✅ playfetch Google Play hashes and manifest verified: package=com.facebook.aura versionName=21.0.0.30.138 versionCode=1062601843 files=1
+2027-01-01 14:25:03 Observed signer certificate SHA-256 for com.facebook.aura-google-play.apk: a16bbe0247a738bc8f09fef50d890dc177ec875a83a121f877329b1b89667e99
+2027-01-01 14:25:06 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:25:06 ✅ playfetch current Play release exactly matches requested candidate: package=com.facebook.aura versionName=21.0.0.30.138 versionCode=1062601843
+2027-01-01 14:25:06 Observed signer certificate SHA-256 for com.facebook.aura-google-play.apk: a16bbe0247a738bc8f09fef50d890dc177ec875a83a121f877329b1b89667e99
+2027-01-01 14:25:08 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:25:08 🪪 Verified APK identity: package=com.facebook.aura versionName=21.0.0.30.138 versionCode=1062601843
+2027-01-01 14:25:09 📥 Staged integrity-checked APK cache candidate: com.facebook.aura 21.0.0.30.138 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2027-01-01 14:25:11 🧾 Recorded base APK source: meta-ai 21.0.0.30.138 -> aurora-google-play
+2027-01-01 14:25:11 ✅ Google Play selected as APK origin for meta-ai v21.0.0.30.138
+2027-01-01 14:25:11 Downloaded meta-ai v21.0.0.30.138 from the provider chain into base-apk-input/meta-ai-muse-patches-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2027-01-01 14:24:58 ⚠️  Fast gplaydl failed for com.facebook.aura: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration:
+EOF

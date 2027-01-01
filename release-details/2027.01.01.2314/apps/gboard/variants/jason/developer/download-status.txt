@@ -1,0 +1,43 @@
+app=gboard
+source=jason
+source_name=jasonwu1994 + jkennethcarino + Entree3k + abotmaker + leverageinventions + encarnian
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53149831662
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 14:28:06 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/jason/morphe-data (JAR-adjacent)
+2027-01-01 14:28:07 cli: INFO: Package name: com.google.android.inputmethod.latin
+2027-01-01 14:28:07 cli: Most common compatible versions:
+2027-01-01 14:28:07 cli: 	18.8.3.1022711984-release-arm64-v8a (47 patches)
+2027-01-01 14:28:07 cli: 
+2027-01-01 14:28:07 list-versions for com.google.android.inputmethod.latin took 3.3s
+2027-01-01 14:28:07 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/jason/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.inputmethod.latin', 'Most common compatible versions:', '\t18.8.3.1022711984-release-arm64-v8a (47 patches)']
+2027-01-01 14:28:07 CLI parsed compatible versions: ['18.8.3.1022711984-release-arm64-v8a']
+2027-01-01 14:28:08 📦 Using pre-downloaded tools from tools/jason (2 files)
+2027-01-01 14:28:08 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 14:28:09 cli: INFO: Package name: com.google.android.inputmethod.latin
+2027-01-01 14:28:09 cli: Most common compatible versions:
+2027-01-01 14:28:09 cli: 	18.8.3.1022711984-release-arm64-v8a (47 patches)
+2027-01-01 14:28:09 cli: 
+2027-01-01 14:28:09 list-versions for com.google.android.inputmethod.latin took 1.1s
+2027-01-01 14:28:09 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.inputmethod.latin', 'Most common compatible versions:', '\t18.8.3.1022711984-release-arm64-v8a (47 patches)']
+2027-01-01 14:28:09 CLI parsed compatible versions: ['18.8.3.1022711984-release-arm64-v8a']
+2027-01-01 14:29:09 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 22213173 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 7.8s
+2027-01-01 14:29:23 APKPure history metadata status=200 package=com.google.android.inputmethod.latin
+2027-01-01 14:29:23 APKPure history metadata found 20 release row(s) for com.google.android.inputmethod.latin
+2027-01-01 14:29:23 ✓ APKPure resolved patch-required Android identity 18.8.3.1022711984-release-arm64-v8a -> 176125038 (18.8.3.1022711984-release-arm64-v8a) via history API
+2027-01-01 14:29:23 🧩 Patch-compatible release identities for gboard: 176125038 (18.8.3.1022711984-release-arm64-v8a)
+2027-01-01 14:29:28 📦 APK cache hit (GitHub): com.google.android.inputmethod.latin 18.8.3.1022711984-release-arm64-v8a profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-01 14:29:30 Observed signer certificate SHA-256 for cached-gboard-v18.8.3.1022711984-release-arm64-v8a.apks: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2027-01-01 14:29:34 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:29:35 🪪 Verified APK identity: package=com.google.android.inputmethod.latin versionName=18.8.3.1022711984-release-arm64-v8a versionCode=176125038
+2027-01-01 14:29:39 🧾 Recorded base APK source: gboard 18.8.3.1022711984-release-arm64-v8a -> GitHub Base APK Cache (restored from cache)
+2027-01-01 14:29:39 ⚡ Exact Base APK cache hit for gboard v18.8.3.1022711984-release-arm64-v8a; skipping Google Play, Tailscale, and mirror providers
+2027-01-01 14:29:39 Downloaded gboard v18.8.3.1022711984-release-arm64-v8a from the provider chain into base-apk-input/gboard-jason-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2027-01-01 14:29:09 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 22213173 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 7.8s
+EOF

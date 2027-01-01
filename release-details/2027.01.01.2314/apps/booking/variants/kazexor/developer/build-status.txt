@@ -1,0 +1,98 @@
+app=booking
+source=kazexor
+source_name=kazexor
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53149831662
+apk=booking-arm64-v8a-kazexor-v71.8.1.apk
+
+traceback_or_error_tail<<EOF
+Enabled: false
+
+Index: 830
+Name: Visible Profile Image Export
+Description: Confirm a local copy of a displayed avatar or cover. Protected windows are excluded.
+Enabled: true
+
+Index: 831
+Name: Offline Chat Image Text Search
+Description: Search recent chat images with the installed recognition engine and optional additional scripts.
+Enabled: true
+
+Index: 832
+Name: Personal Maps SDK Credential
+Description: Set an Android-restricted Maps SDK key in the patched manifest. The key is visible in the APK. (requires option)
+Enabled: false
+2027-01-01 14:36:35 enable_patches=[]  disable_patches=[]
+2027-01-01 14:36:35 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.9.0-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-booking-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-booking-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.168.0.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/booking-arm64-v8a-patch-v71.8.1.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apks
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-booking-arm64-v8a/patching-1798814198380/merge/tmp_5dd67fa9
+INFO: Found modules: 3
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=false
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-booking-arm64-v8a/patching-1798814198380/merge/.build-input-arm64-v8a-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for com.booking v71.8.1...
+INFO: Skipping disabled: Booking Isolated Travel Profile (default)
+INFO: Applying 8 patches...
+INFO: Deleting existing temporary files directory
+INFO: Executing patches
+INFO: Building instruction indexes for 177858 classes...
+INFO: Applied: Booking Attraction Schedule Privacy
+INFO: Applied: Booking Flight Link Only
+INFO: Applied: Booking Readable Loading Status
+INFO: Applied: Booking Recent Search Limit
+INFO: Applied: Booking Reduced Press Motion
+INFO: Applied: Booking Stay Details Privacy
+INFO: Applied: Booking Summary Spacing
+INFO: Applied: Booking Travel Controls
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 524 unchanged extension classes to 1 DEX files
+INFO: Changed 11 of 178382 classes to mutable
+INFO: Writing 11 new classes to new DEX files
+INFO: Processing 11 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-booking-arm64-v8a/patching-1798814198380/patcher/patched/newDex
+INFO: Stripped 11 modified and 0 removed classes from 7 original DEX files
+INFO: Carried the baseline profile over to 18 DEX files
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/booking-arm64-v8a-patch-v71.8.1.apk
+INFO: Patching took 9.6 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-booking-arm64-v8a.json
+2027-01-01 14:36:49 Anddea custom icon proof skipped for booking-arm64-v8a-patch-v71.8.1.apk (APP_NAME='booking', SOURCE='kazexor')
+2027-01-01 14:36:49 Validated patched APK: 142259944 bytes (ABIs: arm64-v8a)
+2027-01-01 14:36:55 Normalized patched APK ZIP headers
+2027-01-01 14:36:55 Anddea custom icon proof skipped for booking-arm64-v8a-patch-v71.8.1.apk (APP_NAME='booking', SOURCE='kazexor')
+2027-01-01 14:36:58 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:36:58 patched output identity mismatch: verified com.booking 71.8.1 (32257)
+2027-01-01 14:36:58 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2027-01-01 14:36:58 [SIZE] patched: 135951612 bytes (booking-arm64-v8a-patch-v71.8.1.apk)
+2027-01-01 14:36:58 versionCode floor for com.booking: 32257 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2027-01-01 14:37:05 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:37:05 signed output identity mismatch: verified com.booking 71.8.1 (32257)
+2027-01-01 14:37:05 [SIZE] signed: 136614899 bytes (booking-arm64-v8a-kazexor-v71.8.1.apk)
+✅ APK built: booking-arm64-v8a-kazexor-v71.8.1.apk
+✅ Built arm64-v8a: booking-arm64-v8a-kazexor-v71.8.1.apk
+
+🎯 1 APK(s) built for 'booking':
+   📱 booking-arm64-v8a-kazexor-v71.8.1.apk
+EOF
+
+error_lines<<EOF
+Description: Namespaces shared Meta signature permissions so re-signed Facebook Lite installs cleanly alongside stock Facebook, Messenger, Instagram, and WhatsApp without duplicate-permission errors.
+Name: Artwork Cache Cleaner & Error 12001 Fix
+Description: Symlink-safe artwork cache cleaner preserving DRM & offline downloads, plus 1-tap Soft Reload for Error 12001.
+Description: Restores Spotify's official signing certificate for self-package signature checks on re-signed builds (fixing blank Home & auth errors) and adds update nag guard.
+2027-01-01 14:36:35 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

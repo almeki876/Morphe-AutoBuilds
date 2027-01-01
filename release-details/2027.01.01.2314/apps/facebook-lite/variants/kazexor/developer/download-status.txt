@@ -1,0 +1,31 @@
+app=facebook-lite
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53149831662
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 14:25:13 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-01 14:25:17 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 14:25:19 cli: INFO: Package name: com.facebook.lite
+2027-01-01 14:25:19 cli: Most common compatible versions:
+2027-01-01 14:25:19 cli: 	543.0.0.6.108 (45 patches)
+2027-01-01 14:25:19 cli: 
+2027-01-01 14:25:19 list-versions for com.facebook.lite took 5.4s
+2027-01-01 14:25:19 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.facebook.lite', 'Most common compatible versions:', '\t543.0.0.6.108 (45 patches)']
+2027-01-01 14:25:19 CLI parsed compatible versions: ['543.0.0.6.108']
+2027-01-01 14:25:25 APKPure history metadata status=200 package=com.facebook.lite
+2027-01-01 14:25:25 APKPure history metadata found 20 release row(s) for com.facebook.lite
+2027-01-01 14:25:25 ✓ APKPure resolved patch-required Android identity 543.0.0.6.108 -> 518002388 (543.0.0.6.108) via history API
+2027-01-01 14:25:25 🧩 Patch-compatible release identities for facebook-lite: 518002388 (543.0.0.6.108)
+2027-01-01 14:25:26 📦 APK cache hit (GitHub): com.facebook.lite 543.0.0.6.108 profile=apkpure-arm64-v8a-generic-v1
+2027-01-01 14:25:27 Observed signer certificate SHA-256 for cached-facebook-lite-v543.0.0.6.108.apk: e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1
+2027-01-01 14:25:27 SIGNER_FIRST_OBSERVATION app=facebook-lite provider=unknown signer=e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1 date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 14:25:28 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:25:29 🪪 Verified APK identity: package=com.facebook.lite versionName=543.0.0.6.108 versionCode=518002388
+2027-01-01 14:25:29 🧾 Recorded base APK source: facebook-lite 543.0.0.6.108 -> GitHub Base APK Cache (restored from cache)
+2027-01-01 14:25:29 ⚡ Exact Base APK cache hit for facebook-lite v543.0.0.6.108; skipping Google Play, Tailscale, and mirror providers
+2027-01-01 14:25:29 Downloaded facebook-lite v543.0.0.6.108 from the provider chain into base-apk-input/facebook-lite-kazexor-arm64-v8a.apk
+EOF

@@ -1,0 +1,38 @@
+app=outlook
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53149831662
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 14:24:06 📦 Using pre-downloaded tools from tools/hxreborn (2 files)
+2027-01-01 14:24:08 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 14:24:09 cli: INFO: Package name: com.microsoft.office.outlook
+2027-01-01 14:24:09 cli: Most common compatible versions:
+2027-01-01 14:24:09 cli: 	5.2647.1 [versionCodes: ARM64_V8A=72647119, ARMEABI_V7A=72647119, X86_64=72647119, X86=72647119] (14 patches)
+2027-01-01 14:24:09 cli: 	5.2649.2 [versionCodes: ARM64_V8A=72649146, ARMEABI_V7A=72649146, X86_64=72649146, X86=72649146] (14 patches)
+2027-01-01 14:24:09 cli: 
+2027-01-01 14:24:09 list-versions for com.microsoft.office.outlook took 2.9s
+2027-01-01 14:24:09 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.microsoft.office.outlook', 'Most common compatible versions:', '\t5.2647.1 [versionCodes: ARM64_V8A=72647119, ARMEABI_V7A=72647119, X86_64=72647119, X86=72647119] (14 patches)', '\t5.2649.2 [versionCodes: ARM64_V8A=72649146, ARMEABI_V7A=72649146, X86_64=72649146, X86=72649146] (14 patches)']
+2027-01-01 14:24:09 CLI parsed compatible versions: ['72649146 (5.2649.2)', '72647119 (5.2647.1)']
+2027-01-01 14:25:09 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 5749527 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 8.4s
+2027-01-01 14:25:24 APKPure history metadata status=200 package=com.microsoft.office.outlook
+2027-01-01 14:25:24 APKPure history metadata found 20 release row(s) for com.microsoft.office.outlook
+2027-01-01 14:25:24 ✓ APKPure resolved patch-required Android identity 72649146 (5.2649.2) -> 72649146 (5.2649.2) via history API
+2027-01-01 14:25:24 ✓ APKPure resolved patch-required Android identity 72647119 (5.2647.1) -> 72647119 (5.2647.1) via history API
+2027-01-01 14:25:24 🧩 Patch-compatible release identities for outlook: 72649146 (5.2649.2), 72647119 (5.2647.1)
+2027-01-01 14:25:31 📦 APK cache hit (GitHub): com.microsoft.office.outlook 5.2649.2 profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-01 14:25:33 Observed signer certificate SHA-256 for cached-outlook-v5.2649.2.apks: cc66de496bc68a04cfcdc4db906b602a1a3ee916af6c4b3e772ac2755190f50f
+2027-01-01 14:25:33 SIGNER_FIRST_OBSERVATION app=outlook provider=unknown signer=cc66de496bc68a04cfcdc4db906b602a1a3ee916af6c4b3e772ac2755190f50f date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 14:25:35 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:25:36 🪪 Verified APK identity: package=com.microsoft.office.outlook versionName=5.2649.2 versionCode=72649146
+2027-01-01 14:25:37 🧾 Recorded base APK source: outlook 5.2649.2 -> GitHub Base APK Cache (restored from cache)
+2027-01-01 14:25:37 ⚡ Exact Base APK cache hit for outlook v5.2649.2; skipping Google Play, Tailscale, and mirror providers
+2027-01-01 14:25:38 Downloaded outlook v5.2649.2 from the provider chain into base-apk-input/outlook-hxreborn-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2027-01-01 14:25:09 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 5749527 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 8.4s
+EOF

@@ -1,0 +1,36 @@
+app=spotify
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53149831662
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 14:27:33 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-01 14:27:34 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 14:27:35 cli: INFO: Package name: com.spotify.music
+2027-01-01 14:27:35 cli: Most common compatible versions:
+2027-01-01 14:27:35 cli: 	9.2.8.2987 (46 patches)
+2027-01-01 14:27:35 cli: 
+2027-01-01 14:27:35 list-versions for com.spotify.music took 2.7s
+2027-01-01 14:27:35 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.spotify.music', 'Most common compatible versions:', '\t9.2.8.2987 (46 patches)']
+2027-01-01 14:27:35 CLI parsed compatible versions: ['9.2.8.2987']
+2027-01-01 14:28:35 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 16823478 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 7.7s
+2027-01-01 14:28:50 APKPure history metadata status=200 package=com.spotify.music
+2027-01-01 14:28:50 APKPure history metadata found 20 release row(s) for com.spotify.music
+2027-01-01 14:28:50 ✓ APKPure resolved patch-required Android identity 9.2.8.2987 -> 149442989 (9.2.8.2987) via history API
+2027-01-01 14:28:50 🧩 Patch-compatible release identities for spotify: 149442989 (9.2.8.2987)
+2027-01-01 14:28:52 📦 APK cache hit (GitHub): com.spotify.music 9.2.8.2987 profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-01 14:28:55 Observed signer certificate SHA-256 for cached-spotify-v9.2.8.2987.apks: 6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd
+2027-01-01 14:28:55 SIGNER_FIRST_OBSERVATION app=spotify provider=unknown signer=6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd date=2027-01-01: recorded for change detection (not a pin; promotion requires two-route confirmation)
+2027-01-01 14:28:56 Japanese resources: present (aapt resource configuration)
+2027-01-01 14:28:57 🪪 Verified APK identity: package=com.spotify.music versionName=9.2.8.2987 versionCode=149442989
+2027-01-01 14:28:58 🧾 Recorded base APK source: spotify 9.2.8.2987 -> GitHub Base APK Cache (restored from cache)
+2027-01-01 14:28:58 ⚡ Exact Base APK cache hit for spotify v9.2.8.2987; skipping Google Play, Tailscale, and mirror providers
+2027-01-01 14:28:58 Downloaded spotify v9.2.8.2987 from the provider chain into base-apk-input/spotify-kazexor-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2027-01-01 14:28:35 Request to https://f-droid.org/repo/index-v2.json failed on attempt 1/2 (Failed to perform, curl: (28) Operation timed out after 60000 milliseconds with 16823478 bytes received. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.); resetting session and retrying in 7.7s
+EOF
