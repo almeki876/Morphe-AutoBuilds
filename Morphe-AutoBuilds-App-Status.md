@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column cross-checks `run-outcomes-history.jsonl` against publication evidence: OK requires a version and a successful release, intentional holds read Skipped with their reason, and failure/withheld rows are never overwritten by older publication evidence.
 
-- Generated: 2027-01-01 16:18 JST
+- Generated: 2027-01-01 17:54 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ Last built version and last successful release (date and time, JST) for every co
 | Adobe Photoshop Mix | RookieEnough | `2.6.3` | 2026-12-31 23:17 | OK |
 | Amazon Shopping | rushiranpise | `32.19.0.100` | 2026-12-28 23:15 | OK |
 | Google News | docbt | `5.163.0.947799485` | 2026-12-15 22:20 | OK |
-| Google Photos | RookieEnough | `7.92.0.977185651` | 2026-12-31 23:17 | OK |
+| Google Photos | RookieEnough | `8.2.1.1030128190` | 2027-01-01 17:41 | OK |
 | Google Recorder | RookieEnough | `4.2.20261122.1036639304` | 2026-12-31 23:17 | OK |
 | Threads | durgesh0505 | `434.0.0.41.74` | 2026-12-27 23:16 | OK |
 | TikTok | icysymmetra | `48.1.3` | 2026-12-25 13:07 | OK |
@@ -114,7 +114,7 @@ Last built version and last successful release (date and time, JST) for every co
 | TikTok | hushfeed | `48.4.2` | 2026-12-31 23:17 | OK |
 | Google Maps | bearinmindcat | `26.44.06.1006895251` | 2027-01-01 12:01 | OK |
 | Telegram | hushtelegram | `13.4.6` | 2026-12-27 23:16 | OK |
-| Google Photos | kazexor | `8.4.0.1038368332` | 2027-01-01 14:43 | OK |
+| Google Photos | kazexor | `8.4.0.1038368332` | 2027-01-01 17:41 | OK |
 | Kick | lurk | `40.35.11` | 2026-12-26 20:35 | OK |
 | Netflix | kazexor | `9.96.1 build 16 74920` | 2027-01-01 14:43 | OK |
 | Obsidian | patchlab | `1.16.2` | 2026-12-26 20:35 | OK |
@@ -188,7 +188,7 @@ Last built version and last successful release (date and time, JST) for every co
 - **Adobe Photoshop Mix**: Order: Google Play → GitHub → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid → APKMirror / Last successful: APKPure / Basis: APKMirror ok 0 / fail 7 / gate-rejected 0; APKPure ok 4 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 3 / gate-rejected 0; Google Play ok 0 / fail 2 / gate-rejected 0
 - **Amazon Shopping**: Order: Google Play → APKPure → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
 - **Google News**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: — / Basis: no history
-- **Google Photos**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 1 / fail 0 / gate-rejected 0; Google Play ok 3 / fail 0 / gate-rejected 0
+- **Google Photos**: Order: Google Play → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → APKMirror / Last successful: APKPure / Basis: APKMirror ok 0 / fail 2 / gate-rejected 0; APKPure ok 2 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 1 / gate-rejected 0; Google Play ok 3 / fail 0 / gate-rejected 0
 - **Google Recorder**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 17 / fail 0 / gate-rejected 0
 - **Threads**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **TikTok**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 3 / fail 0 / gate-rejected 0

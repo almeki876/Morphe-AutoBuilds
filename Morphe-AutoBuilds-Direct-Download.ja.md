@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2027-01-01 16:18 JST
+- 最終更新日時: 2027-01-01 17:53 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -430,9 +430,9 @@
 
 ### Google Photos
 
-リリース `2026.12.31.2317`（0日前）
+リリース `2027.01.01.1741`（0日前）
 
-[Google Photos (arm64-v8a) v7.92.0.977185651 · 2026-12-31](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.31.2317/google-photos-arm64-v8a-rookie-v7.92.0.977185651.apk)
+[Google Photos (arm64-v8a) v8.2.1.1030128190 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1741/google-photos-arm64-v8a-rookie-v8.2.1.1030128190.apk)
 
 ### Google Recorder
 
@@ -690,7 +690,7 @@
 
 ### Brave
 
-リリース `2026.12.25.1547`（6日前）
+リリース `2026.12.25.1547`（7日前）
 
 [Brave (arm64-v8a) v1.101.68 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/brave-arm64-v8a-dh6k-v1.101.68.apk)
 
@@ -882,9 +882,9 @@
 
 ### Google Photos
 
-リリース `2027.01.01.1443`（0日前）
+リリース `2027.01.01.1741`（0日前）
 
-[Google Photos (arm64-v8a) v8.4.0.1038368332 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk)
+[Google Photos (arm64-v8a) v8.4.0.1038368332 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1741/google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk)
 
 ### Netflix
 

@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` と公開実績を突き合わせて表示します。OKはバージョンと成功リリースの両方がある場合のみで、意図的な保留は理由付きでスキップと表示し、失敗・差し止めは過去の公開実績で上書きしません。
 
-- 生成日時: 2027-01-01 16:18 JST
+- 生成日時: 2027-01-01 17:54 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -32,7 +32,7 @@
 | Adobe Photoshop Mix | RookieEnough | `2.6.3` | 2026-12-31 23:17 | OK |
 | Amazon Shopping | rushiranpise | `32.19.0.100` | 2026-12-28 23:15 | OK |
 | Google News | docbt | `5.163.0.947799485` | 2026-12-15 22:20 | OK |
-| Google Photos | RookieEnough | `7.92.0.977185651` | 2026-12-31 23:17 | OK |
+| Google Photos | RookieEnough | `8.2.1.1030128190` | 2027-01-01 17:41 | OK |
 | Google Recorder | RookieEnough | `4.2.20261122.1036639304` | 2026-12-31 23:17 | OK |
 | Threads | durgesh0505 | `434.0.0.41.74` | 2026-12-27 23:16 | OK |
 | TikTok | icysymmetra | `48.1.3` | 2026-12-25 13:07 | OK |
@@ -114,7 +114,7 @@
 | TikTok | hushfeed | `48.4.2` | 2026-12-31 23:17 | OK |
 | Google Maps | bearinmindcat | `26.44.06.1006895251` | 2027-01-01 12:01 | OK |
 | Telegram | hushtelegram | `13.4.6` | 2026-12-27 23:16 | OK |
-| Google Photos | kazexor | `8.4.0.1038368332` | 2027-01-01 14:43 | OK |
+| Google Photos | kazexor | `8.4.0.1038368332` | 2027-01-01 17:41 | OK |
 | Kick | lurk | `40.35.11` | 2026-12-26 20:35 | OK |
 | Netflix | kazexor | `9.96.1 build 16 74920` | 2027-01-01 14:43 | OK |
 | Obsidian | patchlab | `1.16.2` | 2026-12-26 20:35 | OK |
@@ -188,7 +188,7 @@
 - **Adobe Photoshop Mix**: 順位: Google Play → GitHub → APKPure → Uptodown → Softonic → Aptoide → APKCombo → F-Droid → APKMirror / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗7・ゲート却下0; APKPure 成功4・失敗0・ゲート却下0; F-Droid 成功0・失敗3・ゲート却下0; Google Play 成功0・失敗2・ゲート却下0
 - **Amazon Shopping**: 順位: Google Play → APKPure → APKMirror → GitHub → F-Droid → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Google News**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
-- **Google Photos**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功1・失敗0・ゲート却下0; Google Play 成功3・失敗0・ゲート却下0
+- **Google Photos**: 順位: Google Play → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo → APKMirror / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗2・ゲート却下0; APKPure 成功2・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功3・失敗0・ゲート却下0
 - **Google Recorder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功17・失敗0・ゲート却下0
 - **Threads**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **TikTok**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功3・失敗0・ゲート却下0

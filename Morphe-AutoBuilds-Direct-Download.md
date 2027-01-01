@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2027-01-01 16:18 JST
+- Last updated: 2027-01-01 17:53 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -428,9 +428,9 @@ Release `2026.12.31.2317` (0 day(s) old)
 
 ### Google Photos
 
-Release `2026.12.31.2317` (0 day(s) old)
+Release `2027.01.01.1741` (0 day(s) old)
 
-[Google Photos (arm64-v8a) v7.92.0.977185651 · 2026-12-31](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.31.2317/google-photos-arm64-v8a-rookie-v7.92.0.977185651.apk)
+[Google Photos (arm64-v8a) v8.2.1.1030128190 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1741/google-photos-arm64-v8a-rookie-v8.2.1.1030128190.apk)
 
 ### Google Recorder
 
@@ -688,7 +688,7 @@ Release `2026.12.17.0750` (15 day(s) old)
 
 ### Brave
 
-Release `2026.12.25.1547` (6 day(s) old)
+Release `2026.12.25.1547` (7 day(s) old)
 
 [Brave (arm64-v8a) v1.101.68 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1547/brave-arm64-v8a-dh6k-v1.101.68.apk)
 
@@ -880,9 +880,9 @@ Release `2026.12.27.2316` (4 day(s) old)
 
 ### Google Photos
 
-Release `2027.01.01.1443` (0 day(s) old)
+Release `2027.01.01.1741` (0 day(s) old)
 
-[Google Photos (arm64-v8a) v8.4.0.1038368332 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk)
+[Google Photos (arm64-v8a) v8.4.0.1038368332 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1741/google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk)
 
 ### Netflix
 
