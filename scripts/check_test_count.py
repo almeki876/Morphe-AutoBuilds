@@ -377,7 +377,12 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2027-01-01 kazexor first-build failure fixes (+1:
 # test_first_build_failures_stay_fixed)
 # -- floor 3423 + 1 = 3424.
-MINIMUM_DISCOVERED_TESTS = 3424
+# 2027-01-01 kazexor zalo disable dropped on bundle-default route
+# (+1: test_config_disable_survives_bundle_default_route)
+# -- floor 3424 + 1 = 3425, and the floor had drifted 19 below the
+# discovered count (3444); record the exact discovered count as
+# this script's stale-floor warning directs.
+MINIMUM_DISCOVERED_TESTS = 3444
 
 
 def count_discovered(root: Path = ROOT) -> int:

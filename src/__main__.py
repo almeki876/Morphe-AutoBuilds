@@ -545,11 +545,23 @@ def _build_patch_flags(
     # フォールバック: patches/<app>-<source>.txt
     patches_txt = Path("patches") / f"{app_name}-{source}.txt"
     if not patches_txt.exists():
+        # Bundle-default selection must still honour an explicit
+        # config disable. Run 53078867689 (2027-01-01): zalo/kazexor
+        # had "Inbox Privacy Declutter & Compact Layout" disabled in
+        # my-patch-config.json, but this route returned ([], []), so
+        # the CLI applied all 76 default patches and the same patch
+        # failed again. A disable-only invocation (-d without -e)
+        # keeps the bundle defaults minus the disabled patches.
+        disables = []
+        for name in patch_config.disable:
+            disables.extend([disable_flag, name])
         logging.info(
-            "ℹ️  No explicit patch allowlist for %s; using patch bundle defaults",
+            "ℹ️  No explicit patch allowlist for %s; using patch bundle "
+            "defaults with %d disable(s)",
             patches_txt,
+            len(disables) // 2,
         )
-        return [], []
+        return [], disables
 
     enables_fb:  list[str] = []
     disables_fb: list[str] = []
@@ -561,6 +573,16 @@ def _build_patch_flags(
             enables_fb.extend([enable_flag, line[1:].strip()])
         elif line.startswith("-"):
             disables_fb.extend([disable_flag, line[1:].strip()])
+
+    # Same rule as the bundle-default route: a config disable must
+    # not be silently dropped just because a txt allowlist exists.
+    already_disabled = {
+        disables_fb[i + 1].casefold()
+        for i in range(0, len(disables_fb), 2)
+    }
+    for name in patch_config.disable:
+        if name.casefold() not in already_disabled:
+            disables_fb.extend([disable_flag, name])
 
     logging.info(
         "📋 Patch selection from %s (fallback): %d enable(s), %d disable(s)",

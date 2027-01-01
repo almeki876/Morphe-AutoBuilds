@@ -112,6 +112,32 @@ class Kazexor12AppsRegistrationTests(unittest.TestCase):
             ["Inbox Privacy Declutter & Compact Layout"],
         )
 
+    def test_config_disable_survives_bundle_default_route(self):
+        # Run 53078867689 (2027-01-01): the zalo disable above was
+        # silently dropped because kazexor ships no patches-list.json
+        # and there is no patches/zalo-kazexor.txt, so the
+        # bundle-default route returned no flags at all and the CLI
+        # re-applied the failing patch. The disable must reach the
+        # CLI as -d even with no enables.
+        import tempfile
+
+        from src.__main__ import PatchConfig, _build_patch_flags
+
+        config = PatchConfig(
+            app_name="zalo",
+            source="kazexor",
+            disable=["Inbox Privacy Declutter & Compact Layout"],
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            enables, disables = _build_patch_flags(
+                "zalo", "kazexor", "morphe", config, Path(directory)
+            )
+        self.assertEqual(enables, [])
+        self.assertEqual(
+            disables,
+            ["-d", "Inbox Privacy Declutter & Compact Layout"],
+        )
+
     def test_no_incumbent_leg_removed(self):
         config = _json("my-patch-config.json")
         legs = {(e["app_name"], e["source"]) for e in config["patch_list"]}
