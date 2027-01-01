@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2027-01-01T14:28:07+09:00",
+ "generatedAt": "2027-01-01T14:58:16+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -1809,7 +1809,7 @@
    "url": "https://github.com/Akshayykadam/PixelBoard",
    "repo": "Akshayykadam/PixelBoard",
    "author": "Akshayykadam",
-   "stars": 2479,
+   "stars": 2480,
    "description": "Unlock Google 11's Gemini \"Rambler\" Natural Voice Dictation & AI Writing Tools on ANY Android phone. No root required.",
    "avatar": "https://avatars.githubusercontent.com/u/97009989?u=039f7c737c4d2a97a201052e6a448a9caabc3abb&v=4&s=128",
    "accent": "#31375c",
@@ -11338,14 +11338,14 @@
    "app": "google-photos",
    "bundle": "kazexor",
    "version": "8.4.0.1038368332",
-   "updatedAt": "2027-01-01T11:17:57+09:00",
+   "updatedAt": "2027-01-01T14:56:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk",
-     "releaseTag": "2027.01.01.1102",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk",
+     "releaseTag": "2027.01.01.1443",
      "isOld": false
     }
    ],
@@ -11639,13 +11639,13 @@
    "patchCount": 34,
    "availablePatchCount": 34,
    "outputPackage": "com.google.android.apps.photos",
-   "patchRecordTag": "2027.01.01.1102",
+   "patchRecordTag": "2027.01.01.1443",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "bundleVersion": "v1.167.1",
    "bundleReleaseUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1",
-   "releaseTag": "2027.01.01.1102",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1102",
+   "releaseTag": "2027.01.01.1443",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1443",
    "belowSupported": false
   },
   {
@@ -13987,14 +13987,14 @@
    "app": "netflix",
    "bundle": "kazexor",
    "version": "9.96.1 build 16 74920",
-   "updatedAt": "2027-01-01T11:17:57+09:00",
+   "updatedAt": "2027-01-01T14:56:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/netflix-arm64-v8a-kazexor-v9.96.1-build-16-74920.apk",
-     "releaseTag": "2027.01.01.1102",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/netflix-arm64-v8a-kazexor-v9.96.1-build-16-74920.apk",
+     "releaseTag": "2027.01.01.1443",
      "isOld": false
     }
    ],
@@ -14400,13 +14400,13 @@
    "patchCount": 47,
    "availablePatchCount": 47,
    "outputPackage": "com.netflix.mediaclient",
-   "patchRecordTag": "2027.01.01.1102",
+   "patchRecordTag": "2027.01.01.1443",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "bundleVersion": "v1.167.1",
    "bundleReleaseUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1",
-   "releaseTag": "2027.01.01.1102",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1102",
+   "releaseTag": "2027.01.01.1443",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1443",
    "belowSupported": false
   },
   {
@@ -29561,14 +29561,14 @@
    "app": "booking",
    "bundle": "kazexor",
    "version": "71.8.1",
-   "updatedAt": "2027-01-01T11:17:57+09:00",
+   "updatedAt": "2027-01-01T14:56:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/booking-arm64-v8a-kazexor-v71.8.1.apk",
-     "releaseTag": "2027.01.01.1102",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/booking-arm64-v8a-kazexor-v71.8.1.apk",
+     "releaseTag": "2027.01.01.1443",
      "isOld": false
     }
    ],
@@ -29655,27 +29655,27 @@
    "patchCount": 8,
    "availablePatchCount": 8,
    "outputPackage": "com.booking",
-   "patchRecordTag": "2027.01.01.1102",
+   "patchRecordTag": "2027.01.01.1443",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "bundleVersion": "v1.167.1",
    "bundleReleaseUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1",
-   "releaseTag": "2027.01.01.1102",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1102",
+   "releaseTag": "2027.01.01.1443",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1443",
    "belowSupported": false
   },
   {
    "app": "facebook-lite",
    "bundle": "kazexor",
    "version": "543.0.0.6.108",
-   "updatedAt": "2027-01-01T11:17:57+09:00",
+   "updatedAt": "2027-01-01T14:56:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/facebook-lite-arm64-v8a-kazexor-v543.0.0.6.108.apk",
-     "releaseTag": "2027.01.01.1102",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/facebook-lite-arm64-v8a-kazexor-v543.0.0.6.108.apk",
+     "releaseTag": "2027.01.01.1443",
      "isOld": false
     }
    ],
@@ -30074,27 +30074,27 @@
    "patchCount": 45,
    "availablePatchCount": 45,
    "outputPackage": "com.facebook.lite",
-   "patchRecordTag": "2027.01.01.1102",
+   "patchRecordTag": "2027.01.01.1443",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "bundleVersion": "v1.167.1",
    "bundleReleaseUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1",
-   "releaseTag": "2027.01.01.1102",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1102",
+   "releaseTag": "2027.01.01.1443",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1443",
    "belowSupported": false
   },
   {
    "app": "gmail",
    "bundle": "kazexor",
    "version": "2026.11.09.1019722178.Release",
-   "updatedAt": "2027-01-01T11:17:57+09:00",
+   "updatedAt": "2027-01-01T14:56:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/gmail-arm64-v8a-kazexor-v2026.11.09.1019722178.Release.apk",
-     "releaseTag": "2027.01.01.1102",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/gmail-arm64-v8a-kazexor-v2026.11.09.1019722178.Release.apk",
+     "releaseTag": "2027.01.01.1443",
      "isOld": false
     }
    ],
@@ -30202,7 +30202,7 @@
      "reason": "[runtime-skipped-default] default"
     },
     {
-     "name": "Biometric & PIN mail lock",
+     "name": "Confirm before Send & Delete",
      "reason": "[runtime-skipped-default] default"
     },
     {
@@ -30210,7 +30210,7 @@
      "reason": "[runtime-skipped-default] default"
     },
     {
-     "name": "Confirm before Send & Delete",
+     "name": "Biometric & PIN mail lock",
      "reason": "[runtime-skipped-default] default"
     },
     {
@@ -30237,27 +30237,27 @@
    "patchCount": 11,
    "availablePatchCount": 11,
    "outputPackage": "com.google.android.gm",
-   "patchRecordTag": "2027.01.01.1102",
+   "patchRecordTag": "2027.01.01.1443",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "bundleVersion": "v1.167.1",
    "bundleReleaseUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1",
-   "releaseTag": "2027.01.01.1102",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1102",
+   "releaseTag": "2027.01.01.1443",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1443",
    "belowSupported": false
   },
   {
    "app": "google-maps",
    "bundle": "kazexor",
    "version": "26.50.01.1037654286",
-   "updatedAt": "2027-01-01T12:09:04+09:00",
+   "updatedAt": "2027-01-01T14:56:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1201/google-maps-arm64-v8a-kazexor-v26.50.01.1037654286.apk",
-     "releaseTag": "2027.01.01.1201",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/google-maps-arm64-v8a-kazexor-v26.50.01.1037654286.apk",
+     "releaseTag": "2027.01.01.1443",
      "isOld": false
     }
    ],
@@ -30656,27 +30656,27 @@
    "patchCount": 45,
    "availablePatchCount": 45,
    "outputPackage": "com.google.android.apps.maps.x0r",
-   "patchRecordTag": "2027.01.01.1201",
+   "patchRecordTag": "2027.01.01.1443",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "bundleVersion": "v1.167.1",
    "bundleReleaseUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1",
-   "releaseTag": "2027.01.01.1201",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1201",
+   "releaseTag": "2027.01.01.1443",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1443",
    "belowSupported": false
   },
   {
    "app": "instagram",
    "bundle": "kazexor",
    "version": "459.1.0.56.68",
-   "updatedAt": "2027-01-01T11:17:57+09:00",
+   "updatedAt": "2027-01-01T14:56:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/instagram-arm64-v8a-kazexor-v459.1.0.56.68.apk",
-     "releaseTag": "2027.01.01.1102",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/instagram-arm64-v8a-kazexor-v459.1.0.56.68.apk",
+     "releaseTag": "2027.01.01.1443",
      "isOld": false
     }
    ],
@@ -31564,15 +31564,15 @@
    ],
    "excludedPatches": [
     {
-     "name": "Instagram Side-by-Side Clone Package",
-     "reason": "[runtime-skipped-default] default"
-    },
-    {
      "name": "Instagram Play Store update shield",
      "reason": "[runtime-skipped-default] default"
     },
     {
      "name": "Instagram custom app name",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Instagram Side-by-Side Clone Package",
      "reason": "[runtime-skipped-default] default"
     },
     {
@@ -31599,27 +31599,27 @@
    "patchCount": 110,
    "availablePatchCount": 110,
    "outputPackage": "com.instagram.android",
-   "patchRecordTag": "2027.01.01.1102",
+   "patchRecordTag": "2027.01.01.1443",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "bundleVersion": "v1.167.1",
    "bundleReleaseUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1",
-   "releaseTag": "2027.01.01.1102",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1102",
+   "releaseTag": "2027.01.01.1443",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1443",
    "belowSupported": false
   },
   {
    "app": "locket",
    "bundle": "kazexor",
    "version": "2.6.2",
-   "updatedAt": "2027-01-01T11:17:57+09:00",
+   "updatedAt": "2027-01-01T14:56:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/locket-arm64-v8a-kazexor-v2.6.2.apk",
-     "releaseTag": "2027.01.01.1102",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/locket-arm64-v8a-kazexor-v2.6.2.apk",
+     "releaseTag": "2027.01.01.1443",
      "isOld": false
     }
    ],
@@ -32778,27 +32778,27 @@
    "patchCount": 135,
    "availablePatchCount": 135,
    "outputPackage": "com.locket.Locket",
-   "patchRecordTag": "2027.01.01.1102",
+   "patchRecordTag": "2027.01.01.1443",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "bundleVersion": "v1.167.1",
    "bundleReleaseUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1",
-   "releaseTag": "2027.01.01.1102",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1102",
+   "releaseTag": "2027.01.01.1443",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1443",
    "belowSupported": false
   },
   {
    "app": "messenger",
    "bundle": "kazexor",
-   "version": "590.0.0.61.199",
-   "updatedAt": "2027-01-01T11:17:57+09:00",
+   "version": "591.1.0.72.94",
+   "updatedAt": "2027-01-01T14:56:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/messenger-arm64-v8a-kazexor-v590.0.0.61.199.apk",
-     "releaseTag": "2027.01.01.1102",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/messenger-arm64-v8a-kazexor-v591.1.0.72.94.apk",
+     "releaseTag": "2027.01.01.1443",
      "isOld": false
     }
    ],
@@ -34409,27 +34409,27 @@
    "patchCount": 196,
    "availablePatchCount": 196,
    "outputPackage": "com.facebook.orca",
-   "patchRecordTag": "2027.01.01.1102",
+   "patchRecordTag": "2027.01.01.1443",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "bundleVersion": "v1.167.1",
    "bundleReleaseUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1",
-   "releaseTag": "2027.01.01.1102",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1102",
-   "belowSupported": true
+   "releaseTag": "2027.01.01.1443",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1443",
+   "belowSupported": false
   },
   {
    "app": "soundcloud",
    "bundle": "kazexor",
    "version": "2026.12.04-release",
-   "updatedAt": "2027-01-01T11:17:57+09:00",
+   "updatedAt": "2027-01-01T14:56:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/soundcloud-arm64-v8a-kazexor-v2026.12.04-release.apk",
-     "releaseTag": "2027.01.01.1102",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/soundcloud-arm64-v8a-kazexor-v2026.12.04-release.apk",
+     "releaseTag": "2027.01.01.1443",
      "isOld": false
     }
    ],
@@ -34528,27 +34528,27 @@
    "patchCount": 9,
    "availablePatchCount": 9,
    "outputPackage": "com.soundcloud.android",
-   "patchRecordTag": "2027.01.01.1102",
+   "patchRecordTag": "2027.01.01.1443",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "bundleVersion": "v1.167.1",
    "bundleReleaseUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1",
-   "releaseTag": "2027.01.01.1102",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1102",
+   "releaseTag": "2027.01.01.1443",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1443",
    "belowSupported": false
   },
   {
    "app": "spotify",
    "bundle": "kazexor",
    "version": "9.2.8.2987",
-   "updatedAt": "2027-01-01T11:17:57+09:00",
+   "updatedAt": "2027-01-01T14:56:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/spotify-arm64-v8a-kazexor-v9.2.8.2987.apk",
-     "releaseTag": "2027.01.01.1102",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/spotify-arm64-v8a-kazexor-v9.2.8.2987.apk",
+     "releaseTag": "2027.01.01.1443",
      "isOld": false
     }
    ],
@@ -34947,27 +34947,27 @@
    "patchCount": 46,
    "availablePatchCount": 46,
    "outputPackage": "com.spotify.music",
-   "patchRecordTag": "2027.01.01.1102",
+   "patchRecordTag": "2027.01.01.1443",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "bundleVersion": "v1.167.1",
    "bundleReleaseUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1",
-   "releaseTag": "2027.01.01.1102",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1102",
+   "releaseTag": "2027.01.01.1443",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1443",
    "belowSupported": false
   },
   {
    "app": "zalo",
    "bundle": "kazexor",
    "version": "26.12.01",
-   "updatedAt": "2027-01-01T12:43:14+09:00",
+   "updatedAt": "2027-01-01T14:56:47+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1237/zalo-arm64-v8a-kazexor-v26.12.01.apk",
-     "releaseTag": "2027.01.01.1237",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/zalo-arm64-v8a-kazexor-v26.12.01.apk",
+     "releaseTag": "2027.01.01.1443",
      "isOld": false
     }
    ],
@@ -35642,13 +35642,13 @@
    "patchCount": 76,
    "availablePatchCount": 76,
    "outputPackage": "com.zing.zalo",
-   "patchRecordTag": "2027.01.01.1237",
+   "patchRecordTag": "2027.01.01.1443",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "bundleVersion": "v1.167.1",
    "bundleReleaseUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1",
-   "releaseTag": "2027.01.01.1237",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1237",
+   "releaseTag": "2027.01.01.1443",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1443",
    "belowSupported": false
   }
  ]
