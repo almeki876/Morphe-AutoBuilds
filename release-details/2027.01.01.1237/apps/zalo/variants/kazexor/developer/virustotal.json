@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "file": "zalo-kazexor-arm64-v8a.apks",
+      "sha256": "c92989c3b967e34c863bdaa9cb7d05c8fa82397512f500faf3b54490797fd8f2",
+      "size": 74945503,
+      "analysis_id": "",
+      "malicious": 0,
+      "suspicious": 0,
+      "harmless": 0,
+      "undetected": 53,
+      "timeout": 12,
+      "failure": 1,
+      "unsupported": 8,
+      "verdict": "clean",
+      "method": "persistent hash cache",
+      "engines": {},
+      "permalink": "https://www.virustotal.com/gui/file/c92989c3b967e34c863bdaa9cb7d05c8fa82397512f500faf3b54490797fd8f2",
+      "last_analysis_date": 1798769190,
+      "reanalyzed": false
+    }
+  ]
+}

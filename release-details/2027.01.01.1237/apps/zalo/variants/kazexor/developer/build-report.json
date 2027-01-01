@@ -1,0 +1,171 @@
+{
+  "app_name": "zalo",
+  "source": "kazexor",
+  "patch_source": "kazexor",
+  "source_name": "kazexor",
+  "version": "26.12.01",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 75,
+  "applied_patches": [
+    "1-Tap Master Ghost Mode & Stealth Receipts",
+    "1-Tap Media, Story Saver & Expired Media",
+    "44.1kHz Studio Voice Notes, Speed & .m4a Saver",
+    "5x2 Contacts Grid, Focus Reader & Profile MP3 Music",
+    "Ad-Free Inbox, Timeline, Stories & ZVideo Blocker",
+    "Adaptive Launcher Icon Studio",
+    "Anti-Recall Keeper & Recalled Message Vault",
+    "Biometric Chat & App Lock",
+    "Bottom Navigation Customizer & Minimal Top Bar",
+    "CRM Contact Notes, Bookmarks, Reminders & Drafts",
+    "Call, Send & Sticker Confirmation Guards",
+    "Chat Attachment Audit and PDF Export",
+    "Chat Ergonomics, Multi-Select & Pin Jump",
+    "Chat File Keeper & Bulk Media Purge",
+    "Clean Search, Private DNS & Block Update/Rating Nags",
+    "Composer Translation and Checked Copy",
+    "Confirm Calls in Floating Chats",
+    "Conversation Notification Groups and Quiet Hours",
+    "Conversation Tints and Bubble Contrast",
+    "Custom & Per-Contact Notification Ringtones",
+    "Custom Location Picker (Map, Search & Coordinates)",
+    "Custom Reactions, Thanos Delete & Disable Chat FX",
+    "Custom System Message Pill",
+    "Custom Wallpaper, Typeface, Font Scale & Timestamps",
+    "Draft Countdown and Text Attachments",
+    "Dynamic Accent Colors, Bubble Text & Avatar Comet",
+    "EXIF Scrubber, CCCD Mosaic & Local .kxv Vault",
+    "External Link Opener, Partial Copy & Exact Time",
+    "Floating Mini Chat Heads & Foldable Bounds Guard",
+    "Glass Inbox Filter Chips, Tags & Work Labels",
+    "Group Member Nicknames & Quick Header Rename",
+    "Hidden Zalo Client Features Lab (Undo, HTTP/3, CameraX, PDF)",
+    "Highlighted Chat Filter",
+    "Inline 8-Language Chat Translator & Smart Auto-Reply",
+    "Local OA List and Timed Chat Mute",
+    "Lossless Original Photos & Wall Picker",
+    "Metered Network Photo Rules",
+    "MicroG Dynamite Google Maps Location Bridge",
+    "MicroG-RE Drive Backup, OAuth, Intervals & Media Age",
+    "My Cloud PIN Lock, 10-Chat & Share Pinning",
+    "Non-Root Fast Push Accelerator & Keep-Alive",
+    "Notification Burst Cooldown & History Log",
+    "Notification Quick Mark-Read, Promo & Stranger Filter",
+    "OLED Night Comfort Dimmer & 120Hz Refresh Lock",
+    "Official Accounts & zStyle Blocker",
+    "Offline Chat Image Text Search",
+    "Offline HTML/TXT Chat History Exporter",
+    "Offline VietQR Invoice, Bill Splitter & Entity Studio",
+    "On-Device Image OCR, QR Scanner & Media Inspector",
+    "Passcode Relock Grace Timer",
+    "Per-Contact Call Auto-Record & Auto-Mute",
+    "Per-Conversation Notifications & Inbox Typing",
+    "PrismGlass AGSL Nav Dock, Chat & Context Menu",
+    "Pro Camera & 1080p Video Capture",
+    "Protected Chat Screenshot & Copy Freedom",
+    "Punycode Anti-Phishing & Link Redirect Sandbox",
+    "Pure-Java 1:1 & Group Voice/Video Call Recorder",
+    "Read-Only Composer Lock, Custom TTL & E2EE",
+    "Recents Shield, Message Blur & Lockscreen Redactor",
+    "Rich Text Toolbar, Inline VN Calculator & Quick Replies",
+    "Scheduled Message Queue & Birthday Auto-Sender",
+    "Sculpted Glass Chat Controls",
+    "Smart Media & Cache Auto-Purge",
+    "Smartwatch Call Notice & Bluetooth Audio Guard",
+    "Stealth Hidden Chat Search & Biometric Shield",
+    "Stealth Story Viewer, Online Status & Peek",
+    "Sticker/GIF Saver, Hidden Packs & Compact Tray",
+    "Timeline, Stories, zCloud & UI Clutter Blocker",
+    "Unfriend & Group Leave Protection",
+    "VN Notification Keyword Rules & @All Mute",
+    "Video Call Beauty, Rotation, Volume Boost & HUD",
+    "Visible Profile Image Export",
+    "Voice Note Mic Gain & Noise Gate DSP",
+    "Zero-Telemetry, Background Trackers & QoS Blocker",
+    "Zalo Core & Aurora Hub"
+  ],
+  "excluded_patches": [
+    {
+      "name": "Inbox Privacy Declutter & Compact Layout",
+      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
+    }
+  ],
+  "skipped_patches": [],
+  "disabled_patches": [
+    "Inbox Privacy Declutter & Compact Layout"
+  ],
+  "feature_failures": [
+    {
+      "name": "Inbox Privacy Declutter & Compact Layout",
+      "reason": "explicitly disabled in my-patch-config.json or patches allowlist"
+    },
+    {
+      "name": "Accessible Share Actions",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "True-Black OLED Static Theme",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Zalo custom app name",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Google Photos Picker Redirect",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Side-by-side app clone",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Compact Close-Friend Birthday Cards",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Video Call Speaker Volume Fix",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Quiet Reaction Picker",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Readable Chat Resume Button",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Readable Mention Jump Buttons",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Readable Photo Selection Count",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Wristwatch Video Speaker Routing",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Personal Maps SDK Credential",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "zalo-arm64-v8a-kazexor-v26.12.01.apk"
+  ],
+  "output_package": "com.zing.zalo",
+  "output_version_code": 261201901
+}
