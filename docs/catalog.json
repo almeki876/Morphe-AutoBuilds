@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2027-01-01T12:57:15+09:00",
+ "generatedAt": "2027-01-01T14:28:07+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -1809,7 +1809,7 @@
    "url": "https://github.com/Akshayykadam/PixelBoard",
    "repo": "Akshayykadam/PixelBoard",
    "author": "Akshayykadam",
-   "stars": 2478,
+   "stars": 2479,
    "description": "Unlock Google 11's Gemini \"Rambler\" Natural Voice Dictation & AI Writing Tools on ANY Android phone. No root required.",
    "avatar": "https://avatars.githubusercontent.com/u/97009989?u=039f7c737c4d2a97a201052e6a448a9caabc3abb&v=4&s=128",
    "accent": "#31375c",
@@ -2257,7 +2257,7 @@
    "url": "https://github.com/jasonwu1994/Gboard-patches",
    "repo": "jasonwu1994/Gboard-patches",
    "author": "jasonwu1994",
-   "stars": 1527,
+   "stars": 1528,
    "description": "Morphe patches for Gboard with practical upgrades for global users and Taiwan-focused enhancements.",
    "avatar": "https://avatars.githubusercontent.com/u/21318815?v=4&s=128",
    "accent": "#d781a3",
@@ -2327,7 +2327,7 @@
    "url": "https://github.com/lokesh-sparrow/loki-patches",
    "repo": "lokesh-sparrow/loki-patches",
    "author": "lokesh-sparrow",
-   "stars": 171,
+   "stars": 172,
    "description": "",
    "avatar": null,
    "accent": null,
@@ -2383,7 +2383,7 @@
    "url": "https://github.com/MorpheApp/morphe-patches",
    "repo": "MorpheApp/morphe-patches",
    "author": "MorpheApp",
-   "stars": 6011,
+   "stars": 6013,
    "description": "Morphe Patches",
    "avatar": "https://avatars.githubusercontent.com/u/246280111?v=4&s=128",
    "accent": "#53a6c2",
