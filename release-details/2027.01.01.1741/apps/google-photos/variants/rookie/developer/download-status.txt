@@ -1,0 +1,127 @@
+app=google-photos
+source=rookie
+source_name=RookieEnough
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53114144068
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-01 08:42:54 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)
+2027-01-01 08:42:55 cli: INFO: Package name: com.google.android.apps.photos
+2027-01-01 08:42:55 cli: Most common compatible versions:
+2027-01-01 08:42:55 cli: 	8.2.1.1030128190 (2 patches)
+2027-01-01 08:42:55 cli: 	7.92.0.977185651 (2 patches)
+2027-01-01 08:42:55 cli: 
+2027-01-01 08:42:55 list-versions for com.google.android.apps.photos took 1.1s
+2027-01-01 08:42:55 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/rookie/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.photos', 'Most common compatible versions:', '\t8.2.1.1030128190 (2 patches)', '\t7.92.0.977185651 (2 patches)']
+2027-01-01 08:42:55 CLI parsed compatible versions: ['8.2.1.1030128190', '7.92.0.977185651']
+2027-01-01 08:42:55 📦 Using pre-downloaded tools from tools/rookie (2 files)
+2027-01-01 08:42:56 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-01 08:42:56 cli: INFO: Package name: com.google.android.apps.photos
+2027-01-01 08:42:56 cli: Most common compatible versions:
+2027-01-01 08:42:56 cli: 	8.2.1.1030128190 (2 patches)
+2027-01-01 08:42:56 cli: 	7.92.0.977185651 (2 patches)
+2027-01-01 08:42:56 cli: 
+2027-01-01 08:42:56 list-versions for com.google.android.apps.photos took 1.0s
+2027-01-01 08:42:56 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.photos', 'Most common compatible versions:', '\t8.2.1.1030128190 (2 patches)', '\t7.92.0.977185651 (2 patches)']
+2027-01-01 08:42:56 CLI parsed compatible versions: ['8.2.1.1030128190', '7.92.0.977185651']
+2027-01-01 08:43:05 APKPure history metadata status=200 package=com.google.android.apps.photos
+2027-01-01 08:43:05 APKPure history metadata found 20 release row(s) for com.google.android.apps.photos
+2027-01-01 08:43:05 ✓ APKPure resolved patch-required Android identity 8.2.1.1030128190 -> 52721961 (8.2.1.1030128190) via history API
+2027-01-01 08:43:06 APKPure CMS archive found 84 release row(s) for com.google.android.apps.photos
+2027-01-01 08:43:06 ✓ APKPure resolved patch-required Android identity 7.92.0.977185651 -> 52372370 (7.92.0.977185651) via CMS archive
+2027-01-01 08:43:06 🧩 Patch-compatible release identities for google-photos: 52721961 (8.2.1.1030128190), 52372370 (7.92.0.977185651)
+2027-01-01 08:43:06 versionCode resolution source for com.google.android.apps.photos 8.2.1.1030128190: explicit-candidate
+2027-01-01 08:43:06 🔐 Trying fast gplaydl Google Play path: package=com.google.android.apps.photos exact-versionCode=52721961 (8.2.1.1030128190)
+2027-01-01 08:43:07 ⚠️  Fast gplaydl failed for com.google.android.apps.photos: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2027-01-01 08:43:07 🔐 Downloading current release through playfetch Google Play: package=com.google.android.apps.photos device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2027-01-01 08:43:08 📥 playfetch payload progress: files=1 bytes=0
+2027-01-01 08:43:08 📥 playfetch payload progress: files=1 bytes=1261568
+2027-01-01 08:43:09 📥 playfetch payload progress: files=1 bytes=29359904
+2027-01-01 08:43:09 📥 playfetch payload progress: files=1 bytes=52428400
+2027-01-01 08:43:10 📥 playfetch payload progress: files=1 bytes=73399760
+2027-01-01 08:43:10 📥 playfetch payload progress: files=2 bytes=75926954
+2027-01-01 08:43:11 📥 playfetch payload progress: files=2 bytes=86314330
+2027-01-01 08:43:11 📥 playfetch payload progress: files=2 bytes=115674234
+2027-01-01 08:43:12 📥 playfetch payload progress: files=2 bytes=145034138
+2027-01-01 08:43:12 📥 playfetch payload progress: files=3 bytes=161886592
+2027-01-01 08:43:13 📥 playfetch payload progress: files=3 bytes=162115968
+2027-01-01 08:43:13 📥 playfetch payload progress: files=4 bytes=163263058
+2027-01-01 08:43:14 📥 playfetch payload progress: files=5 bytes=163801417
+2027-01-01 08:43:22 Observed signer certificate SHA-256 for com.google.android.apps.photos-google-play.apks: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2027-01-01 08:43:24 Japanese resources: present (aapt resource configuration)
+2027-01-01 08:43:24 ✅ playfetch Google Play hashes and manifest verified: package=com.google.android.apps.photos versionName=8.4.0.1038368332 versionCode=52841751 files=4
+2027-01-01 08:43:25 Observed signer certificate SHA-256 for com.google.android.apps.photos-google-play.apks: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2027-01-01 08:43:26 ⚠️  playfetch current release did not satisfy exact 52721961 (8.2.1.1030128190) for com.google.android.apps.photos; trying apkeep
+2027-01-01 08:43:26 🔐 Downloading current release through apkeep Google Play: package=com.google.android.apps.photos device=px_9a locale=ja_JP timezone=Asia/Tokyo splits=true
+2027-01-01 08:43:28 📥 apkeep payload progress: files=4 bytes=671744
+2027-01-01 08:43:28 📥 apkeep payload progress: files=4 bytes=55675402
+2027-01-01 08:43:29 📥 apkeep payload progress: files=4 bytes=163798298
+2027-01-01 08:43:37 Observed signer certificate SHA-256 for com.google.android.apps.photos-google-play.apks: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2027-01-01 08:43:38 Japanese resources: present (aapt resource configuration)
+2027-01-01 08:43:38 ✅ apkeep Google Play manifest verified: package=com.google.android.apps.photos versionName=8.4.0.1038368332 versionCode=52841751
+2027-01-01 08:43:40 Observed signer certificate SHA-256 for com.google.android.apps.photos-google-play.apks: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2027-01-01 08:43:40 🧰 Preparing local gplaydl dispenser from upstream d109d48610d782cb18f0d427a470c1123775eb47
+2027-01-01 08:43:59    clone/patch/build finished in 19s
+2027-01-01 08:44:05    pulled postgres:18-alpine@sha256:4239b4eefbca93fc6c8acc998198c6fdccfdf74d1c05f4aebf882998bdc01411 in 6s
+2027-01-01 08:44:08 ✅ Ephemeral gplaydl dispenser ready: market_country=JP mccmnc=44010 locale=ja_JP
+2027-01-01 08:44:08 🔐 Retrying Google Play with a fresh local JP device profile: package=com.google.android.apps.photos exact-versionCode=52721961 (8.2.1.1030128190)
+2027-01-01 08:44:16 ⚠️  Google Play rescue download failed for google-photos (52721961 (8.2.1.1030128190)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; playfetch-current-probe: APK version mismatch: expected 52721961 (8.2.1.1030128190), actual 52841751 (8.4.0.1038368332); actual versionName=8.4.0.1038368332, actual versionCode=52841751; apkeep-current-probe: APK version mismatch: expected 52721961 (8.2.1.1030128190), actual 52841751 (8.4.0.1038368332); actual versionName=8.4.0.1038368332, actual versionCode=52841751; fresh-profile-gplaydl: fresh-profile gplaydl exited non-zero: 2027-01-01 08:44:11 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2027-01-01 08:44:12 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=com.google.android.apps.photos&ot=1&vc=52721961&dtok=ADKrdrVGTmHW9ajTwtj3_kQfX2_ZN2w_t85j6Du1D6sD0cTLjaHUC0DncRhSLZ8Ms31YSbBSF5BL8O-HgBFgfgMl0GtE3dqCobTQ2R_MqJInS_I3tw1K3HKMPvHEgxXqP-KDuoca069U "HTTP/1.1 200 OK"
+2027-01-01 08:44:12 HTTP Request: POST http://127.0.0.1:51185/api/auth?email=*** "HTTP/1.1 200 OK"
+2027-01-01 08:44:12 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=com.google.android.apps.photos "HTTP/1.1 200 OK"
+2027-01-01 08:44:12 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2027-01-01 08:44:13 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=com.google.android.apps.photos&ot=1&vc=52721961&dtok=ADKrdrUMWic_oP1F6Vz7NPlHM1SEgX1ad0Cxo0tg5S5sbC0CLzABxyxB0RsMvThK_TnACNUzJoCJHUDrNlPjFMtvVTNzgM-NEeXZ8i4y33H1g8TJAHNkpjjmOjkaTjw0jOC3l8Hapiot "HTTP/1.1 200 OK"
+2027-01-01 08:44:13 HTTP Request: POST http://127.0.0.1:51185/api/auth?email=*** "HTTP/1.1 200 OK"
+2027-01-01 08:44:13 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=com.google.android.apps.photos "HTTP/1.1 200 OK"
+2027-01-01 08:44:13 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2027-01-01 08:44:13 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=com.google.android.apps.photos&ot=1&vc=52721961&dtok=ADKrdrXFY8pxsKrH3wb7lrWImPOVj5uQrG881RAWGyWsx4oas7WX7mbmapRSQmpzxrh8DpYa3ZTl3EmtbJL8bQNfWb0_OjW972x3Qy6AO7uPBP6K6-c6_l8d-hm2zUkCGHpjWCUEfsxq "HTTP/1.1 200 OK"
+2027-01-01 08:44:14 HTTP Request: POST http://127.0.0.1:51185/api/auth?email=*** "HTTP/1.1 200 OK"
+2027-01-01 08:44:14 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=com.google.android.apps.photos "HTTP/1.1 200 OK"
+2027-01-01 08:44:14 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2027-01-01 08:44:14 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=com.google.android.apps.photos&ot=1&vc=52721961&dtok=ADKrdrULILeoQCYn1rd_3vdODnUiQKdwCWOhdlWdfunAWnnkpTCnFbOE2M3mk4N8h40TIhnNha5Bvv_93XvxG119pQhriU_hZTkw2b9_q2Vmb9GEwV14hz6zPLcEOd0mA8Bxy2CxNgvp "HTTP/1.1 200 OK"
+2027-01-01 08:44:15 HTTP Request: POST http://127.0.0.1:51185/api/auth?email=*** "HTTP/1.1 200 OK"
+2027-01-01 08:44:15 HTTP Request: GET https://android.clients.google.com/fdfe/details?doc=com.google.android.apps.photos "HTTP/1.1 200 OK"
+2027-01-01 08:44:15 HTTP Request: POST https://android.clients.google.com/fdfe/purchase "HTTP/1.1 200 OK"
+2027-01-01 08:44:15 HTTP Request: GET https://android.clients.google.com/fdfe/delivery?doc=com.google.android.apps.photos&ot=1&vc=52721961&dtok=ADKrdrVC3pzN5DBQuM5EPoIwo2w5O5Bh2rGmnSjVOTzjZuxrVHUxuQHsZwYeecwdw8f9IXCm_YPOLVnfIDo5sal_S64PEHQDQg78OONRvzPQU5pAKHRNT0h-1t3AcSwU0ehLZXbU6MOz "HTTP/1.1 200 OK"
+Google Play does not serve version 52721961 of com.google.android.apps.photos to
+the current device profile.; trying next candidate or fallback downloaders
+2027-01-01 08:44:16 🔍 apkmirror: trying compatible version 52721961 (8.2.1.1030128190) for google-photos
+2027-01-01 08:44:18 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/google-inc/photos/
+2027-01-01 08:44:21 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/photos/photos-8-2-1-1030128190-release/
+2027-01-01 08:44:24 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/photos/photos-8-2-1-release/
+2027-01-01 08:44:28 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.apps.photos+8.2.1.1030128190
+2027-01-01 08:44:31 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=photos+8.2.1.1030128190
+2027-01-01 08:44:31 APKMirror release not found for google-photos 8.2.1.1030128190
+2027-01-01 08:44:31 ⚠️  apkmirror: compatible version 8.2.1.1030128190 failed for google-photos after 15.4s: ValueError: provider returned no download link
+2027-01-01 08:44:31 ❌ apkmirror: exhausted 1 compatible version candidate(s) for google-photos in 15.4s
+2027-01-01 08:44:31 🛟 fdroid: derived fallback config for google-photos from package com.google.android.apps.photos
+2027-01-01 08:44:31 🔍 fdroid: trying compatible version 52721961 (8.2.1.1030128190) for google-photos
+2027-01-01 08:44:32 ⚠️  fdroid: compatible version 8.2.1.1030128190 failed for google-photos after 0.3s: ValueError: fdroid: version '52721961 (8.2.1.1030128190)' not found for google-photos (com.google.android.apps.photos)
+2027-01-01 08:44:32 ❌ fdroid: exhausted 1 compatible version candidate(s) for google-photos in 0.3s
+2027-01-01 08:44:32 🔍 apkpure: trying compatible version 52721961 (8.2.1.1030128190) for google-photos
+2027-01-01 08:44:32 APKPure history metadata status=200 package=com.google.android.apps.photos
+2027-01-01 08:44:32 APKPure history metadata found 20 release row(s) for com.google.android.apps.photos
+2027-01-01 08:44:32 APKPure history API matched 52721961 (8.2.1.1030128190) for google-photos
+2027-01-01 08:44:42 URL: https://data.winudf.com/APK/Y29tLmdvb2dsZS5hbmRyb2lkLmFwcHMucGhvdG9zXzUyNzIxOTYxX2RjYzAxYjRm [224099610/224099610] -> "google-photos-apkpure-8.2.1.1030128190.apk" [1]
+2027-01-01 08:44:44 Observed signer certificate SHA-256 for google-photos-apkpure-8.2.1.1030128190.apk: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2027-01-01 08:44:47 Japanese resources: present (aapt resource configuration)
+2027-01-01 08:44:49 📥 Staged integrity-checked APK cache candidate: com.google.android.apps.photos 8.2.1.1030128190 (apkpure, profile=apkpure-arm64-v8a-generic-v1)
+2027-01-01 08:44:53 🧾 Recorded base APK source: google-photos 8.2.1.1030128190 -> APKPure
+2027-01-01 08:44:53 ✅ apkpure: downloaded google-photos v8.2.1.1030128190 -> google-photos-apkpure-8.2.1.1030128190.apk
+2027-01-01 08:44:53 ⏱️  apkpure: candidate 8.2.1.1030128190 for google-photos succeeded in 21.0s
+2027-01-01 08:44:53 Observed signer certificate SHA-256 for google-photos-apkpure-8.2.1.1030128190.apk: 3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a, 5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6
+2027-01-01 08:44:57 Japanese resources: present (aapt resource configuration)
+2027-01-01 08:44:57 🪪 Verified APK identity: package=com.google.android.apps.photos versionName=8.2.1.1030128190 versionCode=52721961
+2027-01-01 08:44:57 Downloaded google-photos v8.2.1.1030128190 from the provider chain into base-apk-input/google-photos-rookie-arm64-v8a.apk
+EOF
+
+error_lines<<EOF
+2027-01-01 08:43:07 ⚠️  Fast gplaydl failed for com.google.android.apps.photos: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the c
+2027-01-01 08:44:16 ⚠️  Google Play rescue download failed for google-photos (52721961 (8.2.1.1030128190)): RuntimeError: all Google Play download paths failed. gplaydl: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is confi
+2027-01-01 08:44:31 ⚠️  apkmirror: compatible version 8.2.1.1030128190 failed for google-photos after 15.4s: ValueError: provider returned no download link
+2027-01-01 08:44:31 ❌ apkmirror: exhausted 1 compatible version candidate(s) for google-photos in 15.4s
+2027-01-01 08:44:32 ⚠️  fdroid: compatible version 8.2.1.1030128190 failed for google-photos after 0.3s: ValueError: fdroid: version '52721961 (8.2.1.1030128190)' not found for google-photos (com.google.android.apps.photos)
+2027-01-01 08:44:32 ❌ fdroid: exhausted 1 compatible version candidate(s) for google-photos in 0.3s
+EOF
