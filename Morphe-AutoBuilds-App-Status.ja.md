@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` と公開実績を突き合わせて表示します。OKはバージョンと成功リリースの両方がある場合のみで、意図的な保留は理由付きでスキップと表示し、失敗・差し止めは過去の公開実績で上書きしません。
 
-- 生成日時: 2027-01-01 11:19 JST
+- 生成日時: 2027-01-01 12:10 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -112,7 +112,7 @@
 | Discord | bettercord | `359.24 - Stable` | 2026-12-30 23:19 | OK |
 | Twitch | lurk | `32.5.0` | 2026-12-26 20:35 | OK |
 | TikTok | hushfeed | `48.4.2` | 2026-12-31 23:17 | OK |
-| Google Maps | bearinmindcat | `26.44.06.1006895251` | 2026-12-31 23:17 | OK |
+| Google Maps | bearinmindcat | `26.44.06.1006895251` | 2027-01-01 12:01 | OK |
 | Telegram | hushtelegram | `13.4.6` | 2026-12-27 23:16 | OK |
 | Google Photos | kazexor | `8.4.0.1038368332` | 2027-01-01 11:02 | OK |
 | Kick | lurk | `40.35.11` | 2026-12-26 20:35 | OK |
@@ -158,7 +158,7 @@
 | Booking | kazexor | `71.8.1` | 2027-01-01 11:02 | OK |
 | Facebook Lite | kazexor | `543.0.0.6.108` | 2027-01-01 11:02 | OK |
 | Gmail | kazexor | `2026.11.09.1019722178.Release` | 2027-01-01 11:02 | OK |
-| Google Maps | kazexor | — | — | 状態不明 |
+| Google Maps | kazexor | `26.50.01.1037654286` | 2027-01-01 12:01 | OK |
 | Instagram | kazexor | `459.1.0.56.68` | 2027-01-01 11:02 | OK |
 | Locket Widget | kazexor | `2.6.2` | 2027-01-01 11:02 | OK |
 | Messenger | kazexor | `590.0.0.61.199` | 2027-01-01 11:02 | OK |
@@ -250,7 +250,7 @@
 - **FFmpeg Media Encoder**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功0・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功14・失敗0・ゲート却下0
 - **Video to MP3**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: — / 根拠: 履歴なし
 - **Mi Fitness**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **Google Maps**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功3・失敗0・ゲート却下0
+- **Google Maps**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功4・失敗0・ゲート却下0
 - **Telegram**: 順位: Google Play → APKMirror → GitHub → Softonic → Uptodown → APKPure → F-Droid → Aptoide → APKCombo / 最後に成功: APKMirror / 根拠: APKCombo 成功0・失敗5・ゲート却下0; APKMirror 成功1・失敗3・ゲート却下0; APKPure 成功0・失敗3・ゲート却下0; Aptoide 成功0・失敗3・ゲート却下0; F-Droid 成功0・失敗3・ゲート却下0; Google Play 成功0・失敗0・ゲート却下0; Uptodown 成功0・失敗2・ゲート却下0
 - **Kick**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Netflix**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
@@ -290,4 +290,4 @@
 - **Instagram**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Locket Widget**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Messenger**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **Zalo**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Zalo**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功2・失敗0・ゲート却下0

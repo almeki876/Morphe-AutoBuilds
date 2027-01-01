@@ -800,7 +800,9 @@
     "53072173975|messenger|kazexor|google-play|0|2027-01-01T02:04:57.639325+00:00": "2027-01-01T02:04:57.639325+00:00",
     "53072173975|messenger|kazexor|google-play|1|2027-01-01T02:06:36.817506+00:00": "2027-01-01T02:06:36.817506+00:00",
     "53072173975|spotify|kazexor|google-play|1|2027-01-01T02:05:32.350753+00:00": "2027-01-01T02:05:32.350753+00:00",
-    "53072173975|zalo|kazexor|google-play|1|2027-01-01T02:06:06.958528+00:00": "2027-01-01T02:06:06.958528+00:00"
+    "53072173975|zalo|kazexor|google-play|1|2027-01-01T02:06:06.958528+00:00": "2027-01-01T02:06:06.958528+00:00",
+    "53078867689|google-maps|kazexor|google-play|1|2027-01-01T03:02:57.442055+00:00": "2027-01-01T03:02:57.442055+00:00",
+    "53078867689|zalo|kazexor|google-play|1|2027-01-01T03:04:38.662069+00:00": "2027-01-01T03:04:38.662069+00:00"
   },
   "apps": {
     "1dm": {
@@ -1934,10 +1936,10 @@
           "gate_rejections": 0,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2027-01-01T02:04:31.830317+00:00",
-          "last_success_at": "2027-01-01T02:04:31.830317+00:00",
+          "last_outcome_at": "2027-01-01T03:02:57.442055+00:00",
+          "last_success_at": "2027-01-01T03:02:57.442055+00:00",
           "opened_at": null,
-          "successes": 3
+          "successes": 4
         }
       }
     },
@@ -4543,10 +4545,10 @@
           "gate_rejections": 0,
           "infra_failures": 0,
           "last_failure_at": null,
-          "last_outcome_at": "2027-01-01T02:06:06.958528+00:00",
-          "last_success_at": "2027-01-01T02:06:06.958528+00:00",
+          "last_outcome_at": "2027-01-01T03:04:38.662069+00:00",
+          "last_success_at": "2027-01-01T03:04:38.662069+00:00",
           "opened_at": null,
-          "successes": 1
+          "successes": 2
         }
       }
     }
@@ -4664,10 +4666,10 @@
       "consecutive_failures": 0,
       "failure_apps": [],
       "last_failure_at": "2026-12-31T14:23:44.695725+00:00",
-      "last_outcome_at": "2027-01-01T02:06:58.921426+00:00",
+      "last_outcome_at": "2027-01-01T03:04:38.662069+00:00",
       "opened_at": null,
       "total_failures": 46,
-      "total_successes": 212
+      "total_successes": 214
     },
     "uptodown": {
       "consecutive_failures": 32,

@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2027-01-01 11:17 JST
+- 最終更新日時: 2027-01-01 12:09 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -68,7 +68,7 @@
 - [TikTok](#tiktok)
 - [Google Maps](#google-maps), [Gmail](#gmail), [Google Translate](#google-translate)
 - [Telegram](#telegram)
-- [Google Photos](#google-photos), [Netflix](#netflix), [Booking](#booking), [Facebook Lite](#facebook-lite), [Gmail](#gmail), [Instagram](#instagram), [Locket Widget](#locket-widget), [Messenger](#messenger), [SoundCloud](#soundcloud), [Spotify](#spotify)
+- [Google Photos](#google-photos), [Netflix](#netflix), [Booking](#booking), [Facebook Lite](#facebook-lite), [Gmail](#gmail), [Google Maps](#google-maps), [Instagram](#instagram), [Locket Widget](#locket-widget), [Messenger](#messenger), [SoundCloud](#soundcloud), [Spotify](#spotify)
 - [Obsidian](#obsidian)
 - [Spotify](#spotify)
 - [Apple Music](#apple-music)
@@ -854,9 +854,9 @@
 
 ### Google Maps
 
-リリース `2026.12.31.2317`（0日前）
+リリース `2027.01.01.1201`（0日前）
 
-[Google Maps (arm64-v8a) v26.44.06.1006895251 · 2026-12-31](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.31.2317/google-maps-arm64-v8a-bearinmindcat-v26.44.06.1006895251.apk)
+[Google Maps (arm64-v8a) v26.44.06.1006895251 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1201/google-maps-arm64-v8a-bearinmindcat-v26.44.06.1006895251.apk)
 
 ### Gmail
 
@@ -909,6 +909,12 @@
 リリース `2027.01.01.1102`（0日前）
 
 [Gmail (arm64-v8a) v2026.11.09.1019722178.Release · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/gmail-arm64-v8a-kazexor-v2026.11.09.1019722178.Release.apk)
+
+### Google Maps
+
+リリース `2027.01.01.1201`（0日前）
+
+[Google Maps (arm64-v8a) v26.50.01.1037654286 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1201/google-maps-arm64-v8a-kazexor-v26.50.01.1037654286.apk)
 
 ### Instagram
 
