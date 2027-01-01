@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2027-01-01T11:34:52+09:00",
+ "generatedAt": "2027-01-01T12:10:34+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -10928,14 +10928,14 @@
    "app": "google-maps",
    "bundle": "bearinmindcat",
    "version": "26.44.06.1006895251",
-   "updatedAt": "2026-12-31T23:45:16+09:00",
+   "updatedAt": "2027-01-01T12:09:04+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.31.2317/google-maps-arm64-v8a-bearinmindcat-v26.44.06.1006895251.apk",
-     "releaseTag": "2026.12.31.2317",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1201/google-maps-arm64-v8a-bearinmindcat-v26.44.06.1006895251.apk",
+     "releaseTag": "2027.01.01.1201",
      "isOld": false
     }
    ],
@@ -11265,13 +11265,13 @@
    "patchCount": 38,
    "availablePatchCount": 38,
    "outputPackage": "org.ungoogled.android.apps.maps",
-   "patchRecordTag": "2026.12.31.2317",
+   "patchRecordTag": "2027.01.01.1201",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "bundleVersion": "v2.11.1",
    "bundleReleaseUrl": "https://github.com/bearinmindcat/morphe-patches/releases/tag/v2.11.1",
-   "releaseTag": "2026.12.31.2317",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.31.2317",
+   "releaseTag": "2027.01.01.1201",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1201",
    "belowSupported": false
   },
   {
@@ -30249,16 +30249,420 @@
   {
    "app": "google-maps",
    "bundle": "kazexor",
-   "version": null,
-   "updatedAt": null,
-   "status": "Not yet built",
-   "downloads": [],
-   "patches": [],
-   "excludedPatches": [],
-   "obtainium": null,
+   "version": "26.50.01.1037654286",
+   "updatedAt": "2027-01-01T12:09:04+09:00",
+   "status": "OK",
+   "downloads": [
+    {
+     "arch": "arm64-v8a",
+     "label": "arm64-v8a",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1201/google-maps-arm64-v8a-kazexor-v26.50.01.1037654286.apk",
+     "releaseTag": "2027.01.01.1201",
+     "isOld": false
+    }
+   ],
+   "patches": [
+    {
+     "name": "120Hz Refresh Rate, Keep Awake & Cockpit Night-Vision",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "AMOLED Black, Light Map & Mono Power-Saving Filter",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Ad, Ask Maps & Sign-In Prompt Declutter + Debug Export",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Android Auto Two-Wheeler, C5 Display & BYD DiLink EV Suite",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Any Android Auto / Open Car Host & EV Telemetry",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Average Speed Section Control, Weather & Sun-Glare Compass",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Battery Thermal Shield, Nav Governor & GPS Saver Pill",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Biometric App Lock & Recents Privacy Shield",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Collapsed Search, Elevated Nav Controls & Full POI Discovery",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Crisp Rectangular Card Corners & Blue Pin Reticle",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Deep Outbound Telemetry & Analytics Blocker",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Double-Back to Exit Navigation Guard",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Floating GPS Joystick, Ephemeral Privacy & Rain Touch Lock",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Fuel/EV Range Guardian, Trip Computer & Split-Fare Studio",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "G-Force Telemetry, Impact Guard & 1-Tap Emergency SOS",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "GNSS Satellite Skyplot Radar, Anti-Spoof & Tunnel Dead-Reckoning",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Hardware GPS-Only / Network Location Switcher",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "High-Contrast Turn Cards, Orientation & Font/DPI Tuner",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Live GPS Cockpit HUD, Speed Alert & Fatigue Guard",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Live Online Speed Cameras (OSM/Blitzer) & ElevenLabs AI Voice",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Local Saved Places Vault, Multi-Stop Optimizer & Arrival Alarm",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Map Region Override & Per-App HTTP/SOCKS5 Proxy Router",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Maps Aurora Control Hub & Android 18 Guard",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Maps Phenotype & Hidden Features Lab",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Multi-Touch Navigation Zoom Controls (+/-)",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Mute Map Touch & Navigation UI Haptics",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Native Media Panel, Morphe YTM, Account Vault & Send to Car",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Navigation Audio Channel Router & System TTS Pro",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Offline GPX Recorder, Importer & Waypoint Notes Vault",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Offline Map Cache Expiry Guard",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Offline Parked-Car Saver, Meter & Digital Compass Radar",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Offline Speed Camera Radar, Waze Alerts & Flock Detour",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Picture-in-Picture (PiP) Guard & Live-Update Suppressor",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Third-Party Speed & Camera Alert Receiver",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Timeline Region, Ultra-Clean Canvas & Smart Auto-Recenter",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Tracking-Free Clean Share, Link Expander & External Maps",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "True-Black OLED Driving Power-Saver Cockpit",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Universal Nav Vehicle Avatar, Hybrid Theme & Freeform Status",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Universal OBD-II Telemetry, Odometer & Pro Survey Toolkit",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Update Prompt Guard, Play Installer Spoof & Telemetry Hygiene",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "VietMap Live & WYN Non-Root Alert Widget Companion",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Virtual GPS Mask & Location Privacy Jitter Shield",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Windshield HUD Mirror Projection & Quick Cockpit Sheet",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Zero-Permission Now-Playing Floating Media Strip",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    },
+    {
+     "name": "Maps Side-by-Side Clone Package",
+     "source": "kazexor",
+     "sourceUrl": "https://github.com/k4z3x0r/kazexor-patches",
+     "sourceTag": "v1.167.1-dev.1",
+     "sourceTagUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+     "description": null
+    }
+   ],
+   "excludedPatches": [
+    {
+     "name": "Manifest Permission Trimmer & Android 9/10 Cert Backport",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Maps GmsCore / MicroG-RE Compatibility Bridge",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Maps Custom App Name & Vector Adaptive Icon Studio",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Maps Play Store Auto-Update Version Lock",
+     "reason": "[runtime-skipped-default] default"
+    },
+    {
+     "name": "Maps HTTPS Proxy & User CA Certificate Trust",
+     "reason": "[runtime-skipped-default] default"
+    }
+   ],
+   "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%20%22temp.bec0ca0bd8d0af4db2f5858c%22%2C%20%22url%22%3A%20%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%20%22author%22%3A%20%22almeki876%22%2C%20%22name%22%3A%20%22Google%20Maps%20%28kazexor%29%22%2C%20%22preferredApkIndex%22%3A%200%2C%20%22additionalSettings%22%3A%20%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egoogle%5C%5C%5C%5C-maps-.%2A-kazexor-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%20%22overrideSource%22%3A%20null%2C%20%22allowIdChange%22%3A%20true%7D",
    "supportedVersion": "26.50.01.1037654286",
-   "patchCount": null,
-   "availablePatchCount": null,
+   "excludedSummary": {
+    "total": 5,
+    "defaultOff": 5,
+    "other": 0
+   },
+   "appliedPatchCount": 45,
+   "patchCount": 45,
+   "availablePatchCount": 45,
+   "outputPackage": "com.google.android.apps.maps.x0r",
+   "patchRecordTag": "2027.01.01.1201",
+   "patchRecordExact": true,
+   "patchRecordStatus": "exact",
+   "bundleVersion": "v1.167.1-dev.1",
+   "bundleReleaseUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1-dev.1",
+   "releaseTag": "2027.01.01.1201",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1201",
    "belowSupported": false
   },
   {
