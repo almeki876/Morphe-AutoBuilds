@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2027-01-01T16:19:20+09:00",
+ "generatedAt": "2027-01-01T17:23:00+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -2257,7 +2257,7 @@
    "url": "https://github.com/jasonwu1994/Gboard-patches",
    "repo": "jasonwu1994/Gboard-patches",
    "author": "jasonwu1994",
-   "stars": 1527,
+   "stars": 1528,
    "description": "Morphe patches for Gboard with practical upgrades for global users and Taiwan-focused enhancements.",
    "avatar": "https://avatars.githubusercontent.com/u/21318815?v=4&s=128",
    "accent": "#d781a3",
@@ -2383,7 +2383,7 @@
    "url": "https://github.com/MorpheApp/morphe-patches",
    "repo": "MorpheApp/morphe-patches",
    "author": "MorpheApp",
-   "stars": 6013,
+   "stars": 6015,
    "description": "Morphe Patches",
    "avatar": "https://avatars.githubusercontent.com/u/246280111?v=4&s=128",
    "accent": "#53a6c2",
@@ -2425,7 +2425,7 @@
    "url": "https://github.com/nanbeimerco/Panta-Morphe",
    "repo": "nanbeimerco/Panta-Morphe",
    "author": "nanbeimerco",
-   "stars": 73,
+   "stars": 74,
    "description": "",
    "avatar": "https://avatars.githubusercontent.com/u/262254859?v=4&s=128",
    "accent": "#dc9dc2",
@@ -9735,7 +9735,7 @@
     }
    ],
    "patchCount": 6,
-   "supportedVersion": "18.8.3.1022711984-release-arm64-v8a",
+   "supportedVersion": "18.8.4.1022711984-release-arm64-v8a",
    "bundleUpdatedAt": "2026-12-17T22:00:00+09:00",
    "variant": "Panta",
    "availablePatchCount": 6,
@@ -16199,7 +16199,7 @@
     }
    ],
    "patchCount": 17,
-   "supportedVersion": "7.12.14",
+   "supportedVersion": "7.12.16",
    "bundleUpdatedAt": "2026-12-26T09:07:46+09:00",
    "availablePatchCount": 17,
    "releaseTag": "2026.12.31.2317",
