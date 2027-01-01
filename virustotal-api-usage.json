@@ -12,7 +12,23 @@
         "scan": 6
       },
       "total": 6
+    },
+    "2027-01-01": {
+      "by_source": {
+        "scan": 5
+      },
+      "total": 5
     }
   },
+  "fold_history": [
+    {
+      "count": 5,
+      "day": "2027-01-01",
+      "file": "locket-kazexor/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.01.1611"
+    }
+  ],
+  "last_fold_tag": "2027.01.01.1611",
   "version": 1
 }

@@ -394,6 +394,18 @@
         }
       }
     },
+    "locket": {
+      "providers": {
+        "unknown": {
+          "first_seen": "2027-01-01",
+          "last_seen": "2027-01-01",
+          "observations": 1,
+          "signer_sha256": [
+            "f7dd2c755cbbdf342b216c453e76e2ffcb34d688e5f91499bec0341648cbcb16"
+          ]
+        }
+      }
+    },
     "mega": {
       "providers": {
         "unknown": {
@@ -785,5 +797,12 @@
     }
   },
   "changes": [],
+  "fold_history": [
+    {
+      "fp": "ee94b9ea0372d1de64dcfad2cc05bf976fa5ee31d349ebb4581c91facc399b2a",
+      "tag": "2027.01.01.1611"
+    }
+  ],
+  "last_fold_tag": "2027.01.01.1611",
   "version": 1
 }
