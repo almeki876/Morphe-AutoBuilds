@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column cross-checks `run-outcomes-history.jsonl` against publication evidence: OK requires a version and a successful release, intentional holds read Skipped with their reason, and failure/withheld rows are never overwritten by older publication evidence.
 
-- Generated: 2027-01-01 12:43 JST
+- Generated: 2027-01-01 14:57 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -114,9 +114,9 @@ Last built version and last successful release (date and time, JST) for every co
 | TikTok | hushfeed | `48.4.2` | 2026-12-31 23:17 | OK |
 | Google Maps | bearinmindcat | `26.44.06.1006895251` | 2027-01-01 12:01 | OK |
 | Telegram | hushtelegram | `13.4.6` | 2026-12-27 23:16 | OK |
-| Google Photos | kazexor | `8.4.0.1038368332` | 2027-01-01 11:02 | OK |
+| Google Photos | kazexor | `8.4.0.1038368332` | 2027-01-01 14:43 | OK |
 | Kick | lurk | `40.35.11` | 2026-12-26 20:35 | OK |
-| Netflix | kazexor | `9.96.1 build 16 74920` | 2027-01-01 11:02 | OK |
+| Netflix | kazexor | `9.96.1 build 16 74920` | 2027-01-01 14:43 | OK |
 | Obsidian | patchlab | `1.16.2` | 2026-12-26 20:35 | OK |
 | Spotify | spicetify | `9.2.4.2644` | 2026-12-26 20:35 | OK |
 | Apple Music | nich87 | `7.1.0` | 2026-12-31 23:17 | OK |
@@ -155,16 +155,16 @@ Last built version and last successful release (date and time, JST) for every co
 | Google Translate | bearinmindcat | `10.44.66.1019099605.2-release` | 2026-12-31 23:17 | OK |
 | Keepa | hxreborn | `6.9.1` | 2026-12-31 23:17 | OK |
 | Macrodroid | rushiranpise | `5.66.9` | 2026-12-28 23:15 | OK |
-| Booking | kazexor | `71.8.1` | 2027-01-01 11:02 | OK |
-| Facebook Lite | kazexor | `543.0.0.6.108` | 2027-01-01 11:02 | OK |
-| Gmail | kazexor | `2026.11.09.1019722178.Release` | 2027-01-01 11:02 | OK |
-| Google Maps | kazexor | `26.50.01.1037654286` | 2027-01-01 12:01 | OK |
-| Instagram | kazexor | `459.1.0.56.68` | 2027-01-01 11:02 | OK |
-| Locket Widget | kazexor | `2.6.2` | 2027-01-01 11:02 | OK |
-| Messenger | kazexor | `590.0.0.61.199` | 2027-01-01 11:02 | OK |
-| SoundCloud | kazexor | `2026.12.04-release` | 2027-01-01 11:02 | OK |
-| Spotify | kazexor | `9.2.8.2987` | 2027-01-01 11:02 | OK |
-| Zalo | kazexor | `26.12.01` | 2027-01-01 12:37 | OK |
+| Booking | kazexor | `71.8.1` | 2027-01-01 14:43 | OK |
+| Facebook Lite | kazexor | `543.0.0.6.108` | 2027-01-01 14:43 | OK |
+| Gmail | kazexor | `2026.11.09.1019722178.Release` | 2027-01-01 14:43 | OK |
+| Google Maps | kazexor | `26.50.01.1037654286` | 2027-01-01 14:43 | OK |
+| Instagram | kazexor | `459.1.0.56.68` | 2027-01-01 14:43 | OK |
+| Locket Widget | kazexor | `2.6.2` | 2027-01-01 14:43 | OK |
+| Messenger | kazexor | `591.1.0.72.94` | 2027-01-01 14:43 | OK |
+| SoundCloud | kazexor | `2026.12.04-release` | 2027-01-01 14:43 | OK |
+| Spotify | kazexor | `9.2.8.2987` | 2027-01-01 14:43 | OK |
+| Zalo | kazexor | `26.12.01` | 2027-01-01 14:43 | OK |
 
 ## Provider order
 
@@ -289,5 +289,5 @@ Last built version and last successful release (date and time, JST) for every co
 - **Facebook Lite**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: APKPure / Basis: APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 1 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 1 / gate-rejected 0; Google Play ok 0 / fail 0 / gate-rejected 1
 - **Instagram**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Locket Widget**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
-- **Messenger**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
+- **Messenger**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: APKPure / Basis: APKMirror ok 0 / fail 1 / gate-rejected 0; APKPure ok 1 / fail 0 / gate-rejected 0; F-Droid ok 0 / fail 1 / gate-rejected 0; Google Play ok 1 / fail 0 / gate-rejected 0
 - **Zalo**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 3 / fail 0 / gate-rejected 0

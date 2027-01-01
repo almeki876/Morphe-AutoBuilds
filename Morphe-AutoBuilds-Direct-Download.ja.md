@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2027-01-01 12:43 JST
+- 最終更新日時: 2027-01-01 14:56 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -382,7 +382,7 @@
 
 ### WPS Office
 
-リリース `2026.12.29.1405`（2日前）
+リリース `2026.12.29.1405`（3日前）
 
 [WPS Office (arm64-v8a) v26.12.1 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.1405/wps-office-arm64-v8a-gindoki19-v26.12.1.apk)
 
@@ -390,13 +390,13 @@
 
 ### ゆうちょ通帳
 
-リリース `2026.12.25.1307`（6日前）
+リリース `2026.12.25.1307`（7日前）
 
 [ゆうちょ通帳 (arm64-v8a) v24.0.0 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1307/yuucho-tsucho-arm64-v8a-rushiranpise-universal-v24.0.0.apk)
 
 ### ゆうちょ認証
 
-リリース `2026.12.25.1307`（6日前）
+リリース `2026.12.25.1307`（7日前）
 
 [ゆうちょ認証 (arm64-v8a) v18.0.0 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1307/yuucho-ninsho-arm64-v8a-rushiranpise-universal-v18.0.0.apk)
 
@@ -404,7 +404,7 @@
 
 ### Crunchyroll
 
-リリース `2026.12.25.1307`（6日前）
+リリース `2026.12.25.1307`（7日前）
 
 [Crunchyroll (arm64-v8a) v3.125.0 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1307/crunchyroll-arm64-v8a-nekogryphou-v3.125.0.apk)
 
@@ -472,7 +472,7 @@
 
 ### TikTok
 
-リリース `2026.12.25.1307`（6日前）
+リリース `2026.12.25.1307`（7日前）
 
 [TikTok (arm64-v8a) v48.1.3 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1307/tiktok-arm64-v8a-icysymmetra-v48.1.3.apk)
 
@@ -594,7 +594,7 @@
 
 ### Alarmy
 
-リリース `2026.12.25.1307`（6日前）
+リリース `2026.12.25.1307`（7日前）
 
 [Alarmy (arm64-v8a) v26.32.1 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1307/alarmy-arm64-v8a-fluffy-v26.32.1.apk)
 
@@ -666,7 +666,7 @@
 
 ### Poweramp
 
-リリース `2026.12.29.1405`（2日前）
+リリース `2026.12.29.1405`（3日前）
 
 [Poweramp (arm64-v8a) vbuild-1031-bundle-play · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.29.1405/poweramp-arm64-v8a-mwbra130-vbuild-1031-bundle-play.apk)
 
@@ -770,7 +770,7 @@
 
 ### SmartNews
 
-リリース `2026.12.25.1307`（6日前）
+リリース `2026.12.25.1307`（7日前）
 
 [SmartNews (universal) v26.10.30 · 2026-11-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/smartnews-universal-haukist-v26.10.30.apk) · [SmartNews (arm64-v8a) v26.10.30 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1307/smartnews-arm64-v8a-haukist-v26.10.30.apk)
 
@@ -794,13 +794,13 @@
 
 ### FFmpeg Media Encoder
 
-リリース `2026.12.25.1307`（6日前）
+リリース `2026.12.25.1307`（7日前）
 
 [FFmpeg Media Encoder (arm64-v8a) v6.1.3_1 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1307/ffmpeg-media-encoder-arm64-v8a-shuhaibnc-v6.1.3_1.apk)
 
 ### Video to MP3
 
-リリース `2026.12.25.1307`（6日前）
+リリース `2026.12.25.1307`（7日前）
 
 [Video to MP3 (arm64-v8a) v2.2.7.1 · 2026-12-25](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.25.1307/video-to-mp3-arm64-v8a-shuhaibnc-v2.2.7.1.apk)
 
@@ -882,75 +882,75 @@
 
 ### Google Photos
 
-リリース `2027.01.01.1102`（0日前）
+リリース `2027.01.01.1443`（0日前）
 
-[Google Photos (arm64-v8a) v8.4.0.1038368332 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk)
+[Google Photos (arm64-v8a) v8.4.0.1038368332 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk)
 
 ### Netflix
 
-リリース `2027.01.01.1102`（0日前）
+リリース `2027.01.01.1443`（0日前）
 
-[Netflix (arm64-v8a) v9.96.1-build-16-74920 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/netflix-arm64-v8a-kazexor-v9.96.1-build-16-74920.apk)
+[Netflix (arm64-v8a) v9.96.1-build-16-74920 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/netflix-arm64-v8a-kazexor-v9.96.1-build-16-74920.apk)
 
 ### Booking
 
-リリース `2027.01.01.1102`（0日前）
+リリース `2027.01.01.1443`（0日前）
 
-[Booking (arm64-v8a) v71.8.1 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/booking-arm64-v8a-kazexor-v71.8.1.apk)
+[Booking (arm64-v8a) v71.8.1 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/booking-arm64-v8a-kazexor-v71.8.1.apk)
 
 ### Facebook Lite
 
-リリース `2027.01.01.1102`（0日前）
+リリース `2027.01.01.1443`（0日前）
 
-[Facebook Lite (arm64-v8a) v543.0.0.6.108 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/facebook-lite-arm64-v8a-kazexor-v543.0.0.6.108.apk)
+[Facebook Lite (arm64-v8a) v543.0.0.6.108 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/facebook-lite-arm64-v8a-kazexor-v543.0.0.6.108.apk)
 
 ### Gmail
 
-リリース `2027.01.01.1102`（0日前）
+リリース `2027.01.01.1443`（0日前）
 
-[Gmail (arm64-v8a) v2026.11.09.1019722178.Release · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/gmail-arm64-v8a-kazexor-v2026.11.09.1019722178.Release.apk)
+[Gmail (arm64-v8a) v2026.11.09.1019722178.Release · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/gmail-arm64-v8a-kazexor-v2026.11.09.1019722178.Release.apk)
 
 ### Google Maps
 
-リリース `2027.01.01.1201`（0日前）
+リリース `2027.01.01.1443`（0日前）
 
-[Google Maps (arm64-v8a) v26.50.01.1037654286 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1201/google-maps-arm64-v8a-kazexor-v26.50.01.1037654286.apk)
+[Google Maps (arm64-v8a) v26.50.01.1037654286 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/google-maps-arm64-v8a-kazexor-v26.50.01.1037654286.apk)
 
 ### Instagram
 
-リリース `2027.01.01.1102`（0日前）
+リリース `2027.01.01.1443`（0日前）
 
-[Instagram (arm64-v8a) v459.1.0.56.68 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/instagram-arm64-v8a-kazexor-v459.1.0.56.68.apk)
+[Instagram (arm64-v8a) v459.1.0.56.68 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/instagram-arm64-v8a-kazexor-v459.1.0.56.68.apk)
 
 ### Locket Widget
 
-リリース `2027.01.01.1102`（0日前）
+リリース `2027.01.01.1443`（0日前）
 
-[Locket Widget (arm64-v8a) v2.6.2 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/locket-arm64-v8a-kazexor-v2.6.2.apk)
+[Locket Widget (arm64-v8a) v2.6.2 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/locket-arm64-v8a-kazexor-v2.6.2.apk)
 
 ### Messenger
 
-リリース `2027.01.01.1102`（0日前）
+リリース `2027.01.01.1443`（0日前）
 
-[Messenger (arm64-v8a) v590.0.0.61.199 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/messenger-arm64-v8a-kazexor-v590.0.0.61.199.apk)
+[Messenger (arm64-v8a) v591.1.0.72.94 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/messenger-arm64-v8a-kazexor-v591.1.0.72.94.apk)
 
 ### SoundCloud
 
-リリース `2027.01.01.1102`（0日前）
+リリース `2027.01.01.1443`（0日前）
 
-[SoundCloud (arm64-v8a) v2026.12.04-release · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/soundcloud-arm64-v8a-kazexor-v2026.12.04-release.apk)
+[SoundCloud (arm64-v8a) v2026.12.04-release · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/soundcloud-arm64-v8a-kazexor-v2026.12.04-release.apk)
 
 ### Spotify
 
-リリース `2027.01.01.1102`（0日前）
+リリース `2027.01.01.1443`（0日前）
 
-[Spotify (arm64-v8a) v9.2.8.2987 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/spotify-arm64-v8a-kazexor-v9.2.8.2987.apk)
+[Spotify (arm64-v8a) v9.2.8.2987 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/spotify-arm64-v8a-kazexor-v9.2.8.2987.apk)
 
 ### Zalo
 
-リリース `2027.01.01.1237`（0日前）
+リリース `2027.01.01.1443`（0日前）
 
-[Zalo (arm64-v8a) v26.12.01 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1237/zalo-arm64-v8a-kazexor-v26.12.01.apk)
+[Zalo (arm64-v8a) v26.12.01 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/zalo-arm64-v8a-kazexor-v26.12.01.apk)
 
 ## [patchlab](https://github.com/stivencop-lab/PatchLab)
 

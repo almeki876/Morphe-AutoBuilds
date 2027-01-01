@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` と公開実績を突き合わせて表示します。OKはバージョンと成功リリースの両方がある場合のみで、意図的な保留は理由付きでスキップと表示し、失敗・差し止めは過去の公開実績で上書きしません。
 
-- 生成日時: 2027-01-01 12:43 JST
+- 生成日時: 2027-01-01 14:57 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -114,9 +114,9 @@
 | TikTok | hushfeed | `48.4.2` | 2026-12-31 23:17 | OK |
 | Google Maps | bearinmindcat | `26.44.06.1006895251` | 2027-01-01 12:01 | OK |
 | Telegram | hushtelegram | `13.4.6` | 2026-12-27 23:16 | OK |
-| Google Photos | kazexor | `8.4.0.1038368332` | 2027-01-01 11:02 | OK |
+| Google Photos | kazexor | `8.4.0.1038368332` | 2027-01-01 14:43 | OK |
 | Kick | lurk | `40.35.11` | 2026-12-26 20:35 | OK |
-| Netflix | kazexor | `9.96.1 build 16 74920` | 2027-01-01 11:02 | OK |
+| Netflix | kazexor | `9.96.1 build 16 74920` | 2027-01-01 14:43 | OK |
 | Obsidian | patchlab | `1.16.2` | 2026-12-26 20:35 | OK |
 | Spotify | spicetify | `9.2.4.2644` | 2026-12-26 20:35 | OK |
 | Apple Music | nich87 | `7.1.0` | 2026-12-31 23:17 | OK |
@@ -155,16 +155,16 @@
 | Google Translate | bearinmindcat | `10.44.66.1019099605.2-release` | 2026-12-31 23:17 | OK |
 | Keepa | hxreborn | `6.9.1` | 2026-12-31 23:17 | OK |
 | Macrodroid | rushiranpise | `5.66.9` | 2026-12-28 23:15 | OK |
-| Booking | kazexor | `71.8.1` | 2027-01-01 11:02 | OK |
-| Facebook Lite | kazexor | `543.0.0.6.108` | 2027-01-01 11:02 | OK |
-| Gmail | kazexor | `2026.11.09.1019722178.Release` | 2027-01-01 11:02 | OK |
-| Google Maps | kazexor | `26.50.01.1037654286` | 2027-01-01 12:01 | OK |
-| Instagram | kazexor | `459.1.0.56.68` | 2027-01-01 11:02 | OK |
-| Locket Widget | kazexor | `2.6.2` | 2027-01-01 11:02 | OK |
-| Messenger | kazexor | `590.0.0.61.199` | 2027-01-01 11:02 | OK |
-| SoundCloud | kazexor | `2026.12.04-release` | 2027-01-01 11:02 | OK |
-| Spotify | kazexor | `9.2.8.2987` | 2027-01-01 11:02 | OK |
-| Zalo | kazexor | `26.12.01` | 2027-01-01 12:37 | OK |
+| Booking | kazexor | `71.8.1` | 2027-01-01 14:43 | OK |
+| Facebook Lite | kazexor | `543.0.0.6.108` | 2027-01-01 14:43 | OK |
+| Gmail | kazexor | `2026.11.09.1019722178.Release` | 2027-01-01 14:43 | OK |
+| Google Maps | kazexor | `26.50.01.1037654286` | 2027-01-01 14:43 | OK |
+| Instagram | kazexor | `459.1.0.56.68` | 2027-01-01 14:43 | OK |
+| Locket Widget | kazexor | `2.6.2` | 2027-01-01 14:43 | OK |
+| Messenger | kazexor | `591.1.0.72.94` | 2027-01-01 14:43 | OK |
+| SoundCloud | kazexor | `2026.12.04-release` | 2027-01-01 14:43 | OK |
+| Spotify | kazexor | `9.2.8.2987` | 2027-01-01 14:43 | OK |
+| Zalo | kazexor | `26.12.01` | 2027-01-01 14:43 | OK |
 
 ## 取得元の順位 (Provider order)
 
@@ -289,5 +289,5 @@
 - **Facebook Lite**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功1・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功0・失敗0・ゲート却下1
 - **Instagram**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Locket Widget**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **Messenger**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
+- **Messenger**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: APKPure / 根拠: APKMirror 成功0・失敗1・ゲート却下0; APKPure 成功1・失敗0・ゲート却下0; F-Droid 成功0・失敗1・ゲート却下0; Google Play 成功1・失敗0・ゲート却下0
 - **Zalo**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功3・失敗0・ゲート却下0
