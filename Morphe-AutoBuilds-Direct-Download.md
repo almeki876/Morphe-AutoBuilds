@@ -3,7 +3,7 @@
 English | [日本語](Morphe-AutoBuilds-Direct-Download.ja.md)
 
 - Releases: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- Last updated: 2027-01-01 12:09 JST
+- Last updated: 2027-01-01 12:43 JST
 
 - `arm64-v8a` — most modern Android phones and tablets
 - `armeabi-v7a` — some older 32-bit ARM devices
@@ -66,7 +66,7 @@ If you are unsure, use `arm64-v8a` when available, otherwise use `universal`.
 - [TikTok](#tiktok)
 - [Google Maps](#google-maps), [Gmail](#gmail), [Google Translate](#google-translate)
 - [Telegram](#telegram)
-- [Google Photos](#google-photos), [Netflix](#netflix), [Booking](#booking), [Facebook Lite](#facebook-lite), [Gmail](#gmail), [Google Maps](#google-maps), [Instagram](#instagram), [Locket Widget](#locket-widget), [Messenger](#messenger), [SoundCloud](#soundcloud), [Spotify](#spotify)
+- [Google Photos](#google-photos), [Netflix](#netflix), [Booking](#booking), [Facebook Lite](#facebook-lite), [Gmail](#gmail), [Google Maps](#google-maps), [Instagram](#instagram), [Locket Widget](#locket-widget), [Messenger](#messenger), [SoundCloud](#soundcloud), [Spotify](#spotify), [Zalo](#zalo)
 - [Obsidian](#obsidian)
 - [Spotify](#spotify)
 - [Apple Music](#apple-music)
@@ -943,6 +943,12 @@ Release `2027.01.01.1102` (0 day(s) old)
 Release `2027.01.01.1102` (0 day(s) old)
 
 [Spotify (arm64-v8a) v9.2.8.2987 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/spotify-arm64-v8a-kazexor-v9.2.8.2987.apk)
+
+### Zalo
+
+Release `2027.01.01.1237` (0 day(s) old)
+
+[Zalo (arm64-v8a) v26.12.01 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1237/zalo-arm64-v8a-kazexor-v26.12.01.apk)
 
 ## [patchlab](https://github.com/stivencop-lab/PatchLab)
 

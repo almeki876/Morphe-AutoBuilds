@@ -4,7 +4,7 @@
 
 設定されている全アプリ・パッチソースについて、最終ビルドのバージョンと最終成功リリース（日時、日本時間）をまとめます。`last-tags.json` とリリース詳細アーカイブから生成され、ビルド結果の保存時とダウンロードカタログの更新時に再生成されます。状態の列は `run-outcomes-history.jsonl` と公開実績を突き合わせて表示します。OKはバージョンと成功リリースの両方がある場合のみで、意図的な保留は理由付きでスキップと表示し、失敗・差し止めは過去の公開実績で上書きしません。
 
-- 生成日時: 2027-01-01 12:10 JST
+- 生成日時: 2027-01-01 12:43 JST
 
 | アプリ | パッチソース | 最終ビルドのバージョン | 最終成功リリース | 状態 |
 | --- | --- | --- | --- | --- |
@@ -164,7 +164,7 @@
 | Messenger | kazexor | `590.0.0.61.199` | 2027-01-01 11:02 | OK |
 | SoundCloud | kazexor | `2026.12.04-release` | 2027-01-01 11:02 | OK |
 | Spotify | kazexor | `9.2.8.2987` | 2027-01-01 11:02 | OK |
-| Zalo | kazexor | — | — | 状態不明 |
+| Zalo | kazexor | `26.12.01` | 2027-01-01 12:37 | OK |
 
 ## 取得元の順位 (Provider order)
 
@@ -290,4 +290,4 @@
 - **Instagram**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Locket Widget**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
 - **Messenger**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功1・失敗0・ゲート却下0
-- **Zalo**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功2・失敗0・ゲート却下0
+- **Zalo**: 順位: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / 最後に成功: Google Play / 根拠: Google Play 成功3・失敗0・ゲート却下0

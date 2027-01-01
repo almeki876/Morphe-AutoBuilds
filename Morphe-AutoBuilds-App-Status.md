@@ -4,7 +4,7 @@ English | [日本語](Morphe-AutoBuilds-App-Status.ja.md)
 
 Last built version and last successful release (date and time, JST) for every configured app and patch source. Generated from `last-tags.json` and the release-details archive, and regenerated whenever build results are persisted or the download catalogs are refreshed. The Status column cross-checks `run-outcomes-history.jsonl` against publication evidence: OK requires a version and a successful release, intentional holds read Skipped with their reason, and failure/withheld rows are never overwritten by older publication evidence.
 
-- Generated: 2027-01-01 12:10 JST
+- Generated: 2027-01-01 12:43 JST
 
 | App | Patch source | Last built version | Last successful release | Status |
 | --- | --- | --- | --- | --- |
@@ -164,7 +164,7 @@ Last built version and last successful release (date and time, JST) for every co
 | Messenger | kazexor | `590.0.0.61.199` | 2027-01-01 11:02 | OK |
 | SoundCloud | kazexor | `2026.12.04-release` | 2027-01-01 11:02 | OK |
 | Spotify | kazexor | `9.2.8.2987` | 2027-01-01 11:02 | OK |
-| Zalo | kazexor | — | — | Status unknown |
+| Zalo | kazexor | `26.12.01` | 2027-01-01 12:37 | OK |
 
 ## Provider order
 
@@ -290,4 +290,4 @@ Last built version and last successful release (date and time, JST) for every co
 - **Instagram**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Locket Widget**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
 - **Messenger**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 1 / fail 0 / gate-rejected 0
-- **Zalo**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 2 / fail 0 / gate-rejected 0
+- **Zalo**: Order: Google Play → APKMirror → GitHub → F-Droid → APKPure → Uptodown → Softonic → Aptoide → APKCombo / Last successful: Google Play / Basis: Google Play ok 3 / fail 0 / gate-rejected 0

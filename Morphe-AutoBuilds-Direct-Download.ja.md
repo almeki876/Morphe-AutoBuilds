@@ -3,7 +3,7 @@
 [English](Morphe-AutoBuilds-Direct-Download.md) | 日本語
 
 - リリース一覧: [GitHub Releases](https://github.com/almeki876/Morphe-AutoBuilds/releases)
-- 最終更新日時: 2027-01-01 12:09 JST
+- 最終更新日時: 2027-01-01 12:43 JST
 
 同じアプリに複数のアーキテクチャがある場合は、端末に合うものを選んでください。
 
@@ -68,7 +68,7 @@
 - [TikTok](#tiktok)
 - [Google Maps](#google-maps), [Gmail](#gmail), [Google Translate](#google-translate)
 - [Telegram](#telegram)
-- [Google Photos](#google-photos), [Netflix](#netflix), [Booking](#booking), [Facebook Lite](#facebook-lite), [Gmail](#gmail), [Google Maps](#google-maps), [Instagram](#instagram), [Locket Widget](#locket-widget), [Messenger](#messenger), [SoundCloud](#soundcloud), [Spotify](#spotify)
+- [Google Photos](#google-photos), [Netflix](#netflix), [Booking](#booking), [Facebook Lite](#facebook-lite), [Gmail](#gmail), [Google Maps](#google-maps), [Instagram](#instagram), [Locket Widget](#locket-widget), [Messenger](#messenger), [SoundCloud](#soundcloud), [Spotify](#spotify), [Zalo](#zalo)
 - [Obsidian](#obsidian)
 - [Spotify](#spotify)
 - [Apple Music](#apple-music)
@@ -945,6 +945,12 @@
 リリース `2027.01.01.1102`（0日前）
 
 [Spotify (arm64-v8a) v9.2.8.2987 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1102/spotify-arm64-v8a-kazexor-v9.2.8.2987.apk)
+
+### Zalo
+
+リリース `2027.01.01.1237`（0日前）
+
+[Zalo (arm64-v8a) v26.12.01 · 2027-01-01](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1237/zalo-arm64-v8a-kazexor-v26.12.01.apk)
 
 ## [patchlab](https://github.com/stivencop-lab/PatchLab)
 

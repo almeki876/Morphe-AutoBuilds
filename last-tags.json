@@ -173,7 +173,7 @@
   "spicetify": "v1.4.0",
   "apk_perplexity": "260697 (2.109.2)",
   "al-smilepatch": "v2.4.0-dev.1",
-  "kazexor": "v1.167.1-dev.1",
+  "kazexor": "v1.167.1",
   "apk_obsidian": "438 (1.16.2)",
   "onmitsu": "v1.4.0",
   "apk_1dm": "30271 (21.0)",
@@ -201,5 +201,6 @@
   "apk_instagram": "386614008 (459.1.0.56.68)",
   "apk_messenger": "348023597 (590.0.0.61.199)",
   "apk_booking": "32257 (71.8.1)",
-  "apk_locket": "688 (2.6.2)"
+  "apk_locket": "688 (2.6.2)",
+  "apk_zalo": "261201901 (26.12.01)"
 }
