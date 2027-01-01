@@ -87,6 +87,31 @@ class Kazexor12AppsRegistrationTests(unittest.TestCase):
             ).read_text(encoding="utf-8")
             self.assertIn(f"print({full} if", text, workflow)
 
+    def test_first_build_failures_stay_fixed(self):
+        # Run 53072173975 (2027-01-01): 10/12 legs published.
+        # google-maps patched fine but the bundle default renames
+        # the package to com.google.android.apps.maps.x0r, and the
+        # identity gate rejected it (APK_PACKAGE_MISMATCH) because
+        # no output_package was declared. zalo applied 75/76; the
+        # one failure, "Inbox Privacy Declutter & Compact Layout",
+        # dies inside its HighlightChatsPatch dependency, so that
+        # single patch is disabled and the other 75 still build.
+        config = _json("my-patch-config.json")
+        entries = {
+            (e["app_name"], e["source"]): e for e in config["patch_list"]
+        }
+        maps = entries[("google-maps", "kazexor")]
+        self.assertEqual(
+            maps.get("output_package"),
+            "com.google.android.apps.maps.x0r",
+        )
+        self.assertTrue(maps.get("output_identity_note"))
+        zalo = entries[("zalo", "kazexor")]
+        self.assertEqual(
+            zalo.get("disable"),
+            ["Inbox Privacy Declutter & Compact Layout"],
+        )
+
     def test_no_incumbent_leg_removed(self):
         config = _json("my-patch-config.json")
         legs = {(e["app_name"], e["source"]) for e in config["patch_list"]}

@@ -374,7 +374,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # 2027-01-01 kazexor 12-app leg addition (+4:
 # test_kazexor_12apps_20270101 registration coherence)
 # -- floor 3419 + 4 = 3423.
-MINIMUM_DISCOVERED_TESTS = 3423
+# 2027-01-01 kazexor first-build failure fixes (+1:
+# test_first_build_failures_stay_fixed)
+# -- floor 3423 + 1 = 3424.
+MINIMUM_DISCOVERED_TESTS = 3424
 
 
 def count_discovered(root: Path = ROOT) -> int:

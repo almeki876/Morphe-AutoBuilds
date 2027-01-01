@@ -1286,7 +1286,9 @@
     {
       "app_name": "google-maps",
       "source": "kazexor",
-      "disable": []
+      "disable": [],
+      "output_package": "com.google.android.apps.maps.x0r",
+      "output_identity_note": "Bundle default patch set renames the package to com.google.android.apps.maps.x0r (observed live 2027-01-01, run 53072173975, APK_PACKAGE_MISMATCH against com.google.android.apps.maps)."
     },
     {
       "app_name": "instagram",
@@ -1316,7 +1318,9 @@
     {
       "app_name": "zalo",
       "source": "kazexor",
-      "disable": []
+      "disable": [
+        "Inbox Privacy Declutter & Compact Layout"
+      ]
     }
   ]
 }
