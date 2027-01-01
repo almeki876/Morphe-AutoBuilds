@@ -303,10 +303,19 @@
     },
     "google-photos": {
       "providers": {
+        "apkpure": {
+          "first_seen": "2027-01-01",
+          "last_seen": "2027-01-01",
+          "observations": 1,
+          "signer_sha256": [
+            "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a",
+            "5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6"
+          ]
+        },
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 2,
+          "last_seen": "2027-01-01",
+          "observations": 3,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a",
@@ -801,8 +810,16 @@
     {
       "fp": "ee94b9ea0372d1de64dcfad2cc05bf976fa5ee31d349ebb4581c91facc399b2a",
       "tag": "2027.01.01.1611"
+    },
+    {
+      "fp": "2bc465bfb9c0a419929276ccefa08be7ae2447657082085659635942dd096523",
+      "tag": "2027.01.01.1741"
+    },
+    {
+      "fp": "4923864a6f2f17351c71521d54eda64dab284e5dd92a3903635aa8000779d675",
+      "tag": "2027.01.01.1741"
     }
   ],
-  "last_fold_tag": "2027.01.01.1611",
+  "last_fold_tag": "2027.01.01.1741",
   "version": 1
 }

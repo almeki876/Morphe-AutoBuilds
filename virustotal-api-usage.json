@@ -15,9 +15,9 @@
     },
     "2027-01-01": {
       "by_source": {
-        "scan": 5
+        "scan": 19
       },
-      "total": 5
+      "total": 19
     }
   },
   "fold_history": [
@@ -27,8 +27,22 @@
       "file": "locket-kazexor/vt-usage-delta.json",
       "source": "scan",
       "tag": "2027.01.01.1611"
+    },
+    {
+      "count": 7,
+      "day": "2027-01-01",
+      "file": "google-photos-kazexor/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.01.1741"
+    },
+    {
+      "count": 7,
+      "day": "2027-01-01",
+      "file": "google-photos-rookie/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.01.1741"
     }
   ],
-  "last_fold_tag": "2027.01.01.1611",
+  "last_fold_tag": "2027.01.01.1741",
   "version": 1
 }
