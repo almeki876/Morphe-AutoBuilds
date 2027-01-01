@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2027-01-01T17:23:00+09:00",
+ "generatedAt": "2027-01-01T17:55:05+09:00",
  "source": "Morphe-AutoBuilds structured data + host APIs",
  "apps": [
   {
@@ -3282,8 +3282,8 @@
      "name": "Bypass login",
      "source": "rookie",
      "sourceUrl": "https://github.com/RookieEnough/De-Vanced",
-     "sourceTag": "v2.0.1-dev.1",
-     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+     "sourceTag": "v2.0.1",
+     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
      "description": null
     }
    ],
@@ -3295,8 +3295,8 @@
     }
    ],
    "outputPackage": "com.adobe.photoshopmix",
-   "bundleVersion": "v2.0.1-dev.1",
-   "bundleReleaseUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+   "bundleVersion": "v2.0.1",
+   "bundleReleaseUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
    "patchRecordTag": "2026.12.31.2317",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
@@ -3564,40 +3564,40 @@
      "name": "Prevent log upload",
      "source": "rookie",
      "sourceUrl": "https://github.com/RookieEnough/De-Vanced",
-     "sourceTag": "v2.0.1-dev.1",
-     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+     "sourceTag": "v2.0.1",
+     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
      "description": null
     },
     {
      "name": "Rename shared permissions",
      "source": "rookie",
      "sourceUrl": "https://github.com/RookieEnough/De-Vanced",
-     "sourceTag": "v2.0.1-dev.1",
-     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+     "sourceTag": "v2.0.1",
+     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
      "description": null
     },
     {
      "name": "Skip ads",
      "source": "rookie",
      "sourceUrl": "https://github.com/RookieEnough/De-Vanced",
-     "sourceTag": "v2.0.1-dev.1",
-     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+     "sourceTag": "v2.0.1",
+     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
      "description": null
     },
     {
      "name": "Unlimited track skipping",
      "source": "rookie",
      "sourceUrl": "https://github.com/RookieEnough/De-Vanced",
-     "sourceTag": "v2.0.1-dev.1",
-     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+     "sourceTag": "v2.0.1",
+     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
      "description": null
     },
     {
      "name": "Unlock Unlimited",
      "source": "rookie",
      "sourceUrl": "https://github.com/RookieEnough/De-Vanced",
-     "sourceTag": "v2.0.1-dev.1",
-     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+     "sourceTag": "v2.0.1",
+     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
      "description": null
     }
    ],
@@ -3609,8 +3609,8 @@
     }
    ],
    "outputPackage": "com.amazon.mp3",
-   "bundleVersion": "v2.0.1-dev.1",
-   "bundleReleaseUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+   "bundleVersion": "v2.0.1",
+   "bundleReleaseUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
    "patchRecordTag": "2026.12.31.2317",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
@@ -11338,14 +11338,14 @@
    "app": "google-photos",
    "bundle": "kazexor",
    "version": "8.4.0.1038368332",
-   "updatedAt": "2027-01-01T14:56:47+09:00",
+   "updatedAt": "2027-01-01T17:53:51+09:00",
    "status": "OK",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1443/google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk",
-     "releaseTag": "2027.01.01.1443",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1741/google-photos-arm64-v8a-kazexor-v8.4.0.1038368332.apk",
+     "releaseTag": "2027.01.01.1741",
      "isOld": false
     }
    ],
@@ -11639,28 +11639,28 @@
    "patchCount": 34,
    "availablePatchCount": 34,
    "outputPackage": "com.google.android.apps.photos",
-   "patchRecordTag": "2027.01.01.1443",
+   "patchRecordTag": "2027.01.01.1741",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "bundleVersion": "v1.167.1",
    "bundleReleaseUrl": "https://github.com/k4z3x0r/kazexor-patches/releases/tag/v1.167.1",
-   "releaseTag": "2027.01.01.1443",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1443",
+   "releaseTag": "2027.01.01.1741",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1741",
    "belowSupported": false
   },
   {
    "app": "google-photos",
    "bundle": "rookieenough",
-   "version": "7.92.0.977185651",
-   "updatedAt": "2026-12-31T23:45:16+09:00",
+   "version": "8.2.1.1030128190",
+   "updatedAt": "2027-01-01T17:53:51+09:00",
    "status": "OK",
    "obtainium": "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22temp.2d8c6190f314e631b3ee2dda%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Falmeki876%2FMorphe-AutoBuilds%22%2C%22author%22%3A%22almeki876%22%2C%22name%22%3A%22Google%20Photos%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22githubBuildVerificationMode%5C%22%3A%5C%22off%5C%22%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22onDemandOnly%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22versionStringSource%5C%22%3A%5C%22default%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3A%5C%22pseudo%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22refreshBeforeDownload%5C%22%3Afalse%2C%5C%22enableVirusTotalScan%5C%22%3Afalse%2C%5C%22includeZips%5C%22%3Afalse%2C%5C%22zippedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22includeTarballs%5C%22%3Afalse%2C%5C%22tarballedApkFilterRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22enforceGitHubAttestations%5C%22%3Afalse%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22extractVersionFromAssetName%5C%22%3Afalse%2C%5C%22releaseCommitShaAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Egoogle%5C%5C%5C%5C-photos-.%2A-rookie-.%2A%5C%5C%5C%5C.apk%24%5C%22%7D%22%2C%22overrideSource%22%3Anull%2C%22allowIdChange%22%3Atrue%7D",
    "downloads": [
     {
      "arch": "arm64-v8a",
      "label": "arm64-v8a",
-     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.31.2317/google-photos-arm64-v8a-rookie-v7.92.0.977185651.apk",
-     "releaseTag": "2026.12.31.2317",
+     "url": "https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2027.01.01.1741/google-photos-arm64-v8a-rookie-v8.2.1.1030128190.apk",
+     "releaseTag": "2027.01.01.1741",
      "isOld": false
     }
    ],
@@ -11668,23 +11668,23 @@
    "supportedVersion": "8.2.1.1030128190",
    "bundleUpdatedAt": "2026-12-25T22:18:59+09:00",
    "availablePatchCount": 2,
-   "releaseTag": "2026.12.31.2317",
-   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2026.12.31.2317",
+   "releaseTag": "2027.01.01.1741",
+   "releaseUrl": "https://github.com/almeki876/Morphe-AutoBuilds/releases/tag/2027.01.01.1741",
    "patches": [
     {
      "name": "MicroG support",
      "source": "rookie",
      "sourceUrl": "https://github.com/RookieEnough/De-Vanced",
-     "sourceTag": "v2.0.1-dev.1",
-     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+     "sourceTag": "v2.0.1",
+     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
      "description": null
     },
     {
      "name": "Spoof features",
      "source": "rookie",
      "sourceUrl": "https://github.com/RookieEnough/De-Vanced",
-     "sourceTag": "v2.0.1-dev.1",
-     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+     "sourceTag": "v2.0.1",
+     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
      "description": null
     }
    ],
@@ -11700,9 +11700,9 @@
     }
    ],
    "outputPackage": "app.morphe.android.apps.photos",
-   "bundleVersion": "v2.0.1-dev.1",
-   "bundleReleaseUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
-   "patchRecordTag": "2026.12.31.2317",
+   "bundleVersion": "v2.0.1",
+   "bundleReleaseUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
+   "patchRecordTag": "2027.01.01.1741",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
    "excludedSummary": {
@@ -11710,7 +11710,7 @@
     "defaultOff": 2,
     "other": 0
    },
-   "belowSupported": true
+   "belowSupported": false
   },
   {
    "app": "google-recorder",
@@ -11739,8 +11739,8 @@
      "name": "Remove device restrictions",
      "source": "rookie",
      "sourceUrl": "https://github.com/RookieEnough/De-Vanced",
-     "sourceTag": "v2.0.1-dev.1",
-     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+     "sourceTag": "v2.0.1",
+     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
      "description": null
     }
    ],
@@ -11752,8 +11752,8 @@
     }
    ],
    "outputPackage": "com.google.android.apps.recorder",
-   "bundleVersion": "v2.0.1-dev.1",
-   "bundleReleaseUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+   "bundleVersion": "v2.0.1",
+   "bundleReleaseUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
    "patchRecordTag": "2026.12.31.2317",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
@@ -15776,24 +15776,24 @@
      "name": "Hide update popup",
      "source": "rookie",
      "sourceUrl": "https://github.com/RookieEnough/De-Vanced",
-     "sourceTag": "v2.0.1-dev.1",
-     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+     "sourceTag": "v2.0.1",
+     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
      "description": null
     },
     {
      "name": "Spoof device ID",
      "source": "rookie",
      "sourceUrl": "https://github.com/RookieEnough/De-Vanced",
-     "sourceTag": "v2.0.1-dev.1",
-     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+     "sourceTag": "v2.0.1",
+     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
      "description": null
     },
     {
      "name": "Unlock plus",
      "source": "rookie",
      "sourceUrl": "https://github.com/RookieEnough/De-Vanced",
-     "sourceTag": "v2.0.1-dev.1",
-     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+     "sourceTag": "v2.0.1",
+     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
      "description": null
     }
    ],
@@ -15805,8 +15805,8 @@
     }
    ],
    "outputPackage": "com.microblink.photomath",
-   "bundleVersion": "v2.0.1-dev.1",
-   "bundleReleaseUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+   "bundleVersion": "v2.0.1",
+   "bundleReleaseUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
    "patchRecordTag": "2026.12.31.2317",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
@@ -15851,16 +15851,16 @@
      "name": "Hide ads",
      "source": "rookie",
      "sourceUrl": "https://github.com/RookieEnough/De-Vanced",
-     "sourceTag": "v2.0.1-dev.1",
-     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+     "sourceTag": "v2.0.1",
+     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
      "description": null
     },
     {
      "name": "Remove popular search time limit",
      "source": "rookie",
      "sourceUrl": "https://github.com/RookieEnough/De-Vanced",
-     "sourceTag": "v2.0.1-dev.1",
-     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+     "sourceTag": "v2.0.1",
+     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
      "description": null
     }
    ],
@@ -15872,8 +15872,8 @@
     }
    ],
    "outputPackage": "jp.pxv.android",
-   "bundleVersion": "v2.0.1-dev.1",
-   "bundleReleaseUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+   "bundleVersion": "v2.0.1",
+   "bundleReleaseUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
    "patchRecordTag": "2026.12.31.2317",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
@@ -23551,8 +23551,8 @@
      "name": "Hide Ads",
      "source": "rookie",
      "sourceUrl": "https://github.com/RookieEnough/De-Vanced",
-     "sourceTag": "v2.0.1-dev.1",
-     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+     "sourceTag": "v2.0.1",
+     "sourceTagUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
      "description": null
     }
    ],
@@ -23568,8 +23568,8 @@
     }
    ],
    "outputPackage": "com.viber.voip",
-   "bundleVersion": "v2.0.1-dev.1",
-   "bundleReleaseUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1-dev.1",
+   "bundleVersion": "v2.0.1",
+   "bundleReleaseUrl": "https://github.com/RookieEnough/De-Vanced/releases/tag/v2.0.1",
    "patchRecordTag": "2026.12.31.2317",
    "patchRecordExact": true,
    "patchRecordStatus": "exact",
