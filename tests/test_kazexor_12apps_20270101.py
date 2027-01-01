@@ -138,6 +138,156 @@ class Kazexor12AppsRegistrationTests(unittest.TestCase):
             ["-d", "Inbox Privacy Declutter & Compact Layout"],
         )
 
+    def test_config_disable_merges_into_txt_route(self):
+        # The txt allowlist route had the same silent-drop shape as
+        # the bundle-default route: a config disable must reach the
+        # CLI even when patches/<app>-<source>.txt exists.
+        import os
+        import tempfile
+
+        from src.__main__ import PatchConfig, _build_patch_flags
+
+        config = PatchConfig(
+            app_name="zalo",
+            source="kazexor",
+            disable=["Inbox Privacy Declutter & Compact Layout"],
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            patches = Path(directory) / "patches"
+            patches.mkdir()
+            (patches / "zalo-kazexor.txt").write_text(
+                "+Highlighted Chat Filter\n", encoding="utf-8"
+            )
+            previous = os.getcwd()
+            os.chdir(directory)
+            try:
+                enables, disables = _build_patch_flags(
+                    "zalo", "kazexor", "morphe", config, Path(directory)
+                )
+            finally:
+                os.chdir(previous)
+        self.assertEqual(enables, ["-e", "Highlighted Chat Filter"])
+        self.assertEqual(
+            disables,
+            ["-d", "Inbox Privacy Declutter & Compact Layout"],
+        )
+
+    def test_patch_flag_dedup_and_disable_wins(self):
+        # One rule on every route: duplicate names (any case) emit
+        # one flag, and an explicit disable beats an enable of the
+        # same patch instead of emitting both -e and -d.
+        from src.__main__ import _resolve_patch_flags
+
+        enables, disables = _resolve_patch_flags(
+            ["Alpha", "alpha", "Beta", "Gamma"],
+            ["beta", "BETA", "Delta"],
+            "-e",
+            "-d",
+        )
+        self.assertEqual(enables, ["-e", "Alpha", "-e", "Gamma"])
+        self.assertEqual(disables, ["-d", "beta", "-d", "Delta"])
+
+    def test_warn_allow_has_no_published_leg(self):
+        # Machine check against stale WARN_ALLOW entries: once a
+        # leg shows OK in the committed catalog, its temporary
+        # unreleased/no-patch-record warnings must be removed, or
+        # generation would keep tolerating its disappearance.
+        # (kazexor's ten new legs were removed 2027-01-01 after
+        # zalo published in release 2027.01.01.1237.)
+        from scripts import generate_search_site as site
+
+        catalog = _json("docs/catalog.json")
+        status = {
+            f"{leg['app']}×{leg['bundle']}": leg["status"]
+            for leg in catalog["legs"]
+        }
+        app_names = {a["name"] for a in catalog["apps"]}
+        for warning in site.WARN_ALLOW:
+            for prefix in ("未リリース?: ", "パッチ記録なし: "):
+                if warning.startswith(prefix):
+                    leg = warning[len(prefix):]
+                    # A vanished leg must not slip through as None.
+                    self.assertIn(leg, status, warning)
+                    self.assertNotEqual(status[leg], "OK", warning)
+            if warning.startswith("アイコンなし: "):
+                self.assertIn(
+                    warning[len("アイコンなし: "):], app_names, warning
+                )
+        # Deliberate pin for this addition (2027-01-01): all twelve
+        # kazexor legs published.  If a leg is later withheld, this
+        # failure is the prompt to update the pin and WARN_ALLOW
+        # together in that change, not to silence it here.
+        for app in KAZEXOR_APPS:
+            self.assertEqual(status[f"{app}×kazexor"], "OK", app)
+
+    def test_disable_cancelling_every_enable_fails_closed(self):
+        # Disable-wins must not silently widen an explicit
+        # selection to bundle defaults when it cancels every
+        # enable (judicial no-ship finding, 2027-01-01).
+        import tempfile
+
+        from src.__main__ import (
+            BuildFailure,
+            PatchConfig,
+            _build_patch_flags,
+        )
+
+        config = PatchConfig(
+            app_name="zalo",
+            source="kazexor",
+            force_enable=["Only Patch"],
+            disable=["only patch"],
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(BuildFailure):
+                _build_patch_flags(
+                    "zalo", "kazexor", "morphe", config,
+                    Path(directory),
+                )
+
+    def test_txt_route_conflict_and_name_cleaning(self):
+        # Through the txt route itself: a config disable beats a
+        # txt "+" line, duplicates collapse, names are stripped,
+        # and an empty name is rejected instead of emitting -e "".
+        import os
+        import tempfile
+
+        from src.__main__ import (
+            PatchConfig,
+            _build_patch_flags,
+            _resolve_patch_flags,
+        )
+
+        config = PatchConfig(
+            app_name="zalo",
+            source="kazexor",
+            disable=["Conflicted Patch"],
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            patches = Path(directory) / "patches"
+            patches.mkdir()
+            (patches / "zalo-kazexor.txt").write_text(
+                "+Conflicted Patch\n+Kept Patch\n+kept patch\n",
+                encoding="utf-8",
+            )
+            previous = os.getcwd()
+            os.chdir(directory)
+            try:
+                enables, disables = _build_patch_flags(
+                    "zalo", "kazexor", "morphe", config,
+                    Path(directory),
+                )
+            finally:
+                os.chdir(previous)
+        self.assertEqual(enables, ["-e", "Kept Patch"])
+        self.assertEqual(disables, ["-d", "Conflicted Patch"])
+        enables, _ = _resolve_patch_flags(
+            ["  Spaced Patch  "], [], "-e", "-d"
+        )
+        self.assertEqual(enables, ["-e", "Spaced Patch"])
+        with self.assertRaises(ValueError):
+            _resolve_patch_flags(["   "], [], "-e", "-d")
+
     def test_no_incumbent_leg_removed(self):
         config = _json("my-patch-config.json")
         legs = {(e["app_name"], e["source"]) for e in config["patch_list"]}

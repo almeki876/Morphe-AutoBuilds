@@ -358,6 +358,53 @@ def _cli_version(cli: Path) -> str:
 # Patch flag helpers
 # ---------------------------------------------------------------------------
 
+
+def _resolve_patch_flags(
+    enable_names: list[str],
+    disable_names: list[str],
+    enable_flag: str,
+    disable_flag: str,
+) -> tuple[list[str], list[str]]:
+    """One dedup/conflict rule for every patch-selection route.
+
+    Names are deduplicated case-insensitively (first spelling wins)
+    and an explicit disable always wins over an enable of the same
+    patch: a config disable exists because that patch must not run
+    (e.g. zalo/kazexor "Inbox Privacy Declutter & Compact Layout",
+    whose dependency throws), so no route may re-enable it through
+    a txt "+" line or a force_enable entry.  Before 2027-01-01 the
+    txt route could emit both -e and -d for one patch and every
+    route could emit duplicate flags.
+    """
+    def _clean(names: list[str]) -> list[str]:
+        cleaned = []
+        for name in names:
+            name = name.strip()
+            if not name:
+                raise ValueError("patch name must not be empty")
+            cleaned.append(name)
+        return cleaned
+
+    disable_names = _clean(disable_names)
+    enable_names = _clean(enable_names)
+    disables: list[str] = []
+    disabled_keys: set[str] = set()
+    for name in disable_names:
+        key = name.casefold()
+        if key not in disabled_keys:
+            disabled_keys.add(key)
+            disables.extend([disable_flag, name])
+    enables: list[str] = []
+    seen: set[str] = set()
+    for name in enable_names:
+        key = name.casefold()
+        if key in seen or key in disabled_keys:
+            continue
+        seen.add(key)
+        enables.extend([enable_flag, name])
+    return enables, disables
+
+
 def _build_patch_flags(
     app_name: str,
     source: str,
@@ -502,9 +549,23 @@ def _build_patch_flags(
 
             # disable はバンドル内に実在する use=true パッチのみ意味を持つ
             # use=false パッチは最初から除外されるので disable 不要
-            disables: list[str] = []
-            for d in patch_config.disable:
-                disables.extend([disable_flag, d])
+            enables, disables = _resolve_patch_flags(
+                [enables[i + 1] for i in range(0, len(enables), 2)],
+                list(patch_config.disable),
+                enable_flag,
+                disable_flag,
+            )
+            if not enables:
+                # P-34, after resolution: a config disable that
+                # cancels every selected patch must not silently
+                # widen the selection to bundle defaults.
+                raise BuildFailure(
+                    "PATCH_SELECTION_FAILED",
+                    "config disable cancels every patch selected "
+                    f"from patches-list.json for {app_name}; "
+                    "refusing to fall back to bundle-default "
+                    "patch selection",
+                )
 
             logging.info(
                 "📋 Dynamic patch selection from patches-list.json: %d enable(s), %d disable(s)",
@@ -528,12 +589,19 @@ def _build_patch_flags(
     # not ship patches-list.json. This keeps non-default requested patches from
     # being silently ignored and activates the CLI's exclusive mode.
     if patch_config.force_enable:
-        enables: list[str] = []
-        for name in patch_config.force_enable:
-            enables.extend([enable_flag, name])
-        disables: list[str] = []
-        for name in patch_config.disable:
-            disables.extend([disable_flag, name])
+        enables, disables = _resolve_patch_flags(
+            list(patch_config.force_enable),
+            list(patch_config.disable),
+            enable_flag,
+            disable_flag,
+        )
+        if not enables:
+            raise BuildFailure(
+                "PATCH_SELECTION_FAILED",
+                "config disable cancels every force_enable patch "
+                f"for {app_name}; refusing to fall back to "
+                "bundle-default patch selection",
+            )
         logging.info(
             "📋 Explicit patch selection from force_enable: %d enable(s), "
             "%d disable(s)",
@@ -552,9 +620,9 @@ def _build_patch_flags(
         # the CLI applied all 76 default patches and the same patch
         # failed again. A disable-only invocation (-d without -e)
         # keeps the bundle defaults minus the disabled patches.
-        disables = []
-        for name in patch_config.disable:
-            disables.extend([disable_flag, name])
+        _, disables = _resolve_patch_flags(
+            [], list(patch_config.disable), enable_flag, disable_flag
+        )
         logging.info(
             "ℹ️  No explicit patch allowlist for %s; using patch bundle "
             "defaults with %d disable(s)",
@@ -563,26 +631,33 @@ def _build_patch_flags(
         )
         return [], disables
 
-    enables_fb:  list[str] = []
-    disables_fb: list[str] = []
+    enable_names: list[str] = []
+    disable_names: list[str] = []
     for raw_line in patches_txt.read_text(encoding="utf-8").splitlines():
         line = raw_line.strip()
         if not line or line.startswith("#"):
             continue
         if line.startswith("+"):
-            enables_fb.extend([enable_flag, line[1:].strip()])
+            enable_names.append(line[1:].strip())
         elif line.startswith("-"):
-            disables_fb.extend([disable_flag, line[1:].strip()])
+            disable_names.append(line[1:].strip())
 
     # Same rule as the bundle-default route: a config disable must
-    # not be silently dropped just because a txt allowlist exists.
-    already_disabled = {
-        disables_fb[i + 1].casefold()
-        for i in range(0, len(disables_fb), 2)
-    }
-    for name in patch_config.disable:
-        if name.casefold() not in already_disabled:
-            disables_fb.extend([disable_flag, name])
+    # not be silently dropped just because a txt allowlist exists,
+    # and it wins over a txt "+" line for the same patch.
+    enables_fb, disables_fb = _resolve_patch_flags(
+        enable_names,
+        disable_names + list(patch_config.disable),
+        enable_flag,
+        disable_flag,
+    )
+    if enable_names and not enables_fb:
+        raise BuildFailure(
+            "PATCH_SELECTION_FAILED",
+            "disable entries cancel every patch enabled in "
+            f"{patches_txt.name} for {app_name}; refusing to "
+            "fall back to bundle-default patch selection",
+        )
 
     logging.info(
         "📋 Patch selection from %s (fallback): %d enable(s), %d disable(s)",
@@ -1066,8 +1141,10 @@ def _patch_morphe(
       -e / -O / -d            are now NESTED inside the -p ArgGroup:
                                 (-p file [(-O k=v)... (-e name | --ei idx)] [-d name]...)
       Consequence: --options= requires a preceding -e/--ei within the same -p block.
-                   Passing only -d or only --options without -e causes:
+                   Passing only --options without -e causes:
                    "Missing required argument(s): (-e=<name> | --ei=<index>)"
+                   (-d alone is accepted; see the disable-only note
+                   below, proven by run 53082850062.)
 
     Strategy for v1.9.0-dev.2+:
       - If there are enables: pair each option_flag with the first -e, then
@@ -1075,7 +1152,13 @@ def _patch_morphe(
       - If there are NO enables but there ARE option_flags: use --options-file
         (write a temp JSON) so options can be passed without needing -e.
         Fallback: if neither enables nor option_flags, just -p -d works fine.
-      - Disable-only (no enables, no options): works as-is since -d is optional.
+      - Disable-only (no enables, no options): proven on the real
+        CLI by run 53082850062 (2027-01-01, zalo/kazexor): -d alone
+        kept the bundle defaults minus the disabled patch (75
+        applied, the disabled patch in the excluded breakdown,
+        release 2027.01.01.1237).  The "Missing required
+        argument(s)" failure above applies to --options without -e,
+        not to -d alone; do not add a dummy -e for a disable.
     """
     _log_available_patches(cli, bundle)
 

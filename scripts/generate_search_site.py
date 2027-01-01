@@ -44,45 +44,23 @@ WARN_ALLOW = {
     # republishing them as "Not yet built" (published-leg guard;
     # telegram/samsung-keyboard/gmail/google-maps/google-docs/
     # gemini/meta-ai/discord entries removed 2026-12-27 after
-    # catalog showed them OK).
+    # catalog showed them OK; kazexor 10 new legs removed
+    # 2027-01-01 after catalog showed all 12 kazexor legs OK,
+    # zalo last in release 2027.01.01.1237).
     # google-camera: compatible APK unobtainable (skip);
     # gta-san-andreas/minecraft: paid, no lawful free route (skip);
-    # swift-backup: held by VirusTotal (fail-closed).
+    # swift-backup pair removed 2027-01-01: published in
+    # 2026.12.30.2319 and catalog OK, so the temporary warnings
+    # were stale (caught by test_warn_allow_has_no_published_leg).
     "未リリース?: google-camera×euthopiar",
     "パッチ記録なし: google-camera×euthopiar",
     "未リリース?: gta-san-andreas×gtasa-de",
     "パッチ記録なし: gta-san-andreas×gtasa-de",
     "未リリース?: minecraft×hajs110208",
     "パッチ記録なし: minecraft×hajs110208",
-    "未リリース?: swift-backup×okish",
-    "パッチ記録なし: swift-backup×okish",
     # Samsung Keyboard is not listed on Google Play (Galaxy Store
     # only), so no Play icon can be fetched.
     "アイコンなし: Samsung Keyboard",
-    # 2027-01-01 kazexor 12-app addition: ten new legs are
-    # unreleased until their first target build publishes.
-    # Remove each pair once its leg shows OK in the catalog
-    # (capcut x kveld9 precedent, removed 2026-12-29).
-    "未リリース?: booking×kazexor",
-    "パッチ記録なし: booking×kazexor",
-    "未リリース?: facebook-lite×kazexor",
-    "パッチ記録なし: facebook-lite×kazexor",
-    "未リリース?: gmail×kazexor",
-    "パッチ記録なし: gmail×kazexor",
-    "未リリース?: google-maps×kazexor",
-    "パッチ記録なし: google-maps×kazexor",
-    "未リリース?: instagram×kazexor",
-    "パッチ記録なし: instagram×kazexor",
-    "未リリース?: locket×kazexor",
-    "パッチ記録なし: locket×kazexor",
-    "未リリース?: messenger×kazexor",
-    "パッチ記録なし: messenger×kazexor",
-    "未リリース?: soundcloud×kazexor",
-    "パッチ記録なし: soundcloud×kazexor",
-    "未リリース?: spotify×kazexor",
-    "パッチ記録なし: spotify×kazexor",
-    "未リリース?: zalo×kazexor",
-    "パッチ記録なし: zalo×kazexor",
 }
 
 

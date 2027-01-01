@@ -317,13 +317,18 @@ class DisplayRootCauseTests(unittest.TestCase):
         return leg
 
     def test_withheld_overlay_and_obtainium_stripped(self) -> None:
-        cat = _catalog([self._leg()])
+        # google-camera is still unreleased and WARN_ALLOW-listed;
+        # swift-backup published in 2026.12.30.2319, so its pair
+        # was removed 2027-01-01 (published-leg guard) and it can
+        # no longer serve as the withheld fixture.
+        cat = _catalog([self._leg(app="google-camera",
+                                  bundle="euthopiar")])
         with tempfile.TemporaryDirectory() as tmp:
             entry = Path(tmp) / "2026.12.27.1457"
             entry.mkdir()
             (entry / "virustotal-exclusions.json").write_text(
                 json.dumps({"exclusions": [{
-                    "app_name": "swift-backup", "source": "okish",
+                    "app_name": "google-camera", "source": "euthopiar",
                     "reason": "VirusTotal verdict: malicious.",
                 }]}), encoding="utf-8")
             site.refresh_withheld_legs(cat, Path(tmp))

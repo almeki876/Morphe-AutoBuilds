@@ -381,8 +381,20 @@ ROOT = Path(__file__).resolve().parents[1]
 # (+1: test_config_disable_survives_bundle_default_route)
 # -- floor 3424 + 1 = 3425, and the floor had drifted 19 below the
 # discovered count (3444); record the exact discovered count as
-# this script's stale-floor warning directs.
-MINIMUM_DISCOVERED_TESTS = 3444
+# this script's stale-floor warning directs.  Drift breakdown
+# (identified 2027-01-01): commit 93ef077 (2026-12-29 Obtainium
+# source-replacement registrations) added 20 tests
+# (test_generate_obtainium_md +8, test_validate_repository +3,
+# test_verify_download_links +9) and removed 1
+# (test_ancient_release_outside_plausible_window), net +19,
+# without a floor bump.
+# 2027-01-01 kazexor closeout (+3: txt-route config-disable
+# merge, patch-flag dedup/disable-wins, WARN_ALLOW stale-entry
+# guard in test_kazexor_12apps_20270101)
+# -- floor 3444 + 3 = 3447, plus judicial no-ship fixes
+# (+2: disable-cancels-every-enable fail-closed, txt-route
+# conflict/name-cleaning) -- floor 3447 + 2 = 3449.
+MINIMUM_DISCOVERED_TESTS = 3449
 
 
 def count_discovered(root: Path = ROOT) -> int:
