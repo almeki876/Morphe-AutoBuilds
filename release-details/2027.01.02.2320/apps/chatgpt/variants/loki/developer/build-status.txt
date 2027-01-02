@@ -1,0 +1,94 @@
+app=chatgpt
+source=loki
+source_name=loki
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53308958336
+apk=chatgpt-arm64-v8a-loki-v1.2026.356.apk
+
+traceback_or_error_tail<<EOF
+INFO: Deleting existing temporary files directory
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 5447 files can be decoded
+INFO: Executing patches
+INFO: Building instruction indexes for 102591 classes...
+Jan 02, 2027 2:43:14 PM app.chatgpt.patches.extras.ChatGPTExtrasPatchesKt chatGPTNames$lambda$5
+INFO: chatgpt link: Liw91;->U action=Lhn91; length=6 search=false
+Jan 02, 2027 2:43:14 PM app.chatgpt.patches.extras.ChatGPTExtrasPatchesKt chatGPTNames$lambda$5
+INFO: chatgpt link: Liw91;->U action=Lvo91; length=6 search=true
+INFO: Applied: Export chats as Markdown (ChatGPT)
+Jan 02, 2027 2:43:15 PM app.chatgpt.patches.shared.ComposablesKt hideComposables
+INFO: chatgpt composables: hidden: SearchAdsOverlayContent, HorizontalAdCardSurface, AdsOnboardingSheet, SearchAdsContent, AdFollowUpQuestion, AdCard, AdDisclosureBadge, AdFollowUpQuestions, AdHeader
+INFO: Applied: Hide ads (ChatGPT)
+Jan 02, 2027 2:43:16 PM app.chatgpt.patches.shared.ComposablesKt hideComposables
+INFO: chatgpt composables: hidden: TopBarUpgradeButton, CollegePlanPromotion, DotsUpgradeDialog, ImageGenInlineUpsellFooter, LibraryUpgradeBanner, SettingsUpgradeBanner, NoPaymentTrialCountdownPill
+Jan 02, 2027 2:43:16 PM app.chatgpt.patches.shared.ComposablesKt hideComposables
+WARNING: chatgpt composables: not in this build: PromoTrialIntroSheet
+Jan 02, 2027 2:43:16 PM app.chatgpt.patches.shared.ComposablesKt hideComposables
+INFO: chatgpt composables: hidden: SidebarUpgradeItem
+Jan 02, 2027 2:43:17 PM app.chatgpt.patches.shared.ComposablesKt hideComposables
+INFO: chatgpt composables: hidden: LegacyWorkTabUpsellToggle
+Jan 02, 2027 2:43:17 PM app.chatgpt.patches.shared.ComposablesKt hideComposables
+INFO: chatgpt composables: hidden: InlineUpsellCard
+Jan 02, 2027 2:43:17 PM app.chatgpt.patches.shared.ComposablesKt hideComposables
+INFO: chatgpt composables: hidden: NoPaymentTrialClaimSheet
+Jan 02, 2027 2:43:18 PM app.chatgpt.patches.shared.ComposablesKt hideComposables
+INFO: chatgpt composables: hidden: LibraryUpgradeBottomSheet
+INFO: Applied: Hide upgrade prompts (ChatGPT)
+Jan 02, 2027 2:43:19 PM app.chatgpt.patches.privacy.RemoveScreenshotDetectionPatchKt removeScreenshotDetectionPatch$lambda$0$0
+INFO: Remove screenshot detection (ChatGPT): 1 registration(s) removed
+INFO: Applied: Remove screenshot detection (ChatGPT)
+Jan 02, 2027 2:43:20 PM app.chatgpt.patches.telemetry.RemoveTelemetryPatchKt removeTelemetryPatch$lambda$0$0
+INFO: Remove telemetry (ChatGPT): 12 addresses redirected
+INFO: Applied: Remove telemetry (ChatGPT)
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 1633 unchanged extension classes to 1 DEX files
+INFO: Changed 39 of 104226 classes to mutable
+INFO: Writing 39 new classes to new DEX files
+INFO: Processing 39 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-chatgpt-arm64-v8a/patching-1798900989448/patcher/patched/newDex
+INFO: Stripped 37 modified and 0 removed classes from 9 original DEX files
+INFO: Compiling modified resources
+INFO: Decoded 7 of 5447 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 533 of 22462 values in 7 files, 2 resource files and 0 configurations of patches for com.openai.chatgpt
+INFO: Reusing 5383 unchanged archive entries, rebuilding 4 entries, dropping 0 entries, leaving out 13 replaced entries
+INFO: Carried the baseline profile over to 12 DEX files
+INFO: Resource APK scan: 200ms write: 1.1s
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/chatgpt-arm64-v8a-patch-v1.2026.356.apk
+INFO: Patching took 12.8 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-chatgpt-arm64-v8a.json
+2027-01-02 14:43:23 Anddea custom icon proof skipped for chatgpt-arm64-v8a-patch-v1.2026.356.apk (APP_NAME='chatgpt', SOURCE='loki')
+2027-01-02 14:43:23 Validated patched APK: 92722439 bytes (ABIs: arm64-v8a)
+2027-01-02 14:43:27 Normalized patched APK ZIP headers
+2027-01-02 14:43:28 Anddea custom icon proof skipped for chatgpt-arm64-v8a-patch-v1.2026.356.apk (APP_NAME='chatgpt', SOURCE='loki')
+2027-01-02 14:43:28 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:43:28 patched output identity mismatch: verified com.openai.chatgpt 1.2026.356 (2635606)
+2027-01-02 14:43:28 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2027-01-02 14:43:28 [SIZE] patched: 88963479 bytes (chatgpt-arm64-v8a-patch-v1.2026.356.apk)
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2027-01-02 14:43:32 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:43:32 signed output identity mismatch: verified com.openai.chatgpt 1.2026.356 (2635606)
+2027-01-02 14:43:32 [SIZE] signed: 89537705 bytes (chatgpt-arm64-v8a-loki-v1.2026.356.apk)
+✅ APK built: chatgpt-arm64-v8a-loki-v1.2026.356.apk
+✅ Built arm64-v8a: chatgpt-arm64-v8a-loki-v1.2026.356.apk
+
+🎯 1 APK(s) built for 'chatgpt':
+   📱 chatgpt-arm64-v8a-loki-v1.2026.356.apk
+EOF
+
+error_lines<<EOF
+2027-01-02 14:43:07 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

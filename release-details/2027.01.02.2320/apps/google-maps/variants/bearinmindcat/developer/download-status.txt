@@ -1,0 +1,30 @@
+app=google-maps
+source=bearinmindcat
+source_name=bearinmindcat
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53308958336
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-02 14:24:52 📦 Using pre-downloaded tools from tools/bearinmindcat (2 files)
+2027-01-02 14:24:59 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-02 14:25:01 cli: INFO: Package name: com.google.android.apps.maps
+2027-01-02 14:25:01 cli: Most common compatible versions:
+2027-01-02 14:25:01 cli: 	26.44.06.1006895251 (38 patches)
+2027-01-02 14:25:01 cli: 
+2027-01-02 14:25:01 list-versions for com.google.android.apps.maps took 9.3s
+2027-01-02 14:25:01 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.apps.maps', 'Most common compatible versions:', '\t26.44.06.1006895251 (38 patches)']
+2027-01-02 14:25:01 CLI parsed compatible versions: ['26.44.06.1006895251']
+2027-01-02 14:25:09 APKPure history metadata status=200 package=com.google.android.apps.maps
+2027-01-02 14:25:09 APKPure history metadata found 20 release row(s) for com.google.android.apps.maps
+2027-01-02 14:25:09 ✓ APKPure resolved patch-required Android identity 26.44.06.1006895251 -> 1068856906 (26.44.06.1006895251) via history API
+2027-01-02 14:25:09 🧩 Patch-compatible release identities for google-maps: 1068856906 (26.44.06.1006895251)
+2027-01-02 14:25:13 📦 APK cache hit (GitHub): com.google.android.apps.maps 26.44.06.1006895251 profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-02 14:25:16 Observed signer certificate SHA-256 for cached-google-maps-v26.44.06.1006895251.apks: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2027-01-02 14:25:18 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:25:19 🪪 Verified APK identity: package=com.google.android.apps.maps versionName=26.44.06.1006895251 versionCode=1068856906
+2027-01-02 14:25:19 🧾 Recorded base APK source: google-maps 26.44.06.1006895251 -> GitHub Base APK Cache (restored from cache)
+2027-01-02 14:25:19 ⚡ Exact Base APK cache hit for google-maps v26.44.06.1006895251; skipping Google Play, Tailscale, and mirror providers
+2027-01-02 14:25:20 Downloaded google-maps v26.44.06.1006895251 from the provider chain into base-apk-input/google-maps-bearinmindcat-arm64-v8a.apks
+EOF

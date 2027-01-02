@@ -1,0 +1,170 @@
+app=chatgpt
+source=loki
+source_name=loki
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53308958336
+below_compatible_maximum=1.2026.356
+compatible_maximum=1.2026.363
+note=published below compatible maximum: 1.2026.356 < 1.2026.363 (cache-first hybrid fallback)
+
+traceback_or_error_tail<<EOF
+  122.6/128.1 MB (95%)
+  122.7/128.1 MB (95%)
+  122.8/128.1 MB (95%)
+  122.8/128.1 MB (95%)
+  122.9/128.1 MB (95%)
+  122.9/128.1 MB (95%)
+  123.0/128.1 MB (96%)
+  123.1/128.1 MB (96%)
+  123.1/128.1 MB (96%)
+  123.2/128.1 MB (96%)
+  123.2/128.1 MB (96%)
+  123.3/128.1 MB (96%)
+  123.4/128.1 MB (96%)
+  123.4/128.1 MB (96%)
+  123.5/128.1 MB (96%)
+  123.6/128.1 MB (96%)
+  123.6/128.1 MB (96%)
+  123.7/128.1 MB (96%)
+  123.8/128.1 MB (96%)
+  123.8/128.1 MB (96%)
+  123.9/128.1 MB (96%)
+  123.9/128.1 MB (96%)
+  124.0/128.1 MB (96%)
+  124.1/128.1 MB (96%)
+  124.1/128.1 MB (96%)
+  124.2/128.1 MB (96%)
+  124.2/128.1 MB (97%)
+  124.3/128.1 MB (97%)
+  124.4/128.1 MB (97%)
+  124.4/128.1 MB (97%)
+  124.5/128.1 MB (97%)
+  124.6/128.1 MB (97%)
+  124.6/128.1 MB (97%)
+  124.7/128.1 MB (97%)
+  124.8/128.1 MB (97%)
+  124.8/128.1 MB (97%)
+  124.9/128.1 MB (97%)
+  124.9/128.1 MB (97%)
+  125.0/128.1 MB (97%)
+  125.1/128.1 MB (97%)
+  125.1/128.1 MB (97%)
+  125.2/128.1 MB (97%)
+  125.2/128.1 MB (97%)
+  125.3/128.1 MB (97%)
+  125.4/128.1 MB (97%)
+  125.4/128.1 MB (97%)
+  125.5/128.1 MB (97%)
+  125.6/128.1 MB (98%)
+  125.6/128.1 MB (98%)
+  125.7/128.1 MB (98%)
+  125.8/128.1 MB (98%)
+  125.8/128.1 MB (98%)
+  125.9/128.1 MB (98%)
+  125.9/128.1 MB (98%)
+  126.0/128.1 MB (98%)
+  126.1/128.1 MB (98%)
+  126.1/128.1 MB (98%)
+  126.2/128.1 MB (98%)
+  126.2/128.1 MB (98%)
+  126.3/128.1 MB (98%)
+  126.4/128.1 MB (98%)
+  126.4/128.1 MB (98%)
+  126.5/128.1 MB (98%)
+  126.6/128.1 MB (98%)
+  126.6/128.1 MB (98%)
+  126.7/128.1 MB (98%)
+  126.8/128.1 MB (98%)
+  126.8/128.1 MB (99%)
+  126.9/128.1 MB (99%)
+  126.9/128.1 MB (99%)
+  127.0/128.1 MB (99%)
+  127.1/128.1 MB (99%)
+  127.1/128.1 MB (99%)
+  127.2/128.1 MB (99%)
+  127.2/128.1 MB (99%)
+  127.3/128.1 MB (99%)
+  127.4/128.1 MB (99%)
+  127.4/128.1 MB (99%)
+  127.5/128.1 MB (99%)
+  127.6/128.1 MB (99%)
+  127.6/128.1 MB (99%)
+  127.7/128.1 MB (99%)
+  127.8/128.1 MB (99%)
+  127.8/128.1 MB (99%)
+  127.9/128.1 MB (99%)
+  127.9/128.1 MB (99%)
+  128.0/128.1 MB (99%)
+  128.1/128.1 MB (99%)
+  128.1/128.1 MB (100%)
+2027-01-02 14:31:53 ⚠️  justapk fallback returned a mismatched APK for chatgpt: explicit version identity cannot be proven: no versionCode was resolved for 1.2026.363; refusing to gate on the versionName alone; actual versionName=1.2026.349, actual versionCode=2634921
+Email: *** Token (or AUTH Token): Could not log in to Google Play.  Please check your credentials and try again later. Invalid payload.
+2027-01-02 14:31:54 ⚠️  apkeep fallback failed for chatgpt: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.openai.chatgpt@1.2026.363', '.']' returned non-zero exit status 1.
+2027-01-02 14:31:54 ⚠️  fdroid-archive fallback failed for chatgpt: com.openai.chatgpt is not present in the F-Droid Archive index
+2027-01-02 14:31:56 🌐 browser fallback: rendering Uptodown history for chatgpt via https://chatgpt.en.uptodown.com/android/versions
+2027-01-02 14:32:00 🌐 browser fallback: rendering Uptodown history for chatgpt via https://chatgpt.id.uptodown.com/android/versions
+2027-01-02 14:32:04 🌐 browser fallback: rendering Uptodown history for chatgpt via https://chatgpt.jp.uptodown.com/android/versions
+2027-01-02 14:32:07 🌐 browser fallback: rendering Uptodown history for chatgpt via https://chatgpt.cn.uptodown.com/android/versions
+2027-01-02 14:32:11 🌐 browser fallback: rendering Uptodown history for chatgpt via https://com-openai-chatgpt.en.uptodown.com/android/versions
+2027-01-02 14:32:13 🌐 browser fallback: rendering Uptodown history for chatgpt via https://com-openai-chatgpt.id.uptodown.com/android/versions
+2027-01-02 14:32:17 🌐 browser fallback: rendering Uptodown history for chatgpt via https://com-openai-chatgpt.jp.uptodown.com/android/versions
+2027-01-02 14:32:20 🌐 browser fallback: rendering Uptodown history for chatgpt via https://com-openai-chatgpt.cn.uptodown.com/android/versions
+2027-01-02 14:32:23 🌐 browser fallback: rendering Uptodown history for chatgpt via https://openai-chatgpt.en.uptodown.com/android/versions
+2027-01-02 14:32:26 🌐 browser fallback: rendering Uptodown history for chatgpt via https://openai-chatgpt.id.uptodown.com/android/versions
+2027-01-02 14:32:29 🌐 browser fallback: rendering Uptodown history for chatgpt via https://openai-chatgpt.jp.uptodown.com/android/versions
+2027-01-02 14:32:32 🌐 browser fallback: rendering Uptodown history for chatgpt via https://openai-chatgpt.cn.uptodown.com/android/versions
+2027-01-02 14:32:36 ⚠️  browser fallback failed for chatgpt: browser discovery failed: browser-apkmirror: no APKMirror release page found for chatgpt 1.2026.363; browser-uptodown: rendered Uptodown lookup failed: chatgpt.en: requested version not present after bounded history expansion; chatgpt.id: requested version not present after bounded history expansion; chatgpt.jp: requested version not present after bounded history expansion; chatgpt.cn: requested version not present after bounded history expansion; com-openai-chatgpt.en: requested version not pre
+2027-01-02 14:32:36 versionCode resolution source for com.openai.chatgpt 1.2026.356: explicit-candidate
+2027-01-02 14:32:36 🔐 Trying fast gplaydl Google Play path: package=com.openai.chatgpt exact-versionCode=2635606 (1.2026.356)
+2027-01-02 14:32:38 📥 gplaydl payload progress: files=4 bytes=7005784
+2027-01-02 14:32:39 📥 gplaydl payload progress: files=5 bytes=68739453
+2027-01-02 14:32:39 📥 gplaydl payload progress: files=5 bytes=130930611
+2027-01-02 14:32:40 📥 gplaydl payload progress: files=5 bytes=137469318
+2027-01-02 14:32:40 gplaydl collected 5 APK file(s) for com.openai.chatgpt: com.openai.chatgpt-2635606-config.arm64_v8a.apk, com.openai.chatgpt-2635606-config.en.apk, com.openai.chatgpt-2635606-config.ja.apk, com.openai.chatgpt-2635606-config.xxhdpi.apk, com.openai.chatgpt-2635606.apk
+2027-01-02 14:33:00 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:33:01 🪪 Verified APK identity: package=com.openai.chatgpt versionName=1.2026.356 versionCode=2635606
+2027-01-02 14:33:02 📥 Staged integrity-checked APK cache candidate: com.openai.chatgpt 1.2026.356 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2027-01-02 14:33:04 🧾 Recorded base APK source: chatgpt 1.2026.356 -> aurora-google-play
+2027-01-02 14:33:04 ✅ Google Play selected as APK origin for chatgpt v1.2026.356
+2027-01-02 14:33:04 ⚠️ published below compatible maximum: 1.2026.356 < 1.2026.363 for chatgpt (fresh download of an older compatible version after every route failed for the latest; the bundle-specified latest compatible version could not be fetched) below_compatible_maximum=1.2026.356 compatible_maximum=1.2026.363
+2027-01-02 14:33:05 Downloaded chatgpt v1.2026.356 from the provider chain into base-apk-input/chatgpt-loki-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2027-01-02 14:28:59 Patch identity lookup via androidapksfree failed for chatgpt: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2027-01-02 14:29:27 Google Play versionCode lookup via androidapksfree failed for com.openai.chatgpt 1.2026.363: interactive bot protection already detected for androidapksfree.com
+2027-01-02 14:30:23 🪪 could not dynamically resolve Android versionCode for com.openai.chatgpt 1.2026.363; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 1.2026.363); apkpure: no-code (returned 1.2026.363); uptodown: no-code (returned 1.2026.363); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned 1.2026.363); aptoide: no-code (returned
+2027-01-02 14:30:23 ⚠️  Could not dynamically resolve versionCode for com.openai.chatgpt 1.2026.363: could not dynamically resolve Android versionCode for com.openai.chatgpt 1.2026.363; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 1.2026.363); apkpure: no-code (returned 1.2026.363); uptodown: no-code (returned 1.2026.363); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapks
+2027-01-02 14:30:23 ⚠️  No versionCode available for com.openai.chatgpt candidate 1.2026.363: dynamic versionCode resolution failed (see warning above). Google Play cannot be asked for this exact version; every Play path below fetches the current release only and relies on manifest identity verification to reject a mismatch.
+2027-01-02 14:30:24 ⚠️  Fast gplaydl failed for com.openai.chatgpt: current Google Play release 2634921 (1.2026.349) does not match requested 1.2026.363; skipping current-release probe; trying playfetch
+2027-01-02 14:30:45 ⚠️  Google Play rescue download failed for chatgpt (1.2026.363): RuntimeError: all Google Play download paths failed. gplaydl: current Google Play release 2634921 (1.2026.349) does not match requested 1.2026.363; skipping current-release probe; playfetch-current-probe: current Google Play release 2634921 (1.2026.349) does not match requested 1.2026.363; skipping current-release probe; apkeep-current-probe: current Google Play release 2634921 (1.2026.349) does not match reques
+2027-01-02 14:30:47 Google Play versionCode lookup via androidapksfree failed for com.openai.chatgpt 1.2026.363: interactive bot protection already detected for androidapksfree.com
+2027-01-02 14:31:04 🪪 could not dynamically resolve Android versionCode for com.openai.chatgpt 1.2026.363; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 1.2026.363); apkpure: no-code (returned 1.2026.363); uptodown: no-code (returned 1.2026.363); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned 1.2026.363); aptoide: no-code (returned
+2027-01-02 14:31:04 APKPure could not resolve a versionCode for com.openai.chatgpt 1.2026.363; the history route is unavailable: versionCode resolution for APKPure history lookup for chatgpt failed: could not dynamically resolve Android versionCode for com.openai.chatgpt 1.2026.363; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 1.2026.363); apkpure: no-code (returned 1.2026.363); uptodown: no-code (returned 1.2026.363); andro
+2027-01-02 14:31:05 APKPure direct endpoints failed for chatgpt 1.2026.363: APK: incompatible filename ChatGPT_1.2026.349_APKPure.xapk; XAPK: incompatible filename ChatGPT_1.2026.349_APKPure.xapk
+2027-01-02 14:31:05 Failed to fetch download link for chatgpt v1.2026.363: interactive bot protection returned HTTP 403 for https://apkpure.com/chatgpt/com.openai.chatgpt/download/1.2026.363
+2027-01-02 14:31:06 ⚠️  apkpure: compatible version 1.2026.363 failed for chatgpt after 21.1s: ValueError: provider returned no download link
+2027-01-02 14:31:06 ❌ apkpure: exhausted 1 compatible version candidate(s) for chatgpt in 21.1s
+2027-01-02 14:31:06 ⚠️  apkmirror: compatible version 1.2026.363 failed for chatgpt after 0.5s: ValueError: provider returned no download link
+2027-01-02 14:31:06 ❌ apkmirror: exhausted 1 compatible version candidate(s) for chatgpt in 0.5s
+2027-01-02 14:31:07 ⚠️  fdroid: compatible version 1.2026.363 failed for chatgpt after 0.5s: ValueError: fdroid: version '1.2026.363' not found for chatgpt (com.openai.chatgpt)
+2027-01-02 14:31:07 ❌ fdroid: exhausted 1 compatible version candidate(s) for chatgpt in 0.5s
+2027-01-02 14:31:29 ⚠️  uptodown: compatible version 1.2026.363 failed for chatgpt after 22.3s: ValueError: provider returned no download link
+2027-01-02 14:31:29 ❌ uptodown: exhausted 1 compatible version candidate(s) for chatgpt in 22.3s
+2027-01-02 14:31:30 aptoide: public frontend lookup failed package=com.openai.chatgpt locale=en: interactive bot protection returned HTTP 403 for https://chatgpt.en.aptoide.com/versions
+2027-01-02 14:31:30 aptoide: public frontend lookup failed package=com.openai.chatgpt locale=en: interactive bot protection already detected for chatgpt.en.aptoide.com
+2027-01-02 14:31:30 ⚠️  aptoide: compatible version 1.2026.363 failed for chatgpt after 1.3s: ValueError: 1.2026.363: ValueError: aptoide: version '1.2026.363' not found for package 'com.openai.chatgpt'
+2027-01-02 14:31:30 ❌ aptoide: exhausted 1 compatible version candidate(s) for chatgpt in 1.3s
+2027-01-02 14:31:31 ⚠️  apkcombo: compatible version 1.2026.363 failed for chatgpt after 0.5s: ValueError: apkcombo: version '1.2026.363' not found for chatgpt
+2027-01-02 14:31:31 ❌ apkcombo: exhausted 1 compatible version candidate(s) for chatgpt in 0.6s
+2027-01-02 14:31:32 Google Play versionCode lookup via androidapksfree failed for com.openai.chatgpt 1.2026.363: interactive bot protection already detected for androidapksfree.com
+2027-01-02 14:31:49 🪪 could not dynamically resolve Android versionCode for com.openai.chatgpt 1.2026.363; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 1.2026.363); apkpure: no-code (returned 1.2026.363); uptodown: no-code (returned 1.2026.363); androidapksfree: error (BotProtectionError: interactive bot protection already detected for androidapksfree.com); apkmirror: no-code (returned 1.2026.363); aptoide: no-code (returned
+2027-01-02 14:31:49 Could not dynamically resolve a versionCode for chatgpt 1.2026.363; the explicit-version identity gate will stop this leg rather than validate on the versionName alone: versionCode resolution for identity validation of chatgpt via fallback failed: could not dynamically resolve Android versionCode for com.openai.chatgpt 1.2026.363; refusing to fetch Google Play current release for an explicitly versioned patch; attempts: fdroid: no-code (returned 1.2026.363); apkpure: no-code 
+  apk20 failed: [apk20] No versions found for: com.openai.chatgpt
+  fdroid failed: [fdroid] Package not found: com.openai.chatgpt
+2027-01-02 14:31:54 ⚠️  apkeep fallback failed for chatgpt: Command '['/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bin/apkeep', '-a', 'com.openai.chatgpt@1.2026.363', '.']' returned non-zero exit status 1.
+2027-01-02 14:31:54 ⚠️  fdroid-archive fallback failed for chatgpt: com.openai.chatgpt is not present in the F-Droid Archive index
+2027-01-02 14:32:36 ⚠️  browser fallback failed for chatgpt: browser discovery failed: browser-apkmirror: no APKMirror release page found for chatgpt 1.2026.363; browser-uptodown: rendered Uptodown lookup failed: chatgpt.en: requested version not present after bounded history expansion; chatgpt.id: requested version not present after bounded history expansion; chatgpt.jp: requested version not present after bounded history expansion; chatgpt.cn: requested version not present after bounded histor
+2027-01-02 14:33:04 ⚠️ published below compatible maximum: 1.2026.356 < 1.2026.363 for chatgpt (fresh download of an older compatible version after every route failed for the latest; the bundle-specified latest compatible version could not be fetched) below_compatible_maximum=1.2026.356 compatible_maximum=1.2026.363
+EOF

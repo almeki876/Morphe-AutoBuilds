@@ -1,0 +1,98 @@
+app=soundcloud
+source=kazexor
+source_name=kazexor
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53308958336
+apk=soundcloud-arm64-v8a-kazexor-v2026.12.04-release.apk
+
+traceback_or_error_tail<<EOF
+Index: 832
+Name: Personal Maps SDK Credential
+Description: Set an Android-restricted Maps SDK key in the patched manifest. The key is visible in the APK. (requires option)
+Enabled: false
+2027-01-02 14:45:06 enable_patches=[]  disable_patches=[]
+2027-01-02 14:45:07 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED -jar /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-desktop-2.10.0-all.jar patch --continue-on-error --unsigned --result-file /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-soundcloud-arm64-v8a.json --temporary-files-path /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-soundcloud-arm64-v8a -p /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/patches-1.170.0.mpp --out=/home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/soundcloud-arm64-v8a-patch-v2026.12.04-release.apk /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.build-input-arm64-v8a.apks
+INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+INFO: Merging split APK bundle...
+INFO: Extracting to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-soundcloud-arm64-v8a/patching-1798901109109/merge/tmp_5dd67fa9
+INFO: Found modules: 2
+INFO: Sanitizing manifest ...
+INFO: Setting extractNativeLibs=false
+INFO: Writing apk ...
+INFO: Saved to: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-soundcloud-arm64-v8a/patching-1798901109109/merge/.build-input-arm64-v8a-merged.apk
+INFO: Initializing patcher...
+INFO: Loading patches from 1 bundle(s)...
+INFO: Filtering patches for com.soundcloud.android v2026.12.04-release...
+INFO: Skipping disabled: SoundCloud Side-by-Side Clone Package (default)
+INFO: Skipping disabled: SoundCloud Custom App Label & Update Lock (default)
+INFO: Applying 9 patches...
+INFO: Deleting existing temporary files directory
+INFO: Decoding the manifest
+INFO: Decoding resources on request, 4934 files can be decoded
+INFO: Executing patches
+INFO: Building instruction indexes for 98210 classes...
+INFO: Applied: SoundCloud Android Auto Home Feed Unlocker
+INFO: Applied: SoundCloud Cast & Inbox Toolbar Declutter
+INFO: Applied: SoundCloud Clean Stream, Waveform & Icon Studio
+INFO: Applied: SoundCloud Command Hub & Declutter Suite
+INFO: Applied: SoundCloud Media, Browser & Power Tools
+INFO: Applied: SoundCloud OLED Display & Hardware Studio
+INFO: Applied: SoundCloud OneTrust Consent & CMP Suppressor
+INFO: Applied: SoundCloud Playback Speed, Pitch & DSP Studio
+INFO: Applied: SoundCloud Privacy, Telemetry & Ad Shield
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 538 unchanged extension classes to 1 DEX files
+INFO: Changed 34 of 98748 classes to mutable
+INFO: Writing 34 new classes to new DEX files
+INFO: Processing 34 classes (single threaded mode)
+INFO: Wrote 1 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-soundcloud-arm64-v8a/patching-1798901109109/patcher/patched/newDex
+INFO: Stripped 34 modified and 0 removed classes from 6 original DEX files
+INFO: Compiling modified resources
+INFO: Decoded 0 of 4934 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Reusing 4829 unchanged archive entries, rebuilding 2 entries, dropping 0 entries, leaving out 10 replaced entries
+INFO: Carried the baseline profile over to 8 DEX files
+INFO: Resource APK scan: 100ms write: 700ms
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/soundcloud-arm64-v8a-patch-v2026.12.04-release.apk
+INFO: Patching took 4.5 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-soundcloud-arm64-v8a.json
+2027-01-02 14:45:14 Anddea custom icon proof skipped for soundcloud-arm64-v8a-patch-v2026.12.04-release.apk (APP_NAME='soundcloud', SOURCE='kazexor')
+2027-01-02 14:45:14 Validated patched APK: 56868615 bytes (ABIs: arm64-v8a)
+2027-01-02 14:45:17 Normalized patched APK ZIP headers
+2027-01-02 14:45:18 Anddea custom icon proof skipped for soundcloud-arm64-v8a-patch-v2026.12.04-release.apk (APP_NAME='soundcloud', SOURCE='kazexor')
+2027-01-02 14:45:18 ⚠️  Japanese resources: absent (recorded only; not gated): aapt completed but no Japanese resource configuration was found
+2027-01-02 14:45:18 patched output identity mismatch: verified com.soundcloud.android 2026.12.04-release (384070)
+2027-01-02 14:45:18 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2027-01-02 14:45:18 [SIZE] patched: 54135739 bytes (soundcloud-arm64-v8a-patch-v2026.12.04-release.apk)
+2027-01-02 14:45:18 versionCode floor for com.soundcloud.android: 384070 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2027-01-02 14:45:21 ⚠️  Japanese resources: absent (recorded only; not gated): aapt completed but no Japanese resource configuration was found
+2027-01-02 14:45:21 signed output identity mismatch: verified com.soundcloud.android 2026.12.04-release (384070)
+2027-01-02 14:45:21 [SIZE] signed: 54609570 bytes (soundcloud-arm64-v8a-kazexor-v2026.12.04-release.apk)
+✅ APK built: soundcloud-arm64-v8a-kazexor-v2026.12.04-release.apk
+✅ Built arm64-v8a: soundcloud-arm64-v8a-kazexor-v2026.12.04-release.apk
+
+🎯 1 APK(s) built for 'soundcloud':
+   📱 soundcloud-arm64-v8a-kazexor-v2026.12.04-release.apk
+EOF
+
+error_lines<<EOF
+Description: Namespaces shared Meta signature permissions so re-signed Facebook Lite installs cleanly alongside stock Facebook, Messenger, Instagram, and WhatsApp without duplicate-permission errors.
+Name: Artwork Cache Cleaner & Error 12001 Fix
+Description: Symlink-safe artwork cache cleaner preserving DRM & offline downloads, plus 1-tap Soft Reload for Error 12001.
+Description: Restores Spotify's official signing certificate for self-package signature checks on re-signed builds (fixing blank Home & auth errors) and adds update nag guard.
+2027-01-02 14:45:07 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

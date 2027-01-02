@@ -1,0 +1,50 @@
+{
+  "app_name": "soundcloud",
+  "source": "kazexor",
+  "patch_source": "kazexor",
+  "source_name": "kazexor",
+  "version": "2026.12.04-release",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 9,
+  "applied_patches": [
+    "SoundCloud Android Auto Home Feed Unlocker",
+    "SoundCloud Cast & Inbox Toolbar Declutter",
+    "SoundCloud Clean Stream, Waveform & Icon Studio",
+    "SoundCloud Command Hub & Declutter Suite",
+    "SoundCloud Media, Browser & Power Tools",
+    "SoundCloud OLED Display & Hardware Studio",
+    "SoundCloud OneTrust Consent & CMP Suppressor",
+    "SoundCloud Playback Speed, Pitch & DSP Studio",
+    "SoundCloud Privacy, Telemetry & Ad Shield"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "SoundCloud Side-by-Side Clone Package",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "SoundCloud Custom App Label & Update Lock",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "soundcloud-arm64-v8a-kazexor-v2026.12.04-release.apk"
+  ],
+  "output_package": "com.soundcloud.android",
+  "output_version_code": 384070
+}

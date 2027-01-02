@@ -1,0 +1,51 @@
+app=readera
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53308958336
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-02 14:26:33 📦 Using pre-downloaded tools from tools/hxreborn (2 files)
+2027-01-02 14:26:36 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-02 14:26:38 cli: INFO: Package name: org.readera
+2027-01-02 14:26:38 cli: Most common compatible versions:
+2027-01-02 14:26:38 cli: 	26.11.06+2360 [versionCodes: ARM64_V8A=2360, ARMEABI_V7A=2360, X86_64=2360, X86=2360] (34 patches)
+2027-01-02 14:26:38 cli: 	26.12.04+2380 [versionCodes: ARM64_V8A=2380, ARMEABI_V7A=2380, X86_64=2380, X86=2380] (34 patches)
+2027-01-02 14:26:38 cli: 
+2027-01-02 14:26:38 list-versions for org.readera took 4.5s
+2027-01-02 14:26:38 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: org.readera', 'Most common compatible versions:', '\t26.11.06+2360 [versionCodes: ARM64_V8A=2360, ARMEABI_V7A=2360, X86_64=2360, X86=2360] (34 patches)', '\t26.12.04+2380 [versionCodes: ARM64_V8A=2380, ARMEABI_V7A=2380, X86_64=2380, X86=2380] (34 patches)']
+2027-01-02 14:26:38 CLI parsed compatible versions: ['2380 (26.12.04+2380)', '2360 (26.11.06+2360)']
+2027-01-02 14:26:45 APKPure history metadata status=200 package=org.readera
+2027-01-02 14:26:45 APKPure history metadata found 20 release row(s) for org.readera
+2027-01-02 14:26:45 ✓ APKPure resolved patch-required Android identity 2380 (26.12.04+2380) -> 2380 (26.12.04+2380) via history API
+2027-01-02 14:26:45 ✓ APKPure resolved patch-required Android identity 2360 (26.11.06+2360) -> 2360 (26.11.06+2360) via history API
+2027-01-02 14:26:45 🧩 Patch-compatible release identities for readera: 2380 (26.12.04+2380), 2360 (26.11.06+2360)
+2027-01-02 14:26:45 🧩 readera: latest compatible 26.12.04+2380 is not cached but an older compatible version is; trying the bundle-specified latest through the providers first
+2027-01-02 14:26:45 versionCode resolution source for org.readera 26.12.04+2380: explicit-candidate
+2027-01-02 14:26:45 🔐 Trying fast gplaydl Google Play path: package=org.readera exact-versionCode=2380 (26.12.04+2380)
+2027-01-02 14:26:46 ⚠️  Fast gplaydl failed for org.readera: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2027-01-02 14:26:46 🔐 Downloading current release through playfetch Google Play: package=org.readera device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2027-01-02 14:26:47 📥 playfetch payload progress: files=1 bytes=0
+2027-01-02 14:26:47 📥 playfetch payload progress: files=2 bytes=16639710
+2027-01-02 14:26:48 📥 playfetch payload progress: files=3 bytes=18510017
+2027-01-02 14:26:48 📥 playfetch payload progress: files=5 bytes=18897100
+2027-01-02 14:26:52 Observed signer certificate SHA-256 for org.readera-google-play.apks: a3b29668ba532a0ceb0c61392a026ab9534278ba2248fdb6130a6326c21bb852
+2027-01-02 14:26:53 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:26:53 ✅ playfetch Google Play hashes and manifest verified: package=org.readera versionName=26.12.04+2380 versionCode=2380 files=4
+2027-01-02 14:26:54 Observed signer certificate SHA-256 for org.readera-google-play.apks: a3b29668ba532a0ceb0c61392a026ab9534278ba2248fdb6130a6326c21bb852
+2027-01-02 14:26:54 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:26:54 ✅ playfetch current Play release exactly matches requested candidate: package=org.readera versionName=26.12.04+2380 versionCode=2380
+2027-01-02 14:26:56 Observed signer certificate SHA-256 for org.readera-google-play.apks: a3b29668ba532a0ceb0c61392a026ab9534278ba2248fdb6130a6326c21bb852
+2027-01-02 14:26:56 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:26:56 🪪 Verified APK identity: package=org.readera versionName=26.12.04+2380 versionCode=2380
+2027-01-02 14:26:56 📥 Staged integrity-checked APK cache candidate: org.readera 26.12.04+2380 (aurora-google-play, profile=aurora-google-play-generic-v1)
+2027-01-02 14:26:56 🧾 Recorded base APK source: readera 26.12.04+2380 -> aurora-google-play
+2027-01-02 14:26:56 ✅ Google Play selected as APK origin for readera v26.12.04+2380
+2027-01-02 14:26:56 Downloaded readera v26.12.04+2380 from the provider chain into base-apk-input/readera-hxreborn-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2027-01-02 14:26:46 ⚠️  Fast gplaydl failed for org.readera: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: regis
+EOF

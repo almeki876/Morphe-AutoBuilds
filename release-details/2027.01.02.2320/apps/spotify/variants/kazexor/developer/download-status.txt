@@ -1,0 +1,30 @@
+app=spotify
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53308958336
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-02 14:34:59 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-02 14:35:01 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-02 14:35:02 cli: INFO: Package name: com.spotify.music
+2027-01-02 14:35:02 cli: Most common compatible versions:
+2027-01-02 14:35:02 cli: 	9.2.8.2987 (46 patches)
+2027-01-02 14:35:02 cli: 
+2027-01-02 14:35:02 list-versions for com.spotify.music took 3.2s
+2027-01-02 14:35:02 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.spotify.music', 'Most common compatible versions:', '\t9.2.8.2987 (46 patches)']
+2027-01-02 14:35:02 CLI parsed compatible versions: ['9.2.8.2987']
+2027-01-02 14:35:27 APKPure history metadata status=200 package=com.spotify.music
+2027-01-02 14:35:27 APKPure history metadata found 20 release row(s) for com.spotify.music
+2027-01-02 14:35:27 ✓ APKPure resolved patch-required Android identity 9.2.8.2987 -> 149442989 (9.2.8.2987) via history API
+2027-01-02 14:35:27 🧩 Patch-compatible release identities for spotify: 149442989 (9.2.8.2987)
+2027-01-02 14:35:31 📦 APK cache hit (GitHub): com.spotify.music 9.2.8.2987 profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-02 14:35:33 Observed signer certificate SHA-256 for cached-spotify-v9.2.8.2987.apks: 6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd
+2027-01-02 14:35:34 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:35:35 🪪 Verified APK identity: package=com.spotify.music versionName=9.2.8.2987 versionCode=149442989
+2027-01-02 14:35:36 🧾 Recorded base APK source: spotify 9.2.8.2987 -> GitHub Base APK Cache (restored from cache)
+2027-01-02 14:35:36 ⚡ Exact Base APK cache hit for spotify v9.2.8.2987; skipping Google Play, Tailscale, and mirror providers
+2027-01-02 14:35:36 Downloaded spotify v9.2.8.2987 from the provider chain into base-apk-input/spotify-kazexor-arm64-v8a.apks
+EOF

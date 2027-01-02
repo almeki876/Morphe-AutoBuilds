@@ -1,0 +1,86 @@
+app=gmail
+source=bearinmindcat
+source_name=bearinmindcat
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53308958336
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-02 14:28:34 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bearinmindcat/morphe-data (JAR-adjacent)
+2027-01-02 14:28:35 cli: INFO: Package name: com.google.android.gm
+2027-01-02 14:28:35 cli: Most common compatible versions:
+2027-01-02 14:28:35 cli: 	2026.12.07.1044564123.Release (13 patches)
+2027-01-02 14:28:35 cli: 	2026.11.02.1012472355.Release (13 patches)
+2027-01-02 14:28:35 cli: 
+2027-01-02 14:28:35 list-versions for com.google.android.gm took 1.6s
+2027-01-02 14:28:35 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/bearinmindcat/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.gm', 'Most common compatible versions:', '\t2026.12.07.1044564123.Release (13 patches)', '\t2026.11.02.1012472355.Release (13 patches)']
+2027-01-02 14:28:35 CLI parsed compatible versions: ['2026.12.07.1044564123.Release', '2026.11.02.1012472355.Release']
+2027-01-02 14:28:36 📦 Using pre-downloaded tools from tools/bearinmindcat (2 files)
+2027-01-02 14:28:36 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-02 14:28:37 cli: INFO: Package name: com.google.android.gm
+2027-01-02 14:28:37 cli: Most common compatible versions:
+2027-01-02 14:28:37 cli: 	2026.12.07.1044564123.Release (13 patches)
+2027-01-02 14:28:37 cli: 	2026.11.02.1012472355.Release (13 patches)
+2027-01-02 14:28:37 cli: 
+2027-01-02 14:28:37 list-versions for com.google.android.gm took 1.4s
+2027-01-02 14:28:37 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.gm', 'Most common compatible versions:', '\t2026.12.07.1044564123.Release (13 patches)', '\t2026.11.02.1012472355.Release (13 patches)']
+2027-01-02 14:28:37 CLI parsed compatible versions: ['2026.12.07.1044564123.Release', '2026.11.02.1012472355.Release']
+2027-01-02 14:28:44 APKPure history metadata status=200 package=com.google.android.gm
+2027-01-02 14:28:44 APKPure history metadata found 20 release row(s) for com.google.android.gm
+2027-01-02 14:28:44 ✓ APKPure resolved patch-required Android identity 2026.12.07.1044564123.Release -> 66261326 (2026.12.07.1044564123.Release) via history API
+2027-01-02 14:28:45 APKPure CMS archive found 41 release row(s) for com.google.android.gm
+2027-01-02 14:28:46 Uptodown API byPackagename status=526 package=com.google.android.gm
+2027-01-02 14:28:46 Uptodown API package search status=526 package=com.google.android.gm
+2027-01-02 14:28:49 Uptodown exact current metadata status=200 package=com.google.android.gm
+2027-01-02 14:28:49 VirusTotal exact-hash metadata status=200 package=com.google.android.gm
+2027-01-02 14:28:51 VirusTotal bundled-file metadata status=200 package=com.google.android.gm
+2027-01-02 14:28:51 Uptodown exact current metadata status=200 package=com.google.android.gm
+2027-01-02 14:28:51 Patch identity lookup via androidapksfree failed for gmail: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2027-01-02 14:29:01 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/gmail/gmail-2026-11-02-1012472355-release-release/
+2027-01-02 14:29:01 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/gmail/gmail-2026-11-02-1012472355-release/
+2027-01-02 14:29:05 APKMirror release page recovered via browser: https://www.apkmirror.com/apk/google-inc/gmail/gmail-2026-11-02-release/
+2027-01-02 14:29:08 APKMirror discovery page recovered via browser: https://www.apkmirror.com/apk/google-inc/gmail/
+2027-01-02 14:29:12 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=com.google.android.gm+2026.11.02.1012472355.Release
+2027-01-02 14:29:15 APKMirror discovery page recovered via browser: https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=gmail+2026.11.02.1012472355.Release
+2027-01-02 14:29:16 ✓ Aptoide resolved patch-required Android identity 66261326 (2026.12.07.1044564123.Release) -> 66261326 (2026.12.07.1044564123.Release)
+2027-01-02 14:29:17 🧩 Patch-compatible release identities for gmail: 66261326 (2026.12.07.1044564123.Release), 2026.11.02.1012472355.Release
+2027-01-02 14:29:17 🧩 gmail: latest compatible 2026.12.07.1044564123.Release is not cached but an older compatible version is; trying the bundle-specified latest through the providers first
+2027-01-02 14:29:17 versionCode resolution source for com.google.android.gm 2026.12.07.1044564123.Release: explicit-candidate
+2027-01-02 14:29:17 🔐 Trying fast gplaydl Google Play path: package=com.google.android.gm exact-versionCode=66261326 (2026.12.07.1044564123.Release)
+2027-01-02 14:29:17 ⚠️  Fast gplaydl failed for com.google.android.gm: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configuration: register the account with that dispenser service, or set AURORA_DISPENSER_URL to a dispenser where the account is registered. Until then the remaining Google Play paths (playfetch, apkeep, fresh-profile local dispenser) are unaffected because they do not use that registry.; trying playfetch
+2027-01-02 14:29:17 🔐 Downloading current release through playfetch Google Play: package=com.google.android.gm device=px_9a locale=ja_JP timezone=Asia/Tokyo
+2027-01-02 14:29:18 📥 playfetch payload progress: files=1 bytes=0
+2027-01-02 14:29:19 📥 playfetch payload progress: files=1 bytes=4128752
+2027-01-02 14:29:19 📥 playfetch payload progress: files=1 bytes=11796400
+2027-01-02 14:29:20 📥 playfetch payload progress: files=1 bytes=25165632
+2027-01-02 14:29:20 📥 playfetch payload progress: files=1 bytes=37748448
+2027-01-02 14:29:21 📥 playfetch payload progress: files=1 bytes=46595744
+2027-01-02 14:29:21 📥 playfetch payload progress: files=1 bytes=52395648
+2027-01-02 14:29:22 📥 playfetch payload progress: files=1 bytes=67042832
+2027-01-02 14:29:22 📥 playfetch payload progress: files=1 bytes=75496896
+2027-01-02 14:29:23 📥 playfetch payload progress: files=1 bytes=82247056
+2027-01-02 14:29:23 📥 playfetch payload progress: files=2 bytes=90356476
+2027-01-02 14:29:24 📥 playfetch payload progress: files=2 bytes=120994316
+2027-01-02 14:29:24 📥 playfetch payload progress: files=3 bytes=130825878
+2027-01-02 14:29:25 📥 playfetch payload progress: files=4 bytes=132329320
+2027-01-02 14:29:25 📥 playfetch payload progress: files=5 bytes=134173695
+2027-01-02 14:29:35 Observed signer certificate SHA-256 for com.google.android.gm-google-play.apks: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2027-01-02 14:29:37 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:29:37 ✅ playfetch Google Play hashes and manifest verified: package=com.google.android.gm versionName=2026.12.07.1044564123.Release versionCode=66261326 files=4
+2027-01-02 14:29:39 Observed signer certificate SHA-256 for com.google.android.gm-google-play.apks: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2027-01-02 14:29:40 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:29:40 ✅ playfetch current Play release exactly matches requested candidate: package=com.google.android.gm versionName=2026.12.07.1044564123.Release versionCode=66261326
+2027-01-02 14:29:42 Observed signer certificate SHA-256 for com.google.android.gm-google-play.apks: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2027-01-02 14:29:44 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:29:44 🪪 Verified APK identity: package=com.google.android.gm versionName=2026.12.07.1044564123.Release versionCode=66261326
+2027-01-02 14:29:45 📥 Staged integrity-checked APK cache candidate: com.google.android.gm 2026.12.07.1044564123.Release (aurora-google-play, profile=aurora-google-play-generic-v1)
+2027-01-02 14:29:46 🧾 Recorded base APK source: gmail 2026.12.07.1044564123.Release -> aurora-google-play
+2027-01-02 14:29:46 ✅ Google Play selected as APK origin for gmail v2026.12.07.1044564123.Release
+2027-01-02 14:29:47 Downloaded gmail v2026.12.07.1044564123.Release from the provider chain into base-apk-input/gmail-bearinmindcat-arm64-v8a.apks
+EOF
+
+error_lines<<EOF
+2027-01-02 14:28:51 Patch identity lookup via androidapksfree failed for gmail: interactive bot protection returned HTTP 403 for https://androidapksfree.com/
+2027-01-02 14:29:17 ⚠️  Fast gplaydl failed for com.google.android.gm: fast gplaydl path is unusable: the dispenser refused the Google Play account (HTTP 404 from /api/auth: the email is not one of the dispenser's registered accounts). The account behind GPLAY_EMAIL is not registered with the dispenser service the gplaydl CLI talks to (the public dispenser.gplaydl.com when no dispenser URL is configured; the workflow passes vars.AURORA_DISPENSER_URL, which is currently unset). Fix the configurat
+EOF

@@ -1,0 +1,98 @@
+app=messenger
+source=kazexor
+source_name=kazexor
+phase=Patch
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53308958336
+apk=messenger-arm64-v8a-kazexor-v591.1.0.72.94.apk
+
+traceback_or_error_tail<<EOF
+INFO: Applied: Stop Meta PhoneID sync
+INFO: Applied: Stories & avatar geometry studio
+INFO: Applied: Story auto-loop replay
+INFO: Applied: Story freeze at end
+INFO: Applied: Stranger first-send confirmation guard
+INFO: Applied: Strip AI sticker creation tools
+INFO: Applied: Strip Messenger inbox sponsor units
+INFO: Applied: Strip Meta ad-attribution parameters
+INFO: Applied: Strip Stories bottom navigation tab
+INFO: Applied: Strip in-thread sponsor promos
+INFO: Applied: Strip inbox promo banners
+INFO: Applied: Strip photo GPS & EXIF before send
+INFO: Applied: Suppress Reels & Watch tab badges
+INFO: Applied: Swipe between bottom tabs
+INFO: Applied: Tasker & automation broadcast bridge
+INFO: Applied: Thread time-machine jump
+INFO: Applied: Translucent blurred chat bars
+INFO: Applied: Typing indicator in chat list
+INFO: Applied: Universal view-once composer
+INFO: Applied: Unread mentions & links digest
+INFO: Applied: Use system or custom font
+INFO: Applied: VIP contact presence radar
+INFO: Applied: Vault HTML evidence exporter (Print PDF)
+INFO: Applied: Vault retention & auto-prune policy
+INFO: Applied: Voice audio route lock
+INFO: Applied: Voice message quick-save button
+INFO: Applied: Voice note offline transcriber
+INFO: Applied: Wrong-chat send warning guard
+INFO: Applied: iOS 27 Dynamic Island Live Activity suite
+INFO: Applied: iOS 27 Liquid Glass PIN & recall guard
+INFO: Applied: iOS 27 Liquid Glass bubbles & reactions
+INFO: Applied: iOS Liquid Glass incoming call island
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files
+INFO: Copied 1339 unchanged extension classes to 1 DEX files
+INFO: Changed 539 of 184804 classes to mutable
+INFO: Writing 539 new classes to new DEX files
+INFO: Processing 539 classes in parallel (4 threads)
+INFO: Wrote 2 dex files to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.morphe-tmp-messenger-arm64-v8a/patching-1798901103198/patcher/patched/newDex
+INFO: Stripped 532 modified and 0 removed classes from 18 original DEX files
+INFO: Compiling modified resources
+INFO: Decoded 0 of 10753 files on request
+INFO: Unescaping strings
+INFO: Processing aapt macros
+INFO: Generating new resource IDs
+INFO: Writing resource APK
+INFO: Encoded 0 of 0 values in 0 files, 25 resource files and 0 configurations of patches for com.facebook.orca
+INFO: Reusing 10520 unchanged archive entries, rebuilding 27 entries, dropping 0 entries, leaving out 20 replaced entries
+INFO: Carried the baseline profile over to 20 DEX files
+INFO: Resource APK scan: 100ms write: 2.3s
+INFO: Saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/messenger-arm64-v8a-patch-v591.1.0.72.94.apk
+INFO: Patching took 43.7 seconds
+INFO: Patching result saved to /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/.patch-result-messenger-arm64-v8a.json
+2027-01-02 14:45:47 Anddea custom icon proof skipped for messenger-arm64-v8a-patch-v591.1.0.72.94.apk (APP_NAME='messenger', SOURCE='kazexor')
+2027-01-02 14:45:47 Validated patched APK: 113061854 bytes (ABIs: arm64-v8a)
+2027-01-02 14:45:55 Normalized patched APK ZIP headers
+2027-01-02 14:45:56 Anddea custom icon proof skipped for messenger-arm64-v8a-patch-v591.1.0.72.94.apk (APP_NAME='messenger', SOURCE='kazexor')
+2027-01-02 14:45:56 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:45:56 patched output identity mismatch: verified com.facebook.orca 591.1.0.72.94 (348119572)
+2027-01-02 14:45:56 Validated architecture-filtered APK (ABIs: arm64-v8a)
+2027-01-02 14:45:56 [SIZE] patched: 108572545 bytes (messenger-arm64-v8a-patch-v591.1.0.72.94.apk)
+2027-01-02 14:46:04 Removed split-required manifest markers (requiredSplitTypes, splitTypes) so the single APK installs.
+2027-01-02 14:46:04 versionCode floor for com.facebook.orca: 348119572 (published maximum).
+Signed
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): false
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+2027-01-02 14:46:09 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:46:09 signed output identity mismatch: verified com.facebook.orca 591.1.0.72.94 (348119572)
+2027-01-02 14:46:10 [SIZE] signed: 109463412 bytes (messenger-arm64-v8a-kazexor-v591.1.0.72.94.apk)
+✅ APK built: messenger-arm64-v8a-kazexor-v591.1.0.72.94.apk
+✅ Built arm64-v8a: messenger-arm64-v8a-kazexor-v591.1.0.72.94.apk
+
+🎯 1 APK(s) built for 'messenger':
+   📱 messenger-arm64-v8a-kazexor-v591.1.0.72.94.apk
+EOF
+
+error_lines<<EOF
+Description: Namespaces shared Meta signature permissions so re-signed Facebook Lite installs cleanly alongside stock Facebook, Messenger, Instagram, and WhatsApp without duplicate-permission errors.
+Name: Artwork Cache Cleaner & Error 12001 Fix
+Description: Symlink-safe artwork cache cleaner preserving DRM & offline downloads, plus 1-tap Soft Reload for Error 12001.
+Description: Restores Spotify's official signing certificate for self-package signature checks on re-signed builds (fixing blank Home & auth errors) and adds update nag guard.
+2027-01-02 14:45:01 Running: java -Djava.awt.headless=true -Xmx6g -Xms3g -Dfile.encoding=UTF-8 -XX:-UsePerfData -XX:+UseG1GC -XX:MaxGCPauseMillis=150 -XX:G1HeapRegionSize=2m -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled -XX:ConcGCThreads=2 -XX:ParallelGCThreads=4 -XX:CICompilerCount=3 -XX:+UseCompressedOops -XX:+OptimizeStringConcat -XX:+DisableExplicitGC -XX:+TieredCompilation -XX:ReservedCodeCacheSize=128m -XX:InitialCodeCacheSize=32m -XX:SoftRefLRUPolicyMSPerMB=50 --add-opens=java.b
+EOF

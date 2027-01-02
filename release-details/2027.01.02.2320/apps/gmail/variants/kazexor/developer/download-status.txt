@@ -1,0 +1,38 @@
+app=gmail
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53308958336
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-02 14:33:35 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/kazexor/morphe-data (JAR-adjacent)
+2027-01-02 14:33:37 cli: INFO: Package name: com.google.android.gm
+2027-01-02 14:33:37 cli: Most common compatible versions:
+2027-01-02 14:33:37 cli: 	2026.11.09.1019722178.Release (11 patches)
+2027-01-02 14:33:37 cli: 
+2027-01-02 14:33:37 list-versions for com.google.android.gm took 4.8s
+2027-01-02 14:33:37 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/kazexor/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.gm', 'Most common compatible versions:', '\t2026.11.09.1019722178.Release (11 patches)']
+2027-01-02 14:33:37 CLI parsed compatible versions: ['2026.11.09.1019722178.Release']
+2027-01-02 14:33:38 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-02 14:33:38 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-02 14:33:39 cli: INFO: Package name: com.google.android.gm
+2027-01-02 14:33:39 cli: Most common compatible versions:
+2027-01-02 14:33:39 cli: 	2026.11.09.1019722178.Release (11 patches)
+2027-01-02 14:33:39 cli: 
+2027-01-02 14:33:39 list-versions for com.google.android.gm took 1.7s
+2027-01-02 14:33:39 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.google.android.gm', 'Most common compatible versions:', '\t2026.11.09.1019722178.Release (11 patches)']
+2027-01-02 14:33:39 CLI parsed compatible versions: ['2026.11.09.1019722178.Release']
+2027-01-02 14:33:46 APKPure history metadata status=200 package=com.google.android.gm
+2027-01-02 14:33:46 APKPure history metadata found 20 release row(s) for com.google.android.gm
+2027-01-02 14:33:46 ✓ APKPure resolved patch-required Android identity 2026.11.09.1019722178.Release -> 66177385 (2026.11.09.1019722178.Release) via history API
+2027-01-02 14:33:46 🧩 Patch-compatible release identities for gmail: 66177385 (2026.11.09.1019722178.Release)
+2027-01-02 14:33:52 📦 APK cache hit (GitHub): com.google.android.gm 2026.11.09.1019722178.Release profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-02 14:33:54 Observed signer certificate SHA-256 for cached-gmail-v2026.11.09.1019722178.Release.apks: 7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053, f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83
+2027-01-02 14:33:56 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:33:57 🪪 Verified APK identity: package=com.google.android.gm versionName=2026.11.09.1019722178.Release versionCode=66177385
+2027-01-02 14:33:58 🧾 Recorded base APK source: gmail 2026.11.09.1019722178.Release -> GitHub Base APK Cache (restored from cache)
+2027-01-02 14:33:58 ⚡ Exact Base APK cache hit for gmail v2026.11.09.1019722178.Release; skipping Google Play, Tailscale, and mirror providers
+2027-01-02 14:33:59 Downloaded gmail v2026.11.09.1019722178.Release from the provider chain into base-apk-input/gmail-kazexor-arm64-v8a.apks
+EOF

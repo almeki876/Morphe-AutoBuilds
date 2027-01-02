@@ -1,0 +1,38 @@
+app=duolingo
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53308958336
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-02 14:22:14 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hxreborn/morphe-data (JAR-adjacent)
+2027-01-02 14:22:17 cli: INFO: Package name: com.duolingo
+2027-01-02 14:22:17 cli: Most common compatible versions:
+2027-01-02 14:22:17 cli: 	6.109.5 [versionCodes: ARM64_V8A=2520, ARMEABI_V7A=2520, X86_64=2520, X86=2520] (15 patches)
+2027-01-02 14:22:17 cli: 
+2027-01-02 14:22:17 list-versions for com.duolingo took 6.4s
+2027-01-02 14:22:17 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hxreborn/morphe-data (JAR-adjacent)', 'INFO: Package name: com.duolingo', 'Most common compatible versions:', '\t6.109.5 [versionCodes: ARM64_V8A=2520, ARMEABI_V7A=2520, X86_64=2520, X86=2520] (15 patches)']
+2027-01-02 14:22:17 CLI parsed compatible versions: ['2520 (6.109.5)']
+2027-01-02 14:22:18 📦 Using pre-downloaded tools from tools/hxreborn (2 files)
+2027-01-02 14:22:18 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-02 14:22:20 cli: INFO: Package name: com.duolingo
+2027-01-02 14:22:20 cli: Most common compatible versions:
+2027-01-02 14:22:20 cli: 	6.109.5 [versionCodes: ARM64_V8A=2520, ARMEABI_V7A=2520, X86_64=2520, X86=2520] (15 patches)
+2027-01-02 14:22:20 cli: 
+2027-01-02 14:22:20 list-versions for com.duolingo took 2.1s
+2027-01-02 14:22:20 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.duolingo', 'Most common compatible versions:', '\t6.109.5 [versionCodes: ARM64_V8A=2520, ARMEABI_V7A=2520, X86_64=2520, X86=2520] (15 patches)']
+2027-01-02 14:22:20 CLI parsed compatible versions: ['2520 (6.109.5)']
+2027-01-02 14:22:27 APKPure history metadata status=200 package=com.duolingo
+2027-01-02 14:22:27 APKPure history metadata found 20 release row(s) for com.duolingo
+2027-01-02 14:22:27 ✓ APKPure resolved patch-required Android identity 2520 (6.109.5) -> 2520 (6.109.5) via history API
+2027-01-02 14:22:27 🧩 Patch-compatible release identities for duolingo: 2520 (6.109.5)
+2027-01-02 14:22:38 📦 APK cache hit (GitHub): com.duolingo 6.109.5 profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-02 14:22:40 Observed signer certificate SHA-256 for cached-duolingo-v6.109.5.apks: 1233ff6de4c70ef4d7deae54af15b167fc7cfd2539517bd2175870f3cb771731
+2027-01-02 14:22:44 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:22:45 🪪 Verified APK identity: package=com.duolingo versionName=6.109.5 versionCode=2520
+2027-01-02 14:22:48 🧾 Recorded base APK source: duolingo 6.109.5 -> GitHub Base APK Cache (restored from cache)
+2027-01-02 14:22:48 ⚡ Exact Base APK cache hit for duolingo v6.109.5; skipping Google Play, Tailscale, and mirror providers
+2027-01-02 14:22:49 Downloaded duolingo v6.109.5 from the provider chain into base-apk-input/duolingo-hxreborn-arm64-v8a.apks
+EOF

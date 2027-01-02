@@ -1,0 +1,30 @@
+app=zalo
+source=kazexor
+source_name=kazexor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53308958336
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-02 14:35:30 📦 Using pre-downloaded tools from tools/kazexor (2 files)
+2027-01-02 14:35:32 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-02 14:35:33 cli: INFO: Package name: com.zing.zalo
+2027-01-02 14:35:33 cli: Most common compatible versions:
+2027-01-02 14:35:33 cli: 	26.12.01 (76 patches)
+2027-01-02 14:35:33 cli: 
+2027-01-02 14:35:33 list-versions for com.zing.zalo took 3.8s
+2027-01-02 14:35:33 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.zing.zalo', 'Most common compatible versions:', '\t26.12.01 (76 patches)']
+2027-01-02 14:35:33 CLI parsed compatible versions: ['26.12.01']
+2027-01-02 14:35:40 APKPure history metadata status=200 package=com.zing.zalo
+2027-01-02 14:35:40 APKPure history metadata found 20 release row(s) for com.zing.zalo
+2027-01-02 14:35:40 ✓ APKPure resolved patch-required Android identity 26.12.01 -> 261201901 (26.12.01) via history API
+2027-01-02 14:35:40 🧩 Patch-compatible release identities for zalo: 261201901 (26.12.01)
+2027-01-02 14:35:47 📦 APK cache hit (GitHub): com.zing.zalo 26.12.01 profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-02 14:35:49 Observed signer certificate SHA-256 for cached-zalo-v26.12.01.apks: d86efe151e09bf4ca8440cb3bfa0a81be2544f70c78587daf0266dfca2fa25df
+2027-01-02 14:35:51 ⚠️  Japanese resources: absent (recorded only; not gated): all nested APKs were inspected; no Japanese resources were found
+2027-01-02 14:35:52 🪪 Verified APK identity: package=com.zing.zalo versionName=26.12.01 versionCode=261201901
+2027-01-02 14:35:53 🧾 Recorded base APK source: zalo 26.12.01 -> GitHub Base APK Cache (restored from cache)
+2027-01-02 14:35:53 ⚡ Exact Base APK cache hit for zalo v26.12.01; skipping Google Play, Tailscale, and mirror providers
+2027-01-02 14:35:54 Downloaded zalo v26.12.01 from the provider chain into base-apk-input/zalo-kazexor-arm64-v8a.apks
+EOF

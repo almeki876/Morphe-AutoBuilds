@@ -1,0 +1,41 @@
+app=proton-mail
+source=hxreborn
+source_name=hxreborn
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53308958336
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-02 14:22:12 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hxreborn/morphe-data (JAR-adjacent)
+2027-01-02 14:22:13 cli: INFO: Package name: ch.protonmail.android
+2027-01-02 14:22:13 cli: Most common compatible versions:
+2027-01-02 14:22:13 cli: 	7.12.14 [versionCodes: ARM64_V8A=19532, ARMEABI_V7A=19532, X86_64=19532, X86=19532] (17 patches)
+2027-01-02 14:22:13 cli: 	7.12.16 [versionCodes: ARM64_V8A=19611, ARMEABI_V7A=19611, X86_64=19611, X86=19611] (17 patches)
+2027-01-02 14:22:13 cli: 
+2027-01-02 14:22:13 list-versions for ch.protonmail.android took 4.6s
+2027-01-02 14:22:13 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hxreborn/morphe-data (JAR-adjacent)', 'INFO: Package name: ch.protonmail.android', 'Most common compatible versions:', '\t7.12.14 [versionCodes: ARM64_V8A=19532, ARMEABI_V7A=19532, X86_64=19532, X86=19532] (17 patches)', '\t7.12.16 [versionCodes: ARM64_V8A=19611, ARMEABI_V7A=19611, X86_64=19611, X86=19611] (17 patches)']
+2027-01-02 14:22:13 CLI parsed compatible versions: ['19611 (7.12.16)', '19532 (7.12.14)']
+2027-01-02 14:22:15 📦 Using pre-downloaded tools from tools/hxreborn (2 files)
+2027-01-02 14:22:15 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-02 14:22:17 cli: INFO: Package name: ch.protonmail.android
+2027-01-02 14:22:17 cli: Most common compatible versions:
+2027-01-02 14:22:17 cli: 	7.12.14 [versionCodes: ARM64_V8A=19532, ARMEABI_V7A=19532, X86_64=19532, X86=19532] (17 patches)
+2027-01-02 14:22:17 cli: 	7.12.16 [versionCodes: ARM64_V8A=19611, ARMEABI_V7A=19611, X86_64=19611, X86=19611] (17 patches)
+2027-01-02 14:22:17 cli: 
+2027-01-02 14:22:17 list-versions for ch.protonmail.android took 2.1s
+2027-01-02 14:22:17 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: ch.protonmail.android', 'Most common compatible versions:', '\t7.12.14 [versionCodes: ARM64_V8A=19532, ARMEABI_V7A=19532, X86_64=19532, X86=19532] (17 patches)', '\t7.12.16 [versionCodes: ARM64_V8A=19611, ARMEABI_V7A=19611, X86_64=19611, X86=19611] (17 patches)']
+2027-01-02 14:22:17 CLI parsed compatible versions: ['19611 (7.12.16)', '19532 (7.12.14)']
+2027-01-02 14:22:24 APKPure history metadata status=200 package=ch.protonmail.android
+2027-01-02 14:22:24 APKPure history metadata found 20 release row(s) for ch.protonmail.android
+2027-01-02 14:22:24 ✓ APKPure resolved patch-required Android identity 19611 (7.12.16) -> 19611 (7.12.16) via history API
+2027-01-02 14:22:24 ✓ APKPure resolved patch-required Android identity 19532 (7.12.14) -> 19532 (7.12.14) via history API
+2027-01-02 14:22:24 🧩 Patch-compatible release identities for proton-mail: 19611 (7.12.16), 19532 (7.12.14)
+2027-01-02 14:22:31 📦 APK cache hit (GitHub): ch.protonmail.android 7.12.16 profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-02 14:22:32 Observed signer certificate SHA-256 for cached-proton-mail-v7.12.16.apk: dcc9439ec1a6c6a8d0203f3423ee42bcc8b970628e53cb73a0393f398dd5b853
+2027-01-02 14:22:33 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:22:33 🪪 Verified APK identity: package=ch.protonmail.android versionName=7.12.16 versionCode=19611
+2027-01-02 14:22:33 🧾 Recorded base APK source: proton-mail 7.12.16 -> GitHub Base APK Cache (restored from cache)
+2027-01-02 14:22:33 ⚡ Exact Base APK cache hit for proton-mail v7.12.16; skipping Google Play, Tailscale, and mirror providers
+2027-01-02 14:22:33 Downloaded proton-mail v7.12.16 from the provider chain into base-apk-input/proton-mail-hxreborn-arm64-v8a.apk
+EOF

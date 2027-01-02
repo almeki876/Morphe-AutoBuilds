@@ -1,0 +1,72 @@
+{
+  "app_name": "capcut",
+  "source": "kveld9",
+  "patch_source": "kveld9",
+  "source_name": "kveld9",
+  "version": "20.9.0",
+  "build_tools_version": "36.0.0",
+  "jdk_version": "21.0.13+2",
+  "status": "success",
+  "lifecycle_status": "success_full",
+  "requested_patches": [],
+  "requested_options": [],
+  "applying_count": 11,
+  "applied_patches": [
+    "Allow Asset Hosts",
+    "Block Telemetry & Trackers",
+    "Bypass GeoBlock Region Restriction",
+    "Remove Watermark",
+    "Skip Unsafe-Package Warning",
+    "Spoof Effects Platform & Device ID",
+    "Spoof Signature & Neutralize Tamper Checks",
+    "Unlock Premium",
+    "Unlock Premium Templates",
+    "Unlock Ultra HD Export",
+    "VPN & Proxy Compatibility"
+  ],
+  "excluded_patches": [],
+  "skipped_patches": [],
+  "disabled_patches": [],
+  "feature_failures": [
+    {
+      "name": "Disable Background Keepalive Services",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Remove Extra Language Assets",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "MicroG Support",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Remove Unused Native Libraries",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Disable CapCut Billing",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Use Alternate API Endpoints",
+      "reason": "[runtime-skipped-default] default"
+    },
+    {
+      "name": "Remove Ads",
+      "reason": "[runtime-skipped-default] default"
+    }
+  ],
+  "failed_patches": [],
+  "required_patches": [],
+  "required_failures": [],
+  "required_patches_satisfied": true,
+  "fully_applied": true,
+  "error_category": null,
+  "error_summary": null,
+  "output_apks": [
+    "capcut-arm64-v8a-kveld9-v20.9.0.apk"
+  ],
+  "output_package": "com.lemon.lvoverseas",
+  "output_version_code": 20900200
+}

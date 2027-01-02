@@ -1,0 +1,30 @@
+app=meta-ai
+source=muse-patches
+source_name=muse-patches
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53308958336
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-02 14:30:41 📦 Using pre-downloaded tools from tools/muse-patches (2 files)
+2027-01-02 14:30:44 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-02 14:30:45 cli: INFO: Package name: com.facebook.aura
+2027-01-02 14:30:45 cli: Most common compatible versions:
+2027-01-02 14:30:45 cli: 	21.0.0.30.138 [versionCodes: ARM64_V8A=1062601843, ARMEABI_V7A=1062601843, X86_64=1062601843, X86=1062601843] (6 patches)
+2027-01-02 14:30:45 cli: 
+2027-01-02 14:30:45 list-versions for com.facebook.aura took 4.2s
+2027-01-02 14:30:45 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.facebook.aura', 'Most common compatible versions:', '\t21.0.0.30.138 [versionCodes: ARM64_V8A=1062601843, ARMEABI_V7A=1062601843, X86_64=1062601843, X86=1062601843] (6 patches)']
+2027-01-02 14:30:45 CLI parsed compatible versions: ['1062601843 (21.0.0.30.138)']
+2027-01-02 14:30:57 APKPure history metadata status=200 package=com.facebook.aura
+2027-01-02 14:30:57 APKPure history metadata found 20 release row(s) for com.facebook.aura
+2027-01-02 14:30:57 ✓ APKPure resolved patch-required Android identity 1062601843 (21.0.0.30.138) -> 1062601843 (21.0.0.30.138) via history API
+2027-01-02 14:30:57 🧩 Patch-compatible release identities for meta-ai: 1062601843 (21.0.0.30.138)
+2027-01-02 14:31:00 📦 APK cache hit (GitHub): com.facebook.aura 21.0.0.30.138 profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-02 14:31:01 Observed signer certificate SHA-256 for cached-meta-ai-v21.0.0.30.138.apk: a16bbe0247a738bc8f09fef50d890dc177ec875a83a121f877329b1b89667e99
+2027-01-02 14:31:03 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:31:03 🪪 Verified APK identity: package=com.facebook.aura versionName=21.0.0.30.138 versionCode=1062601843
+2027-01-02 14:31:05 🧾 Recorded base APK source: meta-ai 21.0.0.30.138 -> GitHub Base APK Cache (restored from cache)
+2027-01-02 14:31:05 ⚡ Exact Base APK cache hit for meta-ai v21.0.0.30.138; skipping Google Play, Tailscale, and mirror providers
+2027-01-02 14:31:05 Downloaded meta-ai v21.0.0.30.138 from the provider chain into base-apk-input/meta-ai-muse-patches-arm64-v8a.apk
+EOF

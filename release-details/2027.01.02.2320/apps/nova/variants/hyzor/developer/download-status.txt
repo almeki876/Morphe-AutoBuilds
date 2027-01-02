@@ -1,0 +1,38 @@
+app=nova
+source=hyzor
+source_name=hyzor
+phase=Download
+status=success
+run=https://github.com/almeki876/Morphe-AutoBuilds/actions/runs/53308958336
+
+traceback_or_error_tail<<EOF
+===== Primary download =====
+2027-01-02 14:29:23 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hyzor/morphe-data (JAR-adjacent)
+2027-01-02 14:29:24 cli: INFO: Package name: com.teslacoilsw.launcher
+2027-01-02 14:29:24 cli: Most common compatible versions:
+2027-01-02 14:29:24 cli: 	90900 (9.0.9) [versionCodes: ARM64_V8A=90900, ARMEABI_V7A=90900, X86_64=90900, X86=90900] (5 patches)
+2027-01-02 14:29:24 cli: 
+2027-01-02 14:29:24 list-versions for com.teslacoilsw.launcher took 5.1s
+2027-01-02 14:29:24 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/tools/hyzor/morphe-data (JAR-adjacent)', 'INFO: Package name: com.teslacoilsw.launcher', 'Most common compatible versions:', '\t90900 (9.0.9) [versionCodes: ARM64_V8A=90900, ARMEABI_V7A=90900, X86_64=90900, X86=90900] (5 patches)']
+2027-01-02 14:29:24 CLI parsed compatible versions: ['90900 (9.0.9)']
+2027-01-02 14:29:25 📦 Using pre-downloaded tools from tools/hyzor (2 files)
+2027-01-02 14:29:25 cli: INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)
+2027-01-02 14:29:26 cli: INFO: Package name: com.teslacoilsw.launcher
+2027-01-02 14:29:26 cli: Most common compatible versions:
+2027-01-02 14:29:26 cli: 	90900 (9.0.9) [versionCodes: ARM64_V8A=90900, ARMEABI_V7A=90900, X86_64=90900, X86=90900] (5 patches)
+2027-01-02 14:29:26 cli: 
+2027-01-02 14:29:26 list-versions for com.teslacoilsw.launcher took 1.0s
+2027-01-02 14:29:26 CLI raw output lines: ['INFO: Morphe data root: /home/runner/work/Morphe-AutoBuilds/Morphe-AutoBuilds/morphe-data (JAR-adjacent)', 'INFO: Package name: com.teslacoilsw.launcher', 'Most common compatible versions:', '\t90900 (9.0.9) [versionCodes: ARM64_V8A=90900, ARMEABI_V7A=90900, X86_64=90900, X86=90900] (5 patches)']
+2027-01-02 14:29:26 CLI parsed compatible versions: ['90900 (9.0.9)']
+2027-01-02 14:29:31 APKPure history metadata status=200 package=com.teslacoilsw.launcher
+2027-01-02 14:29:31 APKPure history metadata found 20 release row(s) for com.teslacoilsw.launcher
+2027-01-02 14:29:31 ✓ APKPure resolved patch-required Android identity 90900 (9.0.9) -> 90900 (90900 (9.0.9)) via history API
+2027-01-02 14:29:31 🧩 Patch-compatible release identities for nova: 90900 (90900 (9.0.9))
+2027-01-02 14:29:34 📦 APK cache hit (GitHub): com.teslacoilsw.launcher 90900 (9.0.9) profile=aurora-google-play-arm64-v8a-generic-v1
+2027-01-02 14:29:35 Observed signer certificate SHA-256 for cached-nova-v90900-9.0.9.apk: 47f8423082f390616c1809262aa6df3a11449a7bd05800cedc3da6774bd4ee9b
+2027-01-02 14:29:36 Japanese resources: present (aapt resource configuration)
+2027-01-02 14:29:36 🪪 Verified APK identity: package=com.teslacoilsw.launcher versionName=90900 (9.0.9) versionCode=90900
+2027-01-02 14:29:37 🧾 Recorded base APK source: nova 90900 (9.0.9) -> GitHub Base APK Cache (restored from cache)
+2027-01-02 14:29:37 ⚡ Exact Base APK cache hit for nova v90900 (9.0.9); skipping Google Play, Tailscale, and mirror providers
+2027-01-02 14:29:37 Downloaded nova v90900 (9.0.9) from the provider chain into base-apk-input/nova-hyzor-arm64-v8a.apk
+EOF
