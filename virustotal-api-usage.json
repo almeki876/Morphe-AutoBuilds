@@ -9,15 +9,49 @@
     },
     "2026-12-26": {
       "by_source": {
-        "scan": 6
+        "recovery": 1,
+        "scan": 259
       },
-      "total": 6
+      "total": 260
+    },
+    "2026-12-27": {
+      "by_source": {
+        "scan": 40
+      },
+      "total": 40
+    },
+    "2026-12-28": {
+      "by_source": {
+        "recovery": 1,
+        "scan": 32
+      },
+      "total": 33
+    },
+    "2026-12-29": {
+      "by_source": {
+        "scan": 27
+      },
+      "total": 27
+    },
+    "2026-12-30": {
+      "by_source": {
+        "recovery": 2,
+        "scan": 17
+      },
+      "total": 19
+    },
+    "2026-12-31": {
+      "by_source": {
+        "scan": 18
+      },
+      "total": 18
     },
     "2027-01-01": {
       "by_source": {
-        "scan": 240
+        "recovery": 4,
+        "scan": 323
       },
-      "total": 240
+      "total": 327
     }
   },
   "fold_history": [
@@ -321,6 +355,160 @@
       "file": "zalo-kazexor/vt-usage-delta.json",
       "source": "scan",
       "tag": "2027.01.01.2314"
+    },
+    {
+      "count": 10,
+      "day": "2026-12-26",
+      "file": "recovery-2026.12.26.1614/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2026.12.26.1614"
+    },
+    {
+      "count": 7,
+      "day": "2026-12-26",
+      "file": "recovery-2026.12.26.1847/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2026.12.26.1847"
+    },
+    {
+      "count": 234,
+      "day": "2026-12-26",
+      "file": "recovery-2026.12.26.2035/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "count": 1,
+      "day": "2026-12-26",
+      "file": "recovery-2026.12.26.2035/vt-usage-delta.json",
+      "source": "recovery",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "count": 2,
+      "day": "2026-12-26",
+      "file": "recovery-2026.12.26.2313/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "count": 7,
+      "day": "2026-12-27",
+      "file": "recovery-2026.12.27.1042/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2026.12.27.1042"
+    },
+    {
+      "count": 1,
+      "day": "2026-12-27",
+      "file": "recovery-2026.12.27.1901/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2026.12.27.1901"
+    },
+    {
+      "count": 27,
+      "day": "2026-12-27",
+      "file": "recovery-2026.12.27.2316/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "count": 5,
+      "day": "2026-12-27",
+      "file": "recovery-2026.12.28.0247/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2026.12.28.0247"
+    },
+    {
+      "count": 9,
+      "day": "2026-12-28",
+      "file": "recovery-2026.12.28.2045/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2026.12.28.2045"
+    },
+    {
+      "count": 13,
+      "day": "2026-12-28",
+      "file": "recovery-2026.12.28.2315/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "count": 1,
+      "day": "2026-12-28",
+      "file": "recovery-2026.12.28.2315/vt-usage-delta.json",
+      "source": "recovery",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "count": 10,
+      "day": "2026-12-28",
+      "file": "recovery-2026.12.29.0841/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2026.12.29.0841"
+    },
+    {
+      "count": 19,
+      "day": "2026-12-29",
+      "file": "recovery-2026.12.29.0918/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2026.12.29.0918"
+    },
+    {
+      "count": 8,
+      "day": "2026-12-29",
+      "file": "recovery-2026.12.29.2316/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "count": 17,
+      "day": "2026-12-30",
+      "file": "recovery-2026.12.30.2319/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "count": 2,
+      "day": "2026-12-30",
+      "file": "recovery-2026.12.30.2319/vt-usage-delta.json",
+      "source": "recovery",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "count": 18,
+      "day": "2026-12-31",
+      "file": "recovery-2026.12.31.2317/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "count": 37,
+      "day": "2027-01-01",
+      "file": "recovery-2027.01.01.1102/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.01.1102"
+    },
+    {
+      "count": 3,
+      "day": "2027-01-01",
+      "file": "recovery-2027.01.01.1102/vt-usage-delta.json",
+      "source": "recovery",
+      "tag": "2027.01.01.1102"
+    },
+    {
+      "count": 46,
+      "day": "2027-01-01",
+      "file": "recovery-2027.01.01.1443/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.01.1443"
+    },
+    {
+      "count": 1,
+      "day": "2027-01-01",
+      "file": "recovery-2027.01.01.1443/vt-usage-delta.json",
+      "source": "recovery",
+      "tag": "2027.01.01.1443"
     }
   ],
   "last_fold_tag": "2027.01.01.2314",

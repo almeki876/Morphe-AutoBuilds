@@ -4,11 +4,31 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 2,
+          "last_seen": "2026-12-28",
+          "observations": 3,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "273a3a5e09dc720d3b3945162e724d9a69b21fc542bed7457f115966b145e8bc"
+          ]
+        }
+      }
+    },
+    "1dm": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "9f48b6b2741fe7e4f78ea7375f469e99086c07f45a6c7f38407f0483d2451ce7"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-27",
+          "last_seen": "2026-12-31",
+          "observations": 4,
+          "signer_sha256": [
+            "9f48b6b2741fe7e4f78ea7375f469e99086c07f45a6c7f38407f0483d2451ce7"
           ]
         }
       }
@@ -17,8 +37,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 1,
+          "last_seen": "2026-12-28",
+          "observations": 2,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "64a540def335ef350880cb6608c9265bb4cbf7fbde40d3d8c06aeb997c27635e"
@@ -28,10 +48,26 @@
     },
     "adguard": {
       "providers": {
+        "apkpure": {
+          "first_seen": "2026-12-28",
+          "last_seen": "2026-12-28",
+          "observations": 1,
+          "signer_sha256": [
+            "bdcc3c69c26d4627773ae6d7e7e5b2c89e94ed8dc02261525ff80ac4c9412db7"
+          ]
+        },
+        "github": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "bdcc3c69c26d4627773ae6d7e7e5b2c89e94ed8dc02261525ff80ac4c9412db7"
+          ]
+        },
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-13",
-          "observations": 2,
+          "last_seen": "2026-12-30",
+          "observations": 5,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "bdcc3c69c26d4627773ae6d7e7e5b2c89e94ed8dc02261525ff80ac4c9412db7"
@@ -43,8 +79,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 2,
+          "last_seen": "2026-12-27",
+          "observations": 3,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "b6dd0562256487fcd6c98cde137858ef50d9adb9f9cd2f1ca58c5357efdf0faf"
@@ -56,8 +92,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 1,
+          "last_seen": "2026-12-28",
+          "observations": 2,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "b6dd0562256487fcd6c98cde137858ef50d9adb9f9cd2f1ca58c5357efdf0faf"
@@ -82,8 +118,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 2,
+          "last_seen": "2026-12-31",
+          "observations": 5,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625"
@@ -95,8 +131,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 1,
+          "last_seen": "2026-12-28",
+          "observations": 2,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625"
@@ -106,10 +142,19 @@
     },
     "apple-music": {
       "providers": {
-        "unknown": {
-          "first_seen": "2027-01-01",
-          "last_seen": "2027-01-01",
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
           "observations": 1,
+          "signer_sha256": [
+            "771d8674d3d9837c9edf11b11873443998f19105abcecab425ed9b8e6fefff9b",
+            "88ba590ec2e1ea33c4458daf59489faee2cef297a9b4071e18cf82ef531100aa"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2027-01-01",
+          "observations": 7,
           "signer_sha256": [
             "771d8674d3d9837c9edf11b11873443998f19105abcecab425ed9b8e6fefff9b",
             "88ba590ec2e1ea33c4458daf59489faee2cef297a9b4071e18cf82ef531100aa"
@@ -122,7 +167,7 @@
         "unknown": {
           "first_seen": "2026-12-11",
           "last_seen": "2027-01-01",
-          "observations": 2,
+          "observations": 3,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "9e4143e4f02fc56050a48dbb11c6e04c55125cbd402bbc0ad587f327ccf60d55"
@@ -132,10 +177,18 @@
     },
     "booking": {
       "providers": {
-        "unknown": {
+        "google-play": {
           "first_seen": "2027-01-01",
           "last_seen": "2027-01-01",
           "observations": 1,
+          "signer_sha256": [
+            "6ac8c8a9e6f36e14e52a0a0515a36b7066e720a1b0c8a1b059e0781750a87199"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2027-01-01",
+          "last_seen": "2027-01-01",
+          "observations": 2,
           "signer_sha256": [
             "6ac8c8a9e6f36e14e52a0a0515a36b7066e720a1b0c8a1b059e0781750a87199"
           ]
@@ -159,8 +212,8 @@
       "providers": {
         "google-play": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 2,
+          "last_seen": "2026-12-29",
+          "observations": 3,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "9c2db70513515fdbfbbc585b3edf3d7123d4dc67c94ffd306361c1d79bbf18ac"
@@ -172,8 +225,8 @@
       "providers": {
         "google-play": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-15",
-          "observations": 3,
+          "last_seen": "2026-12-29",
+          "observations": 4,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "9c2db70513515fdbfbbc585b3edf3d7123d4dc67c94ffd306361c1d79bbf18ac"
@@ -185,11 +238,31 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 1,
+          "last_seen": "2026-12-28",
+          "observations": 2,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "90ce1b280bb7fdf06ac20635af15ff11e97d0c7eeeaaa295f247cad236ea1d3e"
+          ]
+        }
+      }
+    },
+    "capcut": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-28",
+          "observations": 2,
+          "signer_sha256": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-27",
+          "last_seen": "2026-12-31",
+          "observations": 3,
+          "signer_sha256": [
+            "6f33fd446f6e83a767d4fff9c19cecf76059814ea6a7ea71df1d0def2d75db31"
           ]
         }
       }
@@ -198,8 +271,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 1,
+          "last_seen": "2026-12-28",
+          "observations": 2,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "2bb643a3a90de0ec32e8e1ea8dcbfac612e85351e0d41b62bfe91c771b26b218"
@@ -209,10 +282,18 @@
     },
     "crunchyroll": {
       "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "1c2dbdd136487d30a37ee0ee380e615e8a2341c0f2ac91165199e54b744c7ec7"
+          ]
+        },
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 1,
+          "last_seen": "2026-12-29",
+          "observations": 4,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "1c2dbdd136487d30a37ee0ee380e615e8a2341c0f2ac91165199e54b744c7ec7"
@@ -222,10 +303,19 @@
     },
     "deepseek": {
       "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-27",
+          "observations": 2,
+          "signer_sha256": [
+            "1eecc46fdc2173437d70140f163aaa97941d41b04d91da3eb689aec4f339abeb",
+            "c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa"
+          ]
+        },
         "unknown": {
-          "first_seen": "2027-01-01",
+          "first_seen": "2026-12-26",
           "last_seen": "2027-01-01",
-          "observations": 1,
+          "observations": 6,
           "signer_sha256": [
             "1eecc46fdc2173437d70140f163aaa97941d41b04d91da3eb689aec4f339abeb",
             "c6893c5368f7b5122fecdafc6c4ecf49e0b3dc4e42bd166cdb646907788c7ffa"
@@ -238,7 +328,7 @@
         "unknown": {
           "first_seen": "2026-12-11",
           "last_seen": "2027-01-01",
-          "observations": 5,
+          "observations": 8,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "b4d251e979ea974d8f070feb5ab69fc4c2873f4e8add421ff63ad5f2789d63d4"
@@ -251,7 +341,7 @@
         "unknown": {
           "first_seen": "2026-12-11",
           "last_seen": "2027-01-01",
-          "observations": 5,
+          "observations": 11,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "1233ff6de4c70ef4d7deae54af15b167fc7cfd2539517bd2175870f3cb771731"
@@ -263,8 +353,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 1,
+          "last_seen": "2026-12-28",
+          "observations": 2,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "b925136f3ea7c0a1951690a1ab313910da81f40994a85342ec622888f1287051"
@@ -274,10 +364,27 @@
     },
     "facebook-lite": {
       "providers": {
-        "unknown": {
+        "apkpure": {
           "first_seen": "2027-01-01",
           "last_seen": "2027-01-01",
           "observations": 1,
+          "signer_sha256": [
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ]
+        },
+        "google-play": {
+          "first_seen": "2027-01-01",
+          "last_seen": "2027-01-01",
+          "observations": 1,
+          "signer_sha256": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2027-01-01",
+          "last_seen": "2027-01-01",
+          "observations": 2,
           "signer_sha256": [
             "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
           ]
@@ -301,8 +408,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 2,
+          "last_seen": "2026-12-27",
+          "observations": 3,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "2d20101d3a406316ab4331f75e1292e61b7981dc36e8084b2d2597ec407c3e05"
@@ -312,10 +419,19 @@
     },
     "gboard": {
       "providers": {
+        "google-play": {
+          "first_seen": "2026-12-28",
+          "last_seen": "2026-12-28",
+          "observations": 1,
+          "signer_sha256": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ]
+        },
         "unknown": {
           "first_seen": "2026-12-11",
           "last_seen": "2027-01-01",
-          "observations": 3,
+          "observations": 12,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
@@ -324,12 +440,32 @@
         }
       }
     },
+    "gemini": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 2,
+          "signer_sha256": [
+            "997c9c5d63e84a5024f308a615c4e4a87773a52073b0e1547a4d3b8b1081efa7"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-28",
+          "last_seen": "2026-12-31",
+          "observations": 2,
+          "signer_sha256": [
+            "997c9c5d63e84a5024f308a615c4e4a87773a52073b0e1547a4d3b8b1081efa7"
+          ]
+        }
+      }
+    },
     "github": {
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-14",
-          "observations": 3,
+          "last_seen": "2026-12-28",
+          "observations": 5,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "df08c9f2d809189d9d506497c15745a7395a41536efb433e3aee1aedbe11b261"
@@ -339,10 +475,28 @@
     },
     "gmail": {
       "providers": {
-        "unknown": {
-          "first_seen": "2027-01-01",
+        "apkmirror": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-29",
+          "observations": 3,
+          "signer_sha256": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ]
+        },
+        "google-play": {
+          "first_seen": "2026-12-26",
           "last_seen": "2027-01-01",
-          "observations": 1,
+          "observations": 6,
+          "signer_sha256": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-27",
+          "last_seen": "2027-01-01",
+          "observations": 6,
           "signer_sha256": [
             "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
             "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
@@ -350,12 +504,63 @@
         }
       }
     },
+    "google-camera": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ]
+        }
+      }
+    },
+    "google-docs": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 2,
+          "signer_sha256": [
+            "1d4f2ef662f8d086abe035e9f5c3ad34700baa831f3e7e32edab303effb8f156",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-27",
+          "last_seen": "2026-12-29",
+          "observations": 3,
+          "signer_sha256": [
+            "1d4f2ef662f8d086abe035e9f5c3ad34700baa831f3e7e32edab303effb8f156",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ]
+        }
+      }
+    },
     "google-maps": {
       "providers": {
-        "unknown": {
-          "first_seen": "2027-01-01",
+        "google-play": {
+          "first_seen": "2026-12-26",
           "last_seen": "2027-01-01",
-          "observations": 1,
+          "observations": 4,
+          "signer_sha256": [
+            "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
+            "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-29",
+          "last_seen": "2027-01-01",
+          "observations": 5,
           "signer_sha256": [
             "7ce83c1b71f3d572fed04c8d40c5cb10ff75e6d87d9df6fbd53f0468c2905053",
             "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
@@ -388,10 +593,19 @@
             "5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6"
           ]
         },
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-31",
+          "observations": 2,
+          "signer_sha256": [
+            "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a",
+            "5aad2bee6db95d17e05a08d7d1e64c10a1511879154483916b6ae6c7fd9cb0c6"
+          ]
+        },
         "unknown": {
           "first_seen": "2026-12-11",
           "last_seen": "2027-01-01",
-          "observations": 4,
+          "observations": 11,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a",
@@ -404,11 +618,43 @@
       "providers": {
         "google-play": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 2,
+          "last_seen": "2026-12-31",
+          "observations": 5,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "ad574faaeda5563e6778e74ca4a094ab7f759ab0879cb42e85215ad4eb3eb4e8"
+          ]
+        }
+      }
+    },
+    "google-translate": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-29",
+          "last_seen": "2026-12-31",
+          "observations": 2,
+          "signer_sha256": [
+            "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a"
+          ]
+        }
+      }
+    },
+    "grok": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "521bf5ce7c981faba4ebd86d23f778885537cad021bc107d8915d005e99f4a12"
           ]
         }
       }
@@ -428,10 +674,19 @@
     },
     "instagram": {
       "providers": {
-        "unknown": {
+        "google-play": {
           "first_seen": "2027-01-01",
           "last_seen": "2027-01-01",
           "observations": 1,
+          "signer_sha256": [
+            "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+            "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2027-01-01",
+          "last_seen": "2027-01-01",
+          "observations": 2,
           "signer_sha256": [
             "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
             "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
@@ -443,8 +698,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 1,
+          "last_seen": "2026-12-28",
+          "observations": 2,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "9c67d32ca3204ea78040f778acde0d08b1bc6a0f198805bd0bcfc392be5cc2f8"
@@ -454,12 +709,45 @@
     },
     "keepa": {
       "providers": {
-        "unknown": {
-          "first_seen": "2027-01-01",
-          "last_seen": "2027-01-01",
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
           "observations": 1,
           "signer_sha256": [
             "43329e3a67415def40f307e5a7b3343498db9a821f436785d0a5487c636b9bcd"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2027-01-01",
+          "observations": 7,
+          "signer_sha256": [
+            "43329e3a67415def40f307e5a7b3343498db9a821f436785d0a5487c636b9bcd"
+          ]
+        }
+      }
+    },
+    "kick": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "b12320227268c9c37e190b493120a7f6ce83c0e9a761f9213df677b58d095b73"
+          ]
+        }
+      }
+    },
+    "kimi": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-29",
+          "observations": 2,
+          "signer_sha256": [
+            "12d315dfaf119f44a08b9c2255d795722cc4850fd80024a27b977cdf87f0a69a",
+            "ffe237c0e032ca5d2ee217d685edf253382ac7c54316b5b7b7b099e40dbbec3b"
           ]
         }
       }
@@ -468,8 +756,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 1,
+          "last_seen": "2026-12-28",
+          "observations": 2,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "b2b90f2f5a3679186fb82a6fb8c07f5e6ab4b55ea01b5625b28a9b5549fc6988"
@@ -506,12 +794,40 @@
     },
     "locket": {
       "providers": {
+        "google-play": {
+          "first_seen": "2027-01-01",
+          "last_seen": "2027-01-01",
+          "observations": 1,
+          "signer_sha256": [
+            "f7dd2c755cbbdf342b216c453e76e2ffcb34d688e5f91499bec0341648cbcb16"
+          ]
+        },
         "unknown": {
           "first_seen": "2027-01-01",
           "last_seen": "2027-01-01",
-          "observations": 2,
+          "observations": 3,
           "signer_sha256": [
             "f7dd2c755cbbdf342b216c453e76e2ffcb34d688e5f91499bec0341648cbcb16"
+          ]
+        }
+      }
+    },
+    "macrodroid": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "b40e273464148c85227ce46ba360096bf405dd93d70c14668a83d205e59ffdb1"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-28",
+          "last_seen": "2026-12-28",
+          "observations": 1,
+          "signer_sha256": [
+            "b40e273464148c85227ce46ba360096bf405dd93d70c14668a83d205e59ffdb1"
           ]
         }
       }
@@ -520,8 +836,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 1,
+          "last_seen": "2026-12-28",
+          "observations": 2,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "b7f9372b649f4c9d03f4cbc74c37b218e94b03cdf95fd8142d76225fe62393d9"
@@ -531,6 +847,24 @@
     },
     "messenger": {
       "providers": {
+        "apkpure": {
+          "first_seen": "2027-01-01",
+          "last_seen": "2027-01-01",
+          "observations": 1,
+          "signer_sha256": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ]
+        },
+        "google-play": {
+          "first_seen": "2027-01-01",
+          "last_seen": "2027-01-01",
+          "observations": 2,
+          "signer_sha256": [
+            "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+            "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+          ]
+        },
         "unknown": {
           "first_seen": "2027-01-01",
           "last_seen": "2027-01-01",
@@ -545,9 +879,9 @@
     "meta-ai": {
       "providers": {
         "google-play": {
-          "first_seen": "2027-01-01",
+          "first_seen": "2026-12-26",
           "last_seen": "2027-01-01",
-          "observations": 1,
+          "observations": 3,
           "signer_sha256": [
             "a16bbe0247a738bc8f09fef50d890dc177ec875a83a121f877329b1b89667e99"
           ]
@@ -556,10 +890,19 @@
     },
     "mi-fitness": {
       "providers": {
-        "unknown": {
-          "first_seen": "2027-01-01",
-          "last_seen": "2027-01-01",
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
           "observations": 1,
+          "signer_sha256": [
+            "3fb18466b99ce7dcf5b85d4c326d88b04e076671a01259a143969905d54e0f1a",
+            "b031fe98a4dbb0d4d82661787f25de643182b378e9ef632d8adea75aab58f2d8"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2027-01-01",
+          "observations": 9,
           "signer_sha256": [
             "3fb18466b99ce7dcf5b85d4c326d88b04e076671a01259a143969905d54e0f1a",
             "b031fe98a4dbb0d4d82661787f25de643182b378e9ef632d8adea75aab58f2d8"
@@ -572,7 +915,7 @@
         "unknown": {
           "first_seen": "2026-12-11",
           "last_seen": "2027-01-01",
-          "observations": 5,
+          "observations": 11,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "8a4d4121f541e3644c1fd1e5c3502eb4bea49792cafd26e600d413cd1f10851f"
@@ -582,10 +925,19 @@
     },
     "netflix": {
       "providers": {
-        "unknown": {
-          "first_seen": "2027-01-01",
-          "last_seen": "2027-01-01",
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
           "observations": 1,
+          "signer_sha256": [
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b",
+            "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-27",
+          "last_seen": "2027-01-01",
+          "observations": 7,
           "signer_sha256": [
             "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b",
             "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91"
@@ -598,7 +950,7 @@
         "unknown": {
           "first_seen": "2026-12-11",
           "last_seen": "2027-01-01",
-          "observations": 5,
+          "observations": 8,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b"
@@ -606,12 +958,42 @@
         }
       }
     },
+    "niconico": {
+      "providers": {
+        "apkpure": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "3539778e94bb31d6ed0e6b067149339436ffd89c3f932ec8760994536dc7720d",
+            "47e3154e4210ddd9d2e6abcc353cf49cdfb8d2734b32970dc41e97468853cfae"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-30",
+          "last_seen": "2026-12-30",
+          "observations": 1,
+          "signer_sha256": [
+            "3539778e94bb31d6ed0e6b067149339436ffd89c3f932ec8760994536dc7720d",
+            "47e3154e4210ddd9d2e6abcc353cf49cdfb8d2734b32970dc41e97468853cfae"
+          ]
+        }
+      }
+    },
     "ninja-vpn": {
       "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-28",
+          "observations": 2,
+          "signer_sha256": [
+            "55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2"
+          ]
+        },
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 1,
+          "last_seen": "2026-12-29",
+          "observations": 2,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "55be01db516cc19f5dc37163f9908216e1a3b2186e5e2df1c2f6bc72ee571bc2"
@@ -621,10 +1003,18 @@
     },
     "nova": {
       "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-27",
+          "observations": 2,
+          "signer_sha256": [
+            "47f8423082f390616c1809262aa6df3a11449a7bd05800cedc3da6774bd4ee9b"
+          ]
+        },
         "unknown": {
           "first_seen": "2026-12-11",
           "last_seen": "2027-01-01",
-          "observations": 2,
+          "observations": 4,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "47f8423082f390616c1809262aa6df3a11449a7bd05800cedc3da6774bd4ee9b"
@@ -634,6 +1024,14 @@
     },
     "obsidian": {
       "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "f6eec988e36eed4e9165b5b4bf2083ec1b1cf26611fabb01db4d4aa75735d999"
+          ]
+        },
         "unknown": {
           "first_seen": "2027-01-01",
           "last_seen": "2027-01-01",
@@ -646,10 +1044,18 @@
     },
     "outlook": {
       "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-30",
+          "observations": 2,
+          "signer_sha256": [
+            "cc66de496bc68a04cfcdc4db906b602a1a3ee916af6c4b3e772ac2755190f50f"
+          ]
+        },
         "unknown": {
-          "first_seen": "2027-01-01",
+          "first_seen": "2026-12-26",
           "last_seen": "2027-01-01",
-          "observations": 1,
+          "observations": 6,
           "signer_sha256": [
             "cc66de496bc68a04cfcdc4db906b602a1a3ee916af6c4b3e772ac2755190f50f"
           ]
@@ -658,10 +1064,18 @@
     },
     "perplexity": {
       "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-30",
+          "observations": 2,
+          "signer_sha256": [
+            "b5c7a5c959b1626fb0e77bc5b72e8c394ab5c2671702a8ddf10b9bdbb0bf6d18"
+          ]
+        },
         "unknown": {
-          "first_seen": "2027-01-01",
+          "first_seen": "2026-12-26",
           "last_seen": "2027-01-01",
-          "observations": 1,
+          "observations": 6,
           "signer_sha256": [
             "b5c7a5c959b1626fb0e77bc5b72e8c394ab5c2671702a8ddf10b9bdbb0bf6d18"
           ]
@@ -672,8 +1086,8 @@
       "providers": {
         "google-play": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 2,
+          "last_seen": "2026-12-31",
+          "observations": 5,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "6064bcc95bb6ed5201c34e96af454a6c365256898918f540be4bd17e7d24a5f1"
@@ -683,10 +1097,18 @@
     },
     "photoshop-mix": {
       "providers": {
+        "apkpure": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-31",
+          "observations": 3,
+          "signer_sha256": [
+            "1f6fc38867acb7c706925c6d23333077264a583bd92b0353396431dca837bb96"
+          ]
+        },
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 2,
+          "last_seen": "2026-12-31",
+          "observations": 5,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "1f6fc38867acb7c706925c6d23333077264a583bd92b0353396431dca837bb96"
@@ -698,8 +1120,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 2,
+          "last_seen": "2026-12-31",
+          "observations": 5,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "e9408c92d2d2eaa8e37f32cc065111c8cef1f926e753f5842b772c49f996d9fb"
@@ -712,7 +1134,7 @@
         "unknown": {
           "first_seen": "2026-12-11",
           "last_seen": "2027-01-01",
-          "observations": 4,
+          "observations": 9,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625"
@@ -725,7 +1147,7 @@
         "unknown": {
           "first_seen": "2026-12-11",
           "last_seen": "2027-01-01",
-          "observations": 9,
+          "observations": 12,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625"
@@ -735,10 +1157,18 @@
     },
     "proton-mail": {
       "providers": {
+        "google-play": {
+          "first_seen": "2026-12-30",
+          "last_seen": "2026-12-30",
+          "observations": 1,
+          "signer_sha256": [
+            "dcc9439ec1a6c6a8d0203f3423ee42bcc8b970628e53cb73a0393f398dd5b853"
+          ]
+        },
         "unknown": {
           "first_seen": "2026-12-11",
           "last_seen": "2027-01-01",
-          "observations": 5,
+          "observations": 10,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "dcc9439ec1a6c6a8d0203f3423ee42bcc8b970628e53cb73a0393f398dd5b853"
@@ -748,12 +1178,68 @@
     },
     "readera": {
       "providers": {
-        "unknown": {
-          "first_seen": "2027-01-01",
-          "last_seen": "2027-01-01",
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
           "observations": 1,
           "signer_sha256": [
             "a3b29668ba532a0ceb0c61392a026ab9534278ba2248fdb6130a6326c21bb852"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2027-01-01",
+          "observations": 7,
+          "signer_sha256": [
+            "a3b29668ba532a0ceb0c61392a026ab9534278ba2248fdb6130a6326c21bb852"
+          ]
+        }
+      }
+    },
+    "samsung-internet": {
+      "providers": {
+        "apkmirror": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-27",
+          "observations": 2,
+          "signer_sha256": [
+            "34df0e7a9f1cf1892e45c056b4973cd81ccf148a4050d11aea4ac5a65f900a42"
+          ]
+        },
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-27",
+          "observations": 3,
+          "signer_sha256": [
+            "34df0e7a9f1cf1892e45c056b4973cd81ccf148a4050d11aea4ac5a65f900a42"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-27",
+          "observations": 3,
+          "signer_sha256": [
+            "34df0e7a9f1cf1892e45c056b4973cd81ccf148a4050d11aea4ac5a65f900a42"
+          ]
+        }
+      }
+    },
+    "samsung-keyboard": {
+      "providers": {
+        "apkmirror": {
+          "first_seen": "2026-12-27",
+          "last_seen": "2026-12-27",
+          "observations": 2,
+          "signer_sha256": [
+            "34df0e7a9f1cf1892e45c056b4973cd81ccf148a4050d11aea4ac5a65f900a42"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-30",
+          "observations": 6,
+          "signer_sha256": [
+            "34df0e7a9f1cf1892e45c056b4973cd81ccf148a4050d11aea4ac5a65f900a42"
           ]
         }
       }
@@ -762,8 +1248,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 1,
+          "last_seen": "2026-12-28",
+          "observations": 2,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "afe37fe1ef44c17d661e2ab04c77ee7284ff9540d568ba9a1df56f5f59ceae12"
@@ -771,12 +1257,60 @@
         }
       }
     },
+    "shazam": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "bffeb14903fbc92fffe6404a3654098a3f85c81a3513afd5dceac121cd678d1c"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-28",
+          "last_seen": "2026-12-30",
+          "observations": 2,
+          "signer_sha256": [
+            "bffeb14903fbc92fffe6404a3654098a3f85c81a3513afd5dceac121cd678d1c"
+          ]
+        }
+      }
+    },
+    "shein": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "be886afbc7a9a11de152974fbb028c8a7bb83a456253602a18c713c93fe7e520"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-27",
+          "last_seen": "2026-12-31",
+          "observations": 5,
+          "signer_sha256": [
+            "be886afbc7a9a11de152974fbb028c8a7bb83a456253602a18c713c93fe7e520"
+          ]
+        }
+      }
+    },
     "simeji": {
       "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-28",
+          "observations": 2,
+          "signer_sha256": [
+            "4e5a78c0450316e38afab3ecb6bac9932c095f2b34360c40129857b78657e24f"
+          ]
+        },
         "unknown": {
-          "first_seen": "2027-01-01",
+          "first_seen": "2026-12-30",
           "last_seen": "2027-01-01",
-          "observations": 1,
+          "observations": 3,
           "signer_sha256": [
             "4e5a78c0450316e38afab3ecb6bac9932c095f2b34360c40129857b78657e24f"
           ]
@@ -800,8 +1334,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-14",
-          "observations": 2,
+          "last_seen": "2026-12-30",
+          "observations": 4,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "dbc3effb13da2f7447a07f29b9e9c605e301d001196301897a1656c75b22de60"
@@ -811,10 +1345,18 @@
     },
     "soundcloud": {
       "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
+          ]
+        },
         "unknown": {
           "first_seen": "2026-12-11",
           "last_seen": "2027-01-01",
-          "observations": 2,
+          "observations": 11,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "aff930d671fa0a57b8c41d1678cc2a8ea717075a74e346942a140afa441339d2"
@@ -824,6 +1366,14 @@
     },
     "speedtest": {
       "providers": {
+        "google-play": {
+          "first_seen": "2026-12-28",
+          "last_seen": "2026-12-28",
+          "observations": 1,
+          "signer_sha256": [
+            "2033a8e5fd016f338d4a6e4f48c77e40545311298a07347217e0e8e72dd0edcb"
+          ]
+        },
         "unknown": {
           "first_seen": "2026-12-11",
           "last_seen": "2026-12-11",
@@ -837,12 +1387,80 @@
     },
     "spotify": {
       "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2027-01-01",
+          "observations": 2,
+          "signer_sha256": [
+            "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ]
+        },
         "unknown": {
           "first_seen": "2027-01-01",
           "last_seen": "2027-01-01",
-          "observations": 1,
+          "observations": 2,
           "signer_sha256": [
             "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+          ]
+        }
+      }
+    },
+    "swift-backup": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "6e87d8d34d55d88d3fe5b96b6b0de14b117d91c57a007c06a969d45b3d920136"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-30",
+          "observations": 10,
+          "signer_sha256": [
+            "6e87d8d34d55d88d3fe5b96b6b0de14b117d91c57a007c06a969d45b3d920136"
+          ]
+        }
+      }
+    },
+    "swiftkey": {
+      "providers": {
+        "google-play": {
+          "first_seen": "2026-12-27",
+          "last_seen": "2026-12-27",
+          "observations": 1,
+          "signer_sha256": [
+            "0ad0088dfb347a8a515f2d13b17a561d5c3f9773438a207241bae7483c99b76f"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-29",
+          "last_seen": "2026-12-29",
+          "observations": 1,
+          "signer_sha256": [
+            "0ad0088dfb347a8a515f2d13b17a561d5c3f9773438a207241bae7483c99b76f"
+          ]
+        }
+      }
+    },
+    "telegram": {
+      "providers": {
+        "apkmirror": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "49c1522548ebacd46ce322b6fd47f6092bb745d0f88082145caf35e14dcc38e1"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-27",
+          "observations": 3,
+          "signer_sha256": [
+            "49c1522548ebacd46ce322b6fd47f6092bb745d0f88082145caf35e14dcc38e1"
           ]
         }
       }
@@ -851,8 +1469,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-13",
-          "observations": 2,
+          "last_seen": "2026-12-27",
+          "observations": 3,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "5367570bad488d8da6a0fab78d9766a1a4c23c3c70fac0ad2e91c8f0bd58b432",
@@ -863,6 +1481,14 @@
     },
     "tiktok": {
       "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-31",
+          "observations": 2,
+          "signer_sha256": [
+            "9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"
+          ]
+        },
         "unknown": {
           "first_seen": "2026-12-11",
           "last_seen": "2026-12-14",
@@ -876,10 +1502,18 @@
     },
     "truth-social": {
       "providers": {
-        "unknown": {
-          "first_seen": "2027-01-01",
-          "last_seen": "2027-01-01",
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
           "observations": 1,
+          "signer_sha256": [
+            "aa76b99562402c60ede1b36dd2b6807fc9f280bf5884cbb167694c227d7171e7"
+          ]
+        },
+        "unknown": {
+          "first_seen": "2026-12-27",
+          "last_seen": "2027-01-01",
+          "observations": 6,
           "signer_sha256": [
             "aa76b99562402c60ede1b36dd2b6807fc9f280bf5884cbb167694c227d7171e7"
           ]
@@ -890,8 +1524,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 2,
+          "last_seen": "2026-12-27",
+          "observations": 3,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "39ac9c821ad2d605e4849f066e8aad3cca27d5e13eb03ad8755be234a2985dfd"
@@ -899,8 +1533,28 @@
         }
       }
     },
+    "tver": {
+      "providers": {
+        "apkpure": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-26",
+          "observations": 1,
+          "signer_sha256": [
+            "1a3e325f68ded242ed7393b0179bd73a9e865fbb87460a4e244b630636344cc1"
+          ]
+        }
+      }
+    },
     "twitch": {
       "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-27",
+          "observations": 2,
+          "signer_sha256": [
+            "1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53"
+          ]
+        },
         "unknown": {
           "first_seen": "2026-12-11",
           "last_seen": "2026-12-11",
@@ -917,7 +1571,7 @@
         "unknown": {
           "first_seen": "2026-12-11",
           "last_seen": "2027-01-01",
-          "observations": 5,
+          "observations": 7,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53"
@@ -928,12 +1582,11 @@
     "windscribe-vpn": {
       "providers": {
         "unknown": {
-          "first_seen": "2026-12-11",
-          "last_seen": "2026-12-13",
-          "observations": 2,
-          "seeded_from": "release-details download-status logs",
+          "first_seen": "2026-12-28",
+          "last_seen": "2026-12-28",
+          "observations": 1,
           "signer_sha256": [
-            "932dd4e6fc65a076fdfa37e92a47269f34753e0bd5d8fe7ffe0ad0743c0bc5fe"
+            "9fb357ca2d7f0acc7b3121985534490d0aa70f5dc61ca8ec593f3da1e9cd339b"
           ]
         }
       }
@@ -951,8 +1604,8 @@
         },
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-14",
-          "observations": 2,
+          "last_seen": "2026-12-28",
+          "observations": 4,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "487e861a84064f74742069e3062759f273f3909ed7ff242d37e8206aa3082663"
@@ -964,8 +1617,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-11",
-          "observations": 1,
+          "last_seen": "2026-12-28",
+          "observations": 2,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "b925136f3ea7c0a1951690a1ab313910da81f40994a85342ec622888f1287051"
@@ -977,8 +1630,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-15",
-          "observations": 4,
+          "last_seen": "2026-12-29",
+          "observations": 8,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "643990878d3ca83952a5be5f3e58d9f8bb6cdc57bf0f228700212071c68db3d7"
@@ -1016,8 +1669,8 @@
       "providers": {
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-15",
-          "observations": 20,
+          "last_seen": "2026-12-31",
+          "observations": 28,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "3d7a1223019aa39d9ea0e3436ab7c0896bfb4fb679f4de5fe7c23f326c8f994a",
@@ -1028,10 +1681,19 @@
     },
     "youtube-music": {
       "providers": {
+        "google-play": {
+          "first_seen": "2026-12-26",
+          "last_seen": "2026-12-31",
+          "observations": 8,
+          "signer_sha256": [
+            "6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1",
+            "a2a1ad7ba7f41dfca4514e2afeb90691719af6d0fdbed4b09bbf0ed897701ceb"
+          ]
+        },
         "unknown": {
           "first_seen": "2026-12-11",
-          "last_seen": "2026-12-15",
-          "observations": 17,
+          "last_seen": "2026-12-28",
+          "observations": 20,
           "seeded_from": "release-details download-status logs",
           "signer_sha256": [
             "6a2f65ec694a6a632acdcb5080912a565f903d4b8d83f0eb8e44fbdf2660d8e1",
@@ -1042,10 +1704,18 @@
     },
     "zalo": {
       "providers": {
+        "google-play": {
+          "first_seen": "2027-01-01",
+          "last_seen": "2027-01-01",
+          "observations": 3,
+          "signer_sha256": [
+            "d86efe151e09bf4ca8440cb3bfa0a81be2544f70c78587daf0266dfca2fa25df"
+          ]
+        },
         "unknown": {
           "first_seen": "2027-01-01",
           "last_seen": "2027-01-01",
-          "observations": 1,
+          "observations": 2,
           "signer_sha256": [
             "d86efe151e09bf4ca8440cb3bfa0a81be2544f70c78587daf0266dfca2fa25df"
           ]
@@ -1053,7 +1723,20 @@
       }
     }
   },
-  "changes": [],
+  "changes": [
+    {
+      "app": "facebook-lite",
+      "date": "2027-01-01",
+      "observed_signer_sha256": [
+        "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+      ],
+      "provider": "google-play",
+      "recorded_signer_sha256": [
+        "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27",
+        "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+      ]
+    }
+  ],
   "fold_history": [
     {
       "fp": "ee94b9ea0372d1de64dcfad2cc05bf976fa5ee31d349ebb4581c91facc399b2a",
@@ -1202,6 +1885,1362 @@
     {
       "fp": "f4da05d4738e2fd582b94594db0fe0a5d11ed14825de585366b7e1e38b5ea6b6",
       "tag": "2027.01.01.2314"
+    },
+    {
+      "fp": "1ad67f9fbba1872ac37f4818922ca7a059bb2c1ca25c32e428e20e2d9a988b97",
+      "tag": "2026.12.26.1614"
+    },
+    {
+      "fp": "1a0d494db371c5f1282cbf6adbc9a56ccae5bade294eb925347fba52048ce2f9",
+      "tag": "2026.12.26.1833"
+    },
+    {
+      "fp": "af2b35627464f4267fe43cfeb6a7aeb6e551007d71414ada7fdd20e99fedf386",
+      "tag": "2026.12.26.1833"
+    },
+    {
+      "fp": "ce65f5108c6445ffdbfdbc7f6162226ede285860fe4c8bdc972e966d33cd422f",
+      "tag": "2026.12.26.1833"
+    },
+    {
+      "fp": "3e8cbb485dfdec467adad5c4e44dd2a8d313d93bcfe8d271eca8faffa98bdd72",
+      "tag": "2026.12.26.1847"
+    },
+    {
+      "fp": "b294cdb2909e6d0464c20d02bbb9889a9aa599595b94e4abab11e58f52523672",
+      "tag": "2026.12.26.1847"
+    },
+    {
+      "fp": "19f4381f55637b2b491f0fd0d67df71a6ac6f38b3a0e3727bd15f0ec41b9c42f",
+      "tag": "2026.12.26.1908"
+    },
+    {
+      "fp": "177a641adc03ca0cc25cf23fa884c73e180e2182e2355321cadc0e70f91921e4",
+      "tag": "2026.12.26.1924"
+    },
+    {
+      "fp": "7d5fd4528c1da0d811537d7de66a423b354fe5cf73c64d5cc5a631197cdc4cf6",
+      "tag": "2026.12.26.1924"
+    },
+    {
+      "fp": "1bb0747852ffc104f2f8f1e29f87c6bbb22ba7b0b89d22c5a71c3eaed1216436",
+      "tag": "2026.12.26.2015"
+    },
+    {
+      "fp": "014f2b03bb3f2ce1abf9e8044e8ee6d8ecb28e981802e7b3038314262eafb971",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "0417386373deafbad04f1294bce30b9569b3f7830a3081ccf7590a3ab0c684b7",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "078edcca49cc143ba7e814b190f896fe6b1621b9609bb7e747a79f9424551457",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "0f73eb38a349098a20bee1c06dc2a2fc7a198c7062b31d1fbf5b816b31c99e3b",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "25a9870812505ed0e44b19f055bef4faf5444a29ea5b1447b5e868486f2c0c5c",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "2f2a2a4e1d06b54d2fb78b182ed8911759693b23fa4e014664194774faa875ba",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "30298fc909de50d199943d2c1e30daf6286bd37dbe1af7191237149765d7dd97",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "35b89a6954549e379c4305cceb0ba4e23c86313949ee59b0815635c50f27ce04",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "3b2412d35f908fbb905638384a23ef9cf2a9025e272819be4c48daa6960e8e1d",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "4243ba9c67959bad74d0ea999303f15fd868b7a2d3af2112198e865f354482d1",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "459fd6d194fe42ec623698c03ba1860e35cf9fde87642c9285637c17d3eded57",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "478668166dd1c71cb6c8bd0c1b67c2aa00a58f7f4cce4b7d9412cb7f0125cb70",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "4c4024bcfc59f2489f78349c57f548e8d8a89607b8a3f02e6d46f9da4303a640",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "4e9e8b25a89fa0298d41888ff4101e0e1012ffc6d1157d458d0ecf07d6529cf0",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "5143d6e73c684742eed33dabab2d56f7c6ea2aa1e7ca84a0583d04a62d770d76",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "5338a3b136b730a99ee9968fce69291a2fcc356bc05ded58bc07edde909d0c69",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "634cd78df18170791b89898b6997a0561831e47da650c09cc2c37bbddeb9c4e1",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "6a2c29d3bfdb0ca70240f7db7eb06be1e25337640afab7e2cfecf14d6b9873e9",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "6ac8318913e8c36b7d7f69d56304287ef072e8c6dfafaa931e18f6b14dc0e122",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "6f1bd2e692836e4c4cd99e6db1287a04a8f38bede2a1a6969785499b3093032e",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "7206a3804b63c220e095ebfb8de449a8f9a52e1a24f1858e1015e31b42097f81",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "79be43c37c9bc3bd72933f3210a127ef8e2cfb7f06ed71f6ebd72a9f7fe51d8d",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "7ad093e4b88e75f31b273a0201836ce57922b0325f5c4b39fa8da47fc66b2f01",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "7b325cf3f5cf4713708fdfc62b4f5af33213b9a1e7afa364c791d60be54efdb4",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "8091eec249a2a0c472cbd6d23d98db9681d70fb0a3834868b967d13c3993456f",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "8ebed61ada9236c58e327a4559a1b7f6047e35a6e1c3d28e13c7ba0645460339",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "92dc4cd3b0a4c7468889247630b886b615c61aa05907fdaf586ce9ebf18436a6",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "a1614f04fff957a376844795cfd1194c3d6952a9f227987eaecd75ee6d3ff4ec",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "a26280bf26e80468d3de7699a0bbd739f6884de0d36cf0b097703f45349591fa",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "ab9018306b3972c474db340a54e790933153c52ed6e1dc99280751d2b3493e5d",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "b451a56c4c2ea751a91275369be48f818e6be1a5695de1b0fa6f4b8e47937765",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "b5582eea974b53202cf4a225c043a554eb49dee24132c976189751fffe44241d",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "b5b7c487d81f3749890a2965f722c79bcf0ad6cc8fa5fa293797630f10593a67",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "b9fb3984593a6bb6d72238f11c795d1b93145d94d62c8845b728cd9c1f16f682",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "cbbdc0612d399159c78c0e1c147068e42855253ab351b5563311981c87719cdc",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "d90f596b809d574190866636bad31ef991734d05b2f03997c01d773541827067",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "dba6533e90d51d3722ab73ffd14aa5531a4d219e1d0e83690e158a5216f28a3d",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "deaa650675a8d55b6357ff03906bc30528975073e8793a232c5092ba2dc3b876",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "e1f9e89878dc13e0fd9f6ad2cb98d8244451308d35aef57ab292f02ba39d6b26",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "e2db3832c1cc776ce6b2d7ff8c378d0b35dc142de99e0419ba32e5e111d214a7",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "e760026d5dc7b3199e93d65785bbf45bbb38f0a90841c3edd499953342bf9d2e",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "f0c30e32a51edf55e3dc0070cfaa018691d880387efaa3158845be34b8c89d39",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "f7f749e421a34d954f598b29ceadf41718932e3f0bce94486a589291b24cccb0",
+      "tag": "2026.12.26.2035"
+    },
+    {
+      "fp": "1f2c677aa1939fc9c7dcd3fc5ad4a2efe9cadf9ab1f1f052a3eda4a35131d5c4",
+      "tag": "2026.12.26.2229"
+    },
+    {
+      "fp": "3ab4528b7c8829d3e8c66c2401a958eca27ea12c42db25b6b187d4ff03106971",
+      "tag": "2026.12.26.2229"
+    },
+    {
+      "fp": "74caf8e61387285af3fe43bb22cbc7d6b2616b9897cd7502d29d28d84428e6d2",
+      "tag": "2026.12.26.2229"
+    },
+    {
+      "fp": "db61345f717bc13b3fd687b9d44fd8f769ea1ecb5d53f765220aa1e377a8c6cf",
+      "tag": "2026.12.26.2229"
+    },
+    {
+      "fp": "017b6b5d29f37ecf191002bd94efda6ba2872737b1925def498861738e175442",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "1041c6709dbc1146e135adba02fe21472253a1c4509badb4dadbf106a8f3d6bf",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "11f710dbc9b7dbb4c3f22c2c8eff1f5151167d072203b88a2804b14782201e1d",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "15ef2c720d3971093b37fabfd7e79d6b00e826504376a796ea07a8b88a0d7517",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "2774c6a73ccbc6dea52694e3b2be09ffd166f4cc8336f46e747b3dabe27a3e8c",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "28405dbe0adbcfec295b8e5fc5d85ffebe283bfd3e44a53bcc15a65197fc2157",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "32b939a5f608eae8b4afb5fd118dcb12218afa95b870673001f51409920b055d",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "32f835cefa7fb535dc1a4dd93b9699f7ed3a59048a7254b44d8d090080d43241",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "39333243037ea22e35cc730db44a39cb82fa2b70b62cd78b6b2588f6abe381ba",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "438a45ad5eb33f1d03e68d47e18d88e924d4c94694d632c27eea116898bcebc2",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "4600565b73fe2bacb1ce05131b73b8a1b5e7840a7bd48687f3728e49d4a0d986",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "563606029bb99f949423ede9a1697629588ace0eba8f65d2e916be0b28d33f32",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "5e71fe2556277d5547d361aedf3526c57e1b6df2f0979f75e376f2984dd2f503",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "6c1a6c64265096402767315f885a2ce13b441b6bc2e0361900ca41f99590dc6a",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "7abdf7037cb86c7f59bf0641d32dde8ade1672d91bcdf85565922fd0558a7b97",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "862be9190938866812b28412b2c3f2c5935bf8e81dea7750506468cb8d74b605",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "8832d0bcc67ad5dc3d390fd9c175733122f50201bab881e7640f4e165f58be60",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "88e9285ff9531afeddaa2b4ed5b62667b8c977b90775c8042428bc715458b48b",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "8b71a62211f87b0fdb4c09a27f81dc96b717aeba4b229c2886530b19ec96ecd4",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "8f18e6f13e74653b5bebfe3419baf18380b87a01384766d46bccb1cbe11d25f1",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "9684e30b25ad79597f4e17642c4a483c3b01cc01320719aeb9eded5a6d5bdb7b",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "9a4e94f7769ddcb00acfc37d49045298e99c997d40eaa4c75ebcde8d181851bf",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "a8ea84eae889c07397e55a05bb73f984091d238c74b99eb45b10547a12aba0fd",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "ab03706cda2a4420fb834c46e670f80d28744a89c95d7b6e82f35eeb4cf41433",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "b3c40fae1eb0fc98a3375460823ff1658deb5833427c14e9ae281659167cf3dd",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "d80411b7bc794a3bea447d8d93b92d654e1a165b60c4f8d774270a9d12089b44",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "d99e3de4dabf615c9ce08e335fd4960ac90fdf1395e45960f445ec0ed3de086b",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "e6281b6c1ee8554040b2f6eb2f6d2adcaaa462468d8a1202f3cd0268eda3c7b0",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "e73e061c84e320103d298cbf47541241e4a89d66987ecd2f54e041fee9bf2f03",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "ea944403d207474110b58592f613d48bfa994d37f9509c67dc97d7bb248a529a",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "f9bd1899315ae9ddabb883df43127d0ee0564ddb733fdbba55e616d9db73d716",
+      "tag": "2026.12.26.2313"
+    },
+    {
+      "fp": "48c04e3f7ad7505ae89b8acae60eebede96e7062b7ddd1b2d3ec1c44eadbdb73",
+      "tag": "2026.12.27.1018"
+    },
+    {
+      "fp": "78a613116b318449cba883266e25f3d679a4d234769187d351ab03494484ddf5",
+      "tag": "2026.12.27.1018"
+    },
+    {
+      "fp": "f7ee6bb85645343959703d2bb08cdcb6030ebc4641a2be30af5dfb8294ec0def",
+      "tag": "2026.12.27.1018"
+    },
+    {
+      "fp": "0719937ead934bcfa27794be02061ab4eda00f13e8be3fe41f02f73ed5dcabf3",
+      "tag": "2026.12.27.1042"
+    },
+    {
+      "fp": "45d82f1138c8bc8fecddfd5ee19836637e4b9f521df1e9070c9ef7f8cfd1d4ce",
+      "tag": "2026.12.27.1059"
+    },
+    {
+      "fp": "6537e9517c2331476c7779d450ad268ff72b85b8fb64d2c39e03b750f093f226",
+      "tag": "2026.12.27.1059"
+    },
+    {
+      "fp": "7da89f884adcd5f11bdac74c50bda4ce54385b08e4b0b15ede02ba28056a5b41",
+      "tag": "2026.12.27.1124"
+    },
+    {
+      "fp": "93351c5c850f1385d2ef5a200e5a5c4f52ad9a76c78ed8b5666823004f92e459",
+      "tag": "2026.12.27.1124"
+    },
+    {
+      "fp": "5b4d86653348c672915cc95b692cfecc7bc008051f2122373ef720f37355ef69",
+      "tag": "2026.12.27.1432"
+    },
+    {
+      "fp": "bbba8e45d83a4d0415cce6e6bc47ec7fa67450909b8f121e28b2b6efb448ba50",
+      "tag": "2026.12.27.1432"
+    },
+    {
+      "fp": "e580875001e40cb9f2cda4ccc2c2404438212f5b1b824257115dfbb5af93195a",
+      "tag": "2026.12.27.1457"
+    },
+    {
+      "fp": "2b6dd1337c579c5ae28d39bbcf414f452cf173236ba3b190481eade395dcb2e5",
+      "tag": "2026.12.27.1901"
+    },
+    {
+      "fp": "562b55e29ea37a1bacca23f2e8b3ede852b9b3724c976f9eb6131bf4490fe2d1",
+      "tag": "2026.12.27.1901"
+    },
+    {
+      "fp": "a3f64e6619123b195d6312e0d0ea1c7eda3fa71843361222f7c02db252f89732",
+      "tag": "2026.12.27.1901"
+    },
+    {
+      "fp": "033ab74e6b586539868dd22acd0e1661648ab80755b45326e4bfb0ad34cf1101",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "0e36b2b37aeeb0554a52c55464bbb98f4fd4c83769ccca23d8a973fee380000e",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "18c4b4cf9a3d57685f94d0d72aa7a2a66eebff843b502916b78f2ca8f3d61175",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "1e1fc208e30563de4afc727a8d4f50e414412ad39e5d5f76322cfe0188c4fa06",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "1f65510094e9b7c10eb3ffbabca1973d52e8d7acd19a2630568d4adf98bdd163",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "22c89b5fee7b2b5aab986e7b2abc5d7625a93e40264d783ec434f31724ed8d65",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "2654b252b779f5c45e70ed6a42b952af5e558b06edbd601bf2927e83af18cdf3",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "32912b8a1da4e632738dfd4b3ebf8223264934ddc79ffd2dd10dec2811c93ded",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "365d03ad8d2d8b73ddb8e4cd94db5a0c4ebd5301838eb7c7ff4e5d5db9dc1186",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "3939132c32133011a8e23908285a089d0653c2c284ebc034a991ecb13d0718d3",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "3e900b1b83efa0641a7a61b1ecd9568d630280b393a3f66b801938bdb2184bfa",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "44f7ff656daff232feb4dea03d66f6b6e561b8fef774513829469fc74a16ba92",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "4b168d4c990929d132818c5e4569cf5c67f7755ae7ce7cf0047dd27c16e3a601",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "4df116b11c4e03d113acc3831263a644875dc1a3f43c552575699a57195c5371",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "51855e18b61e00bed162d2f0b026f88f39fc49af587311e0851a096bcb01620f",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "5a83326c9199d89e00c003436f458e3357be2f06fef306a643cbdfbcf8638bf4",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "5d45725610157440a22ad9ba6c9f980edc9c42644275d0432db30f04c3489702",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "5f2ea68d3826b6de6fe37fec99868b9ecc324609d30ca4126d08f93e9834b470",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "6614e92df0c0f3e14578aa1924b8599e1711acfb6fce0a37e5c70d68c362d43d",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "6abd93fe0f2b785492c0ac272e1068db89c8160c41072bb90e3cb6a1cd517b07",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "7096b64bf1e191e53f619c51562e9d5005071e43cc0636b7ccb909f651dd5a7a",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "7378ff51a8e0ec11021f09822839bc667bcdbad6e86195134b41360cd9c07779",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "801ecd0abcee9992760bda8769693a2832ba97f62ffc5585baea3e3848227878",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "8218bb3e5a2c0c62adfe1058d66a3cedf6bc2674711309dc6fcfe44837a07494",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "85ba63e960111cd0a0f69a2a25623eda8cdff5601f7583215b9446357f9bc6d5",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "8aee36b77ab5128ce4853f196e1ae2594ae3089ca56a6564fac58038c411c5da",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "8cbb3a414622565ee2c4ed2e0e36d81a764e4fc12c2438c426fbf3cc5edfcb5d",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "8fcfaa664a9eb6c035f33ab6ae722e5913ddc6a0c6247965b4919ba7a2e3801b",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "907dfe0b7e0b82ecdf050262ab0b3d5f5a73a35c058b33d0737efe38e119f349",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "93d9ac060f051ab8bc39cb3ba602f4ed56dbd3371128d79a12ae8daf6cfe1f5a",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "95dd716b07c695a8b0f71d07d10a55650938ede8440ddfdff35ab269a38fc604",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "981d2b2ad415e700e63192e8ada6aaebfe59deaf183f7f683e96eb8bacd483e8",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "a62cbcfa7e34c1ad09de2899bff9dd37eb480548233bae6e61f9ba30ba3e2f2f",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "a9246842f175fe28b1df11936a66a4910203f18ab7d75be0249e17b7ab737252",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "aac04d8d289b73d468efb4b602022a643c124457c7726500de2ea6f087e5becb",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "b8d2ce0a38318f26d9286192a6f535442a3e05e5a48ba320c24b47ed4e9e98fe",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "c6bf541be599d531df6818f34b80870b4f76a312a5c4efdcd6c3903784f39b0f",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "d17f57e8a08a2bc14890063f3fdf711da3f496031538785514d6571fdecced02",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "d1973b2649c94c3e21e46c161f509dee4caa30c7906987c5682c97c2b3c271df",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "ef66cdc093aa38302b84e48d082477547c1a14c0f5814cd428ca3df478117b24",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "f3a325f06deb82468a65e9d8c63076d01e41c4940d974fa6f4dbcc9292564cb3",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "fafd75830f780f45d1c69fc7035c2a12322aac39997c33583f8b5f5ecd822f78",
+      "tag": "2026.12.27.2316"
+    },
+    {
+      "fp": "df7709716a43d5d17e563408f75a2f00c81ae98759cd49e0eebd7c1638c19b0c",
+      "tag": "2026.12.28.0247"
+    },
+    {
+      "fp": "627095dd8f060adebb251e9c2fde45583ca87cf0013e2de1c7f8a0a6ce4b0617",
+      "tag": "2026.12.28.1809"
+    },
+    {
+      "fp": "81c829d72801ac8122429b109d68955d22bbaf53f85cb40cc5a1a3e6506427f4",
+      "tag": "2026.12.28.1927"
+    },
+    {
+      "fp": "25041412ca081baba29e870313f355ffe8b972fbf5acce62b1b15dac725a0d0b",
+      "tag": "2026.12.28.2045"
+    },
+    {
+      "fp": "0c919c5bb1779b252e9afb9884a5b8b7f5a1c3a67c29f36e6dce68bae3deb01e",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "0d61fa8b4436751522ce6429506127fc9db7da5a295fbb463b1d477bc450e0eb",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "12aa6437692da66a164d5f83bb70a8c072ad90e0d1d05b247b897c8bf4a6215d",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "1b13906616a84abf3022d5e87fb117ceed6b73074b39a82dbebbf623dd194f85",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "1e6beabd4da0860dfdb38fc922cf81a3827dd06134551e42694bd473d143597c",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "29c7c4e49aa2d2fe3b8fd167a5b98834ace5df2a996e10e4a91e93135f63bfa7",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "2b7d1eb6c1f2f153eb28cca148eed1cf302e6f34cbbc81368890ca43980d24f3",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "2c4d8737cf34e15c66efb69cc3d2a0b9d93b3ed738ae6b244ce7f0ce8ba6d933",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "2e1ea4e415b0952cf6e7165c872df47aedd7b8f2bb6e54ca9231adab323a2170",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "39e9775f27adb78d53ee1206431cf36d5b26893bbbc7631297ea8547c7524df9",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "3b0e09568d48fb9718a516cdfbcec49319c07f0d09ee34e4fb435cbe37ab0f59",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "3cf624d9dbd8c9f8c1801fe512e4722a2559253c72d57b044d14cdceb3499394",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "455ed48d21e8e1fcc854614b8763440b5db003a8417668283321516e254d42e0",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "4942dbd909072b98ed5317d76f405e82215db2aed3c98316dbdcc2e44bd2f736",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "4a1063ff022efc099770b6fcf369872b961d8ebf8985f54d2e1df73b406953b4",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "4feae3505880da17e230c4ae18fea9ae4d12615d1e3d9d91674c2f0f9284a792",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "5af89a3d54c1f0605c54400f42b38bdc5fbdbd3dcb2322d23f409b29a0229cb0",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "654a31578dc25aefdca1a09995a7ddecc68e73c881f475d44cc8ed7c6a1f4677",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "662f0f93d28bc7ea501c980f6b5e4b0cd029d71fc30634bf649bd1d7575ddbfb",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "669cfec3a89d1069dd31d91d058f2b45bf09983534af9dd699167d7549ea1def",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "690f54694e5091c1450e36d0391f60b451c0d84b8c03cdeb44a48a1ec3abc3e0",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "7ae6cfc7205f1dfb2fa5c2a2fd803f742ddc2a4dec93b9fbb1d52947e52d78e9",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "80ef69cc1d42eabb619eee59ba3c5a101361981c274c2962874ac239b7878ddc",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "83f279128e739bfdc55638a74691640ea197b1c758ef2663b96a0c664cb89b88",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "8790ad365129a4764622a7c92ff292179197940c71da81471a19098f8657f9d4",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "8918b18e2e11983b2ebcf95f5ecedcf6c7a93849141f83d0a04dded222c0ef15",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "8b1948cb7ef228391a198a3c7b165b7bc04244942077cb0cabfdbe1c41547c3e",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "8ffefa02b6279282ae0c63c51b0ff09679283dbb2d35b4c1ff5a651ab3e0768d",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "9107ade9674a935508daecff804aaee4378fc8794d6c6643bcf2c8dc84cbf4d4",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "938175fbb9da9cb496ad0254ac5c12c49c61163f0779cfc9d914b4d94072cea4",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "942ee5faf59332374acf8737d49bc2e93b6ebcfa531487840365072d0e43a78f",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "a476569fd01cd1de41d26db2c9394956f7ea6bbdc6ba1b7d1d2efb1b909fb724",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "aa1cb5d74d367196fe09fa9d4df05df622acee2340d5f43b4a60d0d01c1a5dfa",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "ab20ca474ec5458e47f6b0a359ec947ee72943e8f541925044bf56fec423bc2b",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "b057151ffb65f12087f2aa688ed891ce0197e5e89b37d590d32bcf182dc90e8f",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "becae7ca273f826a21ddc06c894996ef0d3c948622f7b31e36ab2027f5b8e818",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "bf139d069322128a67d8a3bebd0968d96b6cbf7137f06ac11e0ddff1207dddcd",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "c042eafa8e066e5ede8b88b077b44763fe737340de10fd062d426c4ff67f9f68",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "c488f0b59cb91f821f639f0abab2b5d101e52a99bb56da1cca5a290710672b96",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "c4ae1cabaa577d7655ebd8a90298af506edc6179f7a019e71be13063d4154888",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "c669b528fbed6bc4399b4fd77355b742c4e4bbe9fc47a7c4bf8f7f1ef273dc3a",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "c7382e00067c4c82752cb6db08dcf621e6c1dc677f3eabf4fe3f9d62937567f8",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "cc01a05d1ad6ad2d80a57a3c26fb0c670ed6d72121b5a83936c93d4e84e48f23",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "d0e75dd9ca9aebb770aa2ad26ceba253e32102f347a0ad9053f3a3a971451e46",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "ded9bc4bfa93881c6fffd236db9d3e6a6915e27fa46c18432147b6bc1d3d4779",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "dff24635018af3e6168db4b6ac9e35d2e42977522cb69d757762dc79855c27a2",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "ee013aab8cede810c8805521bf4c8991b30bdea9bdc64a16c63f5a72b5362418",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "ee9e20f70d3e44d39f3cfed2c4c0833076af11e2f6012f02e6d52104ef04ccf4",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "f191a42a873a23d1e3b9f16fd6aa0022c992480ff7eccfc3db4af72b6b34a802",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "f1dd1e04c50a37b54210502d2f8d05c95772807e6951b09e4ef582f6d9631d34",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "f707538c16d199a705cba41575085e47ddd9475cd5508ea16e9fca8cd3fd510d",
+      "tag": "2026.12.28.2315"
+    },
+    {
+      "fp": "2f2a480d94d632072a3176a7d11e4b2a62ac11ec62c46fbb47608783615064da",
+      "tag": "2026.12.29.0634"
+    },
+    {
+      "fp": "55db66800dc12d5a75992a8dcf4c1ff784f82eb028dc1c3814ed578a7d8fe05c",
+      "tag": "2026.12.29.0841"
+    },
+    {
+      "fp": "05dc79d2d72e389a48ef715e960d658be3ac9aaffe8bc3040ff1ab0d5d9d180a",
+      "tag": "2026.12.29.0918"
+    },
+    {
+      "fp": "0a5a1de17286852076c334e8bfca52a213cd499b73e4ccf2b2efffc6aa0e8aeb",
+      "tag": "2026.12.29.0918"
+    },
+    {
+      "fp": "0b4d199f058a71ef1d14e33c3495da2b47906793940d7202338424e8db50ac12",
+      "tag": "2026.12.29.0918"
+    },
+    {
+      "fp": "1851ca409c443832671eb39819083f760c4740808bface71b207d17027687a2a",
+      "tag": "2026.12.29.0918"
+    },
+    {
+      "fp": "2a9e233c0b22d2ffb3d4cfa9dc7bcbe36f3a2c8587a6a3adac89cbcd2c24da9b",
+      "tag": "2026.12.29.0918"
+    },
+    {
+      "fp": "2cf3d3de648cf7b3538215357bb02edcc38bc23be9ee475c34423a09808e6fcb",
+      "tag": "2026.12.29.0918"
+    },
+    {
+      "fp": "301aa764d6a17df35f0cd7969f8c8fd3bf1309b8f84cb359fb5e08a4a50e105f",
+      "tag": "2026.12.29.0918"
+    },
+    {
+      "fp": "6b456d7941b06f851020a0249c7d7e26757263eef65bf30843c2fc124e58c3bd",
+      "tag": "2026.12.29.0918"
+    },
+    {
+      "fp": "70149efb7557e3b4290ec42ab4d5e494390619c4275f8b5bfa34759e1873f50c",
+      "tag": "2026.12.29.0918"
+    },
+    {
+      "fp": "728632dcc682cabbaaa072c9734130a980df75091b10df6ed25269f8744bccdc",
+      "tag": "2026.12.29.0918"
+    },
+    {
+      "fp": "76046a79a4278eaa8f0e7931b216b95c2626252a5516e1418efd6cdb3f67ab72",
+      "tag": "2026.12.29.0918"
+    },
+    {
+      "fp": "bfce9f8a53959649ea36b4ab8a17054a27dff27764aa12567b1080a4fb0ae3d0",
+      "tag": "2026.12.29.0918"
+    },
+    {
+      "fp": "dde81ba8e49947c253bb1824ede6a7e287ee6479e7488d58c7ea5eddb9986ea0",
+      "tag": "2026.12.29.0918"
+    },
+    {
+      "fp": "e67c26962c9785de1fbe2abd9d99a113538b3323df38211c7de91b59fdcb39c5",
+      "tag": "2026.12.29.0918"
+    },
+    {
+      "fp": "ee2fb26044a14f9e8568f997e12f7d44763a5cadf831403d9121d877139a6740",
+      "tag": "2026.12.29.0918"
+    },
+    {
+      "fp": "199feabcbfadc3cd8717c0d4a3b526262672463407abc03408048cffbac731fb",
+      "tag": "2026.12.29.1405"
+    },
+    {
+      "fp": "24ba524922ba2825f36789ce5e9f158cd8cdb356c424179446fdb225829c4808",
+      "tag": "2026.12.29.1405"
+    },
+    {
+      "fp": "5546ad9f553828acdd252a25d551ef694f7f8e23269dbe37bc24b4093d5ff342",
+      "tag": "2026.12.29.1405"
+    },
+    {
+      "fp": "554fdf07caefb64226c47d370acc304c8ca744cd4aa95c7328dd3ae50ddcee73",
+      "tag": "2026.12.29.1405"
+    },
+    {
+      "fp": "798f92276a21d2067d2d01a57777351bc28efece432d1d6fb0dbd83d92c802f0",
+      "tag": "2026.12.29.1405"
+    },
+    {
+      "fp": "9d4922bad50c37f0791f793272116ac334f186115b68e649defba2dc1af8ea84",
+      "tag": "2026.12.29.1405"
+    },
+    {
+      "fp": "c91865552f0727ad0895237cad0d36f493ee40fea05cf74511ef47b226230d90",
+      "tag": "2026.12.29.1405"
+    },
+    {
+      "fp": "d665e70478edbd49b52385315d82b3720f7f3b1c1b51f76819ef2ada57625405",
+      "tag": "2026.12.29.1405"
+    },
+    {
+      "fp": "077f9160cd52af18afedadd98ee4872bdef92ddc9579369ae36c7ec0c10927f4",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "1420d9900e1c9c6b2e1d69c5e4504966458256aae7ac92716cd5bb2c6fbf9f4c",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "2fdf600d4a6461d0d3b3017b20043803b0e05f8cb4d2b5a17a1b676e071984d4",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "340705faad0556613c36c12d6aef7e87803c999fc638d00e39069c6747d416ea",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "54b36d0ad2b811196cdbf505dc2fd2356e3d5970499bcc87e7d07a05cad482a3",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "54bcfa5c8a1a0da056cde020db4f5405e81df13fd12aae6a6572bd705d8bda81",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "5f6552ecf0e33898796dc45cd33bd91de093e8e2821ac1c41a0bc502333587b3",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "6aa4d93a8331f983aef1dd834e61a7d07cd9050d9bf26952e9920746e99b2f30",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "7d586b6b8d2637e9fa7c864ff0d5d78e1e038bb8e47cc33a08470216e92d7b59",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "854edb09ce3975d76b40dec8afc68c9335248858ddd7ab401d90977b9c9433a3",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "bc4f5ff87834c78ff261dd7c71983ff22b6161e1da6f1b99db61c87dd1a3f875",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "bc91220d70ddcfc9a92aa59b0f92a61cf34210b8920ad1131f64d53c25f0c458",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "bdabd04f3fa5562250e7dc17c254b943f98a1773a1c92502d91f3a01b9d49e6f",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "c1d8239a0709e225ac9e342258bdb0075205dcce9c0867e51d9b33fd8d04b28d",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "c3869ea488277162e8057ef420550bfc0d32bc99a18d4a2546a3763a73b4bb48",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "e306fbe0ecf73ac21a5489cc3c11d91e065f2c591c7b7fbedac9953464234a2f",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "f755ad420b48dfd73fe7b3c24334e5c6652bb8f79338425c16c99d1af623970a",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "f757ed06b1a91276f8202ef47b5bad5f4689045807ddf686d3e8859fa6b6f692",
+      "tag": "2026.12.29.2316"
+    },
+    {
+      "fp": "048e9ec27ef4ccf6febfc72661563ba5212fe423076c2c51e98a3a895dfc6141",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "0534ec7f3065c38c201774364dae5c6ee237b83d1d4e4672ab47bab4752fe145",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "131891aa30313a98cd4be27b2340e71d38406a6a4c5de094925d0896c51b192a",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "18cea9aa529fbcff710a1c0e9f50fcc2a7aa7310be7fae5981e2f7593ccc8b14",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "199c2117290a2a9f8bfb959b16d0eeecec58b80c4f6a20c086286dd3950a7e9f",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "1d8f438faa176a9a4b3a5cc1c896a3b7e8ce7a4b5d90a3d49d4ce4883a9a5990",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "203441926e246c06b286c96d8f4ef3a35ae3df60bfe0b7c49151151678f6dc4b",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "24b4899bd4db5087fd97d93fde38f01fb794401605a385e7e4125116d8520a74",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "2edc7ee0cda673f9eca2079e534d42a6a149ac92251cda1ff06249582e665860",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "308d585f2dacafd5e7b7e5d7dbb785ff6418f180890fc12497fa24f0fb7e635a",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "3e47c8f51cd27de65bf7af94e19ff917d60a8b1d9f0f7a246f9c2ef6faad9cdc",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "42d2502785c5c17f9b0e646cb0db00bb2d440ede3cb4269c4618e9b87d53b7c1",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "4333e18265337b949a7341c17440a0f9b72a22d109d8bc46373bfdd072e00e07",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "43c8d1ee62ca415f9e518be0ae37ef9b4bfab239ec534688a90a9996655c57f0",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "5d5294ba8d680b2ae5ad32348c3a2ff8eab609550ce7e052cae35205a123fcf4",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "5da5f0a78975db7ba67b3a3710bf0efea7a97a59b40a0ea0d90b22fc57efc7a2",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "694686f36b0a787361a993f2df7df0fcaf9b5fee79cfa1d00c7e803e27f8e71c",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "72ad5ce2d428fbdd94c56dadbccde0c5a6d182cfc58bd53c926d1f88d343f85f",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "76afd9c82458e482b3ec306ed3b9959697c2919ef83808a884926862e56aa56f",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "7d7191556581889f3625289895cb2dd7f437bf29cf66b781f1b9dbc90094089e",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "83710649b0c6dab7305022183fb9f46fb03ff0d64b1399fe1479e2b4cbf3a0c1",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "86630deec0da95adcf8c4c3fc88562047472bfd0b903b811b3f3760d5d86b4dd",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "8a4028957d12a51893ab9b224587f96ea72f5b5b5d2dfe31aa63d5ea36d70a04",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "a1663ae0e67ccd39018c13e58d06bf1d03f3f96c7d381b16387a8c20fff0cf1a",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "a3aa07ae6af5136b40c7a8fbd79be723d3e9cc635806a91e35b5509fe9d6643a",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "a80568549f9b0d758c0aef98c1ea46cf470ee7a4bbfb6e87d836c55c3df7ae13",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "b8ef63cfb6adfaf796ee26361641eeacfd1c189aacf3e4ccecdd980b216f33e0",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "ba58b4901153ba2ba6c2665c7e19484738df851d9eeb0287f9ce44e5cc60a68f",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "beb25b55a8d1c70a24a56de34605b4de38a0d4c400f55f3b7984e1a67082680a",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "eb1713c3a9debdbd1eb7eada69c1671b9de114a5ce40f88d3ed7fadd84771719",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "eb638b6e842b7215e87fc2cd4804ad39b1fb13a43f62ce5d6ba75e8f84f27a13",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "ef70754d197ca4096d282aa5866ee34ebd59b17c2f59e1a6ee42dba2aaefb1b3",
+      "tag": "2026.12.30.2319"
+    },
+    {
+      "fp": "0438b95ff4a71f66c5e68d5b57a1d77b88e201bb3d8d992d8c0a4cefa838b119",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "07e32dbc0851e92c5b1b7539c00aee2fa631e7bdce10ff626d0d4b94107b4f64",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "0dd16428797615e348d760a6732efac569b6efa799b43acb65d7b11da65751b7",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "1349a92105443fb9f1f867ca4b0f822631aceadb972d1bb3a414a7699d746da0",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "15dd36688ef1b8504da46aeeccdc54d69a3affff5aab817bff7f21a1ff762337",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "1a61353ecd34265985b1dba48fdc2da1ba8d79efc44190c692943de1ecbf82b2",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "1ac8a073f5205b3b209c25e17f7870a0bfeaad0a708325d516df1a0b8cd115d0",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "242ca1bfa970dd6e2ba3f9498a0b493d5f4066e30e185611d6e2b6bfcab64fb3",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "356b49a84983870012ef0a40de2c838c13da8fe67c7de4c5de12426c89e09fd6",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "3ab8ea42ec85a1184e82f87f5e74cfe4351bdbf1d9cbcc0536215bf2575a674d",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "3e41f3329fea51dfd07b7466686dd973cbed25afbe228becba14ab343cb023eb",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "498223d4f895aabf336869af79d48ac975734a00f2a8d693c4603c913c135875",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "49cbc445e3a7c3e79988370c8c46f4b7989aba81539754e86bdf2406a9b75db8",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "6e76bd552fe4f01eab615fe54a720661cf830aaa03d833330693640be6953a78",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "70bf813427ca34b7377fbeaf74ed566c9c0a4feb8dc5554ec409f05185c0ba78",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "71b54318ca744bc3bf7dee462e29550664087cadb339974dd7803cc34eb0b5d7",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "76e2d349067269d04165fd73a081a5d88adc51196cdc834475a691ed3d3fd50f",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "8ccd4f909a59d5eb2b37ead6f80424684d709dbf897e29d9aeb8bf8d0c8664e4",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "915cdfb8639f74f9c1ea73a5cfe0792c961574e238fc67c679de21fa2f398081",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "a1e185ed33ab092aba829c193c5ea68e508b208a2ebb102726525ba0c25b8e57",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "ad0bd4b0b60a2ce0843c048484252806bc73cbdf40972e083e3e885ab06deffd",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "ae9055f484ca04f6b2fb3b7fecf707614ab1c4157a92bded4b4fa4744be05a45",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "b9b97e9560cacfb43da70263bbf4c21597df142281345558868342939aea5806",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "bc4619488916cc82d930faa991471d740bd150cc7f490b16b0925b36ebbc1ab1",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "be533ee33395494fba1e178140a67d1c1379ad4b000261ab752ca5a2b0352a0c",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "c47e6e049876de91c813ab2c577846847884412a1b9e322361b91a3ad4e3638d",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "cdd294dfac856db40ef71f632f18d2dd2c3b24788b58c7e10e1ed106a02ace04",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "d22af77c8148d8b41471b84bbdf9586a960167dd454bcfd6dde2ff8d055073a8",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "d4b7ced096229292de730379c3d59e9aaf529f2bbb125f14ce6972fdad3b7593",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "e4dafbc223a0a62e32991061b4e88bc181089071f92f5218176551d72b972792",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "ed373792aee0e4c036d39ab6c7b69d1778bd5610582df52924e1cf999d3efaaf",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "f53206254e6edbc8d9311b3f8b0c0095ba70672f5286b2bc7860476dcd000889",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "f79a3314ed8dc269776b2f8c7d43ee7b58171b63afda0a4301b6433847d4b859",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "f9c430bf50cf068461f4ffd4345618ead177156d9d429143d3d5912a23985497",
+      "tag": "2026.12.31.2317"
+    },
+    {
+      "fp": "72e9fa19b43d678d194126868db8f5686bea267d07c877216e89de20fe703914",
+      "tag": "2027.01.01.1102"
+    },
+    {
+      "fp": "8680f1a71eea7d7e6c41f36cb1dfb90c9f236815f67ec769e59c687ebfc42ac5",
+      "tag": "2027.01.01.1102"
+    },
+    {
+      "fp": "9212f80036658f14fe6e8a5660ec6adda7168a10e50065911b6030d3c842b44d",
+      "tag": "2027.01.01.1102"
+    },
+    {
+      "fp": "9eeb20fa02f02a93e85061333def7b7330aa2478d378291819506055fa0123c5",
+      "tag": "2027.01.01.1102"
+    },
+    {
+      "fp": "a6cc5743c5ebe0d3f1bf9d287e626c52e06187572c2f606ba3fb4e9c7cbb69d7",
+      "tag": "2027.01.01.1102"
+    },
+    {
+      "fp": "b22f2ab8e669a86730d65a0568625d1ff7f07fd1b98993d919c6db568ac833d7",
+      "tag": "2027.01.01.1102"
+    },
+    {
+      "fp": "b33e3f2ee7fd621cc25b8fedd9b44117402ace71695d47a3763ca4b7f5dace3c",
+      "tag": "2027.01.01.1102"
+    },
+    {
+      "fp": "b831161500dcb301fb1924893738a733aa8c7fe183754ac9918419a0cf0093da",
+      "tag": "2027.01.01.1102"
+    },
+    {
+      "fp": "bb597ed27b7bdd06d4c5dbeb09772feb158b377074def768bc0b6ecc39d88b41",
+      "tag": "2027.01.01.1102"
+    },
+    {
+      "fp": "bbdb3cf2e1967205f4269c1f6fc49daea68bdfac6c4ac68f29e2f0ca0271652b",
+      "tag": "2027.01.01.1102"
+    },
+    {
+      "fp": "bc34d6c92b1e4891a6c00c14842d075ef5cd3e3b7e72729e0730c2377bb76423",
+      "tag": "2027.01.01.1102"
+    },
+    {
+      "fp": "d536db064bad58b8f60ec0033f4aa6730d1c5bb4c9db4bd23f2bc8c50938e141",
+      "tag": "2027.01.01.1102"
+    },
+    {
+      "fp": "d7994d46954dfdf79fd4975129fd5e600123bda7aeba2756a83295c641132305",
+      "tag": "2027.01.01.1102"
+    },
+    {
+      "fp": "e7d2fc87ee70077f4497a533eaa219c0d95af81748020719c3f713097ea95781",
+      "tag": "2027.01.01.1102"
+    },
+    {
+      "fp": "6e2c1c475eb1f44f9610058a03460efe8fce1d9a3addbc20c9b39c8be8cb68d8",
+      "tag": "2027.01.01.1201"
+    },
+    {
+      "fp": "919b1bfacd93ba223ecf8d5296021edbfbe96dbbebe2cc3369bb17c69181b701",
+      "tag": "2027.01.01.1201"
+    },
+    {
+      "fp": "9c9a7137173c01a5afd0314d5d118c91b6f08bf3295cdc908ac96e9d7a835c69",
+      "tag": "2027.01.01.1201"
+    },
+    {
+      "fp": "f54c6fd280a6dbe92996fb1b863f56035b0363dcc4b1a7616cee1598300b0f61",
+      "tag": "2027.01.01.1237"
+    },
+    {
+      "fp": "09320928380267587cc682a461ac95ffaa3c4e7560ffaa4a2e8f04e1cfe894bf",
+      "tag": "2027.01.01.1443"
+    },
+    {
+      "fp": "108faa889d2472bdb416d633272542e095b223b0accf0c3b81d3dbbb18fdce11",
+      "tag": "2027.01.01.1443"
+    },
+    {
+      "fp": "1d775b1906e9753087f2955084290c2b1bd82f036e45b1b92a0663b8f8d1f73b",
+      "tag": "2027.01.01.1443"
+    },
+    {
+      "fp": "563dc9a90ec8ed5eb98f8507b8b28adddc93236e7195ffb1bac9459f026dfc9f",
+      "tag": "2027.01.01.1443"
+    },
+    {
+      "fp": "7b0ade9e7aee7e784b6e5cde446e74037fb22dd2e36d8b962c5b14d00bc04c15",
+      "tag": "2027.01.01.1443"
+    },
+    {
+      "fp": "7e26cbae66569cfb237c97a35ab39314d7800e20cc6b2da5b26b75e977971fba",
+      "tag": "2027.01.01.1443"
+    },
+    {
+      "fp": "8a316fda08425f74062a1303975abd718504a786f5d9c1978d31e5df5f832762",
+      "tag": "2027.01.01.1443"
+    },
+    {
+      "fp": "99fe9be594d2d0de50fcf05c8384dd119509ff79c423c2c091db4df53832f7ab",
+      "tag": "2027.01.01.1443"
+    },
+    {
+      "fp": "ca841749834afeb02289f8a06bd9adf7e17226dbb2e078b0237d44dee51ad5da",
+      "tag": "2027.01.01.1443"
+    },
+    {
+      "fp": "cff2aa24f97ac2b0a69369d09716d6b6a5d423e0c21938776df37e160e537849",
+      "tag": "2027.01.01.1443"
+    },
+    {
+      "fp": "e17a861390027d753678bc717a40b87043c6044cecd9997f32cd12067eaddca4",
+      "tag": "2027.01.01.1443"
+    },
+    {
+      "fp": "e258f32ac47efcec6798b4d677d8e9125a7f9767ca4ab5e9c86f4f1f49219ca0",
+      "tag": "2027.01.01.1443"
+    },
+    {
+      "fp": "ed352e435c64fd06f0b3f9fda36833a21c58b19fbf5c195ca86e42fc46348825",
+      "tag": "2027.01.01.1443"
     }
   ],
   "last_fold_tag": "2027.01.01.2314",
