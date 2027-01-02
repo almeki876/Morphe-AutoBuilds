@@ -33,6 +33,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.resume_forbidden_tags import (  # noqa: E402
+    ResumeForbiddenTagError,
+    assert_tag_may_fold,
+)
 from src.apk_identity import record_signer_observation  # noqa: E402
 
 REGISTRY = Path("signer-observations.json")
@@ -110,6 +114,10 @@ def aggregate(
     """
     if fold_tag is None:
         fold_tag = os.environ.get("RELEASE_TAG", "").strip()
+    # Recovered tags (2027-01-02 synthetic-delta recovery) must
+    # never fold again: the original per-leg deltas would land
+    # a second time under non-matching idempotence keys.
+    assert_tag_may_fold(fold_tag, "aggregate_signer_observations")
     if not delta_dir.is_dir():
         print("No signer observation deltas collected; registry untouched.")
         return 0
@@ -204,7 +212,7 @@ def aggregate(
 def main() -> int:
     try:
         aggregate()
-    except ValueError as error:
+    except (ValueError, ResumeForbiddenTagError) as error:
         print(f"::error::{error}")
         return 1
     return 0

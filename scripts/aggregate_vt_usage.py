@@ -28,6 +28,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.resume_forbidden_tags import (  # noqa: E402
+    assert_tag_may_fold,
+)
 from scripts.virustotal_report import record_vt_api_usage  # noqa: E402
 
 LEDGER = Path("virustotal-api-usage.json")
@@ -106,6 +109,10 @@ def aggregate(
     """
     if fold_tag is None:
         fold_tag = os.environ.get("RELEASE_TAG", "").strip()
+    # Recovered tags (2027-01-02 synthetic-delta recovery) must
+    # never fold again: the original per-leg deltas would land
+    # a second time under non-matching idempotence keys.
+    assert_tag_may_fold(fold_tag, "aggregate_vt_usage")
     if not delta_dir.is_dir():
         print("No VT usage deltas collected; ledger untouched.")
         return 0
@@ -276,7 +283,11 @@ def _ledger_counts(
 
 
 def main() -> int:
-    aggregate()
+    try:
+        aggregate()
+    except RuntimeError as error:
+        print(f"::error::{error}")
+        return 1
     return 0
 
 

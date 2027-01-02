@@ -68,6 +68,7 @@ if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
 from scripts import virustotal_gate
+from scripts.resume_forbidden_tags import is_resume_forbidden
 from scripts.merge_virustotal_reports import dict_to_scan_result
 from src.virustotal_keys import ApiKeyRing, api_keys_from_env, is_quota_error, parse_api_keys
 from scripts.virustotal_report import (
@@ -688,6 +689,19 @@ def _record_usage(client: Any, usage_path: Path | None) -> None:
         flush=True,
     )
     if usage_path is None or count == 0:
+        return
+    release_tag = os.environ.get("RELEASE_TAG", "").strip()
+    if is_resume_forbidden(release_tag):
+        # Recovered tag (2027-01-02 synthetic-delta recovery):
+        # recording under it would double-count the recovered
+        # fold.  Telemetry stays fail-soft (warn + skip); the
+        # resume job itself fails at its early guard step.
+        print(
+            "::warning::VirusTotal API usage ledger not updated: "
+            f"release tag {release_tag} is resume-forbidden "
+            "(recovered fold; recording would double-count).",
+            flush=True,
+        )
         return
     try:
         summary = record_vt_api_usage(

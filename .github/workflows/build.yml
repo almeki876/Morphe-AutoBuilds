@@ -2553,6 +2553,19 @@ jobs:
         with:
           install-dependencies: 'false'
 
+      # Recovered-tag guard: the 17 tags whose VT / signer folds
+      # were lost by the ledger commit paths were recovered on
+      # 2027-01-02 as synthetic tag-level deltas (commit
+      # 0ee75c2).  Resuming one would fold the original per-leg
+      # deltas a second time under non-matching idempotence
+      # keys and double-count.  Fail before collecting anything;
+      # the aggregate steps re-check the same list as a backstop
+      # (scripts/resume_forbidden_tags.py).
+      - name: Guard Against Resuming Recovered Tags
+        env:
+          RESUME_DRAFT_TAG: ${{ github.event.inputs.resume_draft_tag }}
+        run: python3 scripts/resume_forbidden_tags.py
+
       # P-23: cap repeated resume retries of the same draft. Nine
       # identical resume failures burned ~11 hours on 2026-12-14/15
       # because nothing stopped or surfaced the loop. Guard: at most

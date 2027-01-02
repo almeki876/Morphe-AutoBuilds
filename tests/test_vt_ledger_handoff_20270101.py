@@ -443,7 +443,11 @@ class JudicialRemediationTests(unittest.TestCase):
     def test_apply_noop_when_fresh_already_contains_snapshot(self) -> None:
         # Judicial reproduction: create-release commit landed
         # (fresh = 52, observations 10); re-applying the captured
-        # delta must stay 52 / 10, not double to 98 / 20.
+        # delta must stay 52 / 10, not double to 98 / 20.  The
+        # fixture tag is a permitted one: the historical
+        # 2027.01.01.1443 is resume-forbidden since the
+        # 2027-01-02 recovery and the handoff guard refuses it
+        # (tests/test_resume_forbidden_tags.py).
         from scripts import save_successful_state as save
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -451,7 +455,7 @@ class JudicialRemediationTests(unittest.TestCase):
             ledger = root / "virustotal-api-usage.json"
             signer = root / "signer-observations.json"
             history_record = {
-                "tag": "2027.01.01.1443", "file": "leg/vt.json",
+                "tag": "2027.01.02.1200", "file": "leg/vt.json",
                 "day": "2027-01-01", "source": "scan", "count": 46,
             }
             ledger.write_text(json.dumps({
@@ -474,7 +478,7 @@ class JudicialRemediationTests(unittest.TestCase):
             handoff = {
                 "ledger_delta": {("2027-01-01", "scan"): 46},
                 "ledger_snapshot": {("2027-01-01", "scan"): 52},
-                "ledger_fold_tag": "2027.01.01.1443",
+                "ledger_fold_tag": "2027.01.02.1200",
                 "ledger_history": {
                     json.dumps(history_record, sort_keys=True)},
                 "signer": (
@@ -485,7 +489,7 @@ class JudicialRemediationTests(unittest.TestCase):
                         "changes": [],
                     },
                 ),
-                "signer_fold_tag": "2027.01.01.1443",
+                "signer_fold_tag": "2027.01.02.1200",
             }
             with mock.patch.object(
                 save, "VT_USAGE_LEDGER_FILE", ledger
@@ -559,6 +563,10 @@ class JudicialRemediationTests(unittest.TestCase):
         self.assertEqual(len(losses), 1)
         self.assertIn("2026-12-31", losses[0])
 
+    # Fold-tag fixtures use 2027.01.02.1200, not the historical
+    # 2027.01.01.1443: that tag is resume-forbidden since the
+    # 2027-01-02 synthetic-delta recovery and aggregate now
+    # refuses it (see tests/test_resume_forbidden_tags.py).
     def test_aggregate_fold_tag_idempotent(self) -> None:
         from scripts import aggregate_vt_usage
 
@@ -572,13 +580,13 @@ class JudicialRemediationTests(unittest.TestCase):
             }), encoding="utf-8")
             ledger = root / "virustotal-api-usage.json"
             first = aggregate_vt_usage.aggregate(
-                root / "vt-usage", ledger, fold_tag="2027.01.01.1443")
+                root / "vt-usage", ledger, fold_tag="2027.01.02.1200")
             second = aggregate_vt_usage.aggregate(
-                root / "vt-usage", ledger, fold_tag="2027.01.01.1443")
+                root / "vt-usage", ledger, fold_tag="2027.01.02.1200")
             payload = json.loads(ledger.read_text())
         self.assertEqual((first, second), (46, 0))
         self.assertEqual(payload["days"]["2027-01-01"]["total"], 46)
-        self.assertEqual(payload["last_fold_tag"], "2027.01.01.1443")
+        self.assertEqual(payload["last_fold_tag"], "2027.01.02.1200")
 
     def test_signer_fold_tag_idempotent(self) -> None:
         from scripts import aggregate_signer_observations as agg
@@ -598,10 +606,10 @@ class JudicialRemediationTests(unittest.TestCase):
                 encoding="utf-8")
             first = agg.aggregate(
                 root / "signer-observations", registry,
-                fold_tag="2027.01.01.1443")
+                fold_tag="2027.01.02.1200")
             second = agg.aggregate(
                 root / "signer-observations", registry,
-                fold_tag="2027.01.01.1443")
+                fold_tag="2027.01.02.1200")
             payload = json.loads(registry.read_text())
         self.assertEqual((first, second), (1, 0))
         obs = payload["apps"]["app"]["providers"]["unknown"][

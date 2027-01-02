@@ -402,7 +402,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # previous-run pending x3, export invalid-payload warning
 # x2, same-hash concurrent upload dedupe x1)
 # -- floor 3457 + 13 = 3470, +40 vt-ledger-handoff 2027-01-01 = 3510.
-MINIMUM_DISCOVERED_TESTS = 3510
+# 2027-01-02 resume-forbidden recovered-tag guard (+18)
+# -- floor 3510 + 18 = 3528.
+MINIMUM_DISCOVERED_TESTS = 3528
 
 
 def count_discovered(root: Path = ROOT) -> int:

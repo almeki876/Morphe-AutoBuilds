@@ -22,6 +22,10 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
+from scripts.resume_forbidden_tags import (  # noqa: E402
+    assert_tag_may_fold,
+)
+
 STATE_FILE = Path("last-tags.json")
 PROVIDER_HEALTH_FILE = Path("provider-health-state.json")
 DIRECT_DOWNLOAD_FILE = Path("Morphe-AutoBuilds-Direct-Download.md")
@@ -1678,6 +1682,41 @@ def _apply_committed_state_handoff(handoff: dict) -> bool:
     ledger delta does not land -- delta present, ledger unchanged
     must fail loudly, never publish green with accounting lost.
     """
+    # Backstop for the recovered-tag guard: new fold-history
+    # records under a resume-forbidden tag mean a fold happened
+    # under that tag in this run (the aggregate steps refuse
+    # it); applying the delta would double-count the recovered
+    # synthetic fold.  Normal runs only carry their own new
+    # tag here, so this never fires for them.
+    for history_key in ("ledger_history", "signer_history"):
+        for record_key in handoff.get(history_key) or set():
+            try:
+                record = json.loads(record_key)
+            except (TypeError, ValueError):
+                continue
+            if isinstance(record, dict):
+                assert_tag_may_fold(
+                    str(record.get("tag") or ""),
+                    "persist committed-state handoff",
+                )
+    # Same backstop for a delta whose fold left no history
+    # record: only when a delta / signer difference is actually
+    # being applied, so a residual last_fold_tag from an older
+    # fold never false-positives a no-op handoff.
+    if handoff.get("ledger_delta"):
+        assert_tag_may_fold(
+            str(handoff.get("ledger_fold_tag") or ""),
+            "persist committed-state handoff",
+        )
+    signer_pair = handoff.get("signer")
+    if signer_pair and (
+        handoff.get("signer_history")
+        or signer_pair[0] != signer_pair[1]
+    ):
+        assert_tag_may_fold(
+            str(handoff.get("signer_fold_tag") or ""),
+            "persist committed-state handoff",
+        )
     changed = False
     delta: dict[tuple[str, str], int] = handoff.get("ledger_delta") or {}
     snapshot_counts: dict[tuple[str, str], int] = (
@@ -1783,10 +1822,19 @@ def _apply_committed_state_handoff(handoff: dict) -> bool:
             )
             merged = True
         fold_tag = handoff.get("signer_fold_tag") or ""
-        if fold_tag and fresh.get("last_fold_tag") != fold_tag:
-            # Only stamp when the snapshot fold is represented;
-            # _merge_signer_registry is idempotent, so stamping a
-            # no-op merge still records that this tag landed.
+        if (
+            fold_tag
+            and fresh.get("last_fold_tag") != fold_tag
+            and (
+                signer_history
+                or signer_pair[0] != signer_pair[1]
+            )
+        ):
+            # Only stamp when this run's fold is represented
+            # (new history or an actual registry difference).
+            # Stamping a residual last_fold_tag on a no-op
+            # handoff would regress fresh's newer tag and force
+            # a pointless persist commit (judicial 2027-01-02).
             fresh["last_fold_tag"] = fold_tag
             merged = True
         if merged:
