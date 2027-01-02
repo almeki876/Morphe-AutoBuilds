@@ -134,121 +134,121 @@ Release `2027.01.02.2320` (0 day(s) old)
 
 ### AdGuard
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [AdGuard (arm64-v8a) v4.14.68 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/adguard-arm64-v8a-rushiranpise-v4.14.68.apk)
 
 ### Proton VPN
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [Proton VPN (arm64-v8a) v5.19.78.0 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/proton-vpn-arm64-v8a-rushiranpise-v5.19.78.0.apk)
 
 ### MEGA
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [MEGA (arm64-v8a) v16.12-262370820-dcdf0a7f27 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/mega-arm64-v8a-rushiranpise-v16.12-262370820-dcdf0a7f27.apk)
 
 ### Amazon Shopping
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [Amazon Shopping (arm64-v8a) v32.19.0.100 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/amazon-shopping-arm64-v8a-rushiranpise-v32.19.0.100.apk)
 
 ### 1.1.1.1
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [1.1.1.1 (arm64-v8a) v6.38.11 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/1-1-1-1-arm64-v8a-rushiranpise-v6.38.11.apk)
 
 ### Word
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [Word (arm64-v8a) v16.0.20228.20090 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/word-arm64-v8a-rushiranpise-v16.0.20228.20090.apk)
 
 ### Windscribe VPN
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [Windscribe VPN (universal) v4.3.2360 · 2026-11-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.11.29.0908/windscribe-vpn-universal-rushiranpise-v4.3.2360.apk) · [Windscribe VPN (arm64-v8a) v4.3.2360 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/windscribe-vpn-arm64-v8a-rushiranpise-v4.3.2360.apk)
 
 ### Adobe Scan
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [Adobe Scan (arm64-v8a) v26.08.01 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/adobe-scan-arm64-v8a-rushiranpise-v26.08.01.apk)
 
 ### AccuBattery
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [AccuBattery (arm64-v8a) v2.1.8 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/accubattery-arm64-v8a-rushiranpise-v2.1.8.apk)
 
 ### KineMaster
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [KineMaster (arm64-v8a) v8.1.13.36552.GP · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/kinemaster-arm64-v8a-rushiranpise-v8.1.13.36552.GP.apk)
 
 ### Kahoot!
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [Kahoot! (arm64-v8a) v6.6.7 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/kahoot-arm64-v8a-rushiranpise-v6.6.7.apk)
 
 ### Ninja VPN
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [Ninja VPN (arm64-v8a) v1.4.7 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/ninja-vpn-arm64-v8a-rushiranpise-v1.4.7.apk)
 
 ### Speedtest
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [Speedtest (arm64-v8a) v7.1.2 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/speedtest-arm64-v8a-rushiranpise-v7.1.2.apk)
 
 ### SD Maid SE
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [SD Maid SE (arm64-v8a) v2.0.3-rc0 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/sd-maid-se-arm64-v8a-rushiranpise-v2.0.3-rc0.apk)
 
 ### File Manager
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [File Manager (arm64-v8a) v3.8.2 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/file-manager-arm64-v8a-rushiranpise-v3.8.2.apk)
 
 ### Excel
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [Excel (arm64-v8a) v16.0.20228.20090 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/excel-arm64-v8a-rushiranpise-v16.0.20228.20090.apk)
 
 ### Call Recorder
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [Call Recorder (arm64-v8a) v2.4.281 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/call-recorder-arm64-v8a-rushiranpise-v2.4.281.apk)
 
 ### CamScanner
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [CamScanner (arm64-v8a) v7.24.5.2608200000 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/camscanner-arm64-v8a-rushiranpise-v7.24.5.2608200000.apk)
 
 ### Countdown Widget
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [Countdown Widget (arm64-v8a) v3.2.0 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/countdown-widget-arm64-v8a-rushiranpise-v3.2.0.apk)
 
 ### Macrodroid
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [Macrodroid (arm64-v8a) v5.66.9 · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/macrodroid-arm64-v8a-rushiranpise-v5.66.9.apk)
 
@@ -632,7 +632,7 @@ Release `2027.01.02.2320` (0 day(s) old)
 
 ### Gboard
 
-Release `2026.12.28.2315` (4 day(s) old)
+Release `2026.12.28.2315` (5 day(s) old)
 
 [Gboard (arm64-v8a) v18.8.4.1022711984-release-arm64-v8a · 2026-12-29](https://github.com/almeki876/Morphe-AutoBuilds/releases/download/2026.12.28.2315/gboard-arm64-v8a-pixelboard-v18.8.4.1022711984-release-arm64-v8a.apk)
 
