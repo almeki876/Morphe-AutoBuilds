@@ -52,6 +52,13 @@
         "scan": 323
       },
       "total": 327
+    },
+    "2027-01-02": {
+      "by_source": {
+        "recovery": 2,
+        "scan": 245
+      },
+      "total": 247
     }
   },
   "fold_history": [
@@ -509,8 +516,330 @@
       "file": "recovery-2027.01.01.1443/vt-usage-delta.json",
       "source": "recovery",
       "tag": "2027.01.01.1443"
+    },
+    {
+      "count": 7,
+      "day": "2027-01-02",
+      "file": "1dm-loki/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 7,
+      "day": "2027-01-02",
+      "file": "apple-music-nich87/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 4,
+      "day": "2027-01-02",
+      "file": "bitwarden-zimza1abim/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "booking-kazexor/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 7,
+      "day": "2027-01-02",
+      "file": "capcut-kveld9/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 3,
+      "day": "2027-01-02",
+      "file": "castplugin-musicolet-hxreborn/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 2,
+      "day": "2027-01-02",
+      "file": "chatgpt-loki/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "claude-toidicakhia/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 4,
+      "day": "2027-01-02",
+      "file": "deepseek-hxreborn/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 7,
+      "day": "2027-01-02",
+      "file": "duolingo-hxreborn/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 3,
+      "day": "2027-01-02",
+      "file": "facebook-lite-kazexor/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 4,
+      "day": "2027-01-02",
+      "file": "file-manager-dieroboter/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "gboard-jason/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 5,
+      "day": "2027-01-02",
+      "file": "github-amfakh/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "gmail-bearinmindcat/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "gmail-kazexor/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 7,
+      "day": "2027-01-02",
+      "file": "google-maps-bearinmindcat/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 5,
+      "day": "2027-01-02",
+      "file": "google-maps-kazexor/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 5,
+      "day": "2027-01-02",
+      "file": "google-photos-kazexor/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "google-translate-bearinmindcat/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "instagram-kazexor/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 4,
+      "day": "2027-01-02",
+      "file": "keepa-hxreborn/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "line-andrewliang25/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 5,
+      "day": "2027-01-02",
+      "file": "locket-kazexor/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 2,
+      "day": "2027-01-02",
+      "file": "messenger-kazexor/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "meta-ai-muse-patches/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "mi-fitness-callmebeyonder/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 4,
+      "day": "2027-01-02",
+      "file": "musicolet-hxreborn/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "netflix-kazexor/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "nova-hyzor/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 7,
+      "day": "2027-01-02",
+      "file": "outlook-hxreborn/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "perplexity-hxreborn/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 5,
+      "day": "2027-01-02",
+      "file": "proton-mail-hxreborn/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 4,
+      "day": "2027-01-02",
+      "file": "readera-hxreborn/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "shein-onemorekyra/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "soundcloud-2kshoka/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 5,
+      "day": "2027-01-02",
+      "file": "soundcloud-kazexor/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 7,
+      "day": "2027-01-02",
+      "file": "spotify-kazexor/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 5,
+      "day": "2027-01-02",
+      "file": "tasker-heval/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "windy-amfakh/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 7,
+      "day": "2027-01-02",
+      "file": "youtube-lavinhoque33/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "youtube-morphe/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 5,
+      "day": "2027-01-02",
+      "file": "youtube-music-lavinhoque33/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 7,
+      "day": "2027-01-02",
+      "file": "youtube-music-morphe/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 6,
+      "day": "2027-01-02",
+      "file": "zalo-kazexor/vt-usage-delta.json",
+      "source": "scan",
+      "tag": "2027.01.02.2320"
+    },
+    {
+      "count": 2,
+      "day": "2027-01-02",
+      "file": "recovery-direct",
+      "source": "recovery",
+      "tag": "2027.01.02.2320"
     }
   ],
-  "last_fold_tag": "2027.01.01.2314",
+  "last_fold_tag": "2027.01.02.2320",
   "version": 1
 }
