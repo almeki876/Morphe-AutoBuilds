@@ -260,7 +260,7 @@ python3 scripts/probe_apk_sources.py \
 
 | ドラフトタグ | 内容 | 上限 |
 |---|---|---|
-| `base-apk-cache-v4-ja-jp-px9a-split` | 原本APK | パッケージごとに最新10版（`BASE_APK_CACHE_KEEP`）。任意の総量上限 `BASE_APK_CACHE_MAX_BYTES` |
+| `base-apk-cache-v4-ja-jp-px9a-split` | 原本APK | パッケージごとに最新3版（`BASE_APK_CACHE_KEEP`）。任意の総量上限 `BASE_APK_CACHE_MAX_BYTES` |
 | `patch-bundle-cache-v1` | パッチバンドル | ソースごとに最新の完全なバンドル |
 | `job-log-archive-v1` | ジョブログの証拠バンドル | 保持45日（レッグ別レポートは60日）、最大800資産 |
 

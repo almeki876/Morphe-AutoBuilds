@@ -368,8 +368,12 @@ def prune_archive() -> None:
     repository = os.environ.get("GITHUB_REPOSITORY", "").strip()
     if not repository:
         raise RuntimeError("GITHUB_REPOSITORY is required")
-    info = draft_release.release_info(ARCHIVE_TAG, repository) or {}
-    assets = info.get("assets") or []
+    # Paginated listing, NOT release_info(): its embedded assets
+    # array is never paginated, which hid the over-cap excess and
+    # left the archive at 801 assets for 4 days (2027-01-02 audit).
+    assets = draft_release.list_release_asset_records(
+        ARCHIVE_TAG, repository, fresh=True
+    )
     # Age + count-cap pruning (MAX_ARCHIVE_ASSETS) in one pass;
     # this --prune step (report-build-failures, once per run) is
     # what keeps the archive below GitHub's 1,000-asset cap.
@@ -384,6 +388,16 @@ def prune_archive() -> None:
         f"Job-log archive footprint: {len(assets)} asset(s), "
         f"{total} byte(s) before pruning."
     )
+    remaining = len(assets) - len(doomed)
+    print(
+        f"Job-log archive after pruning: {remaining} asset(s) "
+        f"(cap {MAX_ARCHIVE_ASSETS})."
+    )
+    if remaining > MAX_ARCHIVE_ASSETS:
+        print(
+            "::warning::Job-log archive still over its asset cap "
+            f"after pruning: {remaining} > {MAX_ARCHIVE_ASSETS}."
+        )
 
 
 def main(argv: list[str] | None = None) -> int:

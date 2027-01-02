@@ -366,6 +366,27 @@ def download_phase_complete(jobs: list[dict]) -> bool:
     return bool(legs) and all(job.get("status") == "completed" for job in legs)
 
 
+def small_build_cannot_trip(jobs: list[dict]) -> bool:
+    """True when the download matrix is final and too small to trip.
+
+    Efficiency audit 2027-01-02: evaluate() needs TRIP_WINDOW (8)
+    completed legs, so a build with fewer download legs can never
+    trip, yet the monitor occupied a runner for the whole download
+    phase (39.0 min across 5 small builds in 48 h).  The matrix is
+    final once Prepare Build Matrix completed and at least one
+    download leg exists (legs are created from that matrix); before
+    that, a small leg count proves nothing and monitoring continues.
+    """
+    legs = [job for job in jobs if _is_download_leg(job)]
+    if not legs or len(legs) >= TRIP_WINDOW:
+        return False
+    return any(
+        str(job.get("name") or "") == "Prepare Build Matrix"
+        and job.get("status") == "completed"
+        for job in jobs
+    )
+
+
 def run_complete(jobs: list[dict]) -> bool:
     others = [job for job in jobs if not _is_self(job)]
     return bool(others) and all(
@@ -718,6 +739,7 @@ def monitor(
     ``max_seconds`` (default 6 hours).
     """
     started = clock_fn()
+    small_leg_count_seen: int | None = None
     consecutive_errors = 0
     error_since: float | None = None
     last_poll_error: str | None = None
@@ -731,6 +753,7 @@ def monitor(
             error_since = None
             last_poll_error = None
         except Exception as error:  # gh missing / API down / bad JSON
+            small_leg_count_seen = None  # error breaks consecutiveness
             consecutive_errors += 1
             if error_since is None:
                 error_since = clock_fn()
@@ -841,6 +864,30 @@ def monitor(
                         log(f"tripwire: cancel-failed note failed: {error}")
                     return EXIT_TRIPPED_CANCEL_FAILED
                 return EXIT_TRIPPED
+            if small_build_cannot_trip(jobs):
+                legs = [j for j in jobs if _is_download_leg(j)]
+                # Judicial D3: one snapshot could be a partially
+                # visible large matrix.  Require the same small leg
+                # count on two CONSECUTIVE polls (reset on any
+                # non-small or error poll) before exiting; a small
+                # build pays at most one extra poll.  No continue:
+                # the timeout check below must stay reachable.
+                if small_leg_count_seen == len(legs):
+                    log(
+                        "tripwire: download matrix has "
+                        f"{len(legs)} leg(s), below the {TRIP_WINDOW}-leg "
+                        "trip window; it can never trip, exiting early "
+                        "(efficiency audit 2027-01-02)."
+                    )
+                    return EXIT_CLEAN
+                small_leg_count_seen = len(legs)
+                log(
+                    "tripwire: small download matrix "
+                    f"({len(legs)} leg(s)) seen once; confirming "
+                    "on the next poll before early exit."
+                )
+            else:
+                small_leg_count_seen = None
             if (
                 run_status == "completed"
                 or download_phase_complete(jobs)

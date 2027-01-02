@@ -712,18 +712,23 @@ def _run() -> int:
     updated_sources: list[str] = []
     health_notes: list[dict] = []
     source_tags: dict[str, str] = {}
+    timings: list[tuple[str, float]] = []
+    check_started = time.monotonic()
     for source_spec in sources:
         source = source_spec["name"]
+        source_started = time.monotonic()
         _LAST_SOURCE_DIAGNOSTICS = []
         try:
             current = resolve_source_tag(source_spec)
         except Exception as error:
+            timings.append((source, time.monotonic() - source_started))
             print(f"ERROR: {source}: could not fetch release: {error}")
             failures.append({
                 "source": source,
                 "reason": f"could not fetch release: {error}",
             })
             continue
+        timings.append((source, time.monotonic() - source_started))
         for reason in _LAST_SOURCE_DIAGNOSTICS:
             print(f"ERROR: {source}: {reason}")
             failures.append({"source": source, "reason": reason})
@@ -794,6 +799,32 @@ def _run() -> int:
             source_tags[source] = current
             print(f"UNCHANGED: {source}: {current}")
 
+    # Efficiency audit 2027-01-02: Check Upstream averaged 10.5 min
+    # with no breakdown.  Per-source resolve timing (API round trips
+    # + retry sleeps inside resolve) names where the minutes go, so
+    # the next cut targets round trips, not guesses.
+    total_seconds = time.monotonic() - check_started
+    slowest = sorted(timings, key=lambda item: item[1], reverse=True)[:10]
+    print(
+        f"TIMING: check-upstream total {total_seconds:.1f}s across "
+        f"{len(timings)} source(s); slowest: "
+        + ", ".join(f"{name} {secs:.1f}s" for name, secs in slowest)
+    )
+    summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_file:
+        try:
+            with open(summary_file, "a", encoding="utf-8") as handle:
+                handle.write(
+                    "## Check Upstream timing\n\n"
+                    f"Total {total_seconds:.1f}s across {len(timings)} "
+                    "source(s). Slowest:\n\n"
+                    + "\n".join(
+                        f"- {name}: {secs:.1f}s" for name, secs in slowest
+                    )
+                    + "\n"
+                )
+        except OSError:
+            pass
     failures.sort(key=lambda failure: (failure["source"], failure["reason"]))
     failed_sources = sorted({failure["source"] for failure in failures})
     health_ok = not failures

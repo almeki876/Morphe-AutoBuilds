@@ -1384,7 +1384,7 @@ def _paginated_asset_table(
             f"repos/{repository}/releases/{release_id}/assets?per_page=100",
             "--jq",
             ".[] | [.id, .name, (.digest // \"\"), (.state // \"\"), "
-            "(.size // 0)] | @tsv",
+            "(.size // 0), (.created_at // \"\")] | @tsv",
         ],
     )
     if result.returncode != 0:
@@ -1406,6 +1406,10 @@ def _paginated_asset_table(
                 "state": parts[3].strip(),
                 "size": int(parts[4].strip() or 0)
                 if parts[4].strip().isdigit() else 0,
+                # Archive pruning ages assets by createdAt; rows from
+                # an older snapshot may lack it (empty = unknown age,
+                # never age-pruned, still cap-pruned oldest-first).
+                "createdAt": parts[5].strip() if len(parts) >= 6 else "",
             }
         elif len(parts) == 2 and parts[0].strip().isdigit():
             # Tolerate an id/name-only listing (older gh / doubles).
@@ -1443,6 +1447,20 @@ def _paginated_asset_table(
         except OSError:
             pass
     return rows
+
+
+def list_release_asset_records(
+    tag: str, repository: str, *, fresh: bool = False
+) -> list[dict]:
+    """Every asset record (name/size/createdAt/state), paginated.
+
+    Efficiency audit 2027-01-02: job-log-archive sat at 801 assets
+    over its 800 cap for 4 days because prune_archive read
+    release_info(), whose embedded assets array is never paginated
+    (see _paginated_asset_names), so the cap excess was invisible
+    to the prune.  Cap/age pruning must use this listing.
+    """
+    return _paginated_asset_table(tag, repository, fresh=fresh)
 
 
 def _uploaded_rows(rows: list[dict]) -> list[dict]:

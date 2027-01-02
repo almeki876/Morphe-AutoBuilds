@@ -34,7 +34,12 @@ permissions:
 
 concurrency:
   group: search-site
-  cancel-in-progress: false
+  # Efficiency audit 2027-01-02: pages ran 55 times (13 cancelled)
+  # in 48 h because every queued regeneration committed docs and
+  # retriggered pages.  A newer run regenerates from a newer head
+  # and supersedes an older queued/running one, so cancel it
+  # instead of letting it commit a stale catalog + pages deploy.
+  cancel-in-progress: true
 
 jobs:
   generate:

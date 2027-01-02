@@ -44,6 +44,11 @@ on:
           - register-google-play
           - backup-repository
           - housekeeping
+      provider_health_apps:
+        description: 'provider-health only: comma-separated apps to recheck (empty = all). Copy failed_apps from a failed run and strip the JSON brackets/quotes, e.g. app-a,app-b. A partial recheck never auto-closes the health issue.'
+        required: false
+        default: ''
+        type: string
       package:
         description: Package name(s) for Google Play diagnosis
         required: false
@@ -1141,10 +1146,15 @@ jobs:
           HTTP_RETRY_BASE_SECONDS: '3'
           HTTP_RETRY_MAX_SECONDS: '20'
           APKMIRROR_REQUEST_INTERVAL_SECONDS: '3.5'
-        run: >-
-          python3 scripts/provider_health.py
-          --target-successes 2
-          --max-providers 6
+          PROVIDER_HEALTH_APPS: ${{ inputs.provider_health_apps }}
+        run: |
+          if [ -n "$PROVIDER_HEALTH_APPS" ]; then
+            PROVIDER_HEALTH_APPS="$(printf '%s' "$PROVIDER_HEALTH_APPS" | tr -d '[]" ')"
+            echo "Partial recheck (health issue stays open): $PROVIDER_HEALTH_APPS"
+            python3 scripts/provider_health.py --target-successes 2 --max-providers 6 --apps "$PROVIDER_HEALTH_APPS"
+          else
+            python3 scripts/provider_health.py --target-successes 2 --max-providers 6
+          fi
 
       # RC9-02: provider-health.md carries raw per-provider error
       # strings into the step summary and the public health issue
@@ -1194,7 +1204,7 @@ jobs:
           fi
 
       - name: Close Recovered Health Issue
-        if: ${{ steps.tools.outcome == 'success' && steps.providers.outcome == 'success' }}
+        if: ${{ steps.tools.outcome == 'success' && steps.providers.outcome == 'success' && inputs.provider_health_apps == '' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

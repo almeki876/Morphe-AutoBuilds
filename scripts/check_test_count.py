@@ -404,7 +404,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # -- floor 3457 + 13 = 3470, +40 vt-ledger-handoff 2027-01-01 = 3510.
 # 2027-01-02 resume-forbidden recovered-tag guard (+18)
 # -- floor 3510 + 18 = 3528.
-MINIMUM_DISCOVERED_TESTS = 3528
+# 2027-01-02 efficiency audit (+23) -- floor 3528 + 23 = 3551.
+MINIMUM_DISCOVERED_TESTS = 3551
 
 
 def count_discovered(root: Path = ROOT) -> int:

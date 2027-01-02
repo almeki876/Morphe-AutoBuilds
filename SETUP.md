@@ -264,7 +264,7 @@ Three never-published draft releases act as durable caches. Their policy lives i
 
 | Draft tag | Contents | Bound |
 |---|---|---|
-| `base-apk-cache-v4-ja-jp-px9a-split` | Original APK inputs | Newest 10 versions per package (`BASE_APK_CACHE_KEEP`); optional total cap `BASE_APK_CACHE_MAX_BYTES` |
+| `base-apk-cache-v4-ja-jp-px9a-split` | Original APK inputs | Newest 3 versions per package (`BASE_APK_CACHE_KEEP`); optional total cap `BASE_APK_CACHE_MAX_BYTES` |
 | `patch-bundle-cache-v1` | Patch bundle files | Newest complete bundle per source |
 | `job-log-archive-v1` | Job log evidence bundles | Age retention 45 days (structured per-leg reports 60 days), at most 800 assets |
 

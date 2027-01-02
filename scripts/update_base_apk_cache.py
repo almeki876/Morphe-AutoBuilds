@@ -24,7 +24,12 @@ from src.apk_cache import (
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 UPLOAD_DIR = Path(os.getenv("BASE_APK_CACHE_UPLOAD_DIR", "base-apk-cache-in"))
-KEEP_PER_PACKAGE = max(1, int(os.getenv("BASE_APK_CACHE_KEEP", "10")))
+# Efficiency audit 2027-01-02: keep 3 versions per package, not 10.
+# The cache hit the 800-asset cap (31.51 GB); 10 kept versions per
+# package meant cap eviction, not policy, decided what survived.
+# 3 still leaves the newest plus two fallbacks for the cache-first
+# hybrid path, and frees headroom so eviction is rare and ordered.
+KEEP_PER_PACKAGE = max(1, int(os.getenv("BASE_APK_CACHE_KEEP", "3")))
 
 
 def should_reupload(existing, path: Path) -> bool:

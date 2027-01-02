@@ -1903,7 +1903,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BASE_APK_CACHE_TAG: 'base-apk-cache-v4-ja-jp-px9a-split'
-          BASE_APK_CACHE_KEEP: '10'
+          BASE_APK_CACHE_KEEP: '3'
         run: python3 -m scripts.update_base_apk_cache
 
       # The collect/stage steps above deliberately swallow failures

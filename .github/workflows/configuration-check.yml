@@ -27,7 +27,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  schedule-guard:
+    # Efficiency audit 2027-01-02: the daily schedule exists for
+    # [skip ci] bot state commits; when its (hours-late) head is an
+    # ordinary push, push validation already covered that SHA and
+    # the full suite is ~10 wasted minutes.  The guard is one
+    # checkout + one git log; the suite below runs unless it skips.
+    name: Validation schedule guard
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.guard.outputs.skip }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: guard
+        run: python3 scripts/validation_schedule_guard.py
+
   validate:
+    needs: schedule-guard
+    if: ${{ !cancelled() && needs.schedule-guard.outputs.skip != 'true' }}
     name: Validate repository
     runs-on: ubuntu-24.04
     # Full suite measured 409s in CI (2026-12-15); coverage,

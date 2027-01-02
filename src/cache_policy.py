@@ -31,8 +31,9 @@ registry entry; a max of 0 means unbounded).
 PDCA P-22: every cache draft also has a default asset-count cap.
 GitHub rejects uploads to a release holding 1,000 assets
 (``file_count`` 422; the job-log archive hit it on 2026-12-11), and
-the base-APK cache's keep-10-per-package rule alone allows
-80 packages x 10 versions x (APK + origin sidecar) = 1,600 assets.
+the base-APK cache's former keep-10-per-package rule alone allowed
+80 packages x 10 versions x (APK + origin sidecar) = 1,600 assets
+(keep is 3 since the 2027-01-02 efficiency audit).
 The default cap of 800 (the job-log archive's proven value) keeps
 headroom below the hard limit; prune runs before upload so a full
 cache sheds its oldest superseded versions instead of failing the
@@ -216,7 +217,7 @@ CACHE_DRAFTS: dict[str, CacheDraft] = {
         key="base-apk",
         tag="base-apk-cache-v4-ja-jp-px9a-split",
         env_prefix="BASE_APK_CACHE",
-        default_keep_versions=10,
+        default_keep_versions=3,
         description="Original APK inputs, keyed by package+version+sha256.",
     ),
     "patch-bundle": CacheDraft(
